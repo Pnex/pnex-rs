@@ -5,6 +5,7 @@
 
 mod common;
 
+use std::sync::Arc;
 use std::time::Duration;
 
 use axum::routing::post;
@@ -15,9 +16,10 @@ use pnex_backend::models::_entities::{ai_conversations, ai_messages};
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
 use serial_test::serial;
 use tokio::net::TcpListener;
+use tokio::sync::Notify;
 
-/// A mock LLM that answers after `delay`.
-async fn slow_llm(delay: Duration) -> String {
+/// A mock LLM that signals `called` on a request, then answers after `delay`.
+async fn slow_llm(delay: Duration, called: Arc<Notify>) -> String {
     let listener = TcpListener::bind("127.0.0.1:0")
         .await
         .expect("bind mock llm");
@@ -25,6 +27,7 @@ async fn slow_llm(delay: Duration) -> String {
     let app = Router::new().route(
         "/v1/chat/completions",
         post(move || async move {
+            called.notify_one();
             tokio::time::sleep(delay).await;
             Json(serde_json::json!({
                 "choices": [{
@@ -44,7 +47,8 @@ async fn a_dropped_request_still_ends_and_stores_the_turn() {
     let base = common::spawn_mock_rauthy().await;
     unsafe { std::env::set_var("RAUTHY_URL", &base) };
     unsafe { std::env::set_var("PNEX_AI_ENABLED", "true") };
-    let llm = slow_llm(Duration::from_millis(800)).await;
+    let called = Arc::new(Notify::new());
+    let llm = slow_llm(Duration::from_millis(800), called.clone()).await;
     let alice = common::valid_token(
         &base,
         "00000000-0000-0000-0000-00000000000a",
@@ -109,11 +113,12 @@ async fn a_dropped_request_still_ends_and_stores_the_turn() {
                 .add_header("Authorization", auth.clone())
                 .add_header("X-Org-Id", org.to_string())
                 .json(&serde_json::json!({ "content": "hi" }));
-            let gone = tokio::time::timeout(Duration::from_millis(200), async { send.await }).await;
-            assert!(
-                gone.is_err(),
-                "the request was meant to be dropped mid-turn"
-            );
+            // Dropped on the LLM call, not after a fixed delay: on a slow runner the turn
+            // may not have started yet.
+            tokio::select! {
+                _ = async { send.await } => panic!("the request was meant to be dropped mid-turn"),
+                () = called.notified() => {}
+            }
 
             // The turn ends anyway: the answer is stored and the lease is freed.
             let mut stored = false;
