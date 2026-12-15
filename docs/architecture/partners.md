@@ -1,6 +1,6 @@
 # Veille et vérification d'un réseau de partenaires
 
-Décisions D300–D316, D402–D431, D1252. Liens : `ontology.md` (D176–D191, D190 packs, D368 réglages de pack), `pipelines.md` (D317–D322, D344 imports à étapes), `crm.md` (D343 socle `companies`), `web-presence.md` (D359–D366, sites des organisations), `browser-agents.md` (D254–D284, missions et agents), `agents.md` (D323–D328 règles de site), `cases.md` (dossiers, K20 événements), `proposals.md` (D371–D377), `iam.md` (comptes de service), `notifications.md`, `media.md` (versions), `pages.md` (PDF), `security.md` §6, `ai-assistant.md` §9.
+Décisions D300–D316, D402–D431, D1252, D1271. Liens : `ontology.md` (D176–D191, D190 packs, D368 réglages de pack), `pipelines.md` (D317–D322, D344 imports à étapes), `crm.md` (D343 socle `companies`), `web-presence.md` (D359–D366, sites des organisations), `browser-agents.md` (D254–D284, missions et agents), `agents.md` (D323–D328 règles de site), `cases.md` (dossiers, K20 événements), `proposals.md` (D371–D377), `iam.md` (comptes de service), `notifications.md`, `media.md` (versions), `pages.md` (PDF), `security.md` §6, `ai-assistant.md` §9.
 
 ## 1. Résumé
 
@@ -191,6 +191,19 @@ flowchart LR
 - Si le fichier du mois n'est pas encore publié, le pipeline n'écrit rien et recommence le lendemain.
 - Les deux pipelines sont `large` : ils partent seulement si un admin plateforme a fixé le quota de Tables de l'org (SEC-82).
 - Une version remplacée reste lisible 7 jours.
+
+**Le registre mondial des LEI en Tables** (D1271). Le pack `companies` lit une fois par mois les fichiers complets que GLEIF publie. Une question sur un LEI ou sur une société mère lit ensuite ces Tables, sans appel à GLEIF.
+
+| Table | Une ligne | Lignes gardées |
+|---|---|---|
+| `gleif_entities` | une entité (`lei`), avec son numéro au registre local (`registered_as`, un SIREN en France) | toutes, sauf les entrepreneurs individuels |
+| `gleif_relations` | une relation (`lei`, `kind`, `to_lei`) : mère directe, mère ultime, succursale, fonds | toutes |
+
+- GLEIF publie trois fois par jour. Une lecture par mois suffit et limite le trafic (516 Mo par lecture).
+- Le fichier des entités fait 5,1 Go une fois décompressé. Le moteur le lit dans son zip, sans le poser sur le disque (`pipelines.md` §3.3).
+- Une société déclare elle-même sa mère. Une mère absente de la Table ne prouve pas que la société est indépendante.
+- Les deux pipelines suivent la règle du quota de Tables (SEC-82).
+- Les imports GLEIF par société (`gleif_lei`, `gleif_parents`, filiales) appellent toujours l'API.
 
 ### 3.6 Crawl d'un site
 
@@ -529,6 +542,7 @@ Un client du SaaS est une org PNeX (D300). Le SaaS garde une clé de compte de s
 | D430 | Synthèse | `checks` dans l'espace de travail, panneau Vérifications |
 | D431 | Branchements | fonctions de règles, imports en fin de run |
 | D1252 | Registre SIRENE entier en Tables | fichiers Parquet mensuels de l'INSEE, requêtes nommées du pack `companies_fr`, personnes physiques exclues |
+| D1271 | Registre GLEIF entier en Tables | fichiers complets lus une fois par mois par le pack `companies`, entrepreneurs individuels exclus, grand CSV lu dans son zip |
 
 ## 6. Interfaces
 
@@ -570,6 +584,7 @@ Flows du pack et ordre de déploiement (D414) :
 - **D421** : fermer le lien d'un document que la page ne lie plus. « En faire le programme » en un geste.
 - **D431** : vérification `web_presence.site` du flow « find websites ». Il faut regrouper un fan-out.
 - **Règles V2** : NOM-01, WEB-07, LIEU-01, CPF-04, branches LLM de WEB-01, WEB-03 et WEB-05, vision de WEB-06, sens inverse de REG-01.
+- **D1271** : faire lire les Tables GLEIF aux imports de groupe à la place de l'API, quand l'org a le quota.
 - **Preuve** : horodatage qualifié RFC 3161 (Q-PW2), insertion automatique de la capture dans le PDF de constat, capture pleine page de l'extension jamais exercée sur un vrai site.
 - **Route `check_runs`** : historique brut des passages, à ouvrir si le besoin se confirme (lecture `Org`, MCP).
 

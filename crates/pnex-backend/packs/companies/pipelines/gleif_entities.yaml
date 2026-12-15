@@ -1,0 +1,48 @@
+# The worldwide register of legal entity identifiers as a Table, once a month:
+# every entity GLEIF publishes but the sole proprietors (they are people). The
+# whole file is read (500 MB packed, 5 GB unpacked), so a question on it costs
+# no call to GLEIF. GLEIF publishes three times a day; a month is enough to know
+# who is who. CC0 licence.
+key: gleif_entities
+name: Legal entities of the world (GLEIF)
+hosts: [goldencopy.gleif.org]
+large: true
+schedule: 24h
+steps:
+  - enumerate:
+      as: months
+      track: true
+      cross: [{ as: month, periods: month, from: this_month }]
+  - fetch: { as: file, for_each: months, url: "https://goldencopy.gleif.org/api/v2/golden-copies/publishes/lei2/latest.csv", max_bytes: 2000000000 }
+  - unpack: { as: csv, from: file, format: zip, entries: ["*.csv"] }
+  - read:
+      as: entities
+      from: csv
+      format: csv
+      where:
+        category: [GENERAL, FUND, BRANCH, RESIDENT_GOVERNMENT_ENTITY, INTERNATIONAL_ORGANIZATION]
+      columns:
+        - { name: lei, at: LEI }
+        - { name: name, at: Entity.LegalName }
+        - { name: category, at: Entity.EntityCategory }
+        - { name: status, at: Entity.EntityStatus, optional: true, null_if: ["NULL"] }
+        # The number in the local register (a SIREN in France) and which register.
+        - { name: registered_as, at: Entity.RegistrationAuthority.RegistrationAuthorityEntityID, optional: true }
+        - { name: register, at: Entity.RegistrationAuthority.RegistrationAuthorityID, optional: true }
+        - { name: jurisdiction, at: Entity.LegalJurisdiction, optional: true }
+        - { name: country, at: Entity.LegalAddress.Country, optional: true }
+        - { name: city, at: Entity.LegalAddress.City, optional: true }
+        - { name: postcode, at: Entity.LegalAddress.PostalCode, optional: true }
+        # LAPSED: the entity did not renew, its record may be out of date.
+        - { name: registration, at: Registration.RegistrationStatus, optional: true }
+  - write: { from: entities, table: { name: gleif_entities, replace: true, retain_days: 7, checks: { max_drop_pct: 20 } } }
+tests:
+  - name: the entities of the file but the sole proprietor
+    today: "2026-12-14"
+    given:
+      "https://goldencopy.gleif.org/api/v2/golden-copies/publishes/lei2/latest.csv": gleif_entities.zip
+    expect:
+      entities:
+        rows: 2
+        contains:
+          - { lei: 969500EXAMPLE0000001, name: "ATELIERS DU VAL, SAS", registered_as: "900000001", country: FR, status: ACTIVE }

@@ -5,7 +5,9 @@
 use std::io::Read;
 use std::sync::Arc;
 
-use pnex_core::pipeline::doc::{Archive, Extract, Read as ReadStep, Unpack, FETCH_MAX_BYTES};
+use pnex_core::pipeline::doc::{
+    Archive, Extract, Read as ReadStep, Unpack, FETCH_MAX_BYTES, STREAM_MAX_BYTES,
+};
 use pnex_core::pipeline::glob_match;
 use serde_json::{json, Map, Value};
 
@@ -164,8 +166,13 @@ fn kind_of(head: &[u8], declared: Archive) -> Archive {
 }
 
 /// One row per entry kept, its file the unpacked bytes, spilled to disk
-/// past a few MB.
-pub fn unpack(u: &Unpack, input: &[Row]) -> Result<Vec<Row>, Failure> {
+/// past a few MB. An archive that unpacks past `max` bytes is refused, but
+/// for a `large` document's zip entries past it, left in their archive.
+pub fn unpack(u: &Unpack, input: &[Row], large: bool) -> Result<Vec<Row>, Failure> {
+    unpack_within(u, input, large, FETCH_MAX_BYTES)
+}
+
+fn unpack_within(u: &Unpack, input: &[Row], large: bool, max: u64) -> Result<Vec<Row>, Failure> {
     let mut out = Vec::new();
     for row in input {
         let Some(file) = &row.file else { continue };
@@ -178,7 +185,7 @@ pub fn unpack(u: &Unpack, input: &[Row]) -> Result<Vec<Row>, Failure> {
             .open()?
             .read(&mut head)
             .map_err(|_| unreadable("archive"))?;
-        let mut budget = FETCH_MAX_BYTES;
+        let mut budget = max;
         let mut entries: Vec<(String, Blob)> = Vec::new();
         let keep =
             |name: &str| u.entries.is_empty() || u.entries.iter().any(|g| glob_match(g, name));
@@ -193,6 +200,10 @@ pub fn unpack(u: &Unpack, input: &[Row]) -> Result<Vec<Row>, Failure> {
                     let f = z.by_index(i).map_err(|_| unreadable("zip"))?;
                     let name = f.name().map_err(|_| unreadable("zip"))?.to_string();
                     if f.is_dir() || !keep(&name) {
+                        continue;
+                    }
+                    if large && f.size() > max && f.size() <= STREAM_MAX_BYTES {
+                        entries.push((name, Blob::Zipped(file.clone(), i, f.size())));
                         continue;
                     }
                     let b = Blob::from_reader(f, budget)?;
@@ -432,13 +443,52 @@ mod tests {
         };
         let u: Unpack =
             serde_json::from_value(json!({"as": "f", "from": "z", "entries": ["*.csv"]})).unwrap();
-        let rows = unpack(&u, &[row]).unwrap();
+        let rows = unpack(&u, &[row], false).unwrap();
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0].text("entry").as_deref(), Some("a.csv"));
         let junk = Row {
             file: Some(Arc::new(Blob::Mem(b"not an archive".to_vec()))),
             ..Default::default()
         };
-        assert_eq!(unpack(&u, &[junk]).unwrap_err().code, "unreadable");
+        assert_eq!(unpack(&u, &[junk], false).unwrap_err().code, "unreadable");
+    }
+
+    #[test]
+    fn a_large_zip_entry_is_read_inside_its_archive() {
+        use std::io::Write;
+        let mut w = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        w.start_file("a.csv", zip::write::SimpleFileOptions::default())
+            .unwrap();
+        w.write_all(b"id,name\n1,x\n2,y\n").unwrap();
+        let zip = w.finish().unwrap().into_inner();
+        let row = |bytes: Vec<u8>| {
+            [Row {
+                file: Some(Arc::new(Blob::Mem(bytes))),
+                ..Default::default()
+            }]
+        };
+        let u: Unpack = serde_json::from_value(json!({"as": "f", "from": "z"})).unwrap();
+        let r: ReadStep = serde_json::from_value(json!({
+            "as": "t", "from": "f", "format": "csv", "columns": [{"name": "id"}, {"name": "name"}]
+        }))
+        .unwrap();
+        let refused = unpack_within(&u, &row(zip.clone()), false, 4).unwrap_err();
+        assert_eq!(refused.code, "too_large", "only a large document");
+        let rows = unpack_within(&u, &row(zip.clone()), true, 4).unwrap();
+        let file = rows[0].file.as_ref().unwrap();
+        assert!(matches!(**file, Blob::Zipped(_, 0, 16)), "{file:?}");
+        assert_eq!(file.bytes(u64::MAX).unwrap_err().code, "too_large");
+        let read = super::super::read::read(&r, &rows).unwrap();
+        let n: usize = read[0].read().unwrap().map(|b| b.unwrap().num_rows()).sum();
+        assert_eq!(n, 2);
+        // A byte of the content changed on the way: the checksum refuses it.
+        let mut cut = zip;
+        let at = cut.windows(5).position(|w| w == b"a.csv").unwrap() + 5;
+        cut[at + 3] ^= 0x10;
+        let rows = unpack_within(&u, &row(cut), true, 4).unwrap();
+        assert_eq!(
+            super::super::read::read(&r, &rows).unwrap_err().code,
+            "unreadable"
+        );
     }
 }

@@ -32,10 +32,12 @@
 # Since 2.6.0 `manages` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
 # Since 2.7.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
+# Since 2.8.0 the worldwide register of legal entity identifiers is also two
+# Tables, read once a month from the files of GLEIF (gleif_entities, gleif_relations).
 key: companies
 name: Companies
 names: {fr: "Entreprises"}
-version: "2.7.0"
+version: "2.8.0"
 requires: [investigation]
 description: Legal units of any country, their establishments on the map and their officers by mandate; country packs add the local registers.
 descriptions: {fr: "Unités légales de tout pays, leurs établissements sur la carte et leurs dirigeants par mandat ; les packs par pays ajoutent les registres locaux."}

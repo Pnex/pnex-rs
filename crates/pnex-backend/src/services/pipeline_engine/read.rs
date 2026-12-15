@@ -617,12 +617,27 @@ fn read_sheet(r: &Read, row: &Row, file: &Blob) -> Result<Option<Arc<Batches>>, 
 }
 
 fn read_csv(r: &Read, row: &Row, file: &Blob) -> Result<Option<Arc<Batches>>, Failure> {
+    let Blob::Zipped(archive, entry, size) = file else {
+        return csv_rows(r, row, file.open()?);
+    };
+    let unreadable = |_| fail("unreadable", json!({ "what": "zip" }));
+    let mut zip = zip::ZipArchive::new(archive.open()?).map_err(unreadable)?;
+    let entry = zip.by_index(*entry).map_err(unreadable)?;
+    // One byte past the size announced: the end is reached, so the checksum is checked.
+    csv_rows(r, row, std::io::Read::take(entry, size + 1))
+}
+
+fn csv_rows(
+    r: &Read,
+    row: &Row,
+    from: impl std::io::Read,
+) -> Result<Option<Arc<Batches>>, Failure> {
     let mut rd = csv::ReaderBuilder::new()
         .has_headers(false)
         .flexible(true)
         .quoting(r.quoted)
         .delimiter(r.delimiter.map_or(b',', |d| d as u8))
-        .from_reader(std::io::BufReader::new(file.open()?));
+        .from_reader(std::io::BufReader::new(from));
     let mut records = rd.byte_records();
     let cells = |rec: csv::ByteRecord| -> Result<Vec<String>, Failure> {
         rec.iter()
@@ -667,6 +682,7 @@ fn parquet_unreadable() -> Failure {
 fn read_parquet(r: &Read, row: &Row, file: &Blob) -> Result<Option<Arc<Batches>>, Failure> {
     match file {
         Blob::Mem(b) => parquet_rows(r, row, bytes::Bytes::copy_from_slice(b)),
+        Blob::Zipped(..) => Err(parquet_unreadable()),
         Blob::Disk(path, _) => {
             let f = std::fs::File::open(path)
                 .map_err(|_| fail("storage", json!({ "what": "temporary file" })))?;

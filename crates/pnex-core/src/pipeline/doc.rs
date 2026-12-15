@@ -20,7 +20,8 @@ pub const TESTS_MAX: usize = 20;
 pub const AFTER_MAX: usize = 20;
 /// Largest body one fetch spools to disk, and largest archive entry.
 pub const FETCH_MAX_BYTES: u64 = 4 * 1024 * 1024 * 1024;
-/// Largest streamed file (`stream: true`): read as it arrives, never kept.
+/// Largest streamed file (`stream: true`), read as it arrives, and largest
+/// zip entry of a `large` document, read inside its archive: never kept.
 pub const STREAM_MAX_BYTES: u64 = 64 * 1024 * 1024 * 1024;
 /// Parts of one streamed file at most.
 pub const PARTS_MAX: usize = 100;

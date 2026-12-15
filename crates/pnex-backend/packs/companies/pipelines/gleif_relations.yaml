@@ -1,0 +1,38 @@
+# Who consolidates whom in the world, as a Table, once a month: every relation
+# between two entities of gleif_entities that GLEIF publishes (parents, branches,
+# funds). A parent is declared by the company itself; none here does not mean
+# none exists. CC0 licence.
+key: gleif_relations
+name: Parents and branches of the world (GLEIF)
+hosts: [goldencopy.gleif.org]
+large: true
+schedule: 24h
+steps:
+  - enumerate:
+      as: months
+      track: true
+      cross: [{ as: month, periods: month, from: this_month }]
+  - fetch: { as: file, for_each: months, url: "https://goldencopy.gleif.org/api/v2/golden-copies/publishes/rr/latest.csv", max_bytes: 500000000 }
+  - unpack: { as: csv, from: file, format: zip, entries: ["*.csv"] }
+  - read:
+      as: relations
+      from: csv
+      format: csv
+      columns:
+        # `lei` is the child, the branch or the fund; `to_lei` its parent, head office or manager.
+        - { name: lei, at: Relationship.StartNode.NodeID }
+        - { name: kind, at: Relationship.RelationshipType }
+        - { name: to_lei, at: Relationship.EndNode.NodeID }
+        - { name: status, at: Relationship.RelationshipStatus, optional: true, null_if: ["NULL"] }
+        - { name: registration, at: Registration.RegistrationStatus, optional: true }
+  - write: { from: relations, table: { name: gleif_relations, replace: true, retain_days: 7, checks: { max_drop_pct: 20 } } }
+tests:
+  - name: the relations of the file
+    today: "2026-12-14"
+    given:
+      "https://goldencopy.gleif.org/api/v2/golden-copies/publishes/rr/latest.csv": gleif_relations.zip
+    expect:
+      relations:
+        rows: 2
+        contains:
+          - { lei: 969500EXAMPLE0000001, kind: IS_DIRECTLY_CONSOLIDATED_BY, to_lei: 969500EXAMPLE0000002, status: ACTIVE }

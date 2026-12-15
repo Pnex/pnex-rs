@@ -36,6 +36,8 @@ Output: one message per row, or one message with the list. When rows are left, `
 - It is not an outside call: no line in the journal.
 - The French companies pack brings two ready ones: **French companies by name** (with a postcode or a city to tell namesakes apart) and **Sites of a French company**. They read the Tables `sirene_companies` and `sirene_sites`, filled once a month from the files of INSEE. If the Tables do not exist, a platform administrator must first set the Table quota of the organization: these two pipelines are large and wait for it.
 
+- The Companies pack fills two Tables once a month from the files of GLEIF, the worldwide register of legal entity identifiers (LEI): `gleif_entities` (one entity per `lei`, with its number in the local register in `registered_as`, the SIREN in France) and `gleif_relations` (`lei`, `kind`, `to_lei`: its direct and ultimate parents, branches, funds). Write your own SELECT on them. The same Table quota is needed.
+
 ## Pages
 The paging of a read (page number, offset, cursor, Link header) comes from the connector, or is set on the request. The size and the number of pages can be parameters, so each flow chooses them.
 

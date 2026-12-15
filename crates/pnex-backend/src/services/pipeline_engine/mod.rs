@@ -1454,7 +1454,8 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
             }
             Step::Unpack(u) => {
                 let (u, input) = (u.clone(), Self::rows(tables, &u.from)?.to_vec());
-                Table::Rows(blocking(move || files::unpack(&u, &input)).await?)
+                let large = self.doc.large;
+                Table::Rows(blocking(move || files::unpack(&u, &input, large)).await?)
             }
             Step::Read(r) => {
                 let (r, mut input) = (r.clone(), Self::rows(tables, &r.from)?.to_vec());

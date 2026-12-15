@@ -147,7 +147,7 @@ flowchart LR
   sq --> wr[write]
 ```
 
-Chaque étape lit une table de travail et en écrit une. Une colonne `file` porte une clé de fichier, jamais des octets. Un corps de plus de 4 Mo passe sur disque (`blob.rs`). Un `read` CSV est lu en flux. Les lignes typées vont dans un fichier Arrow IPC, relu par lots par `write`.
+Chaque étape lit une table de travail et en écrit une. Une colonne `file` porte une clé de fichier, jamais des octets. Un corps de plus de 4 Mo passe sur disque (`blob.rs`). Une archive se décompresse dans la limite de 4 Go. Dans un pipeline `large`, une entrée de zip plus grande (64 Go au plus) reste dans son archive, et seul le lecteur `csv` la lit, en flux. Un `read` CSV est lu en flux. Les lignes typées vont dans un fichier Arrow IPC, relu par lots par `write`.
 
 Le moteur garde un journal par étape : lignes, octets, première adresse, code d'erreur. La page d'une exécution affiche ce journal (`ingest_steps`). Un run de pack y écrit aussi ses étapes, sous `pipeline:<pack>/<key>`. Les étapes d'un pipeline s'effacent avec le journal des exécutions (`PNEX_PIPELINE_RUNS_RETENTION_DAYS`).
 

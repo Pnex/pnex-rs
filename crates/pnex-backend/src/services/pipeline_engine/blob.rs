@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 use arrow_array::RecordBatch;
 use arrow_schema::SchemaRef;
+use pnex_core::pipeline::doc::FETCH_MAX_BYTES;
 use serde_json::json;
 use sha2::{Digest, Sha256};
 
@@ -17,6 +18,11 @@ const IN_MEMORY: usize = 4 * 1024 * 1024;
 
 fn io_failure(_: std::io::Error) -> Failure {
     fail("storage", json!({ "what": "temporary file" }))
+}
+
+/// An entry left in its archive, asked by a reader that needs a file.
+fn zipped() -> Failure {
+    fail("too_large", json!({ "max": FETCH_MAX_BYTES }))
 }
 
 fn batches_failure(e: arrow_schema::ArrowError) -> Failure {
@@ -36,6 +42,9 @@ fn temp() -> std::io::Result<tempfile::NamedTempFile> {
 pub enum Blob {
     Mem(Vec<u8>),
     Disk(tempfile::TempPath, u64),
+    /// Entry `.1` of a zip, `.2` bytes unpacked: too big for the disk, read
+    /// inside its archive by the CSV reader only.
+    Zipped(Arc<Blob>, usize, u64),
 }
 
 /// Something both readable and seekable (a zip index needs both).
@@ -46,7 +55,7 @@ impl Blob {
     pub fn len(&self) -> u64 {
         match self {
             Blob::Mem(b) => b.len() as u64,
-            Blob::Disk(_, n) => *n,
+            Blob::Disk(_, n) | Blob::Zipped(_, _, n) => *n,
         }
     }
 
@@ -58,6 +67,7 @@ impl Blob {
         Ok(match self {
             Blob::Mem(b) => Box::new(std::io::Cursor::new(b.as_slice())),
             Blob::Disk(path, _) => Box::new(std::fs::File::open(path).map_err(io_failure)?),
+            Blob::Zipped(..) => return Err(zipped()),
         })
     }
 
@@ -71,6 +81,7 @@ impl Blob {
             Blob::Disk(path, _) => {
                 std::borrow::Cow::Owned(std::fs::read(path).map_err(io_failure)?)
             }
+            Blob::Zipped(..) => return Err(zipped()),
         })
     }
 
