@@ -168,6 +168,9 @@ fn label_only_table(kind: &str) -> Option<(&'static str, &'static str, &'static 
         k if k == r::KIND_APP => ("apps", "name", "apps:read"),
         k if k == r::KIND_RULE => ("rules", "name", "rules:read"),
         k if k == r::KIND_NAMED_REQUEST => ("named_requests", "name", "named-requests:run"),
+        k if k == r::KIND_NAMED_REQUEST_COLLECTION => {
+            ("named_request_collections", "name", "named-requests:run")
+        }
         k if k == r::KIND_MAILBOX => ("mailboxes", "name", "mail:read"),
         k if k == r::KIND_DATASET => ("datasets", "name", "datasets:read"),
         _ => return None,

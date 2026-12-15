@@ -1504,7 +1504,7 @@ async fn install_connectors(
     }
     use crate::services::connectors::ConnectorError;
     for (i, c) in pack.connectors.iter().enumerate() {
-        crate::services::connectors::create_shipped(db, org_id, user, c)
+        crate::services::connectors::create_shipped(db, org_id, user, c, &pack.key)
             .await
             .map_err(|e| match e {
                 ConnectorError::Db(e) => OntologyError::Db(e),

@@ -4770,6 +4770,9 @@ err-named-request-version-conflict = Quelqu'un a enregistré cette requête apr�
 err-named-request-connector-missing = Aucun connecteur nommé « { $connector } » ne convient à cette requête : créez-le, ou vérifiez son nom et sa sorte.
 err-named-request-page-too-large = Une page est trop grosse pour une requête (500 lignes, 1 Mio) : demandez des pages plus petites.
 err-named-request-in-use = « { $name } » (flow déployé ou pipeline) utilise cette requête : changez-la d'abord là-bas.
+err-named-request-collection-not-found = Cette collection n'existe plus.
+err-named-request-collection-name-taken = Une autre collection de cette organisation porte ce nom.
+err-named-request-collection-not-empty = Cette collection contient encore { $requests } requêtes et sert { $connectors } connecteurs : déplacez-les ou supprimez-les d'abord.
 err-named-request-unset = Choisissez une requête enregistrée, ou écrivez-en une ici.
 err-named-request-invalid = La requête écrite ici n'est pas complète : { $message }.
 err-named-request-unresolved = Cette requête n'existe plus à cette version : choisissez-la de nouveau.
@@ -8752,7 +8755,6 @@ nr-edit = Modifier la requête
 nr-empty = Aucune requête nommée. Écrivez-en une sur vos Tables ou sur un connecteur, ou installez un pack qui en apporte.
 nr-none-found = Aucune requête ne correspond à ces filtres.
 nr-pick = Choisissez une requête à gauche pour la voir et l'essayer.
-nr-tab-requests = Requêtes
 nr-tab-calls = Appels sortants
 nr-version = version { $n }
 nr-from-pack = du pack { $pack }
@@ -8834,10 +8836,7 @@ nr-result-more = Continuer la lecture
 nr-result-no-next = Cette source ne sait pas reprendre : réduisez la demande avec un paramètre.
 nr-calls-help = Une ligne par appel sorti de votre organisation, gardée 90 jours. Elle ne contient jamais de valeur ni d'adresse.
 nr-calls-empty = Aucun appel vers un système extérieur depuis 90 jours.
-nr-calls-filter = Nom exact du système, puis Entrée
-nr-calls-only-writes = Écritures seulement
 nr-calls-at = Quand
-nr-calls-system = Système
 nr-calls-source = Appelé par
 nr-calls-end = Résultat
 nr-calls-duration = Durée
@@ -8901,6 +8900,102 @@ nr-node-after-help = msg.next contient le point de reprise quand il reste des li
 nr-node-on-error = Si l'appel échoue
 nr-node-on-error-reject = Le message s'arrête ici
 nr-node-on-error-passthrough = Le message continue, avec la raison dans msg.error
+nr-tab-collections = Collections
+nr-tab-connectors = Connecteurs
+nr-collection = Collection
+nr-collection-add = Nouvelle collection
+nr-collection-edit = Renommer la collection
+nr-collection-rename = Renommer
+nr-collection-none = Aucune collection
+nr-collection-no-connector = Aucun pour l'instant
+nr-collection-summary = { $n ->
+    [one] 1 requête, sur { $names }
+   *[other] { $n } requêtes, sur { $names }
+}
+nr-collection-summary-none = { $n ->
+    [one] 1 requête, pas encore de connecteur
+   *[other] { $n } requêtes, pas encore de connecteur
+}
+nr-collection-needs-connector = Aucun connecteur ne sert encore cette collection : ses requêtes ne peuvent pas partir.
+nr-collection-empty = Cette collection ne contient encore aucune requête.
+nr-collections-empty = Aucune collection pour l'instant. Une collection regroupe les requêtes d'un système extérieur.
+nr-collection-delete-title = Supprimer la collection
+nr-collection-delete-message = Supprimer { $name } ? Seule une collection vide part : déplacez ou supprimez d'abord ses requêtes et ses connecteurs.
+nr-col-requests = Requêtes
+nr-col-connectors = Connecteurs
+nr-col-origin = Origine
+nr-col-used-by = Utilisée par
+nr-col-request = Requête
+nr-col-mode = Action
+nr-col-address = Adresse
+nr-col-key = Clé d'accès
+nr-origin-all = Toutes les origines
+nr-origin-pack = Pack
+nr-origin-org = Organisation
+nr-served-all = Avec ou sans connecteur
+nr-served-yes = Avec un connecteur
+nr-served-no = Sans connecteur
+nr-served-help = Le connecteur sert les requêtes de cette collection. Un nœud de flow peut le choisir.
+nr-flows = { $n ->
+    [0] Aucun flow
+    [one] 1 flow
+   *[other] { $n } flows
+}
+nr-search = Chercher un nom, un chemin, un dossier
+nr-found-requests = Requêtes trouvées
+nr-folder-all = Tous les dossiers
+nr-mode-all = Lectures et écritures
+nr-mode-read = Lectures
+nr-mode-write = Écritures
+nr-detail = Requête
+nr-connector = Connecteur
+nr-connector-add = Nouveau connecteur
+nr-connector-detail = Connecteur
+nr-connector-test = Tester
+nr-connector-test-ok = Le connecteur répond.
+nr-connectors-help = Chaque connecteur est une instance d'un système extérieur : son adresse et sa clé d'accès.
+nr-connectors-search = Chercher un nom, une adresse, une collection
+nr-connectors-empty = Aucun connecteur pour l'instant.
+nr-key-set = Renseignée
+nr-key-missing = Manquante
+nr-key-missing-help = Pas encore de clé d'accès : un appel vers un système qui en demande une échoue.
+nr-calls-of-request = Filtrer les appels : cette requête
+nr-calls-of-connector = Ses appels
+nr-errors-of-connector = Ses erreurs
+nr-calls-period = Période
+nr-calls-period-all = 90 derniers jours
+nr-calls-period-day = Dernières 24 heures
+nr-calls-period-week = 7 derniers jours
+nr-calls-period-month = 30 derniers jours
+nr-calls-source-all = Tout appelant
+nr-calls-system-all = Tout connecteur
+nr-calls-collection-all = Toute collection
+nr-calls-request-all = Toute requête
+nr-calls-end-all = Tout résultat
+nr-calls-end-ok = Réussi
+nr-calls-end-failed = En erreur
+nr-calls-status = Statut
+nr-calls-rows = Lignes
+nr-calls-count = { $n ->
+    [one] 1 appel
+   *[other] { $n } appels
+}, { $failed } en erreur
+nr-calls-clear = { $n ->
+    [one] Effacer le filtre
+   *[other] Effacer les { $n } filtres
+}
+nr-call-detail = Appel
+nr-call-failed = Pourquoi il a échoué
+nr-call-open-request = Ouvrir la requête
+nr-call-same-request = Même requête
+nr-call-same-flow = Même flow
+nr-call-same-caller = Même appelant
+nr-call-same-connector = Même connecteur
+nr-node-search = Chercher une requête ou ouvrir une collection
+nr-node-back = Retour depuis { $name }
+nr-node-change = Changer
+nr-node-other-address = Une autre adresse
+nr-node-instance-help = La requête nomme son connecteur. Un autre connecteur de la collection, ou une adresse pour ce nœud seul, l'envoie ailleurs.
 flows-palette-named-request = Requête nommée
 flows-palette-named-request-help = Appelle un système extérieur : une requête enregistrée dans l'organisation, ou écrite dans le nœud.
 flow-status-named-request-ok = Système extérieur : appels aboutis

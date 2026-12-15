@@ -20,6 +20,12 @@ pub struct ExternalCall {
     pub system: String,
     /// Name of the request, the step or the operation.
     pub request: String,
+    /// Id of the named request played, empty for one written in a node or a step.
+    #[serde(default)]
+    pub request_id: String,
+    /// Collection of that request (D1290), empty without one.
+    #[serde(default)]
+    pub collection: String,
     pub version: Option<i32>,
     /// It may change something at the other end.
     pub writes: bool,

@@ -1174,7 +1174,7 @@ fn open_hit(
                 k if k == r::KIND_APP => {
                     navigator.push(Route::Apps {});
                 }
-                k if k == r::KIND_NAMED_REQUEST => {
+                k if k == r::KIND_NAMED_REQUEST || k == r::KIND_NAMED_REQUEST_COLLECTION => {
                     navigator.push(Route::NamedRequests { id: hit.id.clone() });
                 }
                 k if k == r::KIND_RULE => {

@@ -4771,6 +4771,9 @@ err-named-request-version-conflict = Someone saved this request after you opened
 err-named-request-connector-missing = No connector named “{ $connector }” fits this request: create it, or check its name and kind.
 err-named-request-page-too-large = One page is too big for a request (500 rows, 1 MiB): ask for smaller pages.
 err-named-request-in-use = “{ $name }” (deployed flow or pipeline) uses this request: change it there first.
+err-named-request-collection-not-found = This collection no longer exists.
+err-named-request-collection-name-taken = Another collection of this organization has this name.
+err-named-request-collection-not-empty = This collection still holds { $requests } requests and serves { $connectors } connectors: move or delete them first.
 err-named-request-unset = Pick a saved request, or write one here.
 err-named-request-invalid = The request written here is not complete: { $message }.
 err-named-request-unresolved = This request no longer exists at this version: pick it again.
@@ -8756,7 +8759,6 @@ nr-edit = Edit the request
 nr-empty = No named request yet. Write one on your Tables or on a connector, or install a pack that brings some.
 nr-none-found = No request matches these filters.
 nr-pick = Pick a request on the left to see it and try it.
-nr-tab-requests = Requests
 nr-tab-calls = Outside calls
 nr-version = version { $n }
 nr-from-pack = from the { $pack } pack
@@ -8836,10 +8838,7 @@ nr-result-more = Read on
 nr-result-no-next = This source cannot resume: narrow the request with a parameter.
 nr-calls-help = One line per call that left your organization, kept 90 days. It never holds a value nor an address.
 nr-calls-empty = No call left for an outside system in the last 90 days.
-nr-calls-filter = Exact name of the system, then Enter
-nr-calls-only-writes = Only writes
 nr-calls-at = When
-nr-calls-system = System
 nr-calls-source = Called by
 nr-calls-end = Result
 nr-calls-duration = Duration
@@ -8903,6 +8902,102 @@ nr-node-after-help = msg.next holds the resume point when rows are left. Loop th
 nr-node-on-error = If the call fails
 nr-node-on-error-reject = The message stops here
 nr-node-on-error-passthrough = The message goes on, with the reason in msg.error
+nr-tab-collections = Collections
+nr-tab-connectors = Connectors
+nr-collection = Collection
+nr-collection-add = New collection
+nr-collection-edit = Rename the collection
+nr-collection-rename = Rename
+nr-collection-none = No collection
+nr-collection-no-connector = None yet
+nr-collection-summary = { $n ->
+    [one] 1 request, on { $names }
+   *[other] { $n } requests, on { $names }
+}
+nr-collection-summary-none = { $n ->
+    [one] 1 request, no connector yet
+   *[other] { $n } requests, no connector yet
+}
+nr-collection-needs-connector = No connector serves this collection yet: its requests cannot leave.
+nr-collection-empty = This collection holds no request yet.
+nr-collections-empty = No collection yet. A collection groups the requests of one outside system.
+nr-collection-delete-title = Delete the collection
+nr-collection-delete-message = Delete { $name }? Only an empty collection can go: move or delete its requests and connectors first.
+nr-col-requests = Requests
+nr-col-connectors = Connectors
+nr-col-origin = Origin
+nr-col-used-by = Used by
+nr-col-request = Request
+nr-col-mode = Action
+nr-col-address = Address
+nr-col-key = Access key
+nr-origin-all = All origins
+nr-origin-pack = Pack
+nr-origin-org = Organization
+nr-served-all = With or without a connector
+nr-served-yes = With a connector
+nr-served-no = Without a connector
+nr-served-help = The connector serves the requests of this collection. A flow node can pick it.
+nr-flows = { $n ->
+    [0] No flow
+    [one] 1 flow
+   *[other] { $n } flows
+}
+nr-search = Search a name, a path, a folder
+nr-found-requests = Requests found
+nr-folder-all = All folders
+nr-mode-all = Reads and writes
+nr-mode-read = Reads
+nr-mode-write = Writes
+nr-detail = Request
+nr-connector = Connector
+nr-connector-add = New connector
+nr-connector-detail = Connector
+nr-connector-test = Test
+nr-connector-test-ok = The connector answers.
+nr-connectors-help = Each connector is one instance of an outside system: its address and its access key.
+nr-connectors-search = Search a name, an address, a collection
+nr-connectors-empty = No connector yet.
+nr-key-set = Set
+nr-key-missing = Missing
+nr-key-missing-help = No access key yet: a call on a system that asks for one fails.
+nr-calls-of-request = Filter the calls: this request
+nr-calls-of-connector = Its calls
+nr-errors-of-connector = Its errors
+nr-calls-period = Period
+nr-calls-period-all = Last 90 days
+nr-calls-period-day = Last 24 hours
+nr-calls-period-week = Last 7 days
+nr-calls-period-month = Last 30 days
+nr-calls-source-all = Any caller
+nr-calls-system-all = Any connector
+nr-calls-collection-all = Any collection
+nr-calls-request-all = Any request
+nr-calls-end-all = Any result
+nr-calls-end-ok = Succeeded
+nr-calls-end-failed = Failed
+nr-calls-status = Status
+nr-calls-rows = Rows
+nr-calls-count = { $n ->
+    [one] 1 call
+   *[other] { $n } calls
+}, { $failed } failed
+nr-calls-clear = { $n ->
+    [one] Clear the filter
+   *[other] Clear the { $n } filters
+}
+nr-call-detail = Call
+nr-call-failed = Why it failed
+nr-call-open-request = Open the request
+nr-call-same-request = Same request
+nr-call-same-flow = Same flow
+nr-call-same-caller = Same caller
+nr-call-same-connector = Same connector
+nr-node-search = Search a request or open a collection
+nr-node-back = Back from { $name }
+nr-node-change = Change
+nr-node-other-address = Another address
+nr-node-instance-help = The request names its connector. Another connector of the collection, or an address for this node only, sends it elsewhere.
 flows-palette-named-request = Named request
 flows-palette-named-request-help = Calls an outside system: a request saved in the organization, or one written in the node.
 flow-status-named-request-ok = Outside system: calls answered

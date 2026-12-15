@@ -6687,6 +6687,10 @@
       "Connector": {
         "description": "A connector as read: never its password (R4, R16).",
         "properties": {
+          "collection": {
+            "description": "The collection of named requests it serves (D1292): the id of one of the org's,\nor the key of a pack; empty = none.",
+            "type": "string"
+          },
           "created_at": {
             "format": "date-time",
             "type": "string"
@@ -6773,6 +6777,10 @@
       "ConnectorInput": {
         "description": "A connector as written. An absent `password` keeps the current one.",
         "properties": {
+          "collection": {
+            "description": "The collection of named requests it serves (D1292); empty = none.",
+            "type": "string"
+          },
           "database": {
             "type": "string"
           },
@@ -10272,6 +10280,10 @@
             "format": "date-time",
             "type": "string"
           },
+          "collection": {
+            "description": "Collection of that request (D1290), empty without one.",
+            "type": "string"
+          },
           "duration_ms": {
             "format": "int64",
             "type": [
@@ -10296,6 +10308,10 @@
           },
           "request": {
             "description": "Name of the request, the step or the operation.",
+            "type": "string"
+          },
+          "request_id": {
+            "description": "Id of the named request played, empty for one written in a node or a step.",
             "type": "string"
           },
           "rows": {
@@ -18964,6 +18980,10 @@
       "NamedQuery": {
         "additionalProperties": false,
         "properties": {
+          "collection": {
+            "description": "The collection it lives in: the id of one of the org's, or the key of its pack\n(D1290). Kept on the request, never in a version.",
+            "type": "string"
+          },
           "connector": {
             "description": "Name of the connector it runs on; empty = the Tables of the org.",
             "type": "string"
@@ -18972,7 +18992,7 @@
             "type": "string"
           },
           "folder": {
-            "description": "Where the lists show it, `GitLab/v4/CI` (D1233). Display only.",
+            "description": "Where the lists show it inside its collection, `v4/CI` (D1233). Display only.",
             "type": "string"
           },
           "graphql": {
@@ -19066,9 +19086,88 @@
         ],
         "description": "A named query of an installed pack."
       },
+      "NamedRequestCollection": {
+        "description": "A collection of named requests (D1290): one of the org's, or a pack's.",
+        "properties": {
+          "connectors": {
+            "description": "Names of the connectors of the org that serve it (D1292).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": {
+            "type": "string"
+          },
+          "flows": {
+            "description": "Flows whose latest version plays one of its requests.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "description": "A UUID, or the key of the pack.",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "names": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "A pack's name by language.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "pack": {
+            "description": "The pack it comes from: its requests follow the pack, read only.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "requests": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "requests",
+          "connectors",
+          "flows"
+        ],
+        "type": "object"
+      },
+      "NamedRequestCollectionInput": {
+        "additionalProperties": false,
+        "description": "The name and the description of a collection of the org.",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
       "NamedRequestCopy": {
         "description": "Copies a pack's query into the org (D1169).",
         "properties": {
+          "collection": {
+            "description": "Collection of the org it goes to; absent = the one named like the pack, made if\nmissing (D1290).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "id": {
             "description": "`<pack>.<key>`.",
             "type": "string"
@@ -19167,6 +19266,13 @@
             "description": "Required by an `http` or `graphql` write: the call leaves for good.",
             "type": "boolean"
           },
+          "connector": {
+            "description": "Another connector of the org than the one the request names (D1291).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "params": {
             "type": "object"
           },
@@ -19232,6 +19338,11 @@
           },
           {
             "properties": {
+              "flows": {
+                "description": "Flows whose latest version plays it; filled in lists only.",
+                "format": "int64",
+                "type": "integer"
+              },
               "id": {
                 "description": "A UUID, or `<pack>.<key>` for a pack's query.",
                 "type": "string"
@@ -25162,6 +25273,42 @@
             "description": "Items of this page.",
             "items": {
               "$ref": "#/components/schemas/NamedQueryView"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
+      "Paginated_NamedRequestCollection": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/NamedRequestCollection"
             },
             "type": "array"
           }
@@ -66078,7 +66225,7 @@
     },
     "/api/v1/external-calls": {
       "get": {
-        "description": "One line per call that left the org for an outside system, from a flow, a pipeline, a test or a write-back, the latest first, for 90 days (pipelines.md D1238). It never holds a value, a row nor an address. Requires `external-calls:read`. Paginated (`limit`/`offset`).",
+        "description": "One line per call that left the org for an outside system, from a flow, a pipeline, a test or a write-back, the latest first, for 90 days (pipelines.md D1238). It never holds a value, a row nor an address. Filtered by period, caller, connector, collection, request, read or write and result (D1293). Requires `external-calls:read`. Paginated (`limit`/`offset`).",
         "operationId": "external_calls_list",
         "parameters": [
           {
@@ -66106,6 +66253,62 @@
             "name": "system",
             "required": false,
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Who called: `flow:<id>`, `pipeline:<key>`, `user:<id>`, `write_back:<consumer>`.",
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Id of a collection: a UUID, or the key of a pack.",
+            "in": "query",
+            "name": "collection",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Id of a named request.",
+            "in": "query",
+            "name": "request",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "`true`: the calls that failed; `false`: those that ended well.",
+            "in": "query",
+            "name": "failed",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Calls at or after this instant.",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Calls before this instant.",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "format": "date-time",
               "type": "string"
             }
           },
@@ -87203,10 +87406,10 @@
         "x-pnex-as-of": "current_only"
       }
     },
-    "/api/v1/named-requests": {
+    "/api/v1/named-request-collections": {
       "get": {
-        "description": "The requests the org saved and those of its installed packs, on a connector or on the tables of the org (no `connector`), by folder then name (pipelines.md D1160, D1233, D1240). A pack's request has `pack` and no `version`: it follows its pack. Requires `named-requests:run`. Paginated (`limit`/`offset`), filtered by `label` (D218, the requests of the org only) and `search`.",
-        "operationId": "named_requests_list",
+        "description": "The collections of the org, empty ones included, then one per installed pack that ships requests (pipelines.md D1290). Each says how many requests it holds, the connectors that serve it and the flows that play it. Requires `named-requests:run`. Paginated (`limit`/`offset`), filtered by `search` on the name.",
+        "operationId": "named_request_collections_list",
         "parameters": [
           {
             "description": "Id of the selected organisation; the caller must be a member.",
@@ -87249,6 +87452,387 @@
             "description": "Part of the name (case-insensitive).",
             "in": "query",
             "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_NamedRequestCollection"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `named-requests:run`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the collections of named requests",
+        "tags": [
+          "named-requests"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "post": {
+        "description": "Makes an empty collection of the org (D1290). Requires `named-requests:write`.",
+        "operationId": "named_request_collections_create",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NamedRequestCollectionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NamedRequestCollection"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `named-requests:write`): the caller's role does not grant it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`named-request-collection-name-taken`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a collection of named requests",
+        "tags": [
+          "named-requests"
+        ]
+      }
+    },
+    "/api/v1/named-request-collections/{collection}": {
+      "delete": {
+        "description": "Deletes a collection of the org that holds no request and serves no connector (D1290). Requires `named-requests:delete`.",
+        "operationId": "named_request_collections_delete",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Collection id (UUID)",
+            "in": "path",
+            "name": "collection",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `named-requests:delete`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`named-request-collection-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`named-request-collection-not-empty`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete an empty collection of named requests",
+        "tags": [
+          "named-requests"
+        ]
+      },
+      "patch": {
+        "description": "Changes the name and the description of a collection of the org. Its requests keep their versions, so no flow changes (D1290). A pack's collection cannot change. Requires `named-requests:write`.",
+        "operationId": "named_request_collections_update",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Collection id (UUID)",
+            "in": "path",
+            "name": "collection",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NamedRequestCollectionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NamedRequestCollection"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `named-requests:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`named-request-collection-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`named-request-collection-name-taken`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename a collection of named requests",
+        "tags": [
+          "named-requests"
+        ]
+      }
+    },
+    "/api/v1/named-requests": {
+      "get": {
+        "description": "The requests the org saved and those of its installed packs, on a connector or on the tables of the org (no `connector`), by folder then name (pipelines.md D1160, D1233, D1240). A pack's request has `pack` and no `version`: it follows its pack. `flows` counts the flows whose latest version plays it. Requires `named-requests:run`. Paginated (`limit`/`offset`), filtered by `collection` (D1290), `label` (D218, the requests of the org only) and `search`.",
+        "operationId": "named_requests_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Label filter `name` / `name:value` (D218), several comma-separated terms all required.",
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Words that must all be in the name, folder, connector, path or description, accents\nand case aside.",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Id of a collection: a UUID, or the key of a pack (D1290).",
+            "in": "query",
+            "name": "collection",
             "required": false,
             "schema": {
               "type": "string"

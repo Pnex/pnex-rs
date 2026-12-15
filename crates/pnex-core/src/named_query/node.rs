@@ -20,6 +20,13 @@ pub struct SavedRequest {
     /// Pinned for a request of the org; a pack's follows its pack (D1163).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub version: Option<i32>,
+    /// Another connector of the org than the one the request names: a second instance
+    /// of the same system (D1291).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub connector: Option<String>,
+    /// An address of its own instead of a connector, for this node only (D1291).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target: Option<DirectTarget>,
 }
 
 /// How a request written in the node proves who it is. Values go to the vault on save.
@@ -202,6 +209,24 @@ pub struct NamedRequestConfig {
 }
 
 impl NamedRequestConfig {
+    /// The address of its own the node calls, written with a request or with a saved one.
+    pub fn target(&self) -> Option<&DirectTarget> {
+        match (&self.saved, &self.inline) {
+            (Some(s), _) => s.target.as_ref(),
+            (None, Some(i)) => i.target.as_ref(),
+            (None, None) => None,
+        }
+    }
+
+    /// Mutable twin of [`Self::target`].
+    pub fn target_mut(&mut self) -> Option<&mut DirectTarget> {
+        match (&mut self.saved, &mut self.inline) {
+            (Some(s), _) => s.target.as_mut(),
+            (None, Some(i)) => i.target.as_mut(),
+            (None, None) => None,
+        }
+    }
+
     /// Save validation, without the database: the saved request is checked at deploy.
     pub fn check(&self) -> Option<(&'static str, String)> {
         match (&self.saved, &self.inline) {
@@ -209,7 +234,19 @@ impl NamedRequestConfig {
                 "named_request_invalid",
                 "a saved request or one written here, not both".into(),
             )),
-            (Some(s), None) if !s.id.trim().is_empty() => None,
+            (Some(s), None) if !s.id.trim().is_empty() => {
+                let mut out = Vec::new();
+                if let Some(t) = &s.target {
+                    t.violations(&mut out);
+                    if s.connector.is_some() {
+                        out.push("connector mismatch".into());
+                    }
+                }
+                if s.connector.as_deref().is_some_and(|c| c.trim().is_empty()) {
+                    out.push("connector invalid".into());
+                }
+                out.into_iter().next().map(|v| ("named_request_invalid", v))
+            }
             (None, Some(i)) => i
                 .violations()
                 .into_iter()
@@ -266,6 +303,24 @@ mod tests {
                 .unwrap()
                 .0,
             "named_request_invalid"
+        );
+        // A saved request on another connector, or on an address of its own.
+        assert_eq!(
+            code(json!({"saved": {"id": "gitlab.pipelines", "connector": "gitlab_onprem"}})),
+            None
+        );
+        let saved = |v: Value| code(json!({ "saved": v })).unwrap().1;
+        assert_eq!(
+            saved(json!({"id": "a.b", "target": {"url": "https://{{h}}/a"}})),
+            "url invalid"
+        );
+        assert_eq!(
+            saved(json!({"id": "a.b", "connector": "c", "target": {"url": "https://a.example"}})),
+            "connector mismatch"
+        );
+        assert_eq!(
+            saved(json!({"id": "a.b", "connector": " "})),
+            "connector invalid"
         );
         let wrong = |v: Value| code(json!({"inline": v})).unwrap().1;
         let def = json!({"name": "", "kind": "http", "request": {"path": ""}});

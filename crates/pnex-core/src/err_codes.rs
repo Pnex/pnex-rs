@@ -872,6 +872,12 @@ pub const NAMED_REQUEST_CONNECTOR_MISSING: &str = "named-request-connector-missi
 pub const NAMED_REQUEST_PAGE_TOO_LARGE: &str = "named-request-page-too-large";
 /// A deployed flow plays it (args `flow`).
 pub const NAMED_REQUEST_IN_USE: &str = "named-request-in-use";
+/// No collection of this id in the org (D1290).
+pub const NAMED_REQUEST_COLLECTION_NOT_FOUND: &str = "named-request-collection-not-found";
+/// Another collection of the org has this name (D1290).
+pub const NAMED_REQUEST_COLLECTION_NAME_TAKEN: &str = "named-request-collection-name-taken";
+/// A collection still holds requests or serves a connector (D1290).
+pub const NAMED_REQUEST_COLLECTION_NOT_EMPTY: &str = "named-request-collection-not-empty";
 /// The query names a table or an object type that does not exist (`args.table`).
 pub const ANALYSIS_TABLE_UNKNOWN: &str = "analysis-table-unknown";
 /// The query is not one read-only statement the engine accepts (`args.reason`).
@@ -1545,6 +1551,9 @@ pub const ALL: &[&str] = &[
     NAMED_REQUEST_CONNECTOR_MISSING,
     NAMED_REQUEST_PAGE_TOO_LARGE,
     NAMED_REQUEST_IN_USE,
+    NAMED_REQUEST_COLLECTION_NOT_FOUND,
+    NAMED_REQUEST_COLLECTION_NAME_TAKEN,
+    NAMED_REQUEST_COLLECTION_NOT_EMPTY,
     ANALYSIS_TABLE_UNKNOWN,
     ANALYSIS_SQL_INVALID,
     ANALYSIS_TIMEOUT,

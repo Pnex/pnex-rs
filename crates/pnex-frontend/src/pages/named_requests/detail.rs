@@ -1,22 +1,26 @@
-//! One named request: what it does, its versions, and a try with values.
+//! One named request in the panel beside its collection: what it does, its versions, and
+//! a try with values, on the connector picked (D1291).
 
 use std::collections::BTreeMap;
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::named_query::{
-    NamedQuery, NamedRequestResult, NamedRequestTest, NamedRequestView, QueryKind, QueryMode,
+    NamedQuery, NamedRequestCollection, NamedRequestResult, NamedRequestTest, NamedRequestView,
+    QueryKind, QueryMode,
 };
-use pnex_core::resources::{LabelSet, KIND_NAMED_REQUEST};
+use pnex_core::resources::KIND_NAMED_REQUEST;
 
 use super::editor::Editor;
 use crate::api;
 use crate::api::error_i18n::localize;
+use crate::api::named_requests::CallFilter;
 use crate::components::confirm::ConfirmDialog;
 use crate::components::labels_editor::{LabelChips, LabelsButton};
 use crate::components::named_request::{system, typed, ResultPanel, ValueField, Verb};
 use crate::components::ui::{
-    BTN_DANGER, BTN_PRIMARY, BTN_SECONDARY_SM, FIELD_ERROR, FIELD_HELP, PANEL,
+    BTN_DANGER, BTN_GHOST, BTN_PRIMARY, BTN_SECONDARY_SM, FIELD_ERROR, FIELD_HELP, FIELD_LABEL,
+    INPUT, PANEL,
 };
 use crate::components::versions_drawer::{VersionRow, VersionsDrawer};
 use crate::state::access::can;
@@ -29,8 +33,11 @@ fn text(q: &NamedQuery) -> String {
 #[component]
 pub(super) fn Detail(
     request: NamedRequestView,
-    labels: LabelSet,
+    /// Connectors that serve its collection: where a try may go.
+    connectors: Vec<String>,
+    collections: Vec<NamedRequestCollection>,
     folders: Vec<String>,
+    on_calls: EventHandler<CallFilter>,
     /// Something changed; the id to show next when it is another one.
     on_changed: EventHandler<Option<String>>,
 ) -> Element {
@@ -38,6 +45,13 @@ pub(super) fn Detail(
     let mut editing = use_signal(|| None::<NamedQuery>);
     let mut removing = use_signal(|| false);
     let mut versions = use_signal(|| false);
+    let own_id = request.version.map(|_| request.id.clone());
+    let labels = crate::components::labels_editor::use_row_labels(KIND_NAMED_REQUEST, move || {
+        own_id.clone().into_iter().collect()
+    })
+    .get(&request.id)
+    .cloned()
+    .unwrap_or_default();
     let q = request.query.clone();
     let own = request.version;
     let can_write = can("named-requests:write");
@@ -56,7 +70,10 @@ pub(super) fn Detail(
             .unwrap_or_default(),
     };
     rsx! {
-        section { class: "{PANEL} min-w-0 divide-y divide-line",
+        aside {
+            class: "{PANEL} flex min-w-0 max-w-xl flex-[1_1_380px] flex-col divide-y divide-line",
+            "aria-label": t!("nr-detail"),
+            "data-testid": "nr-detail",
             div { class: "space-y-3 p-4",
                 div { class: "flex flex-wrap items-start justify-between gap-3",
                     div { class: "min-w-0",
@@ -142,12 +159,33 @@ pub(super) fn Detail(
                 }
             }
             if can("named-requests:run") {
-                Try { id: id.clone(), query: q.clone() }
+                Try { id: id.clone(), query: q.clone(), connectors }
+            }
+            if can("external-calls:read") {
+                div { class: "p-4",
+                    button {
+                        class: BTN_GHOST,
+                        r#type: "button",
+                        onclick: {
+                            let id = id.clone();
+                            move |_| {
+                                on_calls
+                                    .call(CallFilter {
+                                        request: id.clone(),
+                                        ..Default::default()
+                                    })
+                            }
+                        },
+                        {t!("nr-calls-of-request")}
+                    }
+                }
             }
         }
         if let (Some(from), Some(version)) = (editing(), own) {
             Editor {
                 initial: Some((id.clone(), version, from)),
+                collection: q.collection.clone(),
+                collections,
                 folders,
                 on_close: move |_| editing.set(None),
                 on_saved: move |_| {
@@ -235,8 +273,13 @@ fn Versions(
 
 /// A try of the request as it is saved (D1166).
 #[component]
-fn Try(id: String, query: NamedQuery) -> Element {
+fn Try(id: String, query: NamedQuery, connectors: Vec<String>) -> Element {
     let mut values = use_signal(BTreeMap::<String, String>::new);
+    // The connector the request names comes first; another one serves the same system.
+    let named = query.connector.clone();
+    let mut on = use_signal(move || named);
+    let mut choices = vec![query.connector.clone()];
+    choices.extend(connectors.into_iter().filter(|c| *c != query.connector));
     let mut sure = use_signal(|| false);
     let mut busy = use_signal(|| false);
     let mut result = use_signal(|| None::<NamedRequestResult>);
@@ -253,6 +296,7 @@ fn Try(id: String, query: NamedQuery) -> Element {
                 .is_none_or(|v| v.trim().is_empty())
     });
     let for_run = params.clone();
+    let for_default = query.connector.clone();
     let run = use_callback(move |after: Option<String>| {
         let input = NamedRequestTest {
             version: None,
@@ -265,6 +309,7 @@ fn Try(id: String, query: NamedQuery) -> Element {
                 .collect(),
             after,
             confirm: sure(),
+            connector: Some(on()).filter(|c| !c.is_empty() && *c != for_default),
         };
         let id = id.clone();
         busy.set(true);
@@ -285,6 +330,24 @@ fn Try(id: String, query: NamedQuery) -> Element {
     rsx! {
         div { class: "space-y-4 p-4",
             h3 { class: "text-base font-semibold text-ink", {t!("nr-try")} }
+            if !query.on_tables() && choices.len() > 1 {
+                div {
+                    label { class: FIELD_LABEL, r#for: "nr-try-connector", {t!("nr-connector")} }
+                    select {
+                        id: "nr-try-connector",
+                        class: INPUT,
+                        onchange: move |e| on.set(e.value()),
+                        for c in choices.iter() {
+                            option {
+                                key: "{c}",
+                                value: "{c}",
+                                selected: *c == on(),
+                                "{c}"
+                            }
+                        }
+                    }
+                }
+            }
             if !params.is_empty() {
                 div { class: "grid gap-4 sm:grid-cols-2",
                     for p in params.iter().cloned() {

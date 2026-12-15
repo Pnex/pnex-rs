@@ -39,14 +39,14 @@ pub struct GraphWriter<'a> {
 
 fn target(kind: &FlowNodeKind) -> Option<&DirectTarget> {
     match kind {
-        FlowNodeKind::NamedRequest { config } => config.inline.as_ref()?.target.as_ref(),
+        FlowNodeKind::NamedRequest { config } => config.target(),
         _ => None,
     }
 }
 
 fn target_mut(kind: &mut FlowNodeKind) -> Option<&mut DirectTarget> {
     match kind {
-        FlowNodeKind::NamedRequest { config } => config.inline.as_mut()?.target.as_mut(),
+        FlowNodeKind::NamedRequest { config } => config.target_mut(),
         _ => None,
     }
 }

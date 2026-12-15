@@ -303,6 +303,10 @@ pub struct Connector {
     pub webhook: Option<WebhookSettings>,
     /// Whether a password is set.
     pub has_password: bool,
+    /// The collection of named requests it serves (D1292): the id of one of the org's,
+    /// or the key of a pack; empty = none.
+    #[serde(default)]
+    pub collection: String,
     pub version: i32,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub created_at: String,
@@ -336,6 +340,9 @@ pub struct ConnectorInput {
     pub webhook: Option<WebhookSettings>,
     #[serde(default)]
     pub password: Option<SecretFieldInput>,
+    /// The collection of named requests it serves (D1292); empty = none.
+    #[serde(default)]
+    pub collection: String,
     /// The version read, on an update.
     #[serde(default)]
     pub expected_version: Option<i32>,
@@ -383,6 +390,7 @@ impl From<PackConnector> for ConnectorInput {
             rest: c.rest,
             webhook: c.webhook,
             password: None,
+            collection: String::new(),
             expected_version: None,
         }
     }
@@ -575,6 +583,7 @@ mod tests {
             rest: None,
             webhook: None,
             password: None,
+            collection: String::new(),
             expected_version: None,
         }
     }

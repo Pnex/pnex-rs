@@ -3,8 +3,9 @@
 
 use pnex_core::external_calls::ExternalCall;
 use pnex_core::named_query::{
-    NamedQuery, NamedRequestCopy, NamedRequestResult, NamedRequestTest, NamedRequestUpdate,
-    NamedRequestVersion, NamedRequestView,
+    NamedQuery, NamedRequestCollection, NamedRequestCollectionInput, NamedRequestCopy,
+    NamedRequestResult, NamedRequestTest, NamedRequestUpdate, NamedRequestVersion,
+    NamedRequestView,
 };
 use pnex_core::Paginated;
 use reqwest::Method;
@@ -18,10 +19,55 @@ fn body(v: &impl serde::Serialize) -> Option<serde_json::Value> {
     Some(serde_json::to_value(v).unwrap_or_default())
 }
 
-/// `label`: D218 filter, empty = all; the requests of the packs carry none.
-pub async fn list(label: &str, search: &str) -> Result<Vec<NamedRequestView>, ApiError> {
-    let query = client::filter_query(&[("label", Some(label)), ("search", Some(search))]);
+/// `label`: D218 filter, empty = all; the requests of the packs carry none. `collection`:
+/// an id, empty = every collection.
+pub async fn list(
+    collection: &str,
+    label: &str,
+    search: &str,
+) -> Result<Vec<NamedRequestView>, ApiError> {
+    let query = client::filter_query(&[
+        ("collection", Some(collection)),
+        ("label", Some(label)),
+        ("search", Some(search)),
+    ]);
     client::request_all(&format!("{BASE}{query}")).await
+}
+
+pub async fn get(id: &str) -> Result<NamedRequestView, ApiError> {
+    client::request(Method::GET, &format!("{BASE}/{id}"), None).await
+}
+
+/// One page of the requests that match `search`, for a picker.
+pub async fn search(search: &str, limit: i64) -> Result<Paginated<NamedRequestView>, ApiError> {
+    let limit = limit.to_string();
+    let query = client::filter_query(&[("search", Some(search)), ("limit", Some(&limit))]);
+    client::request(Method::GET, &format!("{BASE}{query}"), None).await
+}
+
+const COLLECTIONS: &str = "/api/v1/named-request-collections";
+
+pub async fn collections() -> Result<Vec<NamedRequestCollection>, ApiError> {
+    client::request_all(COLLECTIONS).await
+}
+
+/// `id`: the collection to rename, absent to make one.
+pub async fn save_collection(
+    id: Option<&str>,
+    input: &NamedRequestCollectionInput,
+) -> Result<NamedRequestCollection, ApiError> {
+    match id {
+        Some(id) => {
+            client::request(Method::PATCH, &format!("{COLLECTIONS}/{id}"), body(input)).await
+        }
+        None => client::request(Method::POST, COLLECTIONS, body(input)).await,
+    }
+}
+
+pub async fn delete_collection(id: &str) -> Result<(), ApiError> {
+    client::request_opt::<serde_json::Value>(Method::DELETE, &format!("{COLLECTIONS}/{id}"), None)
+        .await
+        .map(|_| ())
 }
 
 /// `known`: the id and the version read, absent for a new request.
@@ -45,6 +91,7 @@ pub async fn copy(id: &str) -> Result<NamedRequestView, ApiError> {
     let input = NamedRequestCopy {
         id: id.into(),
         name: None,
+        collection: None,
     };
     client::request(Method::POST, &format!("{BASE}/copy"), body(&input)).await
 }
@@ -63,17 +110,37 @@ pub async fn test(id: &str, input: &NamedRequestTest) -> Result<NamedRequestResu
     client::request(Method::POST, &format!("{BASE}/{id}/test"), body(input)).await
 }
 
+/// Which calls a page of the journal keeps; empty = all.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct CallFilter {
+    /// `""`, `true` (writes) or `false` (reads).
+    pub writes: String,
+    pub system: String,
+    /// `flow:<id>`, `pipeline:<key>`, `user:<id>`.
+    pub source: String,
+    pub collection: String,
+    pub request: String,
+    /// `""`, `true` (failed) or `false` (ended well).
+    pub failed: String,
+    /// RFC 3339.
+    pub from: String,
+}
+
 /// One page of the journal, the latest calls first.
 pub async fn calls(
-    writes_only: bool,
-    system: &str,
+    f: &CallFilter,
     limit: i64,
     offset: i64,
 ) -> Result<Paginated<ExternalCall>, ApiError> {
     let (limit, offset) = (limit.to_string(), offset.to_string());
     let query = client::filter_query(&[
-        ("writes", writes_only.then_some("true")),
-        ("system", Some(system)),
+        ("writes", Some(&f.writes)),
+        ("system", Some(&f.system)),
+        ("source", Some(&f.source)),
+        ("collection", Some(&f.collection)),
+        ("request", Some(&f.request)),
+        ("failed", Some(&f.failed)),
+        ("from", Some(&f.from)),
         ("limit", Some(&limit)),
         ("offset", Some(&offset)),
     ]);

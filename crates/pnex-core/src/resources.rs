@@ -89,13 +89,15 @@ pub const KIND_ENVIRONMENT: &str = "environment";
 pub const KIND_APP: &str = "app";
 pub const KIND_RULE: &str = "rule";
 pub const KIND_NAMED_REQUEST: &str = "named_request";
+/// A collection of named requests of the org (pipelines.md D1290).
+pub const KIND_NAMED_REQUEST_COLLECTION: &str = "named_request_collection";
 /// Labels need the object's own access first: a mailbox is labelled by
 /// whoever manages it (mail.md D454).
 pub const KIND_MAILBOX: &str = "mailbox";
 
 /// Label-only kinds (the ontology types — [`KINDS`] and org types — are
 /// labelable too, through the registry).
-pub const LABEL_ONLY_KINDS: [&str; 16] = [
+pub const LABEL_ONLY_KINDS: [&str; 17] = [
     KIND_FUNCTION,
     KIND_FIRMWARE_PROJECT,
     KIND_CONTROL,
@@ -111,6 +113,7 @@ pub const LABEL_ONLY_KINDS: [&str; 16] = [
     KIND_APP,
     KIND_RULE,
     KIND_NAMED_REQUEST,
+    KIND_NAMED_REQUEST_COLLECTION,
     KIND_MAILBOX,
 ];
 

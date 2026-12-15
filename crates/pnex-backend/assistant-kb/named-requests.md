@@ -4,23 +4,26 @@ title: Named requests and outside calls
 kind: feature
 pages: /named-requests
 nodes: named_request
-err_codes: named-request-not-found, named-request-name-taken, named-request-version-conflict, named-request-connector-missing, named-request-page-too-large, named-request-in-use, analysis-result-too-large
+err_codes: named-request-not-found, named-request-collection-not-found, named-request-collection-name-taken, named-request-collection-not-empty, named-request-name-taken, named-request-version-conflict, named-request-connector-missing, named-request-page-too-large, named-request-in-use, analysis-result-too-large
 tools: 
-tags: named request, request, api, rest, sql, graphql, http, connector, outside system, call, journal, requête nommée, appel sortant, système extérieur, dossier
+tags: named request, request, api, rest, sql, graphql, http, connector, outside system, call, journal, requête nommée, appel sortant, système extérieur, dossier, collection, instance, self-hosted
 ---
 A named request is one thing asked of an outside system (an SQL statement, an HTTP call or a GraphQL operation) or of the Tables of the organization (a read-only SELECT). It is written once, with its parameters, and a flow plays it by name. Open **Named requests** in the Automation group of the menu.
 
 ## What you can do
-- Browse the requests by folder (GitLab/v4/CI). A folder only sorts the display.
+- **Collections** tab: one line per collection, the requests of one system. A pack brings its own collection; your organization makes its own with **New collection**. A search there also lists the requests it finds in every collection.
+- Open a collection: its requests, filtered by folder (v4/CI) and by read or write. Click a request to open it in the panel on the right. A folder only sorts the display.
+- A collection is deleted only when empty: move or delete its requests and its connectors first.
+- **Connectors** tab: each connector is one instance of an outside system (its address and access key) and serves one collection. Two servers of the same service are two connectors on the same collection.
 - **New request** (needs the right to write named requests): pick a **System** (a connector, or **Tables of the organization**), write the request, declare its **Parameters**. `{{name}}` marks the place of a value, in the path, the URL parameters, the JSON body, the GraphQL variables or the SQL.
-- **Try it**: fill the parameters, then **Run**. A read shows its rows. An SQL write is run, counted, then undone. An HTTP or GraphQL write really leaves, so it asks you to confirm first.
+- **Try it**: pick the connector it goes to when several serve the collection, fill the parameters, then **Run**. A read shows its rows. An SQL write is run, counted, then undone. An HTTP or GraphQL write really leaves, so it asks you to confirm first.
 - **Versions**: every save is a version. A deployed flow keeps the version it was deployed with; the node says when a newer one is available.
 - A request that comes from a pack cannot be changed. **Copy to change it** makes one of your own.
-- **Outside calls** tab (administrators): every call that left the organization, with who called, the system, the result and the duration. It never shows a value nor an address, and nobody can turn it off.
+- **Outside calls** tab (administrators): every call that left the organization, with who called, the connector, the result and the duration. Filter by period, caller, connector, collection, request, read or write, and result. A call opens on the right: open its request, or show the calls of the same request, flow or connector. It never shows a value nor an address, and nobody can turn it off.
 
 ## In a flow
 The **Named request** node is the only node that calls an outside system or reads the rows of a Table. Two modes:
-- **Saved in the organization**: pick a request in the tree, then give its values: a fixed value, or a path in the message such as `$msg.payload.id`.
+- **Saved in the organization**: search in the box of the node. It lists the collections first; type to search every request (accents do not matter), arrows and Enter to pick. Then choose the **Connector**: the one the request names, another one of its collection (your own server of the same service), or **Another address** for this node only. Give its values: a fixed value, or a path in the message such as `$msg.payload.id`.
 - **Written here**: write the request in the node, at an address of your own (no connector, no administrator needed) on a connector of the organization (needs the right to write named requests), or on the **Tables of the organization** (needs the right to run analyses).
 
 Output: one message per row, or one message with the list. When rows are left, `msg.next` holds the point to resume from: give it back in **Resume the read from**.

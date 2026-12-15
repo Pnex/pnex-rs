@@ -448,6 +448,8 @@ async fn call(
         source: &out.source,
         system: &out.system,
         request: "",
+        request_id: "",
+        collection: "",
         version: None,
         writes,
         method: method.as_str(),

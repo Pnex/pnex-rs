@@ -3,8 +3,8 @@
 //! `/pipelines/tables/:id` the page of a table.
 
 mod board;
-mod connector_form;
-mod connectors;
+pub(crate) mod connector_form;
+pub(crate) mod connectors;
 mod graph;
 mod lineage;
 mod modes;

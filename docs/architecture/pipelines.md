@@ -1,4 +1,4 @@
-# Pipelines : ingestion, tables versionnées, connecteurs (D317–D358, D569–D578, D791–D797, D934–D1000, D1076–D1090, D1116–D1118, D1160–D1170, D1232–D1242)
+# Pipelines : ingestion, tables versionnées, connecteurs (D317–D358, D569–D578, D791–D797, D934–D1000, D1076–D1090, D1116–D1118, D1160–D1170, D1232–D1242, D1290–D1293)
 
 ## 1. Résumé
 
@@ -445,7 +445,7 @@ Un appel inconnu, sans secret, mal signé ou périmé reçoit le même `401 hook
 
 Une adresse privée reste refusée, même sous la politique `lan`, sauf hôte listé pour l'org par l'admin plateforme. La boucle locale et les métadonnées cloud restent refusées même listées (Q-P2). Un fichier entre par l'envoi en parties, `pnex dataset load` ou une URL. Le stockage cloud du client viendra par un connecteur (`catalog.md` D1199, à coder).
 
-#### Requêtes nommées sur un connecteur (D1160–D1170, D1232–D1239)
+#### Requêtes nommées sur un connecteur (D1160–D1170, D1232–D1239, D1290–D1293)
 
 État au code : la forme YAML, les versions, les routes, le nœud de flow, l'écran et le journal sont codés. L'étape de pipeline et le pack GitLab le sont aussi.
 
@@ -480,15 +480,25 @@ flowchart LR
 - **Droits** : `named-requests:run` (membre) joue une requête qui lit. `named-requests:write` (admin) enregistre ou modifie une requête, et joue une requête qui écrit chez le tiers. Un admin donne ce droit à une personne par l'IAM, sans lui donner les connecteurs (D1167, D1239).
 - **Un seul nœud HTTP** : `named_request` remplace `http_fetch`, sans compatibilité ni conversion (D1168, D1237).
 - **Écrite à la main** : un membre écrit sa requête dans le nœud, sans admin ni pack. Elle porte alors une `url` et son authentification, ses secrets au coffre. Citer un connecteur de l'org dans une requête écrite à la main demande `named-requests:write`, car le compte du connecteur agit (D1237, D1239).
-- **Journal** : chaque appel vers un système externe laisse une ligne, quel que soit le chemin. Personne ne peut le couper (D1238).
+- **Journal** : chaque appel vers un système externe laisse une ligne, quel que soit le chemin. Personne ne peut le couper (D1238). La ligne garde l'id de la requête et sa collection. Le journal se filtre par période, appelant, connecteur, collection, requête, action et résultat (D1293).
 - **Requête d'un pack** : elle suit la version du pack, et l'org ne la modifie pas. Une org peut la copier en requête d'org, puis modifier sa copie (D1169).
 - **Connecteur prêt à l'emploi** : le YAML d'un pack porte une section `connectors:`, à côté de `queries:`. La mise en service suit le premier diagramme ci-dessous. Une montée de version du pack n'écrase jamais ce connecteur (D1232).
-- **Dossier** : `folder` range une requête dans un arbre, pour l'affichage seulement (`GitLab/v4/CI`). L'écran et le nœud `named_request` montrent le même arbre. Un flow cite l'id et la version de la requête, jamais son dossier (D1233).
+- **Collection** : chaque requête d'org est dans une collection d'org, et une seule. Les requêtes d'un pack forment la collection du pack, dont l'id est la clé du pack. Une collection d'org peut être vide et porter des étiquettes (D1290).
+  - Une requête enregistrée sans collection va dans la collection qui porte le nom de son connecteur, ou `Tables`. PNeX crée cette collection si elle manque.
+  - La copie d'une requête de pack va dans la collection d'org qui porte le nom du pack, sauf si la copie en nomme une autre.
+  - Une collection se supprime seulement vide : ni requête, ni connecteur (409 `named-request-collection-not-empty`).
+- **Dossier** : `folder` range une requête dans sa collection, pour l'affichage seulement (`v4/CI`). Un flow cite l'id et la version de la requête, jamais son dossier (D1233).
+- **Connecteur d'une collection** : un connecteur sert une collection, ou aucune (`collection`). Plusieurs connecteurs servent la même collection : une instance par serveur du même service (D1292).
+- **Instance choisie dans le nœud** : le nœud `named_request` garde le connecteur de la requête, ou choisit un autre connecteur de l'org, ou une adresse à lui (`url` et authentification, secrets au coffre). Sur les Tables, aucun choix n'existe (D1291).
 - **Version de l'API** : chaque version de l'API du tiers a son dossier et ses requêtes. Le chemin de la requête porte cette version, pas `base_path`. Deux versions vivent ainsi sur un seul connecteur.
 - **Pagination** : une requête `http` ou `graphql` en `read` reprend la pagination de l'étape `connector` (`none`, `page`, `offset`, `cursor`, `link`). Le connecteur peut porter une pagination par défaut. `page_size` et `max_pages` acceptent un paramètre de la requête (D1234).
 - **Résultat coupé** : le nœud rend des pages entières et dit s'il en reste (D1235). Le second diagramme ci-dessous montre la reprise.
 - **Pipeline** : une étape `connector` cite une requête nommée `read` à version épinglée, ou garde sa requête en dur (D1170).
-- **Écran** : l'entrée « Requêtes nommées » du groupe Automatisation, à côté de Fonctions, car les flows et les pipelines s'en servent. Les connecteurs restent dans Pipelines (choix de Shan, 2026-12-11). Maquettes : https://claude.ai/artifact/21p7mGzW1i4oS9jTgh411a.
+- **Écran** : l'entrée « Requêtes nommées » du groupe Automatisation, à côté de Fonctions, car les flows et les pipelines s'en servent (choix de Shan, 2026-12-11). Trois onglets (choix de Shan, 2026-12-15, maquette https://claude.ai/artifact/HjXAyGCsHeuGpDfvTAy6mD) :
+  - Collections : la liste des collections. Une collection ouverte montre ses requêtes, et la requête choisie s'ouvre dans le panneau de droite.
+  - Connecteurs : les mêmes connecteurs que la page Pipelines, avec la collection que chacun sert.
+  - Appels sortants : le journal et ses filtres. Le panneau d'un appel ouvre la requête, ou filtre sur la même requête, le même flow ou le même connecteur.
+- **Choix dans le nœud** : une recherche dans le panneau du nœud, sans fenêtre. Elle montre d'abord les collections. Un texte cherche dans toutes les requêtes, sans tenir compte des accents.
 - **Tester** : un bouton de l'éditeur de requête joue la requête par le même chemin que le nœud, avec les mêmes plafonds. Il montre le résultat, le statut et la durée. Une requête `write` SQL tourne dans une transaction annulée et montre les lignes touchées. Une requête `write` HTTP demande une confirmation, car l'appel part chez le tiers (D1166).
 
 Mise en service d'un connecteur livré par un pack (D1232) :
@@ -1390,6 +1400,18 @@ Choix de Shan (2026-12-14), pas codé. Un nœud source parcourt une Table page p
 ### D1242 — Protection du temps réel et droits
 Choix de Shan (2026-12-14), pas codé. Les pages d'un consommateur passent derrière les événements des devices et des triggers. Les droits de qui déploie sont relus à chaque page. Un curseur sur une version purgée arrête le nœud, et un humain choisit la reprise. Un `table_consumer` déployé ajoute une arête Table → flow au lignage, comme `dataset_trigger` (D1089). Un pool de runtime séparé pour les flows de fond reste possible plus tard, sans changer le modèle.
 
+### D1290 — Collection de requêtes
+Une requête d'org est dans une seule collection d'org. Les requêtes d'un pack forment la collection du pack. La collection remplace le premier niveau du dossier. La migration a converti ce niveau, sinon le connecteur, sinon `Tables`.
+
+### D1291 — Le nœud choisit l'instance
+Le nœud `named_request` garde le connecteur de la requête, en choisit un autre, ou donne une adresse à lui. Le choix est dans la version du flow, et le deploy le vérifie (`named_request_invalid`).
+
+### D1292 — Un connecteur sert une collection
+`connectors.collection` vaut l'id d'une collection d'org, la clé d'un pack installé, ou rien. Un connecteur livré par un pack sert la collection du pack.
+
+### D1293 — Filtres du journal des appels
+La ligne du journal garde la requête et sa collection. `GET /external-calls` filtre par appelant, connecteur, collection, requête, action, résultat et période.
+
 ## 6. Interfaces
 
 ### 6.1 Document d'un pipeline du moteur
@@ -1630,7 +1652,7 @@ Le `write` d'un pipeline accepte `table.compact_sort` (D1125). Une compaction ou
 La purge des Tables supprime aussi, une fois par jour, les fichiers orphelins de plus de 7 jours. Un fichier est orphelin si sa Table ou sa transaction n'existe plus, si sa transaction est purgée, ou si sa transaction est validée sans lui. `storage_reconcile` reste en lecture seule pour les autres domaines.
 
 
-### 6.5 Requêtes nommées sur un connecteur (D1160–D1170, D1232–D1239)
+### 6.5 Requêtes nommées sur un connecteur (D1160–D1170, D1232–D1239, D1290–D1293)
 
 Forme d'une requête, dans un pack (`queries:`) ou dans le corps d'une route d'org. Les champs de D948 restent. `connector`, `kind`, `mode` et `request` sont nouveaux. Sans `connector`, la requête vise les Tables PNeX, comme aujourd'hui.
 
@@ -1751,7 +1773,11 @@ Routes (même cycle que `/functions`, D497) :
 | `PATCH /api/v1/named-requests/{request}` | Change le dossier, sans nouvelle version (D1233) | `named-requests:write` |
 | `POST /api/v1/named-requests/copy` | Copie une requête de pack en requête d'org (D1169) | `named-requests:write` |
 | `POST /api/v1/named-requests/{request}/test` | Tester : joue une version avec des valeurs, rend lignes, statut, durée (D1166) | `named-requests:run` |
-| `GET /api/v1/external-calls` | Journal des appels externes, du plus récent au plus ancien (`Paginated`, filtres `writes` et `system`) | `external-calls:read` (admin) |
+| `GET /api/v1/named-request-collections` | Collections de l'org, puis une par pack installé qui livre des requêtes, avec leurs comptes (`search`) | `named-requests:run` |
+| `POST /api/v1/named-request-collections` | Crée une collection d'org (409 `named-request-collection-name-taken`) | `named-requests:write` |
+| `PATCH /api/v1/named-request-collections/{collection}` | Renomme une collection d'org, ou change sa description | `named-requests:write` |
+| `DELETE /api/v1/named-request-collections/{collection}` | Supprime une collection vide (409 `named-request-collection-not-empty`) | `named-requests:delete` (admin) |
+| `GET /api/v1/external-calls` | Journal des appels externes, du plus récent au plus ancien (`Paginated`, filtres `writes`, `system`, `source`, `collection`, `request`, `failed`, `from`, `to`) | `external-calls:read` (admin) |
 | `POST /internal/flow/named-request` | Appel du nœud `named_request` par le runtime, jeton machine | `Machine` |
 
 - Le runtime des flows ne reçoit jamais un identifiant de connecteur. Le nœud appelle le backend, qui joue la requête et rend le résultat.
@@ -1834,6 +1860,8 @@ Sortie d'une lecture paginée : `{"rows": […], "truncated": true, "next": "…
 
 - Q-NQ1 à Q-NQ4 : tranchées par Shan le 2026-12-11 (D1167–D1170). Interfaces : §6.5.
 - Q-NQ5 : tranchée par Shan le 2026-12-13 (D1236).
+- Une étape `connector` de pipeline exige encore le connecteur que la requête nomme. Elle ne peut pas choisir une autre instance (D1291 vaut pour le nœud seul). Q-NQ6 : faut-il le même choix pour l'étape ?
+- La migration inverse de D1290 remet la collection en tête du dossier. Une requête sans dossier y reçoit le nom de sa collection.
 - Premier pack livré : `gitlab.yaml`, 12 requêtes de l'API REST v4, avec un test de rejeu. Les autres services suivent, un YAML chacun, après lecture de la documentation de leur API.
 - Avec le code, dans le même lot :
   - Page du guide utilisateur : écrire, tester et jouer une requête, par l'interface et par la CLI.

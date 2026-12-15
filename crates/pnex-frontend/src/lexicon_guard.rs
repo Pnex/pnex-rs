@@ -485,6 +485,19 @@ const RULES: &[Rule] = &[
         use_instead: "attribution (iam.md §3)",
         allowed_keys: &[],
     },
+    // D1290: the named requests of one system form a « collection », never a group.
+    Rule {
+        scope: Scope::Fr,
+        term: "groupe de requêtes",
+        use_instead: "collection (D1290)",
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "request group",
+        use_instead: "collection (D1290)",
+        allowed_keys: &[],
+    },
     // D255: the extension that runs collection missions is an « agent
     // navigateur », never a « collecteur » (no collector domain, D254).
     Rule {

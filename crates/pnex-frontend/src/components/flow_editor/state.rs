@@ -408,14 +408,14 @@ pub fn adopt_stored_secrets(current: &mut FlowGraph, stored: &FlowGraph) {
 
 fn direct_target(kind: &FlowNodeKind) -> Option<&DirectTarget> {
     match kind {
-        FlowNodeKind::NamedRequest { config } => config.inline.as_ref()?.target.as_ref(),
+        FlowNodeKind::NamedRequest { config } => config.target(),
         _ => None,
     }
 }
 
 fn direct_target_mut(kind: &mut FlowNodeKind) -> Option<&mut DirectTarget> {
     match kind {
-        FlowNodeKind::NamedRequest { config } => config.inline.as_mut()?.target.as_mut(),
+        FlowNodeKind::NamedRequest { config } => config.target_mut(),
         _ => None,
     }
 }

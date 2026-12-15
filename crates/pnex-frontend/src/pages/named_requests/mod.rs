@@ -1,169 +1,399 @@
-//! Page `/named-requests` (pipelines.md D1160–D1239): the requests a flow, a pipeline or
-//! an agent plays on an outside system, by folder, with a try in place, and the journal
-//! of every call that left. The server checks each right; the page hides what the caller
-//! may not do.
+//! Page `/named-requests` (pipelines.md D1160–D1239, D1290–D1293): the collections of
+//! requests a flow, a pipeline or an agent plays on an outside system, the connectors that
+//! serve them, and the journal of every call that left. The server checks each right; the
+//! page hides what the caller may not do.
+
+use std::collections::HashMap;
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
-use pnex_core::resources::KIND_NAMED_REQUEST;
+use pnex_core::named_query::{NamedRequestCollection, NamedRequestView};
+use pnex_core::resources::{LabelSet, KIND_NAMED_REQUEST_COLLECTION};
 
 use crate::api;
+use crate::api::named_requests::CallFilter;
 use crate::app::Route;
-use crate::components::crud::filters::{FilterBar, LabelFilterInput, SearchInput};
+use crate::components::crud::filters::{FilterBar, SearchInput};
 use crate::components::crud::layout::ListLayout;
+use crate::components::crud::pager::{page_slice, ListPager};
 use crate::components::crud::states::ListStates;
-use crate::components::labels_editor::use_row_labels;
-use crate::components::named_request::RequestTree;
-use crate::components::ui::{PANEL, TAB, TAB_ACTIVE, TAB_BAR};
+use crate::components::crud::table::{Column, DataTable, RowKey};
+use crate::components::labels_editor::{use_row_labels, LabelChips};
+use crate::components::named_request::{system, Verb};
+use crate::components::ontology::tr;
+use crate::components::ui::{INPUT, TAB, TAB_ACTIVE, TAB_BAR};
 use crate::state::access::can;
 
 mod calls;
+mod collection;
+mod collection_form;
+mod connectors;
 mod detail;
 mod editor;
 
-/// Below this many requests every folder starts open.
-const OPEN_UNDER: usize = 12;
+#[derive(Clone, Copy, PartialEq)]
+enum Tab {
+    Collections,
+    Connectors,
+    Calls,
+}
+
+/// The name a person reads: a pack's in their language.
+pub(super) fn collection_name(c: &NamedRequestCollection) -> String {
+    tr(&c.name, &c.names)
+}
 
 #[component]
 pub fn NamedRequests(id: String) -> Element {
     let mut reload = use_signal(|| 0u32);
+    let mut tab = use_signal(|| Tab::Collections);
+    // The collection open, by id.
+    let mut open = use_signal(|| None::<String>);
+    let mut calls = use_signal(CallFilter::default);
     let mut adding = use_signal(|| false);
-    let mut journal = use_signal(|| false);
-    let label = use_signal(String::new);
-    let search = use_signal(String::new);
-    let list = use_resource(move || {
-        let (label, term) = (label(), search());
-        async move {
-            let _ = reload();
-            api::named_requests::list(&label, &term).await
+    let collections = use_resource(move || async move {
+        let _ = reload();
+        api::named_requests::collections().await
+    });
+    let labels = use_row_labels(KIND_NAMED_REQUEST_COLLECTION, move || {
+        match &*collections.read() {
+            Some(Ok(all)) => all
+                .iter()
+                .filter(|c| c.pack.is_none())
+                .map(|c| c.id.clone())
+                .collect(),
+            _ => Vec::new(),
         }
     });
-    let labels = use_row_labels(KIND_NAMED_REQUEST, move || match &*list.read() {
-        Some(Ok(all)) => all
-            .iter()
-            .filter(|r| r.pack.is_none())
-            .map(|r| r.id.clone())
-            .collect(),
+    // A link to a request opens its collection.
+    let deep = id.clone();
+    use_effect(use_reactive!(|deep| {
+        if deep.is_empty() {
+            return;
+        }
+        spawn(async move {
+            // The link names a request, else a collection.
+            let collection = match api::named_requests::get(&deep).await {
+                Ok(r) => r.query.collection,
+                Err(_) => deep,
+            };
+            open.set(Some(collection));
+            tab.set(Tab::Collections);
+        });
+    }));
+    let all: Vec<NamedRequestCollection> = match &*collections.read() {
+        Some(Ok(v)) => v.clone(),
         _ => Vec::new(),
-    });
-    let (state, all) = match &*list.read() {
-        None => (None, Vec::new()),
-        Some(Ok(v)) => (Some(Ok(())), v.clone()),
-        Some(Err(e)) => (Some(Err(e.clone())), Vec::new()),
     };
-    let filtered = !search.read().trim().is_empty() || !label.read().is_empty();
-    let shown = all.iter().find(|r| r.id == id).cloned();
-    let pick = move |id: String| {
-        navigator().replace(Route::NamedRequests { id });
+    let state = collections.read().clone().map(|r| r.map(|_| ()));
+    let shown = open().and_then(|c| all.iter().find(|x| x.id == c).cloned());
+    let on_calls = move |f: CallFilter| {
+        calls.set(f);
+        open.set(None);
+        tab.set(Tab::Calls);
     };
-    let on_calls = journal();
-    let folders: Vec<String> = {
-        let mut f: Vec<_> = all.iter().map(|r| r.query.folder.clone()).collect();
-        f.sort();
-        f.dedup();
-        f.into_iter().filter(|f| !f.is_empty()).collect()
+    let tabs = rsx! {
+        div { class: TAB_BAR, role: "tablist",
+            button {
+                class: if tab() == Tab::Collections { TAB_ACTIVE } else { TAB },
+                role: "tab",
+                aria_selected: tab() == Tab::Collections,
+                onclick: move |_| tab.set(Tab::Collections),
+                {t!("nr-tab-collections")}
+            }
+            if can("connectors:read") {
+                button {
+                    class: if tab() == Tab::Connectors { TAB_ACTIVE } else { TAB },
+                    role: "tab",
+                    aria_selected: tab() == Tab::Connectors,
+                    onclick: move |_| tab.set(Tab::Connectors),
+                    {t!("nr-tab-connectors")}
+                }
+            }
+            if can("external-calls:read") {
+                button {
+                    class: if tab() == Tab::Calls { TAB_ACTIVE } else { TAB },
+                    role: "tab",
+                    aria_selected: tab() == Tab::Calls,
+                    onclick: move |_| tab.set(Tab::Calls),
+                    {t!("nr-tab-calls")}
+                }
+            }
+        }
     };
-    let for_new = folders.clone();
+    if let (Tab::Collections, Some(c)) = (tab(), shown) {
+        return rsx! {
+            collection::Collection {
+                key: "{c.id}",
+                labels: labels.get(&c.id).cloned().unwrap_or_default(),
+                collection: c,
+                collections: all.clone(),
+                selected: id.clone(),
+                on_back: move |_| {
+                    open.set(None);
+                    navigator()
+                        .replace(Route::NamedRequests {
+                            id: String::new(),
+                        });
+                },
+                on_calls,
+                on_changed: move |_| reload.with_mut(|r| *r += 1),
+            }
+        };
+    }
+    let on_collections = tab() == Tab::Collections;
     rsx! {
         ListLayout {
             title: t!("nr-title").to_string(),
             subtitle: Some(t!("nr-subtitle").to_string()),
-            can_write: can("named-requests:write") && !on_calls,
-            add_label: Some(t!("nr-add").to_string()),
+            can_write: can("named-requests:write") && on_collections,
+            add_label: Some(t!("nr-collection-add").to_string()),
             on_add: move |_| adding.set(true),
             on_refresh: move |_| reload.with_mut(|r| *r += 1),
-            tabs: can("external-calls:read").then(|| rsx! {
-                div { class: TAB_BAR, role: "tablist",
-                    button {
-                        class: if on_calls { TAB } else { TAB_ACTIVE },
-                        role: "tab",
-                        aria_selected: !on_calls,
-                        onclick: move |_| journal.set(false),
-                        {t!("nr-tab-requests")}
+            tabs,
+            if tab() == Tab::Collections {
+                Collections {
+                    state,
+                    all: all.clone(),
+                    labels,
+                    on_open: move |id: String| open.set(Some(id)),
+                    on_request: move |r: NamedRequestView| {
+                        open.set(Some(r.query.collection.clone()));
+                        navigator().replace(Route::NamedRequests { id: r.id });
+                    },
+                }
+            }
+            if tab() == Tab::Connectors {
+                connectors::Connectors {
+                    collections: all.clone(),
+                    on_calls,
+                    on_changed: move |_| reload.with_mut(|r| *r += 1),
+                }
+            }
+            if tab() == Tab::Calls {
+                calls::Calls { filter: calls, collections: all.clone(), reload }
+            }
+        }
+        if adding() {
+            collection_form::CollectionForm {
+                initial: None,
+                on_close: move |_| adding.set(false),
+                on_saved: move |c: NamedRequestCollection| {
+                    adding.set(false);
+                    reload.with_mut(|r| *r += 1);
+                    open.set(Some(c.id));
+                },
+            }
+        }
+    }
+}
+
+/// The list of the collections. A search also lists the requests it finds in all of them.
+#[component]
+fn Collections(
+    state: Option<Result<(), api::error::ApiError>>,
+    all: Vec<NamedRequestCollection>,
+    labels: HashMap<String, LabelSet>,
+    on_open: EventHandler<String>,
+    on_request: EventHandler<NamedRequestView>,
+) -> Element {
+    let search = use_signal(String::new);
+    let mut origin = use_signal(String::new);
+    let mut served = use_signal(String::new);
+    let mut page = use_signal(|| 0i64);
+    let found = use_resource(move || {
+        let term = search();
+        async move {
+            // One letter finds everything: no list of requests for it.
+            if term.trim().chars().count() < 2 {
+                return Ok(Vec::new());
+            }
+            api::named_requests::list("", "", &term).await
+        }
+    });
+    let folded = pnex_core::fold::fold(search().trim());
+    let kept: Vec<NamedRequestCollection> = all
+        .iter()
+        .filter(|c| match origin().as_str() {
+            "org" => c.pack.is_none(),
+            "pack" => c.pack.is_some(),
+            _ => true,
+        })
+        .filter(|c| match served().as_str() {
+            "yes" => !c.connectors.is_empty(),
+            "no" => c.connectors.is_empty(),
+            _ => true,
+        })
+        .filter(|c| pnex_core::fold::fold(&collection_name(c)).contains(&folded))
+        .cloned()
+        .collect();
+    let count = kept.len() as i64;
+    let rows = page_slice(&kept, page());
+    let columns = vec![
+        Column::new(
+            t!("nr-collection").to_string(),
+            move |c: &NamedRequestCollection| {
+                let chips = labels.get(&c.id).cloned().unwrap_or_default();
+                rsx! {
+                    span { class: "font-medium text-ink wrap-anywhere", {collection_name(c)} }
+                    if !c.description.is_empty() {
+                        span { class: "block text-xs text-slate line-clamp-1 wrap-anywhere",
+                            "{c.description}"
+                        }
                     }
-                    button {
-                        class: if on_calls { TAB_ACTIVE } else { TAB },
-                        role: "tab",
-                        aria_selected: on_calls,
-                        onclick: move |_| journal.set(true),
-                        {t!("nr-tab-calls")}
+                    LabelChips { labels: chips }
+                }
+            },
+        ),
+        Column::new(
+            t!("nr-col-requests").to_string(),
+            |c: &NamedRequestCollection| {
+                rsx! {
+                    span { class: "tabular-nums", "{c.requests}" }
+                }
+            },
+        ),
+        Column::new(
+            t!("nr-col-connectors").to_string(),
+            |c: &NamedRequestCollection| {
+                let names = c.connectors.join(", ");
+                rsx! {
+                    if c.connectors.is_empty() {
+                        span { class: "text-slate", {t!("nr-collection-no-connector")} }
+                    } else {
+                        span { class: "wrap-anywhere", "{names}" }
                     }
                 }
-            }),
-            if on_calls {
-                calls::Calls { reload }
-            } else {
-                div {
-                    FilterBar {
-                        SearchInput {
-                            placeholder: t!("common-search-name").to_string(),
-                            value: search,
-                            on_submit: move |_| {},
-                        }
-                        LabelFilterInput {
-                            placeholder: t!("resources-label-filter-placeholder").to_string(),
-                            value: label,
-                            on_submit: move |_| {},
-                        }
+            },
+        )
+        .secondary(),
+        Column::new(
+            t!("nr-col-origin").to_string(),
+            |c: &NamedRequestCollection| {
+                rsx! {
+                    if c.pack.is_some() {
+                        span { {t!("nr-origin-pack")} }
+                    } else {
+                        span { {t!("nr-origin-org")} }
                     }
-                    ListStates {
-                        state,
-                        is_empty: all.is_empty(),
-                        empty_message:
-                        if filtered {
-                            t!("nr-none-found").to_string()
-                        } else {
-                            t!("nr-empty").to_string()
-                        },
-                        div { class: "grid items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]",
-                            div { class: "{PANEL} max-h-[70vh] overflow-y-auto p-2",
-                                // A filter opens every folder: a new tree.
-                                {
-                                    rsx! {
-                                        RequestTree {
-                                            key: "{filtered}",
-                                            requests: all.clone(),
-                                            selected: id.clone(),
-                                            open: filtered || all.len() < OPEN_UNDER,
-                                            on_pick: pick,
-                                        }
-                                    }
+                }
+            },
+        )
+        .secondary(),
+        Column::new(
+            t!("nr-col-used-by").to_string(),
+            |c: &NamedRequestCollection| {
+                rsx! {
+                    span { class: "whitespace-nowrap tabular-nums", {t!("nr-flows", n : c.flows)} }
+                }
+            },
+        )
+        .secondary(),
+    ];
+    let hits: Vec<NamedRequestView> = match &*found.read() {
+        Some(Ok(v)) => v.iter().take(20).cloned().collect(),
+        _ => Vec::new(),
+    };
+    let names: HashMap<String, String> = all
+        .iter()
+        .map(|c| (c.id.clone(), collection_name(c)))
+        .collect();
+    let empty = if all.is_empty() {
+        t!("nr-collections-empty").to_string()
+    } else {
+        t!("nr-none-found").to_string()
+    };
+    rsx! {
+        FilterBar {
+            SearchInput {
+                placeholder: t!("nr-search").to_string(),
+                value: search,
+                page,
+                on_submit: move |_| {},
+            }
+            select {
+                aria_label: t!("nr-col-origin"),
+                class: "{INPUT} sm:w-auto",
+                onchange: move |e| {
+                    page.set(0);
+                    origin.set(e.value());
+                },
+                option { value: "", {t!("nr-origin-all")} }
+                option { value: "org", {t!("nr-origin-org")} }
+                option { value: "pack", {t!("nr-origin-pack")} }
+            }
+            select {
+                aria_label: t!("nr-col-connectors"),
+                class: "{INPUT} sm:w-auto",
+                onchange: move |e| {
+                    page.set(0);
+                    served.set(e.value());
+                },
+                option { value: "", {t!("nr-served-all")} }
+                option { value: "yes", {t!("nr-served-yes")} }
+                option { value: "no", {t!("nr-served-no")} }
+            }
+        }
+        ListStates {
+            state,
+            is_empty: kept.is_empty() && hits.is_empty(),
+            empty_message: empty,
+            div { class: "space-y-6",
+                if !kept.is_empty() {
+                    div { class: "space-y-4",
+                        DataTable {
+                            columns,
+                            rows,
+                            row_key: RowKey::new(|c: &NamedRequestCollection| c.id.clone()),
+                            on_row_click: move |id: String| on_open.call(id),
+                        }
+                        ListPager { count, page }
+                    }
+                }
+                if !hits.is_empty() {
+                    section { "aria-label": t!("nr-found-requests"),
+                        h2 { class: "mb-2 text-sm font-semibold text-ink", {t!("nr-found-requests")} }
+                        ul { class: "divide-y divide-line rounded-lg border border-line bg-surface",
+                            for r in hits {
+                                FoundRequest {
+                                    key: "{r.id}",
+                                    collection: names.get(&r.query.collection).cloned().unwrap_or_default(),
+                                    request: r,
+                                    on_pick: move |r| on_request.call(r),
                                 }
-                            }
-                            match shown {
-                                Some(r) => rsx! {
-                                    detail::Detail {
-                                        key: "{r.id}-{r.version:?}",
-                                        labels: labels.get(&r.id).cloned().unwrap_or_default(),
-                                        request: r,
-                                        folders,
-                                        on_changed: move |next: Option<String>| {
-                                            if let Some(next) = next {
-                                                pick(next);
-                                            }
-                                            reload.with_mut(|r| *r += 1);
-                                        },
-                                    }
-                                },
-                                None => rsx! {
-                                    p { class: "py-12 text-center text-sm text-slate", {t!("nr-pick")} }
-                                },
                             }
                         }
                     }
                 }
             }
         }
-        if adding() {
-            editor::Editor {
-                initial: None,
-                folders: for_new,
-                on_close: move |_| adding.set(false),
-                on_saved: move |id: String| {
-                    adding.set(false);
-                    pick(id);
-                    reload.with_mut(|r| *r += 1);
-                },
+    }
+}
+
+/// One request a search found, with where it lives.
+#[component]
+fn FoundRequest(
+    request: NamedRequestView,
+    collection: String,
+    on_pick: EventHandler<NamedRequestView>,
+) -> Element {
+    let q = request.query.clone();
+    let place = [collection, system(&q), q.folder.clone()]
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(" · ");
+    rsx! {
+        li {
+            button {
+                class: "flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-signal",
+                r#type: "button",
+                onclick: move |_| on_pick.call(request.clone()),
+                Verb { query: q.clone() }
+                span { class: "min-w-0 flex-1",
+                    span { class: "block truncate text-sm font-medium text-ink", "{q.name}" }
+                    span { class: "block truncate text-xs text-slate", "{place}" }
+                }
             }
         }
     }

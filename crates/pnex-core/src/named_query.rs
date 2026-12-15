@@ -75,7 +75,11 @@ pub struct NamedQuery {
     pub description: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub params: Vec<NamedParam>,
-    /// Where the lists show it, `GitLab/v4/CI` (D1233). Display only.
+    /// The collection it lives in: the id of one of the org's, or the key of its pack
+    /// (D1290). Kept on the request, never in a version.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub collection: String,
+    /// Where the lists show it inside its collection, `v4/CI` (D1233). Display only.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub folder: String,
     /// Name of the connector it runs on; empty = the Tables of the org.
@@ -136,6 +140,9 @@ pub struct NamedRequestView {
     pub version: Option<i32>,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub updated_at: Option<String>,
+    /// Flows whose latest version plays it; filled in lists only.
+    #[serde(default)]
+    pub flows: i64,
     #[serde(flatten)]
     pub query: NamedQuery,
 }
@@ -176,6 +183,10 @@ pub struct NamedRequestCopy {
     /// Name of the copy; absent = the name of the pack's query.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    /// Collection of the org it goes to; absent = the one named like the pack, made if
+    /// missing (D1290).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub collection: Option<String>,
 }
 
 /// One try of a saved query (D1166).
@@ -194,6 +205,40 @@ pub struct NamedRequestTest {
     /// Required by an `http` or `graphql` write: the call leaves for good.
     #[serde(default)]
     pub confirm: bool,
+    /// Another connector of the org than the one the request names (D1291).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub connector: Option<String>,
+}
+
+/// A collection of named requests (D1290): one of the org's, or a pack's.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct NamedRequestCollection {
+    /// A UUID, or the key of the pack.
+    pub id: String,
+    /// The pack it comes from: its requests follow the pack, read only.
+    pub pack: Option<String>,
+    pub name: String,
+    /// A pack's name by language.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub names: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub description: String,
+    pub requests: i64,
+    /// Names of the connectors of the org that serve it (D1292).
+    pub connectors: Vec<String>,
+    /// Flows whose latest version plays one of its requests.
+    pub flows: i64,
+}
+
+/// The name and the description of a collection of the org.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(deny_unknown_fields)]
+pub struct NamedRequestCollectionInput {
+    pub name: String,
+    #[serde(default)]
+    pub description: String,
 }
 
 /// What a query gave.
@@ -240,6 +285,27 @@ pub(crate) fn placeholders(sql: &str) -> Vec<&str> {
     out
 }
 
+impl NamedRequestView {
+    /// Whether every word of `term` is in its name, folder, connector, path or
+    /// description, accents and case aside. An empty term keeps everything.
+    pub fn matches(&self, term: &str) -> bool {
+        let q = &self.query;
+        let path = q.request.as_ref().map_or("", |r| r.path.as_str());
+        let text = crate::fold::fold(&format!(
+            "{} {} {} {} {} {}",
+            q.name,
+            q.names.values().cloned().collect::<Vec<_>>().join(" "),
+            q.folder,
+            q.connector,
+            path,
+            q.description
+        ));
+        crate::fold::fold_words(term)
+            .iter()
+            .all(|w| text.contains(w.as_str()))
+    }
+}
+
 impl NamedQuery {
     /// Whether it asks the Tables of the org, not an outside system (D1240).
     pub fn on_tables(&self) -> bool {
@@ -251,6 +317,10 @@ impl NamedQuery {
         let mut out = self.saved_violations();
         if !name_ok(&self.key) {
             out.push("key invalid".into());
+        }
+        // A pack's query lives in its pack.
+        if !self.collection.is_empty() {
+            out.push("collection not_allowed".into());
         }
         out
     }
@@ -448,6 +518,33 @@ fn literal(p: &NamedParam, v: Option<String>) -> String {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn a_search_finds_a_request_by_any_word_of_it() {
+        let view = NamedRequestView {
+            id: "gitlab.pipelines".into(),
+            pack: Some("gitlab".into()),
+            version: None,
+            updated_at: None,
+            flows: 0,
+            query: NamedQuery {
+                name: "Pipelines d'un projet".into(),
+                folder: "v4/CI".into(),
+                connector: "gitlab".into(),
+                request: Some(HttpRequest {
+                    path: "/projects/{{project}}/pipelines".into(),
+                    ..Default::default()
+                }),
+                ..Default::default()
+            },
+        };
+        assert!(view.matches(""));
+        assert!(view.matches("PIPELINES projet"));
+        assert!(view.matches("ci gitlab"));
+        assert!(view.matches("projects/"));
+        assert!(!view.matches("pipelines jira"));
+    }
+
     use super::*;
     use serde_json::json;
 

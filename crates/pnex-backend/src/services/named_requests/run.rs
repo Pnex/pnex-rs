@@ -114,6 +114,8 @@ pub(super) fn turns(org_id: i64, tables: bool) -> Arc<Semaphore> {
 pub struct Ask<'a> {
     /// Who calls, as the journal writes it (D1238).
     pub source: &'a str,
+    /// Id of the saved request, empty for one written in a node.
+    pub request_id: &'a str,
     pub version: Option<i32>,
     pub to: To<'a>,
     pub params: &'a serde_json::Map<String, Value>,
@@ -145,6 +147,8 @@ pub async fn run(
         source: ask.source,
         system: &system,
         request: &query.name,
+        request_id: ask.request_id,
+        collection: &query.collection,
         version: ask.version,
         writes: query.mode == QueryMode::Write,
         method: match (query.kind, &sent) {

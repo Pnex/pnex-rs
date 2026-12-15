@@ -127,6 +127,8 @@ struct Sent {
     headers: std::collections::BTreeMap<String, String>,
     /// GraphQL: the body, the same for each page but its cursor.
     body: Option<Value>,
+    /// Collection of the cited request, for the journal (D1290).
+    collection: String,
 }
 
 /// The step with its saved request written in it (D1170): the same read as a request
@@ -162,7 +164,13 @@ async fn cited(
             json!({ "param": param, "reason": reason }),
         )
     };
-    let (mut c, mut sent) = (c.clone(), Sent::default());
+    let (mut c, mut sent) = (
+        c.clone(),
+        Sent {
+            collection: q.collection.clone(),
+            ..Sent::default()
+        },
+    );
     let cursor = c.cursor.is_some();
     match (target, q.kind) {
         (Target::Pg(_), QueryKind::Sql) => {
@@ -174,10 +182,8 @@ async fn cited(
         (Target::Rest(t), QueryKind::Http | QueryKind::Graphql) => {
             let call = q.call(&r.params, t.paging()).map_err(wrong)?;
             c.rest = Some(call.read);
-            sent = Sent {
-                headers: call.headers,
-                body: call.body,
-            };
+            sent.headers = call.headers;
+            sent.body = call.body;
         }
         _ => return Err(refused(err_codes::CONNECTOR_QUERY_INVALID)),
     }
@@ -230,6 +236,8 @@ pub async fn read(
         source: &source,
         system: &c.name,
         request: &c.as_,
+        request_id: c.request.as_ref().map_or("", |r| r.id.as_str()),
+        collection: &sent.collection,
         version: c.request.as_ref().and_then(|r| r.version),
         writes: false,
         method: match target {

@@ -516,6 +516,9 @@ pub const EXPOSED: &[&str] = &[
     "mt5_terminals_symbols",
     "mt5_terminals_update",
     "external_calls_list",
+    "named_request_collections_create",
+    "named_request_collections_list",
+    "named_request_collections_update",
     "named_requests_get",
     "named_requests_list",
     "named_requests_versions",
@@ -531,6 +534,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
     (
         "destructive: deletes, purges or archives data (D245)",
         &[
+            "named_request_collections_delete",
             "named_requests_delete",
             "ontology_outbox_consumers_delete",
             // Acknowledging makes the consumer skip the changes: they are lost to it.

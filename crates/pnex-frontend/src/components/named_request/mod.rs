@@ -1,14 +1,10 @@
 //! What the page of the named requests and the `named_request` node of a flow share
-//! (pipelines.md D1160–D1239): the tree by folder, the fields of a request, its values
-//! and what it gave.
-
-use std::collections::BTreeMap;
+//! (pipelines.md D1160–D1239): the fields of a request, its values and what it gave.
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::named_query::{
-    HttpMethod, NamedParam, NamedQuery, NamedRequestResult, NamedRequestView, ParamKind, QueryKind,
-    QueryMode,
+    HttpMethod, NamedParam, NamedQuery, NamedRequestResult, ParamKind, QueryKind, QueryMode,
 };
 use serde_json::Value;
 
@@ -52,111 +48,6 @@ pub fn Verb(query: NamedQuery) -> Element {
     rsx! {
         span { class: "inline-flex w-16 shrink-0 justify-center rounded-md border px-1 font-mono text-xs leading-5 {tone}",
             {verb(&query)}
-        }
-    }
-}
-
-/// One folder of the tree: its subfolders, then its requests.
-#[derive(Debug, Default, Clone, PartialEq)]
-pub struct Folder {
-    pub folders: BTreeMap<String, Folder>,
-    pub requests: Vec<NamedRequestView>,
-}
-
-impl Folder {
-    /// A folder exists because a request is in it (D1233).
-    pub fn of(all: &[NamedRequestView]) -> Self {
-        let mut root = Self::default();
-        for r in all {
-            let mut at = &mut root;
-            for part in r.query.folder.split('/').filter(|p| !p.is_empty()) {
-                at = at.folders.entry(part.to_string()).or_default();
-            }
-            at.requests.push(r.clone());
-        }
-        root
-    }
-
-    fn holds(&self, id: &str) -> bool {
-        self.requests.iter().any(|r| r.id == id) || self.folders.values().any(|f| f.holds(id))
-    }
-
-    fn count(&self) -> usize {
-        self.requests.len() + self.folders.values().map(Self::count).sum::<usize>()
-    }
-}
-
-#[component]
-pub fn RequestTree(
-    requests: Vec<NamedRequestView>,
-    selected: String,
-    /// Every folder open: a search, or few requests.
-    open: bool,
-    on_pick: EventHandler<String>,
-) -> Element {
-    rsx! {
-        nav { aria_label: t!("nr-title"),
-            FolderLevel {
-                folder: Folder::of(&requests),
-                selected,
-                open,
-                on_pick,
-            }
-        }
-    }
-}
-
-#[component]
-fn FolderLevel(
-    folder: Folder,
-    selected: String,
-    open: bool,
-    on_pick: EventHandler<String>,
-) -> Element {
-    rsx! {
-        for (name, sub) in folder.folders {
-            details {
-                key: "{name}",
-                class: "group",
-                open: open || sub.holds(&selected),
-                summary { class: "flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-ink hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-signal",
-                    crate::components::icons::ChevronRight { class: "h-4 w-4 shrink-0 text-slate group-open:rotate-90" }
-                    span { class: "min-w-0 wrap-anywhere", "{name}" }
-                    span { class: "ml-auto text-xs font-normal text-slate tabular-nums",
-                        "{sub.count()}"
-                    }
-                }
-                div { class: "ml-3.5 border-l border-line pl-1.5",
-                    FolderLevel {
-                        folder: sub.clone(),
-                        selected: selected.clone(),
-                        open,
-                        on_pick,
-                    }
-                }
-            }
-        }
-        for r in folder.requests {
-            button {
-                key: "{r.id}",
-                r#type: "button",
-                aria_current: if r.id == selected { "true" },
-                class:
-                if r.id == selected {
-                    "flex w-full items-center gap-2 rounded-md bg-signal-soft px-2 py-1.5 text-left text-sm text-ink focus-visible:outline-2 focus-visible:outline-signal"
-                } else {
-                    "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-signal"
-                },
-                onclick: {
-                    let id = r.id.clone();
-                    move |_| on_pick.call(id.clone())
-                },
-                Verb { query: r.query.clone() }
-                span { class: "min-w-0 wrap-anywhere", "{r.query.name}" }
-                if let Some(pack) = &r.pack {
-                    span { class: "ml-auto shrink-0 text-xs text-slate", "{pack}" }
-                }
-            }
         }
     }
 }
@@ -351,30 +242,6 @@ pub fn ResultPanel(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn view(id: &str, folder: &str) -> NamedRequestView {
-        NamedRequestView {
-            id: id.into(),
-            pack: None,
-            version: Some(1),
-            updated_at: None,
-            query: NamedQuery {
-                name: id.into(),
-                folder: folder.into(),
-                ..Default::default()
-            },
-        }
-    }
-
-    #[test]
-    fn the_tree_follows_the_folders() {
-        let all = [view("a", "G/v4/CI"), view("b", "G/v4"), view("c", "")];
-        let root = Folder::of(&all);
-        assert_eq!(root.requests[0].id, "c");
-        let v4 = &root.folders["G"].folders["v4"];
-        assert_eq!((v4.requests[0].id.as_str(), v4.count()), ("b", 2));
-        assert!(root.folders["G"].holds("a") && !root.folders["G"].holds("c"));
-    }
 
     #[test]
     fn a_value_typed_is_a_text_unless_json_is_asked() {

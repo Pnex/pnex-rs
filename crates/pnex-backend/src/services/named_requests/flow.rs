@@ -47,8 +47,19 @@ async fn request_of(
 ) -> Result<(NamedQuery, Option<i32>, Option<DirectTarget>), RequestError> {
     match (config.saved, config.inline) {
         (Some(s), _) => {
-            let found = super::at_version(db, org_id, &s.id, s.version).await?;
-            Ok((found, s.version, None))
+            let mut found = super::at_version(db, org_id, &s.id, s.version).await?;
+            // The node may send it to another instance of the same system (D1291): never
+            // a question on the Tables to the outside, nor SQL to an address.
+            let sql = found.kind == pnex_core::named_query::QueryKind::Sql;
+            if (s.connector.is_some() || s.target.is_some()) && found.on_tables()
+                || s.target.is_some() && sql
+            {
+                return Err(RequestError::Invalid(vec!["connector mismatch".into()]));
+            }
+            if let Some(c) = s.connector {
+                found.connector = c;
+            }
+            Ok((found, s.version, s.target))
         }
         (None, Some(i)) => Ok((i.definition, None, i.target)),
         (None, None) => Err(RequestError::NotFound),
@@ -69,6 +80,7 @@ pub async fn call(
     else {
         return Err(CallError::NotDeployed);
     };
+    let saved_id = config.saved.as_ref().map(|s| s.id.clone());
     let (request, version, direct) = request_of(db, org_id, config)
         .await
         .map_err(CallError::Request)?;
@@ -97,6 +109,7 @@ pub async fn call(
     }
     let ask = Ask {
         source: &source,
+        request_id: saved_id.as_deref().unwrap_or_default(),
         version,
         to: direct.as_ref().map_or(To::Connector, To::Direct),
         params: &req.params,
@@ -138,6 +151,14 @@ pub async fn deploy_violations(
         let (request, _, direct) = match request_of(db, org.org.id, config.clone()).await {
             Ok(found) if !unpinned => found,
             Err(RequestError::Db(e)) => return Err(e),
+            Err(RequestError::Invalid(_)) => {
+                wrong(
+                    "named_request_invalid",
+                    "the node sends this request where it cannot go",
+                    Value::Null,
+                );
+                continue;
+            }
             _ => {
                 wrong(
                     "named_request_unresolved",

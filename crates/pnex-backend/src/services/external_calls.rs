@@ -24,6 +24,10 @@ pub struct Leaving<'a> {
     pub system: &'a str,
     /// Name of the saved request, the step or the operation.
     pub request: &'a str,
+    /// Id of the named request, empty for a step or a request written in a node.
+    pub request_id: &'a str,
+    /// Its collection (D1290), empty without one.
+    pub collection: &'a str,
     pub version: Option<i32>,
     pub writes: bool,
     /// `sql`, `GET`, `POST`…
@@ -42,8 +46,8 @@ impl Leaving<'_> {
         let id = Uuid::new_v4();
         let short = |s: &str| s.chars().take(255).collect::<String>();
         db.execute_raw(stmt(
-            "INSERT INTO external_calls (id, org_id, source, system, request, version, writes, method) \
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+            "INSERT INTO external_calls (id, org_id, source, system, request, version, writes, method, \
+               request_id, collection) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
             vec![
                 id.into(),
                 self.org_id.into(),
@@ -53,6 +57,8 @@ impl Leaving<'_> {
                 self.version.into(),
                 self.writes.into(),
                 self.method.into(),
+                short(self.request_id).into(),
+                short(self.collection).into(),
             ],
         ))
         .await?;
@@ -103,6 +109,8 @@ fn view(r: &QueryResult) -> Result<ExternalCall, DbErr> {
         source_name: r.try_get("", "source_name")?,
         system: r.try_get("", "system")?,
         request: r.try_get("", "request")?,
+        request_id: r.try_get("", "request_id")?,
+        collection: r.try_get("", "collection")?,
         version: r.try_get("", "version")?,
         writes: r.try_get("", "writes")?,
         method: r.try_get("", "method")?,
@@ -113,18 +121,52 @@ fn view(r: &QueryResult) -> Result<ExternalCall, DbErr> {
     })
 }
 
+/// Which calls a list keeps; `None` keeps all.
+#[derive(Default)]
+pub struct Filter {
+    pub writes: Option<bool>,
+    /// Name of a connector, or host.
+    pub system: Option<String>,
+    /// Who called: a whole `source`, or its kind and id, `flow:12`, `pipeline:<key>`.
+    pub source: Option<String>,
+    pub collection: Option<String>,
+    pub request_id: Option<String>,
+    /// `true`: the calls that failed; `false`: those that ended well.
+    pub failed: Option<bool>,
+    pub from: Option<chrono::DateTime<chrono::Utc>>,
+    pub to: Option<chrono::DateTime<chrono::Utc>>,
+}
+
 /// The calls of the org, the latest first.
 pub async fn list(
     db: &DatabaseConnection,
     org_id: i64,
-    writes: Option<bool>,
-    system: Option<&str>,
+    f: &Filter,
     limit: i64,
     offset: i64,
 ) -> Result<(i64, Vec<ExternalCall>), DbErr> {
-    let values = || -> Vec<sea_orm::Value> { vec![org_id.into(), writes.into(), system.into()] };
+    let values = || -> Vec<sea_orm::Value> {
+        vec![
+            org_id.into(),
+            f.writes.into(),
+            f.system.clone().into(),
+            f.source.clone().into(),
+            f.collection.clone().into(),
+            f.request_id.clone().into(),
+            f.failed.into(),
+            f.from.into(),
+            f.to.into(),
+        ]
+    };
+    // A flow is named without its version and node: `flow:12` keeps `flow:12@3:n1`.
     let kept = "c.org_id = $1 AND ($2::boolean IS NULL OR c.writes = $2) \
-                AND ($3::text IS NULL OR c.system = $3)";
+                AND ($3::text IS NULL OR c.system = $3) \
+                AND ($4::text IS NULL OR c.source = $4 OR starts_with(c.source, $4 || '@')) \
+                AND ($5::text IS NULL OR c.collection = $5) \
+                AND ($6::text IS NULL OR c.request_id = $6) \
+                AND ($7::boolean IS NULL OR (c.error IS NOT NULL OR c.status >= 400) = $7) \
+                AND ($8::timestamptz IS NULL OR c.at >= $8) \
+                AND ($9::timestamptz IS NULL OR c.at < $9)";
     let count = db
         .query_one_raw(stmt(
             &format!("SELECT count(*) AS n FROM external_calls c WHERE {kept}"),
@@ -143,7 +185,7 @@ pub async fn list(
                    AND f.id::text = split_part(split_part(c.source, ':', 2), '@', 1) \
                  LEFT JOIN users u ON c.source LIKE 'user:%' \
                    AND u.id::text = split_part(c.source, ':', 2) \
-                 WHERE {kept} ORDER BY c.at DESC, c.id LIMIT $4 OFFSET $5"
+                 WHERE {kept} ORDER BY c.at DESC, c.id LIMIT $10 OFFSET $11"
             ),
             page,
         ))

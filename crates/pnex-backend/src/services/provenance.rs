@@ -333,13 +333,17 @@ pub async fn needs_review(
 /// Listable kinds without versions, each with its reason (audit U5). A new
 /// listable kind is versioned in [`VERSIONED`] or named here.
 #[cfg(test)]
-const UNVERSIONED: [(&str, &str); 12] = [
+const UNVERSIONED: [(&str, &str); 13] = [
     (
         "device",
         "a physical asset: its state and builds are its history",
     ),
     ("map_pin", "a point and a name, no document"),
     ("folder", "a container: a name and an emoji"),
+    (
+        "named_request_collection",
+        "a container: a name and a description",
+    ),
     ("control", "a live setpoint, not a document"),
     ("media_stream", "a live source (a camera), not a document"),
     (

@@ -109,8 +109,11 @@ fn TextField(
 }
 
 #[component]
-pub(super) fn ConnectorForm(
+pub(crate) fn ConnectorForm(
     initial: Option<Connector>,
+    /// The collection of named requests a new connector serves (D1292).
+    #[props(default)]
+    collection: String,
     on_close: EventHandler<()>,
     on_saved: EventHandler<Connector>,
 ) -> Element {
@@ -155,6 +158,9 @@ pub(super) fn ConnectorForm(
     let sig_header = use_signal(|| hook0.signature_header.clone());
     let sig_prefix = use_signal(|| hook0.signature_prefix.clone());
     let ts_header = use_signal(|| hook0.timestamp_header.clone());
+    // Not edited here: the page of named requests sets it (D1292).
+    let served = start.as_ref().map(|c| c.collection.clone());
+    let collection = use_signal(move || served.unwrap_or(collection));
     let password = use_signal(SecretDraft::default);
     let mut busy = use_signal(|| false);
     let mut error = use_signal(|| None::<String>);
@@ -203,6 +209,7 @@ pub(super) fn ConnectorForm(
                 timestamp_header: ts_header().trim().to_string(),
             }),
             password: password().to_input(),
+            collection: collection(),
             expected_version: version,
         }
     };

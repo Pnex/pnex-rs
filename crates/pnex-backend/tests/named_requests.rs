@@ -1061,3 +1061,163 @@ async fn the_gitlab_pack_is_ready_to_use() {
     })
     .await;
 }
+
+#[tokio::test]
+#[serial]
+async fn collections_hold_requests_and_a_node_picks_the_instance() {
+    unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_TOKEN", FLOW_TOKEN) };
+    with_app(|server, [alice, _], ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        // A collection may be empty; two never share a name.
+        let (s, empty) = api
+            .call("POST", "/named-request-collections", json!({"name": "Forge instances"}))
+            .await;
+        assert_eq!((s, &empty["requests"]), (201, &json!(0)), "{empty}");
+        let cid = empty["id"].as_str().unwrap().to_string();
+        let (s, e) = api
+            .call("POST", "/named-request-collections", json!({"name": "FORGE instances"}))
+            .await;
+        assert_eq!(
+            (s, &e["error"]),
+            (409, &json!("named-request-collection-name-taken")),
+            "{e}"
+        );
+        let (s, _) = api
+            .call("POST", "/named-request-collections", json!({"name": " "}))
+            .await;
+        assert_eq!(s, 400);
+
+        // Two instances of one system: the second serves the collection.
+        forge(&api).await;
+        let port = spawn_forge().await;
+        let (s, e) = api
+            .call(
+                "POST",
+                "/connectors",
+                json!({"name": "forge_b", "kind": "rest", "host": "127.0.0.1", "port": port,
+                       "tls": false, "collection": "nope",
+                       "rest": {"base_path": "/api", "auth": "header", "header_name": "PRIVATE-TOKEN"},
+                       "password": {"value": "tok"}}),
+            )
+            .await;
+        assert_eq!((s, &e["errors"]["fields"]["collection"]), (400, &json!("invalid")), "{e}");
+        api.connector(json!({
+            "name": "forge_b", "kind": "rest", "host": "127.0.0.1", "port": port, "tls": false,
+            "collection": cid,
+            "rest": {"base_path": "/api", "auth": "header", "header_name": "PRIVATE-TOKEN"},
+            "password": {"value": "tok"}
+        }))
+        .await;
+        let mut read = pipelines();
+        read["collection"] = json!(cid);
+        read["folder"] = json!("v4/CI");
+        let id = api.save(read).await;
+        // Without a collection, a request goes to the one of its connector.
+        let mut other = pipelines();
+        other["name"] = json!("Other");
+        let (_, o) = api.call("POST", "/named-requests", other).await;
+        assert_ne!(o["collection"], json!(cid), "{o}");
+
+        let (_, list) = api.call("GET", "/named-request-collections", Value::Null).await;
+        let forge_c = list["results"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["id"] == json!(cid))
+            .cloned()
+            .unwrap();
+        assert_eq!(
+            (&forge_c["requests"], &forge_c["connectors"]),
+            (&json!(1), &json!(["forge", "forge_b"])),
+            "{list}"
+        );
+        let (_, mine) = api
+            .call("GET", &format!("/named-requests?collection={cid}&search=ci%20PIPELINES"), Value::Null)
+            .await;
+        assert_eq!(mine["count"], 1, "{mine}");
+
+        // A test, then a deployed node, on the second instance.
+        let (s, r) = api
+            .test(&id, json!({"params": {"project": "1"}, "connector": "forge_b"}))
+            .await;
+        assert_eq!(s, 200, "{r}");
+        let flow = common::deploy_nodes(
+            &ctx.db,
+            org,
+            json!([{"id": "b", "kind": "named_request",
+                    "config": {"saved": {"id": id, "version": 1, "connector": "forge_b"}}}]),
+        )
+        .await;
+        sql(
+            &ctx.db,
+            &format!(
+                "UPDATE flows SET deployed_by = (SELECT id FROM users WHERE email = 'alice@example.com') \
+                 WHERE id = {flow}"
+            ),
+        )
+        .await;
+        let (s, r) = play(&server, FLOW_TOKEN, org, flow, "b", json!({"params": {"project": "1"}})).await;
+        assert_eq!(s, 200, "{r}");
+        let (_, calls) = api
+            .call("GET", &format!("/external-calls?collection={cid}&source=flow:{flow}"), Value::Null)
+            .await;
+        assert_eq!(calls["count"], 1, "{calls}");
+        let line = &calls["results"][0];
+        assert_eq!(
+            (&line["system"], &line["request_id"], &line["collection"]),
+            (&json!("forge_b"), &json!(id), &json!(cid)),
+            "{line}"
+        );
+        let (_, by_request) = api
+            .call("GET", &format!("/external-calls?request={id}&failed=false"), Value::Null)
+            .await;
+        assert_eq!(by_request["count"], 2, "{by_request}");
+        let (_, later) = api
+            .call("GET", "/external-calls?from=2999-01-01T00:00:00Z", Value::Null)
+            .await;
+        assert_eq!(later["count"], 0, "{later}");
+
+        // A node may not send a question on the Tables outside, nor to a missing instance.
+        let tables = api.save(json!({"name": "T", "sql": "SELECT 1 AS one"})).await;
+        let graph = json!({"nodes": [
+            {"id": "t", "kind": "named_request",
+             "config": {"saved": {"id": tables, "version": 1, "connector": "forge"}}},
+            {"id": "m", "kind": "named_request",
+             "config": {"saved": {"id": id, "version": 1, "connector": "missing"}}}
+        ]});
+        let (_, f) = api.call("POST", "/flows", json!({"name": "wrong places", "graph": graph})).await;
+        let (s, e) = api.call("POST", &format!("/flows/{}/deploy", f["id"]), json!({})).await;
+        assert_eq!(s, 400, "{e}");
+        let text = e.to_string();
+        assert!(text.contains("named_request_invalid"), "{e}");
+        assert!(text.contains("named-request-connector-missing"), "{e}");
+
+        // A collection that holds something stays; a member creates none.
+        let path = format!("/named-request-collections/{cid}");
+        let (s, e) = api.call("DELETE", &path, Value::Null).await;
+        assert_eq!(
+            (s, &e["errors"]["args"]),
+            (409, &json!({"requests": 1, "connectors": 1})),
+            "{e}"
+        );
+        let (s, renamed) = api.call("PATCH", &path, json!({"name": "Forge B"})).await;
+        assert_eq!((s, &renamed["name"]), (200, &json!("Forge B")), "{renamed}");
+        sql(&ctx.db, &format!("UPDATE organization_members SET role = 'member' WHERE org_id = {org}")).await;
+        let (s, _) = api.call("POST", "/named-request-collections", json!({"name": "X"})).await;
+        assert_eq!(s, 403);
+        assert_eq!(api.call("PATCH", &path, json!({"name": "Y"})).await.0, 403);
+        assert_eq!(api.call("DELETE", &path, Value::Null).await.0, 403);
+        sql(&ctx.db, &format!("UPDATE organization_members SET role = 'viewer' WHERE org_id = {org}")).await;
+        assert_eq!(api.call("GET", "/named-request-collections", Value::Null).await.0, 403);
+        sql(&ctx.db, &format!("UPDATE organization_members SET role = 'owner' WHERE org_id = {org}")).await;
+        let (s, _) = api.call("DELETE", "/named-request-collections/gitlab", Value::Null).await;
+        assert_eq!(s, 404);
+    })
+    .await;
+    unsafe { std::env::remove_var("PNEX_FLOW_RUNTIME_TOKEN") };
+}

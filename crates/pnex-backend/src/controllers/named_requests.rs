@@ -10,13 +10,14 @@ use loco_rs::controller::format;
 use loco_rs::prelude::*;
 use pnex_core::err_codes;
 use pnex_core::named_query::{
-    NamedQuery, NamedRequestCopy, NamedRequestFolder, NamedRequestTest, NamedRequestUpdate,
-    QueryKind, QueryMode,
+    NamedQuery, NamedRequestCollectionInput, NamedRequestCopy, NamedRequestFolder,
+    NamedRequestTest, NamedRequestUpdate, QueryKind, QueryMode,
 };
 use uuid::Uuid;
 
 use crate::auth::OrgContext;
 use crate::controllers::pagination::{self, PageParams};
+use crate::services::named_requests::collections::{self, CollectionError};
 use crate::services::named_requests::run::{self, Ask, RunError};
 use crate::services::named_requests::tables::{self, Reader};
 use crate::services::named_requests::{self, RequestError};
@@ -26,6 +27,14 @@ pub fn routes() -> Routes {
         .prefix("/api/v1")
         .add("/named-requests", get(list).post(create))
         .add("/named-requests/copy", post(copy))
+        .add(
+            "/named-request-collections",
+            get(collections_list).post(collections_create),
+        )
+        .add(
+            "/named-request-collections/{collection}",
+            axum::routing::patch(collections_update).delete(collections_remove),
+        )
         .add("/external-calls", get(calls))
         .add(
             "/named-requests/{request}",
@@ -38,7 +47,20 @@ pub fn routes() -> Routes {
 pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
     #[openapi(paths(
-        list, one, create, copy, update, set_folder, remove, versions, test, calls
+        list,
+        one,
+        create,
+        copy,
+        update,
+        set_folder,
+        remove,
+        versions,
+        test,
+        calls,
+        collections_list,
+        collections_create,
+        collections_update,
+        collections_remove
     ))]
     struct Doc;
     <Doc as utoipa::OpenApi>::openapi()
@@ -129,6 +151,22 @@ fn org_request(id: &str) -> Result<Uuid> {
     })
 }
 
+#[derive(serde::Deserialize, utoipa::IntoParams)]
+#[into_params(parameter_in = Query)]
+struct ListQuery {
+    #[param(value_type = Option<i64>)]
+    limit: Option<String>,
+    #[param(value_type = Option<i64>)]
+    offset: Option<String>,
+    /// Label filter `name` / `name:value` (D218), several comma-separated terms all required.
+    label: Option<String>,
+    /// Words that must all be in the name, folder, connector, path or description, accents
+    /// and case aside.
+    search: Option<String>,
+    /// Id of a collection: a UUID, or the key of a pack (D1290).
+    collection: Option<String>,
+}
+
 /// `GET /api/v1/named-requests`
 #[utoipa::path(
     get,
@@ -136,8 +174,8 @@ fn org_request(id: &str) -> Result<Uuid> {
     tag = "named-requests",
     operation_id = "named_requests_list",
     summary = "List the named requests",
-    description = "The requests the org saved and those of its installed packs, on a connector or on the tables of the org (no `connector`), by folder then name (pipelines.md D1160, D1233, D1240). A pack's request has `pack` and no `version`: it follows its pack. Requires `named-requests:run`. Paginated (`limit`/`offset`), filtered by `label` (D218, the requests of the org only) and `search`.",
-    params(pagination::LabeledPageQuery),
+    description = "The requests the org saved and those of its installed packs, on a connector or on the tables of the org (no `connector`), by folder then name (pipelines.md D1160, D1233, D1240). A pack's request has `pack` and no `version`: it follows its pack. `flows` counts the flows whose latest version plays it. Requires `named-requests:run`. Paginated (`limit`/`offset`), filtered by `collection` (D1290), `label` (D218, the requests of the org only) and `search`.",
+    params(ListQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<pnex_core::named_query::NamedRequestView>),
         (status = 400, description = "Invalid `label` filter", body = crate::openapi::ErrorDetail),
@@ -148,28 +186,32 @@ fn org_request(id: &str) -> Result<Uuid> {
 async fn list(
     State(ctx): State<AppContext>,
     org: OrgContext,
-    Query(q): Query<pagination::LabeledPageQuery>,
+    Query(q): Query<ListQuery>,
 ) -> Result<Response> {
-    let page = q.page();
+    let labels = pagination::LabeledPageQuery {
+        limit: q.limit.clone(),
+        offset: q.offset.clone(),
+        label: q.label.clone(),
+        search: None,
+    };
+    let page = labels.page();
     let kind = pnex_core::resources::KIND_NAMED_REQUEST;
-    let only = match q.uuids(&ctx.db, org.org.id, kind).await {
+    let only = match labels.uuids(&ctx.db, org.org.id, kind).await {
         Ok(only) => only,
         Err(resp) => return Ok(resp),
     };
-    let labelled = q.label.as_deref().is_some_and(|l| !l.trim().is_empty());
-    let term = q
-        .search
-        .as_deref()
-        .unwrap_or_default()
-        .trim()
-        .to_lowercase();
+    let term = q.search.as_deref().unwrap_or_default();
+    let collection = q.collection.as_deref().filter(|c| !c.is_empty());
     match named_requests::list(&ctx.db, org.org.id).await {
         Ok(mut all) => {
-            all.retain(|r| match (&only, Uuid::parse_str(&r.id)) {
-                (Some(only), Ok(id)) => only.contains(&id),
-                // A pack's request carries no label of the org.
-                (_, Err(_)) => !labelled && r.query.name.to_lowercase().contains(&term),
-                (None, Ok(_)) => true,
+            all.retain(|r| {
+                let labelled = match (&only, Uuid::parse_str(&r.id)) {
+                    (Some(only), Ok(id)) => only.contains(&id),
+                    // A pack's request carries no label of the org.
+                    (Some(_), Err(_)) => false,
+                    (None, _) => true,
+                };
+                labelled && collection.is_none_or(|c| r.query.collection == c) && r.matches(term)
             });
             let count = all.len() as i64;
             let rows: Vec<_> = all
@@ -177,9 +219,15 @@ async fn list(
                 .skip(page.offset.max(0) as usize)
                 .take(page.limit.max(0) as usize)
                 .collect();
+            let mut kept = labels.filters();
+            for (k, v) in [("search", q.search.as_deref()), ("collection", collection)] {
+                if let Some(v) = v.map(str::trim).filter(|v| !v.is_empty()) {
+                    kept.push((k.to_string(), v.to_string()));
+                }
+            }
             format::json(pagination::envelope(
                 "/api/v1/named-requests",
-                &q.filters(),
+                &kept,
                 page,
                 count,
                 rows,
@@ -241,7 +289,8 @@ async fn copy(
     Json(input): Json<NamedRequestCopy>,
 ) -> Result<Response> {
     let (user, name) = (org.auth.user.id, input.name.as_deref());
-    match named_requests::copy(&ctx.db, org.org.id, user, &input.id, name).await {
+    let into = input.collection.as_deref();
+    match named_requests::copy(&ctx.db, org.org.id, user, &input.id, name, into).await {
         Ok(q) => Ok((StatusCode::CREATED, Json(q)).into_response()),
         Err(e) => request_error(e),
     }
@@ -427,10 +476,18 @@ async fn test(
     Path(id): Path<String>,
     Json(input): Json<NamedRequestTest>,
 ) -> Result<Response> {
-    let query = match named_requests::at_version(&ctx.db, org.org.id, &id, input.version).await {
+    let mut query = match named_requests::at_version(&ctx.db, org.org.id, &id, input.version).await
+    {
         Ok(q) => q,
         Err(e) => return request_error(e),
     };
+    // Another instance of the same system (D1291); never a question on the Tables.
+    if let Some(c) = input.connector.clone() {
+        if query.on_tables() || c.trim().is_empty() {
+            return Ok(super::field_error("connector", err_codes::FIELD_INVALID));
+        }
+        query.connector = c;
+    }
     if query.mode == QueryMode::Write && !org.can("named-requests:write") {
         return Err(crate::auth::access_denied("named-requests:write"));
     }
@@ -473,6 +530,7 @@ async fn test(
     let source = format!("user:{}", org.auth.user.id);
     let ask = Ask {
         source: &source,
+        request_id: &id,
         version: input.version,
         to: run::To::Connector,
         params: &input.params,
@@ -492,6 +550,20 @@ struct CallsQuery {
     writes: Option<bool>,
     /// Name of a connector, or host.
     system: Option<String>,
+    /// Who called: `flow:<id>`, `pipeline:<key>`, `user:<id>`, `write_back:<consumer>`.
+    source: Option<String>,
+    /// Id of a collection: a UUID, or the key of a pack.
+    collection: Option<String>,
+    /// Id of a named request.
+    request: Option<String>,
+    /// `true`: the calls that failed; `false`: those that ended well.
+    failed: Option<bool>,
+    /// Calls at or after this instant.
+    #[param(value_type = Option<String>, format = DateTime)]
+    from: Option<chrono::DateTime<chrono::Utc>>,
+    /// Calls before this instant.
+    #[param(value_type = Option<String>, format = DateTime)]
+    to: Option<chrono::DateTime<chrono::Utc>>,
     #[param(value_type = Option<i64>)]
     limit: Option<String>,
     #[param(value_type = Option<i64>)]
@@ -505,7 +577,7 @@ struct CallsQuery {
     tag = "named-requests",
     operation_id = "external_calls_list",
     summary = "List the calls to outside systems",
-    description = "One line per call that left the org for an outside system, from a flow, a pipeline, a test or a write-back, the latest first, for 90 days (pipelines.md D1238). It never holds a value, a row nor an address. Requires `external-calls:read`. Paginated (`limit`/`offset`).",
+    description = "One line per call that left the org for an outside system, from a flow, a pipeline, a test or a write-back, the latest first, for 90 days (pipelines.md D1238). It never holds a value, a row nor an address. Filtered by period, caller, connector, collection, request, read or write and result (D1293). Requires `external-calls:read`. Paginated (`limit`/`offset`).",
     params(CallsQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<pnex_core::external_calls::ExternalCall>),
@@ -519,12 +591,26 @@ async fn calls(
     Query(q): Query<CallsQuery>,
 ) -> Result<Response> {
     let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
-    let system = q.system.as_deref().filter(|s| !s.is_empty());
+    let text = |v: &Option<String>| {
+        v.as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_string)
+    };
+    let filter = crate::services::external_calls::Filter {
+        writes: q.writes,
+        system: text(&q.system),
+        source: text(&q.source),
+        collection: text(&q.collection),
+        request_id: text(&q.request),
+        failed: q.failed,
+        from: q.from,
+        to: q.to,
+    };
     let (count, rows) = crate::services::external_calls::list(
         &ctx.db,
         org.org.id,
-        q.writes,
-        system,
+        &filter,
         page.limit,
         page.offset,
     )
@@ -533,11 +619,24 @@ async fn calls(
         tracing::error!(error = %e, "outside calls not listed");
         Error::InternalServerError
     })?;
-    let writes = q.writes.map(|w| w.to_string());
-    let kept: Vec<(String, String)> = [("writes", writes.as_deref()), ("system", system)]
-        .into_iter()
-        .filter_map(|(k, v)| Some((k.to_string(), v?.to_string())))
-        .collect();
+    let (writes, failed) = (
+        q.writes.map(|w| w.to_string()),
+        q.failed.map(|f| f.to_string()),
+    );
+    let (from, to) = (q.from.map(|t| t.to_rfc3339()), q.to.map(|t| t.to_rfc3339()));
+    let kept: Vec<(String, String)> = [
+        ("writes", writes.as_deref()),
+        ("system", filter.system.as_deref()),
+        ("source", filter.source.as_deref()),
+        ("collection", filter.collection.as_deref()),
+        ("request", filter.request_id.as_deref()),
+        ("failed", failed.as_deref()),
+        ("from", from.as_deref()),
+        ("to", to.as_deref()),
+    ]
+    .into_iter()
+    .filter_map(|(k, v)| Some((k.to_string(), v?.to_string())))
+    .collect();
     format::json(pagination::envelope(
         "/api/v1/external-calls",
         &kept,
@@ -545,4 +644,190 @@ async fn calls(
         count,
         rows,
     ))
+}
+
+fn collection_error(e: CollectionError) -> Result<Response> {
+    Err(match e {
+        CollectionError::Invalid(wrong) => {
+            let mut fields = serde_json::Map::new();
+            for w in wrong {
+                let (field, token) = w.split_once(' ').unwrap_or((&w, "invalid"));
+                fields
+                    .entry(field.to_string())
+                    .or_insert_with(|| token.into());
+            }
+            return Ok(super::fields_error(StatusCode::BAD_REQUEST, fields));
+        }
+        CollectionError::NotFound => collection_missing(),
+        CollectionError::NameTaken => super::coded_error(
+            StatusCode::CONFLICT,
+            err_codes::NAMED_REQUEST_COLLECTION_NAME_TAKEN,
+            "Another collection of the org has this name.",
+            None,
+        ),
+        CollectionError::NotEmpty {
+            requests,
+            connectors,
+        } => super::coded_error(
+            StatusCode::CONFLICT,
+            err_codes::NAMED_REQUEST_COLLECTION_NOT_EMPTY,
+            "The collection still holds requests or serves connectors.",
+            Some(serde_json::json!({ "requests": requests, "connectors": connectors })),
+        ),
+        CollectionError::Db(e) => {
+            tracing::error!(error = %e, "named request collection database error");
+            Error::InternalServerError
+        }
+    })
+}
+
+/// `GET /api/v1/named-request-collections`
+#[utoipa::path(
+    get,
+    path = "/api/v1/named-request-collections",
+    tag = "named-requests",
+    operation_id = "named_request_collections_list",
+    summary = "List the collections of named requests",
+    description = "The collections of the org, empty ones included, then one per installed pack that ships requests (pipelines.md D1290). Each says how many requests it holds, the connectors that serve it and the flows that play it. Requires `named-requests:run`. Paginated (`limit`/`offset`), filtered by `search` on the name.",
+    params(pagination::LabeledPageQuery),
+    responses(
+        (status = 200, body = pnex_core::Paginated<pnex_core::named_query::NamedRequestCollection>),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn collections_list(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Query(q): Query<pagination::LabeledPageQuery>,
+) -> Result<Response> {
+    let page = q.page();
+    let term = pnex_core::fold::fold(q.search.as_deref().unwrap_or_default().trim());
+    match collections::list(&ctx.db, org.org.id).await {
+        Ok(mut all) => {
+            all.retain(|c| {
+                c.names
+                    .values()
+                    .chain([&c.name])
+                    .any(|n| pnex_core::fold::fold(n).contains(&term))
+            });
+            let count = all.len() as i64;
+            let rows: Vec<_> = all
+                .into_iter()
+                .skip(page.offset.max(0) as usize)
+                .take(page.limit.max(0) as usize)
+                .collect();
+            format::json(pagination::envelope(
+                "/api/v1/named-request-collections",
+                &q.filters(),
+                page,
+                count,
+                rows,
+            ))
+        }
+        Err(e) => request_error(e),
+    }
+}
+
+/// `POST /api/v1/named-request-collections`
+#[utoipa::path(
+    post,
+    path = "/api/v1/named-request-collections",
+    tag = "named-requests",
+    operation_id = "named_request_collections_create",
+    summary = "Create a collection of named requests",
+    description = "Makes an empty collection of the org (D1290). Requires `named-requests:write`.",
+    request_body = NamedRequestCollectionInput,
+    responses(
+        (status = 201, body = pnex_core::named_query::NamedRequestCollection),
+        (status = 400, description = "`field-invalid`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`named-request-collection-name-taken`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn collections_create(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Json(input): Json<NamedRequestCollectionInput>,
+) -> Result<Response> {
+    match collections::create(&ctx.db, org.org.id, org.auth.user.id, &input).await {
+        Ok(c) => Ok((StatusCode::CREATED, Json(c)).into_response()),
+        Err(e) => collection_error(e),
+    }
+}
+
+fn collection_missing() -> Error {
+    super::coded_error(
+        StatusCode::NOT_FOUND,
+        err_codes::NAMED_REQUEST_COLLECTION_NOT_FOUND,
+        "Collection not found.",
+        None,
+    )
+}
+
+/// A pack's collection follows its pack: only the org's change.
+fn collection_id(id: &str) -> Result<Uuid> {
+    Uuid::parse_str(id).map_err(|_| collection_missing())
+}
+
+/// `PATCH /api/v1/named-request-collections/{collection}`
+#[utoipa::path(
+    patch,
+    path = "/api/v1/named-request-collections/{collection}",
+    tag = "named-requests",
+    operation_id = "named_request_collections_update",
+    summary = "Rename a collection of named requests",
+    description = "Changes the name and the description of a collection of the org. Its requests keep their versions, so no flow changes (D1290). A pack's collection cannot change. Requires `named-requests:write`.",
+    params(("collection" = String, Path, description = "Collection id (UUID)", format = "uuid")),
+    request_body = NamedRequestCollectionInput,
+    responses(
+        (status = 200, body = pnex_core::named_query::NamedRequestCollection),
+        (status = 400, description = "`field-invalid`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`named-request-collection-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`named-request-collection-name-taken`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn collections_update(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+    Json(input): Json<NamedRequestCollectionInput>,
+) -> Result<Response> {
+    let id = collection_id(&id)?;
+    match collections::update(&ctx.db, org.org.id, id, &input).await {
+        Ok(c) => format::json(c),
+        Err(e) => collection_error(e),
+    }
+}
+
+/// `DELETE /api/v1/named-request-collections/{collection}`
+#[utoipa::path(
+    delete,
+    path = "/api/v1/named-request-collections/{collection}",
+    tag = "named-requests",
+    operation_id = "named_request_collections_delete",
+    summary = "Delete an empty collection of named requests",
+    description = "Deletes a collection of the org that holds no request and serves no connector (D1290). Requires `named-requests:delete`.",
+    params(("collection" = String, Path, description = "Collection id (UUID)", format = "uuid")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`named-request-collection-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`named-request-collection-not-empty`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn collections_remove(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+) -> Result<Response> {
+    let id = collection_id(&id)?;
+    match collections::delete(&ctx.db, org.org.id, id).await {
+        Ok(()) => Ok(StatusCode::NO_CONTENT.into_response()),
+        Err(e) => collection_error(e),
+    }
 }

@@ -59,7 +59,7 @@ fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
 }
 
 const SELECT: &str = "SELECT id, name, kind, host, port, database, username, tls, \
-    settings, secret_id IS NOT NULL AS has_password, version, \
+    settings, secret_id IS NOT NULL AS has_password, collection, version, \
     to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS created_at, \
     to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS updated_at \
     FROM connectors";
@@ -114,6 +114,7 @@ fn view(r: &QueryResult) -> Result<Connector, DbErr> {
         rest: rest_of(r, kind)?,
         webhook: webhook_of(r, kind)?,
         has_password: r.try_get("", "has_password")?,
+        collection: r.try_get("", "collection")?,
         version: r.try_get("", "version")?,
         created_at: r.try_get("", "created_at")?,
         updated_at: r.try_get("", "updated_at")?,
@@ -127,6 +128,34 @@ fn checked(input: &ConnectorInput) -> Result<(), ConnectorError> {
             token,
         }),
         None => Ok(()),
+    }
+}
+
+/// The collection a connector serves: none, one of the org's, or an installed pack's.
+async fn collection_ok(
+    db: &DatabaseConnection,
+    org_id: i64,
+    input: &ConnectorInput,
+) -> Result<(), ConnectorError> {
+    let c = input.collection.trim();
+    let found = c.is_empty()
+        || crate::services::named_requests::collections::of_org(db, org_id, c)
+            .await?
+            .is_some()
+        || db
+            .query_one_raw(stmt(
+                "SELECT 1 AS x FROM packs WHERE org_id = $1 AND key = $2",
+                vec![org_id.into(), c.into()],
+            ))
+            .await?
+            .is_some();
+    if found {
+        Ok(())
+    } else {
+        Err(ConnectorError::Invalid {
+            field: "collection".into(),
+            token: "invalid".into(),
+        })
     }
 }
 
@@ -178,6 +207,7 @@ pub async fn create(
     input: &ConnectorInput,
 ) -> Result<Connector, ConnectorError> {
     checked(input)?;
+    collection_ok(db, org_id, input).await?;
     let name = input.name.trim();
     let id = Uuid::new_v4();
     let txn = db.begin().await?;
@@ -208,8 +238,13 @@ pub async fn create_shipped(
     org_id: i64,
     user_id: i64,
     shipped: &pnex_core::connectors::PackConnector,
+    pack: &str,
 ) -> Result<(), ConnectorError> {
-    let input = ConnectorInput::from(shipped.clone());
+    // It serves the requests of its pack (D1292).
+    let input = ConnectorInput {
+        collection: pack.to_string(),
+        ..ConnectorInput::from(shipped.clone())
+    };
     checked(&input)?;
     if !named(db, org_id, input.name.trim()).await? {
         insert(db, org_id, user_id, Uuid::new_v4(), &input, None).await?;
@@ -237,8 +272,8 @@ async fn insert<C: ConnectionTrait>(
 ) -> Result<(), DbErr> {
     db.execute_raw(stmt(
         "INSERT INTO connectors (id, org_id, name, kind, host, port, database, username, tls, \
-           secret_id, created_by, settings) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb)",
+           secret_id, created_by, settings, collection) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb, $13)",
         vec![
             id.into(),
             org_id.into(),
@@ -252,6 +287,7 @@ async fn insert<C: ConnectionTrait>(
             secret.into(),
             user_id.into(),
             settings_json(input).into(),
+            input.collection.trim().into(),
         ],
     ))
     .await?;
@@ -267,6 +303,7 @@ pub async fn update(
     input: &ConnectorInput,
 ) -> Result<Connector, ConnectorError> {
     checked(input)?;
+    collection_ok(db, org_id, input).await?;
     let Some(expected) = input.expected_version else {
         return Err(ConnectorError::Invalid {
             field: "expected_version".into(),
@@ -323,7 +360,7 @@ pub async fn update(
         .execute_raw(stmt(
             "UPDATE connectors SET name = $3, kind = $4, host = $5, port = $6, database = $7, \
                username = $8, tls = $9, secret_id = $10, settings = $12::jsonb, \
-               version = version + 1, updated_at = now() \
+               collection = $13, version = version + 1, updated_at = now() \
              WHERE org_id = $1 AND id = $2 AND version = $11",
             vec![
                 org_id.into(),
@@ -338,6 +375,7 @@ pub async fn update(
                 secret.into(),
                 expected.into(),
                 settings_json(input).into(),
+                input.collection.trim().into(),
             ],
         ))
         .await?;

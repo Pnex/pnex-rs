@@ -1,6 +1,7 @@
 //! Named requests on a connector or on the Tables of the org (pipelines.md D1160–D1170,
 //! D1232–D1236, D1240): those an org saves, version after version, and those of the packs it installed.
 
+pub mod collections;
 pub mod flow;
 pub mod run;
 pub mod tables;
@@ -43,11 +44,11 @@ impl From<DbErr> for RequestError {
     }
 }
 
-fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
+pub(super) fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
     Statement::from_sql_and_values(DatabaseBackend::Postgres, sql, values)
 }
 
-const SELECT: &str = "SELECT q.id, q.folder, q.version, v.definition, \
+const SELECT: &str = "SELECT q.id, q.collection_id, q.folder, q.version, v.definition, \
     to_char(q.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS updated_at \
     FROM named_requests q \
     JOIN named_request_versions v ON v.request_id = q.id AND v.version = q.version";
@@ -60,17 +61,22 @@ fn definition(r: &QueryResult) -> Result<NamedQuery, DbErr> {
 fn view(r: &QueryResult) -> Result<NamedRequestView, DbErr> {
     let mut query = definition(r)?;
     query.folder = r.try_get("", "folder")?;
+    query.collection = r.try_get::<Uuid>("", "collection_id")?.to_string();
     Ok(NamedRequestView {
         id: r.try_get::<Uuid>("", "id")?.to_string(),
         pack: None,
         version: Some(r.try_get("", "version")?),
         updated_at: Some(r.try_get("", "updated_at")?),
+        flows: 0,
         query,
     })
 }
 
 /// The queries of the packs the org installed.
-async fn of_packs(db: &DatabaseConnection, org_id: i64) -> Result<Vec<NamedRequestView>, DbErr> {
+pub(super) async fn of_packs(
+    db: &DatabaseConnection,
+    org_id: i64,
+) -> Result<Vec<NamedRequestView>, DbErr> {
     let rows = db
         .query_all_raw(stmt(
             "SELECT key FROM packs WHERE org_id = $1",
@@ -91,7 +97,11 @@ async fn of_packs(db: &DatabaseConnection, org_id: i64) -> Result<Vec<NamedReque
                 pack: Some(pack.clone()),
                 version: None,
                 updated_at: None,
-                query,
+                flows: 0,
+                query: NamedQuery {
+                    collection: pack.clone(),
+                    ..query
+                },
             })
         })
         .collect())
@@ -106,6 +116,10 @@ pub async fn list(
     let rows = db.query_all_raw(stmt(&sql, vec![org_id.into()])).await?;
     let mut out = rows.iter().map(view).collect::<Result<Vec<_>, _>>()?;
     out.extend(of_packs(db, org_id).await?);
+    let used = collections::flow_uses(db, org_id).await?;
+    for q in &mut out {
+        q.flows = used.iter().filter(|(_, r)| *r == q.id).count() as i64;
+    }
     out.sort_by_cached_key(|q| {
         (
             q.query.folder.to_lowercase(),
@@ -155,7 +169,12 @@ pub async fn at_version(
                 ))
                 .await?
                 .ok_or(RequestError::NotFound)?;
-            Ok(definition(&row)?)
+            // The place of a request is not versioned.
+            Ok(NamedQuery {
+                collection: latest.query.collection,
+                folder: latest.query.folder,
+                ..definition(&row)?
+            })
         }
         _ => Ok(latest.query),
     }
@@ -171,6 +190,11 @@ async fn checked(
     let mut wrong = query.saved_violations();
     if !query.key.is_empty() {
         wrong.push("key not_allowed".into());
+    }
+    // An empty one is only left on a request refused for another reason.
+    let collection = query.collection.trim();
+    if !collection.is_empty() && collections::of_org(db, org_id, collection).await?.is_none() {
+        wrong.push("collection invalid".into());
     }
     if !query.on_tables() && !connector_fits(db, org_id, query).await? {
         wrong.push("connector invalid".into());
@@ -204,6 +228,7 @@ async fn connector_fits(
 fn stored(query: &NamedQuery) -> serde_json::Value {
     serde_json::json!(NamedQuery {
         folder: String::new(),
+        collection: String::new(),
         name: query.name.trim().to_string(),
         ..query.clone()
     })
@@ -246,12 +271,37 @@ async fn add_version<C: ConnectionTrait>(
     Ok(())
 }
 
+/// Without a collection, a request goes to the one named like its connector, or `Tables`,
+/// made when missing (D1290): the rule the migration applied to the requests before it.
+async fn placed(
+    db: &DatabaseConnection,
+    org_id: i64,
+    user_id: i64,
+    query: &NamedQuery,
+) -> Result<NamedQuery, RequestError> {
+    // A request refused makes no collection.
+    let refused = !query.saved_violations().is_empty()
+        || !query.on_tables() && !connector_fits(db, org_id, query).await?;
+    if !query.collection.trim().is_empty() || refused {
+        return Ok(query.clone());
+    }
+    let name = match query.connector.trim() {
+        "" => "Tables",
+        c => c,
+    };
+    Ok(NamedQuery {
+        collection: collections::named(db, org_id, user_id, name).await?,
+        ..query.clone()
+    })
+}
+
 pub async fn create(
     db: &DatabaseConnection,
     org_id: i64,
     user_id: i64,
     query: &NamedQuery,
 ) -> Result<NamedRequestView, RequestError> {
+    let query = &placed(db, org_id, user_id, query).await?;
     checked(db, org_id, query).await?;
     let id = Uuid::new_v4();
     let txn = db.begin().await?;
@@ -259,14 +309,15 @@ pub async fn create(
         return Err(RequestError::NameTaken);
     }
     txn.execute_raw(stmt(
-        "INSERT INTO named_requests (id, org_id, name, folder, created_by) \
-         VALUES ($1, $2, $3, $4, $5)",
+        "INSERT INTO named_requests (id, org_id, name, folder, created_by, collection_id) \
+         VALUES ($1, $2, $3, $4, $5, $6::uuid)",
         vec![
             id.into(),
             org_id.into(),
             query.name.trim().into(),
             query.folder.clone().into(),
             user_id.into(),
+            query.collection.clone().into(),
         ],
     ))
     .await?;
@@ -284,6 +335,14 @@ pub async fn update(
     expected: i32,
     query: &NamedQuery,
 ) -> Result<NamedRequestView, RequestError> {
+    // Without a collection, it stays where it is.
+    let query = &match query.collection.trim() {
+        "" => NamedQuery {
+            collection: get(db, org_id, &id.to_string()).await?.query.collection,
+            ..query.clone()
+        },
+        _ => query.clone(),
+    };
     checked(db, org_id, query).await?;
     let txn = db.begin().await?;
     let current: i32 = txn
@@ -302,13 +361,14 @@ pub async fn update(
     }
     add_version(&txn, id, current + 1, user_id, query).await?;
     txn.execute_raw(stmt(
-        "UPDATE named_requests SET version = $2, name = $3, folder = $4, updated_at = now() \
-         WHERE id = $1",
+        "UPDATE named_requests SET version = $2, name = $3, folder = $4, \
+           collection_id = $5::uuid, updated_at = now() WHERE id = $1",
         vec![
             id.into(),
             (current + 1).into(),
             query.name.trim().into(),
             query.folder.clone().into(),
+            query.collection.clone().into(),
         ],
     ))
     .await?;
@@ -401,15 +461,22 @@ pub async fn copy(
     user_id: i64,
     id: &str,
     name: Option<&str>,
+    collection: Option<&str>,
 ) -> Result<NamedRequestView, RequestError> {
     let source = get(db, org_id, id).await?;
     if source.pack.is_none() {
         return Err(RequestError::NotFound);
     }
+    let pack = source.pack.clone().unwrap_or_default();
+    let collection = match collection {
+        Some(c) => c.to_string(),
+        None => collections::named_like_pack(db, org_id, user_id, &pack).await?,
+    };
     let query = NamedQuery {
         key: String::new(),
         name: name.unwrap_or(&source.query.name).to_string(),
         names: Default::default(),
+        collection,
         ..source.query
     };
     create(db, org_id, user_id, &query).await

@@ -3,7 +3,7 @@
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::connectors::{Connector, ConnectorKind};
-use pnex_core::named_query::{NamedQuery, QueryKind};
+use pnex_core::named_query::{NamedQuery, NamedRequestCollection, QueryKind};
 
 use crate::api;
 use crate::api::error_i18n::localize;
@@ -15,12 +15,20 @@ use crate::components::ui::{FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT};
 pub(super) fn Editor(
     /// Id, version and definition read; `None` creates.
     initial: Option<(String, i32, NamedQuery)>,
+    /// The collections of the org it may go to; a new one starts in `collection`.
+    collections: Vec<NamedRequestCollection>,
+    collection: String,
     folders: Vec<String>,
     on_close: EventHandler<()>,
     on_saved: EventHandler<String>,
 ) -> Element {
     let start = initial.clone();
-    let mut query = use_signal(move || start.map(|s| s.2).unwrap_or_default());
+    let mut query = use_signal(move || {
+        start.map(|s| s.2).unwrap_or(NamedQuery {
+            collection,
+            ..Default::default()
+        })
+    });
     let connectors = use_resource(|| async {
         let all = api::pipelines::connectors().await.unwrap_or_default();
         all.into_iter()
@@ -81,13 +89,29 @@ pub(super) fn Editor(
                         id: "nr-folder",
                         class: INPUT,
                         list: "nr-folders",
-                        placeholder: "GitLab/v4/CI",
+                        placeholder: "v4/CI",
                         value: "{q.folder}",
                         oninput: move |e| query.with_mut(|q| q.folder = e.value()),
                     }
                     datalist { id: "nr-folders",
                         for f in folders {
                             option { key: "{f}", value: "{f}" }
+                        }
+                    }
+                }
+            }
+            div {
+                label { class: FIELD_LABEL, r#for: "nr-collection", {t!("nr-collection")} }
+                select {
+                    id: "nr-collection",
+                    class: INPUT,
+                    onchange: move |e| query.with_mut(|q| q.collection = e.value()),
+                    for c in collections.iter().filter(|c| c.pack.is_none()) {
+                        option {
+                            key: "{c.id}",
+                            value: "{c.id}",
+                            selected: c.id == q.collection,
+                            "{c.name}"
                         }
                     }
                 }

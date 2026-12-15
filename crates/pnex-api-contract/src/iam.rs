@@ -591,6 +591,22 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("connectors_test", Access::Org("connectors:test")),
     ("connectors_update", Access::Org("connectors:write")),
     ("external_calls_list", Access::Org("external-calls:read")),
+    (
+        "named_request_collections_create",
+        Access::Org("named-requests:write"),
+    ),
+    (
+        "named_request_collections_delete",
+        Access::Org("named-requests:delete"),
+    ),
+    (
+        "named_request_collections_list",
+        Access::Org("named-requests:run"),
+    ),
+    (
+        "named_request_collections_update",
+        Access::Org("named-requests:write"),
+    ),
     ("named_requests_copy", Access::Org("named-requests:write")),
     ("named_requests_create", Access::Org("named-requests:write")),
     (
