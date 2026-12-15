@@ -256,6 +256,9 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Classement libre d'un objet, pour filtrer et chercher (D42) | Étiquettes | Labels | ni une propriété d'ontologie, ni une annotation |
 | Fait métier typé d'un objet | Propriété | Property | une étiquette |
 | Relation typée entre deux objets | Lien | Link | une étiquette |
+| Carte d'une société : son groupe, ses fournisseurs, ses clients, qui elle affronte (business-relations.md D1263) | Écosystème | Ecosystem | pas la carte géographique |
+| Consultation ouverte par un acheteur, publique ou privée | Appel d'offres | Tender | pas « marché » ni « consultation » seuls |
+| Conflit entre des parties, devant un juge ou non | Litige | Dispute | — |
 | Ce qui est posé sur un média visuel (D219) | Annotation | Annotation | une note de dossier, une détection |
 | Unité versionnée et publiable d'annotations | Calque d'annotations | Annotation layer | — (plus « ensemble ») |
 | Données vectorielles tuilées, dessinées sous les sites de la carte (geo-layers.md) | Couche géographique | Geographic layer | pas un calque d'annotations ; « couche » seul réservé à la carte |

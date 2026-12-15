@@ -9,7 +9,7 @@ Le suivi commercial couvre un compte de la liste cible au contrat, dans le même
 ## 2. Concepts
 
 - **Compte** : une `organization` du pack mondial `companies`. Aucun type « entreprise » ou « compte » à côté (D304).
-- **Statut commercial** (`account_status`) : `customer`, `prospect`, `target`, `former_customer`, `competitor`, `partner`, `excluded`. Un **compte suivi** a le statut `customer`, `prospect` ou `target`.
+- **Statut commercial** (`account_status`) : `customer`, `prospect`, `target`, `former_customer`, `excluded`. Un concurrent et un partenaire sont des liens (`business-relations.md` D1266). Un **compte suivi** a le statut `customer`, `prospect` ou `target`.
 - **Couche pays** : pack `<pack générique>_<pays>` qui contient seulement ce qui est propre au pays (`companies_fr`, `prospecting_b2b_fr`).
 - **Persona** : rôle d'une `person` dans le comité d'achat (`decision_maker`, `champion`, `sponsor`, `influencer`, `buyer`, `user`, `technical`, `other`). L'intitulé de poste reste sur `employs.position`.
 - **Couverture** : résumé calculé à la lecture sur une hiérarchie (sites clients, utilisateurs, contacts par persona, signaux).

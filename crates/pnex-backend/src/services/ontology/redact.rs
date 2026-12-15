@@ -297,6 +297,20 @@ impl Redaction {
                 n.title = masked(&n.id);
             }
         }
+        for i in &mut h.inherited {
+            self.object_ref(s, &mut i.object);
+            if let Some(via) = &mut i.via {
+                self.object_ref(s, via);
+            }
+        }
+        for g in &mut h.around {
+            for l in &mut g.links {
+                self.link(s, l);
+            }
+            for p in &mut g.peers {
+                self.object_ref(s, &mut p.object);
+            }
+        }
     }
 
     pub fn feed(&self, s: &OrgSchema, f: &mut ChangeFeed) {

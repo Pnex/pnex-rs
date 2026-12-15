@@ -158,6 +158,13 @@ pub async fn from_object(
     let mut open = links::for_object(db, org_id, id, None, None, false).await?;
     for l in &mut open {
         hide.link(&schema, l);
+        // `links:<type>` reads from the subject: a symmetric link starts there whichever
+        // way it is stored (business-relations.md D1262).
+        if l.target.id == id.to_string()
+            && schema.link_type(&l.link_type).is_some_and(|d| d.symmetric)
+        {
+            std::mem::swap(&mut l.source, &mut l.target);
+        }
     }
     let template_body = pnex_core::ontology::localized(&t.body, &t.bodies, &lang);
     let mut trees = std::collections::HashMap::new();

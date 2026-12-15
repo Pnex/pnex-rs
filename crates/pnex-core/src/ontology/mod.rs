@@ -247,6 +247,10 @@ pub struct LinkTypeDef {
     /// A target has at most one open link of this type.
     #[serde(default)]
     pub one_source: bool,
+    /// The link holds both ways (business-relations.md D1262, a competitor): one open link
+    /// per pair whichever end it is written from, and a query follows it from either end.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub symmetric: bool,
     /// The link points at what proves its source (external-apps.md
     /// D437): followed by `GET /objects/{id}/evidence`, and given the
     /// pieces of a web proof sealed on its target.
@@ -296,6 +300,15 @@ pub enum BundleEnd {
 impl LinkTypeDef {
     pub fn allows(&self, key: &str, from: &str, to: &str) -> bool {
         self.key == key && self.from_types.contains(from) && self.to_types.contains(to)
+    }
+
+    /// The ends in the order they are stored: a symmetric link has one order per pair, so
+    /// that the open-pair index refuses its double.
+    pub fn ordered<T: Ord>(&self, source: T, target: T) -> (T, T) {
+        match self.symmetric && target < source {
+            true => (target, source),
+            false => (source, target),
+        }
     }
 }
 
@@ -448,6 +461,15 @@ impl LinkTypeDef {
         }
         check_set("from_types", &Some(self.from_types.clone()), known)?;
         check_set("to_types", &Some(self.to_types.clone()), known)?;
+        // One meaning read from either end: same types, same name, no cardinality of an end.
+        if self.symmetric
+            && (self.from_types != self.to_types
+                || self.inverse_name != self.name
+                || self.one_target
+                || self.one_source)
+        {
+            return Err(("symmetric".into(), FIELD_INVALID.into()));
+        }
         if self.attributes.iter().any(|a| a.kind.is_temporal()) {
             return Err(("attributes".into(), FIELD_INVALID.into()));
         }
@@ -773,6 +795,7 @@ pub fn system_link_types() -> Vec<LinkTypeDef> {
         to_types: to,
         one_target: false,
         one_source: false,
+        symmetric: false,
         evidence: false,
         erase_sources: false,
         propose_erase_targets: false,
@@ -957,5 +980,58 @@ mod label_kind_tests {
         assert_eq!(of(crate::resources::KIND_DEVICE), "device");
         assert_eq!(of(KIND_CASE), LABEL_KIND_CASE);
         assert_eq!(object_label_kind("rule"), "object:rule");
+    }
+}
+
+#[cfg(test)]
+mod symmetric_link_tests {
+    use super::*;
+
+    #[test]
+    fn a_symmetric_link_has_one_order_and_one_name() {
+        let base = LinkTypeDef {
+            key: "competes_with".into(),
+            name: "competes with".into(),
+            inverse_name: "competes with".into(),
+            symmetric: true,
+            system: false,
+            ..system_link_types().remove(0)
+        };
+        let same = LinkTypeDef {
+            from_types: TypeSet::only(&["organization"]),
+            to_types: TypeSet::only(&["organization"]),
+            one_target: false,
+            one_source: false,
+            attributes: Vec::new(),
+            ..base
+        };
+        assert_eq!(same.check(&|_| true), Ok(()));
+        assert_eq!(same.ordered(2, 1), (1, 2));
+        assert_eq!(same.ordered(1, 2), (1, 2));
+        let directed = LinkTypeDef {
+            symmetric: false,
+            ..same.clone()
+        };
+        assert_eq!(directed.ordered(2, 1), (2, 1));
+        // Two names, or one target per source, would make the order matter.
+        for bad in [
+            LinkTypeDef {
+                inverse_name: "is beaten by".into(),
+                ..same.clone()
+            },
+            LinkTypeDef {
+                one_target: true,
+                ..same.clone()
+            },
+            LinkTypeDef {
+                to_types: TypeSet::Any,
+                ..same
+            },
+        ] {
+            assert_eq!(
+                bad.check(&|_| true),
+                Err(("symmetric".into(), FIELD_INVALID.into()))
+            );
+        }
     }
 }

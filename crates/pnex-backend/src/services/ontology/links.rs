@@ -379,8 +379,12 @@ pub async fn create_with<C: ConnectionTrait>(
     let Some(lt) = s.link_type(&input.link_type).cloned() else {
         return Err(super::invalid("link_type", FIELD_INVALID));
     };
-    let src = find(db, org_id, parse_id("source_id", &input.source_id)?).await?;
-    let tgt = find(db, org_id, parse_id("target_id", &input.target_id)?).await?;
+    let (sid, tid) = lt.ordered(
+        parse_id("source_id", &input.source_id)?,
+        parse_id("target_id", &input.target_id)?,
+    );
+    let src = find(db, org_id, sid).await?;
+    let tgt = find(db, org_id, tid).await?;
     if src.valid_to.is_some() || tgt.valid_to.is_some() {
         return Err(OntologyError::NotFound);
     }
@@ -717,10 +721,14 @@ pub async fn create_many_with<C: ConnectionTrait>(
 ) -> Result<()> {
     let mut parsed = Vec::with_capacity(inputs.len());
     for input in inputs {
-        parsed.push((
+        let (a, b) = (
             parse_id("source_id", &input.source_id)?,
             parse_id("target_id", &input.target_id)?,
-        ));
+        );
+        parsed.push(match s.link_type(&input.link_type) {
+            Some(lt) => lt.ordered(a, b),
+            None => (a, b),
+        });
     }
     let mut ends: HashMap<Uuid, objects::Model> = HashMap::new();
     let mut all: Vec<Uuid> = parsed.iter().flat_map(|(a, b)| [*a, *b]).collect();

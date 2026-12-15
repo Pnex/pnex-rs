@@ -60,10 +60,12 @@
 # Since 4.11.0 an opportunity with no activity yet counts from the day it entered its
 # stage, so a pipeline taken over from another tool shows its stalled deals at once. A flow that reads at most N objects takes the ones
 # that matter first, not the first titles of the alphabet.
+# Since 4.12.0 an opportunity answers a tender (`pursues`), says who else is in the race
+# (`faces`) and who took it (`lost_to`): business-relations.md D1268.
 key: crm
 name: Sales follow-up
 names: {fr: "Suivi commercial"}
-version: "4.11.0"
+version: "4.12.0"
 requires: [prospecting_b2b, watch]
 description: "Opportunities of an account, their stages and qualification, the people involved, activities and follow-up plans, a morning digest. Questions: which opportunities had no activity for two weeks? What is due today? Which criteria are missing on this opportunity?"
 descriptions: {fr: "Les opportunités d'un compte, leurs étapes et leur qualification, les personnes impliquées, les activités et les plans de relance, un digest du matin. Questions : quelles opportunités n'ont eu aucune activité depuis deux semaines ? Qu'y a-t-il à faire aujourd'hui ? Quels critères manquent sur cette opportunité ?"}
@@ -91,6 +93,48 @@ link_types:
     from_types: [opportunity]
     to_types: [organization]
     one_target: true
+  - key: pursues
+    name: pursues
+    names: {fr: "vise"}
+    description: "The tender this sale answers. The tender is the request of the buyer, the opportunity is our sale."
+    descriptions: {fr: "L'appel d'offres auquel cette vente répond. L'appel d'offres est la demande de l'acheteur, l'opportunité est notre vente."}
+    inverse_name: is pursued by
+    inverse_names: {fr: "est visé par"}
+    from_types: [opportunity]
+    to_types: [tender]
+  - key: faces
+    name: faces
+    names: {fr: "affronte"}
+    description: "Another company the customer looks at for the same need, or that serves it today."
+    descriptions: {fr: "Une autre société que le client regarde pour le même besoin, ou qui le sert aujourd'hui."}
+    inverse_name: is faced in
+    inverse_names: {fr: "est affrontée dans"}
+    from_types: [opportunity]
+    to_types: [organization, product]
+    attributes:
+      - key: position
+        name: Position
+        names: {fr: "Position"}
+        kind: enum
+        values: [incumbent, in_the_race, favourite, eliminated]
+        labels: {incumbent: {fr: "En place", en: "In place"}, in_the_race: {fr: "En lice", en: "In the race"}, favourite: {fr: "Favori", en: "Favourite"}, eliminated: {fr: "Éliminé", en: "Eliminated"}}
+        colors: { incumbent: amber, in_the_race: blue, favourite: red, eliminated: gray }
+      - { key: price, name: Its price, names: {fr: "Son prix"}, kind: money }
+      - { key: reason, name: Why, names: {fr: "Pourquoi"}, kind: text, max_len: 1000 }
+      - { key: source, name: Source, names: {fr: "Source"}, kind: text, max_len: 1000 }
+  - key: lost_to
+    name: was lost to
+    names: {fr: "a été perdue contre"}
+    description: "The company the customer chose instead of us."
+    descriptions: {fr: "La société que le client a choisie à notre place."}
+    inverse_name: won against us
+    inverse_names: {fr: "a gagné contre nous"}
+    from_types: [opportunity]
+    to_types: [organization]
+    one_target: true
+    attributes:
+      - { key: price, name: Its price, names: {fr: "Son prix"}, kind: money }
+      - { key: reason, name: Why, names: {fr: "Pourquoi"}, kind: text, max_len: 1000 }
   - key: involved_in
     name: is involved in
     names: {fr: "est impliqué dans"}

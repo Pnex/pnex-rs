@@ -29,7 +29,7 @@ struct Live {
     k: String,
 }
 
-#[derive(Debug, FromQueryResult)]
+#[derive(Debug, Clone, FromQueryResult)]
 struct Edge {
     id: i64,
     relation: String,
@@ -844,6 +844,8 @@ pub async fn against<C: ConnectionTrait>(
         })
         .collect();
     let relations: Vec<String> = m.links.iter().map(|l| l.link_type.clone()).collect();
+    let symmetric = |key: &str| s.link_type(key).is_some_and(|l| l.symmetric);
+    let mut opened_pairs: HashSet<(String, usize, usize)> = HashSet::new();
     let mut open: HashMap<(String, Uuid, Uuid), Edge> = HashMap::new();
     for chunk in existing.chunks(BATCH) {
         let found = Edge::find_by_statement(Statement::from_sql_and_values(
@@ -860,6 +862,11 @@ pub async fn against<C: ConnectionTrait>(
         .all(db)
         .await?;
         for e in found {
+            // The file may name the ends of a symmetric link either way.
+            if symmetric(&e.relation) {
+                let back = (e.relation.clone(), e.target_object_id, e.source_object_id);
+                open.insert(back, e.clone());
+            }
             open.insert(
                 (e.relation.clone(), e.source_object_id, e.target_object_id),
                 e,
@@ -915,6 +922,11 @@ pub async fn against<C: ConnectionTrait>(
         }
         // `create: false`: this import only completes open links.
         if m.links.get(entry).is_some_and(|l| !l.create) {
+            continue;
+        }
+        if symmetric(&link_type)
+            && !opened_pairs.insert((link_type.clone(), from.min(to), from.max(to)))
+        {
             continue;
         }
         diff.links_opened.push(DiffLink {

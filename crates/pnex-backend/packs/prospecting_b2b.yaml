@@ -88,11 +88,14 @@
 # and the person search looks at 500 people of the followed accounts, not the first 50 by name.
 # Since 4.16.0 the city of a profile has a position, found by the geocoder of the
 # organization (ontology.md D1247): no application geocodes people on its side.
+# Since 5.0.0 (breaking, business-relations.md D1266, D1267) a competitor and a partner are links
+# of the `business_relations` pack, no longer a status: a customer may be a competitor too. The
+# product an account uses is a `supplier_of` or a `uses_product`; `uses_solution` is gone.
 key: prospecting_b2b
 name: B2B account mapping
 names: {fr: "Cartographie commerciale"}
-version: "4.16.1"
-requires: [companies, web_presence, watch]
+version: "5.0.0"
+requires: [companies, business_relations, web_presence, watch]
 description: "Accounts as a dated network: group and subsidiaries, sites with their commercial status, contacts by persona, who recommended whom. Questions: which subsidiaries of this group have no contact yet? Who follows this account? Which sites are customers?"
 descriptions: {fr: "Les comptes vus comme un réseau daté : groupe et filiales, sites avec leur statut commercial, contacts par persona, qui a recommandé qui. Questions : quelles filiales de ce groupe n'ont encore aucun contact ? Qui suit ce compte ? Quels sites sont clients ?"}
 settings:
@@ -152,12 +155,12 @@ extends:
       - key: account_status
         name: Account status
         names: {fr: "Statut du compte"}
-        description: "The commercial relation with us. Customers, prospects and targets are the accounts followed; a target comes from a list of companies to approach."
-        descriptions: {fr: "La relation commerciale avec nous. Clients, prospects et cibles sont les comptes suivis ; une cible vient d'une liste de sociétés à approcher."}
+        description: "The commercial relation with us. Customers, prospects and targets are the accounts followed; a target comes from a list of companies to approach. A competitor or a partner is a link, not a status."
+        descriptions: {fr: "La relation commerciale avec nous. Clients, prospects et cibles sont les comptes suivis ; une cible vient d'une liste de sociétés à approcher. Un concurrent ou un partenaire est un lien, pas un statut."}
         kind: enum
-        values: [customer, prospect, target, former_customer, competitor, partner, excluded]
-        labels: {customer: {fr: "Client", en: "Customer"}, prospect: {fr: "Prospect", en: "Prospect"}, target: {fr: "Cible", en: "Target"}, former_customer: {fr: "Ancien client", en: "Former customer"}, competitor: {fr: "Concurrent", en: "Competitor"}, partner: {fr: "Partenaire", en: "Partner"}, excluded: {fr: "Exclu", en: "Excluded"}}
-        colors: { customer: green, prospect: amber, target: blue, former_customer: gray, competitor: red, partner: violet, excluded: gray }
+        values: [customer, prospect, target, former_customer, excluded]
+        labels: {customer: {fr: "Client", en: "Customer"}, prospect: {fr: "Prospect", en: "Prospect"}, target: {fr: "Cible", en: "Target"}, former_customer: {fr: "Ancien client", en: "Former customer"}, excluded: {fr: "Exclu", en: "Excluded"}}
+        colors: { customer: green, prospect: amber, target: blue, former_customer: gray, excluded: gray }
       - { key: current_users, name: Current users, names: {fr: "Utilisateurs actuels"}, description: "People of this organization who use the solution today, without its subsidiaries: the group total is computed when read.", descriptions: {fr: "Personnes de cette organisation qui utilisent la solution aujourd'hui, sans ses filiales : le total du groupe est calculé à la lecture."}, kind: number, min: 0 }
       - { key: potential_users, name: Potential users, names: {fr: "Utilisateurs potentiels"}, description: "People who could use the solution, as estimated by the organization. Not a headcount.", descriptions: {fr: "Personnes qui pourraient utiliser la solution, selon l'estimation de l'organisation. Pas un effectif."}, kind: number, min: 0 }
       - { key: last_revenue, name: Latest revenue, names: {fr: "Dernier chiffre d'affaires"}, description: "Latest published revenue of the company itself. It is not what it buys from us.", descriptions: {fr: "Dernier chiffre d'affaires publié de la société elle-même. Ce n'est pas ce qu'elle nous achète."}, kind: money }
@@ -343,18 +346,6 @@ link_types:
     from_types: [communication_reading]
     to_types: [meeting]
     one_target: true
-  - key: uses_solution
-    name: uses the solution of
-    names: {fr: "utilise la solution de"}
-    description: "The organization uses the product of the target, often a competitor, according to the source."
-    descriptions: {fr: "L'organisation utilise le produit de la cible, souvent un concurrent, selon la source."}
-    inverse_name: is the solution of
-    inverse_names: {fr: "équipe"}
-    from_types: [organization, map_pin]
-    to_types: [organization]
-    attributes:
-      - { key: since, name: Since, names: {fr: "Depuis"}, kind: date }
-      - { key: source, name: Source, names: {fr: "Source"}, kind: text, max_len: 1000 }
   - key: contact_of
     name: is a contact at
     bundle: target
@@ -1771,9 +1762,14 @@ page_templates:
 
       {{links:signal_about:in}}
 
-      ## Solutions in place
+      ## Products and suppliers in place
 
-      {{links:uses_solution}}
+      {{links:uses_product}}
+      {{links:supplier_of:in}}
+
+      ## Tenders
+
+      {{links:buys_through}}
 
       ## Next actions
 
@@ -1818,9 +1814,14 @@ page_templates:
 
         {{links:signal_about:in}}
 
-        ## Solutions en place
+        ## Produits et fournisseurs en place
 
-        {{links:uses_solution}}
+        {{links:uses_product}}
+        {{links:supplier_of:in}}
+
+        ## Appels d'offres
+
+        {{links:buys_through}}
 
         ## Prochaines actions
 
@@ -1828,8 +1829,8 @@ page_templates:
   - key: competitor_sheet
     name: Competitor sheet
     names: {fr: "Fiche concurrent"}
-    description: A competitor, the accounts known to use it, what moved on it, and how to answer it.
-    descriptions: {fr: "Un concurrent, les comptes connus qui l'utilisent, ce qui a bougé chez lui et comment lui répondre."}
+    description: A competitor, what it sells and to whom, its tenders, deals and disputes, and how to answer it.
+    descriptions: {fr: "Un concurrent, ce qu'il vend et à qui, ses appels d'offres, opérations et litiges, et comment lui répondre."}
     subject: organization
     link: page_about
     body: |
@@ -1839,11 +1840,33 @@ page_templates:
 
       ## Offer
 
-      What it sells, to whom, at what known price.
+      {{links:makes}}
 
-      ## Known accounts using it
+      ## Prices seen
 
-      {{links:uses_solution:in}}
+      {{links:price_of:in}}
+
+      ## Its customers
+
+      {{links:supplier_of}}
+
+      ## Who it faces
+
+      {{links:competes_with}}
+
+      ## Tenders it answered
+
+      {{links:bids_on}}
+
+      ## Deals, disputes and decisions
+
+      {{links:takes_part_in_deal}}
+      {{links:litigates_in}}
+      {{links:decided_about:in}}
+
+      ## Strengths, weaknesses and answers
+
+      {{links:point_about:in}}
 
       ## Signals and changed pages
 
@@ -1860,11 +1883,33 @@ page_templates:
 
         ## Offre
 
-        Ce qu'il vend, à qui, à quel prix connu.
+        {{links:makes}}
 
-        ## Comptes connus qui l'utilisent
+        ## Prix relevés
 
-        {{links:uses_solution:in}}
+        {{links:price_of:in}}
+
+        ## Ses clients
+
+        {{links:supplier_of}}
+
+        ## Qui il affronte
+
+        {{links:competes_with}}
+
+        ## Appels d'offres où il répond
+
+        {{links:bids_on}}
+
+        ## Opérations, litiges et décisions
+
+        {{links:takes_part_in_deal}}
+        {{links:litigates_in}}
+        {{links:decided_about:in}}
+
+        ## Forces, faiblesses et réponses
+
+        {{links:point_about:in}}
 
         ## Signaux et pages modifiées
 
@@ -1907,7 +1952,8 @@ page_templates:
 
       ## Competition in place
 
-      {{links:uses_solution}}
+      {{links:uses_product}}
+      {{links:supplier_of:in}}
 
       ## Goal of the meeting
 
@@ -1953,7 +1999,8 @@ page_templates:
 
         ## Concurrence en place
 
-        {{links:uses_solution}}
+        {{links:uses_product}}
+        {{links:supplier_of:in}}
 
         ## Objectif du rendez-vous
 

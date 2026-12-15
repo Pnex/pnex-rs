@@ -326,6 +326,7 @@ pub fn OntologyObject(id: String) -> Element {
                         id: o.id.clone(),
                         initial: hierarchy.clone().unwrap_or_default(),
                         types: all_types.clone(),
+                        link_types: all_links.clone(),
                     }
                 } else if tab() == "time" {
                     TimePanel {
@@ -815,7 +816,8 @@ fn LinkForm(
             let to = l.def.to_types.contains(&object.type_key);
             [(from, true), (to, false)]
                 .into_iter()
-                .filter(|(ok, _)| *ok)
+                // A symmetric link reads the same from its other end: one choice.
+                .filter(|(ok, out)| *ok && (*out || !l.def.symmetric))
                 .map(move |(_, out)| (l.clone(), out))
         })
         .collect();

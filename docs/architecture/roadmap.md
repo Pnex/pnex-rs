@@ -143,6 +143,7 @@ OP10 dépend aussi d'OP9, livré.
 | Catalogue de données | DC0 et LG0 codés, le reste est proposé (D1189–D1206, D1221–D1231). | `catalog.md` §7 | DC1 → DC8 | P2.49 |
 | Petits modèles de décision | PRD proposé (D1207–D1219), rien de codé. | `decision-models.md` §7 | DM0 : mesurer avant de coder | P2.50 |
 | Due diligence | PRD proposé (D468–D483), rien de codé. | `due-diligence.md` §7 | DD0 → DD2 | P2.32 |
+| Relations d'affaires | BR0 à BR5 codés (D1260–D1270). | `business-relations.md` §7 | BR6, BR7 | P2.54 |
 | Recherche juridique | PRD proposé (D485–D505), rien de codé. | `legal-research.md` §7 | LR0, puis LR1 → LR5 | P2.33 |
 | Analyse du discours | PRD proposé (DA1–DA10), rien de codé. | `discourse-analysis.md` §7 | Option A d'abord (choix de Shan) | — |
 | App builder | AB0–AB5 codés, en pause depuis le 2026-11-02. | `app-builder.md` §7 | Rien sans l'accord de Shan | P2.34 |
@@ -217,6 +218,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.51 | Champ de recherche à la place des longues listes de choix | Audit du 2026-12-12, constats L1–L21 ouverts : 11 listes coupées sans message. Reporté par Shan. | `docs/journal/audit-2026-12-12-lists.md` |
 | P2.52 | Reconstruction splat : photos, panoramas 360 ou vidéo vers un média `splat` | Proposé le 2026-12-14, rien de codé. | `splat-reconstruction.md` |
 | P2.53 | Lire les Tables depuis un flow : question bornée, consommateur à curseur (D1240–D1242) | Question bornée codée (D1240). Consommateur pas codé. Q-TC1 à Q-TC5 à trancher. | `pipelines.md` §3.7 |
+| P2.54 | Relations d'affaires : concurrence, appels d'offres, contrats, litiges, carte « Écosystème » (D1260–D1270) | Codé le 2026-12-14. Reste : lecture de la presse (BR6), contrats de tiers (BR7). | `business-relations.md` |
 | P2.55 | Catalogue de connecteurs : inventaire, import OpenAPI vers des requêtes nommées, preuve contre un vrai serveur (D1280–D1288) | Inventaire fait le 2026-12-15, rien de codé. Q-CO1 à Q-CO3 à trancher. | `connector-catalog.md` |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :
@@ -326,6 +328,7 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `pipelines.md` §7 | 10 | Q-BD2, Q-TC1 → Q-TC5 | compaction (Q-BD2), P2.53 (Q-TC1 → Q-TC5) |
 | `connector-catalog.md` §7 | 3 | Q-CO1 → Q-CO3 | CO3 (Q-CO2), Google et Microsoft (Q-CO3) |
 | `due-diligence.md` §7 | 6 | — | DD4 (n°5) |
+| `business-relations.md` §7 | 3 | Q-BR3, Q-BR4, Q-BR6 | usage réel des litiges (Q-BR4, Q-BR6) |
 | `doc-search.md` §7 | 7 | — | P1 (n°5) |
 | `security.md` §11 | 6 | — | V2 (CRA), V4 |
 | `agents.md` §7 | 10 | — | sessions de site (§3.20), traces (§3.19) ; fabric au tableau ci-dessus |

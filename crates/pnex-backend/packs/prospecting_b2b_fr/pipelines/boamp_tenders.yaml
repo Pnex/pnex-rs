@@ -39,7 +39,7 @@ steps:
                coalesce(subject, id) AS title,
                concat_ws(' — ', buyer, procedure,
                  CASE WHEN deadline IS NOT NULL THEN 'deadline ' || substr(deadline, 1, 10) END) AS summary,
-               url
+               url, buyer, procedure, deadline
         FROM found
   - write: { from: tenders, table: { name: boamp_tenders, replace: true } }
 tests:
@@ -51,6 +51,6 @@ tests:
     expect:
       tenders:
         rows: 1
-        columns: [ref, date, title, summary, url]
+        columns: [ref, date, title, summary, url, buyer, procedure, deadline]
         contains:
           - { ref: "boamp:26-000001", date: "2026-11-19", title: "Maintenance of the heating plants", summary: "Example town (69) — Procédure Ouverte — deadline 2026-12-17", url: "https://www.boamp.fr/pages/avis/?q=idweb:26-000001" }

@@ -23,7 +23,7 @@ Each pipeline takes the known companies in turn, up to its page budget per run: 
 Large groups are better covered by Wikidata, mid-sized ones by GLEIF; a company in neither gets its parent by hand. See the tree on the object page, hierarchy **Commercial group** (subsidiaries, holdings, then establishments).
 
 ## Coverage and colours
-Account and site statuses carry a colour: customer green, prospect amber, target blue, competitor red, partner violet, the others gray. The colour shows next to each node of the hierarchy, around the node in the object's graph, and around a site's pin on the map.
+Account and site statuses carry a colour: customer green, prospect amber, target blue, the others gray. A competitor or a partner is a link (**competes with**, **is a partner of**), not a status. The colour shows next to each node of the hierarchy, around the node in the object's graph, and around a site's pin on the map.
 
 Above the **Commercial group** tree, a band counts the statuses of the group (each company or site once, even under two parents) and sums **Current users** and **Potential users**. A node with neither a contact (**employs**) nor a customer status is **white space**: tick **White space only** to list them, that is where to prospect next in the account.
 

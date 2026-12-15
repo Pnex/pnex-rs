@@ -1,0 +1,1248 @@
+# Reference pack "Business relations" (business-relations.md D1260-D1270): what companies
+# are to each other, beyond the sale we follow: who supplies whom, who competes with whom,
+# who won a tender against whom, who bought whom, who sued whom, who was fined.
+# Three shapes (D1260): a state that lasts between two companies is a dated link; a matter
+# with several parties, steps or amounts is an object and each party a link with its role;
+# a moment is an event. A payment stays an event with its payer and payee (cases.md K55).
+# Every relation and every role carries its certainty and its source (D1261): `confirmed`
+# is a deed or an official source, `reported` the press or a third party, `supposed` what
+# someone deduced.
+# `competes_with` and `partners_with` hold both ways (D1262, `symmetric`).
+# Our own companies are the organizations marked `own_company` (D1264): "we lost against
+# them" is a `bids_on` of ours next to theirs, like any other two companies.
+# Who meets whom on tenders is computed when the Ecosystem is read (D1265), never stored.
+# Contracts live in the `contracts` pack, which builds on this one through `crm`.
+# No company, sector, competitor or product ships here.
+key: business_relations
+name: Business relations
+names: {fr: "Relations d'affaires"}
+version: "1.0.0"
+requires: [companies]
+description: "What companies are to each other: suppliers, customers, competitors, partners, tenders and who answered them, mergers and stakes, disputes, decisions of authorities, products, programs and market segments. Questions: who are the competitors of this company? Who won this tender, against whom? Who supplies the parts? Who took whom to court, and who lost? How often do these two companies meet?"
+descriptions: {fr: "Ce que les entreprises sont les unes pour les autres : fournisseurs, clients, concurrents, partenaires, appels d'offres et leurs candidats, rachats et participations, litiges, décisions d'autorités, produits, programmes et segments de marché. Questions : qui sont les concurrents de cette société ? Qui a gagné cet appel d'offres, et contre qui ? Qui fournit les pièces ? Qui a attaqué qui en justice, et qui a perdu ? Combien de fois ces deux sociétés se sont-elles affrontées ?"}
+extends:
+  - type: organization
+    properties:
+      - { key: own_company, name: Our own company, names: {fr: "Notre société"}, description: "This legal unit is ours. Several may be: a group has several companies.", descriptions: {fr: "Cette unité légale est la nôtre. Il peut y en avoir plusieurs : un groupe compte plusieurs sociétés."}, kind: bool }
+types:
+  - key: tender
+    name: "Tender"
+    names: {fr: "Appel d'offres"}
+    description: "A buyer asks several companies for an offer, public or private. A lot is a tender of its own, tied to its parent. It is not a sale we follow: an opportunity points at it."
+    descriptions: {fr: "Un acheteur demande une offre à plusieurs sociétés, en public ou en privé. Un lot est un appel d'offres à part, rattaché à son parent. Ce n'est pas une vente que nous suivons : une opportunité pointe vers lui."}
+    icon: folder
+    properties:
+      - { key: ref, name: "Reference", names: {fr: "Référence"}, kind: text, max_len: 255, unique: true }
+      - { key: subject, name: "Subject", names: {fr: "Objet"}, kind: text, max_len: 2000 }
+      - key: state
+        name: "State"
+        names: {fr: "État"}
+        description: "Where the tender stands for its buyer. Who won is on the companies that answered."
+        descriptions: {fr: "Où en est l'appel d'offres chez l'acheteur. Le gagnant se lit sur les sociétés qui ont répondu."}
+        kind: enum
+        values: [announced, open, under_review, awarded, unsuccessful, cancelled, challenged]
+        labels: {announced: {fr: "Annoncé", en: "Announced"}, open: {fr: "Ouvert", en: "Open"}, under_review: {fr: "En cours d'analyse", en: "Under review"}, awarded: {fr: "Attribué", en: "Awarded"}, unsuccessful: {fr: "Infructueux", en: "Unsuccessful"}, cancelled: {fr: "Annulé", en: "Cancelled"}, challenged: {fr: "Contesté", en: "Challenged"}}
+        colors: { announced: gray, open: blue, under_review: amber, awarded: green, unsuccessful: gray, cancelled: gray, challenged: red }
+      - key: sector
+        name: "Sector"
+        names: {fr: "Secteur"}
+        kind: enum
+        values: [public, private]
+        labels: {public: {fr: "Public", en: "Public"}, private: {fr: "Privé", en: "Private"}}
+      - { key: buyer_name, name: "Buyer, as published", names: {fr: "Acheteur, tel que publié"}, description: "Name the notice gives the buyer. The buyer itself is the link, when it is known here.", descriptions: {fr: "Nom que l'avis donne à l'acheteur. L'acheteur lui-même est le lien, quand il est connu ici."}, kind: text, max_len: 500 }
+      - { key: procedure, name: "Procedure", names: {fr: "Procédure"}, kind: text, max_len: 255 }
+      - { key: category_code, name: "Category code (CPV)", names: {fr: "Code de catégorie (CPV)"}, kind: text, max_len: 64 }
+      - { key: estimated_amount, name: "Estimated amount", names: {fr: "Montant estimé"}, kind: money }
+      - { key: awarded_amount, name: "Awarded amount", names: {fr: "Montant attribué"}, description: "Amount the buyer announced for the contract, for its whole duration. Not what was paid.", descriptions: {fr: "Montant annoncé par l'acheteur pour toute la durée du marché. Ce n'est pas ce qui a été payé."}, kind: money }
+      - { key: duration_months, name: "Duration (months)", names: {fr: "Durée (mois)"}, kind: number, min: 0 }
+      - { key: published_on, name: "Published on", names: {fr: "Publié le"}, kind: date }
+      - { key: deadline, name: "Answers due", names: {fr: "Date limite de réponse"}, kind: date_time }
+      - { key: awarded_on, name: "Awarded on", names: {fr: "Attribué le"}, kind: date }
+      - { key: renewal_expected_on, name: "Next tender expected", names: {fr: "Prochain appel d'offres attendu"}, description: "Day the buyer is expected to ask again, often the end of the contract. An estimate.", descriptions: {fr: "Jour où l'acheteur devrait relancer, souvent à la fin du marché. Une estimation."}, kind: date }
+      - { key: criteria, name: "Award criteria", names: {fr: "Critères d'attribution"}, kind: text, max_len: 4000 }
+      - { key: place, name: "Place", names: {fr: "Lieu"}, kind: text, max_len: 255 }
+      - { key: web_url, name: "Notice", names: {fr: "Avis"}, kind: url }
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: dispute
+    name: "Dispute"
+    names: {fr: "Litige"}
+    description: "A conflict between parties, in court or not: unpaid invoice, breach, patent, unfair competition. Who attacks, who defends and who lost are on the parties."
+    descriptions: {fr: "Un conflit entre des parties, devant un juge ou non : impayé, rupture, brevet, concurrence déloyale. Qui attaque, qui se défend et qui a perdu se lisent sur les parties."}
+    icon: flag
+    properties:
+      - { key: ref, name: "Case number", names: {fr: "Numéro d'affaire"}, kind: text, max_len: 255 }
+      - key: kind
+        name: "Kind"
+        names: {fr: "Nature"}
+        kind: enum
+        values: [payment, contract, termination, quality, liability, intellectual_property, competition, tender, shareholders, labour, environment, tax, data_protection, criminal, other]
+        labels: {payment: {fr: "Impayé", en: "Unpaid amount"}, contract: {fr: "Inexécution de contrat", en: "Breach of contract"}, termination: {fr: "Rupture de relation", en: "Termination of a relation"}, quality: {fr: "Qualité ou défaut", en: "Quality or defect"}, liability: {fr: "Responsabilité ou dommage", en: "Liability or damage"}, intellectual_property: {fr: "Propriété intellectuelle", en: "Intellectual property"}, competition: {fr: "Concurrence", en: "Competition"}, tender: {fr: "Recours sur un appel d'offres", en: "Tender challenge"}, shareholders: {fr: "Associés", en: "Shareholders"}, labour: {fr: "Travail", en: "Labour"}, environment: {fr: "Environnement", en: "Environment"}, tax: {fr: "Fiscal", en: "Tax"}, data_protection: {fr: "Protection des données", en: "Data protection"}, criminal: {fr: "Pénal", en: "Criminal"}, other: {fr: "Autre", en: "Other"}}
+      - key: route
+        name: "Route"
+        names: {fr: "Voie"}
+        kind: enum
+        values: [court, arbitration, mediation, authority, amicable]
+        labels: {court: {fr: "Tribunal", en: "Court"}, arbitration: {fr: "Arbitrage", en: "Arbitration"}, mediation: {fr: "Médiation", en: "Mediation"}, authority: {fr: "Autorité", en: "Authority"}, amicable: {fr: "Amiable", en: "Amicable"}}
+      - key: state
+        name: "State"
+        names: {fr: "État"}
+        kind: enum
+        values: [threatened, filed, in_progress, ruled, appealed, settled, withdrawn]
+        labels: {threatened: {fr: "Mise en demeure", en: "Formal notice"}, filed: {fr: "Engagé", en: "Filed"}, in_progress: {fr: "En cours", en: "In progress"}, ruled: {fr: "Jugé", en: "Ruled"}, appealed: {fr: "En appel", en: "Appealed"}, settled: {fr: "Transigé", en: "Settled"}, withdrawn: {fr: "Abandonné", en: "Withdrawn"}}
+        colors: { threatened: amber, filed: amber, in_progress: amber, ruled: blue, appealed: amber, settled: green, withdrawn: gray }
+      - { key: jurisdiction, name: "Court or body", names: {fr: "Juridiction"}, kind: text, max_len: 255 }
+      - { key: claimed_amount, name: "Amount claimed", names: {fr: "Montant réclamé"}, kind: money }
+      - { key: awarded_amount, name: "Amount awarded", names: {fr: "Montant accordé"}, description: "Amount the decision grants. Not what was paid: a payment is an event.", descriptions: {fr: "Montant accordé par la décision. Ce n'est pas ce qui a été payé : un versement est un événement."}, kind: money }
+      - { key: started_on, name: "Started on", names: {fr: "Engagé le"}, kind: date }
+      - { key: decided_on, name: "Decided on", names: {fr: "Jugé le"}, kind: date }
+      - { key: final, name: "Final decision", names: {fr: "Décision définitive"}, description: "No appeal is possible any more.", descriptions: {fr: "Aucun recours n'est plus possible."}, kind: bool }
+      - { key: summary, name: "Summary", names: {fr: "Résumé"}, kind: text, max_len: 4000 }
+      - { key: web_url, name: "Decision or article", names: {fr: "Décision ou article"}, kind: url }
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: deal
+    name: "Deal"
+    names: {fr: "Opération"}
+    description: "A transaction on a company itself: purchase, merger, stake, fund raising, joint venture, sale of a business. The parties carry their role."
+    descriptions: {fr: "Une transaction qui porte sur une société elle-même : rachat, fusion, prise de participation, levée de fonds, coentreprise, cession d'activité. Les parties portent leur rôle."}
+    icon: layers
+    properties:
+      - key: kind
+        name: "Kind"
+        names: {fr: "Nature"}
+        kind: enum
+        values: [acquisition, merger, stake, fund_raising, joint_venture, business_sale, split, listing, management_buyout, takeover_of_insolvent, other]
+        labels: {acquisition: {fr: "Rachat", en: "Acquisition"}, merger: {fr: "Fusion", en: "Merger"}, stake: {fr: "Prise de participation", en: "Stake"}, fund_raising: {fr: "Levée de fonds", en: "Fund raising"}, joint_venture: {fr: "Coentreprise", en: "Joint venture"}, business_sale: {fr: "Cession d'activité", en: "Sale of a business"}, split: {fr: "Scission", en: "Split"}, listing: {fr: "Introduction en bourse", en: "Stock market listing"}, management_buyout: {fr: "Reprise par les dirigeants", en: "Management buyout"}, takeover_of_insolvent: {fr: "Reprise à la barre", en: "Takeover in insolvency"}, other: {fr: "Autre", en: "Other"}}
+      - key: state
+        name: "State"
+        names: {fr: "État"}
+        kind: enum
+        values: [rumoured, announced, completed, abandoned]
+        labels: {rumoured: {fr: "Rumeur", en: "Rumoured"}, announced: {fr: "Annoncée", en: "Announced"}, completed: {fr: "Réalisée", en: "Completed"}, abandoned: {fr: "Abandonnée", en: "Abandoned"}}
+        colors: { rumoured: gray, announced: amber, completed: green, abandoned: gray }
+      - { key: amount, name: "Amount", names: {fr: "Montant"}, kind: money }
+      - { key: share, name: "Share acquired (%)", names: {fr: "Part acquise (%)"}, kind: number, min: 0, max: 100 }
+      - { key: announced_on, name: "Announced on", names: {fr: "Annoncée le"}, kind: date }
+      - { key: completed_on, name: "Completed on", names: {fr: "Réalisée le"}, kind: date }
+      - { key: web_url, name: "Article or deed", names: {fr: "Article ou acte"}, kind: url }
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: authority_decision
+    name: "Decision of an authority"
+    names: {fr: "Décision d'autorité"}
+    description: "What a public authority decided about a company: fine, sanction, approval, insolvency proceeding, grant. A judgment between two parties is a dispute."
+    descriptions: {fr: "Ce qu'une autorité publique a décidé sur une société : amende, sanction, agrément, procédure collective, subvention. Un jugement entre deux parties est un litige."}
+    icon: landmark
+    properties:
+      - { key: ref, name: "Reference", names: {fr: "Référence"}, kind: text, max_len: 255 }
+      - key: kind
+        name: "Kind"
+        names: {fr: "Nature"}
+        kind: enum
+        values: [fine, sanction, formal_notice, exclusion, closure, recall, approval, permit, grant, insolvency, merger_control, other]
+        labels: {fine: {fr: "Amende", en: "Fine"}, sanction: {fr: "Sanction", en: "Sanction"}, formal_notice: {fr: "Mise en demeure", en: "Formal notice"}, exclusion: {fr: "Exclusion des marchés", en: "Exclusion from tenders"}, closure: {fr: "Fermeture", en: "Closure"}, recall: {fr: "Rappel de produit", en: "Product recall"}, approval: {fr: "Agrément", en: "Approval"}, permit: {fr: "Autorisation", en: "Permit"}, grant: {fr: "Subvention", en: "Grant"}, insolvency: {fr: "Procédure collective", en: "Insolvency proceeding"}, merger_control: {fr: "Contrôle des concentrations", en: "Merger control"}, other: {fr: "Autre", en: "Other"}}
+      - { key: authority, name: "Authority", names: {fr: "Autorité"}, kind: text, max_len: 255 }
+      - { key: amount, name: "Amount", names: {fr: "Montant"}, kind: money }
+      - { key: decided_on, name: "Decided on", names: {fr: "Décidé le"}, kind: date }
+      - { key: ends_on, name: "Ends on", names: {fr: "Prend fin le"}, kind: date }
+      - { key: summary, name: "Summary", names: {fr: "Résumé"}, kind: text, max_len: 4000 }
+      - { key: web_url, name: "Decision", names: {fr: "Décision"}, kind: url }
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: product
+    name: "Product or service"
+    names: {fr: "Produit ou service"}
+    description: "What a company makes or sells, seen from the market. What we sell ourselves is an offer; a part in a stock is a spare part."
+    descriptions: {fr: "Ce qu'une société fabrique ou vend, vu du marché. Ce que nous vendons est une offre ; une pièce en stock est une pièce détachée."}
+    icon: cog
+    properties:
+      - key: kind
+        name: "Kind"
+        names: {fr: "Nature"}
+        kind: enum
+        values: [component, equipment, material, software, service, finished_good, brand, other]
+        labels: {component: {fr: "Composant", en: "Component"}, equipment: {fr: "Équipement", en: "Equipment"}, material: {fr: "Matière", en: "Material"}, software: {fr: "Logiciel", en: "Software"}, service: {fr: "Service", en: "Service"}, finished_good: {fr: "Produit fini", en: "Finished good"}, brand: {fr: "Marque", en: "Brand"}, other: {fr: "Autre", en: "Other"}}
+      - { key: reference, name: "Reference", names: {fr: "Référence"}, kind: text, max_len: 255 }
+      - key: state
+        name: "State"
+        names: {fr: "État"}
+        kind: enum
+        values: [announced, sold, discontinued]
+        labels: {announced: {fr: "Annoncé", en: "Announced"}, sold: {fr: "En vente", en: "On sale"}, discontinued: {fr: "Arrêté", en: "Discontinued"}}
+        colors: { announced: amber, sold: green, discontinued: gray }
+      - { key: launched_on, name: "Launched on", names: {fr: "Lancé le"}, kind: date }
+      - { key: summary, name: "Summary", names: {fr: "Résumé"}, kind: text, max_len: 4000 }
+      - { key: web_url, name: "Web page", names: {fr: "Page web"}, kind: url }
+  - key: price_point
+    name: "Price seen"
+    names: {fr: "Prix relevé"}
+    description: "A price of a product or of a company, as someone saw it one day. One price, one day, one source: it is never an average."
+    descriptions: {fr: "Un prix d'un produit ou d'une société, tel que quelqu'un l'a vu un jour. Un prix, un jour, une source : jamais une moyenne."}
+    icon: tag
+    properties:
+      - { key: amount, name: "Price", names: {fr: "Prix"}, kind: money }
+      - { key: unit, name: "Unit", names: {fr: "Unité"}, kind: text, max_len: 64 }
+      - key: kind
+        name: "Kind"
+        names: {fr: "Nature"}
+        kind: enum
+        values: [list, quoted, paid, estimated]
+        labels: {list: {fr: "Prix public", en: "List price"}, quoted: {fr: "Prix remis en offre", en: "Quoted"}, paid: {fr: "Prix payé", en: "Paid"}, estimated: {fr: "Estimé", en: "Estimated"}}
+      - { key: conditions, name: "Conditions", names: {fr: "Conditions"}, kind: text, max_len: 1000 }
+      - { key: seen_on, name: "Seen on", names: {fr: "Vu le"}, kind: date }
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: competitive_point
+    name: "Competitive point"
+    names: {fr: "Point concurrentiel"}
+    description: "One argument about a company or a product: a strength, a weakness, what customers object, and how to answer. The opinion of the team, not a fact about the company."
+    descriptions: {fr: "Un argument sur une société ou un produit : une force, une faiblesse, ce que les clients objectent, et comment répondre. L'avis de l'équipe, pas un fait sur la société."}
+    icon: flag
+    properties:
+      - key: kind
+        name: "Kind"
+        names: {fr: "Nature"}
+        kind: enum
+        values: [strength, weakness, objection, practice, differentiator]
+        labels: {strength: {fr: "Force", en: "Strength"}, weakness: {fr: "Faiblesse", en: "Weakness"}, objection: {fr: "Objection entendue", en: "Objection heard"}, practice: {fr: "Pratique commerciale", en: "Sales practice"}, differentiator: {fr: "Ce qui nous distingue", en: "What sets us apart"}}
+        colors: { strength: red, weakness: green, objection: amber, practice: violet, differentiator: blue }
+      - { key: answer, name: "How to answer", names: {fr: "Comment répondre"}, kind: text, max_len: 4000 }
+      - { key: seen_on, name: "Seen on", names: {fr: "Vu le"}, kind: date }
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: industrial_program
+    name: "Program"
+    names: {fr: "Programme"}
+    description: "A long project many companies work on: an aircraft, a ship, a reactor, a plant, a public project. Each company says what it supplies."
+    descriptions: {fr: "Un projet long auquel beaucoup de sociétés travaillent : un avion, un navire, un réacteur, une usine, un chantier public. Chaque société dit ce qu'elle fournit."}
+    icon: workflow
+    properties:
+      - key: state
+        name: "State"
+        names: {fr: "État"}
+        kind: enum
+        values: [study, development, production, in_service, ended]
+        labels: {study: {fr: "Étude", en: "Study"}, development: {fr: "Développement", en: "Development"}, production: {fr: "Production", en: "Production"}, in_service: {fr: "En service", en: "In service"}, ended: {fr: "Terminé", en: "Ended"}}
+        colors: { study: gray, development: blue, production: green, in_service: green, ended: gray }
+      - { key: budget, name: "Budget", names: {fr: "Budget"}, kind: money }
+      - { key: started_on, name: "Started on", names: {fr: "Débuté le"}, kind: date }
+      - { key: ends_on, name: "Ends on", names: {fr: "Prend fin le"}, kind: date }
+      - { key: summary, name: "Summary", names: {fr: "Résumé"}, kind: text, max_len: 4000 }
+      - { key: web_url, name: "Web page", names: {fr: "Page web"}, kind: url }
+  - key: market_segment
+    name: "Market segment"
+    names: {fr: "Segment de marché"}
+    description: "A trade and an area where companies meet the same customers. It is not a stock market."
+    descriptions: {fr: "Un métier et une zone où des sociétés visent les mêmes clients. Ce n'est pas un marché boursier."}
+    icon: globe
+    properties:
+      - { key: area, name: "Area", names: {fr: "Zone"}, kind: text, max_len: 255 }
+      - { key: activity_codes, name: "Activities (NACE Rev.2)", names: {fr: "Activités (NACE rév. 2)"}, kind: text, max_len: 255 }
+      - { key: size, name: "Market size", names: {fr: "Taille du marché"}, kind: money }
+      - { key: size_year, name: "Year of the size", names: {fr: "Année de la taille"}, kind: number, min: 1900, max: 2100 }
+      - { key: growth, name: "Yearly growth (%)", names: {fr: "Croissance annuelle (%)"}, kind: number }
+      - { key: summary, name: "Summary", names: {fr: "Résumé"}, kind: text, max_len: 4000 }
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+  - key: ip_right
+    name: "Intellectual property right"
+    names: {fr: "Droit de propriété intellectuelle"}
+    description: "A patent, a trademark, a design or a copyright, with its dates. Who holds it and who may use it are links."
+    descriptions: {fr: "Un brevet, une marque, un dessin ou un droit d'auteur, avec ses dates. Qui le détient et qui peut l'utiliser sont des liens."}
+    icon: book
+    properties:
+      - key: kind
+        name: "Kind"
+        names: {fr: "Nature"}
+        kind: enum
+        values: [patent, trademark, design, copyright, know_how, other]
+        labels: {patent: {fr: "Brevet", en: "Patent"}, trademark: {fr: "Marque", en: "Trademark"}, design: {fr: "Dessin ou modèle", en: "Design"}, copyright: {fr: "Droit d'auteur", en: "Copyright"}, know_how: {fr: "Savoir-faire", en: "Know-how"}, other: {fr: "Autre", en: "Other"}}
+      - { key: ref, name: "Number", names: {fr: "Numéro"}, kind: text, max_len: 255 }
+      - key: state
+        name: "State"
+        names: {fr: "État"}
+        kind: enum
+        values: [filed, granted, expired, refused, revoked]
+        labels: {filed: {fr: "Déposé", en: "Filed"}, granted: {fr: "Délivré", en: "Granted"}, expired: {fr: "Expiré", en: "Expired"}, refused: {fr: "Rejeté", en: "Refused"}, revoked: {fr: "Annulé", en: "Revoked"}}
+        colors: { filed: amber, granted: green, expired: gray, refused: gray, revoked: gray }
+      - { key: filed_on, name: "Filed on", names: {fr: "Déposé le"}, kind: date }
+      - { key: granted_on, name: "Granted on", names: {fr: "Délivré le"}, kind: date }
+      - { key: expires_on, name: "Expires on", names: {fr: "Expire le"}, kind: date }
+      - { key: area, name: "Area", names: {fr: "Zone"}, kind: text, max_len: 255 }
+      - { key: web_url, name: "Register page", names: {fr: "Page du registre"}, kind: url }
+link_types:
+  # What lasts between two companies.
+  - key: supplier_of
+    name: "supplies"
+    names: {fr: "fournit"}
+    description: "The source sells goods or services to the target, as long as the link is open. A closed link is a former supplier."
+    descriptions: {fr: "La source vend des biens ou des services à la cible, tant que le lien est ouvert. Un lien clos est un ancien fournisseur."}
+    inverse_name: "is supplied by"
+    inverse_names: {fr: "est fourni par"}
+    from_types: [organization]
+    to_types: [organization, map_pin]
+    attributes:
+      - key: kind
+        name: "Kind"
+        names: {fr: "Nature"}
+        kind: enum
+        values: [goods, services, subcontracting, manufacturing, software, maintenance, transport, energy, staffing, construction, other]
+        labels: {goods: {fr: "Biens ou pièces", en: "Goods or parts"}, services: {fr: "Services", en: "Services"}, subcontracting: {fr: "Sous-traitance", en: "Subcontracting"}, manufacturing: {fr: "Fabrication à façon", en: "Manufacturing on behalf"}, software: {fr: "Logiciel", en: "Software"}, maintenance: {fr: "Maintenance", en: "Maintenance"}, transport: {fr: "Transport", en: "Transport"}, energy: {fr: "Énergie", en: "Energy"}, staffing: {fr: "Intérim", en: "Temporary staff"}, construction: {fr: "Travaux", en: "Construction"}, other: {fr: "Autre", en: "Other"}}
+      - { key: what, name: "What", names: {fr: "Quoi"}, kind: text, max_len: 1000 }
+      - { key: yearly_amount, name: "Yearly amount", names: {fr: "Montant annuel"}, kind: money }
+      - { key: share_of_purchases, name: "Share of the purchases (%)", names: {fr: "Part des achats du client (%)"}, description: "Share of what the customer buys in this category.", descriptions: {fr: "Part de ce que le client achète dans cette catégorie."}, kind: number, min: 0, max: 100 }
+      - { key: share_of_revenue, name: "Share of the revenue (%)", names: {fr: "Part du chiffre d'affaires (%)"}, description: "Share of the supplier's revenue made with this customer: how much it depends on it.", descriptions: {fr: "Part du chiffre d'affaires du fournisseur faite avec ce client : sa dépendance."}, kind: number, min: 0, max: 100 }
+      - { key: sole_source, name: "Sole source", names: {fr: "Fournisseur unique"}, kind: bool }
+      - { key: critical, name: "Critical", names: {fr: "Critique"}, description: "The customer stops or suffers badly without it.", descriptions: {fr: "Le client s'arrête ou souffre gravement sans lui."}, kind: bool }
+      - { key: approved, name: "Approved supplier", names: {fr: "Fournisseur référencé"}, kind: bool }
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: competes_with
+    name: "competes with"
+    names: {fr: "est concurrent de"}
+    description: "Both companies want the same customers. It holds both ways."
+    descriptions: {fr: "Les deux sociétés visent les mêmes clients. Vaut dans les deux sens."}
+    inverse_name: "competes with"
+    inverse_names: {fr: "est concurrent de"}
+    from_types: [organization]
+    to_types: [organization]
+    symmetric: true
+    attributes:
+      - key: strength
+        name: "Strength"
+        names: {fr: "Intensité"}
+        kind: enum
+        values: [direct, partial, emerging]
+        labels: {direct: {fr: "Directe", en: "Direct"}, partial: {fr: "Partielle", en: "Partial"}, emerging: {fr: "Émergente", en: "Emerging"}}
+      - { key: where, name: "On what, where", names: {fr: "Sur quoi, où"}, kind: text, max_len: 255 }
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: partners_with
+    name: "is a partner of"
+    names: {fr: "est partenaire de"}
+    description: "Both companies agreed to work together. It holds both ways and is not a sale between them."
+    descriptions: {fr: "Les deux sociétés ont convenu de travailler ensemble. Vaut dans les deux sens ; ce n'est pas une vente entre elles."}
+    inverse_name: "is a partner of"
+    inverse_names: {fr: "est partenaire de"}
+    from_types: [organization]
+    to_types: [organization]
+    symmetric: true
+    attributes:
+      - key: kind
+        name: "Kind"
+        names: {fr: "Nature"}
+        kind: enum
+        values: [commercial, technology, integration, research, joint_bid, training, other]
+        labels: {commercial: {fr: "Commercial", en: "Commercial"}, technology: {fr: "Technologique", en: "Technology"}, integration: {fr: "Intégration", en: "Integration"}, research: {fr: "Recherche", en: "Research"}, joint_bid: {fr: "Réponses communes", en: "Joint bids"}, training: {fr: "Formation", en: "Training"}, other: {fr: "Autre", en: "Other"}}
+      - { key: exclusive, name: "Exclusive", names: {fr: "Exclusif"}, kind: bool }
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: distributes
+    name: "distributes"
+    names: {fr: "distribue"}
+    description: "The source resells a product, or everything the target makes."
+    descriptions: {fr: "La source revend un produit, ou tout ce que fait la cible."}
+    inverse_name: "is distributed by"
+    inverse_names: {fr: "est distribué par"}
+    from_types: [organization]
+    to_types: [organization, product]
+    attributes:
+      - key: kind
+        name: "Kind"
+        names: {fr: "Nature"}
+        kind: enum
+        values: [distributor, reseller, agent, franchisee, importer]
+        labels: {distributor: {fr: "Distributeur", en: "Distributor"}, reseller: {fr: "Revendeur", en: "Reseller"}, agent: {fr: "Agent", en: "Agent"}, franchisee: {fr: "Franchisé", en: "Franchisee"}, importer: {fr: "Importateur", en: "Importer"}}
+      - { key: territory, name: "Territory", names: {fr: "Territoire"}, kind: text, max_len: 255 }
+      - { key: exclusive, name: "Exclusive", names: {fr: "Exclusif"}, kind: bool }
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: refers_business_to
+    name: "brings business to"
+    names: {fr: "apporte des affaires à"}
+    description: "The source sends customers to the target, with or without a commission."
+    descriptions: {fr: "La source envoie des clients à la cible, avec ou sans commission."}
+    inverse_name: "gets business from"
+    inverse_names: {fr: "reçoit des affaires de"}
+    from_types: [organization, person]
+    to_types: [organization]
+    attributes:
+      - { key: commission, name: "Commission (%)", names: {fr: "Commission (%)"}, kind: number, min: 0, max: 100 }
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: reference_of
+    name: "is a reference customer of"
+    names: {fr: "est une référence client de"}
+    description: "The target names the source in public as its customer."
+    descriptions: {fr: "La cible cite publiquement la source comme client."}
+    inverse_name: "quotes as a reference"
+    inverse_names: {fr: "cite comme référence"}
+    from_types: [organization]
+    to_types: [organization, product]
+    attributes:
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: advises
+    name: "advises"
+    names: {fr: "conseille"}
+    description: "A lawyer, an auditor, a bank, a consultant or a lobbyist works for the target."
+    descriptions: {fr: "Un avocat, un auditeur, une banque, un consultant ou un représentant d'intérêts travaille pour la cible."}
+    inverse_name: "is advised by"
+    inverse_names: {fr: "est conseillé par"}
+    from_types: [organization, person]
+    to_types: [organization]
+    attributes:
+      - key: kind
+        name: "Kind"
+        names: {fr: "Nature"}
+        kind: enum
+        values: [law, audit, accounting, bank, consulting, lobbying, insurance, engineering, communication, other]
+        labels: {law: {fr: "Droit", en: "Law"}, audit: {fr: "Audit", en: "Audit"}, accounting: {fr: "Comptabilité", en: "Accounting"}, bank: {fr: "Banque", en: "Bank"}, consulting: {fr: "Conseil", en: "Consulting"}, lobbying: {fr: "Représentation d'intérêts", en: "Lobbying"}, insurance: {fr: "Courtage d'assurance", en: "Insurance broker"}, engineering: {fr: "Ingénierie", en: "Engineering"}, communication: {fr: "Communication", en: "Communication"}, other: {fr: "Autre", en: "Other"}}
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: funds
+    name: "funds"
+    names: {fr: "finance"}
+    description: "Money or a guarantee the source gives the target over time. A single payment is an event; a share held is an ownership link."
+    descriptions: {fr: "De l'argent ou une garantie que la source apporte à la cible dans la durée. Un versement isolé est un événement ; une part détenue est un lien de détention."}
+    inverse_name: "is funded by"
+    inverse_names: {fr: "est financé par"}
+    from_types: [organization, person]
+    to_types: [organization, industrial_program]
+    attributes:
+      - key: kind
+        name: "Kind"
+        names: {fr: "Nature"}
+        kind: enum
+        values: [loan, bond, subsidy, guarantee, sponsorship, donation, trade_credit, other]
+        labels: {loan: {fr: "Prêt", en: "Loan"}, bond: {fr: "Obligation", en: "Bond"}, subsidy: {fr: "Subvention", en: "Subsidy"}, guarantee: {fr: "Caution", en: "Guarantee"}, sponsorship: {fr: "Parrainage", en: "Sponsorship"}, donation: {fr: "Don", en: "Donation"}, trade_credit: {fr: "Crédit fournisseur", en: "Trade credit"}, other: {fr: "Autre", en: "Other"}}
+      - { key: amount, name: "Amount", names: {fr: "Montant"}, kind: money }
+      - { key: due_on, name: "Due on", names: {fr: "Échéance"}, kind: date }
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: insures
+    name: "insures"
+    names: {fr: "assure"}
+    description: "The source covers a risk of the target."
+    descriptions: {fr: "La source couvre un risque de la cible."}
+    inverse_name: "is insured by"
+    inverse_names: {fr: "est assuré par"}
+    from_types: [organization]
+    to_types: [organization, map_pin]
+    attributes:
+      - { key: risk, name: "Risk", names: {fr: "Risque"}, kind: text, max_len: 255 }
+      - { key: ceiling, name: "Ceiling", names: {fr: "Plafond"}, kind: money }
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: leases_to
+    name: "leases to"
+    names: {fr: "loue à"}
+    description: "The source lets premises, machines or vehicles to the target."
+    descriptions: {fr: "La source met des locaux, des machines ou des véhicules à disposition de la cible contre un loyer."}
+    inverse_name: "leases from"
+    inverse_names: {fr: "loue auprès de"}
+    from_types: [organization, person]
+    to_types: [organization]
+    attributes:
+      - { key: what, name: "What", names: {fr: "Quoi"}, kind: text, max_len: 1000 }
+      - { key: yearly_amount, name: "Yearly rent", names: {fr: "Loyer annuel"}, kind: money }
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: succeeds
+    name: "succeeds"
+    names: {fr: "succède à"}
+    description: "The source takes over the activity or the name of the target."
+    descriptions: {fr: "La source reprend l'activité ou le nom de la cible."}
+    inverse_name: "is succeeded by"
+    inverse_names: {fr: "a pour successeur"}
+    from_types: [organization]
+    to_types: [organization]
+    attributes:
+      - key: kind
+        name: "Kind"
+        names: {fr: "Nature"}
+        kind: enum
+        values: [rename, merger, split, business_transfer]
+        labels: {rename: {fr: "Changement de nom", en: "New name"}, merger: {fr: "Fusion", en: "Merger"}, split: {fr: "Scission", en: "Split"}, business_transfer: {fr: "Transfert d'activité", en: "Transfer of business"}}
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: refuses_business_with
+    name: "refuses to work with"
+    names: {fr: "refuse de travailler avec"}
+    description: "The source struck the target off or declines its business. Say the reason in the note."
+    descriptions: {fr: "La source a déréférencé la cible ou décline ses affaires. Le motif va dans la note."}
+    inverse_name: "is refused by"
+    inverse_names: {fr: "est refusé par"}
+    from_types: [organization]
+    to_types: [organization]
+    attributes:
+      - key: kind
+        name: "Kind"
+        names: {fr: "Nature"}
+        kind: enum
+        values: [delisted, excluded, boycott, non_compete, conflict_of_interest]
+        labels: {delisted: {fr: "Déréférencé", en: "Delisted"}, excluded: {fr: "Exclu par politique", en: "Excluded by policy"}, boycott: {fr: "Boycott", en: "Boycott"}, non_compete: {fr: "Accord de non-concurrence", en: "Non-compete agreement"}, conflict_of_interest: {fr: "Conflit d'intérêts", en: "Conflict of interest"}}
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: founded
+    name: "founded"
+    names: {fr: "a fondé"}
+    description: "The source created the target. It says nothing of what it still owns."
+    descriptions: {fr: "La source a créé la cible. Cela ne dit rien de ce qu'elle détient encore."}
+    inverse_name: "was founded by"
+    inverse_names: {fr: "a été fondé par"}
+    from_types: [organization, person]
+    to_types: [organization]
+    attributes:
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  # Tenders.
+  - key: buys_through
+    name: "buys through"
+    names: {fr: "achète par"}
+    description: "The company or authority that asks for the offers."
+    descriptions: {fr: "La société ou l'autorité qui demande les offres."}
+    inverse_name: "is asked by"
+    inverse_names: {fr: "est lancé par"}
+    from_types: [organization]
+    to_types: [tender]
+    attributes:
+      - key: role
+        name: "Role"
+        names: {fr: "Rôle"}
+        kind: enum
+        values: [buyer, joint_buyer, agent, end_user]
+        labels: {buyer: {fr: "Acheteur", en: "Buyer"}, joint_buyer: {fr: "Acheteur associé", en: "Joint buyer"}, agent: {fr: "Mandataire de l'acheteur", en: "Buying agent"}, end_user: {fr: "Utilisateur final", en: "End user"}}
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: bids_on
+    name: "answers"
+    names: {fr: "répond à"}
+    description: "The company takes part in the tender. The result stays readable after the award: a loser is a result, not a missing link."
+    descriptions: {fr: "La société participe à l'appel d'offres. Le résultat reste lisible après l'attribution : un perdant est un résultat, pas un lien absent."}
+    inverse_name: "is answered by"
+    inverse_names: {fr: "a pour candidat"}
+    from_types: [organization]
+    to_types: [tender]
+    attributes:
+      - key: role
+        name: "Role"
+        names: {fr: "Rôle"}
+        kind: enum
+        values: [sole, lead, co_contractor, subcontractor]
+        labels: {sole: {fr: "Seul", en: "Alone"}, lead: {fr: "Mandataire du groupement", en: "Lead of a consortium"}, co_contractor: {fr: "Cotraitant", en: "Member of a consortium"}, subcontractor: {fr: "Sous-traitant", en: "Subcontractor"}}
+      - key: result
+        name: "Result"
+        names: {fr: "Résultat"}
+        kind: enum
+        values: [invited, pending, shortlisted, won, lost, rejected, withdrawn, declined]
+        labels: {invited: {fr: "Consulté", en: "Invited"}, pending: {fr: "Réponse remise", en: "Answer given"}, shortlisted: {fr: "Présélectionné", en: "Shortlisted"}, won: {fr: "Gagné", en: "Won"}, lost: {fr: "Perdu", en: "Lost"}, rejected: {fr: "Écarté", en: "Rejected"}, withdrawn: {fr: "Retiré", en: "Withdrew"}, declined: {fr: "N'a pas répondu", en: "Did not answer"}}
+        colors: { invited: gray, pending: blue, shortlisted: amber, won: green, lost: red, rejected: red, withdrawn: gray, declined: gray }
+      - { key: incumbent, name: "Incumbent", names: {fr: "Titulaire sortant"}, description: "Held the contract before this tender.", descriptions: {fr: "Détenait le marché avant cet appel d'offres."}, kind: bool }
+      - { key: price, name: "Price", names: {fr: "Prix"}, kind: money }
+      - { key: rank, name: "Rank", names: {fr: "Rang"}, kind: number, min: 1 }
+      - { key: score, name: "Score", names: {fr: "Note"}, kind: number }
+      - { key: share, name: "Share of the work (%)", names: {fr: "Part des prestations (%)"}, kind: number, min: 0, max: 100 }
+      - { key: reason, name: "Why", names: {fr: "Pourquoi"}, kind: text, max_len: 1000 }
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: lot_of
+    name: "is a lot of"
+    names: {fr: "est un lot de"}
+    description: "A part of the tender that is awarded on its own."
+    descriptions: {fr: "Une partie de l'appel d'offres, attribuée à part."}
+    inverse_name: "has as lot"
+    inverse_names: {fr: "a pour lot"}
+    from_types: [tender]
+    to_types: [tender]
+    one_target: true
+  - key: renews
+    name: "renews"
+    names: {fr: "renouvelle"}
+    description: "The tender that asks again for the same need."
+    descriptions: {fr: "L'appel d'offres qui relance le même besoin."}
+    inverse_name: "is renewed by"
+    inverse_names: {fr: "est renouvelé par"}
+    from_types: [tender]
+    to_types: [tender]
+    attributes:
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  # Disputes, deals and decisions of authorities.
+  - key: litigates_in
+    name: "is a party to"
+    names: {fr: "est partie à"}
+    description: "A party to the dispute, with its side and how it ended for it. A person is a party only as a lawyer, an expert or a representative."
+    descriptions: {fr: "Une partie au litige, avec son côté et l'issue pour elle. Une personne n'est partie que comme avocat, expert ou représentant."}
+    inverse_name: "has as party"
+    inverse_names: {fr: "a pour partie"}
+    from_types: [organization, person]
+    to_types: [dispute]
+    attributes:
+      - key: role
+        name: "Role"
+        names: {fr: "Rôle"}
+        kind: enum
+        values: [claimant, defendant, third_party, counsel, expert, representative]
+        labels: {claimant: {fr: "Demandeur", en: "Claimant"}, defendant: {fr: "Défendeur", en: "Defendant"}, third_party: {fr: "Tiers appelé", en: "Third party"}, counsel: {fr: "Avocat", en: "Counsel"}, expert: {fr: "Expert", en: "Expert"}, representative: {fr: "Représentant", en: "Representative"}}
+      - key: result
+        name: "Result"
+        names: {fr: "Issue"}
+        kind: enum
+        values: [won, lost, partial, settled]
+        labels: {won: {fr: "Gagné", en: "Won"}, lost: {fr: "Perdu", en: "Lost"}, partial: {fr: "Gagné en partie", en: "Partly won"}, settled: {fr: "Transigé", en: "Settled"}}
+        colors: { won: green, lost: red, partial: amber, settled: blue }
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: appeal_of
+    name: "is the appeal of"
+    names: {fr: "est l'appel de"}
+    description: "The second examination of the same dispute."
+    descriptions: {fr: "Le second examen du même litige."}
+    inverse_name: "was appealed in"
+    inverse_names: {fr: "a fait l'objet de l'appel"}
+    from_types: [dispute]
+    to_types: [dispute]
+    one_target: true
+  - key: dispute_about
+    name: "is about"
+    names: {fr: "porte sur"}
+    description: "What the parties fight over: a tender, a deal, a product, a patent, a contract."
+    descriptions: {fr: "Ce que les parties se disputent : un appel d'offres, une opération, un produit, un brevet, un contrat."}
+    inverse_name: "is disputed in"
+    inverse_names: {fr: "fait l'objet du litige"}
+    from_types: [dispute]
+    to_types: "*"
+  - key: takes_part_in_deal
+    name: "takes part in"
+    names: {fr: "prend part à"}
+    description: "A party to the deal, with its role."
+    descriptions: {fr: "Une partie à l'opération, avec son rôle."}
+    inverse_name: "has as party"
+    inverse_names: {fr: "a pour partie"}
+    from_types: [organization, person]
+    to_types: [deal]
+    attributes:
+      - key: role
+        name: "Role"
+        names: {fr: "Rôle"}
+        kind: enum
+        values: [buyer, target, seller, investor, lead_investor, partner, merged, adviser]
+        labels: {buyer: {fr: "Acquéreur", en: "Buyer"}, target: {fr: "Cible", en: "Target"}, seller: {fr: "Vendeur", en: "Seller"}, investor: {fr: "Investisseur", en: "Investor"}, lead_investor: {fr: "Investisseur principal", en: "Lead investor"}, partner: {fr: "Associé", en: "Partner"}, merged: {fr: "Société fusionnée", en: "Merged company"}, adviser: {fr: "Conseil", en: "Adviser"}}
+      - { key: amount, name: "Amount", names: {fr: "Montant"}, kind: money }
+      - { key: share, name: "Share (%)", names: {fr: "Part (%)"}, kind: number, min: 0, max: 100 }
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: decided_about
+    name: "targets"
+    names: {fr: "vise"}
+    description: "The company, the site or the product the authority decided about."
+    descriptions: {fr: "La société, le site ou le produit visé par l'autorité."}
+    inverse_name: "is targeted by"
+    inverse_names: {fr: "est visé par"}
+    from_types: [authority_decision]
+    to_types: [organization, map_pin, product]
+  - key: issued_by
+    name: "was issued by"
+    names: {fr: "a été prise par"}
+    description: "The authority, when it is in the graph."
+    descriptions: {fr: "L'autorité, quand elle est dans le graphe."}
+    inverse_name: "issued"
+    inverse_names: {fr: "a pris"}
+    from_types: [authority_decision, ip_right]
+    to_types: [organization]
+  # Products, programs, segments, rights and competitive intelligence.
+  - key: makes
+    name: "makes"
+    names: {fr: "fabrique"}
+    description: "The company designs, makes or publishes the product."
+    descriptions: {fr: "La société conçoit, fabrique ou édite le produit."}
+    inverse_name: "is made by"
+    inverse_names: {fr: "est fabriqué par"}
+    from_types: [organization]
+    to_types: [product]
+    attributes:
+      - key: role
+        name: "Role"
+        names: {fr: "Rôle"}
+        kind: enum
+        values: [manufacturer, designer, publisher, provider]
+        labels: {manufacturer: {fr: "Fabricant", en: "Manufacturer"}, designer: {fr: "Concepteur", en: "Designer"}, publisher: {fr: "Éditeur", en: "Publisher"}, provider: {fr: "Prestataire", en: "Service provider"}}
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: uses_product
+    name: "uses"
+    names: {fr: "utilise"}
+    description: "The company or the site has the product today. A closed link is a product it left."
+    descriptions: {fr: "La société ou le site a le produit aujourd'hui. Un lien clos est un produit abandonné."}
+    inverse_name: "is used by"
+    inverse_names: {fr: "est utilisé par"}
+    from_types: [organization, map_pin]
+    to_types: [product]
+    attributes:
+      - { key: users, name: "Users", names: {fr: "Utilisateurs"}, kind: number, min: 0 }
+      - { key: contract_ends_on, name: "Contract ends on", names: {fr: "Fin du contrat"}, description: "When the user may change supplier, as far as known.", descriptions: {fr: "Quand l'utilisateur peut changer de fournisseur, d'après ce qu'on sait."}, kind: date }
+      - key: satisfaction
+        name: "Satisfaction"
+        names: {fr: "Satisfaction"}
+        kind: enum
+        values: [satisfied, mixed, unsatisfied]
+        labels: {satisfied: {fr: "Satisfait", en: "Satisfied"}, mixed: {fr: "Mitigé", en: "Mixed"}, unsatisfied: {fr: "Insatisfait", en: "Unsatisfied"}}
+        colors: { satisfied: green, mixed: amber, unsatisfied: red }
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: rivals
+    name: "is an alternative to"
+    names: {fr: "est une alternative à"}
+    description: "A customer may choose one or the other. It holds both ways."
+    descriptions: {fr: "Un client peut choisir l'un ou l'autre. Vaut dans les deux sens."}
+    inverse_name: "is an alternative to"
+    inverse_names: {fr: "est une alternative à"}
+    from_types: [product]
+    to_types: [product]
+    symmetric: true
+    attributes:
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: component_of
+    name: "is a part of"
+    names: {fr: "entre dans"}
+    description: "The product goes into another product or into a program."
+    descriptions: {fr: "Le produit entre dans un autre produit ou dans un programme."}
+    inverse_name: "contains"
+    inverse_names: {fr: "contient"}
+    from_types: [product]
+    to_types: [product, industrial_program]
+    attributes:
+      - { key: quantity, name: "Quantity", names: {fr: "Quantité"}, kind: number, min: 0 }
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: works_on
+    name: "works on"
+    names: {fr: "participe à"}
+    description: "The company has a part in the program."
+    descriptions: {fr: "La société a une part dans le programme."}
+    inverse_name: "employs on it"
+    inverse_names: {fr: "a pour participant"}
+    from_types: [organization]
+    to_types: [industrial_program]
+    attributes:
+      - key: role
+        name: "Role"
+        names: {fr: "Rôle"}
+        kind: enum
+        values: [owner, prime, tier_1, tier_2, tier_3, operator]
+        labels: {owner: {fr: "Maître d'ouvrage", en: "Owner"}, prime: {fr: "Maître d'œuvre", en: "Prime contractor"}, tier_1: {fr: "Fournisseur de rang 1", en: "Tier 1 supplier"}, tier_2: {fr: "Fournisseur de rang 2", en: "Tier 2 supplier"}, tier_3: {fr: "Fournisseur de rang 3 ou plus", en: "Tier 3 supplier or below"}, operator: {fr: "Exploitant", en: "Operator"}}
+      - { key: what, name: "What", names: {fr: "Quoi"}, kind: text, max_len: 1000 }
+      - { key: share, name: "Share of the work (%)", names: {fr: "Part des travaux (%)"}, kind: number, min: 0, max: 100 }
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: targets_segment
+    name: "is active on"
+    names: {fr: "est actif sur"}
+    description: "The company sells, or wants to sell, on this segment."
+    descriptions: {fr: "La société vend, ou veut vendre, sur ce segment."}
+    inverse_name: "has as player"
+    inverse_names: {fr: "a pour acteur"}
+    from_types: [organization]
+    to_types: [market_segment]
+    attributes:
+      - { key: market_share, name: "Market share (%)", names: {fr: "Part de marché (%)"}, kind: number, min: 0, max: 100 }
+      - { key: rank, name: "Rank", names: {fr: "Rang"}, kind: number, min: 1 }
+      - key: position
+        name: "Position"
+        names: {fr: "Position"}
+        kind: enum
+        values: [leader, challenger, niche, entrant, leaving]
+        labels: {leader: {fr: "Leader", en: "Leader"}, challenger: {fr: "Challenger", en: "Challenger"}, niche: {fr: "Acteur de niche", en: "Niche player"}, entrant: {fr: "Nouvel entrant", en: "New entrant"}, leaving: {fr: "Sur le départ", en: "Leaving"}}
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: product_on_segment
+    name: "is sold on"
+    names: {fr: "est vendu sur"}
+    description: "The segment the product is meant for."
+    descriptions: {fr: "Le segment auquel le produit est destiné."}
+    inverse_name: "has as product"
+    inverse_names: {fr: "a pour produit"}
+    from_types: [product]
+    to_types: [market_segment]
+  - key: holds_right
+    name: "holds"
+    names: {fr: "détient"}
+    description: "The owner of the right."
+    descriptions: {fr: "Le titulaire du droit."}
+    inverse_name: "is held by"
+    inverse_names: {fr: "est détenu par"}
+    from_types: [organization, person]
+    to_types: [ip_right]
+    attributes:
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: licensed_to
+    name: "is licensed to"
+    names: {fr: "est concédé à"}
+    description: "The target may use the right."
+    descriptions: {fr: "La cible peut utiliser le droit."}
+    inverse_name: "has a license on"
+    inverse_names: {fr: "a une licence sur"}
+    from_types: [ip_right]
+    to_types: [organization]
+    attributes:
+      - { key: exclusive, name: "Exclusive", names: {fr: "Exclusif"}, kind: bool }
+      - { key: yearly_amount, name: "Yearly royalty", names: {fr: "Redevance annuelle"}, kind: money }
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
+      - { key: source, name: "Source", names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: retrieved_on, name: "Retrieved on", names: {fr: "Consulté le"}, kind: date }
+      - { key: note, name: "Note", names: {fr: "Note"}, kind: text, max_len: 1000 }
+  - key: protects
+    name: "protects"
+    names: {fr: "protège"}
+    description: "The product the right covers."
+    descriptions: {fr: "Le produit couvert par le droit."}
+    inverse_name: "is protected by"
+    inverse_names: {fr: "est protégé par"}
+    from_types: [ip_right]
+    to_types: [product]
+  - key: price_of
+    name: "is a price of"
+    names: {fr: "est un prix de"}
+    description: "The product, the company that sells it, or both."
+    descriptions: {fr: "Le produit, la société qui le vend, ou les deux."}
+    inverse_name: "has as price seen"
+    inverse_names: {fr: "a pour prix relevé"}
+    from_types: [price_point]
+    to_types: [product, organization]
+  - key: point_about
+    name: "is about"
+    names: {fr: "porte sur"}
+    description: "The company or the product the argument is about."
+    descriptions: {fr: "La société ou le produit visé par l'argument."}
+    inverse_name: "has as competitive point"
+    inverse_names: {fr: "a pour point concurrentiel"}
+    from_types: [competitive_point]
+    to_types: [organization, product]
+# The Ecosystem (D1263): the tree starts at the top of the group of the opened company and
+# marks it, the trade bodies of its parents hold for it, and around it stands what it is
+# linked to itself. `employs` is read on the opened company only: the people of a sister
+# company are not its own.
+hierarchies:
+  - key: ecosystem
+    name: Ecosystem
+    names: {fr: "Écosystème"}
+    up:
+      - { link: subsidiary_of }
+      - { link: owns, inverse: true }
+    steps:
+      - { link: subsidiary_of, inverse: true }
+      - { link: owns }
+    inherited: [member_of]
+    around:
+      - { link: supplier_of, name: "Suppliers", names: {fr: "Fournisseurs"}, inverse: true, side: before }
+      - { link: supplier_of, name: "Customers", names: {fr: "Clients"}, side: after }
+      - { link: competes_with, name: "Competitors", names: {fr: "Concurrents"} }
+      - { link: bids_on, name: "Met on tenders", names: {fr: "Rencontrés sur des appels d'offres"}, shared: true, by: result }
+      - { link: supplier_of, name: "Supply the same customers", names: {fr: "Fournissent les mêmes clients"}, shared: true }
+      - { link: targets_segment, name: "Active on the same segments", names: {fr: "Actifs sur les mêmes segments"}, shared: true }
+      - { link: partners_with, name: "Partners", names: {fr: "Partenaires"} }
+      - { link: distributes, name: "Distributes", names: {fr: "Distribue"} }
+      - { link: distributes, name: "Distributors", names: {fr: "Distributeurs"}, inverse: true, side: after }
+      - { link: refers_business_to, name: "Brings business to", names: {fr: "Apporte des affaires à"} }
+      - { link: refers_business_to, name: "Brought business by", names: {fr: "Apporteurs d'affaires"}, inverse: true }
+      - { link: bids_on, name: "Tenders answered", names: {fr: "Appels d'offres où elle répond"} }
+      - { link: buys_through, name: "Tenders launched", names: {fr: "Appels d'offres lancés"} }
+      - { link: litigates_in, name: "Disputes", names: {fr: "Litiges"} }
+      - { link: litigates_in, name: "Faced in disputes", names: {fr: "Rencontrés dans des litiges"}, shared: true, by: role }
+      - { link: decided_about, name: "Decisions of authorities", names: {fr: "Décisions d'autorités"}, inverse: true }
+      - { link: takes_part_in_deal, name: "Deals", names: {fr: "Opérations"} }
+      - { link: makes, name: "Products", names: {fr: "Produits"} }
+      - { link: uses_product, name: "Products used", names: {fr: "Produits utilisés"} }
+      - { link: works_on, name: "Programs", names: {fr: "Programmes"} }
+      - { link: works_on, name: "On the same programs", names: {fr: "Sur les mêmes programmes"}, shared: true }
+      - { link: targets_segment, name: "Market segments", names: {fr: "Segments de marché"} }
+      - { link: holds_right, name: "Intellectual property", names: {fr: "Propriété intellectuelle"} }
+      - { link: point_about, name: "Competitive points", names: {fr: "Points concurrentiels"}, inverse: true }
+      - { link: price_of, name: "Prices seen", names: {fr: "Prix relevés"}, inverse: true }
+      - { link: funds, name: "Funds", names: {fr: "Finance"} }
+      - { link: funds, name: "Funded by", names: {fr: "Financé par"}, inverse: true }
+      - { link: advises, name: "Advisers", names: {fr: "Conseils"}, inverse: true }
+      - { link: advises, name: "Same advisers", names: {fr: "Mêmes conseils"}, inverse: true, shared: true }
+      - { link: insures, name: "Insurers", names: {fr: "Assureurs"}, inverse: true }
+      - { link: leases_to, name: "Lessors", names: {fr: "Bailleurs"}, inverse: true }
+      - { link: succeeds, name: "Takes over from", names: {fr: "Succède à"} }
+      - { link: succeeds, name: "Taken over by", names: {fr: "Successeurs"}, inverse: true }
+      - { link: refuses_business_with, name: "Refuses", names: {fr: "Refuse"} }
+      - { link: refuses_business_with, name: "Refused by", names: {fr: "Refusé par"}, inverse: true }
+      - { link: founded, name: "Founders", names: {fr: "Fondateurs"}, inverse: true }
+      - { link: manages, name: "Officers", names: {fr: "Dirigeants"}, inverse: true }
+      - { link: employs, name: "People", names: {fr: "Personnes"} }
+page_templates:
+  - key: ecosystem_sheet
+    name: Ecosystem of a company
+    names: {fr: "Écosystème d'une société"}
+    description: Its group, its suppliers and customers, whom it faces, its tenders, deals and disputes.
+    descriptions: {fr: "Son groupe, ses fournisseurs et clients, qui elle affronte, ses appels d'offres, opérations et litiges."}
+    subject: organization
+    body: |
+      # Ecosystem — {{title}}
+
+      As of {{today}}.
+
+      ## Group
+
+      {{tree:ecosystem}}
+
+      ## Suppliers
+
+      {{links:supplier_of:in}}
+
+      ## Customers
+
+      {{links:supplier_of}}
+
+      ## Competitors
+
+      {{links:competes_with}}
+
+      ## Partners
+
+      {{links:partners_with}}
+
+      ## Tenders answered
+
+      {{links:bids_on}}
+
+      ## Products
+
+      {{links:makes}}
+
+      ## Deals
+
+      {{links:takes_part_in_deal}}
+
+      ## Disputes
+
+      {{links:litigates_in}}
+
+      ## Decisions of authorities
+
+      {{links:decided_about:in}}
+    bodies:
+      fr: |
+        # Écosystème — {{title}}
+
+        Au {{today}}.
+
+        ## Groupe
+
+        {{tree:ecosystem}}
+
+        ## Fournisseurs
+
+        {{links:supplier_of:in}}
+
+        ## Clients
+
+        {{links:supplier_of}}
+
+        ## Concurrents
+
+        {{links:competes_with}}
+
+        ## Partenaires
+
+        {{links:partners_with}}
+
+        ## Appels d'offres où elle répond
+
+        {{links:bids_on}}
+
+        ## Produits
+
+        {{links:makes}}
+
+        ## Opérations
+
+        {{links:takes_part_in_deal}}
+
+        ## Litiges
+
+        {{links:litigates_in}}
+
+        ## Décisions d'autorités
+
+        {{links:decided_about:in}}

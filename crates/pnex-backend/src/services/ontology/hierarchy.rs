@@ -6,10 +6,14 @@
 use std::collections::{HashMap, HashSet};
 
 use pnex_core::ontology::api::{
-    Hierarchy, HierarchyNode, HierarchyView, MarkCount, NodeMark, PropertyTotal, TallyCount,
+    AroundGroup, Hierarchy, HierarchyNode, HierarchyStep, HierarchyView, InheritedLink, MarkCount,
+    NodeMark, PropertyTotal, SharedOutcome, SharedPeer, TallyCount,
 };
 use sea_orm::prelude::DateTimeWithTimeZone;
-use sea_orm::{ColumnTrait, Condition, DatabaseConnection, EntityTrait, QueryFilter};
+use sea_orm::{
+    ColumnTrait, Condition, DatabaseConnection, EntityTrait, PaginatorTrait, QueryFilter,
+    QueryOrder, QuerySelect,
+};
 use uuid::Uuid;
 
 use super::{links, objects, packs, Result};
@@ -17,8 +21,13 @@ use crate::models::_entities::resource_edges;
 
 pub const DEPTH_MAX: u32 = 6;
 pub const NODES_MAX: usize = 500;
+/// Links or peers listed per group around the opened object; `total` says the rest.
+const AROUND_MAX: usize = 50;
+/// Links read to find who shares an object with the opened one.
+const SHARED_EDGES_MAX: u64 = 5000;
 
-/// The tree of `key` (the first installed hierarchy by default) from `root`.
+/// The tree of `key` (the first installed hierarchy by default) from `root`, or from the
+/// top of what `root` belongs to when the hierarchy climbs (`up`).
 /// `hide` masks the titles of the other parents (`also_under`) the caller
 /// may not read (D443); the nodes are masked by the caller.
 pub async fn tree(
@@ -32,9 +41,23 @@ pub async fn tree(
 ) -> Result<HierarchyView> {
     let root_row = objects::find(db, org_id, root).await?;
     let hierarchies = packs::hierarchies(db, org_id).await?;
+    let s = super::schema(db, org_id).await?;
+    // Can every `up` step leave an object of this type? Then the tree is about it.
+    let climbs = |h: &&Hierarchy| {
+        !h.up.is_empty()
+            && h.up.iter().all(|step| {
+                s.link_type(&step.link).is_some_and(|l| match step.inverse {
+                    false => l.from_types.contains(&root_row.type_key),
+                    true => l.to_types.contains(&root_row.type_key),
+                })
+            })
+    };
     let Some(h) = (match key {
         Some(k) => hierarchies.iter().find(|h| h.key == k),
-        None => hierarchies.first(),
+        None => hierarchies
+            .iter()
+            .find(climbs)
+            .or_else(|| hierarchies.first()),
     })
     .cloned() else {
         return Ok(HierarchyView {
@@ -48,15 +71,36 @@ pub async fn tree(
         Some(t) => links::known_at(t, valid_at.unwrap_or(t)),
         None => links::valid_at(valid_at.unwrap_or_else(|| chrono::Utc::now().into())),
     };
-    let (children, truncated) = expand(db, org_id, root, &h, &at_cond).await?;
+    let above = climb(db, org_id, root, &h.up, &at_cond).await?;
+    let under: HashSet<Uuid> = above.values().flatten().map(|(c, _)| *c).collect();
+    let mut tops: Vec<Uuid> = above
+        .keys()
+        .copied()
+        .filter(|p| !under.contains(p))
+        .collect();
+    tops.sort_unstable();
+    // Nothing above, or parents in a loop: the object is its own top.
+    if tops.is_empty() {
+        tops.push(root);
+    }
+    let mut starts = tops.clone();
+    if !starts.contains(&root) {
+        starts.push(root);
+    }
+    let (mut children, truncated) = expand(db, org_id, &starts, &h.steps, &at_cond).await?;
+    // The way down to the opened object comes first: a cap never cuts it.
+    for (parent, path) in &above {
+        let of = children.entry(*parent).or_default();
+        of.retain(|(c, _)| !path.iter().any(|(p, _)| p == c));
+        of.splice(0..0, path.iter().cloned());
+    }
     let ids: HashSet<Uuid> = children
         .values()
         .flatten()
         .map(|(c, _)| *c)
-        .chain([root])
+        .chain(tops.iter().copied())
         .collect();
     let rows = links::refs_at(db, org_id, ids.clone(), at).await?;
-    let s = super::schema(db, org_id).await?;
     let hidden = hide.title_hidden_types(&s);
     let title = |id: &Uuid| match rows.get(id) {
         Some(o) if hidden.contains(&o.type_key) => super::redact::masked(&id.to_string()),
@@ -105,25 +149,13 @@ pub async fn tree(
             parents.entry(*c).or_default().push(*p);
         }
     }
-    let mut nodes = vec![HierarchyNode {
-        id: root.to_string(),
-        type_key: root_row.type_key.clone(),
-        title: rows
-            .get(&root)
-            .map_or_else(|| root_row.title.clone(), |o| o.title.clone()),
-        depth: 0,
-        link: String::new(),
-        also_under: Vec::new(),
-        marks: marks(&root),
-        white_space: false,
-    }];
+    let mut nodes: Vec<HierarchyNode> = Vec::new();
     // Depth first; a node already on the path is not expanded again (cycle).
-    let mut stack: Vec<(Uuid, Uuid, String, u32, Vec<Uuid>)> = children
-        .get(&root)
-        .into_iter()
-        .flatten()
+    // A top is its own parent, at depth 0.
+    let mut stack: Vec<(Uuid, Uuid, String, u32, Vec<Uuid>)> = tops
+        .iter()
         .rev()
-        .map(|(c, l)| (*c, root, l.clone(), 1, vec![root]))
+        .map(|t| (*t, *t, String::new(), 0, Vec::new()))
         .collect();
     let mut cut = truncated;
     while let Some((id, parent, link, depth, path)) = stack.pop() {
@@ -138,6 +170,7 @@ pub async fn tree(
             id: id.to_string(),
             type_key: row.type_key.clone(),
             title: row.title.clone(),
+            current: !h.up.is_empty() && id == root,
             depth,
             link,
             also_under: parents
@@ -193,6 +226,9 @@ pub async fn tree(
         })
         .collect();
     let white_space = distinct.iter().filter(|n| n.white_space).count() as u32;
+    let climbed: HashSet<Uuid> = above.keys().copied().chain([root]).collect();
+    let inherited = inherited(db, org_id, root, &h, &climbed, (&at_cond, at)).await?;
+    let around = around(db, org_id, root, &h, (&at_cond, at), &s, &hide).await?;
     let tallies = tallies(db, org_id, &h, &ids, (&at_cond, at), &s, hide).await?;
     Ok(HierarchyView {
         hierarchies,
@@ -203,8 +239,229 @@ pub async fn tree(
         counts,
         totals,
         tallies,
+        inherited,
+        around,
         white_space,
     })
+}
+
+/// Every ancestor of `root` by the `up` steps, as parent → the children it was reached from.
+async fn climb(
+    db: &DatabaseConnection,
+    org_id: i64,
+    root: Uuid,
+    up: &[HierarchyStep],
+    at: &Condition,
+) -> Result<Children> {
+    let (parents, _) = expand(db, org_id, &[root], up, at).await?;
+    let mut above: Children = HashMap::new();
+    for (child, ps) in parents {
+        for (p, link) in ps {
+            // A parent that leads back to the opened object is a loop, not a level.
+            if p != root {
+                above.entry(p).or_default().push((child, link));
+            }
+        }
+    }
+    for of in above.values_mut() {
+        of.sort_unstable();
+    }
+    Ok(above)
+}
+
+/// The links of the `inherited` types held by the opened object or an ancestor, each
+/// object once: its own link first, then the first ancestor by name.
+async fn inherited(
+    db: &DatabaseConnection,
+    org_id: i64,
+    root: Uuid,
+    h: &Hierarchy,
+    climbed: &HashSet<Uuid>,
+    (at, at_t): (&Condition, Option<DateTimeWithTimeZone>),
+) -> Result<Vec<InheritedLink>> {
+    if h.inherited.is_empty() {
+        return Ok(Vec::new());
+    }
+    let edges = resource_edges::Entity::find()
+        .filter(resource_edges::Column::OrgId.eq(org_id))
+        .filter(resource_edges::Column::Relation.is_in(h.inherited.clone()))
+        .filter(at.clone())
+        .filter(resource_edges::Column::SourceObjectId.is_in(climbed.iter().copied()))
+        .all(db)
+        .await?;
+    let pairs: Vec<(String, Uuid, Uuid)> = edges
+        .into_iter()
+        .filter_map(|e| Some((e.relation, e.source_object_id?, e.target_object_id?)))
+        .collect();
+    let rows = links::refs_at(db, org_id, pairs.iter().flat_map(|p| [p.1, p.2]), at_t).await?;
+    let mut out: Vec<InheritedLink> = pairs
+        .into_iter()
+        .filter_map(|(link, by, to)| {
+            Some(InheritedLink {
+                link,
+                object: links::object_ref(rows.get(&to)?),
+                via: match by == root {
+                    true => None,
+                    false => Some(links::object_ref(rows.get(&by)?)),
+                },
+            })
+        })
+        .collect();
+    let via = |i: &InheritedLink| i.via.as_ref().map(|v| v.title.clone());
+    out.sort_by(|a, b| {
+        (&a.link, &a.object.title, &a.object.id, via(a)).cmp(&(
+            &b.link,
+            &b.object.title,
+            &b.object.id,
+            via(b),
+        ))
+    });
+    out.dedup_by(|b, a| a.link == b.link && a.object.id == b.object.id);
+    Ok(out)
+}
+
+/// What the opened object itself is linked to, group by group; empty groups are left out.
+async fn around(
+    db: &DatabaseConnection,
+    org_id: i64,
+    root: Uuid,
+    h: &Hierarchy,
+    (at, at_t): (&Condition, Option<DateTimeWithTimeZone>),
+    s: &super::OrgSchema,
+    hide: &super::redact::Redaction,
+) -> Result<Vec<AroundGroup>> {
+    use resource_edges::Column::{SourceObjectId, TargetObjectId};
+    let mut out = Vec::new();
+    for a in &h.around {
+        let Some(lt) = s.link_type(&a.link) else {
+            continue;
+        };
+        let (near, far) = match a.inverse {
+            false => (SourceObjectId, TargetObjectId),
+            true => (TargetObjectId, SourceObjectId),
+        };
+        let mut here = Condition::any().add(near.eq(root));
+        if lt.symmetric {
+            here = here.add(far.eq(root));
+        }
+        let of_type = |cond: Condition| {
+            resource_edges::Entity::find()
+                .filter(resource_edges::Column::OrgId.eq(org_id))
+                .filter(resource_edges::Column::Relation.eq(a.link.clone()))
+                .filter(at.clone())
+                .filter(cond)
+                .order_by_desc(resource_edges::Column::ValidFrom)
+                .order_by_desc(resource_edges::Column::Id)
+        };
+        let mut group = AroundGroup {
+            link: a.link.clone(),
+            name: a.name.clone(),
+            names: a.names.clone(),
+            side: a.side,
+            by: a.by.clone(),
+            ..Default::default()
+        };
+        if a.shared {
+            let own = of_type(here).limit(SHARED_EDGES_MAX).all(db).await?;
+            group.peers = peers(db, org_id, root, a, lt, own, of_type, at_t, hide).await?;
+            group.total = group.peers.len() as u32;
+            group.peers.truncate(AROUND_MAX);
+        } else {
+            group.total = of_type(here.clone()).count(db).await? as u32;
+            let edges = of_type(here).limit(AROUND_MAX as u64).all(db).await?;
+            group.links = links::views(db, org_id, &edges).await?;
+        }
+        if group.total > 0 {
+            out.push(group);
+        }
+    }
+    Ok(out)
+}
+
+/// The others linked to the objects `own` reaches, the one that shares the most first.
+#[allow(clippy::too_many_arguments)]
+async fn peers(
+    db: &DatabaseConnection,
+    org_id: i64,
+    root: Uuid,
+    a: &pnex_core::ontology::api::HierarchyAround,
+    lt: &pnex_core::ontology::LinkTypeDef,
+    own: Vec<resource_edges::Model>,
+    of_type: impl Fn(Condition) -> sea_orm::Select<resource_edges::Entity>,
+    at: Option<DateTimeWithTimeZone>,
+    hide: &super::redact::Redaction,
+) -> Result<Vec<SharedPeer>> {
+    // A compared attribute the caller may not read leaves the counts alone (D443).
+    let by = a.by.as_deref().filter(|k| {
+        lt.attributes
+            .iter()
+            .any(|p| p.key == *k && !hide.hides(p.classification))
+    });
+    let value = |e: &resource_edges::Model| -> Option<String> {
+        Some(e.attributes.get(by?)?.as_str()?.to_string())
+    };
+    // (this end, shared object) of an edge, whichever way it is read.
+    let ends = |e: &resource_edges::Model| -> Vec<(Uuid, Uuid)> {
+        let (Some(src), Some(tgt)) = (e.source_object_id, e.target_object_id) else {
+            return Vec::new();
+        };
+        match (lt.symmetric, a.inverse) {
+            (true, _) => vec![(src, tgt), (tgt, src)],
+            (false, false) => vec![(src, tgt)],
+            (false, true) => vec![(tgt, src)],
+        }
+    };
+    let mine: HashMap<Uuid, Option<String>> = own
+        .iter()
+        .flat_map(|e| ends(e).into_iter().map(|p| (p, value(e))))
+        .filter(|((end, _), _)| *end == root)
+        .map(|((_, shared), v)| (shared, v))
+        .collect();
+    if mine.is_empty() {
+        return Ok(Vec::new());
+    }
+    let shared: Vec<Uuid> = mine.keys().copied().collect();
+    let mut there = Condition::any();
+    if lt.symmetric || !a.inverse {
+        there = there.add(resource_edges::Column::TargetObjectId.is_in(shared.clone()));
+    }
+    if lt.symmetric || a.inverse {
+        there = there.add(resource_edges::Column::SourceObjectId.is_in(shared));
+    }
+    let edges = of_type(there).limit(SHARED_EDGES_MAX).all(db).await?;
+    let mut met: HashMap<Uuid, HashMap<Uuid, Option<String>>> = HashMap::new();
+    for e in &edges {
+        for (other, obj) in ends(e) {
+            if other != root && mine.contains_key(&obj) {
+                met.entry(other).or_default().insert(obj, value(e));
+            }
+        }
+    }
+    let rows = links::refs_at(db, org_id, met.keys().copied(), at).await?;
+    let mut out: Vec<SharedPeer> = met
+        .into_iter()
+        .filter_map(|(other, objs)| {
+            let mut outcomes: std::collections::BTreeMap<(String, String), u32> =
+                Default::default();
+            for (obj, theirs) in &objs {
+                if let (Some(Some(own)), Some(theirs)) = (mine.get(obj), theirs) {
+                    *outcomes.entry((own.clone(), theirs.clone())).or_default() += 1;
+                }
+            }
+            Some(SharedPeer {
+                object: links::object_ref(rows.get(&other)?),
+                count: objs.len() as u32,
+                outcomes: outcomes
+                    .into_iter()
+                    .map(|((own, other), count)| SharedOutcome { own, other, count })
+                    .collect(),
+            })
+        })
+        .collect();
+    out.sort_by(|x, y| {
+        (y.count, &x.object.title, &x.object.id).cmp(&(x.count, &y.object.title, &y.object.id))
+    });
+    Ok(out)
 }
 
 /// Nodes with an open link of a covering type (D330), at `at`.
@@ -346,16 +603,16 @@ type Children = HashMap<Uuid, Vec<(Uuid, String)>>;
 async fn expand(
     db: &DatabaseConnection,
     org_id: i64,
-    root: Uuid,
-    h: &Hierarchy,
+    roots: &[Uuid],
+    steps: &[HierarchyStep],
     at: &Condition,
 ) -> Result<(Children, bool)> {
-    let relations: Vec<String> = h.steps.iter().map(|s| s.link.clone()).collect();
+    let relations: Vec<String> = steps.iter().map(|s| s.link.clone()).collect();
     let mut children: Children = HashMap::new();
-    let mut seen: HashSet<Uuid> = HashSet::from([root]);
-    let mut frontier = vec![root];
+    let mut seen: HashSet<Uuid> = roots.iter().copied().collect();
+    let mut frontier = roots.to_vec();
     for _ in 0..DEPTH_MAX {
-        if frontier.is_empty() {
+        if frontier.is_empty() || steps.is_empty() {
             break;
         }
         let edges = resource_edges::Entity::find()
@@ -372,7 +629,7 @@ async fn expand(
         let mut next = Vec::new();
         for node in &frontier {
             let mut out = Vec::new();
-            for step in &h.steps {
+            for step in steps {
                 for e in edges.iter().filter(|e| e.relation == step.link) {
                     let (from, to) = match step.inverse {
                         false => (e.source_object_id, e.target_object_id),

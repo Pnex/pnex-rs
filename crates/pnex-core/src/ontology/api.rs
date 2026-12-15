@@ -775,6 +775,17 @@ pub struct Hierarchy {
     #[serde(default, skip_serializing_if = "super::Names::is_empty")]
     pub names: super::Names,
     pub steps: Vec<HierarchyStep>,
+    /// Steps climbed first (business-relations.md D1263): the tree starts at the top of
+    /// what the opened object belongs to, and the object is marked in it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub up: Vec<HierarchyStep>,
+    /// Link types that hold for an object when one of its ancestors has them: the trade
+    /// body of the parent company.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub inherited: Vec<String>,
+    /// What the opened object itself is linked to, next to the tree.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub around: Vec<HierarchyAround>,
     /// Number properties summed over the tree's nodes, each node once
     /// (crm.md D330: current and potential users).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -841,6 +852,93 @@ pub struct HierarchyStep {
     pub inverse: bool,
 }
 
+/// A group of links of the opened object (business-relations.md D1263).
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct HierarchyAround {
+    pub link: String,
+    pub name: String,
+    #[serde(default, skip_serializing_if = "super::Names::is_empty")]
+    pub names: super::Names,
+    /// The object is the target of the link. A symmetric link is read from both ends.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub inverse: bool,
+    /// The others linked to the same objects by this link, with how many they share: who
+    /// answered the same tenders. Computed, never stored.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub shared: bool,
+    /// Attribute compared on each shared object (`result`: won here, lost there).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub by: Option<String>,
+    /// Where the group stands on the page, next to the tree; none = below it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub side: Option<AroundSide>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum AroundSide {
+    /// What comes before the opened object: its suppliers.
+    Before,
+    /// What comes after it: its customers.
+    After,
+}
+
+/// The links of one [`HierarchyAround`], or the objects it finds in common.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct AroundGroup {
+    pub link: String,
+    pub name: String,
+    #[serde(default, skip_serializing_if = "super::Names::is_empty")]
+    pub names: super::Names,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub side: Option<AroundSide>,
+    /// Attribute the `outcomes` of the peers compare.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub by: Option<String>,
+    /// How many there are; the lists below stop at 50.
+    pub total: u32,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<LinkView>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub peers: Vec<SharedPeer>,
+}
+
+/// An object linked to the same objects as the opened one.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct SharedPeer {
+    pub object: ObjectRef,
+    /// Distinct objects both are linked to.
+    pub count: u32,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub outcomes: Vec<SharedOutcome>,
+}
+
+/// How many shared objects carry this pair of values of the compared attribute.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct SharedOutcome {
+    /// Value on the link of the opened object.
+    pub own: String,
+    /// Value on the link of the other one.
+    pub other: String,
+    pub count: u32,
+}
+
+/// A link the opened object has, itself or by an ancestor.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct InheritedLink {
+    pub link: String,
+    pub object: ObjectRef,
+    /// The ancestor that has the link; none = the opened object itself.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub via: Option<ObjectRef>,
+}
+
 /// A node of a computed hierarchy, flat in depth-first order.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
@@ -855,6 +953,9 @@ pub struct HierarchyNode {
     /// Titles of the other parents this node also appears under.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub also_under: Vec<String>,
+    /// The opened object, in a tree that starts above it (D1263).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub current: bool,
     /// Its values of coloured properties (D339).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub marks: Vec<NodeMark>,
@@ -915,6 +1016,10 @@ pub struct HierarchyView {
     pub totals: Vec<PropertyTotal>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tallies: Vec<TallyCount>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub inherited: Vec<InheritedLink>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub around: Vec<AroundGroup>,
     /// Distinct nodes not covered (`white_space` on each of them).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub has_coverage: bool,

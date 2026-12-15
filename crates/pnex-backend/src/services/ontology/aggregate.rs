@@ -89,7 +89,7 @@ fn check_hops(s: &OrgSchema, hops: &[Hop], field: &str, hide: Redaction) -> Resu
 }
 
 /// The objects reached from `o` through `hops`, at the query's instant.
-fn lateral(sql: &mut Sql, org_id: i64, at: &str, i: usize, hops: &[Hop]) -> String {
+fn lateral(sql: &mut Sql, s: &OrgSchema, org_id: i64, at: &str, i: usize, hops: &[Hop]) -> String {
     let org = sql.bind(org_id);
     let mut joins = String::new();
     let mut from = "o".to_string();
@@ -99,11 +99,19 @@ fn lateral(sql: &mut Sql, org_id: i64, at: &str, i: usize, hops: &[Hop]) -> Stri
             Direction::In => ("target_object_id", "source_object_id"),
         };
         let rel = sql.bind(hop.link_type.clone());
+        // A symmetric link is followed from either end (D1262).
+        let (here, there) = match s.link_type(&hop.link_type).is_some_and(|l| l.symmetric) {
+            true => (
+                format!("{from}.id IN (e{n}.{near}, e{n}.{far})"),
+                format!("CASE WHEN e{n}.{near} = {from}.id THEN e{n}.{far} ELSE e{n}.{near} END"),
+            ),
+            false => (format!("e{n}.{near} = {from}.id"), format!("e{n}.{far}")),
+        };
         joins.push_str(&format!(
-            " JOIN resource_edges e{n} ON e{n}.{near} = {from}.id AND e{n}.org_id = {org} \
+            " JOIN resource_edges e{n} ON {here} AND e{n}.org_id = {org} \
                AND e{n}.relation = {rel} AND e{n}.valid_from <= {at} \
                AND (e{n}.valid_to IS NULL OR e{n}.valid_to > {at}) \
-             JOIN objects t{n} ON t{n}.id = e{n}.{far} \
+             JOIN objects t{n} ON t{n}.id = {there} \
                AND (t{n}.valid_to IS NULL OR t{n}.valid_to > {at})"
         ));
         from = format!("t{n}");
@@ -120,11 +128,11 @@ struct Split {
     label: Option<String>,
 }
 
-fn split(sql: &mut Sql, org_id: i64, at: &str, i: usize, g: &GroupKey) -> Split {
+fn split(sql: &mut Sql, s: &OrgSchema, org_id: i64, at: &str, i: usize, g: &GroupKey) -> Split {
     if !g.hops.is_empty() {
         return Split {
             key: format!("g{i}.id::text"),
-            join: lateral(sql, org_id, at, i, &g.hops),
+            join: lateral(sql, s, org_id, at, i, &g.hops),
             label: Some(format!("max(g{i}.title)")),
         };
     }
@@ -327,7 +335,7 @@ pub async fn run(
         req.group_by
             .iter()
             .enumerate()
-            .map(|(i, g)| split(sql, org_id, &at, i, g))
+            .map(|(i, g)| split(sql, s, org_id, &at, i, g))
             .collect()
     };
     let keys_sql = |parts: &[Split]| -> String {

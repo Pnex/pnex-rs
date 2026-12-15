@@ -325,6 +325,7 @@ fn LinkTypeForm(
             },
             one_target: one_target(),
             one_source: one_source(),
+            symmetric: false,
             evidence: evidence(),
             erase_sources: false,
             propose_erase_targets: false,

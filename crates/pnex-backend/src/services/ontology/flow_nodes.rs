@@ -886,6 +886,10 @@ pub async fn link(
         )
         .await?,
     );
+    let (src, tgt) = match super::schema(db, org).await?.link_type(&config.link_type) {
+        Some(lt) => lt.ordered(src, tgt),
+        None => (src, tgt),
+    };
     // D369: the link named by its own identity, when the node keys it so.
     let identity = match pnex_core::ontology::external::external_system(&config.link_key) {
         Some(system) => Some((

@@ -345,6 +345,38 @@ pub fn value_label(def: &pnex_core::ontology::PropertyDef, value: &str) -> Strin
         .unwrap_or_else(|| enum_label(value))
 }
 
+/// The attributes of a link in words, for a line under the other end: a labelled value says
+/// enough alone, a number or a date needs its name. Where a fact comes from is left to the
+/// Links tab.
+pub fn link_facts(
+    def: Option<&LinkTypeDef>,
+    attributes: &serde_json::Map<String, serde_json::Value>,
+) -> Vec<String> {
+    use pnex_core::ontology::PropertyKind;
+    let Some(def) = def else {
+        return Vec::new();
+    };
+    def.attributes
+        .iter()
+        .filter(|p| p.key != "source" && p.key != "retrieved_on")
+        .filter_map(|p| {
+            let v = attributes.get(&p.key).filter(|v| !v.is_null())?;
+            let name = tr(&p.name, &p.names);
+            Some(match (&p.kind, v) {
+                (PropertyKind::Enum { .. }, serde_json::Value::String(s)) => value_label(p, s),
+                (PropertyKind::Money, _) => format!("{name} {}", money_label(v)),
+                (_, serde_json::Value::String(s)) if matches!(p.kind, PropertyKind::Date | PropertyKind::DateTime) => {
+                    format!("{name} {s}")
+                }
+                (_, serde_json::Value::String(s)) => s.clone(),
+                (_, serde_json::Value::Bool(true)) => name,
+                (_, serde_json::Value::Bool(false)) => return None,
+                _ => format!("{name} {v}"),
+            })
+        })
+        .collect()
+}
+
 /// Display form of a mark's value: its label, else the value as words.
 pub fn mark_label(value: &str, labels: &pnex_core::ontology::Names) -> String {
     if labels.is_empty() {

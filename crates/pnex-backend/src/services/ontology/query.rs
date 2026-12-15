@@ -627,26 +627,33 @@ pub(super) async fn plan(
         reached.push_str(&visible(&mut sql, cond, hidden));
     }
     for (i, hop) in q.traverse.iter().enumerate() {
-        if s.link_type(&hop.link_type).is_none() {
+        let Some(lt) = s.link_type(&hop.link_type) else {
             return Err(invalid(format!("traverse.{i}.link_type"), FIELD_INVALID));
-        }
+        };
         let rel = sql.bind(hop.link_type.clone());
         let (from, to) = match hop.direction {
             Direction::Out => ("source_object_id", "target_object_id"),
             Direction::In => ("target_object_id", "source_object_id"),
         };
+        let ev = match q.as_of.is_some() {
+            true => known_link("e", &at, &valid),
+            false => validity("e", &valid, false),
+        };
+        let walk = |from: &str, to: &str| {
+            format!(
+                "SELECT e.{to} FROM h{i} h JOIN resource_edges e ON e.{from} = h.id \
+                   AND e.org_id = {org} AND e.relation = {rel} AND {ev}"
+            )
+        };
+        let mut reach = walk(from, to);
+        if lt.symmetric {
+            reach = format!("{reach} UNION ALL {}", walk(to, from));
+        }
         // `IN`, not a join with `DISTINCT`: an object reached twice is one row
         // without comparing whole rows, their jsonb included.
         ctes.push(format!(
-            "h{n} AS (SELECT o.* FROM {source} o WHERE o.id IN (\
-               SELECT e.{to} FROM h{i} h \
-               JOIN resource_edges e ON e.{from} = h.id AND e.org_id = {org} AND e.relation = {rel} \
-                 AND {ev}) AND {ov}{last})",
+            "h{n} AS (SELECT o.* FROM {source} o WHERE o.id IN ({reach}) AND {ov}{last})",
             n = i + 1,
-            ev = match q.as_of.is_some() {
-                true => known_link("e", &at, &valid),
-                false => validity("e", &valid, false),
-            },
             ov = object_validity(&at, archived),
             last = if i + 1 == q.traverse.len() {
                 reached.as_str()

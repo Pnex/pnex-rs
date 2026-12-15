@@ -1136,7 +1136,8 @@ async fn object_graph(
 #[derive(Debug, Deserialize, utoipa::IntoParams)]
 #[into_params(parameter_in = Query)]
 struct HierarchyQuery {
-    /// Hierarchy key (default: the first one of the installed packs).
+    /// Hierarchy key (default: the one that starts above an object of this type, else the
+    /// first one of the installed packs).
     key: Option<String>,
     /// RFC 3339: links as known and valid at this instant, node titles and
     /// properties as recorded then (D913, D900). Default now.
@@ -1152,7 +1153,7 @@ struct HierarchyQuery {
     tag = "ontology",
     operation_id = "ontology_objects_hierarchy",
     summary = "Get the hierarchy tree under an object",
-    description = "Tree computed on the links a hierarchy of an installed pack declares (depth ≤ 6, 500 nodes), links valid at `valid_at` as known at `at` (both default now; `valid_at` defaults to `at`; a link recorded later is absent), node titles and properties as recorded then for packs with a history. A node with several parents appears under each, with the others in `also_under`. Lists the installed hierarchies too. Any org member.",
+    description = "Tree computed on the links a hierarchy of an installed pack declares (depth ≤ 6, 500 nodes), links valid at `valid_at` as known at `at` (both default now; `valid_at` defaults to `at`; a link recorded later is absent), node titles and properties as recorded then for packs with a history. A node with several parents appears under each, with the others in `also_under`. A hierarchy that climbs (`up`) starts at the top of what the object belongs to and marks the object `current`; `inherited` lists the links its ancestors hold for it, `around` its own links and the objects it shares them with. Lists the installed hierarchies too. Any org member.",
     params(("id" = String, Path, format = "uuid", description = "Object id (UUID)"), HierarchyQuery),
     responses(
         (status = 200, body = pnex_core::ontology::api::HierarchyView),

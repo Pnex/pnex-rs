@@ -2,20 +2,37 @@
 //! computed on the links a pack declares, at a date; a node with several
 //! parents shows under each, with the others named. Coloured statuses
 //! (D339) mark the nodes; the coverage of the tree (D330) sums its users,
-//! counts its statuses and lists its white space.
+//! counts its statuses and lists its white space. A hierarchy that climbs
+//! (business-relations.md D1263) is a map of the opened object: its whole
+//! group in the middle, what comes before it on the left, after it on the
+//! right, and its other relations below.
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
-use pnex_core::ontology::api::{HierarchyView, ObjectTypeView};
+use pnex_core::ontology::api::{
+    AroundGroup, AroundSide, HierarchyView, InheritedLink, LinkTypeView, ObjectRef, ObjectTypeView,
+};
+use pnex_core::ontology::LinkTypeDef;
 
-use super::{icon_of, mark_class, mark_label, property_name, tr, TypeIcon};
+use super::{
+    icon_of, link_facts, link_label, mark_class, mark_label, property_name, tr, value_label,
+    TypeIcon,
+};
 use crate::api;
 use crate::app::Route;
+
+/// Lines of a group shown before "show the others".
+const FOLD: usize = 6;
 
 const INPUT: &str = "px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white";
 
 #[component]
-pub fn HierarchyPanel(id: String, initial: HierarchyView, types: Vec<ObjectTypeView>) -> Element {
+pub fn HierarchyPanel(
+    id: String,
+    initial: HierarchyView,
+    types: Vec<ObjectTypeView>,
+    link_types: Vec<LinkTypeView>,
+) -> Element {
     let mut key = use_signal(|| initial.key.clone());
     let mut at = use_signal(String::new);
     let gaps_only = use_signal(|| false);
@@ -26,7 +43,7 @@ pub fn HierarchyPanel(id: String, initial: HierarchyView, types: Vec<ObjectTypeV
         async move { api::ontology::hierarchy(&id, &k, &a).await }
     });
     let body = match &*view.read() {
-        Some(Ok(v)) if v.nodes.len() <= 1 => rsx! {
+        Some(Ok(v)) if v.nodes.len() <= 1 && v.around.is_empty() && v.inherited.is_empty() => rsx! {
             p { class: "text-sm text-gray-500", {t!("onto-hierarchy-empty")} }
         },
         Some(Ok(v)) => {
@@ -38,13 +55,13 @@ pub fn HierarchyPanel(id: String, initial: HierarchyView, types: Vec<ObjectTypeV
                 .enumerate()
                 .filter(|(i, n)| !gaps_only() || *i == 0 || n.white_space)
                 .collect();
-            rsx! {
-                Coverage { view: v.clone(), types: types.clone(), gaps_only }
+            let tree = rsx! {
                 ul { class: "space-y-1", "data-testid": "onto-hierarchy",
                     for (i, n) in shown {
                         li {
                             key: "{i}",
-                            class: "flex flex-wrap items-center gap-2 text-sm",
+                            class: if n.current { "flex flex-wrap items-center gap-2 rounded-md bg-signal-50 py-1 pr-2 text-sm font-semibold" } else { "flex flex-wrap items-center gap-2 text-sm" },
+                            aria_current: if n.current { "true" },
                             style: "padding-left: {n.depth * 20}px",
                             TypeIcon {
                                 icon: types
@@ -86,6 +103,45 @@ pub fn HierarchyPanel(id: String, initial: HierarchyView, types: Vec<ObjectTypeV
                 if v.truncated {
                     p { class: "text-xs text-amber-700", {t!("onto-hierarchy-truncated")} }
                 }
+            };
+            let side = |s: Option<AroundSide>| -> Vec<AroundGroup> {
+                v.around.iter().filter(|g| g.side == s).cloned().collect()
+            };
+            let (before, after, below) = (
+                side(Some(AroundSide::Before)),
+                side(Some(AroundSide::After)),
+                side(None),
+            );
+            let mapped = !v.around.is_empty();
+            let frame = if mapped { "rounded-lg border border-gray-200 bg-gray-50 p-3 space-y-3 min-w-0" } else { "space-y-3" };
+            rsx! {
+                Coverage { view: v.clone(), types: types.clone(), gaps_only }
+                // The group comes first on a narrow screen, in the middle on a wide one.
+                div { class: if mapped { "grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)]" },
+                    div { class: "{frame} lg:col-start-2 lg:row-start-1",
+                        Inherited { links: v.inherited.clone(), link_types: link_types.clone() }
+                        {tree}
+                    }
+                    if mapped {
+                        div { class: "min-w-0 space-y-5 lg:col-start-1 lg:row-start-1",
+                            for g in before {
+                                Around { key: "{g.link}-{g.name}", group: g.clone(), me: id.clone(), link_types: link_types.clone() }
+                            }
+                        }
+                        div { class: "min-w-0 space-y-5 lg:col-start-3 lg:row-start-1",
+                            for g in after {
+                                Around { key: "{g.link}-{g.name}", group: g.clone(), me: id.clone(), link_types: link_types.clone() }
+                            }
+                        }
+                    }
+                }
+                if !below.is_empty() {
+                    div { class: "grid gap-6 border-t border-gray-200 pt-5 sm:grid-cols-2 lg:grid-cols-3",
+                        for g in below {
+                            Around { key: "{g.link}-{g.name}", group: g.clone(), me: id.clone(), link_types: link_types.clone() }
+                        }
+                    }
+                }
             }
         }
         Some(Err(e)) => {
@@ -120,6 +176,113 @@ pub fn HierarchyPanel(id: String, initial: HierarchyView, types: Vec<ObjectTypeV
                 }
             }
             {body}
+        }
+    }
+}
+
+fn def_of(link_types: &[LinkTypeView], key: &str) -> Option<LinkTypeDef> {
+    link_types
+        .iter()
+        .find(|t| t.def.key == key)
+        .map(|t| t.def.clone())
+}
+
+#[component]
+fn Peer(object: ObjectRef) -> Element {
+    rsx! {
+        Link {
+            class: "break-words text-signal-700 hover:underline",
+            to: Route::OntologyObject {
+                id: object.id.clone(),
+            },
+            "{object.title}"
+        }
+    }
+}
+
+/// What the object belongs to, itself or by a parent, which is then named.
+#[component]
+fn Inherited(links: Vec<InheritedLink>, link_types: Vec<LinkTypeView>) -> Element {
+    if links.is_empty() {
+        return rsx! {};
+    }
+    rsx! {
+        ul { class: "space-y-1 text-sm", "data-testid": "onto-hierarchy-inherited",
+            for l in links.iter() {
+                li { key: "{l.link}-{l.object.id}", class: "text-gray-600",
+                    {link_label(def_of(&link_types, &l.link).as_ref(), &l.link, false)}
+                    " "
+                    Peer { object: l.object.clone() }
+                    if let Some(via) = &l.via {
+                        " "
+                        span { class: "text-gray-500", {t!("onto-hierarchy-via", parent : via.title.clone())} }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// One group of relations of the opened object.
+#[component]
+fn Around(group: AroundGroup, me: String, link_types: Vec<LinkTypeView>) -> Element {
+    let mut all = use_signal(|| false);
+    let def = def_of(&link_types, &group.link);
+    let outcome = |v: &str| {
+        def.as_ref()
+            .and_then(|d| d.attributes.iter().find(|a| Some(&a.key) == group.by.as_ref()))
+            .map(|a| value_label(a, v))
+            .unwrap_or_else(|| v.to_string())
+    };
+    // (key, the other end, the line under it)
+    let mut lines: Vec<(String, ObjectRef, String)> = group
+        .links
+        .iter()
+        .map(|l| {
+            let other = if l.source.id == me { &l.target } else { &l.source };
+            let facts = link_facts(def.as_ref(), &l.attributes).join(", ");
+            (l.id.to_string(), other.clone(), facts)
+        })
+        .collect();
+    lines.extend(group.peers.iter().map(|p| {
+        let mut facts = vec![t!("onto-around-shared", count : p.count).to_string()];
+        facts.extend(p.outcomes.iter().map(|o| {
+            t!("onto-around-outcome", own : outcome(& o.own), other : outcome(& o.other), count : o.count)
+                .to_string()
+        }));
+        (p.object.id.clone(), p.object.clone(), facts.join(", "))
+    }));
+    let folded = lines.len().saturating_sub(FOLD);
+    let missing = (group.total as usize).saturating_sub(lines.len());
+    if !all() {
+        lines.truncate(FOLD);
+    }
+    rsx! {
+        section { class: "min-w-0", "data-around": "{group.link}",
+            h3 { class: "mb-1 text-sm font-semibold text-gray-900",
+                {tr(&group.name, &group.names)}
+                span { class: "ml-2 font-normal tabular-nums text-gray-500", "{group.total}" }
+            }
+            ul { class: "space-y-1.5 text-sm",
+                for (k, other, facts) in lines {
+                    li { key: "{k}",
+                        Peer { object: other }
+                        if !facts.is_empty() {
+                            p { class: "break-words text-xs text-gray-500 line-clamp-3", "{facts}" }
+                        }
+                    }
+                }
+            }
+            if folded > 0 && !all() {
+                button {
+                    class: "mt-1 text-xs text-signal-700 hover:underline",
+                    onclick: move |_| all.set(true),
+                    {t!("onto-around-more", count : folded)}
+                }
+            }
+            if missing > 0 && (all() || folded == 0) {
+                p { class: "mt-1 text-xs text-gray-500", {t!("onto-around-missing", count : missing)} }
+            }
         }
     }
 }
