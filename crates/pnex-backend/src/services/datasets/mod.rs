@@ -1512,6 +1512,11 @@ pub fn spawn_purge(ctx: &loco_rs::app::AppContext) {
             }
             if crate::services::singleton::my_turn(&db, "dataset-orphans", ORPHANS_EVERY).await {
                 if let Ok(store) = store_of(&config) {
+                    match crate::services::pipeline_engine::raw::sweep(&db, &store).await {
+                        Ok(0) => {}
+                        Ok(n) => tracing::info!(removed = n, "raw files left behind"),
+                        Err(e) => tracing::warn!("raw files not swept: {e}"),
+                    }
                     match sweep_orphans(&db, &store).await {
                         Ok(0) => {}
                         Ok(n) => tracing::info!(deleted = n, "dataset orphans"),

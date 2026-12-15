@@ -17,7 +17,8 @@ use sea_orm::{ConnectionTrait, DatabaseConnection, Statement};
 use serde_json::{json, Value};
 use uuid::Uuid;
 
-use super::blob::{Batches, Blob, Spool};
+use super::blob::{Batches, Blob};
+use super::raw;
 use super::{fail, run, Failure, Inputs, Req, RunOutcome, Sink, Transport};
 use crate::services::artifact_store::S3Store;
 use crate::services::datasets::{self, DatasetError};
@@ -602,6 +603,17 @@ pub async fn inputs(
         out.objects.insert(o.key(), found);
     }
     Ok(out)
+}
+
+/// Where the large files of a run go (D1297).
+fn zone(db: &DatabaseConnection, store: &S3Store, org: i64, pipeline: &str) -> raw::Zone {
+    raw::Zone {
+        db: db.clone(),
+        store: store.clone(),
+        org,
+        pipeline: pipeline.to_string(),
+        part_bytes: raw::PART_BYTES,
+    }
 }
 
 /// Writes into the org's tables, each `append` one transaction.
@@ -1324,8 +1336,13 @@ impl Sink for DatasetSink<'_> {
     ) -> Result<super::Row, Failure> {
         use super::connector;
         let kept = connector::kept(self.db, self.org, self.pipeline, &c.as_).await;
-        let (file, next) =
-            connector::read(self.db, self.org, self.pipeline, c, kept, slices).await?;
+        let (file, next) = connector::read(
+            &zone(self.db, self.store, self.org, self.pipeline),
+            c,
+            kept,
+            slices,
+        )
+        .await?;
         if let Some(next) = next {
             self.cursors.push((c.as_.clone(), next));
         }
@@ -1573,39 +1590,6 @@ async fn wait_turn(url: &reqwest::Url, every_ms: u64) {
     }
 }
 
-async fn body(
-    url: &reqwest::Url,
-    req: reqwest::RequestBuilder,
-    max: u64,
-) -> Result<Option<Blob>, Failure> {
-    let unreachable = || fail("unreachable", json!({ "url": url.as_str() }));
-    let mut resp = req.send().await.map_err(|e| {
-        tracing::info!(url = %url, error = %e.without_url(), "pipeline source unreachable");
-        unreachable()
-    })?;
-    // A range past the last record holds nothing, like a missing page.
-    if matches!(
-        resp.status(),
-        reqwest::StatusCode::NOT_FOUND | reqwest::StatusCode::RANGE_NOT_SATISFIABLE
-    ) {
-        return Ok(None);
-    }
-    if !resp.status().is_success() {
-        return Err(fail(
-            "http_status",
-            json!({ "url": url.as_str(), "status": resp.status().as_u16() }),
-        ));
-    }
-    if resp.content_length().is_some_and(|n| n > max) {
-        return Err(fail("too_large", json!({ "max": max })));
-    }
-    let mut out = Spool::new(max);
-    while let Some(chunk) = resp.chunk().await.map_err(|_| unreachable())? {
-        out.push(&chunk)?;
-    }
-    Ok(Some(out.finish()))
-}
-
 /// The headers and the secret parameter of a request; an invalid header
 /// value fails the request instead of going out raw.
 fn dressed(mut b: reqwest::RequestBuilder, r: &Req) -> reqwest::RequestBuilder {
@@ -1637,7 +1621,16 @@ impl Transport for HttpTransport {
     async fn get(&self, url: &reqwest::Url, r: &Req) -> Result<Option<Blob>, Failure> {
         cooled(url, r.every_ms).await?;
         wait_turn(url, r.every_ms).await;
-        let out = body(url, dressed(client(r)?.get(routed(url)), r), r.max_bytes).await;
+        let client = client(r)?;
+        // A range the document asks itself cannot be moved to go on after a cut.
+        let ranged = r
+            .headers
+            .iter()
+            .any(|(k, _)| k.eq_ignore_ascii_case("range"));
+        let out = raw::collect(r.raw.as_ref(), url, r.max_bytes, !ranged, || {
+            dressed(client.get(routed(url)), r)
+        })
+        .await;
         settle(url, r.every_ms, &out).await;
         out
     }
@@ -1704,12 +1697,16 @@ impl Transport for HttpTransport {
     ) -> Result<Option<Blob>, Failure> {
         cooled(url, r.every_ms).await?;
         wait_turn(url, r.every_ms).await;
-        let mut req = client(r)?.post(routed(url)).form(fields);
-        // The page a form came from, as a browser sends it; never another host's.
-        if let Some(p) = referer.filter(|p| p.host_str() == url.host_str()) {
-            req = req.header(reqwest::header::REFERER, p.as_str());
-        }
-        let out = body(url, dressed(req, r), r.max_bytes).await;
+        let client = client(r)?;
+        let out = raw::collect(r.raw.as_ref(), url, r.max_bytes, false, || {
+            let mut req = client.post(routed(url)).form(fields);
+            // The page a form came from, as a browser sends it; never another host's.
+            if let Some(p) = referer.filter(|p| p.host_str() == url.host_str()) {
+                req = req.header(reqwest::header::REFERER, p.as_str());
+            }
+            dressed(req, r)
+        })
+        .await;
         settle(url, r.every_ms, &out).await;
         out
     }
@@ -1721,8 +1718,11 @@ impl Transport for HttpTransport {
         r: &Req,
     ) -> Result<Option<Blob>, Failure> {
         wait_turn(url, r.every_ms).await;
-        let req = client(r)?.post(routed(url)).json(json_body);
-        body(url, dressed(req, r), r.max_bytes).await
+        let client = client(r)?;
+        raw::collect(r.raw.as_ref(), url, r.max_bytes, false, || {
+            dressed(client.post(routed(url)).json(json_body), r)
+        })
+        .await
     }
 }
 
@@ -1923,6 +1923,7 @@ async fn run_core(
     let (items, shas) = known(db, org, &id).await?;
     let mut inputs = inputs(db, org, &sp.doc, now.naive_utc(), shas).await?;
     inputs.functions = call_functions(&sp.pack, &sp.doc);
+    inputs.raw = Some(zone(db, store, org, &id));
     inputs.extractors = model_extractors(&sp.pack, &sp.doc);
     inputs.asked = asked;
     let mut sink = DatasetSink {
@@ -2012,6 +2013,7 @@ pub async fn run_own(
     };
     let (items, shas) = known(&ctx.db, org, &key).await?;
     let mut inputs = inputs(&ctx.db, org, doc, Utc::now().naive_utc(), shas).await?;
+    inputs.raw = Some(zone(&ctx.db, &store, org, &key));
     inputs.functions = own_functions(&ctx.db, org, doc).await?;
     inputs.extractors = model_extractors("", doc);
     inputs.asked = asked;
@@ -2091,6 +2093,7 @@ pub async fn probe_own(
 ) -> Result<(Vec<super::StepRecord>, Option<super::Table>), DatasetError> {
     let store = datasets::store_of(&ctx.config)?;
     let mut inputs = inputs(&ctx.db, org, doc, Utc::now().naive_utc(), HashMap::new()).await?;
+    inputs.raw = Some(zone(&ctx.db, &store, org, "probe"));
     inputs.functions = own_functions(&ctx.db, org, doc).await?;
     inputs.extractors = model_extractors("", doc);
     inputs.asked = asked;
@@ -2271,6 +2274,7 @@ async fn resume_locked(
     };
     inputs.extractors = model_extractors(pack, doc);
     let store = datasets::store_of(&ctx.config)?;
+    inputs.raw = Some(zone(&ctx.db, &store, org, id));
     let version = match pack {
         "" => None,
         _ => Some(pack_version(&ctx.db, org, pack).await?),

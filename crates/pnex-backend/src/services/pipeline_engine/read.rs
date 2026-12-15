@@ -682,6 +682,7 @@ fn parquet_unreadable() -> Failure {
 fn read_parquet(r: &Read, row: &Row, file: &Blob) -> Result<Option<Arc<Batches>>, Failure> {
     match file {
         Blob::Mem(b) => parquet_rows(r, row, bytes::Bytes::copy_from_slice(b)),
+        Blob::Raw(f) => parquet_rows(r, row, super::raw::RawChunks(f.clone())),
         Blob::Zipped(..) => Err(parquet_unreadable()),
         Blob::Disk(path, _) => {
             let f = std::fs::File::open(path)

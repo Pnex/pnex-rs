@@ -215,6 +215,7 @@ mod m20261214_000220_named_request_provenance;
 mod m20261214_000221_background_queries;
 mod m20261215_000222_named_request_collections;
 mod m20261215_000223_llm_call_settings;
+mod m20261215_000224_pipeline_raw_files;
 
 pub struct Migrator;
 
@@ -426,6 +427,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261214_000221_background_queries::Migration),
             Box::new(m20261215_000222_named_request_collections::Migration),
             Box::new(m20261215_000223_llm_call_settings::Migration),
+            Box::new(m20261215_000224_pipeline_raw_files::Migration),
         ]
     }
 }

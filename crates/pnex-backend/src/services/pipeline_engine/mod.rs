@@ -12,6 +12,7 @@ mod files;
 pub mod flow_ask;
 pub mod observe;
 pub mod pace;
+pub mod raw;
 pub mod read;
 pub mod replay;
 pub mod sql;
@@ -150,6 +151,8 @@ pub struct Req {
     pub hosts: Vec<String>,
     /// The org's proxy (`proxy` of the fetch), checked by the egress guard.
     pub proxy: Option<reqwest::Url>,
+    /// Where a large body is kept (D1297).
+    pub raw: Option<raw::Zone>,
 }
 
 /// Where a `write` puts its rows: the org's tables, or memory.
@@ -461,6 +464,8 @@ pub struct Inputs {
     pub live: Option<Arc<std::sync::Mutex<Live>>>,
     /// Items read at once (D1086); 0 or 1: one at a time.
     pub items_at_once: usize,
+    /// Where the large bodies of the run are kept (D1297).
+    pub raw: Option<raw::Zone>,
 }
 
 /// A run in progress: its current item and its counts (D1077).
@@ -1212,6 +1217,7 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
             every_ms: every,
             max_bytes: max,
             headers,
+            raw: self.inputs.raw.clone(),
             ..Default::default()
         };
         if let Some(raw) = f.proxy.as_ref().and_then(|n| self.inputs.secrets.get(n)) {
@@ -1293,9 +1299,9 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
             return Ok(None);
         }
         let body = Arc::new(body);
-        let sha = match (&f.checksum_url, f.skip_if_unchanged) {
-            (None, false) => None,
-            _ => {
+        let sha = match &f.checksum_url {
+            None => None,
+            Some(_) => {
                 let b = body.clone();
                 Some(blocking(move || b.sha256()).await?)
             }
@@ -1322,7 +1328,9 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                 }
             }
         }
-        if let (true, Some(sha)) = (f.skip_if_unchanged, sha) {
+        if f.skip_if_unchanged {
+            let b = body.clone();
+            let sha = blocking(move || b.fingerprint()).await?;
             let key = format!("{}:{url}", f.as_);
             if self.inputs.shas.get(&key) == Some(&sha) {
                 return Ok(None);

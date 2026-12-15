@@ -16,7 +16,8 @@ use serde_json::{json, Value};
 use sqlx::{Connection, Executor, SqlSafeStr};
 use uuid::Uuid;
 
-use super::blob::{Blob, Spool};
+use super::blob::Blob;
+use super::raw::{Collector, Zone};
 use super::{fail, Failure};
 use crate::services::connectors::{self, Target};
 use crate::services::external_calls::{Ended, Leaving};
@@ -199,13 +200,12 @@ async fn cited(
 
 /// Reads the connector `c` names. `None` in the second place: no cursor.
 pub async fn read(
-    db: &DatabaseConnection,
-    org: i64,
-    pipeline: &str,
+    zone: &Zone,
     c: &Connector,
     kept: Kept,
     slices: bool,
 ) -> Result<(Blob, Option<Next>), Failure> {
+    let (db, org, pipeline) = (&zone.db, zone.org, zone.pipeline.as_str());
     let Some(ring) = crate::services::markets::keyring() else {
         return Err(refused(err_codes::CONNECTOR_UNREACHABLE));
     };
@@ -226,7 +226,7 @@ pub async fn read(
         .map_err(refused)?;
     // An inbox is read at home: nothing leaves.
     if let Target::Webhook { id, .. } = target {
-        return inbox(db, org, c, id, kept).await;
+        return inbox(db, org, c, id, kept, zone).await;
     }
     let (c, sent) = cited(db, org, c, &target).await?;
     let c = &c;
@@ -251,11 +251,11 @@ pub async fn read(
         refused(err_codes::CONNECTOR_UNREACHABLE)
     })?;
     let out = match target {
-        Target::Pg(t) => pg(c, *t, read).await,
-        Target::My(t) => mysql(c, *t, read).await,
+        Target::Pg(t) => pg(c, *t, read, zone).await,
+        Target::My(t) => mysql(c, *t, read, zone).await,
         Target::Rest(mut t) => {
             t.with_headers(&sent.headers);
-            rest(c, &mut t, read, sent.body).await
+            rest(c, &mut t, read, sent.body, zone).await
         }
         Target::Webhook { .. } => Err(refused(err_codes::CONNECTOR_NOT_FOUND)),
     };
@@ -304,6 +304,7 @@ async fn pg(
     c: &Connector,
     target: connectors::PgTarget,
     read: Option<Read>,
+    zone: &Zone,
 ) -> Result<(Blob, Option<Next>), Failure> {
     let mut query = checked_query(c)?;
     let mut conn = target.connect(QUERY_TIMEOUT).await.map_err(refused)?;
@@ -333,7 +334,7 @@ async fn pg(
         .await
         .map_err(|e| invalid_sql(&e))?;
     let Some((cur, read)) = c.cursor.as_ref().zip(read) else {
-        let out = pg_copy(&mut conn, &query, cap()).await?;
+        let out = pg_copy(&mut conn, &query, cap(), zone).await?;
         let _ = conn.close().await;
         return Ok((out, None));
     };
@@ -374,7 +375,7 @@ async fn pg(
     };
     let next = match cut {
         None => {
-            let out = pg_copy(&mut conn, &query, cap()).await?;
+            let out = pg_copy(&mut conn, &query, cap(), zone).await?;
             let sql = format!("SELECT max(q.{ident})::text FROM ({query}\n) q");
             let top = sqlx::query_scalar::<_, Option<String>>(sqlx::AssertSqlSafe(sql))
                 .fetch_one(&mut conn)
@@ -397,7 +398,7 @@ async fn pg(
                 .map_err(|_| refused(err_codes::CONNECTOR_UNREACHABLE))?;
             let slice =
                 format!("SELECT * FROM ({query}\n) q WHERE q.{ident} <= {lit} ORDER BY q.{ident}");
-            let out = pg_copy(&mut conn, &slice, cap()).await?;
+            let out = pg_copy(&mut conn, &slice, cap(), zone).await?;
             (
                 out,
                 Next {
@@ -415,17 +416,22 @@ async fn pg(
 }
 
 /// Copies the rows of `query` out as CSV, `cap` bytes at most.
-async fn pg_copy(conn: &mut sqlx::PgConnection, query: &str, cap: u64) -> Result<Blob, Failure> {
+async fn pg_copy(
+    conn: &mut sqlx::PgConnection,
+    query: &str,
+    cap: u64,
+    zone: &Zone,
+) -> Result<Blob, Failure> {
     let copy = format!("COPY ({query}\n) TO STDOUT (FORMAT csv, HEADER true)");
-    let mut out = Spool::new(cap);
+    let mut out = collector(zone, cap);
     let mut stream = conn.copy_out_raw(&copy).await.map_err(|e| {
         tracing::info!(error = %e, "connector query failed");
         refused(err_codes::CONNECTOR_QUERY_INVALID)
     })?;
     loop {
         match stream.try_next().await {
-            Ok(Some(chunk)) => out.push(&chunk)?,
-            Ok(None) => return Ok(out.finish()),
+            Ok(Some(chunk)) => out.push(&chunk).await?,
+            Ok(None) => return out.finish().await,
             Err(e) => {
                 tracing::info!(error = %e, "connector query stopped");
                 return Err(refused(err_codes::CONNECTOR_QUERY_INVALID));
@@ -434,12 +440,19 @@ async fn pg_copy(conn: &mut sqlx::PgConnection, query: &str, cap: u64) -> Result
     }
 }
 
+/// The answer of a connector, kept like a fetched body (D1297). A query
+/// cannot go on after a cut: it has no validator.
+fn collector(zone: &Zone, cap: u64) -> Collector {
+    Collector::new(Some(zone), "connector", cap)
+}
+
 /// One read-only statement on a MySQL connector, its rows as CSV (D792). No COPY:
 /// rows come by the text protocol, each value as the server writes it.
 async fn mysql(
     c: &Connector,
     target: connectors::MyTarget,
     read: Option<Read>,
+    zone: &Zone,
 ) -> Result<(Blob, Option<Next>), Failure> {
     use sqlx::{Column, Row, Statement};
     let mut query = checked_query(c)?;
@@ -492,7 +505,13 @@ async fn mysql(
         .then_some(at)
         .flatten();
     // The query orders by the cursor: no order check.
-    let mut slicer = Slicer::new(rest::csv_line(&names), cap(), at.is_some(), None);
+    let mut slicer = Slicer::new(
+        collector(zone, cap()),
+        rest::csv_line(&names),
+        cap(),
+        at.is_some(),
+        None,
+    );
     {
         let mut stream = sqlx::raw_sql(sqlx::AssertSqlSafe(rows_query)).fetch(&mut conn);
         loop {
@@ -514,12 +533,12 @@ async fn mysql(
                 })
                 .collect();
             let value = at.and_then(|i| cells.get(i)).cloned();
-            if !slicer.push(&cells, value)? {
+            if !slicer.push(&cells, value).await? {
                 break;
             }
         }
     }
-    let (out, cut) = slicer.finish()?;
+    let (out, cut) = slicer.finish().await?;
     let next = match (&c.cursor, ident, read) {
         (Some(cur), Some(ident), Some(read)) => {
             let capped = cut.is_some();
@@ -556,7 +575,7 @@ async fn mysql(
 /// Rows written as CSV up to a cap. With a cursor column, a read past the
 /// cap keeps the rows before the value it reached and stops (D1090).
 struct Slicer {
-    out: Spool,
+    out: Collector,
     /// Rows of earlier cursor values, not yet in `out`.
     done: String,
     /// Rows of the current cursor value.
@@ -574,9 +593,15 @@ struct Slicer {
 }
 
 impl Slicer {
-    fn new(header: String, cap: u64, cursor: bool, ordered: Option<String>) -> Self {
+    fn new(
+        out: Collector,
+        header: String,
+        cap: u64,
+        cursor: bool,
+        ordered: Option<String>,
+    ) -> Self {
         Slicer {
-            out: Spool::new(cap),
+            out,
             done: header,
             group: String::new(),
             value: None,
@@ -594,7 +619,7 @@ impl Slicer {
 
     /// Adds a row with its cursor value; `false`: the cap is reached, the
     /// read stops there.
-    fn push(&mut self, cells: &[String], value: Option<String>) -> Result<bool, Failure> {
+    async fn push(&mut self, cells: &[String], value: Option<String>) -> Result<bool, Failure> {
         let line = rest::csv_line(cells);
         match value.filter(|_| self.cursor) {
             None => self.done.push_str(&line),
@@ -629,7 +654,7 @@ impl Slicer {
             }
         }
         if self.done.len() >= 1 << 20 {
-            self.out.push(self.done.as_bytes())?;
+            self.out.push(self.done.as_bytes()).await?;
             self.done.clear();
         }
         Ok(true)
@@ -647,11 +672,11 @@ impl Slicer {
     }
 
     /// The CSV, and the value it stopped after when capped.
-    fn finish(mut self) -> Result<(Blob, Option<String>), Failure> {
+    async fn finish(mut self) -> Result<(Blob, Option<String>), Failure> {
         self.done.push_str(&self.group);
-        self.out.push(self.done.as_bytes())?;
+        self.out.push(self.done.as_bytes()).await?;
         Ok((
-            self.out.finish(),
+            self.out.finish().await?,
             self.capped.then_some(self.kept).flatten(),
         ))
     }
@@ -663,6 +688,7 @@ async fn rest(
     t: &mut connectors::RestTarget,
     read: Option<Read>,
     mut body: Option<Value>,
+    zone: &Zone,
 ) -> Result<(Blob, Option<Next>), Failure> {
     let Some(q) = c.rest.as_ref().filter(|q| q.check().is_none()) else {
         return Err(refused(err_codes::CONNECTOR_QUERY_INVALID));
@@ -743,6 +769,7 @@ async fn rest(
         let cols = columns.get_or_insert_with(|| q.columns_for(records.first()));
         let out = slicer.get_or_insert_with(|| {
             Slicer::new(
+                collector(zone, cap()),
                 rest::csv_line(cols.iter().map(|c| c.name.as_str())),
                 cap(),
                 slicing,
@@ -758,7 +785,7 @@ async fn rest(
                     top = v.clone();
                 }
             }
-            if !out.push(&cells, value)? {
+            if !out.push(&cells, value).await? {
                 capped = true;
                 break;
             }
@@ -806,8 +833,8 @@ async fn rest(
         ));
     }
     let (out, cut) = match slicer {
-        Some(s) => s.finish()?,
-        None => (Spool::new(cap()).finish(), None),
+        Some(s) => s.finish().await?,
+        None => (Blob::Mem(Vec::new()), None),
     };
     let next = read.map(|r| Next {
         capped: cut.is_some(),
@@ -827,6 +854,7 @@ async fn inbox(
     c: &Connector,
     connector: Uuid,
     kept: Kept,
+    zone: &Zone,
 ) -> Result<(Blob, Option<Next>), Failure> {
     let unavailable = |_| refused(err_codes::CONNECTOR_UNREACHABLE);
     let shape = c.rest.clone().unwrap_or_default();
@@ -849,7 +877,7 @@ async fn inbox(
             ],
         ))
         .await;
-    let mut out = Spool::new(MAX_BYTES);
+    let mut out = collector(zone, MAX_BYTES);
     let (mut count, mut last) = (0u64, from);
     let mut columns = None::<Vec<RestColumn>>;
     loop {
@@ -892,7 +920,7 @@ async fn inbox(
             }
             last = id;
         }
-        out.push(csv.as_bytes())?;
+        out.push(csv.as_bytes()).await?;
         if count >= INBOX_RUN_MAX || (rows.len() as i64) < INBOX_BATCH {
             break;
         }
@@ -906,7 +934,7 @@ async fn inbox(
         },
         full: kept.value.is_none(),
     };
-    Ok((out.finish(), Some(next)))
+    Ok((out.finish().await?, Some(next)))
 }
 
 #[cfg(test)]
@@ -917,6 +945,10 @@ mod tests {
         vec![code.to_string(), v.to_string()]
     }
 
+    fn small(cap: u64) -> Collector {
+        Collector::new(None, "test", cap)
+    }
+
     fn text(b: Blob) -> String {
         match b {
             Blob::Mem(m) => String::from_utf8(m).unwrap(),
@@ -924,10 +956,10 @@ mod tests {
         }
     }
 
-    #[test]
-    fn a_slice_ends_between_two_cursor_values() {
+    #[tokio::test]
+    async fn a_slice_ends_between_two_cursor_values() {
         // Header 13 bytes, rows 6 each: room for the header and four rows.
-        let mut s = Slicer::new("code,updated\n".into(), 37, true, None);
+        let mut s = Slicer::new(small(37), "code,updated\n".into(), 37, true, None);
         let mut taken = 0;
         for (c, v) in [
             ("A1", "1"),
@@ -936,54 +968,63 @@ mod tests {
             ("D2", "2"),
             ("E3", "3"),
         ] {
-            if !s.push(&row(c, v), Some(v.to_string())).unwrap() {
+            if !s.push(&row(c, v), Some(v.to_string())).await.unwrap() {
                 break;
             }
             taken += 1;
         }
         assert_eq!(taken, 4);
-        let (out, cut) = s.finish().unwrap();
+        let (out, cut) = s.finish().await.unwrap();
         assert_eq!(cut.as_deref(), Some("2"));
         assert_eq!(text(out), "code,updated\nA1,1\r\nB1,1\r\nC2,2\r\nD2,2\r\n");
 
         // The cap falls inside the second value: its rows wait whole.
-        let mut s = Slicer::new("code,updated\n".into(), 30, true, None);
+        let mut s = Slicer::new(small(30), "code,updated\n".into(), 30, true, None);
         for (c, v) in [("A1", "1"), ("B2", "2"), ("C2", "2"), ("D2", "2")] {
-            if !s.push(&row(c, v), Some(v.to_string())).unwrap() {
+            if !s.push(&row(c, v), Some(v.to_string())).await.unwrap() {
                 break;
             }
         }
-        let (out, cut) = s.finish().unwrap();
+        let (out, cut) = s.finish().await.unwrap();
         assert_eq!(
             (text(out).as_str(), cut.as_deref()),
             ("code,updated\nA1,1\r\n", Some("1"))
         );
 
         // One value alone past the cap: no slice keeps all its rows.
-        let mut s = Slicer::new("code,updated\n".into(), 20, true, None);
-        assert!(s.push(&row("A1", "1"), Some("1".into())).unwrap());
+        let mut s = Slicer::new(small(20), "code,updated\n".into(), 20, true, None);
+        assert!(s.push(&row("A1", "1"), Some("1".into())).await.unwrap());
         assert_eq!(
-            s.push(&row("B1", "1"), Some("1".into())).unwrap_err().code,
+            s.push(&row("B1", "1"), Some("1".into()))
+                .await
+                .unwrap_err()
+                .code,
             "too_large"
         );
     }
 
-    #[test]
-    fn a_source_out_of_cursor_order_fails_a_sliced_read() {
-        let mut s = Slicer::new("code,v\n".into(), 1000, true, Some("/v".into()));
+    #[tokio::test]
+    async fn a_source_out_of_cursor_order_fails_a_sliced_read() {
+        let mut s = Slicer::new(
+            small(1000),
+            "code,v\n".into(),
+            1000,
+            true,
+            Some("/v".into()),
+        );
         for (c, v) in [("A", "2"), ("B", ""), ("C", "10")] {
-            assert!(s.push(&row(c, v), Some(v.into())).unwrap());
+            assert!(s.push(&row(c, v), Some(v.into())).await.unwrap());
         }
-        let e = s.push(&row("D", "9"), Some("9".into())).unwrap_err();
+        let e = s.push(&row("D", "9"), Some("9".into())).await.unwrap_err();
         assert_eq!(e.code, err_codes::CONNECTOR_CURSOR_UNORDERED);
         // The page limit cuts after the last whole value.
-        let mut s = Slicer::new("code,v\n".into(), 1000, true, None);
+        let mut s = Slicer::new(small(1000), "code,v\n".into(), 1000, true, None);
         assert!(!s.cut());
         for (c, v) in [("A", "1"), ("B", "2")] {
-            s.push(&row(c, v), Some(v.into())).unwrap();
+            s.push(&row(c, v), Some(v.into())).await.unwrap();
         }
         assert!(s.cut());
-        let (out, cut) = s.finish().unwrap();
+        let (out, cut) = s.finish().await.unwrap();
         assert_eq!(
             (text(out).as_str(), cut.as_deref()),
             ("code,v\nA,1\r\n", Some("1"))

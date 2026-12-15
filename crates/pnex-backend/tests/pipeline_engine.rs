@@ -887,3 +887,201 @@ async fn runs_are_admitted_under_the_caps_and_reserve_their_items() {
     })
     .await;
 }
+
+/// How the source of [`source`] answers.
+#[derive(Clone, Copy, PartialEq)]
+enum Serves {
+    /// Ranges and a strong ETag.
+    Ranges,
+    /// The whole file each time.
+    Whole,
+    /// Ranges, with another ETag and other bytes after the first answer.
+    Changed,
+}
+
+fn file_bytes(seed: usize) -> Vec<u8> {
+    (0..5_000_000usize)
+        .map(|i| ((i * 31 + i / 977 + seed) % 251) as u8)
+        .collect()
+}
+
+/// A source that cuts the connection after `cuts[i]` bytes of its `i`-th
+/// answer. Gives its address and the first byte each answer started from.
+async fn source(
+    serves: Serves,
+    cuts: Vec<usize>,
+) -> (reqwest::Url, std::sync::Arc<std::sync::Mutex<Vec<usize>>>) {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}/file.csv", listener.local_addr().unwrap());
+    let asked = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let seen = asked.clone();
+    tokio::spawn(async move {
+        loop {
+            let (mut s, _) = listener.accept().await.unwrap();
+            let (mut head, mut buf) = (Vec::new(), [0u8; 4096]);
+            while !head.windows(4).any(|w| w == b"\r\n\r\n") {
+                let n = s.read(&mut buf).await.unwrap();
+                head.extend_from_slice(&buf[..n]);
+            }
+            let head = String::from_utf8(head).unwrap().to_ascii_lowercase();
+            let header = |name: &str| {
+                head.lines()
+                    .find_map(|l| l.strip_prefix(name).map(|v| v.trim().to_string()))
+            };
+            let i = seen.lock().unwrap().len();
+            let version = if serves == Serves::Changed && i > 0 {
+                1
+            } else {
+                0
+            };
+            let (body, etag) = (file_bytes(version), format!("\"v{version}\""));
+            let from = header("range: bytes=")
+                .filter(|_| serves != Serves::Whole && header("if-range:") == Some(etag.clone()))
+                .map_or(0, |r| r.trim_end_matches('-').parse().unwrap());
+            seen.lock().unwrap().push(from);
+            let total = body.len();
+            let status = match from {
+                0 => "200 OK".to_string(),
+                _ => format!(
+                    "206 Partial Content\r\nContent-Range: bytes {from}-{}/{total}",
+                    total - 1
+                ),
+            };
+            let tag = if serves == Serves::Whole {
+                String::new()
+            } else {
+                format!("ETag: {etag}\r\n")
+            };
+            let _ = s
+                .write_all(
+                    format!(
+                        "HTTP/1.1 {status}\r\n{tag}Content-Length: {}\r\nConnection: close\r\n\r\n",
+                        total - from
+                    )
+                    .as_bytes(),
+                )
+                .await;
+            let end = cuts.get(i).map_or(total, |n| total.min(from + n));
+            let _ = s.write_all(&body[from..end]).await;
+            let _ = s.shutdown().await;
+        }
+    });
+    (reqwest::Url::parse(&url).unwrap(), asked)
+}
+
+/// D1309: a file larger than the memory goes to the object store in parts; a
+/// cut goes on from the byte it reached, and nothing is left once it is read.
+#[tokio::test(flavor = "multi_thread")]
+#[serial]
+async fn a_cut_collection_goes_on_and_gives_the_same_file() {
+    use pnex_backend::services::pipeline_engine::raw::{self, Zone};
+    with_app(|server, ctx, token| async move {
+        let org = first_org(&server, &token).await;
+        let store = pnex_backend::services::datasets::store_of(&ctx.config).unwrap();
+        let zone = Zone {
+            db: ctx.db.clone(),
+            store: store.clone(),
+            org,
+            pipeline: "test/raw".into(),
+            part_bytes: 1_000_000,
+        };
+        let http = reqwest::Client::new();
+        let get = |url: reqwest::Url, max: u64| {
+            let (zone, http) = (zone.clone(), http.clone());
+            async move {
+                raw::collect(Some(&zone), &url, max, true, || http.get(url.clone())).await
+            }
+        };
+        let read = |b: Blob| async move {
+            let Blob::Raw(f) = &b else { panic!("{b:?}") };
+            let print = f.fingerprint.clone();
+            let bytes = tokio::task::spawn_blocking(move || b.bytes(u64::MAX).unwrap().into_owned())
+                .await
+                .unwrap();
+            (bytes, print)
+        };
+        let left = || async {
+            let n = ctx
+                .db
+                .query_one_raw(Statement::from_sql_and_values(
+                    sea_orm::DbBackend::Postgres,
+                    "SELECT count(*) AS n FROM pipeline_raw_objects WHERE org_id = $1",
+                    vec![org.into()],
+                ))
+                .await
+                .unwrap()
+                .unwrap()
+                .try_get::<i64>("", "n")
+                .unwrap();
+            let keys = store.list_prefix(&format!("org_{org}/datasets/_raw/")).await.unwrap();
+            (n, keys.len())
+        };
+        let gone = || async {
+            for _ in 0..50 {
+                if left().await == (0, 0) {
+                    return;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+            }
+            panic!("raw file left behind: {:?}", left().await);
+        };
+
+        // No cut: the reference.
+        let (url, _) = source(Serves::Ranges, vec![]).await;
+        let (bytes, whole) = read(get(url, u64::MAX).await.unwrap().unwrap()).await;
+        assert!(bytes == file_bytes(0));
+        gone().await;
+
+        // Two cuts, one inside the last part.
+        let (url, asked) = source(Serves::Ranges, vec![2_500_000, 2_100_000]).await;
+        let (bytes, print) = read(get(url, u64::MAX).await.unwrap().unwrap()).await;
+        assert!(bytes == file_bytes(0));
+        assert_eq!(print, whole);
+        assert_eq!(*asked.lock().unwrap(), [0, 2_500_000, 4_600_000]);
+        gone().await;
+
+        // No ranges: from zero, the same file.
+        let (url, asked) = source(Serves::Whole, vec![2_500_000]).await;
+        let (bytes, print) = read(get(url, u64::MAX).await.unwrap().unwrap()).await;
+        assert!(bytes == file_bytes(0));
+        assert_eq!((print, asked.lock().unwrap().clone()), (whole.clone(), vec![0, 0]));
+        gone().await;
+
+        // Another file after the cut: only its bytes.
+        let (url, asked) = source(Serves::Changed, vec![2_500_000]).await;
+        let (bytes, print) = read(get(url, u64::MAX).await.unwrap().unwrap()).await;
+        assert!(bytes == file_bytes(1));
+        assert_ne!(print, whole);
+        assert_eq!(*asked.lock().unwrap(), [0, 0]);
+        gone().await;
+
+        // Past the cap: refused, nothing kept.
+        let (url, _) = source(Serves::Ranges, vec![]).await;
+        assert_eq!(get(url, 4_500_000).await.unwrap_err().code, "too_large");
+        gone().await;
+
+        // The run stops at once (a killed pod): its stored parts stay, and
+        // the next run takes them once the beat is old.
+        let (url, asked) = source(Serves::Ranges, vec![2_500_000]).await;
+        let first = tokio::time::timeout(
+            std::time::Duration::from_millis(900),
+            get(url.clone(), u64::MAX),
+        )
+        .await;
+        assert!(first.is_err(), "still waiting to ask again");
+        assert_eq!(left().await, (1, 2));
+        ctx.db
+            .execute_unprepared(
+                "UPDATE pipeline_raw_objects SET beat_at = now() - interval '4 minutes'",
+            )
+            .await
+            .unwrap();
+        let (bytes, print) = read(get(url, u64::MAX).await.unwrap().unwrap()).await;
+        assert!(bytes == file_bytes(0));
+        assert_eq!(print, whole);
+        assert_eq!(*asked.lock().unwrap(), [0, 2_000_000]);
+        gone().await;
+    })
+    .await;
+}

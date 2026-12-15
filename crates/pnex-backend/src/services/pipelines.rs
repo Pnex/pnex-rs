@@ -202,7 +202,13 @@ pub async fn probe(
         _ => None,
     };
     let sample = match last {
-        Some(t) => sample(&t, PROBE_ROWS_MAX, PROBE_FILE_BYTES).map_err(|f| storage(f.code))?,
+        // A large file is read from the object store: off the async threads.
+        Some(t) => {
+            tokio::task::spawn_blocking(move || sample(&t, PROBE_ROWS_MAX, PROBE_FILE_BYTES))
+                .await
+                .map_err(|_| storage("internal"))?
+                .map_err(|f| storage(f.code))?
+        }
         None => Vec::new(),
     };
     let steps = journal

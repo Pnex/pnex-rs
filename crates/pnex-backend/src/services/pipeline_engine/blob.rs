@@ -1,6 +1,7 @@
 //! Files of a run (pipelines.md D935): a fetched body, an archive
-//! entry, a table read. Small ones stay in memory; past a few MB they spill
-//! to a temporary file, deleted with the last row that holds it.
+//! entry, a table read. Small ones stay in memory; past a few MB a fetched
+//! body is a raw file of the object store (D1297), the others spill to a
+//! temporary file. Both go with the last row that holds them.
 
 use std::io::{Read, Seek, Write};
 use std::sync::Arc;
@@ -42,6 +43,8 @@ fn temp() -> std::io::Result<tempfile::NamedTempFile> {
 pub enum Blob {
     Mem(Vec<u8>),
     Disk(tempfile::TempPath, u64),
+    /// A fetched body kept in the object store.
+    Raw(Arc<super::raw::RawFile>),
     /// Entry `.1` of a zip, `.2` bytes unpacked: too big for the disk, read
     /// inside its archive by the CSV reader only.
     Zipped(Arc<Blob>, usize, u64),
@@ -56,6 +59,7 @@ impl Blob {
         match self {
             Blob::Mem(b) => b.len() as u64,
             Blob::Disk(_, n) | Blob::Zipped(_, _, n) => *n,
+            Blob::Raw(f) => f.len(),
         }
     }
 
@@ -67,6 +71,7 @@ impl Blob {
         Ok(match self {
             Blob::Mem(b) => Box::new(std::io::Cursor::new(b.as_slice())),
             Blob::Disk(path, _) => Box::new(std::fs::File::open(path).map_err(io_failure)?),
+            Blob::Raw(f) => Box::new(f.reader()),
             Blob::Zipped(..) => return Err(zipped()),
         })
     }
@@ -81,8 +86,19 @@ impl Blob {
             Blob::Disk(path, _) => {
                 std::borrow::Cow::Owned(std::fs::read(path).map_err(io_failure)?)
             }
+            Blob::Raw(f) => {
+                std::borrow::Cow::Owned(f.range_blocking(0, f.len()).map_err(io_failure)?.to_vec())
+            }
             Blob::Zipped(..) => return Err(zipped()),
         })
+    }
+
+    /// Tells two files apart without reading a raw one again (D1305).
+    pub fn fingerprint(&self) -> Result<String, Failure> {
+        match self {
+            Blob::Raw(f) => Ok(f.fingerprint.clone()),
+            _ => self.sha256(),
+        }
     }
 
     pub fn sha256(&self) -> Result<String, Failure> {
@@ -131,58 +147,6 @@ impl Blob {
             Some(f) => Blob::Disk(f.into_temp_path(), total),
             None => Blob::Mem(mem),
         })
-    }
-}
-
-/// Spools chunks as they arrive: in memory while small, then on disk.
-pub struct Spool {
-    mem: Vec<u8>,
-    disk: Option<tempfile::NamedTempFile>,
-    total: u64,
-    cap: u64,
-}
-
-impl Spool {
-    pub fn new(cap: u64) -> Self {
-        Spool {
-            mem: Vec::new(),
-            disk: None,
-            total: 0,
-            cap,
-        }
-    }
-
-    pub fn push(&mut self, chunk: &[u8]) -> Result<(), Failure> {
-        self.total += chunk.len() as u64;
-        if self.total > self.cap {
-            return Err(fail("too_large", json!({ "max": self.cap })));
-        }
-        if self.disk.is_none() && self.mem.len() + chunk.len() > IN_MEMORY {
-            let mut f = temp().map_err(io_failure)?;
-            f.write_all(&self.mem).map_err(io_failure)?;
-            self.mem = Vec::new();
-            self.disk = Some(f);
-        }
-        match &mut self.disk {
-            Some(f) => f.write_all(chunk).map_err(io_failure),
-            None => {
-                self.mem.extend_from_slice(chunk);
-                Ok(())
-            }
-        }
-    }
-
-    /// Bytes pushed so far.
-    #[allow(clippy::len_without_is_empty)]
-    pub fn len(&self) -> u64 {
-        self.total
-    }
-
-    pub fn finish(self) -> Blob {
-        match self.disk {
-            Some(f) => Blob::Disk(f.into_temp_path(), self.total),
-            None => Blob::Mem(self.mem),
-        }
     }
 }
 

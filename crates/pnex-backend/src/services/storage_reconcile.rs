@@ -58,7 +58,9 @@ pub async fn known(db: &DatabaseConnection) -> Result<Known, DbErr> {
         ));
     }
     // Dataset files (D569): purged by `datasets::purge`, not here.
-    for row in rows("SELECT DISTINCT org_id FROM datasets").await? {
+    for row in
+        rows("SELECT org_id FROM datasets UNION SELECT org_id FROM pipeline_raw_objects").await?
+    {
         known.prefixes.push(format!(
             "org_{}/datasets/",
             row.try_get::<i64>("", "org_id")?
