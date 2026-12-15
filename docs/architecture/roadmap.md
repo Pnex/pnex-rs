@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Statut** | Vue de pilotage, revue le 2026-12-10. Les docs de domaine font foi pour le détail. |
-| **Numérotation** | Entrées **P0.1…P2.55** (§2), registre des décisions produit **#1…#31** (§4). Le code et les docs citent ces numéros. |
+| **Numérotation** | Entrées **P0.1…P2.56** (§2), registre des décisions produit **#1…#32** (§4). Le code et les docs citent ces numéros. |
 
 ## Résumé
 
@@ -50,6 +50,7 @@ flowchart LR
 - Une fonctionnalité est finie quand elle passe un E2E réel : navigateur headless pour le web, banc matériel pour le firmware. Livré ne veut pas dire fini.
 - Consolider passe avant étendre. Depuis le 2026-11-03, la robustesse et les tests passent avant toute nouvelle fonctionnalité.
 - Parmi les extensions, l'outillage commercial passe en tête depuis le 2026-12-10 : CRM, propositions, MCP pour les clients LLM du marché (#28).
+- Depuis le 2026-12-15, le grand volume (P2.56) est la priorité (#32).
 - À priorité égale, un chantier qui relie des données existantes passe avant un pilier isolé.
 - Le choix de l'ordre global revient à Shan (§5).
 
@@ -220,6 +221,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.53 | Lire les Tables depuis un flow : question bornée, consommateur à curseur (D1240–D1242) | Question bornée codée (D1240). Consommateur pas codé. Q-TC1 à Q-TC5 à trancher. | `pipelines.md` §3.7 |
 | P2.54 | Relations d'affaires : concurrence, appels d'offres, contrats, litiges, carte « Écosystème » (D1260–D1270) | Codé le 2026-12-14. Reste : lecture de la presse (BR6), contrats de tiers (BR7). | `business-relations.md` |
 | P2.55 | Catalogue de connecteurs : inventaire, import OpenAPI vers des requêtes nommées, preuve contre un vrai serveur (D1280–D1288) | Inventaire fait le 2026-12-15, rien de codé. Q-CO1 à Q-CO3 à trancher. | `connector-catalog.md` |
+| P2.56 | Grand volume : collecter et traiter plusieurs To à ressources fixes (D1297–D1309) | **Priorité** depuis le 2026-12-15 (#32). Rien de codé. Ordre : GV1 à GV5, puis le banc GV0 sur une VM dédiée. Q-GV1 à Q-GV5, Q-GV7 à Q-GV9 à trancher. | `pipelines.md` §3.18, §7 |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :
 
@@ -291,6 +293,7 @@ Le code et les docs citent ces numéros. Une ligne close garde son numéro.
 | 29 | Mécanismes en double | Tranché le 2026-12-10 (audit C1–C6) : un lot de fusion pour C1, C5, C2, C3, C6, plus le rangement des notions. Modifié le 2026-12-11 (D1178) : prompts et compétences vont dans un groupe « IA », plus sous les agents |
 | 30 | Catalogue de données | Tranché le 2026-12-12 : PNeX vise le remplacement d'un catalogue séparé. Le catalogue vit dans l'ontologie. Les décisions qui bornaient les sources du client sont levées (`catalog.md` §5) |
 | 31 | Petits modèles de décision | Tranché le 2026-12-12 : exception encadrée à D1135 (`decision-models.md`) |
+| 32 | Grand volume | Tranché le 2026-12-15 : le chantier P2.56 devient la priorité. Il défait et refait le chemin des fichiers du moteur de pipelines, sans garder l'ancien |
 
 Outils externes retenus, sans code : anydoc (extraction de documents, avec P2.18) et fframes (export vidéo d'un replay, après validation du rendu SVG serveur). Sidecars possibles : Stirling-PDF (cœur MIT seulement), navigateurs headless. Écartés : Typst (remplacé par krilla, D209), OmniParse, Reticulum (licence non OSI).
 
@@ -325,7 +328,7 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `crm.md` §7 | 5 | Q-CC1, Q-CC2, Q-CC4, Q-CC6 | aucun |
 | `cases.md` §7 | 10 | Q-T1, Q-T2, Q-T4, Q-M4, Q-GS2 | aucun |
 | `analysis.md` §7 | 5 | Q-UI1 → Q-UI4 | poste d'analyse |
-| `pipelines.md` §7 | 10 | Q-BD2, Q-TC1 → Q-TC5 | compaction (Q-BD2), P2.53 (Q-TC1 → Q-TC5) |
+| `pipelines.md` §7 | 18 | Q-BD2, Q-TC1 → Q-TC5, Q-GV1 → Q-GV5, Q-GV7 → Q-GV9 | compaction (Q-BD2), P2.53 (Q-TC1 → Q-TC5), GV2 (Q-GV9) |
 | `connector-catalog.md` §7 | 3 | Q-CO1 → Q-CO3 | CO3 (Q-CO2), Google et Microsoft (Q-CO3) |
 | `due-diligence.md` §7 | 6 | — | DD4 (n°5) |
 | `business-relations.md` §7 | 3 | Q-BR3, Q-BR4, Q-BR6 | usage réel des litiges (Q-BR4, Q-BR6) |
