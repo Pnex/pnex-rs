@@ -1,6 +1,6 @@
 # Grand volume : constats avant le chantier (2026-12-15)
 
-Spécification : `docs/architecture/pipelines.md` §3.18, D1297–D1309. Les constats externes viennent du PRD de Shan. Ils n'ont pas été revérifiés à l'intégration.
+Spécification : `docs/architecture/pipelines.md` §3.18, D1297–D1310. Les constats externes viennent du PRD de Shan. Ils n'ont pas été revérifiés à l'intégration.
 
 ## Constats externes
 

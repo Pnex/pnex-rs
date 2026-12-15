@@ -1,4 +1,4 @@
-# Pipelines : ingestion, tables versionnées, connecteurs (D317–D358, D569–D578, D791–D797, D934–D1000, D1076–D1090, D1116–D1118, D1160–D1170, D1232–D1242, D1290–D1293, D1297–D1309)
+# Pipelines : ingestion, tables versionnées, connecteurs (D317–D358, D569–D578, D791–D797, D934–D1000, D1076–D1090, D1116–D1118, D1160–D1170, D1232–D1242, D1290–D1293, D1297–D1310)
 
 ## 1. Résumé
 
@@ -869,7 +869,7 @@ Une compaction annulée ne laisse rien : la purge supprime le préfixe des trans
 
 Au passage à Iceberg (D1060), seule la validation change. Elle devient un snapshot Iceberg `Replace`, et les colonnes `from_seq` et `to_seq` disparaissent. `iceberg-rust` 0.10 ne sait pas encore faire ce `Replace` (PR #3046 ouverte).
 
-### 3.18 Grand volume : plusieurs To à ressources fixes (D1297–D1309, pas codé)
+### 3.18 Grand volume : plusieurs To à ressources fixes (D1297–D1310, pas codé)
 
 Un pipeline doit ingérer et traiter un fichier de plusieurs To avec un pod de taille fixe. Aujourd'hui, le serveur copie un fichier sur son disque local, puis le décode. Un corps y fait 4 Go au plus, et une lecture de connecteur 500 Mo. Dans la cible, tout fichier va vers S3 dès son arrivée, sans être décodé. Le worker lit ensuite S3 par tranches. Une exécution coupée reprend à la tranche suivante, jamais au début.
 
@@ -1155,7 +1155,7 @@ Tests attendus :
 7. Une question bornée (D1240) ne doit jamais rendre de `next`.
 8. Les pages d'un consommateur ne doivent jamais passer devant les événements temps réel.
 
-### 4.6 Grand volume (D1297–D1309, pas codé)
+### 4.6 Grand volume (D1297–D1310, pas codé)
 
 Ressources :
 
@@ -1190,7 +1190,7 @@ Lecture et traitement :
 
 Sécurité (grille `security.md` §6) :
 
-20. Les identifiants S3 du worker doivent lire la zone brute de l'org du job, et aucune autre (SEC-61, Q-GV9).
+20. Un job du worker doit lire les objets bruts de son org seulement, par des adresses signées (SEC-61, D1310).
 21. Un effacement doit supprimer les objets bruts de la Table visée.
 22. Une archive doit s'arrêter au budget décompressé, avant d'écrire l'entrée qui le dépasse.
 23. Un code d'erreur nouveau doit avoir sa ligne dans `err_codes` et dans les deux `.ftl`.
@@ -1695,6 +1695,9 @@ Proposé. Iceberg (D1060) n'est pas un préalable.
 ### D1309 — Un objet brut est une suite de parties de 64 Mio
 Retenu pour le code le 2026-12-15, sur la délégation de Shan (Q-GV8), à confirmer. S3 exige la taille d'une partie multipart avant son envoi : une source sans taille connue ne peut donc pas annoncer une grande partie. Chaque partie devient un objet S3. En échange, un lecteur traduit une plage du fichier en plages de parties.
 
+### D1310 — Le worker lit le brut par des adresses signées
+Retenu pour le code le 2026-12-15, sur la délégation de Shan (Q-GV9), à confirmer. Les identifiants S3 du worker lisent les Tables de toutes les orgs (SEC-61), et le worker va décoder des octets non fiables. Le serveur signe donc une adresse par partie à lire, limitée aux fichiers du job et à sa durée. Les identifiants du worker ne doivent pas ouvrir la zone brute.
+
 ## 6. Interfaces
 
 ### 6.1 Document d'un pipeline du moteur
@@ -2120,14 +2123,14 @@ Sortie d'une lecture paginée : `{"rows": […], "truncated": true, "next": "…
 | `table-ack-unset` | déploiement d'un `table_consumer` sans `table_ack` en aval |
 | `table-cursor-purged` | le curseur pointe sur une version purgée |
 
-### 6.7 Grand volume (D1297–D1309, proposé)
+### 6.7 Grand volume (D1297–D1310, proposé)
 
 | Préfixe S3 | Contenu | Fin de vie |
 |---|---|---|
 | `org_<id>/datasets/_raw/<objet>/<rang>` | Parties d'un objet brut | Fin de l'exécution |
 | `org_<id>/pipeline-steps/<exécution>/<étape>/<rang>.parquet` | Fichiers de travail | Fin de l'exécution |
 
-Le worker a déjà accès à ces deux préfixes (SEC-61). `pipeline-steps/` porte déjà les entrées et sorties des étapes `sql` et `call`.
+Le worker a déjà accès à `pipeline-steps/` (SEC-61). Il lit `_raw/` par des adresses signées (D1310) : la règle S3 de ses identifiants doit exclure ce préfixe. `pipeline-steps/` porte déjà les entrées et sorties des étapes `sql` et `call`.
 
 PostgreSQL :
 
@@ -2146,7 +2149,7 @@ Document du pipeline : aucun champ nouveau. `fetch.stream` disparaît au lot GV4
 
 ## 7. Reste à faire
 
-**Grand volume (§3.18, D1297–D1309) — priorité de Shan (2026-12-15) :**
+**Grand volume (§3.18, D1297–D1310) — priorité de Shan (2026-12-15) :**
 
 Ordre (choix de Shan, 2026-12-15) : le code d'abord, avec des essais de petite taille en local. Le banc GV0 passe ensuite, sur la VM et le bucket que Shan fournit.
 
@@ -2203,7 +2206,7 @@ Questions pour Shan :
 - Q-GV5 : la collecte chez le client par un agent dans son réseau (`catalog.md` D1199, lot DC1). À rattacher à ce chantier, ou à DC1 ?
 - Q-GV7 : montée vers `object_store` 0.14. Elle lève l'exception `quick-xml` de `deny.toml`. Avant GV2, ou après ?
 - Q-GV8 : confirmer D1309 (suite de parties de 64 Mio).
-- Q-GV9 : un identifiant S3 de worker lit aujourd'hui les Tables de toutes les orgs (SEC-61). Le worker va décoder des octets non fiables. Comment borner l'accès à l'org du job : identifiants temporaires par job, ou adresses signées par le serveur ? À trancher avant GV2.
+- Q-GV9 : confirmer D1310 (adresses signées par le serveur).
 
 Hors du chantier : le flux continu (D1059), la capture de changements d'une base (`catalog.md` D1200), le passage à Iceberg (D1060), l'écriture d'objets d'ontologie en grand nombre (`ROWS_MAX`, D347).
 
