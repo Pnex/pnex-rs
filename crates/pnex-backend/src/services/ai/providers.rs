@@ -3,7 +3,8 @@
 //! — its own default. The platform provides no LLM: each org brings its own.
 
 use pnex_core::{
-    err_codes, LlmCapabilities, LlmProvider, LlmProviderInput, LlmProviderTest, LlmUsage,
+    err_codes, LlmCallSettings, LlmCapabilities, LlmProvider, LlmProviderInput, LlmProviderTest,
+    LlmReasoningEffort, LlmUsage,
 };
 use sea_orm::sea_query::Expr;
 use sea_orm::{
@@ -63,6 +64,61 @@ struct Clean {
     model: String,
     timeout_secs: Option<i32>,
     caps: Caps,
+    settings: Settings,
+}
+
+/// Stored form of [`LlmCallSettings`].
+struct Settings {
+    max_output_tokens: Option<i32>,
+    reasoning_effort: Option<String>,
+    assistant_max_calls: Option<i32>,
+    assistant_history_messages: Option<i32>,
+}
+
+fn validate_settings(s: &LlmCallSettings, kind: Provider) -> Result<Settings, ProviderError> {
+    let within = |field, v: Option<u32>, min: u32, max: u32| match v {
+        None => Ok(None),
+        Some(n) if (min..=max).contains(&n) => Ok(Some(n as i32)),
+        Some(_) => Err(invalid(field, err_codes::FIELD_INVALID)),
+    };
+    // Anthropic has effort levels but none that turns the reasoning off on every model.
+    if kind == Provider::Anthropic && s.reasoning_effort == Some(LlmReasoningEffort::Off) {
+        return Err(invalid("reasoning_effort", err_codes::FIELD_INVALID));
+    }
+    Ok(Settings {
+        max_output_tokens: within(
+            "max_output_tokens",
+            s.max_output_tokens,
+            pnex_core::LLM_OUTPUT_TOKENS_MIN,
+            pnex_core::LLM_OUTPUT_TOKENS_MAX,
+        )?,
+        reasoning_effort: s.reasoning_effort.map(|e| e.as_str().to_string()),
+        assistant_max_calls: within(
+            "assistant_max_calls",
+            s.assistant_max_calls,
+            pnex_core::LLM_ASSISTANT_CALLS_MIN,
+            pnex_core::LLM_ASSISTANT_CALLS_MAX,
+        )?,
+        assistant_history_messages: within(
+            "assistant_history_messages",
+            s.assistant_history_messages,
+            pnex_core::LLM_ASSISTANT_HISTORY_MIN,
+            pnex_core::LLM_ASSISTANT_HISTORY_MAX,
+        )?,
+    })
+}
+
+fn settings_view(r: &llm_providers::Model) -> LlmCallSettings {
+    let count = |n: Option<i32>| n.and_then(|n| u32::try_from(n).ok());
+    LlmCallSettings {
+        max_output_tokens: count(r.max_output_tokens),
+        reasoning_effort: r
+            .reasoning_effort
+            .as_deref()
+            .and_then(LlmReasoningEffort::parse),
+        assistant_max_calls: count(r.assistant_max_calls),
+        assistant_history_messages: count(r.assistant_history_messages),
+    }
 }
 
 /// Stored form of [`LlmCapabilities`]: prices in millionths of the currency.
@@ -184,6 +240,7 @@ fn validate(input: &LlmProviderInput) -> Result<Clean, ProviderError> {
         Some(_) => return Err(invalid("timeout_secs", err_codes::FIELD_INVALID)),
     };
     let caps = validate_caps(&input.capabilities)?;
+    let settings = validate_settings(&input.settings, kind)?;
     Ok(Clean {
         name: name.to_string(),
         kind,
@@ -191,6 +248,7 @@ fn validate(input: &LlmProviderInput) -> Result<Clean, ProviderError> {
         model: model.to_string(),
         timeout_secs,
         caps,
+        settings,
     })
 }
 
@@ -366,6 +424,10 @@ pub async fn create(
         price_in_micros: Set(clean.caps.price_in_micros),
         price_out_micros: Set(clean.caps.price_out_micros),
         currency: Set(clean.caps.currency),
+        max_output_tokens: Set(clean.settings.max_output_tokens),
+        reasoning_effort: Set(clean.settings.reasoning_effort),
+        assistant_max_calls: Set(clean.settings.assistant_max_calls),
+        assistant_history_messages: Set(clean.settings.assistant_history_messages),
         created_by: Set(by.user_id),
         updated_by: Set(by.user_id),
         created_at: Set(now),
@@ -423,6 +485,10 @@ pub async fn update(
     am.price_in_micros = Set(clean.caps.price_in_micros);
     am.price_out_micros = Set(clean.caps.price_out_micros);
     am.currency = Set(clean.caps.currency);
+    am.max_output_tokens = Set(clean.settings.max_output_tokens);
+    am.reasoning_effort = Set(clean.settings.reasoning_effort);
+    am.assistant_max_calls = Set(clean.settings.assistant_max_calls);
+    am.assistant_history_messages = Set(clean.settings.assistant_history_messages);
     am.updated_by = Set(by.user_id);
     let row = am.update(&txn).await?;
     set_usages(&txn, org_id, id, &input.usages).await?;
@@ -485,6 +551,7 @@ fn view(
         usages,
         timeout_secs: u32::try_from(r.timeout_secs).unwrap_or(pnex_core::LLM_TIMEOUT_DEFAULT_SECS),
         capabilities: caps_view(r),
+        settings: settings_view(r),
         updated_at: r.updated_at.to_rfc3339(),
     }
 }
@@ -543,6 +610,7 @@ pub async fn resolved<C: ConnectionTrait>(
         price_in_micros: row.price_in_micros,
         price_out_micros: row.price_out_micros,
         currency: row.currency.clone(),
+        settings: settings_view(row),
     }))
 }
 
@@ -554,7 +622,11 @@ pub async fn test(
     row: &llm_providers::Model,
 ) -> LlmProviderTest {
     let cfg = match resolved(db, ring, row).await {
-        Ok(Some(cfg)) => cfg,
+        // The reasoning level is sent, so a model that refuses it fails here; the ping stays small.
+        Ok(Some(mut cfg)) => {
+            cfg.settings.max_output_tokens = None;
+            cfg
+        }
         Ok(None) => {
             return LlmProviderTest {
                 ok: false,
@@ -618,6 +690,38 @@ mod tests {
             usages: Vec::new(),
             timeout_secs: None,
             capabilities: LlmCapabilities::default(),
+            settings: LlmCallSettings::default(),
+        }
+    }
+
+    #[test]
+    fn call_settings_are_bounded() {
+        let mut i = input("openai_compat", Some("http://llm.example.com/v1"), "m");
+        i.settings = LlmCallSettings {
+            max_output_tokens: Some(16_384),
+            reasoning_effort: Some(LlmReasoningEffort::Off),
+            assistant_max_calls: Some(20),
+            assistant_history_messages: Some(200),
+        };
+        assert!(validate(&i).is_ok());
+        i.kind = pnex_core::LlmProviderKind::Anthropic;
+        assert!(validate(&i).is_err(), "off is not an Anthropic level");
+        for bad in [
+            LlmCallSettings {
+                max_output_tokens: Some(255),
+                ..Default::default()
+            },
+            LlmCallSettings {
+                assistant_max_calls: Some(21),
+                ..Default::default()
+            },
+            LlmCallSettings {
+                assistant_history_messages: Some(0),
+                ..Default::default()
+            },
+        ] {
+            i.settings = bad.clone();
+            assert!(validate(&i).is_err(), "{bad:?}");
         }
     }
 

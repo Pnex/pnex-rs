@@ -15817,6 +15817,43 @@
         ],
         "type": "object"
       },
+      "LlmCallSettings": {
+        "description": "How PneX calls a provider's model (D1295). Every field is optional;\n`None` = the default of PneX or of the model.",
+        "properties": {
+          "assistant_history_messages": {
+            "description": "Past messages the assistant reads again (2–200); `None` = 24.",
+            "format": "int32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "assistant_max_calls": {
+            "description": "Most model calls of one assistant message (2–20); `None` = 6.",
+            "format": "int32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "max_output_tokens": {
+            "description": "Most tokens of one answer, the reasoning included (256–128000).\nReplaces the budget of every call: assistant, flows, agents, files.",
+            "format": "int32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "reasoning_effort": {
+            "$ref": "#/components/schemas/LlmReasoningEffort",
+            "description": "How much the model reasons before it answers."
+          }
+        },
+        "type": "object"
+      },
       "LlmCapabilities": {
         "description": "Capabilities of a provider's model, declared by a person (D1107): PneX\nkeeps no model list. Every field is optional; `None` = not declared.",
         "properties": {
@@ -15899,6 +15936,10 @@
           "name": {
             "type": "string"
           },
+          "settings": {
+            "$ref": "#/components/schemas/LlmCallSettings",
+            "description": "How PneX calls the model (D1295)."
+          },
           "timeout_secs": {
             "description": "Timeout of one LLM call, in seconds.",
             "format": "int32",
@@ -15954,6 +15995,10 @@
           },
           "name": {
             "type": "string"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/LlmCallSettings",
+            "description": "Call settings; replaced as a whole on update (D1295)."
           },
           "timeout_secs": {
             "description": "Timeout of one LLM call in seconds (10–900); `None` = 90 on create,\nunchanged on update.",
@@ -16035,6 +16080,16 @@
           "ok"
         ],
         "type": "object"
+      },
+      "LlmReasoningEffort": {
+        "description": "Reasoning level asked of a model (D1295).",
+        "enum": [
+          "off",
+          "low",
+          "medium",
+          "high"
+        ],
+        "type": "string"
       },
       "LlmUsage": {
         "description": "What an LLM call is for (D212): each usage may run on its own provider,\nso the assistant and the flows never have to share one.",

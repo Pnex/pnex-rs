@@ -222,6 +222,7 @@ mod tests {
             price_in_micros: price_in,
             price_out_micros: price_out,
             currency: Some("USD".into()),
+            settings: Default::default(),
         }
     }
 

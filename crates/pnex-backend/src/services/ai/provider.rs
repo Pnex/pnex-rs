@@ -14,6 +14,7 @@
 //! is a **JSON string** to parse; each `tool_result` becomes a
 //! `role=tool` message (order preserved).
 
+use pnex_core::LlmReasoningEffort;
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -194,6 +195,21 @@ struct AnthropicRequest<'a> {
     messages: Vec<AnthropicMessage>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     tools: Vec<AnthropicTool<'a>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    output_config: Option<Value>,
+}
+
+/// Answer budget of a call: the one set on the provider, else the caller's (D1295).
+fn max_tokens(cfg: &ResolvedAiConfig, req: &AiChatRequest<'_>) -> u32 {
+    cfg.settings.max_output_tokens.unwrap_or(req.max_tokens)
+}
+
+/// `reasoning_effort` of the OpenAI protocol, where `none` turns the reasoning off.
+pub fn openai_effort(effort: LlmReasoningEffort) -> &'static str {
+    match effort {
+        LlmReasoningEffort::Off => "none",
+        e => e.as_str(),
+    }
 }
 
 /// Builds the Anthropic wire messages. Consecutive `ToolResult`s are
@@ -277,7 +293,11 @@ async fn anthropic_chat(
 ) -> Result<AiTurn, AiError> {
     let body = AnthropicRequest {
         model: &cfg.model,
-        max_tokens: req.max_tokens,
+        max_tokens: max_tokens(cfg, req),
+        output_config: cfg
+            .settings
+            .reasoning_effort
+            .map(|e| json!({ "effort": e.as_str() })),
         system: &req.system,
         messages: build_anthropic_messages(req.messages),
         tools: req
@@ -517,6 +537,8 @@ struct OpenAiRequest<'a> {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     tools: Vec<OpenAiTool<'a>>,
     max_tokens: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    reasoning_effort: Option<&'static str>,
 }
 
 /// Builds the OpenAI wire messages: one `role=tool` message per
@@ -601,7 +623,8 @@ async fn openai_chat(
                 },
             })
             .collect(),
-        max_tokens: req.max_tokens,
+        max_tokens: max_tokens(cfg, req),
+        reasoning_effort: cfg.settings.reasoning_effort.map(openai_effort),
     };
     let url = format!("{}/chat/completions", cfg.base_url.trim_end_matches('/'));
     egress_check(&url)?;

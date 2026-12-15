@@ -791,22 +791,23 @@ async fn conversation_send(
     else {
         return Err(crate::services::ai::AiError::NotConfigured.into());
     };
-    if !conversations::acquire(&ctx.db, conv.id, cfg.timeout)
-        .await
-        .map_err(crate::controllers::db_error)?
-    {
-        return Err(Error::CustomError(
-            axum::http::StatusCode::CONFLICT,
-            loco_rs::controller::ErrorDetail::new(
-                err_codes::AI_CONVERSATION_BUSY,
-                "A reply is already being written in this conversation".to_string(),
-            ),
-        ));
-    }
     // The turn runs detached: a client that goes away (the drawer closed) drops this
-    // handler, never the turn, which ends, is stored and frees the lease.
+    // handler, never the turn, which ends, is stored and frees the lease. The lease is taken
+    // in the task too: taken before it, a client gone at that instant left it held.
     let content = content.to_string();
     let turn = tokio::spawn(async move {
+        if !conversations::acquire(&ctx.db, conv.id, cfg.timeout, agent::turn_calls(&cfg))
+            .await
+            .map_err(crate::controllers::db_error)?
+        {
+            return Err(Error::CustomError(
+                axum::http::StatusCode::CONFLICT,
+                loco_rs::controller::ErrorDetail::new(
+                    err_codes::AI_CONVERSATION_BUSY,
+                    "A reply is already being written in this conversation".to_string(),
+                ),
+            ));
+        }
         let started = std::time::Instant::now();
         // An inner task: a panic of the turn comes back as an error, and the lease is
         // released all the same.
@@ -925,7 +926,11 @@ async fn run_conversation_turn(
         None => system,
     };
     // History rebuilt from storage: the client only sends the new message.
-    let mut history: Vec<Msg> = conversations::history(&ctx.db, conv.id)
+    let replayed = cfg
+        .settings
+        .assistant_history_messages
+        .unwrap_or(conversations::HISTORY_MESSAGES);
+    let mut history: Vec<Msg> = conversations::history(&ctx.db, conv.id, replayed)
         .await
         .map_err(crate::controllers::db_error)?;
     history.push(Msg::User {

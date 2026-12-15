@@ -5,7 +5,9 @@
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
-use pnex_core::{LlmCapabilities, LlmProvider, LlmProviderInput, LlmUsage};
+use pnex_core::{
+    LlmCallSettings, LlmCapabilities, LlmProvider, LlmProviderInput, LlmReasoningEffort, LlmUsage,
+};
 use uuid::Uuid;
 
 use crate::api;
@@ -309,6 +311,20 @@ fn ProviderForm(
     let mut price_in = use_signal(|| caps.price_in.map(|p| p.to_string()).unwrap_or_default());
     let mut price_out = use_signal(|| caps.price_out.map(|p| p.to_string()).unwrap_or_default());
     let mut currency = use_signal(|| caps.currency.clone().unwrap_or_default());
+    let settings = init
+        .as_ref()
+        .map(|p| p.settings.clone())
+        .unwrap_or_default();
+    let count = |n: Option<u32>| n.map(|n| n.to_string()).unwrap_or_default();
+    let mut max_output = use_signal(|| count(settings.max_output_tokens));
+    let mut effort = use_signal(|| {
+        settings
+            .reasoning_effort
+            .map(|e| e.as_str().to_string())
+            .unwrap_or_default()
+    });
+    let mut calls = use_signal(|| count(settings.assistant_max_calls));
+    let mut history = use_signal(|| count(settings.assistant_history_messages));
     let key = use_signal(|| SecretDraft::from_view(init.as_ref().and_then(|p| p.api_key.clone())));
     let mut busy = use_signal(|| false);
     let id = existing.as_ref().map(|p| p.id);
@@ -334,6 +350,14 @@ fn ProviderForm(
                 price_in: price_in().trim().replace(',', ".").parse().ok(),
                 price_out: price_out().trim().replace(',', ".").parse().ok(),
                 currency: Some(currency().trim().to_string()).filter(|c| !c.is_empty()),
+            },
+            settings: LlmCallSettings {
+                max_output_tokens: max_output().trim().parse().ok(),
+                // "Off" picked, then the type changed to Anthropic: the option is gone.
+                reasoning_effort: LlmReasoningEffort::parse(&effort())
+                    .filter(|e| *e != LlmReasoningEffort::Off || kind() != "anthropic"),
+                assistant_max_calls: calls().trim().parse().ok(),
+                assistant_history_messages: history().trim().parse().ok(),
             },
         };
         busy.set(true);
@@ -452,6 +476,99 @@ fn ProviderForm(
                     onchange: move |e| is_default.set(e.checked()),
                 }
                 {t!("llm-is-default")}
+            }
+            fieldset { class: "space-y-2",
+                legend { class: "block text-xs text-gray-600", {t!("llm-settings")} }
+                p { class: "text-xs text-gray-500", {t!("llm-settings-help")} }
+                div { class: "grid grid-cols-1 md:grid-cols-2 gap-3",
+                    div {
+                        label {
+                            r#for: "llm-providers-output",
+                            class: "block text-xs text-gray-600 mb-1",
+                            {t!("llm-settings-output")}
+                        }
+                        input {
+                            id: "llm-providers-output",
+                            class: INPUT,
+                            r#type: "number",
+                            min: "{pnex_core::LLM_OUTPUT_TOKENS_MIN}",
+                            max: "{pnex_core::LLM_OUTPUT_TOKENS_MAX}",
+                            placeholder: t!("llm-settings-default"),
+                            value: "{max_output}",
+                            oninput: move |e| max_output.set(e.value()),
+                        }
+                        p { class: "text-xs text-gray-500 mt-1", {t!("llm-settings-output-hint")} }
+                    }
+                    div {
+                        label {
+                            r#for: "llm-providers-effort",
+                            class: "block text-xs text-gray-600 mb-1",
+                            {t!("llm-settings-effort")}
+                        }
+                        select {
+                            id: "llm-providers-effort",
+                            class: INPUT,
+                            value: "{effort}",
+                            onchange: move |e| effort.set(e.value()),
+                            option { value: "", selected: effort().is_empty(),
+                                {t!("llm-settings-effort-default")}
+                            }
+                            if kind() != "anthropic" {
+                                option { value: "off", selected: effort() == "off",
+                                    {t!("llm-settings-effort-off")}
+                                }
+                            }
+                            option { value: "low", selected: effort() == "low",
+                                {t!("llm-settings-effort-low")}
+                            }
+                            option {
+                                value: "medium",
+                                selected: effort() == "medium",
+                                {t!("llm-settings-effort-medium")}
+                            }
+                            option { value: "high", selected: effort() == "high",
+                                {t!("llm-settings-effort-high")}
+                            }
+                        }
+                        p { class: "text-xs text-gray-500 mt-1", {t!("llm-settings-effort-hint")} }
+                    }
+                    div {
+                        label {
+                            r#for: "llm-providers-calls",
+                            class: "block text-xs text-gray-600 mb-1",
+                            {t!("llm-settings-calls")}
+                        }
+                        input {
+                            id: "llm-providers-calls",
+                            class: INPUT,
+                            r#type: "number",
+                            min: "{pnex_core::LLM_ASSISTANT_CALLS_MIN}",
+                            max: "{pnex_core::LLM_ASSISTANT_CALLS_MAX}",
+                            placeholder: t!("llm-settings-default"),
+                            value: "{calls}",
+                            oninput: move |e| calls.set(e.value()),
+                        }
+                        p { class: "text-xs text-gray-500 mt-1", {t!("llm-settings-calls-hint")} }
+                    }
+                    div {
+                        label {
+                            r#for: "llm-providers-history",
+                            class: "block text-xs text-gray-600 mb-1",
+                            {t!("llm-settings-history")}
+                        }
+                        input {
+                            id: "llm-providers-history",
+                            class: INPUT,
+                            r#type: "number",
+                            min: "{pnex_core::LLM_ASSISTANT_HISTORY_MIN}",
+                            max: "{pnex_core::LLM_ASSISTANT_HISTORY_MAX}",
+                            placeholder: t!("llm-settings-default"),
+                            value: "{history}",
+                            oninput: move |e| history.set(e.value()),
+                        }
+                        p { class: "text-xs text-gray-500 mt-1", {t!("llm-settings-history-hint")} }
+                    }
+                }
             }
             fieldset { class: "space-y-2",
                 legend { class: "block text-xs text-gray-600", {t!("llm-caps")} }

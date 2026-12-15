@@ -29,8 +29,9 @@ use crate::models::_entities::{ai_conversations, ai_messages, system_settings};
 
 /// Title length taken from the first message (no LLM call).
 const TITLE_MAX_CHARS: usize = 60;
-/// Stored messages replayed to the model (most recent ones).
-const HISTORY_MESSAGES: u64 = 24;
+/// Stored messages replayed to the model (most recent ones), unless the provider sets its
+/// own number (D1295).
+pub const HISTORY_MESSAGES: u32 = 24;
 /// Tool entries kept per stored turn.
 const TRACE_MAX_ENTRIES: usize = 16;
 /// Serialized tool arguments kept per entry.
@@ -44,8 +45,8 @@ const BUSY_LEASE_MIN: Duration = Duration::from_secs(300);
 
 /// One-turn lease: covers the agent's worst case, every LLM call of the
 /// turn running to the provider's timeout (tools add seconds, not calls).
-fn busy_lease(call_timeout: Duration) -> Duration {
-    let calls = u32::try_from(super::agent::MAX_ITERATIONS).unwrap_or(u32::MAX);
+fn busy_lease(call_timeout: Duration, calls: usize) -> Duration {
+    let calls = u32::try_from(calls).unwrap_or(u32::MAX);
     (call_timeout.saturating_mul(calls) + Duration::from_secs(60)).max(BUSY_LEASE_MIN)
 }
 
@@ -270,9 +271,11 @@ pub async fn acquire(
     db: &DatabaseConnection,
     id: Uuid,
     call_timeout: Duration,
+    calls: usize,
 ) -> Result<bool, DbErr> {
     let at = now();
-    let until = at + chrono::Duration::from_std(busy_lease(call_timeout)).expect("lease fits");
+    let until =
+        at + chrono::Duration::from_std(busy_lease(call_timeout, calls)).expect("lease fits");
     let res = ai_conversations::Entity::update_many()
         .col_expr(
             ai_conversations::Column::BusyUntil,
@@ -318,11 +321,11 @@ pub async fn release(db: &DatabaseConnection, id: Uuid) {
 /// of a past turn are replayed as real calls, each answered by its one-line
 /// summary: written into the answer's text, the model copied that text
 /// instead of calling a tool.
-pub async fn history(db: &DatabaseConnection, id: Uuid) -> Result<Vec<Msg>, DbErr> {
+pub async fn history(db: &DatabaseConnection, id: Uuid, messages: u32) -> Result<Vec<Msg>, DbErr> {
     let mut rows = ai_messages::Entity::find()
         .filter(ai_messages::Column::ConversationId.eq(id))
         .order_by_desc(ai_messages::Column::Seq)
-        .limit(HISTORY_MESSAGES)
+        .limit(u64::from(messages))
         .all(db)
         .await?;
     rows.reverse();
@@ -693,9 +696,9 @@ mod tests {
 
     #[test]
     fn busy_lease_covers_every_call_of_a_turn() {
-        assert_eq!(busy_lease(Duration::from_secs(10)), BUSY_LEASE_MIN);
+        assert_eq!(busy_lease(Duration::from_secs(10), 6), BUSY_LEASE_MIN);
         let slow = Duration::from_secs(600);
-        assert!(busy_lease(slow) >= slow * 6);
+        assert!(busy_lease(slow, 20) >= slow * 20);
     }
 
     #[test]

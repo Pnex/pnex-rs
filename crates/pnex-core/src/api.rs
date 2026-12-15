@@ -434,8 +434,68 @@ pub struct LlmProvider {
     /// What the model can do and costs, as declared (D1107).
     #[serde(default)]
     pub capabilities: LlmCapabilities,
+    /// How PneX calls the model (D1295).
+    #[serde(default)]
+    pub settings: LlmCallSettings,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
     pub updated_at: String,
+}
+
+/// How PneX calls a provider's model (D1295). Every field is optional;
+/// `None` = the default of PneX or of the model.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct LlmCallSettings {
+    /// Most tokens of one answer, the reasoning included (256–128000).
+    /// Replaces the budget of every call: assistant, flows, agents, files.
+    #[serde(default)]
+    pub max_output_tokens: Option<u32>,
+    /// How much the model reasons before it answers.
+    #[serde(default)]
+    pub reasoning_effort: Option<LlmReasoningEffort>,
+    /// Most model calls of one assistant message (2–20); `None` = 6.
+    #[serde(default)]
+    pub assistant_max_calls: Option<u32>,
+    /// Past messages the assistant reads again (2–200); `None` = 24.
+    #[serde(default)]
+    pub assistant_history_messages: Option<u32>,
+}
+
+pub const LLM_OUTPUT_TOKENS_MIN: u32 = 256;
+pub const LLM_OUTPUT_TOKENS_MAX: u32 = 128_000;
+pub const LLM_ASSISTANT_CALLS_MIN: u32 = 2;
+pub const LLM_ASSISTANT_CALLS_MAX: u32 = 20;
+pub const LLM_ASSISTANT_HISTORY_MIN: u32 = 2;
+pub const LLM_ASSISTANT_HISTORY_MAX: u32 = 200;
+
+/// Reasoning level asked of a model (D1295).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum LlmReasoningEffort {
+    /// No reasoning; OpenAI-compatible providers only.
+    Off,
+    Low,
+    Medium,
+    High,
+}
+
+impl LlmReasoningEffort {
+    pub const ALL: [Self; 4] = [Self::Off, Self::Low, Self::Medium, Self::High];
+
+    /// Wire and stored value.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Off => "off",
+            Self::Low => "low",
+            Self::Medium => "medium",
+            Self::High => "high",
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|e| e.as_str() == s)
+    }
 }
 
 /// Capabilities of a provider's model, declared by a person (D1107): PneX
@@ -588,6 +648,9 @@ pub struct LlmProviderInput {
     /// Declared capabilities; replaced as a whole on update (D1107).
     #[serde(default)]
     pub capabilities: LlmCapabilities,
+    /// Call settings; replaced as a whole on update (D1295).
+    #[serde(default)]
+    pub settings: LlmCallSettings,
 }
 
 /// `POST …/providers/{id}/test` — one-shot ping of a provider.

@@ -14,9 +14,9 @@ use super::error::AiError;
 use super::provider::{AiChatRequest, Msg, Provider, ToolSpec, Usage};
 use super::tools::{self, ToolDeps, ToolError, ToolOutcome, ToolTrace};
 
-/// Max number of LLM calls per user turn.
+/// LLM calls per user turn, unless the provider sets its own bound (D1295).
 pub const MAX_ITERATIONS: usize = 6;
-/// max_tokens per LLM call.
+/// max_tokens per LLM call, unless the provider sets its own budget (D1295).
 pub const MAX_TOKENS: u32 = 4096;
 /// Ceiling of ONE LLM call; each request sets its provider's own timeout
 /// (`ResolvedAiConfig::timeout`), which overrides this one.
@@ -109,13 +109,21 @@ impl<S> From<AiError> for LoopEnd<S> {
     }
 }
 
-/// The chat assistant: every registry tool, [`MAX_ITERATIONS`] calls, writes held after
+/// LLM calls of one user turn on this provider.
+pub fn turn_calls(cfg: &ResolvedAiConfig) -> usize {
+    cfg.settings
+        .assistant_max_calls
+        .map_or(MAX_ITERATIONS, |n| n as usize)
+}
+
+/// The chat assistant: every registry tool, [`turn_calls`] calls, writes held after
 /// untrusted content.
 pub(crate) struct Chat<'a> {
     /// Frozen conversation (D902): only the tools of `frozen::TOOLS`.
     pub frozen: bool,
     /// Conversation whose turn in progress shows each tool call (D1072).
     pub progress: (&'a sea_orm::DatabaseConnection, uuid::Uuid),
+    pub max_calls: usize,
 }
 
 impl LoopPolicy for Chat<'_> {
@@ -130,7 +138,7 @@ impl LoopPolicy for Chat<'_> {
         !self.frozen || super::frozen::policy(name).is_some()
     }
     fn max_calls(&self) -> usize {
-        MAX_ITERATIONS
+        self.max_calls
     }
     async fn before_call(&mut self) -> Result<(), Self::Stop> {
         Ok(())
@@ -179,6 +187,7 @@ pub async fn run_turn(
         &mut Chat {
             frozen: deps.frozen_at.is_some(),
             progress: (deps.db, conversation),
+            max_calls: turn_calls(cfg),
         },
     )
     .await

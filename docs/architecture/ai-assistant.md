@@ -7,7 +7,7 @@ L'assistant est un chat présent sur toutes les pages de l'UI. Il aide l'utilisa
 ## 1. Concepts
 
 - **Fournisseur LLM** : le service LLM d'une org (`llm_providers`), avec sa clé dans le coffre.
-- **Tour d'agent** : un message de l'utilisateur, puis 6 appels LLM au plus, puis une réponse.
+- **Tour d'agent** : un message de l'utilisateur, puis 6 appels LLM au plus par défaut (§3.3), puis une réponse.
 - **Outil** : une opération du registre fermé (`services/ai/tools::dispatch`). Le LLM n'a pas d'autre chemin d'exécution.
 - **Fiche** : un fichier `crates/pnex-backend/assistant-kb/*.md`, compilé dans le binaire.
 - **Conversation** : l'historique privé d'un utilisateur dans une org (D145).
@@ -42,7 +42,7 @@ sequenceDiagram
   UI->>C: POST …/conversations/{id}/messages
   C->>C: bail du tour, historique reconstruit
   C->>A: prompt système + historique
-  loop 6 appels au plus
+  loop 6 appels au plus par défaut
     A->>L: messages + outils
     L-->>A: appels d'outils
     A->>T: permission IAM, puis outil
@@ -53,9 +53,9 @@ sequenceDiagram
   C-->>UI: answer, tool_trace
 ```
 
-Le serveur reconstruit l'historique : le client envoie seulement le nouveau message. Un client ne peut donc pas forger un faux résultat d'outil. Les outils des tours passés sont rejoués comme de vrais appels, avec leur résumé pour résultat. Écrits dans le texte de la réponse, le modèle les recopiait au lieu d'appeler un outil. Chaque appel LLM a `max_tokens` = 4096 et le délai du fournisseur. Au 6ᵉ appel, l'agent force une réponse sans outil.
+Le serveur reconstruit l'historique : le client envoie seulement le nouveau message. Un client ne peut donc pas forger un faux résultat d'outil. Les outils des tours passés sont rejoués comme de vrais appels, avec leur résumé pour résultat. Écrits dans le texte de la réponse, le modèle les recopiait au lieu d'appeler un outil. Chaque appel LLM a `max_tokens` = 4096 et le délai du fournisseur. Au dernier appel permis (le 6ᵉ par défaut), l'agent force une réponse sans outil. Le fournisseur peut changer ces limites (§3.3).
 
-**Tour suivi (D1072).** Le tour tourne détaché de la requête. À la prise du bail, `ai_conversations.pending` reçoit `{started_at, tool_trace: []}`. Chaque appel d'outil y ajoute sa trace. La libération du bail vide la colonne. `GET …/conversations/{id}` rend `pending` tant que le bail tient. Un client distant interroge cette route après une coupure : quand `pending` disparaît, la réponse est le dernier message.
+**Tour suivi (D1072).** Le tour tourne détaché de la requête. La tâche détachée prend elle-même le bail (D1296). À la prise du bail, `ai_conversations.pending` reçoit `{started_at, tool_trace: []}`. Chaque appel d'outil y ajoute sa trace. La libération du bail vide la colonne. `GET …/conversations/{id}` rend `pending` tant que le bail tient. Un client distant interroge cette route après une coupure : quand `pending` disparaît, la réponse est le dernier message.
 
 `tools::execute` appelle d'abord `tools::authorize_tool`. Cette garde vérifie la permission de l'outil au registre IAM (`pnex_api_contract::iam::TOOLS`). Un viewer peut converser, mais un outil d'écriture lui répond `access-denied` + `args.permission`.
 
@@ -100,6 +100,7 @@ Table `llm_providers` :
 | `context_tokens` | taille de contexte du modèle, en jetons, optionnelle (D1107) |
 | `price_in_micros`, `price_out_micros` | prix d'un million de jetons en entrée et en sortie, en millionièmes de la devise, optionnels (D1107). L'API les donne en unités : `capabilities.price_in`, `capabilities.price_out` |
 | `currency` | devise ISO 4217 des prix, requise si un prix est renseigné (D1107) |
+| `max_output_tokens`, `reasoning_effort`, `assistant_max_calls`, `assistant_history_messages` | réglages des appels, optionnels (D1295, §3.3) |
 
 Un appel LLM choisit son fournisseur dans cet ordre :
 
@@ -141,6 +142,41 @@ L'UI affiche la consommation à trois endroits :
 - la liste des fournisseurs : jetons et coût de chaque fournisseur sur 30 jours, toutes sources.
 
 Un coût s'additionne par devise, jamais d'une devise à l'autre. Un total avec deux devises s'affiche en deux montants.
+
+### 3.3 Réglages des appels (D1295)
+
+**Pourquoi.** Les limites des appels étaient des constantes du code. Une seule valeur ne convient pas à tous les modèles :
+
+- Un modèle qui réfléchit dépense ses jetons avant de répondre. Avec 4096 jetons, la réponse peut être coupée ou vide.
+- La réflexion coûte du temps. Mesure du 2026-12-15, un essai par cas, même question de 27 000 jetons, `glm-5.3` : 47 s sans réglage, 25 s avec `low`.
+- Une question de recherche demande plus de 6 appels. Une longue conversation demande plus de 24 messages.
+- Changer une constante change toutes les orgs et demande un déploiement.
+
+Le réglage appartient donc au fournisseur, comme le délai. Un champ vide garde le défaut.
+
+| Champ de `settings` | Valeurs | Défaut | Portée |
+|---|---|---|---|
+| `max_output_tokens` | 256 à 128000, réflexion comprise | le budget de chaque appel (4096 pour l'assistant) | tous les appels |
+| `reasoning_effort` | `off`, `low`, `medium`, `high` | le défaut du modèle | tous les appels |
+| `assistant_max_calls` | 2 à 20 | 6 | assistant |
+| `assistant_history_messages` | 2 à 200 | 24 | assistant |
+
+**Application.** `max_output_tokens` remplace le budget de l'appel : assistant, nœuds LLM de flow, agents internes, analyses de fichiers, pipelines. La passerelle des agents hébergés remplace aussi la valeur du moteur. Un agent interne garde sa propre borne d'appels (« Étapes au plus »).
+
+`reasoning_effort` suit le protocole du fournisseur :
+
+| Protocole | Champ envoyé | `off` |
+|---|---|---|
+| `openai_compat` | `reasoning_effort` | `none` |
+| `anthropic` | `output_config.effort` | refusé (`invalid`) : certains modèles réfléchissent toujours |
+
+Un modèle peut refuser un niveau de réflexion. Le test du fournisseur envoie ce niveau, donc il montre le refus.
+
+**Deux réglages pour un modèle.** Un nœud de flow ou un agent choisit un fournisseur, pas un réglage. Pour un autre réglage du même modèle, ajouter un second fournisseur avec le même secret.
+
+**Attention :** le bail d'un tour dure le délai multiplié par le nombre d'appels. Si le serveur s'arrête pendant un tour, la conversation reste occupée jusqu'à la fin de ce bail.
+
+`PUT /api/v1/ai/providers/{id}` remplace `settings` en entier. Un corps sans `settings` remet les défauts.
 
 ## 4. Outils (registre fermé)
 
@@ -267,6 +303,8 @@ Le test d'un fournisseur rend les mêmes codes, plus `llm-provider-no-key` et `l
 | D1108 | Un nœud d'image masque un fournisseur déclaré sans images. Le serveur refuse l'appel : `llm-provider-no-images` (Shan, 2026-12-06) |
 | D1109 | Consommation LLM : un événement par appel dans le stream O2 `llm_usage`, toutes sources, coût calculé à l'appel (Shan, 2026-12-06) |
 | D1110 | Consommation affichée dans l'inspecteur du nœud (7 j), la page du flow (7 j) et la liste des fournisseurs (30 j) (Shan, 2026-12-06) |
+| D1295 | Réglages des appels par fournisseur : jetons par réponse, réflexion, appels et messages relus de l'assistant (Shan, 2026-12-15) |
+| D1296 | La tâche détachée prend le bail du tour. Un client parti à cet instant ne laisse plus une conversation occupée sans tour (2026-12-15) |
 | D1120 | Assistant vocal dans PNeX, sans cloud extérieur, en trois lots : dictée d'abord, lecture ensuite, temps réel reporté (Shan, 2026-12-09) |
 | D1121 | TTS = tâche `tts` du registre `ml_models`. Pocket TTS par défaut proposé, car sherpa-onnx 2.0 n'embarque plus espeak-ng pour Piper (2026-12-09) |
 | D1122 | Runtime TTS dans la famille de processus `pnex-asr`, par sherpa-onnx (2026-12-09) |
@@ -377,7 +415,7 @@ stateDiagram-v2
 
 **Strictement privé.** Seul l'auteur voit une conversation, dans l'org où il l'a créée. Ni l'owner de l'org ni l'admin plateforme n'y ont accès. Une ressource d'un autre rend 404, pas 403.
 
-**Historique.** Le serveur rejoue les 24 derniers messages en texte. Il remplace les outils d'un ancien tour par leur résumé. La trace stockée garde 16 entrées au plus, des arguments de 2 000 caractères au plus et un résumé de 500 caractères au plus. Le titre vient du premier message, sans appel LLM.
+**Historique.** Le serveur rejoue les 24 derniers messages en texte, ou le nombre choisi sur le fournisseur (§3.3). Il remplace les outils d'un ancien tour par leur résumé. La trace stockée garde 16 entrées au plus, des arguments de 2 000 caractères au plus et un résumé de 500 caractères au plus. Le titre vient du premier message, sans appel LLM.
 
 **Rétention.** Une conversation inactive est purgée après N jours. Le défaut plateforme est `ai_conversation_retention_days` dans `system_settings` (D72, 180 jours). Une org peut seulement le réduire (`organizations.ai_retention_days`) : effective = min(org, plateforme). Une purge horaire tourne sur un seul pod. Refus : `ai-retention-forbidden`, `ai-retention-above-platform` + `args.max`.
 

@@ -211,6 +211,7 @@ async fn org_provider(ctx: &loco_rs::app::AppContext, org: i64, url: &str) {
             usages: Vec::new(),
             timeout_secs: None,
             capabilities: Default::default(),
+            settings: Default::default(),
         },
     )
     .await
@@ -1116,6 +1117,90 @@ async fn viewer_converses_but_cannot_write() {
     .await;
 }
 
+/// The call settings of the provider (D1295) are saved by the API, read back, sent to the
+/// model, and bound the turn.
+#[tokio::test]
+#[serial]
+async fn call_settings_reach_the_model_and_bound_the_turn() {
+    with_app_ai(true, true, |server, env, _ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let list = send_json(
+            &server,
+            "GET",
+            "/api/v1/ai/providers",
+            &env.alice,
+            org,
+            None,
+        )
+        .await
+        .json::<serde_json::Value>();
+        let provider = &list["results"][0];
+        let url = format!(
+            "/api/v1/ai/providers/{}",
+            provider["id"].as_str().expect("id")
+        );
+        let input = |settings: serde_json::Value| {
+            serde_json::json!({
+                "name": provider["name"], "kind": provider["kind"],
+                "base_url": provider["base_url"], "model": provider["model"],
+                "is_default": true, "settings": settings,
+            })
+        };
+        let bad = input(serde_json::json!({ "max_output_tokens": 1 }));
+        let refused = send_json(&server, "PUT", &url, &env.alice, org, Some(bad)).await;
+        assert!(
+            refused.status_code().is_client_error(),
+            "{}",
+            refused.text()
+        );
+        let settings = serde_json::json!({
+            "max_output_tokens": 9000, "reasoning_effort": "off",
+            "assistant_max_calls": 2, "assistant_history_messages": 2,
+        });
+        let saved = send_json(
+            &server,
+            "PUT",
+            &url,
+            &env.alice,
+            org,
+            Some(input(settings.clone())),
+        )
+        .await;
+        assert_eq!(saved.status_code(), 200, "{}", saved.text());
+        assert_eq!(saved.json::<serde_json::Value>()["settings"], settings);
+
+        reset_mock();
+        let conv = new_conversation(&server, &env.alice, org).await;
+        for text in ["one", "two"] {
+            push_reply(MockReply::Ok(reply_text("ok")));
+            send_in(&server, &env.alice, org, &conv, text).await;
+        }
+        // A tool call, then the forced answer: two calls, no more.
+        push_reply(MockReply::Ok(reply_tool_call(
+            "t1",
+            "validate_calc_expression",
+            serde_json::json!({ "expression": "x" }),
+        )));
+        push_reply(MockReply::Ok(reply_text("done")));
+        let last = send_in(&server, &env.alice, org, &conv, "three").await;
+        assert_eq!(last.status_code(), 200, "{}", last.text());
+        let sent = mock_requests();
+        assert_eq!(sent.len(), 4);
+        assert_eq!(sent[2]["max_tokens"], 9000);
+        assert_eq!(sent[2]["reasoning_effort"], "none");
+        let users: Vec<_> = sent[2]["messages"]
+            .as_array()
+            .expect("messages")
+            .iter()
+            .filter(|m| m["role"] == "user")
+            .map(|m| m["content"].as_str().expect("text"))
+            .collect();
+        assert_eq!(users, ["two", "three"], "only the last two messages");
+        assert!(sent[3].get("tools").is_none(), "forced answer");
+    })
+    .await;
+}
+
 /// One turn at a time: a held lease → 409 ai-conversation-busy, no LLM call.
 #[tokio::test]
 #[serial]
@@ -1128,6 +1213,7 @@ async fn one_turn_at_a_time() {
             &ctx.db,
             id,
             std::time::Duration::from_secs(90),
+            6,
         )
         .await
         .expect("acquire"));
@@ -2439,6 +2525,7 @@ async fn named_provider(
             usages: Vec::new(),
             timeout_secs: None,
             capabilities: Default::default(),
+            settings: Default::default(),
         },
     )
     .await

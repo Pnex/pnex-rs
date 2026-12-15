@@ -174,17 +174,42 @@ impl Drop for Tap {
     }
 }
 
-/// The request as sent upstream: the org's model in place of the engine's, and the usage
-/// asked for in an OpenAI stream.
+/// The request as sent upstream: the org's model and call settings (D1295) in place of the
+/// engine's, and the usage asked for in an OpenAI stream.
 fn rewrite(
     protocol: Protocol,
     mut body: Value,
     model: &str,
+    settings: &pnex_core::LlmCallSettings,
 ) -> Result<(Value, bool), GatewayError> {
     let Some(obj) = body.as_object_mut() else {
         return Err(GatewayError::Invalid);
     };
     obj.insert("model".into(), json!(model));
+    if let Some(n) = settings.max_output_tokens {
+        // Newer OpenAI models take `max_completion_tokens`: keep the engine's field.
+        let field = if obj.contains_key("max_completion_tokens") {
+            "max_completion_tokens"
+        } else {
+            "max_tokens"
+        };
+        obj.insert(field.into(), json!(n));
+    }
+    if let Some(effort) = settings.reasoning_effort {
+        match protocol {
+            Protocol::OpenAi => {
+                let effort = crate::services::ai::provider::openai_effort(effort);
+                obj.insert("reasoning_effort".into(), json!(effort));
+            }
+            Protocol::Anthropic => {
+                obj.entry("output_config")
+                    .or_insert_with(|| json!({}))
+                    .as_object_mut()
+                    .ok_or(GatewayError::Invalid)?
+                    .insert("effort".into(), json!(effort.as_str()));
+            }
+        }
+    }
     let stream = obj.get("stream").and_then(Value::as_bool).unwrap_or(false);
     if stream && protocol == Protocol::OpenAi {
         obj.insert("stream_options".into(), json!({ "include_usage": true }));
@@ -238,7 +263,7 @@ pub async fn forward(
         return Err(GatewayError::ProtocolMismatch);
     }
     let parsed: Value = serde_json::from_slice(&body).map_err(|_| GatewayError::Invalid)?;
-    let (request, stream) = rewrite(protocol, parsed, &cfg.model)?;
+    let (request, stream) = rewrite(protocol, parsed, &cfg.model, &cfg.settings)?;
     if !agent_runs::take_call(&ctx.db, run)
         .await
         .map_err(|e| GatewayError::Upstream(e.to_string()))?
@@ -352,6 +377,7 @@ mod tests {
             Protocol::Anthropic,
             json!({ "model": "whatever", "stream": true, "messages": [] }),
             "org-model",
+            &Default::default(),
         )
         .unwrap();
         assert_eq!(body["model"], "org-model");
@@ -361,9 +387,33 @@ mod tests {
             Protocol::OpenAi,
             json!({ "model": "x", "stream": true }),
             "m",
+            &Default::default(),
         )
         .unwrap();
         assert_eq!(body["stream_options"]["include_usage"], true);
-        assert!(rewrite(Protocol::OpenAi, json!([1]), "m").is_err());
+        assert!(rewrite(Protocol::OpenAi, json!([1]), "m", &Default::default()).is_err());
+    }
+
+    #[test]
+    fn the_call_settings_replace_the_engine_values() {
+        let settings = pnex_core::LlmCallSettings {
+            max_output_tokens: Some(9000),
+            reasoning_effort: Some(pnex_core::LlmReasoningEffort::Low),
+            ..Default::default()
+        };
+        let sent = |protocol, body| rewrite(protocol, body, "m", &settings).unwrap().0;
+        let body = sent(
+            Protocol::Anthropic,
+            json!({ "max_tokens": 10, "output_config": { "format": "f" } }),
+        );
+        assert_eq!(body["max_tokens"], 9000);
+        assert_eq!(
+            body["output_config"],
+            json!({ "format": "f", "effort": "low" })
+        );
+        let body = sent(Protocol::OpenAi, json!({ "max_completion_tokens": 10 }));
+        assert_eq!(body["max_completion_tokens"], 9000);
+        assert!(body.get("max_tokens").is_none());
+        assert_eq!(body["reasoning_effort"], "low");
     }
 }

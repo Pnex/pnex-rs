@@ -61,6 +61,8 @@ pub struct ResolvedAiConfig {
     pub price_in_micros: Option<i64>,
     pub price_out_micros: Option<i64>,
     pub currency: Option<String>,
+    /// How to call the model (D1295).
+    pub settings: pnex_core::LlmCallSettings,
 }
 
 impl std::fmt::Debug for ResolvedAiConfig {

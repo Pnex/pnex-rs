@@ -33,6 +33,12 @@ pub struct Model {
     pub price_out_micros: Option<i64>,
     /// ISO 4217 code, set when a price is.
     pub currency: Option<String>,
+    /// Most tokens of one answer; `None` = the budget of each call (D1295).
+    pub max_output_tokens: Option<i32>,
+    /// `off` | `low` | `medium` | `high`; `None` = the model's own default.
+    pub reasoning_effort: Option<String>,
+    pub assistant_max_calls: Option<i32>,
+    pub assistant_history_messages: Option<i32>,
     pub created_by: Option<i64>,
     pub updated_by: Option<i64>,
     pub created_at: DateTimeWithTimeZone,

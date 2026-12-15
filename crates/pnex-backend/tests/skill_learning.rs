@@ -481,6 +481,7 @@ async fn org_model(
             usages: Vec::new(),
             timeout_secs: None,
             capabilities: Default::default(),
+            settings: Default::default(),
         },
     )
     .await
