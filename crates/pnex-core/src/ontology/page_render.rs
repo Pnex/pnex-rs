@@ -324,6 +324,7 @@ mod tests {
             depth,
             link: String::new(),
             also_under: vec![],
+            current: false,
             marks: vec![NodeMark {
                 property: "account_status".into(),
                 value: "customer".into(),

@@ -3029,6 +3029,61 @@
         ],
         "type": "object"
       },
+      "AroundGroup": {
+        "description": "The links of one [`HierarchyAround`], or the objects it finds in common.",
+        "properties": {
+          "by": {
+            "description": "Attribute the `outcomes` of the peers compare.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "link": {
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/LinkView"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "names": {
+            "$ref": "#/components/schemas/BTreeMap"
+          },
+          "peers": {
+            "items": {
+              "$ref": "#/components/schemas/SharedPeer"
+            },
+            "type": "array"
+          },
+          "side": {
+            "$ref": "#/components/schemas/AroundSide"
+          },
+          "total": {
+            "description": "How many there are; the lists below stop at 50.",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "link",
+          "name",
+          "total"
+        ],
+        "type": "object"
+      },
+      "AroundSide": {
+        "enum": [
+          "before",
+          "after"
+        ],
+        "type": "string"
+      },
       "ArtifactForm": {
         "description": "How the bytes of an artifact read: one file, or a folder as a tar archive.",
         "enum": [
@@ -12903,9 +12958,23 @@
       "Hierarchy": {
         "description": "A tree read on links (D305): at each node, its children are the objects\nreached by each step in turn. A node with several parents appears under\neach of them.",
         "properties": {
+          "around": {
+            "description": "What the opened object itself is linked to, next to the tree.",
+            "items": {
+              "$ref": "#/components/schemas/HierarchyAround"
+            },
+            "type": "array"
+          },
           "coverage": {
             "$ref": "#/components/schemas/HierarchyCoverage",
             "description": "What makes a node of the tree covered; the others are its white\nspace (D330)."
+          },
+          "inherited": {
+            "description": "Link types that hold for an object when one of its ancestors has them: the trade\nbody of the parent company.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "key": {
             "type": "string"
@@ -12935,12 +13004,57 @@
               "$ref": "#/components/schemas/HierarchyTally"
             },
             "type": "array"
+          },
+          "up": {
+            "description": "Steps climbed first (business-relations.md D1263): the tree starts at the top of\nwhat the opened object belongs to, and the object is marked in it.",
+            "items": {
+              "$ref": "#/components/schemas/HierarchyStep"
+            },
+            "type": "array"
           }
         },
         "required": [
           "key",
           "name",
           "steps"
+        ],
+        "type": "object"
+      },
+      "HierarchyAround": {
+        "description": "A group of links of the opened object (business-relations.md D1263).",
+        "properties": {
+          "by": {
+            "description": "Attribute compared on each shared object (`result`: won here, lost there).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "inverse": {
+            "description": "The object is the target of the link. A symmetric link is read from both ends.",
+            "type": "boolean"
+          },
+          "link": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "names": {
+            "$ref": "#/components/schemas/BTreeMap"
+          },
+          "shared": {
+            "description": "The others linked to the same objects by this link, with how many they share: who\nanswered the same tenders. Computed, never stored.",
+            "type": "boolean"
+          },
+          "side": {
+            "$ref": "#/components/schemas/AroundSide",
+            "description": "Where the group stands on the page, next to the tree; none = below it."
+          }
+        },
+        "required": [
+          "link",
+          "name"
         ],
         "type": "object"
       },
@@ -12978,6 +13092,10 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "current": {
+            "description": "The opened object, in a tree that starts above it (D1263).",
+            "type": "boolean"
           },
           "depth": {
             "format": "int32",
@@ -13068,6 +13186,12 @@
       "HierarchyView": {
         "description": "`GET /ontology/objects/{id}/hierarchy`: the hierarchies of the installed\npacks, and the tree of the one asked (the first by default).",
         "properties": {
+          "around": {
+            "items": {
+              "$ref": "#/components/schemas/AroundGroup"
+            },
+            "type": "array"
+          },
           "counts": {
             "description": "Coverage of the tree, computed at read time, never stored (D330).",
             "items": {
@@ -13082,6 +13206,12 @@
           "hierarchies": {
             "items": {
               "$ref": "#/components/schemas/Hierarchy"
+            },
+            "type": "array"
+          },
+          "inherited": {
+            "items": {
+              "$ref": "#/components/schemas/InheritedLink"
             },
             "type": "array"
           },
@@ -13735,6 +13865,26 @@
           "bytes",
           "purged",
           "created_at"
+        ],
+        "type": "object"
+      },
+      "InheritedLink": {
+        "description": "A link the opened object has, itself or by an ancestor.",
+        "properties": {
+          "link": {
+            "type": "string"
+          },
+          "object": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "via": {
+            "$ref": "#/components/schemas/ObjectRef",
+            "description": "The ancestor that has the link; none = the opened object itself."
+          }
+        },
+        "required": [
+          "link",
+          "object"
         ],
         "type": "object"
       },
@@ -15560,6 +15710,10 @@
               "string",
               "null"
             ]
+          },
+          "symmetric": {
+            "description": "The link holds both ways (business-relations.md D1262, a competitor): one open link\nper pair whichever end it is written from, and a query follows it from either end.",
+            "type": "boolean"
           },
           "system": {
             "type": "boolean"
@@ -34503,6 +34657,55 @@
             ]
           }
         },
+        "type": "object"
+      },
+      "SharedOutcome": {
+        "description": "How many shared objects carry this pair of values of the compared attribute.",
+        "properties": {
+          "count": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "other": {
+            "description": "Value on the link of the other one.",
+            "type": "string"
+          },
+          "own": {
+            "description": "Value on the link of the opened object.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "own",
+          "other",
+          "count"
+        ],
+        "type": "object"
+      },
+      "SharedPeer": {
+        "description": "An object linked to the same objects as the opened one.",
+        "properties": {
+          "count": {
+            "description": "Distinct objects both are linked to.",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "object": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "outcomes": {
+            "items": {
+              "$ref": "#/components/schemas/SharedOutcome"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "object",
+          "count"
+        ],
         "type": "object"
       },
       "Side": {
@@ -94548,7 +94751,7 @@
     },
     "/api/v1/ontology/objects/{id}/hierarchy": {
       "get": {
-        "description": "Tree computed on the links a hierarchy of an installed pack declares (depth ≤ 6, 500 nodes), links valid at `valid_at` as known at `at` (both default now; `valid_at` defaults to `at`; a link recorded later is absent), node titles and properties as recorded then for packs with a history. A node with several parents appears under each, with the others in `also_under`. Lists the installed hierarchies too. Any org member.",
+        "description": "Tree computed on the links a hierarchy of an installed pack declares (depth ≤ 6, 500 nodes), links valid at `valid_at` as known at `at` (both default now; `valid_at` defaults to `at`; a link recorded later is absent), node titles and properties as recorded then for packs with a history. A node with several parents appears under each, with the others in `also_under`. A hierarchy that climbs (`up`) starts at the top of what the object belongs to and marks the object `current`; `inherited` lists the links its ancestors hold for it, `around` its own links and the objects it shares them with. Lists the installed hierarchies too. Any org member.",
         "operationId": "ontology_objects_hierarchy",
         "parameters": [
           {
@@ -94572,7 +94775,7 @@
             }
           },
           {
-            "description": "Hierarchy key (default: the first one of the installed packs).",
+            "description": "Hierarchy key (default: the one that starts above an object of this type, else the\nfirst one of the installed packs).",
             "in": "query",
             "name": "key",
             "required": false,

@@ -413,7 +413,7 @@ async fn peers(
     };
     let mine: HashMap<Uuid, Option<String>> = own
         .iter()
-        .flat_map(|e| ends(e).into_iter().map(|p| (p, value(e))))
+        .flat_map(|e| ends(e).into_iter().map(move |p| (p, value(e))))
         .filter(|((end, _), _)| *end == root)
         .map(|((_, shared), v)| (shared, v))
         .collect();

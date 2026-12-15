@@ -335,7 +335,7 @@ pub async fn run(
         req.group_by
             .iter()
             .enumerate()
-            .map(|(i, g)| split(sql, s, org_id, &at, i, g))
+            .map(|(i, g)| split(sql, &s, org_id, &at, i, g))
             .collect()
     };
     let keys_sql = |parts: &[Split]| -> String {
