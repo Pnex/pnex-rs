@@ -1,0 +1,5708 @@
+key: gambitcomm_local
+name: gambitcomm.local
+version: "0.1.0"
+connectors:
+- name: gambitcomm_local
+  kind: rest
+  host: gambitcomm.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: access_add
+  name: Adds/Overwrites the user entry in the access control database.
+  description: Adds/Overwrites the user entry in the access control database.
+  params:
+  - name: user
+    type: text
+    description: Username of the simulator hosting system
+  - name: agents
+    type: text
+    description: Agent range in minimal range representation
+  - name: mask
+    type: text
+    description: Currently not used
+  folder: MIMIC REST API/Access
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mimic/access/add/{{user}}/{{agents}}/{{mask}}
+- key: access_del
+  name: Clears a users entry from access control database.
+  description: Using '*' for user clears all the users.
+  params:
+  - name: user
+    type: text
+    description: username of the simulator hosting system
+  folder: MIMIC REST API/Access
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mimic/access/del/{{user}}
+- key: access_get_acldb
+  name: Returns the current access control database in use.
+  description: If nothing is specified then this returns "".
+  folder: MIMIC REST API/Access
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/access/get/acldb
+- key: access_get_admindir
+  name: Returns the current admin directory.
+  description: >-
+    If nothing is specified in admin/settings.cfg then returns "". If no admin
+    directory is specified then the shared area will be used where needed (e.g. for
+    persistent info, access control data files etc. )
+  folder: MIMIC REST API/Access
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/access/get/admindir
+- key: access_get_adminuser
+  name: Returns the current administrator.
+  description: If nothing is specified in admin/settings.cfg then returns "".
+  folder: MIMIC REST API/Access
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/access/get/adminuser
+- key: access_get_enabled
+  name: Returns the state of access control checking.
+  description: 0 indicates that it is disabled, 1 indicates it is enabled.
+  folder: MIMIC REST API/Access
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/access/get/enabled
+- key: access_list
+  name: Returns an array of entries.
+  description: >-
+    Each entry consists of user, agents (in minimal range representation) and
+    access mask (not used currently).
+  folder: MIMIC REST API/Access
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/access/list
+- key: access_load
+  name: Loads the specified file for access control data.
+  description: If filename is not specified then the currently set 'acldb' parameter is used.
+  params:
+  - name: filename
+    type: text
+    description: Filename to load
+  folder: MIMIC REST API/Access
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/access/load/{{filename}}
+- key: access_save
+  name: Saves current access control data in specified file.
+  description: If filename is not specified then the currently set 'acldb' parameter is used.
+  params:
+  - name: filename
+    type: text
+    description: Filename to save
+  folder: MIMIC REST API/Access
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/access/save/{{filename}}
+- key: access_set_acldb
+  name: Allows setting the name of the current access control database.
+  description: This will be used for subsequent load and save operations.
+  params:
+  - name: database_name
+    type: text
+    description: Database name to use
+  folder: MIMIC REST API/Access
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/access/set/acldb/{{database_name}}
+- key: access_set_enabled
+  name: Allows the user to enable/disable the access control check.
+  description: 0 indicates disabled, 1 indicates enabled.
+  params:
+  - name: enabled_or_not
+    type: text
+    description: indicator
+  folder: MIMIC REST API/Access
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/access/set/enabled/{{enabled_or_not}}
+- key: new
+  name: Add an agent.
+  description: Add an agent.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the primary IP
+  - name: ip
+    type: text
+    description: Primary IP
+  - name: body
+    type: json
+    description: JSON body.
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mimic/agent/{{agent_num}}/add/{{ip}}
+    body: "{{body}}"
+- key: from_add
+  name: Add a source address that the agent will accept messages from.
+  description: >-
+    An empty ipaddress or 0.0.0.0 both imply any address. Similarly an empty port
+    or 0 both imply any port. For agents with source-address-indexing enabled,
+    messages which do not match any source address will be discarded with an ERROR message,
+    similar to community string mismatches.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to add the IP source
+  - name: ip
+    type: text
+    description: IP of the port, 0.0.0.0 for any
+  - name: port
+    type: integer
+    description: port of the source, 0 for any
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mimic/agent/{{agent_num}}/from/add/{{ip}}/{{port}}
+- key: from_del
+  name: delete a source address that the agent will accept messages from.
+  description: >-
+    An empty ipaddress or 0.0.0.0 both imply any address. Similarly an empty port
+    or 0 both imply any port. For agents with source-address-indexing enabled,
+    messages which do not match any source address will be discarded with an ERROR message,
+    similar to community string mismatches.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to delete the IP source
+  - name: ip
+    type: text
+    description: IP of the source
+  - name: port
+    type: integer
+    description: port of the source
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mimic/agent/{{agent_num}}/from/delete/{{ip}}/{{port}}
+- key: from_list
+  name: List the source addresses that the agent will accept messages from.
+  description: >-
+    This in effect implements source-address-indexing, where 2 agents with the same
+    address can be configured, each accepting messages from different management
+    stations.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the IP sources
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/from/list
+- key: get_changed
+  name: has the agent value space changed?
+  description: has the agent value space changed?
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the indicator
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/changed
+- key: get_config_changed
+  name: has the lab configuration changed?
+  description: has the lab configuration changed?
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the indicator
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/config_changed
+- key: get_delay
+  name: one-way transit delay in msec.
+  description: The minimum granularity is 10 msec.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the delay time
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/delay
+- key: get_drops
+  name: drop rate (every N-th PDU). 0 means no drops.
+  description: drop rate (every N-th PDU). 0 means no drops.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the drop rate
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/drops
+- key: get_host
+  name: host address of the agent.
+  description: >-
+    Currently, only IPv4 addresses are allowed as the main address of the agent,
+    but both IPv4 and IPv6 addresses are allowed as IP aliases for the agent.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the primary IP
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/host
+- key: get_inform_timeout
+  name: timeout in seconds for retransmitting INFORM PDUs.
+  description: >-
+    The agent will retransmit INFORM PDUs at this interval until it has received a
+    reply from the manager.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the timeout setting
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/inform_timeout
+- key: get_interface
+  name: network interface card for the agent.
+  description: network interface card for the agent.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the primary interface
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/interface
+- key: get_mask
+  name: subnet mask of the agent.
+  description: subnet mask of the agent.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the primary interface
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/mask
+- key: get_mibs
+  name: set of MIBs, simulations and scenarios
+  description: set of MIBs, simulations and scenarios
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the MIB triplets
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/mibs
+- key: get_number_starts
+  name: number of starts for the agent.
+  description: >-
+    This count is incremented each time an agent starts. It affects the SNMPv3
+    EngineBoots parameter.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the count
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/num_starts
+- key: get_oiddir
+  name: MIB directory of the agent.
+  description: MIB directory of the agent.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the directory path
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/oiddir
+- key: get_owner
+  name: owner of the agent.
+  description: owner of the agent.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the owner
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/owner
+- key: get_pdusize
+  name: maximum PDU size.
+  description: The limit for this configurable is 65536.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the PDU size
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/pdusize
+- key: get_port
+  name: port number
+  description: port number
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the primary SNMP port
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/port
+- key: get_privdir
+  name: private directory of the agent.
+  description: private directory of the agent.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the directory path
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/privdir
+- key: get_protocols
+  name: protocols supported by agent
+  description: protocols supported by agent as an array of strings
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the protocols arrary
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/protocol
+- key: get_read_community
+  name: read community string
+  description: read community string
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the SNMP read community string
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/read
+- key: get_scen
+  name: first scenario name
+  description: first scenario name
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the first scenario number
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/scen
+- key: get_sim
+  name: first simulation name
+  description: first simulation name
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the first simulation name
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/sim
+- key: get_starttime
+  name: relative start time
+  description: relative start time
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the relative start time
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/start
+- key: get_agent_state
+  name: current running state of the agent
+  description: 0-Unknown 1-Running 2-Stopped 3-Halted 4-Paused 5-Deleted 6-Stopping
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the state
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/state
+- key: get_state_changed
+  name: has the agent state changed?
+  description: has the agent state changed?
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the indicator
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/state_changed
+- key: get_statistics
+  name: current statistics of the agent instance
+  description: >-
+    The statistics are returned as 64-bit decimal numbers for the following
+    statistics, total, discarded, error, GET, GETNEXT, SET, GETBULK, trap, GET variables,
+    GETNEXT variables, SET variables, GETBULK variables, INFORM sent, INFORM re-sent,
+    INFORM timed out, INFORM acked, INFORM REPORT
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the statistics
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/statistics
+- key: get_trace
+  name: SNMP PDU tracing
+  description: SNMP PDU tracing
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the indicator
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/trace
+- key: get_validate
+  name: SNMP SET validation policy.
+  description: >-
+    Is a bitmask in which with the following bits (from LSB) check for type,
+    length, range, access
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the bitmask integer
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/validate
+- key: get_write_community
+  name: write community string
+  description: write community string
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the SNMP write community string
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/get/write
+- key: halt
+  name: Halt the current agent.
+  description: Halt the current agent.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the primary IP
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/halt
+- key: add_ipalias
+  name: Adds a new ipalias for the agent.
+  description: >-
+    port defaults to 161 if not specified. mask defaults to the class-based network
+    mask for the address. interface defaults to the default network interface. If
+    port is set to 0, the system will automatically select a port number. This is
+    useful for client-mode protocols, such as TFTP or TOD. Upon start of an IP alias with
+    a 0 (auto-assigned) port number, its port will change to contain the value of the
+    selected system port.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to add the IP alias
+  - name: ip
+    type: text
+    description: IP address , IPv4 or IPv6
+  - name: port
+    type: integer
+    description: SNMP port , 0 or empty for default
+  - name: mask
+    type: text
+    description: Netmask, empty for default
+  - name: interface
+    type: text
+    description: Interface. Empty for default
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mimic/agent/{{agent_num}}/ipalias/add/{{ip}}/{{port}}/{{mask}}/{{interface}}
+- key: del_ipalias
+  name: Deletes an existing ipalias from the agent.
+  description: port defaults to 161 if not specified.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to delete the IP alias
+  - name: ip
+    type: text
+    description: IP address , IPv4 or IPv6
+  - name: port
+    type: integer
+    description: SNMP port , 0 or empty for default
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mimic/agent/{{agent_num}}/ipalias/delete/{{ip}}/{{port}}
+- key: list_ipaliases
+  name: Lists all the additional ipaliases configured for the agent.
+  description: >-
+    The agent host address (set with mimic agent set host) is not in this list,
+    since it is already accessible separately with mimic agent get host.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the IP alias list
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/ipalias/list
+- key: start_ipalias
+  name: Starts an existing ipalias for the agent.
+  description: port defaults to 161 if not specified.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to start the IP alias
+  - name: ip
+    type: text
+    description: IP address , IPv4 or IPv6
+  - name: port
+    type: integer
+    description: SNMP port , 0 or empty for default
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/ipalias/start/{{ip}}/{{port}}
+- key: status_ipalias
+  name: Returns the status (0=down, 1=up) of an existing ipalias for the agent.
+  description: port defaults to 161 if not specified.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show status of the IP alias
+  - name: ip
+    type: text
+    description: IP address , IPv4 or IPv6
+  - name: port
+    type: integer
+    description: SNMP port , 0 or empty for default
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/ipalias/status/{{ip}}/{{port}}
+- key: stop_ipalias
+  name: Stops an existing ipalias for the agent.
+  description: port defaults to 161 if not specified.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to stop the IP alias
+  - name: ip
+    type: text
+    description: IP address , IPv4 or IPv6
+  - name: port
+    type: integer
+    description: SNMP port , 0 or empty for default
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/ipalias/stop/{{ip}}/{{port}}
+- key: pause_now
+  name: Pause the current agent.
+  description: Pause the current agent.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the primary IP
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/pause
+- key: protocol_coap_get_args
+  name: Show the agent's COAP argument structure
+  description: Agent's COAP configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the COAP argument structure
+  folder: MIMIC REST API/COAP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/coap/get/args
+- key: protocol_coap_get_config
+  name: Show the agent's COAP configuration
+  description: Agent's COAP configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the COAP configuration
+  folder: MIMIC REST API/COAP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/coap/get/config
+- key: protocol_coap_get_statistics
+  name: Show the agent's COAP statistics
+  description: Statistics of fields indicated in the headers
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show COAP statistics
+  folder: MIMIC REST API/COAP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/coap/get/statistics
+- key: protocol_coap_get_trace
+  name: Show the agent's COAP traffic tracing
+  description: Trace 1 means enabled, 0 means not
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show whether COAP tracing is enabled
+  folder: MIMIC REST API/COAP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/coap/get/trace
+- key: protocol_coap_set_config
+  name: Set the agent's COAP configuration
+  description: Agent's COAP configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the COAP configuration
+  - name: argument
+    type: text
+    description: Parameter to set the COAP configuration
+  - name: value
+    type: text
+    description: Value to set the COAP configuration
+  folder: MIMIC REST API/COAP
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/coap/set/config/{{argument}}/{{value}}
+- key: protocol_coap_set_trace
+  name: Set the agent's COAP traffic tracing
+  description: 1 to enable, 0 to disable
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the COAP tracing
+  - name: enable_or_not
+    type: text
+    description: Value to set the COAP tracing
+  folder: MIMIC REST API/COAP
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/coap/set/trace/{{enable_or_not}}
+- key: protocol_dhcp_get_args
+  name: Show the agent's DHCP argument structure
+  description: Agent's DHCP configuration particulars
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the DHCP argument structure
+  folder: MIMIC REST API/DHCP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/dhcp/get/args
+- key: protocol_dhcp_get_config
+  name: Show the agent's DHCP configuration
+  description: Agent's DHCP configuration hwaddr,classid,add_options,script
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the DHCP configuration
+  folder: MIMIC REST API/DHCP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/dhcp/get/config
+- key: protocol_dhcp_get_statistics
+  name: Show the agent's DHCP statistics
+  description: Statistics of fields indicated in the headers
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show DHCP statistics
+  folder: MIMIC REST API/DHCP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/dhcp/get/statistics
+- key: protocol_dhcp_get_trace
+  name: Show the agent's DHCP traffic tracing
+  description: Trace 1 means enabled, 0 means not
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show whether DHCP tracing is enabled
+  folder: MIMIC REST API/DHCP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/dhcp/get/trace
+- key: protocol_dhcp_params
+  name: Show the parameters configured by the server in its DHCP-OFFER message
+  description: DHCP-OFFER message parameters
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show DHCP DHCP-OFFER message
+  folder: MIMIC REST API/DHCP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/dhcp/params
+- key: protocol_dhcp_set_config
+  name: Set the agent's DHCP configuration
+  description: Agent's DHCP configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the DHCP configuration
+  - name: argument
+    type: text
+    description: Parameter to set the DHCP configuration
+  - name: value
+    type: text
+    description: Value to set the DHCP configuration
+  folder: MIMIC REST API/DHCP
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/dhcp/set/config/{{argument}}/{{value}}
+- key: protocol_dhcp_set_trace
+  name: Set the agent's DHCP traffic tracing
+  description: 1 to enable, 0 to disable
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the DHCP tracing
+  - name: enable_or_not
+    type: text
+    description: Value to set the DHCP tracing
+  folder: MIMIC REST API/DHCP
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/dhcp/set/trace/{{enable_or_not}}
+- key: protocol_ipmi_get_args
+  name: Show the agent's IPMI argument structure
+  description: Agent's IPMI configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the IPMI argument structure
+  folder: MIMIC REST API/IPMI
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/ipmi/get/args
+- key: protocol_ipmi_get_config
+  name: Show the agent's IPMI configuration
+  description: Agent's IPMI configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the IPMI configuration
+  folder: MIMIC REST API/IPMI
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/ipmi/get/config
+- key: protocol_ipmi_get_statistics
+  name: Show the agent's IPMI statistics
+  description: Statistics of fields indicated in the headers
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show IPMI statistics
+  folder: MIMIC REST API/IPMI
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/ipmi/get/statistics
+- key: protocol_ipmi_get_trace
+  name: Show the agent's IPMI traffic tracing
+  description: Trace 1 means enabled, 0 means not
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show whether IPMI tracing is enabled
+  folder: MIMIC REST API/IPMI
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/ipmi/get/trace
+- key: protocol_ipmi_get_attr
+  name: Show the outgoing message's attributes
+  description: >-
+    Attribute can be working_authtype ,session_id, outbound_seq, inbound_seq ,
+    field_N
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the IPMI tracing
+  - name: attr
+    type: text
+    description: Attribute
+  folder: MIMIC REST API/IPMI
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/ipmi/get/{{attr}}
+- key: protocol_ipmi_set_config
+  name: Set the agent's IPMI configuration
+  description: Agent's IPMI configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the IPMI configuration
+  - name: argument
+    type: text
+    description: Parameter to set the IPMI configuration
+  - name: value
+    type: text
+    description: Value to set the IPMI configuration
+  folder: MIMIC REST API/IPMI
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/ipmi/set/config/{{argument}}/{{value}}
+- key: protocol_ipmi_set_trace
+  name: Set the agent's IPMI traffic tracing
+  description: 1 to enable, 0 to disable
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the IPMI tracing
+  - name: enable_or_not
+    type: text
+    description: Value to set the IPMI tracing
+  folder: MIMIC REST API/IPMI
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/ipmi/set/trace/{{enable_or_not}}
+- key: protocol_ipmi_set_attr
+  name: Set the outgoing message's attributes
+  description: >-
+    Attribute can be working_authtype ,session_id, outbound_seq, inbound_seq ,
+    field_N
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the IPMI tracing
+  - name: attr
+    type: text
+    description: Attribute
+  - name: value
+    type: text
+  folder: MIMIC REST API/IPMI
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/ipmi/set/{{attr}}/{{value}}
+- key: protocol_mqtt_client_get_protstate
+  name: Show the agent's MQTT TCP connection state
+  description: >-
+    0 - stopped, 2 - disconnected, 3 - connecting, 4 - connected, 5 - waiting for
+    CONNACK, 6 - waiting for SUBACK, 7 - CONNACK received, in steady state
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show MQTT state
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/get/protstate
+- key: protocol_mqtt_client_get_state
+  name: Show the agent's MQTT state
+  description: 0 means stopped, 1 means running
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show MQTT state
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/get/state
+- key: protocol_mqtt_client_message_card
+  name: Show the agent's current messages' cardinality
+  description: 0 or more
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show MQTT message state
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/message/card
+- key: protocol_mqtt_client_message_get
+  name: Show the agent's message attributes
+  description: >-
+    Attribute can be topic, interval, count, sent , pre, post, properties(list of
+    PUBLISH properties), properties.i (i-th PUBLISH property), properties.PROP-NAME
+    (PUBLISH property with name PROP-NAME)
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show MQTT state
+  - name: msg_num
+    type: integer
+    description: Message Number
+  - name: attr
+    type: text
+    description: Attribute
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/message/get/{{msg_num}}/{{attr}}
+- key: protocol_mqtt_client_message_set
+  name: Set the agent's message attributes
+  description: >-
+    Attribute can not be sent or properties . Use set/{msgNum}/count/{value}
+    together with get/{msgNum}/count to throttle the outgoing MQTT message to the broker.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show MQTT state
+  - name: msg_num
+    type: integer
+    description: Message Number
+  - name: attr
+    type: text
+    description: Attribute
+  - name: value
+    type: text
+    description: Value
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/message/set/{{msg_num}}/{{attr}}/{{value}}
+- key: protocol_mqtt_client_resubscribe
+  name: Restart receiving messages from a subcription of the agent
+  description: Restarts a subscription
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to change MQTT state
+  - name: sub_num
+    type: integer
+    description: Subscription Number
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/resubscribe/{{sub_num}}
+- key: protocol_mqtt_client_runtime_abort
+  name: Abort agent's MQTT TCP session without sending DISCONNECT command
+  description: Abort a connection
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set MQTT behavior
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/runtime/abort
+- key: protocol_mqtt_client_runtime_connect
+  name: Start agent's MQTT TCP session
+  description: Start a connection
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set MQTT behavior
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/runtime/connect
+- key: protocol_mqtt_client_runtime_disconnect
+  name: Disconnect agent's MQTT TCP session by sending DISCONNECT command
+  description: Graceful disconnect
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set MQTT behavior
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/runtime/disconnect
+- key: protocol_mqtt_client_set_broker
+  name: Set the agent's MQTT TCP connection target broker
+  description: Broker IP address
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set MQTT config
+  - name: broker_addr
+    type: text
+    description: Broker address
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/set/broker/{{broker_addr}}
+- key: protocol_mqtt_client_set_cleansession
+  name: Set the agent's MQTT session
+  description: 1 for clean session , 0 not
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set MQTT config
+  - name: clean_or_not
+    type: integer
+    description: Clean session
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/set/cleansession/{{clean_or_not}}
+- key: protocol_mqtt_client_set_clientid
+  name: Set the agent's MQTT client ID
+  description: MQTT client ID
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set MQTT config
+  - name: client_id
+    type: text
+    description: Client ID
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/set/clientid/{{client_id}}
+- key: protocol_mqtt_client_set_keepalive
+  name: Set the agent's MQTT TCP keepalive
+  description: Keep alive the TCP connection
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set MQTT config
+  - name: alive_time
+    type: integer
+    description: period to send keepalive messages
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/set/keepalive/{{alive_time}}
+- key: protocol_mqtt_client_set_on_disconnect
+  name: Set the agent's MQTT disconnection action
+  description: Action to take when MQTT session is disconnected
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set MQTT config
+  - name: action
+    type: text
+    description: Action to take
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/set/on_disconnect/{{action}}
+- key: protocol_mqtt_client_set_password
+  name: Set the agent's MQTT client password
+  description: Client password
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set MQTT config
+  - name: password
+    type: text
+    description: Password
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/set/password/{{password}}
+- key: protocol_mqtt_client_set_port
+  name: Set the agent's MQTT TCP connection target port
+  description: target TCP port
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set MQTT config
+  - name: port
+    type: text
+    description: TCP port
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/set/port/{{port}}
+- key: protocol_mqtt_client_set_username
+  name: Set the agent's MQTT client username
+  description: Client username
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set MQTT config
+  - name: username
+    type: text
+    description: User name
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/set/username/{{username}}
+- key: protocol_mqtt_client_set_willmsg
+  name: Set the agent's MQTT client's will
+  description: Will message
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set MQTT config
+  - name: msg
+    type: text
+    description: Will message
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/set/willmsg/{{msg}}
+- key: protocol_mqtt_client_set_willqos
+  name: Set the agent's MQTT will message's QOS field
+  description: QOS field
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set MQTT config
+  - name: qos
+    type: text
+    description: Quality of service field
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/set/willqos/{{qos}}
+- key: protocol_mqtt_client_set_willretain
+  name: Set the agent's MQTT retained will
+  description: Retaining will
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set MQTT config
+  - name: retain
+    type: text
+    description: Retaining will
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/set/willretain/{{retain}}
+- key: protocol_mqtt_client_set_willtopic
+  name: Set the agent's MQTT client will's topic
+  description: Will topic for the will message
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set MQTT config
+  - name: topic
+    type: text
+    description: topic
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/set/willtopic/{{topic}}
+- key: protocol_mqtt_client_subscribe_card
+  name: Show the agent's current subscriptions' cardinality
+  description: 0 or more
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show MQTT subscription state
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/subscribe/card
+- key: protocol_mqtt_client_subscribe_get
+  name: Show the agent's subscription attributes
+  description: >-
+    Attribute can be topic, properties(list of SUBSCRIBE properties), properties.i
+    (i-th SUBSCRIBE property), properties.PROP-NAME (SUBSCRIBE property with name
+    PROP-NAME)
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show MQTT state
+  - name: sub_num
+    type: integer
+    description: Subscribe Number
+  - name: attr
+    type: text
+    description: Attribute
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/subscribe/get/{{sub_num}}/{{attr}}
+- key: protocol_mqtt_client_subscribe_set
+  name: Set the agent's subscribe attributes
+  description: Attribute can not be properties .
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show MQTT state
+  - name: sub_num
+    type: integer
+    description: Subscribe Number
+  - name: attr
+    type: text
+    description: Attribute
+  - name: value
+    type: text
+    description: Value
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/subscribe/set/{{sub_num}}/{{attr}}/{{value}}
+- key: protocol_mqtt_client_unsubscribe
+  name: Stops receiving messages from a subcription of the agent
+  description: Stops a subscription
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to change MQTT state
+  - name: sub_num
+    type: integer
+    description: Subscription Number
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/client/unsubscribe/{{sub_num}}
+- key: protocol_mqtt_get_args
+  name: Show the agent's MQTT argument structure
+  description: Agent's MQTT configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the MQTT argument structure
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/get/args
+- key: protocol_mqtt_get_config
+  name: Show the agent's MQTT configuration
+  description: Agent's MQTT configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the MQTT configuration
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/get/config
+- key: protocol_mqtt_get_statistics
+  name: Show the agent's MQTT statistics
+  description: Statistics of fields indicated in the headers
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show MQTT statistics
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/get/statistics
+- key: protocol_mqtt_get_trace
+  name: Show the agent's MQTT traffic tracing
+  description: Trace 1 means enabled, 0 means not
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show whether MQTT tracing is enabled
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/get/trace
+- key: protocol_mqtt_set_config
+  name: Set the agent's MQTT configuration
+  description: Agent's MQTT configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the MQTT configuration
+  - name: argument
+    type: text
+    description: Parameter to set the MQTT configuration
+  - name: value
+    type: text
+    description: Value to set the MQTT configuration
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/set/config/{{argument}}/{{value}}
+- key: protocol_mqtt_set_trace
+  name: Set the agent's MQTT traffic tracing
+  description: 1 to enable, 0 to disable
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the MQTT tracing
+  - name: enable_or_not
+    type: text
+    description: Value to set the MQTT tracing
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/mqtt/set/trace/{{enable_or_not}}
+- key: protocol_netflow_change_dfs
+  name: Change NETFLOW data export interval
+  description: Interval in msec .
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the NETFLOW
+  - name: interval
+    type: integer
+    description: NETFLOW export interval
+  folder: MIMIC REST API/NETFLOW
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/netflow/flow/change/dfs_interval/{{interval}}
+- key: protocol_netflow_change_tfs
+  name: Change NETFLOW template export interval
+  description: Interval in msec .
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the NETFLOW
+  - name: interval
+    type: integer
+    description: NETFLOW export interval
+  folder: MIMIC REST API/NETFLOW
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/netflow/flow/change/tfs_interval/{{interval}}
+- key: protocol_netflow_change_attr
+  name: Change NETFLOW export attributes
+  description: Change attributes
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the NETFLOW
+  - name: flowset_uid
+    type: integer
+  - name: field_num
+    type: integer
+  - name: attr
+    type: text
+  - name: value
+    type: text
+  folder: MIMIC REST API/NETFLOW
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/netflow/flow/change/{{flowset_uid}}/{{field_num}}/{{attr}}/{{value}}
+- key: protocol_netflow_list
+  name: Show list of NETFLOW exports
+  description: Show list of NETFLOW exports
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show NETFLOW statistics
+  folder: MIMIC REST API/NETFLOW
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/netflow/flow/list
+- key: protocol_netflow_get_args
+  name: Show the agent's NETFLOW argument structure
+  description: Agent's NETFLOW configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the NETFLOW argument structure
+  folder: MIMIC REST API/NETFLOW
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/netflow/get/args
+- key: protocol_netflow_get_config
+  name: Show the agent's NETFLOW configuration
+  description: Agent's NETFLOW configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the NETFLOW configuration
+  folder: MIMIC REST API/NETFLOW
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/netflow/get/config
+- key: protocol_netflow_get_statistics
+  name: Show the agent's NETFLOW statistics
+  description: Statistics of fields indicated in the headers
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show NETFLOW statistics
+  folder: MIMIC REST API/NETFLOW
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/netflow/get/statistics
+- key: protocol_netflow_get_trace
+  name: Show the agent's NETFLOW traffic tracing
+  description: Trace 1 means enabled, 0 means not
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show whether NETFLOW tracing is enabled
+  folder: MIMIC REST API/NETFLOW
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/netflow/get/trace
+- key: protocol_netflow_halt
+  name: Halt NETFLOW traffic
+  description: Halt NETFLOW traffic
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the NETFLOW
+  folder: MIMIC REST API/NETFLOW
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/netflow/halt
+- key: protocol_netflow_reload
+  name: Reload NETFLOW configuration before resuming traffic
+  description: Reload NETFLOW configuration before resuming traffic
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the NETFLOW
+  folder: MIMIC REST API/NETFLOW
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/netflow/reload
+- key: protocol_netflow_resume
+  name: Resuming traffic
+  description: Resuming traffic
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the NETFLOW
+  folder: MIMIC REST API/NETFLOW
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/netflow/resume
+- key: protocol_netflow_set_collector
+  name: Swap NETFLOW collector
+  description: Allow changing collector without stopping agent
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the NETFLOW
+  - name: collector_ip
+    type: text
+    description: file name to load config
+  folder: MIMIC REST API/NETFLOW
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/netflow/set/collector/{{collector_ip}}
+- key: protocol_netflow_set_config
+  name: Set the agent's NETFLOW configuration
+  description: Agent's NETFLOW configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the NETFLOW configuration
+  - name: argument
+    type: text
+    description: Parameter to set the NETFLOW configuration
+  - name: value
+    type: text
+    description: Value to set the NETFLOW configuration
+  folder: MIMIC REST API/NETFLOW
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/netflow/set/config/{{argument}}/{{value}}
+- key: protocol_netflow_set_file_name
+  name: Swap NETFLOW configuration file
+  description: Allow reloading the configuration file for an agent without stopping agent
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the NETFLOW
+  - name: file_name
+    type: text
+    description: file name to load config
+  folder: MIMIC REST API/NETFLOW
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/netflow/set/filename/{{file_name}}
+- key: protocol_netflow_set_trace
+  name: Set the agent's NETFLOW traffic tracing
+  description: 1 to enable, 0 to disable
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the NETFLOW tracing
+  - name: enable_or_not
+    type: text
+    description: Value to set the NETFLOW tracing
+  folder: MIMIC REST API/NETFLOW
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/netflow/set/trace/{{enable_or_not}}
+- key: protocol_proxy_get_args
+  name: Show the agent's PROXY argument structure
+  description: Agent's PROXY configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the PROXY argument structure
+  folder: MIMIC REST API/PROXY
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/proxy/get/args
+- key: protocol_proxy_get_config
+  name: Show the agent's PROXY configuration
+  description: Agent's PROXY configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the PROXY configuration
+  folder: MIMIC REST API/PROXY
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/proxy/get/config
+- key: protocol_proxy_get_statistics
+  name: Show the agent's PROXY statistics
+  description: Statistics of fields indicated in the headers
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show PROXY statistics
+  folder: MIMIC REST API/PROXY
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/proxy/get/statistics
+- key: protocol_proxy_get_trace
+  name: Show the agent's PROXY traffic tracing
+  description: Trace 1 means enabled, 0 means not
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show whether PROXY tracing is enabled
+  folder: MIMIC REST API/PROXY
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/proxy/get/trace
+- key: protocol_proxy_port_add
+  name: Add individual proxy target on the agent and the simulator host
+  description: Additional proxy target
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to manipulate PROXY target
+  - name: port
+    type: integer
+  - name: target
+    type: text
+  - name: target_port
+    type: integer
+  folder: MIMIC REST API/PROXY
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/proxy/port/add/{{port}}/{{target}}/{{target_port}}
+- key: protocol_proxy_port_isstarted
+  name: Check individual target
+  description: Check individual target
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to manipulate PROXY target
+  - name: port
+    type: integer
+  folder: MIMIC REST API/PROXY
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/proxy/port/isStarted/{{port}}
+- key: protocol_proxy_port_list
+  name: List all proxy targets
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to manipulate PROXY target
+  folder: MIMIC REST API/PROXY
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/proxy/port/list
+- key: protocol_proxy_port_remove
+  name: Remove individual proxy target on the agent and the simulator host
+  description: Remove proxy target
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to manipulate PROXY target
+  - name: port
+    type: integer
+  folder: MIMIC REST API/PROXY
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mimic/agent/{{agent_num}}/protocol/msg/proxy/port/remove/{{port}}
+- key: protocol_proxy_port_start
+  name: Start additional target
+  description: Start additional target
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to manipulate PROXY target
+  - name: port
+    type: integer
+  folder: MIMIC REST API/PROXY
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/proxy/port/start/{{port}}
+- key: protocol_proxy_port_stop
+  name: Stop additional target
+  description: Stop additional target
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to manipulate PROXY target
+  - name: port
+    type: integer
+  folder: MIMIC REST API/PROXY
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/proxy/port/stop/{{port}}
+- key: protocol_proxy_set_config
+  name: Set the agent's PROXY configuration
+  description: Agent's PROXY configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the PROXY configuration
+  - name: argument
+    type: text
+    description: Parameter to set the PROXY configuration
+  - name: value
+    type: text
+    description: Value to set the PROXY configuration
+  folder: MIMIC REST API/PROXY
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/proxy/set/config/{{argument}}/{{value}}
+- key: protocol_proxy_set_trace
+  name: Set the agent's PROXY traffic tracing
+  description: 1 to enable, 0 to disable
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the PROXY tracing
+  - name: enable_or_not
+    type: text
+    description: Value to set the PROXY tracing
+  folder: MIMIC REST API/PROXY
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/proxy/set/trace/{{enable_or_not}}
+- key: protocol_sflow_get_args
+  name: Show the agent's SFLOW argument structure
+  description: Agent's SFLOW configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the SFLOW argument structure
+  folder: MIMIC REST API/SFLOW
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/sflow/get/args
+- key: protocol_sflow_get_config
+  name: Show the agent's SFLOW configuration
+  description: Agent's SFLOW configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the SFLOW configuration
+  folder: MIMIC REST API/SFLOW
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/sflow/get/config
+- key: protocol_sflow_get_statistics
+  name: Show the agent's SFLOW statistics
+  description: Statistics of fields indicated in the headers
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show SFLOW statistics
+  folder: MIMIC REST API/SFLOW
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/sflow/get/statistics
+- key: protocol_sflow_get_trace
+  name: Show the agent's SFLOW traffic tracing
+  description: Trace 1 means enabled, 0 means not
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show whether SFLOW tracing is enabled
+  folder: MIMIC REST API/SFLOW
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/sflow/get/trace
+- key: protocol_sflow_halt
+  name: Halt SFLOW traffic
+  description: Halt SFLOW traffic
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the SFLOW
+  folder: MIMIC REST API/SFLOW
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/sflow/halt
+- key: protocol_sflow_reload
+  name: Reload SFLOW configuration before resuming traffic
+  description: Reload SFLOW configuration before resuming traffic
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the SFLOW
+  folder: MIMIC REST API/SFLOW
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/sflow/reload
+- key: protocol_sflow_resume
+  name: Resuming traffic (protocol_sflow_resume)
+  description: Resuming traffic
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the SFLOW
+  folder: MIMIC REST API/SFLOW
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/sflow/resume
+- key: protocol_sflow_set_config
+  name: Set the agent's SFLOW configuration
+  description: Agent's SFLOW configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the SFLOW configuration
+  - name: argument
+    type: text
+    description: Parameter to set the SFLOW configuration
+  - name: value
+    type: text
+    description: Value to set the SFLOW configuration
+  folder: MIMIC REST API/SFLOW
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/sflow/set/config/{{argument}}/{{value}}
+- key: protocol_sflow_set_trace
+  name: Set the agent's SFLOW traffic tracing
+  description: 1 to enable, 0 to disable
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the SFLOW tracing
+  - name: enable_or_not
+    type: text
+    description: Value to set the SFLOW tracing
+  folder: MIMIC REST API/SFLOW
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/sflow/set/trace/{{enable_or_not}}
+- key: protocol_snmptcp_get_args
+  name: Show the agent's SNMPTCP argument structure
+  description: Agent's SNMPTCP configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the SNMPTCP argument structure
+  folder: MIMIC REST API/SNMPTCP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmptcp/get/args
+- key: protocol_snmptcp_get_config
+  name: Show the agent's SNMPTCP configuration
+  description: Agent's SNMPTCP configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the SNMPTCP configuration
+  folder: MIMIC REST API/SNMPTCP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmptcp/get/config
+- key: protocol_snmptcp_get_statistics
+  name: Show the agent's SNMPTCP statistics
+  description: Statistics of fields indicated in the headers
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show SNMPTCP statistics
+  folder: MIMIC REST API/SNMPTCP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmptcp/get/statistics
+- key: protocol_snmptcp_get_trace
+  name: Show the agent's SNMPTCP traffic tracing
+  description: Trace 1 means enabled, 0 means not
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show whether SNMPTCP tracing is enabled
+  folder: MIMIC REST API/SNMPTCP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmptcp/get/trace
+- key: protocol_snmptcp_ipalias_disable
+  name: Disable individual IP aliases on the agent and the simulator host
+  description: >-
+    By default, the MIMIC SNMPTCP server listens on all the IP addresses (aliases)
+    that are configured for an agent
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to manipulate SNMPTCP IP alias
+  - name: ipaddress
+    type: text
+  - name: port
+    type: integer
+  folder: MIMIC REST API/SNMPTCP
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/snmptcp/ipalias/disable/{{ipaddress}}/{{port}}
+- key: protocol_snmptcp_ipalias_enable
+  name: Enable individual IP aliases on the agent and the simulator host
+  description: >-
+    By default, the MIMIC SNMPTCP server listens on all the IP addresses (aliases)
+    that are configured for an agent
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to manipulate SNMPTCP IP alias
+  - name: ipaddress
+    type: text
+  - name: port
+    type: integer
+  folder: MIMIC REST API/SNMPTCP
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/snmptcp/ipalias/enable/{{ipaddress}}/{{port}}
+- key: protocol_snmptcp_ipalias_isenabled
+  name: Check individual IP aliases on the agent and the simulator host
+  description: >-
+    By default, the MIMIC SNMPTCP server listens on all the IP addresses (aliases)
+    that are configured for an agent
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to manipulate SNMPTCP IP alias
+  - name: ipaddress
+    type: text
+  - name: port
+    type: integer
+  folder: MIMIC REST API/SNMPTCP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/snmptcp/ipalias/isenabled/{{ipaddress}}/{{port}}
+- key: protocol_snmptcp_ipalias_list
+  name: List all IP aliases on the agent and the simulator host
+  description: >-
+    By default, the MIMIC SNMPTCP server listens on all the IP addresses (aliases)
+    that are configured for an agent
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to manipulate SNMPTCP IP alias
+  folder: MIMIC REST API/SNMPTCP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmptcp/ipalias/list
+- key: protocol_snmptcp_set_config
+  name: Set the agent's SNMPTCP configuration
+  description: Agent's SNMPTCP configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the SNMPTCP configuration
+  - name: argument
+    type: text
+    description: Parameter to set the SNMPTCP configuration
+  - name: value
+    type: text
+    description: Value to set the SNMPTCP configuration
+  folder: MIMIC REST API/SNMPTCP
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/snmptcp/set/config/{{argument}}/{{value}}
+- key: protocol_snmptcp_set_trace
+  name: Set the agent's SNMPTCP traffic tracing
+  description: 1 to enable, 0 to disable
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the SNMPTCP tracing
+  - name: enable_or_not
+    type: text
+    description: Value to set the SNMPTCP tracing
+  folder: MIMIC REST API/SNMPTCP
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmptcp/set/trace/{{enable_or_not}}
+- key: protocol_snmpv3_access_add
+  name: Adds a new access entry with the specified parameters.
+  description: Adds a new access entry with the specified parameters.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to add the SNMPv3 access
+  - name: group_name
+    type: text
+    description: SNMPv3 access name
+  - name: prefix
+    type: text
+    description: SNMPv3 prefix
+  - name: security_model
+    type: text
+    description: SNMPv3 access security model
+  - name: security_level
+    type: text
+    description: SNMPv3 access security level
+  - name: context_match
+    type: text
+    description: SNMPv3 access context match
+  - name: read_view
+    type: text
+    description: SNMPv3 access read view
+  - name: write_view
+    type: text
+    description: SNMPv3 access write view
+  - name: notify_view
+    type: text
+    description: SNMPv3 access notify view
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/access/add/{{group_name}}/{{prefix}}/{{security_model}}/{{security_level}}/{{context_match}}/{{read_view}}/{{write_view}}/{{notify_view}}
+- key: protocol_snmpv3_access_clear
+  name: Clears all access entries.
+  description: Clears all access entries.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to add the SNMPv3 access
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/access/clear
+- key: protocol_snmpv3_access_del
+  name: Deletes the specified access entry.
+  description: Deletes the specified access entry.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to add the SNMPv3 access
+  - name: access_name
+    type: text
+    description: SNMPv3 access name
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/access/del/{{access_name}}
+- key: protocol_snmpv3_access_list
+  name: Returns the current acccess entries as an array of strings.
+  description: Returns the current acccess entries as an array of strings.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the SNMPv3 configuration
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/access/list
+- key: protocol_snmpv3_get_config
+  name: Returns the SNMPv3 configuration.
+  description: Returns the SNMPv3 configuration.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the SNMPv3 configuration
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/get/config
+- key: protocol_snmpv3_get_context_engineid
+  name: Retrieves the contextEngineID for the agent instance.
+  description: Retrieves the contextEngineID for the agent instance.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the SNMPv3 engine
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/get/context_engineid
+- key: protocol_snmpv3_get_engineboots
+  name: Retrieves the number of times the agent has been restarted.
+  description: Retrieves the number of times the agent has been restarted.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the SNMPv3 engine
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/get/engineboots
+- key: protocol_snmpv3_get_engineid
+  name: For started agents, retrieves the current engineID in use by the snmpv3 module.
+  description: >-
+    For stopped agents, this operation is meaningless. If not explicitly set by the
+    user then the autogenerated engineID is returned. The format of the engineID is
+    in the familiar hex format, eg. \x01 23 45 67 89...
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the SNMPv3 configuration
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/get/engineid
+- key: protocol_snmpv3_get_enginetime
+  name: Retrieves the time in seconds for which the agent has been running.
+  description: Retrieves the time in seconds for which the agent has been running.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the SNMPv3 engine
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/get/enginetime
+- key: protocol_snmpv3_group_add
+  name: Adds a new group entry with the specified parameters.
+  description: Adds a new group entry with the specified parameters.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to add the SNMPv3 group
+  - name: group_name
+    type: text
+    description: SNMPv3 group name
+  - name: security_model
+    type: text
+    description: SNMPv3 group security model
+  - name: security_name
+    type: text
+    description: SNMPv3 group security name
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/group/add/{{group_name}}/{{security_model}}/{{security_name}}
+- key: protocol_snmpv3_group_clear
+  name: Clears all group entries.
+  description: Clears all group entries.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to add the SNMPv3 group
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/group/clear
+- key: protocol_snmpv3_group_del
+  name: Deletes the specified group entry.
+  description: Deletes the specified group entry.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to add the SNMPv3 group
+  - name: group_name
+    type: text
+    description: SNMPv3 group name
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/group/del/{{group_name}}
+- key: protocol_snmpv3_group_list
+  name: Returns the current group entries as an array of strings.
+  description: Returns the current group entries as an array of strings.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the SNMPv3 configuration
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/group/list
+- key: protocol_snmpv3_set_config
+  name: Changes the SNMPv3 configuration.
+  description: Changes the SNMPv3 configuration.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the SNMPv3 configuration
+  - name: parameter
+    type: text
+    description: SNMPv3 configuration parameter
+  - name: value
+    type: text
+    description: SNMPv3 parameter value
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/set/config/{{parameter}}/{{value}}
+- key: protocol_snmpv3_user_add
+  name: Adds a new user entry with the specified parameters.
+  description: Adds a new user entry with the specified parameters.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to add the SNMPv3 user
+  - name: user_name
+    type: text
+    description: SNMPv3 user name
+  - name: security_name
+    type: text
+    description: SNMPv3 user security name
+  - name: auth_protocol
+    type: text
+    description: SNMPv3 user authentication protocol
+  - name: auth_key
+    type: text
+    description: SNMPv3 user authentication key
+  - name: priv_protocol
+    type: text
+    description: SNMPv3 user privacy encryption protocol
+  - name: priv_key
+    type: text
+    description: SNMPv3 user privacy encryption key
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/user/add/{{user_name}}/{{security_name}}/{{auth_protocol}}/{{auth_key}}/{{priv_protocol}}/{{priv_key}}
+- key: protocol_snmpv3_user_clear
+  name: Clears all user entries.
+  description: Clears all user entries.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to add the SNMPv3 user
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/user/clear
+- key: protocol_snmpv3_user_del
+  name: Deletes the specified user entry.
+  description: Deletes the specified user entry.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to add the SNMPv3 user
+  - name: user_name
+    type: text
+    description: SNMPv3 user name
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/user/del/{{user_name}}
+- key: protocol_snmpv3_user_list
+  name: Returns the current user entries as a Tcl list.
+  description: Returns the current user entries as a Tcl list.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the SNMPv3 configuration
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/user/list
+- key: protocol_snmpv3_usm_save
+  name: Saves current user settings in the currently loaded USM config file.
+  description: Saves current user settings in the currently loaded USM config file.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the SNMPv3 configuration
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/usm/save
+- key: protocol_snmpv3_usm_saveas
+  name: Saves current user settings in the specified USM config file.
+  description: Saves current user settings in the specified USM config file.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the SNMPv3 configuration
+  - name: filename
+    type: text
+    description: Filename to save
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/usm/saveas/{{filename}}
+- key: protocol_snmpv3_vacm_save
+  name: >-
+    Saves current group, access, view settings in the currently loaded VACM config
+    file.
+  description: >-
+    Saves current group, access, view settings in the currently loaded VACM config
+    file.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the SNMPv3 configuration
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/vacm/save
+- key: protocol_snmpv3_vacm_saveas
+  name: Saves current group, access, view settings in the specified VACM config file.
+  description: Saves current group, access, view settings in the specified VACM config file.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the SNMPv3 configuration
+  - name: filename
+    type: text
+    description: Filename to save
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/vacm/saveas/{{filename}}
+- key: protocol_snmpv3_view_add
+  name: Adds a new view entry with the specified parameters.
+  description: Adds a new view entry with the specified parameters.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to add the SNMPv3 view
+  - name: view_name
+    type: text
+    description: SNMPv3 view name
+  - name: view_type
+    type: text
+    description: SNMPv3 view type
+  - name: subtree
+    type: text
+    description: SNMPv3 view subtree
+  - name: mask
+    type: text
+    description: SNMPv3 view mask
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/view/add/{{view_name}}/{{view_type}}/{{subtree}}/{{mask}}
+- key: protocol_snmpv3_view_clear
+  name: Clears all view entries.
+  description: Clears all view entries.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to add the SNMPv3 view
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/view/clear
+- key: protocol_snmpv3_view_del
+  name: Deletes the specified view entry.
+  description: Deletes the specified view entry.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to add the SNMPv3 view
+  - name: view_name
+    type: text
+    description: SNMPv3 view name
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/view/del/{{view_name}}
+- key: protocol_snmpv3_view_list
+  name: Returns the current view entries as an array of strings.
+  description: Returns the current view entries as an array of strings.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the SNMPv3 configuration
+  folder: MIMIC REST API/SNMPv3
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/snmpv3/view/list
+- key: protocol_ssh_get_args
+  name: Show the agent's SSH argument structure
+  description: Agent's SSH configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the SSH argument structure
+  folder: MIMIC REST API/SSH
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/ssh/get/args
+- key: protocol_ssh_get_config
+  name: Show the agent's SSH configuration
+  description: Agent's SSH configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the SSH configuration
+  folder: MIMIC REST API/SSH
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/ssh/get/config
+- key: protocol_ssh_get_statistics
+  name: Show the agent's SSH statistics
+  description: Statistics of fields indicated in the headers
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show SSH statistics
+  folder: MIMIC REST API/SSH
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/ssh/get/statistics
+- key: protocol_ssh_get_trace
+  name: Show the agent's SSH traffic tracing
+  description: Trace 1 means enabled, 0 means not
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show whether SSH tracing is enabled
+  folder: MIMIC REST API/SSH
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/ssh/get/trace
+- key: protocol_ssh_ipalias_disable
+  name: >-
+    Disable individual IP aliases on the agent and the simulator host
+    (protocol_ssh_ipalias_disable)
+  description: >-
+    By default, the MIMIC SSH server listens on all the IP addresses (aliases) that
+    are configured for an agent
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to manipulate SSH IP alias
+  - name: ipaddress
+    type: text
+  - name: port
+    type: integer
+  folder: MIMIC REST API/SSH
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/ssh/ipalias/disable/{{ipaddress}}/{{port}}
+- key: protocol_ssh_ipalias_enable
+  name: >-
+    Enable individual IP aliases on the agent and the simulator host
+    (protocol_ssh_ipalias_enable)
+  description: >-
+    By default, the MIMIC SSH server listens on all the IP addresses (aliases) that
+    are configured for an agent
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to manipulate SSH IP alias
+  - name: ipaddress
+    type: text
+  - name: port
+    type: integer
+  folder: MIMIC REST API/SSH
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/ssh/ipalias/enable/{{ipaddress}}/{{port}}
+- key: protocol_ssh_ipalias_isenabled
+  name: >-
+    Check individual IP aliases on the agent and the simulator host
+    (protocol_ssh_ipalias_isenabled)
+  description: >-
+    By default, the MIMIC SSH server listens on all the IP addresses (aliases) that
+    are configured for an agent
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to manipulate SSH IP alias
+  - name: ipaddress
+    type: text
+  - name: port
+    type: integer
+  folder: MIMIC REST API/SSH
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/ssh/ipalias/isenabled/{{ipaddress}}/{{port}}
+- key: protocol_ssh_ipalias_list
+  name: >-
+    List all IP aliases on the agent and the simulator host
+    (protocol_ssh_ipalias_list)
+  description: >-
+    By default, the MIMIC SSH server listens on all the IP addresses (aliases) that
+    are configured for an agent
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to manipulate SSH IP alias
+  folder: MIMIC REST API/SSH
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/ssh/ipalias/list
+- key: protocol_ssh_set_config
+  name: Set the agent's SSH configuration
+  description: Agent's SSH configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the SSH configuration
+  - name: argument
+    type: text
+    description: Parameter to set the SSH configuration
+  - name: value
+    type: text
+    description: Value to set the SSH configuration
+  folder: MIMIC REST API/SSH
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/ssh/set/config/{{argument}}/{{value}}
+- key: protocol_ssh_set_trace
+  name: Set the agent's SSH traffic tracing
+  description: 1 to enable, 0 to disable
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the SSH tracing
+  - name: enable_or_not
+    type: text
+    description: Value to set the SSH tracing
+  folder: MIMIC REST API/SSH
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/ssh/set/trace/{{enable_or_not}}
+- key: protocol_syslog_get_args
+  name: Show the agent's SYSLOG argument structure
+  description: Agent's SYSLOG configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the SYSLOG argument structure
+  folder: MIMIC REST API/SYSLOG
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/syslog/get/args
+- key: protocol_syslog_get_config
+  name: Show the agent's SYSLOG configuration
+  description: Agent's SYSLOG configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the SYSLOG configuration
+  folder: MIMIC REST API/SYSLOG
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/syslog/get/config
+- key: protocol_syslog_get_statistics
+  name: Show the agent's SYSLOG statistics
+  description: Statistics of fields indicated in the headers
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show SYSLOG statistics
+  folder: MIMIC REST API/SYSLOG
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/syslog/get/statistics
+- key: protocol_syslog_get_trace
+  name: Show the agent's SYSLOG traffic tracing
+  description: Trace 1 means enabled, 0 means not
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show whether SYSLOG tracing is enabled
+  folder: MIMIC REST API/SYSLOG
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/syslog/get/trace
+- key: protocol_syslog_get_attr
+  name: Show the outgoing message's attributes (protocol_syslog_get_attr)
+  description: Attribute can be server , sequence , separator , hostname , timestamp
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the SYSLOG tracing
+  - name: attr
+    type: text
+    description: Attribute
+  folder: MIMIC REST API/SYSLOG
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/syslog/get/{{attr}}
+- key: protocol_syslog_send
+  name: Set the agent's SYSLOG traffic tracing
+  description: 1 to enable, 0 to disable
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the SYSLOG tracing
+  - name: pri
+    type: integer
+    description: Message Priority
+  - name: body
+    type: json
+    description: "JSON body. Optional: hostname, message, separator, sequence, timestamp."
+  folder: MIMIC REST API/SYSLOG
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mimic/agent/{{agent_num}}/protocol/msg/syslog/send/{{pri}}
+    body: "{{body}}"
+- key: protocol_syslog_set_config
+  name: Set the agent's SYSLOG configuration
+  description: Agent's SYSLOG configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the SYSLOG configuration
+  - name: argument
+    type: text
+    description: Parameter to set the SYSLOG configuration
+  - name: value
+    type: text
+    description: Value to set the SYSLOG configuration
+  folder: MIMIC REST API/SYSLOG
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/syslog/set/config/{{argument}}/{{value}}
+- key: protocol_syslog_set_trace
+  name: Set the agent's SYSLOG traffic tracing (protocol_syslog_set_trace)
+  description: 1 to enable, 0 to disable
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the SYSLOG tracing
+  - name: enable_or_not
+    type: text
+    description: Value to set the SYSLOG tracing
+  folder: MIMIC REST API/SYSLOG
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/syslog/set/trace/{{enable_or_not}}
+- key: protocol_syslog_set_attr
+  name: Set the outgoing message's attributes (protocol_syslog_set_attr)
+  description: Attribute can be server , sequence , separator , hostname , timestamp
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the SYSLOG tracing
+  - name: attr
+    type: text
+    description: Attribute
+  - name: value
+    type: text
+  folder: MIMIC REST API/SYSLOG
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/syslog/set/{{attr}}/{{value}}
+- key: protocol_telnet_connection_logon
+  name: Changes the connection's current logon.
+  description: Logon change allows (hidden) commands for a different access mode to run.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to manipulate TELNET connection
+  - name: connection_id
+    type: integer
+  - name: user
+    type: text
+  - name: password
+    type: text
+  folder: MIMIC REST API/TELNET
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/telnet/connection/logon/{{connection_id}}/{{user}}/{{password}}
+- key: protocol_telnet_connection_request
+  name: Executes the command asynchronously .
+  description: Equivalent of the command typed in by the user.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to manipulate TELNET connection
+  - name: connection_id
+    type: integer
+  - name: command
+    type: text
+  folder: MIMIC REST API/TELNET
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/telnet/connection/request/{{connection_id}}/{{command}}
+- key: protocol_telnet_connection_signal
+  name: Triggers the asynchronous signal event with the specified signal name
+  description: Signal name is either connect or idle
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to manipulate TELNET connection
+  - name: connection_id
+    type: integer
+  - name: signal_name
+    type: text
+  folder: MIMIC REST API/TELNET
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/telnet/connection/signal/{{connection_id}}/{{signal_name}}
+- key: protocol_telnet_get_args
+  name: Show the agent's TELNET argument structure
+  description: Agent's TELNET configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the TELNET argument structure
+  folder: MIMIC REST API/TELNET
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/telnet/get/args
+- key: protocol_telnet_get_config
+  name: Show the agent's TELNET configuration
+  description: Agent's TELNET configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the TELNET configuration
+  folder: MIMIC REST API/TELNET
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/telnet/get/config
+- key: protocol_telnet_get_statistics
+  name: Show the agent's TELNET statistics
+  description: Statistics of fields indicated in the headers
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show TELNET statistics
+  folder: MIMIC REST API/TELNET
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/telnet/get/statistics
+- key: protocol_telnet_get_trace
+  name: Show the agent's TELNET traffic tracing
+  description: Trace 1 means enabled, 0 means not
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show whether TELNET tracing is enabled
+  folder: MIMIC REST API/TELNET
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/telnet/get/trace
+- key: protocol_telnet_ipalias_disable
+  name: >-
+    Disable individual IP aliases on the agent and the simulator host
+    (protocol_telnet_ipalias_disable)
+  description: >-
+    By default, the MIMIC TELNET server listens on all the IP addresses (aliases)
+    that are configured for an agent
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to manipulate TELNET IP alias
+  - name: ipaddress
+    type: text
+  - name: port
+    type: integer
+  folder: MIMIC REST API/TELNET
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/telnet/ipalias/disable/{{ipaddress}}/{{port}}
+- key: protocol_telnet_ipalias_enable
+  name: >-
+    Enable individual IP aliases on the agent and the simulator host
+    (protocol_telnet_ipalias_enable)
+  description: >-
+    By default, the MIMIC TELNET server listens on all the IP addresses (aliases)
+    that are configured for an agent
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to manipulate TELNET IP alias
+  - name: ipaddress
+    type: text
+  - name: port
+    type: integer
+  folder: MIMIC REST API/TELNET
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/telnet/ipalias/enable/{{ipaddress}}/{{port}}
+- key: protocol_telnet_ipalias_isenabled
+  name: >-
+    Check individual IP aliases on the agent and the simulator host
+    (protocol_telnet_ipalias_isenabled)
+  description: >-
+    By default, the MIMIC TELNET server listens on all the IP addresses (aliases)
+    that are configured for an agent
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to manipulate TELNET IP alias
+  - name: ipaddress
+    type: text
+  - name: port
+    type: integer
+  folder: MIMIC REST API/TELNET
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/telnet/ipalias/isenabled/{{ipaddress}}/{{port}}
+- key: protocol_telnet_ipalias_list
+  name: >-
+    List all IP aliases on the agent and the simulator host
+    (protocol_telnet_ipalias_list)
+  description: >-
+    By default, the MIMIC TELNET server listens on all the IP addresses (aliases)
+    that are configured for an agent
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to manipulate TELNET IP alias
+  folder: MIMIC REST API/TELNET
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/telnet/ipalias/list
+- key: protocol_telnet_server_get_connections
+  name: Show the agent's TELNET connections
+  description: IDs of all connected connections
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show TELNET configuration
+  folder: MIMIC REST API/TELNET
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/telnet/server/get/connections
+- key: protocol_telnet_server_get_keymap
+  name: Show the agent's TELNET keymap file name
+  description: Keymap file name
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show TELNET statistics
+  folder: MIMIC REST API/TELNET
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/telnet/server/get/keymap
+- key: protocol_telnet_server_get_rulesdb
+  name: Show the agent's TELNET rules db file name
+  description: Rules db file name
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show TELNET statistics
+  folder: MIMIC REST API/TELNET
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/telnet/server/get/rulesdb
+- key: protocol_telnet_server_get_state
+  name: Show the agent's TELNET server state
+  description: Return 1 means accepting connections, 0 not
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show TELNET statistics
+  folder: MIMIC REST API/TELNET
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/telnet/server/get/state
+- key: protocol_telnet_server_get_userdb
+  name: Show the agent's TELNET user db file name
+  description: User db file name
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show TELNET statistics
+  folder: MIMIC REST API/TELNET
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/telnet/server/get/userdb
+- key: protocol_telnet_server_get_users
+  name: Show the agent's TELNET users
+  description: List of users
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show TELNET configuration
+  folder: MIMIC REST API/TELNET
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/telnet/server/get/users
+- key: protocol_telnet_set_config
+  name: Set the agent's TELNET configuration
+  description: Agent's TELNET configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the TELNET configuration
+  - name: argument
+    type: text
+    description: Parameter to set the TELNET configuration
+  - name: value
+    type: text
+    description: Value to set the TELNET configuration
+  folder: MIMIC REST API/TELNET
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/telnet/set/config/{{argument}}/{{value}}
+- key: protocol_telnet_set_trace
+  name: Set the agent's TELNET traffic tracing
+  description: 1 to enable, 0 to disable
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the TELNET tracing
+  - name: enable_or_not
+    type: text
+    description: Value to set the TELNET tracing
+  folder: MIMIC REST API/TELNET
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/telnet/set/trace/{{enable_or_not}}
+- key: protocol_tftp_get_args
+  name: Show the agent's TFTP argument structure
+  description: Agent's TFTP configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the TFTP argument structure
+  folder: MIMIC REST API/TFTP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/tftp/get/args
+- key: protocol_tftp_get_config
+  name: Show the agent's TFTP configuration
+  description: Agent's TFTP configuration
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the TFTP configuration
+  folder: MIMIC REST API/TFTP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/tftp/get/config
+- key: protocol_tftp_get_statistics
+  name: Show the agent's TFTP statistics
+  description: Statistics of fields indicated in the headers
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show TFTP statistics
+  folder: MIMIC REST API/TFTP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/tftp/get/statistics
+- key: protocol_tftp_get_trace
+  name: Show the agent's TFTP traffic tracing
+  description: Trace 1 means enabled, 0 means not
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show whether TFTP tracing is enabled
+  folder: MIMIC REST API/TFTP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/tftp/get/trace
+- key: protocol_tftp_session_read
+  name: Create a read session to download srcfile from server
+  description: Session ID is returned
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show TFTP statistics
+  - name: srcfile
+    type: text
+    description: File name to retrieve from server
+  folder: MIMIC REST API/TFTP
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mimic/agent/{{agent_num}}/protocol/msg/tftp/session/read/server/{{srcfile}}
+- key: protocol_tftp_session_write
+  name: Create a read session to upload srcfile to server
+  description: Session ID is returned
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show TFTP statistics
+  - name: srcfile
+    type: text
+    description: File name to upload to server
+  folder: MIMIC REST API/TFTP
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mimic/agent/{{agent_num}}/protocol/msg/tftp/session/write/server/{{srcfile}}
+- key: protocol_tftp_set_config
+  name: Set the agent's TFTP configuration
+  description: Agent's TFTP configuration
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the TFTP configuration
+  - name: argument
+    type: text
+    description: Parameter to set the TFTP configuration
+  - name: value
+    type: text
+    description: Value to set the TFTP configuration
+  folder: MIMIC REST API/TFTP
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/tftp/set/config/{{argument}}/{{value}}
+- key: protocol_tftp_set_trace
+  name: Set the agent's TFTP traffic tracing
+  description: 1 to enable, 0 to disable
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the TFTP tracing
+  - name: enable_or_not
+    type: text
+    description: Value to set the TFTP tracing
+  folder: MIMIC REST API/TFTP
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/tftp/set/trace/{{enable_or_not}}
+- key: protocol_tftp_session_get_parameter
+  name: Show a parameter of a TFTP sesssion
+  description: Parameter is server , port , or dstfile
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show TFTP parameter
+  - name: session_id
+    type: text
+    description: SessionID
+  - name: parameter
+    type: text
+    description: Parameter to show
+  folder: MIMIC REST API/TFTP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/tftp/{{session_id}}/get/{{parameter}}
+- key: protocol_tftp_session_set_parameter
+  name: Set a parameter of a TFTP sesssion
+  description: Parameter is server , port , or dstfile
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set TFTP parameter
+  - name: session_id
+    type: text
+    description: SessionID
+  - name: parameter
+    type: text
+    description: Parameter to set
+  - name: value
+    type: text
+    description: Value to set
+  folder: MIMIC REST API/TFTP
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/tftp/{{session_id}}/set/{{parameter}}/{{value}}
+- key: protocol_tftp_session_start
+  name: Start a TFTP sesssion
+  description: Start uploading or downloading the file
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to start TFTP transaction
+  - name: session_id
+    type: text
+    description: SessionID
+  folder: MIMIC REST API/TFTP
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/tftp/{{session_id}}/start
+- key: protocol_tftp_session_status
+  name: Check a TFTP sesssion's status
+  description: Status includes running state, bytes transfered, and time elapsed
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show TFTP transaction
+  - name: session_id
+    type: text
+    description: SessionID
+  folder: MIMIC REST API/TFTP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/tftp/{{session_id}}/status
+- key: protocol_tftp_session_stop
+  name: Stop a TFTP sesssion
+  description: Stop uploading or downloading the file
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to stop TFTP transaction
+  - name: session_id
+    type: text
+    description: SessionID
+  folder: MIMIC REST API/TFTP
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/tftp/{{session_id}}/stop
+- key: protocol_tod_get_args
+  name: Show the agent's TOD argument structure
+  description: Agent's TOD configuration
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the TOD argument structure
+  folder: MIMIC REST API/TOD
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/tod/get/args
+- key: protocol_tod_get_config
+  name: Show the agent's TOD configuration
+  description: Agent's TOD configuration
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the TOD configuration
+  folder: MIMIC REST API/TOD
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/tod/get/config
+- key: protocol_tod_get_statistics
+  name: Show the agent's TOD statistics
+  description: Statistics of fields indicated in the headers
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show TOD statistics
+  folder: MIMIC REST API/TOD
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/tod/get/statistics
+- key: protocol_tod_get_trace
+  name: Show the agent's TOD traffic tracing
+  description: Trace 1 means enabled, 0 means not
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show whether TOD tracing is enabled
+  folder: MIMIC REST API/TOD
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/tod/get/trace
+- key: protocol_tod_gettime
+  name: Retrieve TOD time
+  description: Retrive time from server
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show TOD return
+  - name: server_addr
+    type: text
+    description: serverAddr
+  - name: port_num
+    type: integer
+    description: portNum
+  - name: script_name
+    type: text
+    description: scriptName
+  - name: time_sec
+    type: integer
+    description: timeSec
+  - name: num_retries
+    type: integer
+    description: numRetries
+  folder: MIMIC REST API/TOD
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/tod/gettime/server/{{server_addr}}/port/{{port_num}}/script/{{script_name}}/timeout/{{time_sec}}/retries/{{num_retries}}
+- key: protocol_tod_set_config
+  name: Set the agent's TOD configuration
+  description: Agent's TOD configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the TOD configuration
+  - name: argument
+    type: text
+    description: Parameter to set the TOD configuration
+  - name: value
+    type: text
+    description: Value to set the TOD configuration
+  folder: MIMIC REST API/TOD
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/tod/set/config/{{argument}}/{{value}}
+- key: protocol_tod_set_trace
+  name: Set the agent's TOD traffic tracing
+  description: 1 to enable, 0 to disable
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the TOD tracing
+  - name: enable_or_not
+    type: text
+    description: Value to set the TOD tracing
+  folder: MIMIC REST API/TOD
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/tod/set/trace/{{enable_or_not}}
+- key: protocol_web_get_args
+  name: Show the agent's WEB argument structure
+  description: Agent's WEB configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the WEB argument structure
+  folder: MIMIC REST API/WEB
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/web/get/args
+- key: protocol_web_get_config
+  name: Show the agent's WEB configuration
+  description: Agent's WEB configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the WEB configuration
+  folder: MIMIC REST API/WEB
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/web/get/config
+- key: protocol_web_get_statistics
+  name: Show the agent's WEB statistics
+  description: Statistics of fields indicated in the headers
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show WEB statistics
+  folder: MIMIC REST API/WEB
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/web/get/statistics
+- key: protocol_web_get_trace
+  name: Show the agent's WEB traffic tracing
+  description: Trace 1 means enabled, 0 means not
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show whether WEB tracing is enabled
+  folder: MIMIC REST API/WEB
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/web/get/trace
+- key: protocol_web_port_add
+  name: Add the agent's WEB port
+  description: Add port
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to add WEB port
+  - name: port
+    type: integer
+    description: TCP port
+  folder: MIMIC REST API/WEB
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mimic/agent/{{agent_num}}/protocol/msg/web/port/add/{{port}}
+- key: protocol_web_port_exists
+  name: Show the agent's WEB port
+  description: Check the port. 1 means existing, 0 means not
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show WEB configuration
+  - name: port
+    type: integer
+    description: TCP port
+  folder: MIMIC REST API/WEB
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/msg/web/port/exists/{{port}}
+- key: protocol_web_port_remove
+  name: Remove the agent's WEB port
+  description: Remove port
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to remove WEB port
+  - name: port
+    type: integer
+    description: TCP port
+  folder: MIMIC REST API/WEB
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mimic/agent/{{agent_num}}/protocol/msg/web/port/remove/{{port}}
+- key: protocol_web_port_set
+  name: Set the agent's WEB port attribute
+  description: Set port
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set WEB port
+  - name: port
+    type: integer
+    description: TCP port
+  - name: protocol
+    type: text
+    description: Encryption or related protocol
+  - name: version
+    type: text
+    description: Encryption or related protocol version
+  folder: MIMIC REST API/WEB
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /mimic/agent/{{agent_num}}/protocol/msg/web/port/set/{{port}}/{{protocol}}/{{version}}
+- key: protocol_web_port_start
+  name: Start the agent's WEB port
+  description: Start port
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to start WEB port
+  - name: port
+    type: integer
+    description: TCP port
+  folder: MIMIC REST API/WEB
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/web/port/start/{{port}}
+- key: protocol_web_port_stop
+  name: Stop the agent's WEB port
+  description: Stop port
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to stop WEB port
+  - name: port
+    type: integer
+    description: TCP port
+  folder: MIMIC REST API/WEB
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/web/port/stop/{{port}}
+- key: protocol_web_set_config
+  name: Set the agent's WEB configuration
+  description: Agent's WEB configuration with port,rule,prompt,paging_prompt,userdb,keymap
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the WEB configuration
+  - name: argument
+    type: text
+    description: Parameter to set the WEB configuration
+  - name: value
+    type: text
+    description: Value to set the WEB configuration
+  folder: MIMIC REST API/WEB
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/web/set/config/{{argument}}/{{value}}
+- key: protocol_web_set_trace
+  name: Set the agent's WEB traffic tracing
+  description: 1 to enable, 0 to disable
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the WEB tracing
+  - name: enable_or_not
+    type: text
+    description: Value to set the WEB tracing
+  folder: MIMIC REST API/WEB
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/protocol/msg/web/set/trace/{{enable_or_not}}
+- key: protocol_get_config
+  name: Returns the protocol's configuration.
+  description: Returns the protocol's configuration.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the protocol configuration
+  - name: prot
+    type: text
+    description: Protocol to show configuration
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/protocol/{{prot}}/get/config
+- key: reload
+  name: Reload the current agent.
+  description: >-
+    This only works for halted agents. The net effect is the same as restarting an
+    agent (ie. stop, start, halt), but without disconnecting the network (and thus
+    existing connections).
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the primary IP
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/reload
+- key: agent_remove
+  name: Remove the current agent.
+  description: >-
+    For speed, this operation will complete asynchronously. The same
+    synchronization considerations apply as in /mimic/agent/start.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the primary IP
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mimic/agent/{{agent_num}}/remove
+- key: resume
+  name: Resume the current agent.
+  description: Resume the current agent.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the primary IP
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/resume
+- key: save
+  name: Save agent MIB values.
+  description: Save agent MIB values.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to save
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/save
+- key: set_delay
+  name: one-way transit delay in msec
+  description: The minimum granularity is 10 msec.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the delay time
+  - name: delay
+    type: integer
+    description: Delay time of the agent
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/set/delay/{{delay}}
+- key: set_drops
+  name: drop rate (every N-th PDU)
+  description: 0 means no drops
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the drop rate
+  - name: drops
+    type: integer
+    description: Drop rate of the agent
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/set/drops/{{drops}}
+- key: set_host
+  name: host address of the agent. (set_host)
+  description: >-
+    Currently, only IPv4 addresses are allowed as the main address of the agent,
+    but both IPv4 and IPv6 addresses are allowed as IP aliases for the agent.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the primary IP
+  - name: host
+    type: text
+    description: Primary IP of the agent
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/set/host/{{host}}
+- key: set_inform_timeout
+  name: timeout in seconds for retransmitting INFORM PDUs
+  description: >-
+    The agent will retransmit INFORM PDUs at this interval until it has received a
+    reply from the manager.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the timeout setting
+  - name: inform_timeout
+    type: integer
+    description: Tmeout setting
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/set/inform_timeout/{{inform_timeout}}
+- key: set_interface
+  name: network interface card for the agent
+  description: network interface card for the agent
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the primary interface
+  - name: interface
+    type: text
+    description: Primary interface of the agent
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/set/interface/{{interface}}
+- key: set_mask
+  name: subnet mask of the agent. (set_mask)
+  description: subnet mask of the agent.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the primary IP address mask
+  - name: mask
+    type: text
+    description: Mask to set for the agent primary IP address
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/set/mask/{{mask}}
+- key: set_mibs
+  name: set of MIBs, simulations and scenarios (set_mibs)
+  description: set of MIBs, simulations and scenarios
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the MIB triplets
+  - name: body
+    type: json
+    description: JSON body.
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/set/mibs
+    body: "{{body}}"
+- key: set_oiddir
+  name: MIB directory of the agent. (set_oiddir)
+  description: MIB directory of the agent.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the directory path
+  - name: oiddir
+    type: text
+    description: Directory path for the agent
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/set/oiddir/{{oiddir}}
+- key: set_owner
+  name: owner of the agent
+  description: owner of the agent
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the owner
+  - name: owner
+    type: text
+    description: Owner of the agent
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/set/owner/{{owner}}
+- key: set_pdusize
+  name: maximum PDU size
+  description: The limit for this configurable is 65536
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the PDU size
+  - name: pdusize
+    type: integer
+    description: PDU size setting for the agent
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/set/pdusize/{{pdusize}}
+- key: set_port
+  name: port number (set_port)
+  description: port number
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the primary SNMP port
+  - name: port
+    type: integer
+    description: Primary SNMP port of the agent
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/set/port/{{port}}
+- key: set_privdir
+  name: private directory of the agent. (set_privdir)
+  description: private directory of the agent.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the directory path
+  - name: privdir
+    type: text
+    description: Directory path for the agent
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/set/privdir/{{privdir}}
+- key: set_protocols
+  name: protocols supported by agent as a comma-separated list
+  description: protocols supported by agent as a comma-separated list
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the protocols arrary
+  - name: body
+    type: json
+    description: JSON body.
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/set/protocol
+    body: "{{body}}"
+- key: set_read_community
+  name: read community string (set_read_community)
+  description: read community string
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the SNMP read community string
+  - name: read
+    type: text
+    description: SNMP read community string
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/set/read/{{read}}
+- key: set_starttime
+  name: relative start time (set_starttime)
+  description: relative start time
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the relative start time
+  - name: start
+    type: integer
+    description: Relative start time of the agent
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/set/start/{{start}}
+- key: set_trace
+  name: SNMP PDU tracing (set_trace)
+  description: SNMP PDU tracing
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set trace setting
+  - name: trace
+    type: integer
+    description: Trace setting for the agent
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/set/trace/{{trace}}
+- key: set_validate
+  name: SNMP SET validation policy
+  description: >-
+    Is a bitmask in which with the following bits (from LSB) check for type,
+    length, range, access. A default value of 65535 does all validation checking.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the bitmask integer
+  - name: validate
+    type: integer
+    description: Bitmask integer to set
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/set/validate/{{validate}}
+- key: set_write_community
+  name: write community string (set_write_community)
+  description: write community string
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to set the SNMP write community string
+  - name: write
+    type: text
+    description: SNMP write community string
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/set/write/{{write}}
+- key: start
+  name: Start the current agent.
+  description: >-
+    For speed, this operation will complete asynchronously. A successful return
+    from this command means the starting of the agent is in progress. If you need to
+    rely on the agent to have completed startup, you should wait for it's state to
+    become RUNNING.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the primary IP
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/start
+- key: stop
+  name: Show the agent's primary IP address
+  description: Agent primary IP address
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the primary IP
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/stop
+- key: agent_store_copy
+  name: This command copies the variable store from the other agent to this agent.
+  description: This command copies the variable store from the other agent to this agent.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  - name: other_agent
+    type: integer
+    description: Agent of the value space
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/store/copy/{{other_agent}}
+- key: agent_store_exists
+  name: >-
+    This command can be used as a predicate to ascertain the existence of a given
+    variable.
+  description: It returns "1" if the variable exists, else "0".
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  - name: var
+    type: text
+    description: Variable name
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/store/exists/{{var}}
+- key: agent_store_get
+  name: Fetches the value associated with a variable.
+  description: The value will be returned as a string (like all Tcl values).
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  - name: var
+    type: text
+    description: Variable name
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/store/get/{{var}}
+- key: agent_store_list
+  name: This command will return the list of variables in the said scope.
+  description: >-
+    The list will be a Tcl format list with curly braces "{}" around each list
+    element. These elements in turn are space separated.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/store/list
+- key: agent_store_lreplace
+  name: >-
+    These commands treat the variable as a list, and allow to replace an entry in
+    the list at the specified index with the specified value. The variable…
+  description: >-
+    These commands treat the variable as a list, and allow to replace an entry in
+    the list at the specified index with the specified value. The variable has to
+    already exist.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  - name: var
+    type: text
+    description: Variable name
+  - name: index
+    type: integer
+    description: Index
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/store/lreplace/{{var}}/{{index}}
+    body: "{{body}}"
+- key: agent_store_persists
+  name: >-
+    This command can be used as a predicate to ascertain the persistence of a given
+    variable.
+  description: It returns "1" if the variable is persistent, else "0".
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  - name: var
+    type: text
+    description: Variable name
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/store/persists/{{var}}
+- key: agent_store_set
+  name: >-
+    These commands allow the creation of a new variable, or changing an existing
+    value.
+  description: >-
+    The append sub-command will append the value to an existing variable, or create
+    a new one. The set sub-command will overwrite an existing variable, or create a
+    new one. The optional persist flag can be used to indicate if the variable is to
+    be persistent as described above. By default a value of '0' will be implied for
+    the persist flag. To avoid mistakes, for existing variables the persist flag can
+    only be set. If you want to reset it, you first need to unset the variable.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  - name: var
+    type: text
+    description: Variable name
+  - name: persist
+    type: integer
+    description: Persistent setting
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/store/set/{{var}}/{{persist}}
+    body: "{{body}}"
+- key: agent_store_unset
+  name: Deletes a variable which is currently defined.
+  description: This will cleanup persistent variables if needed
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  - name: var
+    type: text
+    description: Variable name
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/store/unset/{{var}}
+- key: add_timer_script
+  name: >-
+    Add a new timer script to be executed at specified interval (in msec) with the
+    specified argument.
+  description: >-
+    Add a new timer script to be executed at specified interval (in msec) with the
+    specified argument.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the timer script list
+  - name: script
+    type: text
+    description: Script name
+  - name: interval
+    type: integer
+    description: Interval in msec
+  - name: arg
+    type: text
+    description: Arguments to the script
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mimic/agent/{{agent_num}}/timer/script/add/{{script}}/{{interval}}/{{arg}}
+- key: del_timer_script
+  name: Remove a timer script from the execution list.
+  description: >-
+    The first scheduled script that matches the script name, and optionally the
+    interval and argument will be deleted.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the timer script list
+  - name: script
+    type: text
+    description: Script name
+  - name: interval
+    type: integer
+    description: Interval in msec
+  - name: arg
+    type: text
+    description: Arguments to the script
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mimic/agent/{{agent_num}}/timer/script/delete/{{script}}/{{interval}}/{{arg}}
+- key: list_timer_scripts
+  name: List the timer scripts currently running along with the their intervals.
+  description: >-
+    The command mimic timer script list lists global timer scripts, the command
+    /mimic/timer/script/{agentNum}/list is the per-agent equivalent NOTE Global timer
+    scripts run globally but within them you can address individual agents using
+    {agentNum}. To schedule timerscripts for an individual agent, use
+    /mimic/timer/script/{agentNum}.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to return the timer script list
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/timer/script/list
+- key: trap_config_add
+  name: Add a trap destination to the set of destinations.
+  description: Add a trap destination to the set of destinations.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to add the destination
+  - name: ip
+    type: text
+    description: IP of the destination
+  - name: port
+    type: integer
+    description: port of the destination
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mimic/agent/{{agent_num}}/trap/config/add/{{ip}}/{{port}}
+- key: trap_config_del
+  name: Remove a trap destination from the set of destinations.
+  description: Remove a trap destination from the set of destinations.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to delete the destination
+  - name: ip
+    type: text
+    description: IP of the destination
+  - name: port
+    type: integer
+    description: port of the destination
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mimic/agent/{{agent_num}}/trap/config/delete/{{ip}}/{{port}}
+- key: trap_config_list
+  name: List the set of trap destinations for this agent instance.
+  description: >-
+    Each trap destination is identified with an IP address and a port number. The
+    default port number is the standard SNMP trap port 162.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the IP alias list
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/trap/config/list
+- key: trap_list
+  name: List the outstanding asynchronous traps for this agent instance.
+  description: List the outstanding asynchronous traps for this agent instance.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to list the traps
+  folder: MIMIC REST API/Agent
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/trap/list
+- key: add
+  name: Add an entry to a table.
+  description: >-
+    The object needs to specify the MIB object with the INDEX clause, usually an
+    object whose name ends with Entry.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  - name: object
+    type: text
+    description: Object (column) of the table in the agent's value space
+  - name: instance
+    type: text
+    description: Object (column) of the table in the agent's value space
+  folder: MIMIC REST API/Valuespace
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mimic/agent/{{agent_num}}/value/add/{{object}}/{{instance}}
+- key: eval_value
+  name: >-
+    Evaluate the values of the specified instance instance for each specified MIB
+    object object and return it as it would through SNMP requests.
+  description: >-
+    Evaluate the values of the specified instance instance for each specified MIB
+    object object and return it as it would through SNMP requests.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  - name: object
+    type: text
+    description: >-
+      Single instance object or object (column) of the table in the agent's value
+      space.
+  - name: instance
+    type: text
+    description: Row of the table in the agent's value space. 0 for single instance objects
+  folder: MIMIC REST API/Valuespace
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/value/eval/{{object}}/{{instance}}
+- key: get_value
+  name: Get a variable in the Value Space.
+  description: Get a variable in the Value Space.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  - name: object
+    type: text
+    description: Object (column) of the table in the agent's value space
+  - name: instance
+    type: text
+    description: Object (column) of the table in the agent's value space
+  - name: variable
+    type: text
+    description: Object (column) of the table in the agent's value space
+  folder: MIMIC REST API/Valuespace
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/value/get/{{object}}/{{instance}}/{{variable}}
+- key: get_info
+  name: >-
+    Return the syntactical information for the specified object, such as type,
+    size, range, enumerations, and ACCESS.
+  description: >-
+    Return the syntactical information for the specified object, such as type,
+    size, range, enumerations, and ACCESS.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the information of the object
+  - name: object
+    type: text
+    description: Object
+  folder: MIMIC REST API/Valuespace
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/value/info/{{object}}
+- key: get_instances
+  name: Display the MIB object instances for the specified object.
+  description: This enables MIB browsing of the MIB on the current agent.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  - name: object
+    type: text
+    description: Object (column) of the table in the agent's value space
+  folder: MIMIC REST API/Valuespace
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/value/instances/{{object}}
+- key: get_objects
+  name: Display the MIB objects below the current position
+  description: >-
+    This command is similar to the ls or dir operating system commands to list
+    filesystem directories.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the OID branches
+  - name: oid
+    type: text
+    description: Current OID
+  folder: MIMIC REST API/Valuespace
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/value/list/{{oid}}
+- key: meval_value
+  name: >-
+    Evaluate the values of the specified instance instance for each specified MIB
+    object object and return it as it would through SNMP requests. (meval_value)
+  description: >-
+    Evaluate the values of the specified instance instance for each specified MIB
+    object object and return it as it would through SNMP requests.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  - name: obj_ins_array
+    type: text
+    description: Multiple objects or object (column) of the table in the agent's value space.
+  folder: MIMIC REST API/Valuespace
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/value/meval/{{obj_ins_array}}
+- key: mget_value
+  name: Get multiple variables in the Value Space.
+  description: >-
+    This is a performance optimization of the mimic value get command, to be used
+    when many variables are requested.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  - name: obj_ins_var_array
+    type: text
+    description: Multiple objects or object (column) of the table in the agent's value space.
+  folder: MIMIC REST API/Valuespace
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/value/mget/{{obj_ins_var_array}}
+- key: get_mib
+  name: Return the MIB that defines the specified object.
+  description: >-
+    This will only return a MIB name if the object is unmistakeably defined in a
+    MIB.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the MIB
+  - name: object
+    type: text
+    description: Object
+  folder: MIMIC REST API/Valuespace
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/value/mib/{{object}}
+- key: mset_value
+  name: Set multiple variables in the Value Space.
+  description: >-
+    This is a performance optimization of the mimic value set command, to be used
+    when many variables are to be set.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: MIMIC REST API/Valuespace
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/value/mset
+    body: "{{body}}"
+- key: munset_value
+  name: Unset multiple variables in the Value Space
+  description: >-
+    This is a performance optimization of the mimic value unset command, to be used
+    when many variables are to be unset.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: MIMIC REST API/Valuespace
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/value/munset
+    body: "{{body}}"
+- key: get_name
+  name: Return the symbolic name of the specified object identifier.
+  description: Return the symbolic name of the specified object identifier.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the object
+  - name: oid
+    type: text
+    description: OID
+  folder: MIMIC REST API/Valuespace
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/value/name/{{oid}}
+- key: get_oid
+  name: Return the numeric OID of the specified object.
+  description: Return the numeric OID of the specified object.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent to show the OID
+  - name: object
+    type: text
+    description: Object
+  folder: MIMIC REST API/Valuespace
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/value/oid/{{object}}
+- key: remove
+  name: Remove an entry from a table.
+  description: >-
+    The object needs to specify the MIB object with the INDEX clause, usually an
+    object whose name ends with Entry.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  - name: object
+    type: text
+    description: Object (column) of the table in the agent's value space
+  - name: instance
+    type: text
+    description: Object (column) of the table in the agent's value space
+  folder: MIMIC REST API/Valuespace
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mimic/agent/{{agent_num}}/value/remove/{{object}}/{{instance}}
+- key: set_value
+  name: Set a variable in the Value Space.
+  description: >-
+    NOTE to set a binary string value, specify a string starting with \\x followed
+    by pairs of hexadecimal digits, eg. "\\x 01 23 45". This command also assigns
+    SNMP PDU action scripts for GET* and SET requests on a MIB object. The instance
+    parameter must be 0. The following variables enable actions, g - The specified TCL
+    script will be run on GET or GETNEXT requests. It has to exist under the simulation
+    directory. s - The specified script will be run on SET requests. It has to exist
+    under the simu…
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  - name: object
+    type: text
+    description: >-
+      Single instance object or object (column) of the table in the agent's value
+      space.
+  - name: instance
+    type: text
+    description: Row of the table in the agent's value space. 0 for single instance objects
+  - name: variable
+    type: text
+    description: Variable
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: MIMIC REST API/Valuespace
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/value/set/{{object}}/{{instance}}/{{variable}}
+    body: "{{body}}"
+- key: split_oid
+  name: Split the numerical OID into the object OID and instance OID.
+  description: This is useful if you have an OID which is a combination of object and instance.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  - name: oid
+    type: text
+    description: OID
+  folder: MIMIC REST API/Valuespace
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/value/split/{{oid}}
+- key: get_state
+  name: Get the state of a MIB object object.
+  description: >-
+    To disable traversal into a MIB object and any subtree underneath, set the
+    state to 0, else set the state to 1.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  - name: object
+    type: text
+    description: Object
+  folder: MIMIC REST API/Valuespace
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/value/state/get/{{object}}
+- key: set_state
+  name: Set the state of a MIB object object
+  description: >-
+    To disable traversal into a MIB object and any subtree underneath, set the
+    state to 0, else set the state to 1.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  - name: object
+    type: text
+    description: Object
+  - name: state
+    type: integer
+    description: State
+  folder: MIMIC REST API/Valuespace
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/value/state/set/{{object}}/{{state}}
+- key: unset_value
+  name: Unset a variable in the Value Space in order to free its memory.
+  description: Only variables that have previously been set can be unset.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  - name: object
+    type: text
+    description: >-
+      Single instance object or object (column) of the table in the agent's value
+      space.
+  - name: instance
+    type: text
+    description: Row of the table in the agent's value space. 0 for single instance objects
+  - name: variable
+    type: text
+    description: Variable
+  folder: MIMIC REST API/Valuespace
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/agent/{{agent_num}}/value/unset/{{object}}/{{instance}}/{{variable}}
+- key: get_variables
+  name: >-
+    Display the variables for the specified instance instance for the specified MIB
+    object object
+  description: This enables variable browsing of the MIB on the current agent.
+  params:
+  - name: agent_num
+    type: integer
+    description: Agent of the value space
+  - name: object
+    type: text
+    description: >-
+      Single instance object or object (column) of the table in the agent's value
+      space.
+  - name: instance
+    type: text
+    description: Row of the table in the agent's value space. 0 for single instance objects
+  folder: MIMIC REST API/Valuespace
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/agent/{{agent_num}}/value/variables/{{object}}/{{instance}}
+- key: cfg_new
+  name: Clear the lab configuration.
+  description: Clear the lab configuration.
+  params:
+  - name: first_agent_num
+    type: integer
+    description: Agent number to start clearing
+  - name: last_agent_num
+    type: integer
+    description: Agent number to end the clearing
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/clear/{{first_agent_num}}/{{last_agent_num}}
+- key: get_active_data_list
+  name: >-
+    The list of {agentnum {statistics}} for agents that are currently active and
+    whose statistics have changed since the last invocation of this command.
+  description: This list is guaranteed to be sorted into increasing order.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/get/active_data_list
+- key: get_active_list
+  name: The list of {agentnum} that are currently active (running or paused).
+  description: This list is guaranteed to be sorted into increasing order.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/get/active_list
+- key: get_cfgfile
+  name: The currently loaded lab configuration file for the particular user.
+  description: >-
+    In the case of multi-user access this command returns a different configuration
+    file loaded for each user.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/get/cfgfile
+- key: get_cfg_file_changed
+  name: >-
+    This predicate indicates if the currently loaded agent configuration file has
+    changed.
+  description: >-
+    Whether the loaded agent configuration file has changed since the last time
+    this predicate was queried. This allows for a client to detect agent configuration
+    changes and to synchronize those changes from the MIMIC daemon.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/get/cfgfile_changed
+- key: get_changed_config_list
+  name: The list of {agentnum} for which a configurable parameter changed.
+  description: >-
+    This list contains at most 5000 agent(s), and is guaranteed to be sorted into
+    increasing order.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/get/changed_config_list
+- key: get_changed_state_list
+  name: The list of {agentnum state} for which the state changed.
+  description: >-
+    This list contains at most 5000 agent(s), and is guaranteed to be sorted into
+    increasing order.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/get/changed_state_list
+- key: get_clients
+  name: The number of clients currently connected to the daemon.
+  description: The number of clients currently connected to the daemon.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/get/clients
+- key: get_configured_list
+  name: The list of {agentnum} that are currently configured.
+  description: This list is guaranteed to be sorted into increasing order.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/get/configured_list
+- key: get_interfaces
+  name: The set of network interfaces that can be used for simulations.
+  description: The set of network interfaces that can be used for simulations.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/get/interfaces
+- key: get_last
+  name: The last configured agent instance.
+  description: The last configured agent instance.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/get/last
+- key: get_log
+  name: The current log file for the Simulator.
+  description: The current log file for the Simulator.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/get/log
+- key: get_max
+  name: The maximum number of agent instances.
+  description: The maximum number of agent instances.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/get/max
+- key: get_netaddr
+  name: The network address of the host where the MIMIC simulator is running.
+  description: The network address of the host where the MIMIC simulator is running.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/get/netaddr
+- key: get_netdev
+  name: The default network device to be used for agent addresses.
+  description: >-
+    The default network device to be used for agent addresses if the interface is
+    not explicitly specified for an agent.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/get/netdev
+- key: get_product
+  name: The product number that is licensed.
+  description: The product number that is licensed.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/get/product
+- key: get_daemon_protocols
+  name: The set of protocols supported by the Simulator.
+  description: The set of protocols supported by the Simulator.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/get/protocols
+- key: get_return
+  name: The return mode.
+  description: >-
+    The OpenAPI daemon operates in two modes, nocatch, where error returns from
+    MIMIC operations return error; or catch, where the TCL catch semantics are used
+    (these are similar to C++ exceptions)
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/get/return
+- key: get_version
+  name: The version of the MIMIC command interface.
+  description: The version of the MIMIC command interface.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/get/version
+- key: cfg_load
+  name: Load the lab configuration file file.
+  description: >-
+    Load agents in cfgFile from firstAgentNum to lastAgentNum on startAgentNum of
+    current configuration
+  params:
+  - name: cfg_file
+    type: text
+    description: MIMIC agent configuration file to load
+  - name: first_agent_num
+    type: integer
+    description: Agent number in cfgFile to start the loading
+  - name: last_agent_num
+    type: integer
+    description: Agent number in cfgFile to end the loading
+  - name: start_agent_num
+    type: integer
+    description: Agent number in current configuration to start placing the new agents
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /mimic/load/{{cfg_file}}/{{first_agent_num}}/{{last_agent_num}}/{{start_agent_num}}
+- key: mget_info
+  name: >-
+    Get multiple sets of information about MIMIC, where infoArray is one of the
+    parameters defined in the mimic get command.
+  description: >-
+    Get multiple sets of information about MIMIC, where infoArray is one of the
+    parameters defined in the mimic get command.
+  params:
+  - name: info_array
+    type: text
+    description: Multiple strings of info.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/mget/{{info_array}}
+- key: protocol_coap_get_stats_hdr
+  name: Show the COAP statistics headers
+  description: The headers of statistics fields
+  folder: MIMIC REST API/COAP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/protocol/msg/coap/get/stats_hdr
+- key: protocol_dhcp_get_stats_hdr
+  name: Show the DHCP statistics headers
+  description: The headers of statistics fields
+  folder: MIMIC REST API/DHCP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/protocol/msg/dhcp/get/stats_hdr
+- key: protocol_ipmi_get_stats_hdr
+  name: Show the IPMI statistics headers
+  description: The headers of statistics fields
+  folder: MIMIC REST API/IPMI
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/protocol/msg/ipmi/get/stats_hdr
+- key: protocol_mqtt_get_stats_hdr
+  name: Show the MQTT statistics headers
+  description: The headers of statistics fields
+  folder: MIMIC REST API/MQTT
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/protocol/msg/mqtt/get/stats_hdr
+- key: protocol_netflow_get_stats_hdr
+  name: Show the NETFLOW statistics headers
+  description: The headers of statistics fields
+  folder: MIMIC REST API/NETFLOW
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/protocol/msg/netflow/get/stats_hdr
+- key: protocol_proxy_get_stats_hdr
+  name: Show the PROXY statistics headers
+  description: The headers of statistics fields
+  folder: MIMIC REST API/PROXY
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/protocol/msg/proxy/get/stats_hdr
+- key: protocol_sflow_get_stats_hdr
+  name: Show the SFLOW statistics headers
+  description: The headers of statistics fields
+  folder: MIMIC REST API/SFLOW
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/protocol/msg/sflow/get/stats_hdr
+- key: protocol_snmptcp_get_stats_hdr
+  name: Show the SNMPTCP statistics headers
+  description: The headers of statistics fields
+  folder: MIMIC REST API/SNMPTCP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/protocol/msg/snmptcp/get/stats_hdr
+- key: protocol_ssh_get_stats_hdr
+  name: Show the SSH statistics headers
+  description: The headers of statistics fields
+  folder: MIMIC REST API/SSH
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/protocol/msg/ssh/get/stats_hdr
+- key: protocol_syslog_get_stats_hdr
+  name: Show the SYSLOG statistics headers
+  description: The headers of statistics fields
+  folder: MIMIC REST API/SYSLOG
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/protocol/msg/syslog/get/stats_hdr
+- key: protocol_telnet_get_stats_hdr
+  name: Show the TELNET statistics headers
+  description: The headers of statistics fields
+  folder: MIMIC REST API/TELNET
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/protocol/msg/telnet/get/stats_hdr
+- key: protocol_tftp_get_stats_hdr
+  name: Show the TFTP statistics headers
+  description: The headers of statistics fields
+  folder: MIMIC REST API/TFTP
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/protocol/msg/tftp/get/stats_hdr
+- key: protocol_tod_get_stats_hdr
+  name: Show the TOD statistics headers
+  description: The headers of statistics fields
+  folder: MIMIC REST API/TOD
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/protocol/msg/tod/get/stats_hdr
+- key: protocol_web_get_stats_hdr
+  name: Show the WEB statistics headers
+  description: The headers of statistics fields
+  folder: MIMIC REST API/WEB
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/protocol/msg/web/get/stats_hdr
+- key: cfg_save
+  name: Save the lab configuration.
+  description: Save the lab configuration.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/save
+- key: cfg_saveas
+  name: Save the lab configuration in file.
+  description: Save the lab configuration in file.
+  params:
+  - name: cfg_file
+    type: text
+    description: MIMIC agent configuration file to save
+  - name: first_agent_num
+    type: integer
+    description: Agent number in cfgFile to start the loading
+  - name: last_agent_num
+    type: integer
+    description: Agent number in cfgFile to end the loading
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/saveas/{{cfg_file}}/{{first_agent_num}}/{{last_agent_num}}
+- key: set_log
+  name: The current log file for the Simulator. (set_log)
+  description: The current log file for the Simulator.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/set/log
+    body: "{{body}}"
+- key: set_netdev
+  name: >-
+    The network address of the host where the MIMIC simulator is running.
+    (set_netdev)
+  description: The network address of the host where the MIMIC simulator is running.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/set/netdev
+- key: store_save
+  name: >-
+    This operation flushes all global objects which need to be made persistent to
+    disk.
+  description: >-
+    The MIMIC daemon caches persistent objects and their changes, and writes them
+    to disk at program termination. If it were to crash, these changes would be lost.
+    This operation allows to checkpoint the cache, ie. write changes to persistent
+    objects to disk. To save the lab configuration with per-agent persistent
+    information the mimic save operation needs to be used.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/set/persistent
+- key: start_all_agents
+  name: Start MIMIC.
+  description: Start MIMIC.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/start
+- key: stop_all_agents
+  name: Stop MIMIC.
+  description: Stop MIMIC.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/stop
+- key: store_exists
+  name: >-
+    This command can be used as a predicate to ascertain the existence of a given
+    variable. (store_exists)
+  description: It returns "1" if the variable exists, else "0".
+  params:
+  - name: var
+    type: text
+    description: Variable name
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/store/exists/{{var}}
+- key: store_get
+  name: Fetches the value associated with a variable. (store_get)
+  description: The value will be returned as a string (like all Tcl values).
+  params:
+  - name: var
+    type: text
+    description: Variable name
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/store/get/{{var}}
+- key: store_list
+  name: This command will return the list of variables in the said scope. (store_list)
+  description: >-
+    The list will be a Tcl format list with curly braces "{}" around each list
+    element. These elements in turn are space separated.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/store/list
+- key: store_lreplace
+  name: >-
+    These commands treat the variable as a list, and allow to replace an entry in
+    the list at the specified index with the specified value. The variable…
+    (store_lreplace)
+  description: >-
+    These commands treat the variable as a list, and allow to replace an entry in
+    the list at the specified index with the specified value. The variable has to
+    already exist.
+  params:
+  - name: var
+    type: text
+    description: Variable name
+  - name: index
+    type: integer
+    description: Index
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/store/lreplace/{{var}}/{{index}}
+    body: "{{body}}"
+- key: store_persists
+  name: >-
+    This command can be used as a predicate to ascertain the persistence of a given
+    variable. (store_persists)
+  description: It returns "1" if the variable is persistent, else "0".
+  params:
+  - name: var
+    type: text
+    description: Variable name
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/store/persists/{{var}}
+- key: store_set
+  name: Set the variable store for the global storage
+  description: Persist 1 means persistent , 0 means non-persistent
+  params:
+  - name: var
+    type: text
+    description: Variable name
+  - name: persist
+    type: integer
+    description: Persistent setting
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/store/set/{{var}}/{{persist}}
+    body: "{{body}}"
+- key: store_unset
+  name: Deletes a variable which is currently defined. (store_unset)
+  description: This will cleanup persistent variables if needed
+  params:
+  - name: var
+    type: text
+    description: Variable name
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/store/unset/{{var}}
+- key: terminate
+  name: Terminate the MIMIC daemon.
+  description: Terminate the MIMIC daemon.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mimic/terminate
+- key: add_daemon_timer_script
+  name: >-
+    Add a new timer script to be executed at specified interval (in msec) with the
+    specified argument. (add_daemon_timer_script)
+  description: >-
+    Add a new timer script to be executed at specified interval (in msec) with the
+    specified argument.
+  params:
+  - name: script
+    type: text
+    description: Script name
+  - name: interval
+    type: integer
+    description: Interval in msec
+  - name: arg
+    type: text
+    description: Arguments to the script
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mimic/timer/script/add/{{script}}/{{interval}}/{{arg}}
+- key: del_daemon_timer_script
+  name: Remove a timer script from the execution list. (del_daemon_timer_script)
+  description: >-
+    The first scheduled script that matches the script name, and optionally the
+    interval and argument will be deleted.
+  params:
+  - name: script
+    type: text
+    description: Script name
+  - name: interval
+    type: integer
+    description: Interval in msec
+  - name: arg
+    type: text
+    description: Arguments to the script
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mimic/timer/script/delete/{{script}}/{{interval}}/{{arg}}
+- key: list_daemon_timer_scripts
+  name: >-
+    List the timer scripts currently running along with the their intervals.
+    (list_daemon_timer_scripts)
+  description: >-
+    The command mimic timer script list lists global timer scripts, the command
+    /mimic/timer/script/{agentNum}/list is the per-agent equivalent NOTE Global timer
+    scripts run globally but within them you can address individual agents using
+    {agentNum}. To schedule timerscripts for an individual agent, use
+    /mimic/timer/script/{agentNum}.
+  folder: MIMIC REST API/Daemon
+  connector: gambitcomm_local
+  kind: http
+  request:
+    method: get
+    path: /mimic/timer/script/list

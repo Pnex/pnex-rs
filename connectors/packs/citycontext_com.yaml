@@ -1,0 +1,44 @@
+key: citycontext_com
+name: citycontext.com
+version: "0.1.0"
+connectors:
+- name: citycontext_com
+  kind: rest
+  host: api.citycontext.com
+  port: 80
+  tls: false
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: by_postcode
+  name: Query by postcode
+  params:
+  - name: postcode
+    type: text
+    description: Postcode
+  - name: school_search_radius
+    type: integer
+    optional: true
+    description: Search radius for schools, in metres, between 100 and 4000
+  - name: park_search_radius
+    type: integer
+    optional: true
+    description: Search radius for parks, in metres, between 100 and 2000
+  folder: City Context/citycontext
+  connector: citycontext_com
+  kind: http
+  request:
+    method: get
+    path: /postcodes/{{postcode}}
+    query:
+      park_search_radius: "{{park_search_radius}}"
+      school_search_radius: "{{school_search_radius}}"
+- key: usage
+  name: Get usage in current month
+  folder: City Context/citycontext
+  connector: citycontext_com
+  kind: http
+  request:
+    method: get
+    path: /usage

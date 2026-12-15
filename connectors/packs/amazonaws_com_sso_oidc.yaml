@@ -1,0 +1,84 @@
+key: amazonaws_com_sso_oidc
+name: amazonaws.com:sso-oidc
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_sso_oidc
+  kind: rest
+  host: oidc.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: register_client
+  name: RegisterClient
+  description: >-
+    Registers a client with IAM Identity Center. This allows clients to initiate
+    device authorization. The output should be persisted for reuse through many
+    authentication requests.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clientName, clientType. Optional: scopes."
+  folder: AWS SSO OIDC
+  connector: amazonaws_com_sso_oidc
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /client/register
+    body: "{{body}}"
+- key: start_device_authorization
+  name: StartDeviceAuthorization
+  description: >-
+    Initiates device authorization by requesting a pair of verification codes from
+    the authorization service.
+  params:
+  - name: client_id
+    type: text
+    description: >-
+      The unique identifier string for the client that is registered with IAM
+      Identity Center. This value should come from the persisted result of the
+      <a>RegisterClient</a> API operation.
+  - name: client_secret
+    type: text
+    description: >-
+      A secret string that is generated for the client. This value should come from
+      the persisted result of the <a>RegisterClient</a> API operation.
+  - name: start_url
+    type: text
+    description: >-
+      The URL for the AWS access portal. For more information, see <a
+      href="https://docs.aws.amazon.com/singlesignon/latest/userguide/using-the-portal.html">Using the
+      AWS access portal</a> in the <i>IAM Identity Center User Guide</i>.
+  folder: AWS SSO OIDC
+  connector: amazonaws_com_sso_oidc
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /device_authorization
+    body:
+      clientId: "{{client_id}}"
+      clientSecret: "{{client_secret}}"
+      startUrl: "{{start_url}}"
+- key: create_token
+  name: CreateToken
+  description: >-
+    Creates and returns an access token for the authorized client. The access token
+    issued will be used to fetch short-term credentials for the assigned roles in
+    the AWS account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clientId, clientSecret, grantType. Optional: code, deviceCode, redirectUri, refreshToken, scope."
+  folder: AWS SSO OIDC
+  connector: amazonaws_com_sso_oidc
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /token
+    body: "{{body}}"

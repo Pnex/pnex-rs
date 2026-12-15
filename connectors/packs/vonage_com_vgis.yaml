@@ -1,0 +1,431 @@
+key: vonage_com_vgis
+name: vonage.com:vgis
+version: "0.1.0"
+connectors:
+- name: vonage_com_vgis
+  kind: rest
+  host: api.vonage.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /t/vbc.prod/vis/v1
+    auth: none
+queries:
+- key: get_user
+  name: User info
+  folder: Vonage Integration Suite/Users
+  connector: vonage_com_vgis
+  kind: http
+  request:
+    method: get
+    path: /self
+- key: get_account
+  name: Account info
+  folder: Vonage Integration Suite/Accounts
+  connector: vonage_com_vgis
+  kind: http
+  request:
+    method: get
+    path: /self/account
+  records: /ucis
+- key: list_calls
+  name: List active calls
+  description: Lists currently active calls
+  params:
+  - name: from_date
+    type: integer
+    optional: true
+    description: Return calls that occurred after this point in time
+  - name: to_date
+    type: integer
+    optional: true
+    description: Return calls that occurred before this point in time
+  - name: direction
+    type: choice
+    values:
+    - INBOUND
+    - OUTBOUND
+    optional: true
+    description: Filter by call direction. For multiple criteria, seperate values by a comma.
+  - name: states
+    type: choice
+    values:
+    - INITIALIZING
+    - RINGING
+    - ACTIVE
+    - HELD
+    - REMOTE_HELD
+    optional: true
+    description: Filter calls by state. For multiple criteria, seperate values by a comma.
+  - name: order
+    type: choice
+    values:
+    - DESC
+    - ASC
+    optional: true
+    description: Sort in either ascending or descending order
+  - name: sort
+    type: text
+    optional: true
+    description: Sort calls by property
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vonage Integration Suite/Calls
+  connector: vonage_com_vgis
+  kind: http
+  request:
+    method: get
+    path: /self/calls
+    query:
+      direction: "{{direction}}"
+      fromDate: "{{from_date}}"
+      order: "{{order}}"
+      sort: "{{sort}}"
+      states: "{{states}}"
+      toDate: "{{to_date}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_call
+  name: Place a call
+  params:
+  - name: phone_number
+    type: text
+    description: Phone number to call
+  folder: Vonage Integration Suite/Calls
+  connector: vonage_com_vgis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /self/calls
+    body:
+      phoneNumber: "{{phone_number}}"
+- key: get_calls_count
+  name: Get calls count
+  params:
+  - name: from_date
+    type: integer
+    optional: true
+    description: Return calls that occurred after this point in time
+  - name: to_date
+    type: integer
+    optional: true
+    description: Return calls that occurred before this point in time
+  - name: direction
+    type: choice
+    values:
+    - INBOUND
+    - OUTBOUND
+    optional: true
+    description: Filter by call direction. For multiple criteria, seperate values by a comma.
+  - name: states
+    type: choice
+    values:
+    - INITIALIZING
+    - RINGING
+    - ACTIVE
+    - HELD
+    - REMOTE_HELD
+    optional: true
+    description: Filter calls by state. For multiple criteria, seperate values by a comma.
+  folder: Vonage Integration Suite/Calls
+  connector: vonage_com_vgis
+  kind: http
+  request:
+    method: get
+    path: /self/calls/count
+    query:
+      direction: "{{direction}}"
+      fromDate: "{{from_date}}"
+      states: "{{states}}"
+      toDate: "{{to_date}}"
+- key: get_roles
+  name: Get a call
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of the call
+  folder: Vonage Integration Suite/Calls
+  connector: vonage_com_vgis
+  kind: http
+  request:
+    method: get
+    path: /self/calls/{{id}}
+- key: destroy_call
+  name: End a call
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of the call
+  folder: Vonage Integration Suite/Calls
+  connector: vonage_com_vgis
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/calls/{{id}}
+- key: call_answer
+  name: Answer call (On supported devices)
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of the call
+  folder: Vonage Integration Suite/Calls
+  connector: vonage_com_vgis
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/calls/{{id}}/answer
+- key: call_hold
+  name: Put call on hold
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of the call
+  folder: Vonage Integration Suite/Calls
+  connector: vonage_com_vgis
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/calls/{{id}}/hold
+- key: call_unold
+  name: Unhold
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of the call
+  folder: Vonage Integration Suite/Calls
+  connector: vonage_com_vgis
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/calls/{{id}}/hold
+- key: call_transfer
+  name: Transfer call
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of the call
+  - name: phone_number
+    type: text
+    description: Phone number to transfer to
+  folder: Vonage Integration Suite/Calls
+  connector: vonage_com_vgis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /self/calls/{{id}}/transfer
+    body:
+      phoneNumber: "{{phone_number}}"
+- key: call_vmtransfer
+  name: Send call to voicemail
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of the call
+  folder: Vonage Integration Suite/Calls
+  connector: vonage_com_vgis
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/calls/{{id}}/vmtransfer
+- key: list_events
+  name: List events
+  params:
+  - name: types
+    type: choice
+    values:
+    - CALL
+    optional: true
+    description: Record type
+  - name: from_date
+    type: integer
+    optional: true
+    description: Return events that occurred after this point in time
+  - name: to_date
+    type: integer
+    optional: true
+    description: Return events that occurred before this point in time
+  - name: direction
+    type: choice
+    values:
+    - INBOUND
+    - OUTBOUND
+    optional: true
+    description: Filter by event direction
+  - name: states
+    type: choice
+    values:
+    - INITIALIZING
+    - RINGING
+    - ACTIVE
+    - HELD
+    - REMOTE_HELD
+    - DETACHED
+    - REJECTED
+    - CANCELLED
+    - ANSWERED
+    - MISSED
+    optional: true
+    description: Filter events by state
+  - name: order
+    type: choice
+    values:
+    - DESC
+    - ASC
+    optional: true
+    description: Sort in either ascending or descending order'
+  - name: sort
+    type: text
+    optional: true
+    description: Sort events by property
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Vonage Integration Suite/Events
+  connector: vonage_com_vgis
+  kind: http
+  request:
+    method: get
+    path: /self/events
+    query:
+      direction: "{{direction}}"
+      fromDate: "{{from_date}}"
+      order: "{{order}}"
+      sort: "{{sort}}"
+      states: "{{states}}"
+      toDate: "{{to_date}}"
+      types: "{{types}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_events_count
+  name: Get events count
+  params:
+  - name: from_date
+    type: integer
+    optional: true
+    description: Return events that occurred after this point in time
+  - name: to_date
+    type: integer
+    optional: true
+    description: Return events that occurred before this point in time
+  - name: direction
+    type: choice
+    values:
+    - INBOUND
+    - OUTBOUND
+    optional: true
+    description: Filter by event direction
+  - name: states
+    type: choice
+    values:
+    - INITIALIZING
+    - RINGING
+    - ACTIVE
+    - HELD
+    - REMOTE_HELD
+    optional: true
+    description: Filter events by state
+  folder: Vonage Integration Suite/Events
+  connector: vonage_com_vgis
+  kind: http
+  request:
+    method: get
+    path: /self/events/count
+    query:
+      direction: "{{direction}}"
+      fromDate: "{{from_date}}"
+      states: "{{states}}"
+      toDate: "{{to_date}}"
+- key: get_event
+  name: Get event
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of the event
+  folder: Vonage Integration Suite/Events
+  connector: vonage_com_vgis
+  kind: http
+  request:
+    method: get
+    path: /self/events/{{id}}
+- key: list_webhooks
+  name: List web hooks
+  folder: Vonage Integration Suite/Webhooks
+  connector: vonage_com_vgis
+  kind: http
+  request:
+    method: get
+    path: /self/webhooks
+- key: create_webhook
+  name: Create a new webhook subscription
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: events, metadataPolicy, signingAlgo, signingKey, url."
+  folder: Vonage Integration Suite/Webhooks
+  connector: vonage_com_vgis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /self/webhooks
+    body: "{{body}}"
+- key: view_webhook
+  name: Get web hook details
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of the webhook
+  folder: Vonage Integration Suite/Webhooks
+  connector: vonage_com_vgis
+  kind: http
+  request:
+    method: get
+    path: /self/webhooks/{{id}}
+- key: destroy_webhook
+  name: Remove a web hook
+  params:
+  - name: id
+    type: text
+    description: Unique identifier of the webhook
+  folder: Vonage Integration Suite/Webhooks
+  connector: vonage_com_vgis
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /self/webhooks/{{id}}
+- key: renew_webhook
+  name: Renews a web hook
+  params:
+  - name: id
+    type: text
+    description: Webhook ID
+  folder: Vonage Integration Suite/Webhooks
+  connector: vonage_com_vgis
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /self/webhooks/{{id}}/renew

@@ -1,0 +1,4614 @@
+key: xtrf_eu
+name: xtrf.eu
+version: "0.1.0"
+connectors:
+- name: xtrf_eu
+  kind: rest
+  host: presentation.s.xtrf.eu
+  port: 443
+  tls: true
+  rest:
+    base_path: /home-api
+    auth: header
+    header_name: X-AUTH-ACCESS-TOKEN
+queries:
+- key: get_all
+  name: >-
+    Lists all client invoices in all statuses (including not ready and drafts) that
+    have been updated since a specific date.
+  description: >-
+    Lists all client invoices in all statuses (including not ready and drafts) that
+    have been updated since a specific date.
+  params:
+  - name: updated_since
+    type: integer
+    optional: true
+    description: only client invoices modified since this timestamp
+  folder: XTRF Home Portal API/Client Invoices
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /accounting/customers/invoices
+    query:
+      updatedSince: "{{updated_since}}"
+- key: create_1
+  name: Creates a new invoice.
+  description: >-
+    Creates a new invoice from tasks. Tasks are grouped by client and currency,
+    therefore multiple invoices can be created.If any of the tasks cannot be invoiced
+    (ie. it is already invoiced, not invoiceable, not associated with a project) then
+    an error is reported.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: prepaymentsIds, tasksIds, type."
+  folder: XTRF Home Portal API/Client Invoices
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounting/customers/invoices
+    body: "{{body}}"
+- key: download_documents
+  name: Generates client invoices' documents.
+  description: Generates client invoices' documents.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ids."
+  folder: XTRF Home Portal API/Client Invoices
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounting/customers/invoices/documents
+    body: "{{body}}"
+- key: get_all_ids
+  name: Returns client invoices' internal identifiers.
+  description: Returns client invoices' internal identifiers.
+  params:
+  - name: updated_since
+    type: integer
+    optional: true
+    description: only client invoices modified since this timestamp
+  folder: XTRF Home Portal API/Client Invoices
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /accounting/customers/invoices/ids
+    query:
+      updatedSince: "{{updated_since}}"
+- key: send_reminders
+  name: Sends reminders. Returns number of sent e-mails.
+  description: Sends reminders. Returns number of sent e-mails.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ids."
+  folder: XTRF Home Portal API/Client Invoices
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounting/customers/invoices/sendReminders
+    body: "{{body}}"
+- key: get_by_id
+  name: Returns client invoice details.
+  description: Returns client invoice details.
+  params:
+  - name: invoice_id
+    type: integer
+    description: client invoice's internal identifier
+  - name: embed
+    type: text
+    optional: true
+    description: list of adittional fields which should be embedded in the response (ie. tasks)
+  folder: XTRF Home Portal API/Client Invoices
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /accounting/customers/invoices/{{invoice_id}}
+    query:
+      embed: "{{embed}}"
+- key: delete_1
+  name: Removes a client invoice.
+  description: Removes a client invoice.
+  params:
+  - name: invoice_id
+    type: integer
+    description: client invoice's internal identifier
+  folder: XTRF Home Portal API/Client Invoices
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounting/customers/invoices/{{invoice_id}}
+- key: get_dates
+  name: Returns dates of a given client invoice.
+  description: Returns dates of a given client invoice.
+  params:
+  - name: invoice_id
+    type: integer
+    description: client invoice's internal identifier
+  folder: XTRF Home Portal API/Client Invoices
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /accounting/customers/invoices/{{invoice_id}}/dates
+- key: get_document
+  name: Generates client invoice document (PDF).
+  description: Generates client invoice document (PDF).
+  params:
+  - name: invoice_id
+    type: integer
+    description: client invoice's internal identifier
+  folder: XTRF Home Portal API/Client Invoices
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /accounting/customers/invoices/{{invoice_id}}/document
+- key: duplicate
+  name: Duplicate client invoice.
+  description: Duplicate client invoice.
+  params:
+  - name: invoice_id
+    type: integer
+    description: client invoice's internal identifier
+  folder: XTRF Home Portal API/Client Invoices
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounting/customers/invoices/{{invoice_id}}/duplicate
+- key: duplicate_as_pro_forma
+  name: Duplicate client invoice as pro forma.
+  description: Duplicate client invoice as pro forma.
+  params:
+  - name: invoice_id
+    type: integer
+    description: client invoice's internal identifier
+  folder: XTRF Home Portal API/Client Invoices
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounting/customers/invoices/{{invoice_id}}/duplicate/proForma
+- key: get_payment_terms
+  name: Returns payment terms of a given client invoice.
+  description: Returns payment terms of a given client invoice.
+  params:
+  - name: invoice_id
+    type: integer
+    description: client invoice's internal identifier
+  folder: XTRF Home Portal API/Client Invoices
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /accounting/customers/invoices/{{invoice_id}}/paymentTerms
+- key: get_payments
+  name: Returns all payments for the client invoice.
+  description: Returns all payments for the client invoice.
+  params:
+  - name: invoice_id
+    type: integer
+    description: client invoice's internal identifier
+  folder: XTRF Home Portal API/Client Invoices
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /accounting/customers/invoices/{{invoice_id}}/payments
+- key: create_payment
+  name: >-
+    Adds a new payment to the client invoice. The invoice payment status (Not Paid,
+    Partially Paid, Fully Paid) is automatically recalculated.
+  description: >-
+    Adds a new payment to the client invoice. The invoice payment status (Not Paid,
+    Partially Paid, Fully Paid) is automatically recalculated.
+  params:
+  - name: invoice_id
+    type: integer
+    description: client invoice's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: amount, notes, paymentDate, paymentMethodId."
+  folder: XTRF Home Portal API/Client Invoices
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounting/customers/invoices/{{invoice_id}}/payments
+    body: "{{body}}"
+- key: send_reminder
+  name: Sends reminder.
+  description: Sends reminder.
+  params:
+  - name: invoice_id
+    type: integer
+    description: client invoice's internal identifier
+  folder: XTRF Home Portal API/Client Invoices
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounting/customers/invoices/{{invoice_id}}/sendReminder
+- key: delete_2
+  name: Removes a customer payment.
+  description: Removes a customer payment.
+  params:
+  - name: payment_id
+    type: integer
+    description: customer payment's internal identifier
+  folder: XTRF Home Portal API/Client Invoices
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounting/customers/payments/{{payment_id}}
+- key: get_all_2
+  name: >-
+    Lists all vendor invoices in all statuses (including not ready and drafts) that
+    have been updated since a specific date.
+  description: >-
+    Lists all vendor invoices in all statuses (including not ready and drafts) that
+    have been updated since a specific date.
+  params:
+  - name: updated_since
+    type: integer
+    optional: true
+    description: only vendor invoices modified since this timestamp
+  folder: XTRF Home Portal API/Vendor Invoices
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /accounting/providers/invoices
+    query:
+      updatedSince: "{{updated_since}}"
+- key: create_4
+  name: Creates a new invoice. (create_4)
+  description: >-
+    Creates a new invoice from jobs. Jobs are grouped by provider and currency,
+    therefore multiple invoices can be created.If any of the jobs cannot be invoiced
+    (ie. it is already invoiced) then an error is reported.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: jobsIds."
+  folder: XTRF Home Portal API/Vendor Invoices
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounting/providers/invoices
+    body: "{{body}}"
+- key: get_all_ids_3
+  name: Returns vendor invoices' internal identifiers.
+  description: Returns vendor invoices' internal identifiers.
+  params:
+  - name: updated_since
+    type: integer
+    optional: true
+    description: only vendor invoices modified since this timestamp
+  folder: XTRF Home Portal API/Vendor Invoices
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /accounting/providers/invoices/ids
+    query:
+      updatedSince: "{{updated_since}}"
+- key: get_by_id_3
+  name: Returns provider invoice details.
+  description: Returns provider invoice details.
+  params:
+  - name: invoice_id
+    type: integer
+    description: provider invoice's internal identifier
+  folder: XTRF Home Portal API/Vendor Invoices
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /accounting/providers/invoices/{{invoice_id}}
+- key: delete_6
+  name: Removes a provider invoice.
+  description: Removes a provider invoice.
+  params:
+  - name: invoice_id
+    type: integer
+    description: provider invoice's internal identifier
+  folder: XTRF Home Portal API/Vendor Invoices
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounting/providers/invoices/{{invoice_id}}
+- key: get_document_1
+  name: Generates provider invoice document (PDF).
+  description: Generates provider invoice document (PDF).
+  params:
+  - name: invoice_id
+    type: integer
+    description: provider invoice's internal identifier
+  folder: XTRF Home Portal API/Vendor Invoices
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /accounting/providers/invoices/{{invoice_id}}/document
+- key: get_payments_1
+  name: Returns all payments for the vendor invoice.
+  description: Returns all payments for the vendor invoice.
+  params:
+  - name: invoice_id
+    type: integer
+    description: vendor invoice's internal identifier
+  folder: XTRF Home Portal API/Vendor Invoices
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /accounting/providers/invoices/{{invoice_id}}/payments
+- key: create_payment_1
+  name: >-
+    Creates a new payment on the vendor account and assigns the payment to the
+    invoice.
+  description: >-
+    Creates a new payment on the vendor account and assigns the payment to the
+    invoice.
+  params:
+  - name: invoice_id
+    type: integer
+    description: vendor invoice's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: amount, notes, paymentDate, paymentMethodId."
+  folder: XTRF Home Portal API/Vendor Invoices
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounting/providers/invoices/{{invoice_id}}/payments
+    body: "{{body}}"
+- key: send
+  name: Sends a provider invoice.
+  description: Sends a provider invoice.
+  params:
+  - name: invoice_id
+    type: integer
+    description: provider invoice's internal identifier
+  folder: XTRF Home Portal API/Vendor Invoices
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounting/providers/invoices/{{invoice_id}}/send
+- key: set_status
+  name: Changes invoice status to given status.
+  description: Changes invoice status to given status.
+  params:
+  - name: invoice_id
+    type: integer
+    description: provider invoice's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: status."
+  folder: XTRF Home Portal API/Vendor Invoices
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounting/providers/invoices/{{invoice_id}}/status
+    body: "{{body}}"
+- key: delete_7
+  name: Removes a provider payment.
+  description: Removes a provider payment.
+  params:
+  - name: payment_id
+    type: integer
+    description: provider payment's internal identifier
+  folder: XTRF Home Portal API/Vendor Invoices
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounting/providers/payments/{{payment_id}}
+- key: browse_json
+  name: Searches for data (ie. customer, task, etc) and returns it in a tabular form.
+  description: Searches for data (ie. customer, task, etc) and returns it in a tabular form.
+  params:
+  - name: view_id
+    type: integer
+    optional: true
+    description: view's identifier
+  - name: page
+    type: integer
+    optional: true
+  - name: additional_order
+    type: text
+    optional: true
+  - name: use_deferred_columns
+    type: text
+    optional: true
+  - name: max_rows
+    type: integer
+    optional: true
+    description: overrides view's default rows limit, supported values 10 to 1000
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /browser
+    query:
+      additionalOrder: "{{additional_order}}"
+      maxRows: "{{max_rows}}"
+      page: "{{page}}"
+      useDeferredColumns: "{{use_deferred_columns}}"
+      viewId: "{{view_id}}"
+- key: browse_csv
+  name: Searches for data (ie. customer, task, etc) and returns it in a CSV form.
+  description: Searches for data (ie. customer, task, etc) and returns it in a CSV form.
+  params:
+  - name: view_id
+    type: integer
+    optional: true
+    description: view's identifier
+  - name: separator
+    type: text
+    optional: true
+    description: csv field separator
+  - name: secondary_separator
+    type: text
+    optional: true
+    description: secondary csv field separator
+  - name: additional_order
+    type: text
+    optional: true
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /browser/csv
+    query:
+      additionalOrder: "{{additional_order}}"
+      secondarySeparator: "{{secondary_separator}}"
+      separator: "{{separator}}"
+      viewId: "{{view_id}}"
+- key: get_current_view_details
+  name: Returns current view's detailed information, suitable for browser.
+  description: Returns current view's detailed information, suitable for browser.
+  params:
+  - name: class_name
+    type: text
+    description: views' class name
+  - name: place_name
+    type: text
+    optional: true
+    description: place name (denotes specific place in system with the table)
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /browser/views/details/for/{{class_name}}
+    query:
+      placeName: "{{place_name}}"
+- key: get_view_details
+  name: Returns view's detailed information, suitable for browser.
+  description: Returns view's detailed information, suitable for browser.
+  params:
+  - name: class_name
+    type: text
+    description: views' class name
+  - name: view_id
+    type: integer
+  - name: place_name
+    type: text
+    optional: true
+    description: place name (denotes specific place in system with the table)
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /browser/views/details/for/{{class_name}}/{{view_id}}
+    query:
+      placeName: "{{place_name}}"
+- key: select_view_and_get_its_details
+  name: >-
+    Selects given view as current and returns its detailed information, suitable
+    for browser.
+  description: >-
+    Selects given view as current and returns its detailed information, suitable
+    for browser.
+  params:
+  - name: class_name
+    type: text
+    description: views' class name
+  - name: view_id
+    type: integer
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /browser/views/details/for/{{class_name}}/{{view_id}}
+- key: get_views_brief
+  name: Returns views' brief.
+  description: Returns views' brief.
+  params:
+  - name: class_name
+    type: text
+    description: views' class name
+  - name: place_name
+    type: text
+    optional: true
+    description: place name (denotes specific place in system with the table)
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /browser/views/for/{{class_name}}
+    query:
+      placeName: "{{place_name}}"
+- key: create
+  name: Creates view for given class.
+  description: Creates view for given class.
+  params:
+  - name: class_name
+    type: text
+    description: view's class name
+  - name: body
+    type: json
+    description: "JSON body. Optional: columns, order, permissions, settings."
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /browser/views/for/{{class_name}}
+    body: "{{body}}"
+- key: get
+  name: Returns all view's information.
+  description: Returns all view's information (ie. name, columns, filters, etc).
+  params:
+  - name: view_id
+    type: integer
+    description: view's identifier
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /browser/views/{{view_id}}
+- key: update
+  name: Updates all view's information.
+  description: Updates all view's information (ie. name, columns, filters, etc).
+  params:
+  - name: view_id
+    type: integer
+    description: view's identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: columns, order, permissions, settings."
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /browser/views/{{view_id}}
+    body: "{{body}}"
+- key: delete
+  name: Removes a view.
+  description: Removes a view. No content is returned upon success (204).
+  params:
+  - name: view_id
+    type: integer
+    description: view's internal identifier
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /browser/views/{{view_id}}
+- key: get_columns
+  name: Returns columns defined in view.
+  description: Returns columns defined in view.
+  params:
+  - name: view_id
+    type: integer
+    description: view's identifier
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /browser/views/{{view_id}}/columns
+- key: update_columns
+  name: Updates columns in view.
+  description: Updates columns in view.
+  params:
+  - name: view_id
+    type: integer
+    description: view's identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /browser/views/{{view_id}}/columns
+    body: "{{body}}"
+- key: delete_column
+  name: Deletes a single column from view.
+  description: Deletes a single column from view.
+  params:
+  - name: view_id
+    type: integer
+    description: view's identifier
+  - name: column_name
+    type: text
+    description: column's name
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /browser/views/{{view_id}}/columns/{{column_name}}
+- key: get_column_settings
+  name: Returns column's specific settings.
+  description: >-
+    Returns column's specific settings. For example when column describes money
+    amount we can decide whether it should display currency or not.
+  params:
+  - name: view_id
+    type: integer
+    description: view's identifier
+  - name: column_name
+    type: text
+    description: column's name
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /browser/views/{{view_id}}/columns/{{column_name}}/settings
+- key: update_column_settings
+  name: Updates column's specific settings.
+  description: >-
+    Updates column's specific settings. For example when column describes money
+    amount we can decide whether it should display currency or not.
+  params:
+  - name: view_id
+    type: integer
+    description: view's identifier
+  - name: column_name
+    type: text
+    description: column's name
+  - name: body
+    type: json
+    description: JSON body.
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /browser/views/{{view_id}}/columns/{{column_name}}/settings
+    body: "{{body}}"
+- key: get_filter
+  name: Returns view's filter.
+  description: Returns view's filter.
+  params:
+  - name: view_id
+    type: integer
+    description: view's identifier
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /browser/views/{{view_id}}/filter
+  records: /properties
+- key: update_filter
+  name: Updates view's filter.
+  description: Updates view's filter.
+  params:
+  - name: view_id
+    type: integer
+    description: view's identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /browser/views/{{view_id}}/filter
+    body: "{{body}}"
+- key: update_filter_property
+  name: Updates view's filter property.
+  description: Updates view's filter property.
+  params:
+  - name: view_id
+    type: integer
+    description: view's identifier
+  - name: filter_property
+    type: text
+    description: view's filter property name
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, settings, settingsPresent, type."
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /browser/views/{{view_id}}/filter/{{filter_property}}
+    body: "{{body}}"
+- key: get_order
+  name: Returns view's order settings.
+  description: Returns view's order settings.
+  params:
+  - name: view_id
+    type: integer
+    description: view's identifier
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /browser/views/{{view_id}}/order
+- key: update_order
+  name: Updates view's order settings.
+  description: Updates view's order settings.
+  params:
+  - name: view_id
+    type: integer
+    description: view's identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: column, type."
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /browser/views/{{view_id}}/order
+    body: "{{body}}"
+- key: get_permissions
+  name: Returns view's permissions.
+  description: Returns view's permissions.
+  params:
+  - name: view_id
+    type: integer
+    description: view's identifier
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /browser/views/{{view_id}}/permissions
+  records: /sharedGroups
+- key: update_permissions
+  name: Updates view's permissions.
+  description: Updates view's permissions.
+  params:
+  - name: view_id
+    type: integer
+    description: view's identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: sharedGroups."
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /browser/views/{{view_id}}/permissions
+    body: "{{body}}"
+- key: get_settings
+  name: Returns view's settings.
+  description: Returns view's settings (ie. name).
+  params:
+  - name: view_id
+    type: integer
+    description: view's identifier
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /browser/views/{{view_id}}/settings
+- key: update_settings
+  name: Updates view's settings.
+  description: Updates view's settings.
+  params:
+  - name: view_id
+    type: integer
+    description: view's identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: local, name."
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /browser/views/{{view_id}}/settings
+    body: "{{body}}"
+- key: get_local_settings
+  name: Returns view's local settings (for current user).
+  description: Returns view's local settings (for current user).
+  params:
+  - name: view_id
+    type: integer
+    description: view's identifier
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /browser/views/{{view_id}}/settings/local
+- key: update_local_settings
+  name: Updates view's local settings (for current user).
+  description: Updates view's local settings (for current user).
+  params:
+  - name: view_id
+    type: integer
+    description: view's identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxLinesInRow, maxRows."
+  folder: XTRF Home Portal API/Browser
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /browser/views/{{view_id}}/settings/local
+    body: "{{body}}"
+- key: get_all_names_with_ids
+  name: Returns list of simple clients representations
+  description: Returns list of simple clients representations
+  params:
+  - name: updated_since
+    type: integer
+    optional: true
+    description: only clients modified since this timestamp
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /customers
+    query:
+      updatedSince: "{{updated_since}}"
+- key: create_3
+  name: Creates a new client.
+  description: "Creates a new client. All available fields are presented in PUT request.<p> Required fields: <ul> <li>name</li> <li>fullName</li> <li>contact -> emails -> primary</li> </ul> </p>"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: accountOnCustomerServer, accounting, billingAddress, branchId, categoriesIds, clientFirstProjectDate, clientFirstQuoteDate, clientLastProjectDate, clientLastQuoteDate, clientNumberOfProjects, clientNumberOfQuotes, contact, contractNumber, correspondenceAddress, customFields, fullName, id, idNumber, industriesIds, leadSourceId, limitAccessToPeopleResponsible, name, notes, persons, responsiblePersons, salesNotes, status."
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /customers
+    body: "{{body}}"
+- key: get_all_ids_2
+  name: Returns clients' internal identifiers.
+  description: Returns clients' internal identifiers.
+  params:
+  - name: updated_since
+    type: integer
+    optional: true
+    description: only clients modified since this timestamp
+  - name: name_equals
+    type: text
+    optional: true
+    description: exact name of client
+  - name: email_equals
+    type: text
+    optional: true
+    description: exact email of client
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /customers/ids
+    query:
+      emailEquals: "{{email_equals}}"
+      nameEquals: "{{name_equals}}"
+      updatedSince: "{{updated_since}}"
+- key: create_2
+  name: Creates a new person.
+  description: >-
+    Creates a new person. Required fields are presented in the example. Other
+    fields (from PUT) may also be specified here.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: active, contact, customFields, customerId, firstProjectDate, firstQuoteDate, gender, id, lastName, lastProjectDate, lastQuoteDate, motherTonguesIds, name, numberOfProjects, numberOfQuotes, positionId."
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /customers/persons
+    body: "{{body}}"
+- key: generate_single_use_sign_in_token
+  name: Generates a single use sign-in token.
+  description: >-
+    Generates a single use sign-in token for the customer person found for given
+    login or e-mail. Returns 'url' and 'token' which allows to sign-in to customer
+    portal as this person. Token is valid for two minutes and can be used only once. To
+    sign-in to customer portal you should post 'token' provided as the 'accessToken'
+    form param to the 'url' using POST method.Detailed description is available in the
+    Customer API <a href="/api-doc/customer-api/authentication">authentication</a>.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: loginOrEmail."
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /customers/persons/accessToken
+    body: "{{body}}"
+- key: get_all_ids_1
+  name: Returns persons' internal identifiers.
+  description: Returns persons' internal identifiers.
+  params:
+  - name: updated_since
+    type: integer
+    optional: true
+    description: only persons modified since this timestamp
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /customers/persons/ids
+    query:
+      updatedSince: "{{updated_since}}"
+- key: get_by_id_1
+  name: Returns person details.
+  description: Returns person details.
+  params:
+  - name: person_id
+    type: integer
+    description: person's internal identifier
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /customers/persons/{{person_id}}
+- key: update_1
+  name: Updates an existing person.
+  description: >-
+    Only specified fields will be changed. One may not specify embeddable fields
+    here - use separate API calls for updating them.
+  params:
+  - name: person_id
+    type: integer
+    description: person's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: active, contact, customFields, customerId, firstProjectDate, firstQuoteDate, gender, id, lastName, lastProjectDate, lastQuoteDate, motherTonguesIds, name, numberOfProjects, numberOfQuotes, positionId."
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /customers/persons/{{person_id}}
+    body: "{{body}}"
+- key: delete_3
+  name: Removes a person.
+  description: Removes a person.
+  params:
+  - name: person_id
+    type: integer
+    description: person's internal identifier
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /customers/persons/{{person_id}}
+- key: get_contact
+  name: Returns contact of a given person.
+  description: Returns contact of a given person.
+  params:
+  - name: person_id
+    type: integer
+    description: person's internal identifier
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /customers/persons/{{person_id}}/contact
+  records: /phones
+- key: update_contact
+  name: Updates contact of a given person.
+  description: >-
+    Updates contact of a given person. Sets that this person uses specific address
+    and contact (not the one from customer).
+  params:
+  - name: person_id
+    type: integer
+    description: person's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: emails, fax, phones, sms."
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /customers/persons/{{person_id}}/contact
+    body: "{{body}}"
+- key: get_custom_fields
+  name: Returns custom fields of a given person.
+  description: Returns custom fields of a given person.
+  params:
+  - name: person_id
+    type: integer
+    description: person's internal identifier
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /customers/persons/{{person_id}}/customFields
+- key: update_custom_fields
+  name: Updates custom fields of a given person.
+  description: Updates custom fields of a given person.
+  params:
+  - name: person_id
+    type: integer
+    description: person's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: customFields, empty."
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /customers/persons/{{person_id}}/customFields
+    body: "{{body}}"
+- key: delete_4
+  name: Removes a customer price list.
+  description: Removes a customer price list.
+  params:
+  - name: price_list_id
+    type: integer
+    description: customer price list's internal identifier
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /customers/priceLists/{{price_list_id}}
+- key: get_by_id_2
+  name: Returns client details.
+  description: Returns client details.
+  params:
+  - name: customer_id
+    type: integer
+    description: client's internal identifier
+  - name: embed
+    type: text
+    optional: true
+    description: "list of additional fields which should be embedded in the response (available options: persons)"
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /customers/{{customer_id}}
+    query:
+      embed: "{{embed}}"
+- key: update_2
+  name: Updates an existing client.
+  description: >-
+    Only specified fields will be changed (id is required). One may not specify
+    embeddable fields here - use separate API calls for updating them.
+  params:
+  - name: customer_id
+    type: integer
+    description: client's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: accountOnCustomerServer, accounting, billingAddress, branchId, categoriesIds, clientFirstProjectDate, clientFirstQuoteDate, clientLastProjectDate, clientLastQuoteDate, clientNumberOfProjects, clientNumberOfQuotes, contact, contractNumber, correspondenceAddress, customFields, fullName, id, idNumber, industriesIds, leadSourceId, limitAccessToPeopleResponsible, name, notes, persons, responsiblePersons, salesNotes, status."
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /customers/{{customer_id}}
+    body: "{{body}}"
+- key: delete_5
+  name: Removes a client.
+  description: Removes a client.
+  params:
+  - name: customer_id
+    type: integer
+    description: client's internal identifier
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /customers/{{customer_id}}
+- key: get_address
+  name: Returns address of a given client.
+  description: Returns address of a given client.
+  params:
+  - name: customer_id
+    type: integer
+    description: client's internal identifier
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /customers/{{customer_id}}/address
+- key: update_address
+  name: Updates address of a given client.
+  description: Updates address of a given client.
+  params:
+  - name: customer_id
+    type: integer
+    description: client's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: addressLine1, addressLine2, city, countryId, postalCode, provinceId, sameAsBillingAddress."
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /customers/{{customer_id}}/address
+    body: "{{body}}"
+- key: get_categories
+  name: Returns categories of a given client.
+  description: Returns categories of a given client.
+  params:
+  - name: customer_id
+    type: integer
+    description: client's internal identifier
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /customers/{{customer_id}}/categories
+- key: update_categories
+  name: Updates categories of a given client.
+  description: Updates categories of a given client.
+  params:
+  - name: customer_id
+    type: integer
+    description: client's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: empty."
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /customers/{{customer_id}}/categories
+    body: "{{body}}"
+- key: get_contact_1
+  name: Returns contact of a given client.
+  description: Returns contact of a given client.
+  params:
+  - name: customer_id
+    type: integer
+    description: client's internal identifier
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /customers/{{customer_id}}/contact
+- key: update_contact_1
+  name: Updates contact of a given client.
+  description: Updates contact of a given client.
+  params:
+  - name: customer_id
+    type: integer
+    description: client's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: emails, fax, phones, sms, websites."
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /customers/{{customer_id}}/contact
+    body: "{{body}}"
+- key: get_correspondence_address
+  name: Returns correspondence address of a given client.
+  description: Returns correspondence address of a given client.
+  params:
+  - name: customer_id
+    type: integer
+    description: client's internal identifier
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /customers/{{customer_id}}/correspondenceAddress
+- key: update_correspondence_address
+  name: Updates correspondence address of a given client.
+  description: Updates correspondence address of a given client.
+  params:
+  - name: customer_id
+    type: integer
+    description: client's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: addressLine1, addressLine2, city, countryId, postalCode, provinceId, sameAsBillingAddress."
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /customers/{{customer_id}}/correspondenceAddress
+    body: "{{body}}"
+- key: get_custom_fields_1
+  name: Returns custom fields of a given client.
+  description: Returns custom fields of a given client.
+  params:
+  - name: customer_id
+    type: integer
+    description: client's internal identifier
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /customers/{{customer_id}}/customFields
+- key: update_custom_fields_1
+  name: Updates custom fields of a given client.
+  description: Updates custom fields of a given client.
+  params:
+  - name: customer_id
+    type: integer
+    description: client's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: customFields, empty."
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /customers/{{customer_id}}/customFields
+    body: "{{body}}"
+- key: get_custom_field
+  name: Returns custom field of a given client.
+  description: Returns custom field of a given client.
+  params:
+  - name: customer_id
+    type: integer
+    description: client's internal identifier
+  - name: custom_field_key
+    type: text
+    description: custom field's key
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /customers/{{customer_id}}/customFields/{{custom_field_key}}
+- key: update_custom_field
+  name: Updates given custom field of a given client.
+  description: Updates given custom field of a given client.
+  params:
+  - name: customer_id
+    type: integer
+    description: client's internal identifier
+  - name: custom_field_key
+    type: text
+    description: custom field's key
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, name, type, value."
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /customers/{{customer_id}}/customFields/{{custom_field_key}}
+    body: "{{body}}"
+- key: get_industries
+  name: Returns industries of a given client.
+  description: Returns industries of a given client.
+  params:
+  - name: customer_id
+    type: integer
+    description: client's internal identifier
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /customers/{{customer_id}}/industries
+- key: update_industries
+  name: Updates industries of a given client.
+  description: Updates industries of a given client.
+  params:
+  - name: customer_id
+    type: integer
+    description: client's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: empty."
+  folder: XTRF Home Portal API/Clients
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /customers/{{customer_id}}/industries
+    body: "{{body}}"
+- key: get_active
+  name: Returns active dictionary entities for all types.
+  description: Returns active dictionary entities for all types.
+  folder: XTRF Home Portal API/Dictionaries
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /dictionaries/active
+- key: get_all_1
+  name: Returns dictionary entities for all types. Both active and not active ones.
+  description: >-
+    <div> <p> XTRF holds many user-defined dictionaries (ie. countries). Each
+    dictionary contains a set of values (ie. Poland or Germany). A default value may be
+    defined for a dictionary. </p> <p> Dictionary values are identified using internal
+    identifier which is constant and unique among other values from the same
+    dictionary. Please note that name used in dictionary values is presented in the locale of
+    the current identity. The same dictionary value can have different names, ie.
+    "Poland" for one…
+  folder: XTRF Home Portal API/Dictionaries
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /dictionaries/all
+- key: get_by_iso_code
+  name: Returns currency exchange rates.
+  description: Returns currency exchange rates.
+  params:
+  - name: iso_code
+    type: text
+    description: iso code, https://www.xe.com/iso4217.php
+  folder: XTRF Home Portal API/Currency exchange rates
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /dictionaries/currency/{{iso_code}}/exchangeRate
+- key: create_exchange_rate
+  name: Adding currency exchange rates.
+  description: Adding currency exchange rates via API
+  params:
+  - name: iso_code
+    type: text
+    description: iso code, https://www.xe.com/iso4217.php
+  - name: body
+    type: json
+    description: "JSON body. Optional: dateFrom, exchangeRate, lastModification, originDetails, publicationDate."
+  folder: XTRF Home Portal API/Currency exchange rates
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dictionaries/currency/{{iso_code}}/exchangeRate
+    body: "{{body}}"
+- key: get_active_by_type
+  name: Returns active values from a given dictionary.
+  description: Returns active values from a given dictionary.
+  params:
+  - name: type
+    type: text
+    description: dictionary type
+  - name: name_equals
+    type: text
+    optional: true
+    description: exact name of entity
+  folder: XTRF Home Portal API/Dictionaries
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /dictionaries/{{type}}/active
+    query:
+      nameEquals: "{{name_equals}}"
+- key: get_all_by_type
+  name: Returns all values (both active and not active) from a given dictionary.
+  description: Returns all values (both active and not active) from a given dictionary.
+  params:
+  - name: type
+    type: text
+    description: dictionary type
+  - name: name_equals
+    type: text
+    optional: true
+    description: exact name of entity
+  folder: XTRF Home Portal API/Dictionaries
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /dictionaries/{{type}}/all
+    query:
+      nameEquals: "{{name_equals}}"
+- key: get_by_type_and_id
+  name: Returns specific value from a given dictionary.
+  description: Returns specific value from a given dictionary.
+  params:
+  - name: type
+    type: text
+    description: dictionary type
+  - name: id
+    type: integer
+    description: dictionary value identifier
+  folder: XTRF Home Portal API/Dictionaries
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /dictionaries/{{type}}/{{id}}
+- key: get_job_details
+  name: Returns job details by jobId.
+  description: Returns job details by jobId.
+  params:
+  - name: job_id
+    type: text
+    description: job's internal identifier
+  folder: XTRF Home Portal API/Jobs (Classic)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /jobs/{{job_id}}
+- key: update_dates
+  name: Updates dates of a given job.
+  description: Updates dates of a given job.
+  params:
+  - name: job_id
+    type: text
+    description: job's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: actualEndDate, actualStartDate, deadline, startDate."
+  folder: XTRF Home Portal API/Jobs (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /jobs/{{job_id}}/dates
+    body: "{{body}}"
+- key: get_job_files
+  name: Returns list of input and output files of a job.
+  description: Returns list of input and output files of a job.
+  params:
+  - name: job_id
+    type: text
+    description: job's internal identifier
+  folder: XTRF Home Portal API/Jobs (Classic)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /jobs/{{job_id}}/files
+- key: assign_file_to_job_output
+  name: assignFileToJobOutput
+  params:
+  - name: job_id
+    type: text
+    description: job's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: category, content, name, token, url."
+  folder: XTRF Home Portal API/Jobs (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /jobs/{{job_id}}/files/output
+    body: "{{body}}"
+- key: get_job_files_1
+  name: Returns file metadata.
+  description: Returns file metadata.
+  params:
+  - name: job_id
+    type: text
+    description: job's internal identifier
+  - name: file_id
+    type: integer
+    description: file's internal identifier
+  folder: XTRF Home Portal API/Jobs (Classic)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /jobs/{{job_id}}/files/{{file_id}}
+- key: update_instructions
+  name: Updates instructions for a job.
+  description: Updates instructions for a job.
+  params:
+  - name: job_id
+    type: text
+    description: job's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: forProvider, fromCustomer, internal, notes, paymentNoteForCustomer, paymentNoteForVendor."
+  folder: XTRF Home Portal API/Jobs (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /jobs/{{job_id}}/instructions
+    body: "{{body}}"
+- key: change_status
+  name: Changes job status if possible (400 Bad Request is returned otherwise).
+  description: "Changes job status if possible (400 Bad Request is returned otherwise). The status has to be specified using one of the following keys:<ul><li>OPEN – available when the job has one of the following statuses: ACCEPTED, CANCELED</li><li>ACCEPTED – available when the job has one of the following statuses: OPEN (Vendor and dates have to be set before calling the operation), STARTED</li><li>STARTED – available when the job has one of the following statuses: ACCEPTED, READY</li><li>READY – available…"
+  params:
+  - name: job_id
+    type: text
+    description: job's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: externalId, status."
+  folder: XTRF Home Portal API/Jobs (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /jobs/{{job_id}}/status
+    body: "{{body}}"
+- key: assign_vendor
+  name: Assigns vendor to a job in a project.
+  description: Assigns vendor to a job in a project.
+  params:
+  - name: job_id
+    type: text
+    description: job's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: recalculateRates, vendorPriceProfileId."
+  folder: XTRF Home Portal API/Jobs (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /jobs/{{job_id}}/vendor
+    body: "{{body}}"
+- key: get_license
+  name: Returns license content.
+  description: Returns license content.
+  folder: XTRF Home Portal API/License
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /license
+- key: refresh
+  name: Refreshes license content.
+  description: >-
+    Refreshes license content. This method returns OK immediately and license is
+    refreshed asynchronously. It takes a while (usually a few seconds) for the license
+    to be actually refreshed.
+  folder: XTRF Home Portal API/License
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /license/refresh
+- key: run
+  name: Executes a macro.
+  description: >-
+    Runs a specified macro on a specified list of items ("list" variable in the
+    macro code). The list of items can be empty if the macro doesn't use it. Additional
+    custom parameters can be provided to the macro when necessary ("params" variable
+    in the macro code).
+  params:
+  - name: macro_id
+    type: integer
+    description: macro internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: async, ids, params."
+  folder: XTRF Home Portal API/Macros
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /macros/{{macro_id}}/run
+    body: "{{body}}"
+- key: create_5
+  name: Creates a new Classic Project.
+  description: >-
+    Creates a new Classic Project. If the specified service ID refers to Smart
+    Project, 400 Bad Request is returned instead.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: customerId, serviceId, specializationId. Optional: categoriesIds, dates, inputFiles, instructions, name, people, sourceLanguageId, targetLanguagesIds."
+  folder: XTRF Home Portal API/Projects (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects
+    body: "{{body}}"
+- key: get_all_ids_6
+  name: Returns projects' internal identifiers.
+  description: Returns projects' internal identifiers.
+  params:
+  - name: updated_since
+    type: integer
+    optional: true
+    description: only projects modified since this timestamp
+  folder: XTRF Home Portal API/Projects (Classic)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /projects/ids
+    query:
+      updatedSince: "{{updated_since}}"
+- key: get_by_id_7
+  name: Returns project details.
+  description: >-
+    Returns project details. If the specified project ID refers to Smart Project,
+    400 Bad Request is returned instead.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: embed
+    type: text
+    optional: true
+    description: "list of additional fields which should be embedded in the response (available options: tasks)"
+  folder: XTRF Home Portal API/Projects (Classic)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}
+    query:
+      embed: "{{embed}}"
+- key: delete_12
+  name: Removes a project.
+  description: Removes a project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  folder: XTRF Home Portal API/Projects (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}
+- key: get_contacts
+  name: Returns contacts of a given project.
+  description: Returns contacts of a given project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  folder: XTRF Home Portal API/Projects (Classic)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/contacts
+  records: /additionalIds
+- key: update_contacts
+  name: Updates contacts of a given project.
+  description: Updates contacts of a given project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: additionalIds, primaryId, sendBackToId."
+  folder: XTRF Home Portal API/Projects (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{project_id}}/contacts
+    body: "{{body}}"
+- key: get_custom_fields_5
+  name: Returns custom fields of a given project.
+  description: Returns custom fields of a given project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  folder: XTRF Home Portal API/Projects (Classic)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/customFields
+- key: update_custom_fields_3
+  name: Updates custom fields of a given project.
+  description: Updates custom fields of a given project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: customFields, empty."
+  folder: XTRF Home Portal API/Projects (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{project_id}}/customFields
+    body: "{{body}}"
+- key: get_dates_1
+  name: Returns dates of a given project.
+  description: Returns dates of a given project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  folder: XTRF Home Portal API/Projects (Classic)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/dates
+- key: update_dates_1
+  name: Updates dates of a given project.
+  description: Updates dates of a given project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: actualDeliveryDate, actualStartDate, deadline, startDate."
+  folder: XTRF Home Portal API/Projects (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{project_id}}/dates
+    body: "{{body}}"
+- key: get_finance
+  name: Returns finance of a given project.
+  description: Returns finance of a given project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  folder: XTRF Home Portal API/Projects (Classic)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/finance
+- key: create_payable
+  name: Adds a payable to a project.
+  description: Adds a payable to a project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: calculationUnitId, catLogFile, currencyId, description, id, ignoreMinimumCharge, invoiceId, jobId, jobTypeId, languageCombination, languageCombinationIdNumber, minimumCharge, quantity, rate, rateOrigin, total, type."
+  folder: XTRF Home Portal API/Projects (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/finance/payables
+    body: "{{body}}"
+- key: update_payable
+  name: Updates a payable.
+  description: Updates a payable.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: payable_id
+    type: integer
+    description: payable's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: calculationUnitId, currencyId, description, id, ignoreMinimumCharge, invoiceId, jobId, jobTypeId, languageCombination, languageCombinationIdNumber, minimumCharge, quantity, rate, rateOrigin, total, type."
+  folder: XTRF Home Portal API/Projects (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{project_id}}/finance/payables/{{payable_id}}
+    body: "{{body}}"
+- key: delete_payable
+  name: Deletes a payable.
+  description: Deletes a payable.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: payable_id
+    type: integer
+    description: payable's internal identifier
+  folder: XTRF Home Portal API/Projects (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/finance/payables/{{payable_id}}
+- key: create_receivable
+  name: Adds a receivable to a project.
+  description: Adds a receivable to a project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: calculationUnitId, catLogFile, currencyId, description, id, ignoreMinimumCharge, invoiceId, jobTypeId, languageCombination, languageCombinationIdNumber, minimumCharge, quantity, rate, rateOrigin, taskId, total, type."
+  folder: XTRF Home Portal API/Projects (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/finance/receivables
+    body: "{{body}}"
+- key: update_receivable
+  name: Updates a receivable.
+  description: Updates a receivable.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: receivable_id
+    type: integer
+    description: receivable's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: calculationUnitId, currencyId, description, id, ignoreMinimumCharge, invoiceId, jobTypeId, languageCombination, languageCombinationIdNumber, minimumCharge, quantity, rate, rateOrigin, taskId, total, type."
+  folder: XTRF Home Portal API/Projects (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{project_id}}/finance/receivables/{{receivable_id}}
+    body: "{{body}}"
+- key: delete_receivable
+  name: Deletes a receivable.
+  description: Deletes a receivable.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: receivable_id
+    type: integer
+    description: receivable's internal identifier
+  folder: XTRF Home Portal API/Projects (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/finance/receivables/{{receivable_id}}
+- key: get_instructions
+  name: Returns instructions of a given project.
+  description: Returns instructions of a given project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  folder: XTRF Home Portal API/Projects (Classic)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/instructions
+- key: update_instructions_1
+  name: Updates instructions of a given project.
+  description: Updates instructions of a given project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: forProvider, fromCustomer, internal, notes, paymentNoteForCustomer, paymentNoteForVendor."
+  folder: XTRF Home Portal API/Projects (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{project_id}}/instructions
+    body: "{{body}}"
+- key: create_language_combination
+  name: Creates a new language combination for a given project without creating a task.
+  description: Creates a new language combination for a given project without creating a task.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: sourceLanguageId, targetLanguageId."
+  folder: XTRF Home Portal API/Projects (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/languageCombinations
+    body: "{{body}}"
+- key: create_task
+  name: Creates a new task for a given project.
+  description: "Creates a new task for a given project.<p> Required fields: <ul> <li>languageCombination</li> <li>specializationId</li> <li>workflowId</li> </ul> </p>"
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: clientTaskPONumber, dates, files, instructions, languageCombination, name, people, specializationId, workflowId."
+  folder: XTRF Home Portal API/Projects (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/tasks
+    body: "{{body}}"
+- key: get_all_ids_5
+  name: Returns providers' internal identifiers.
+  description: Returns providers' internal identifiers.
+  params:
+  - name: updated_since
+    type: integer
+    optional: true
+    description: only providers modified since this timestamp
+  folder: XTRF Home Portal API/Vendors
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /providers/ids
+    query:
+      updatedSince: "{{updated_since}}"
+- key: get_all_ids_4
+  name: Returns persons' internal identifiers. (get_all_ids_4)
+  description: Returns persons' internal identifiers.
+  params:
+  - name: updated_since
+    type: integer
+    optional: true
+    description: only persons modified since this timestamp
+  folder: XTRF Home Portal API/Vendors
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /providers/persons/ids
+    query:
+      updatedSince: "{{updated_since}}"
+- key: get_by_id_4
+  name: Returns person details. (get_by_id_4)
+  description: Returns person details.
+  params:
+  - name: person_id
+    type: integer
+    description: person's internal identifier
+  folder: XTRF Home Portal API/Vendors
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /providers/persons/{{person_id}}
+- key: delete_8
+  name: Removes a person. (delete_8)
+  description: Removes a person.
+  params:
+  - name: person_id
+    type: integer
+    description: person's internal identifier
+  folder: XTRF Home Portal API/Vendors
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /providers/persons/{{person_id}}
+- key: get_contact_2
+  name: Returns contact of a given person. (get_contact_2)
+  description: Returns contact of a given person.
+  params:
+  - name: person_id
+    type: integer
+    description: person's internal identifier
+  folder: XTRF Home Portal API/Vendors
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /providers/persons/{{person_id}}/contact
+  records: /phones
+- key: get_custom_fields_2
+  name: Returns custom fields of a given person. (get_custom_fields_2)
+  description: Returns custom fields of a given person.
+  params:
+  - name: person_id
+    type: integer
+    description: person's internal identifier
+  folder: XTRF Home Portal API/Vendors
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /providers/persons/{{person_id}}/customFields
+- key: send_invitations
+  name: Sends invitation to Vendor Portal.
+  description: Sends invitation to Vendor Portal.
+  params:
+  - name: person_id
+    type: integer
+    description: person's internal identifier
+  folder: XTRF Home Portal API/Vendors
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/persons/{{person_id}}/notification/invitation
+- key: delete_9
+  name: Removes a provider price list.
+  description: Removes a provider price list.
+  params:
+  - name: price_list_id
+    type: integer
+    description: provider price list's internal identifier
+  folder: XTRF Home Portal API/Vendors
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /providers/priceLists/{{price_list_id}}
+- key: get_by_id_5
+  name: Returns provider details.
+  description: Returns provider details.
+  params:
+  - name: provider_id
+    type: integer
+    description: provider's internal identifier
+  - name: embed
+    type: text
+    optional: true
+    description: list of adittional fields which should be embedded in the response (ie. persons)
+  folder: XTRF Home Portal API/Vendors
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /providers/{{provider_id}}
+    query:
+      embed: "{{embed}}"
+- key: delete_10
+  name: Removes a provider.
+  description: Removes a provider.
+  params:
+  - name: provider_id
+    type: integer
+    description: provider's internal identifier
+  folder: XTRF Home Portal API/Vendors
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /providers/{{provider_id}}
+- key: get_address_1
+  name: Returns address of a given provider.
+  description: Returns address of a given provider.
+  params:
+  - name: provider_id
+    type: integer
+    description: provider's internal identifier
+  folder: XTRF Home Portal API/Vendors
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /providers/{{provider_id}}/address
+- key: get_competencies
+  name: Returns competencies of a given provider.
+  description: Returns competencies of a given provider.
+  params:
+  - name: provider_id
+    type: integer
+    description: provider's internal identifier
+  folder: XTRF Home Portal API/Vendors
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /providers/{{provider_id}}/competencies
+  records: /languageCombinations
+- key: get_contact_3
+  name: Returns contact of a given provider.
+  description: Returns contact of a given provider.
+  params:
+  - name: provider_id
+    type: integer
+    description: provider's internal identifier
+  folder: XTRF Home Portal API/Vendors
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /providers/{{provider_id}}/contact
+- key: get_correspondence_address_1
+  name: Returns correspondence address of a given provider.
+  description: Returns correspondence address of a given provider.
+  params:
+  - name: provider_id
+    type: integer
+    description: provider's internal identifier
+  folder: XTRF Home Portal API/Vendors
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /providers/{{provider_id}}/correspondenceAddress
+- key: get_custom_fields_3
+  name: Returns custom fields of a given provider.
+  description: Returns custom fields of a given provider.
+  params:
+  - name: provider_id
+    type: integer
+    description: provider's internal identifier
+  folder: XTRF Home Portal API/Vendors
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /providers/{{provider_id}}/customFields
+- key: send_invitations_1
+  name: Sends invitations to Vendor Portal.
+  description: Sends invitations to Vendor Portal.
+  params:
+  - name: provider_id
+    type: integer
+    description: provider's internal identifier
+  folder: XTRF Home Portal API/Vendors
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/{{provider_id}}/notification/invitation
+- key: get_all_ids_7
+  name: Returns quotes' internal identifiers.
+  description: Returns quotes' internal identifiers.
+  params:
+  - name: updated_since
+    type: integer
+    optional: true
+    description: only quotes modified since this timestamp
+  folder: XTRF Home Portal API/Quotes (Classic)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /quotes/ids
+    query:
+      updatedSince: "{{updated_since}}"
+- key: get_by_id_8
+  name: Returns quote details.
+  description: >-
+    Returns quote details. If the specified quote ID refers to Smart Quote, 400 Bad
+    Request is returned instead.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: embed
+    type: text
+    optional: true
+    description: list of adittional fields which should be embedded in the response (ie. tasks)
+  folder: XTRF Home Portal API/Quotes (Classic)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /quotes/{{quote_id}}
+    query:
+      embed: "{{embed}}"
+- key: delete_13
+  name: Removes a quote.
+  description: Removes a quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  folder: XTRF Home Portal API/Quotes (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /quotes/{{quote_id}}
+- key: send_1
+  name: Sends a quote for customer confirmation.
+  description: >-
+    Sends a quote for customer confirmation. Quote status is changed to SENT and a
+    document is sent to the customer.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  folder: XTRF Home Portal API/Quotes (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quotes/{{quote_id}}/confirmation/send
+- key: get_custom_fields_6
+  name: Returns custom fields of a given quote.
+  description: Returns custom fields of a given quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  folder: XTRF Home Portal API/Quotes (Classic)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /quotes/{{quote_id}}/customFields
+- key: update_custom_fields_4
+  name: Updates custom fields of a given quote.
+  description: Updates custom fields of a given quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: customFields, empty."
+  folder: XTRF Home Portal API/Quotes (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /quotes/{{quote_id}}/customFields
+    body: "{{body}}"
+- key: get_dates_2
+  name: Returns dates of a given quote.
+  description: Returns dates of a given quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  folder: XTRF Home Portal API/Quotes (Classic)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /quotes/{{quote_id}}/dates
+- key: get_finance_1
+  name: Returns finance of a given quote.
+  description: Returns finance of a given quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  folder: XTRF Home Portal API/Quotes (Classic)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /quotes/{{quote_id}}/finance
+- key: create_payable_1
+  name: Adds a payable.
+  description: Adds a payable.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: calculationUnitId, catLogFile, currencyId, description, id, ignoreMinimumCharge, invoiceId, jobId, jobTypeId, languageCombination, languageCombinationIdNumber, minimumCharge, quantity, rate, rateOrigin, total, type."
+  folder: XTRF Home Portal API/Quotes (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quotes/{{quote_id}}/finance/payables
+    body: "{{body}}"
+- key: update_payable_1
+  name: Updates a payable. (update_payable_1)
+  description: Updates a payable.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: payable_id
+    type: integer
+    description: payable's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: calculationUnitId, currencyId, description, id, ignoreMinimumCharge, invoiceId, jobId, jobTypeId, languageCombination, languageCombinationIdNumber, minimumCharge, quantity, rate, rateOrigin, total, type."
+  folder: XTRF Home Portal API/Quotes (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /quotes/{{quote_id}}/finance/payables/{{payable_id}}
+    body: "{{body}}"
+- key: delete_payable_1
+  name: Deletes a payable. (delete_payable_1)
+  description: Deletes a payable.
+  params:
+  - name: quote_id
+    type: text
+    description: quoteId's internal identifier
+  - name: payable_id
+    type: integer
+    description: payable's internal identifier
+  folder: XTRF Home Portal API/Quotes (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /quotes/{{quote_id}}/finance/payables/{{payable_id}}
+- key: create_receivable_1
+  name: Adds a receivable.
+  description: Adds a receivable.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: calculationUnitId, catLogFile, currencyId, description, id, ignoreMinimumCharge, invoiceId, jobTypeId, languageCombination, languageCombinationIdNumber, minimumCharge, quantity, rate, rateOrigin, taskId, total, type."
+  folder: XTRF Home Portal API/Quotes (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quotes/{{quote_id}}/finance/receivables
+    body: "{{body}}"
+- key: update_receivable_1
+  name: Updates a receivable. (update_receivable_1)
+  description: Updates a receivable.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: receivable_id
+    type: integer
+    description: receivable's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: calculationUnitId, currencyId, description, id, ignoreMinimumCharge, invoiceId, jobTypeId, languageCombination, languageCombinationIdNumber, minimumCharge, quantity, rate, rateOrigin, taskId, total, type."
+  folder: XTRF Home Portal API/Quotes (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /quotes/{{quote_id}}/finance/receivables/{{receivable_id}}
+    body: "{{body}}"
+- key: delete_receivable_1
+  name: Deletes a receivable. (delete_receivable_1)
+  description: Deletes a receivable.
+  params:
+  - name: quote_id
+    type: text
+    description: quoteId's internal identifier
+  - name: receivable_id
+    type: integer
+    description: receivable's internal identifier
+  folder: XTRF Home Portal API/Quotes (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /quotes/{{quote_id}}/finance/receivables/{{receivable_id}}
+- key: get_instructions_1
+  name: Returns instructions of a given quote.
+  description: Returns instructions of a given quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  folder: XTRF Home Portal API/Quotes (Classic)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /quotes/{{quote_id}}/instructions
+- key: update_instructions_2
+  name: Updates instructions of a given quote.
+  description: Updates instructions of a given quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: forProvider, fromCustomer, internal, notes, paymentNoteForCustomer, paymentNoteForVendor."
+  folder: XTRF Home Portal API/Quotes (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /quotes/{{quote_id}}/instructions
+    body: "{{body}}"
+- key: create_language_combination_1
+  name: Creates a new language combination for a given quote without creating a task.
+  description: Creates a new language combination for a given quote without creating a task.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: sourceLanguageId, targetLanguageId."
+  folder: XTRF Home Portal API/Quotes (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quotes/{{quote_id}}/languageCombinations
+    body: "{{body}}"
+- key: start
+  name: Starts a quote.
+  description: Starts a quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  folder: XTRF Home Portal API/Quotes (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quotes/{{quote_id}}/start
+- key: create_task_1
+  name: Creates a new task for a given quote.
+  description: >-
+    Creates a new task for a given quote. Required fields are presented in the
+    example.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: clientTaskPONumber, customFields, dates, finance, id, idNumber, instructions, jobs, languageCombination, name, people, projectId, quoteId."
+  folder: XTRF Home Portal API/Quotes (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /quotes/{{quote_id}}/tasks
+    body: "{{body}}"
+- key: export_to_xml
+  name: Exports reports definition to XML.
+  description: Exports reports definition to XML.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ids."
+  folder: XTRF Home Portal API/Reports
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reports/export/xml
+    body: "{{body}}"
+- key: import_from_xml
+  name: Imports reports definition from XML.
+  description: >-
+    Imports a report definition from an XML using a file token. To obtain the
+    token, you first need to upload a temporary XML file, as specified in the Files
+    section. Note that the name of the imported report must be unique.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: fileToken."
+  folder: XTRF Home Portal API/Reports
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reports/import/xml
+    body: "{{body}}"
+- key: delete_11
+  name: Removes a report.
+  description: Removes a report.
+  params:
+  - name: report_id
+    type: integer
+    description: report's internal identifier
+  folder: XTRF Home Portal API/Reports
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /reports/{{report_id}}
+- key: duplicate_1
+  name: Duplicates a report.
+  description: Duplicates a report.
+  params:
+  - name: report_id
+    type: integer
+    description: report's internal identifier
+  folder: XTRF Home Portal API/Reports
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reports/{{report_id}}/duplicate
+- key: set_preferred
+  name: Marks report as preferred or not.
+  description: Marks report as preferred or not.
+  params:
+  - name: report_id
+    type: integer
+    description: report's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: preferred."
+  folder: XTRF Home Portal API/Reports
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /reports/{{report_id}}/preferred
+    body: "{{body}}"
+- key: generate_csv
+  name: Generates CSV content for a report.
+  description: Generates CSV content for a report.
+  params:
+  - name: report_id
+    type: integer
+    description: report's internal identifier
+  folder: XTRF Home Portal API/Reports
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /reports/{{report_id}}/result/csv
+- key: generate_printer_friendly
+  name: Generates printer friendly content for a report.
+  description: Generates printer friendly content for a report.
+  params:
+  - name: report_id
+    type: integer
+    description: report's internal identifier
+  folder: XTRF Home Portal API/Reports
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /reports/{{report_id}}/result/printerFriendly
+- key: get_all_active
+  name: Returns active services list
+  description: Returns active workflows list
+  params:
+  - name: name_equals
+    type: text
+    optional: true
+    description: exact name of entity
+  folder: XTRF Home Portal API/Dictionaries
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /services/active
+    query:
+      nameEquals: "{{name_equals}}"
+- key: get_all_3
+  name: Returns services list
+  description: Returns workflows list. Both active and not active ones.
+  params:
+  - name: name_equals
+    type: text
+    optional: true
+    description: exact name of entity
+  folder: XTRF Home Portal API/Dictionaries
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /services/all
+    query:
+      nameEquals: "{{name_equals}}"
+- key: get_all_4
+  name: Returns all subscriptions
+  description: >-
+    Returns all subscriptions. Subscriptions are automatically removed if they do
+    not work (ie. if 404 status is returned). To improve notification reliability one
+    can use this method to check if subscription is still active and re-subscribe if
+    necessary.
+  folder: XTRF Home Portal API/Subscription
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /subscription
+- key: subscribe
+  name: Subscribe to event
+  description: Subscribe to event. Returns subscription Id.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: embed, event, filter, url."
+  folder: XTRF Home Portal API/Subscription
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscription
+    body: "{{body}}"
+- key: are_hooks_supported
+  name: This method can be used to determine if hooks are supported.
+  description: This method can be used to determine if hooks are supported.
+  folder: XTRF Home Portal API/Subscription
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /subscription/supports
+- key: unsubscribe
+  name: Unsubscribe from event
+  description: Unsubscribe from job status changed event
+  params:
+  - name: subscription_id
+    type: text
+  folder: XTRF Home Portal API/Subscription
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /subscription/{{subscription_id}}
+- key: delete_14
+  name: Removes a task.
+  description: Removes a task.
+  params:
+  - name: task_id
+    type: text
+    description: task's internal identifier
+  - name: remove_files_from_disc
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: remove files from disc
+  - name: remove_external_projects
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: remove external projects (ie. from CAT Tool)
+  - name: force_jobs_removal
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: force jobs removal (ie. started or ready)
+  folder: XTRF Home Portal API/Tasks (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tasks/{{task_id}}
+    query:
+      forceJobsRemoval: "{{force_jobs_removal}}"
+      removeExternalProjects: "{{remove_external_projects}}"
+      removeFilesFromDisc: "{{remove_files_from_disc}}"
+- key: update_client_task_ponumber
+  name: Updates Client Task PO Number of a given task.
+  description: Updates Client Task PO Number of a given task.
+  params:
+  - name: task_id
+    type: text
+    description: task's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: XTRF Home Portal API/Tasks (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tasks/{{task_id}}/clientTaskPONumber
+    body: "{{body}}"
+- key: get_contacts_1
+  name: Returns contacts of a given task.
+  description: Returns contacts of a given task.
+  params:
+  - name: task_id
+    type: text
+    description: task's internal identifier
+  folder: XTRF Home Portal API/Tasks (Classic)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{task_id}}/contacts
+  records: /additionalIds
+- key: update_contacts_1
+  name: Updates contacts of a given task.
+  description: Updates contacts of a given task.
+  params:
+  - name: task_id
+    type: text
+    description: task's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: additionalIds, primaryId, sendBackToId."
+  folder: XTRF Home Portal API/Tasks (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tasks/{{task_id}}/contacts
+    body: "{{body}}"
+- key: get_custom_fields_7
+  name: Returns custom fields of a given task.
+  description: Returns custom fields of a given task.
+  params:
+  - name: task_id
+    type: text
+    description: task's internal identifier
+  folder: XTRF Home Portal API/Tasks (Classic)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{task_id}}/customFields
+- key: update_custom_fields_5
+  name: Updates custom fields of a given task.
+  description: Updates custom fields of a given task.
+  params:
+  - name: task_id
+    type: text
+    description: task's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: customFields, empty."
+  folder: XTRF Home Portal API/Tasks (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tasks/{{task_id}}/customFields
+    body: "{{body}}"
+- key: get_dates_3
+  name: Returns dates of a given task.
+  description: Returns dates of a given task.
+  params:
+  - name: task_id
+    type: text
+    description: task's internal identifier
+  folder: XTRF Home Portal API/Tasks (Classic)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{task_id}}/dates
+- key: update_dates_2
+  name: Updates dates of a given task.
+  description: Updates dates of a given task.
+  params:
+  - name: task_id
+    type: text
+    description: task's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: actualDeliveryDate, actualStartDate, deadline, startDate."
+  folder: XTRF Home Portal API/Tasks (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tasks/{{task_id}}/dates
+    body: "{{body}}"
+- key: get_task_files
+  name: Returns lists of files of a given task.
+  description: "Returns several lists of files for a given task: input files divided by type, output files, bundles, files per job, preview files."
+  params:
+  - name: task_id
+    type: text
+    description: task's internal identifier
+  folder: XTRF Home Portal API/Tasks (Classic)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{task_id}}/files
+- key: add_file
+  name: Adds files to a given task.
+  description: Adds files to a given task.
+  params:
+  - name: task_id
+    type: text
+    description: task's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: content, name, token, url."
+  folder: XTRF Home Portal API/Tasks (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tasks/{{task_id}}/files/input
+    body: "{{body}}"
+- key: get_instructions_2
+  name: Returns instructions of a given task.
+  description: Returns instructions of a given task.
+  params:
+  - name: task_id
+    type: text
+    description: task's internal identifier
+  folder: XTRF Home Portal API/Tasks (Classic)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{task_id}}/instructions
+- key: update_instructions_3
+  name: Updates instructions of a given task.
+  description: Updates instructions of a given task.
+  params:
+  - name: task_id
+    type: text
+    description: task's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: forProvider, fromCustomer, internal, notes, paymentNoteForCustomer, paymentNoteForVendor."
+  folder: XTRF Home Portal API/Tasks (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tasks/{{task_id}}/instructions
+    body: "{{body}}"
+- key: update_name
+  name: Updates name of a given task.
+  description: Updates name of a given task.
+  params:
+  - name: task_id
+    type: text
+    description: task's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: XTRF Home Portal API/Tasks (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tasks/{{task_id}}/name
+    body: "{{body}}"
+- key: get_progress
+  name: Returns progress of a given task.
+  description: >-
+    Returns progress of a given task. Progress contains information about task's
+    status (ie. opened or ready) and current phase (ie. translation). Workflow phase is
+    defined as the first one which contains not ready jobs (ie. opened or started).
+    When no such job exists then workflow phase is not included.
+  params:
+  - name: task_id
+    type: text
+    description: task's internal identifier
+  folder: XTRF Home Portal API/Tasks (Classic)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{task_id}}/progress
+- key: start_1
+  name: Starts a task.
+  description: Starts a task.
+  params:
+  - name: task_id
+    type: text
+    description: task's internal identifier
+  folder: XTRF Home Portal API/Tasks (Classic)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tasks/{{task_id}}/start
+- key: get_all_names_with_ids_1
+  name: Returns list of simple users representations
+  description: Returns list of simple users representations
+  folder: XTRF Home Portal API/Users
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /users
+- key: get_me
+  name: Returns currently signed in user details.
+  description: Returns currently signed in user details.
+  folder: XTRF Home Portal API/Users
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /users/me
+- key: get_time_zone
+  name: Returns time zone preferred by user currently signed in.
+  description: Returns time zone preferred by user currently signed in.
+  folder: XTRF Home Portal API/Users
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /users/me/timeZone
+- key: get_by_id_6
+  name: Returns user details.
+  description: Returns user details.
+  params:
+  - name: user_id
+    type: integer
+    description: user's internal identifier
+  folder: XTRF Home Portal API/Users
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}
+- key: update_3
+  name: Updates an existing user.
+  description: Updates an existing user.
+  params:
+  - name: user_id
+    type: integer
+    description: user's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: customFields, email, firstName, gender, id, lastName, login, mobilePhone, phone, positionName, timeZoneId, userGroupName."
+  folder: XTRF Home Portal API/Users
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}
+    body: "{{body}}"
+- key: get_custom_fields_4
+  name: Returns custom fields of a given user.
+  description: Returns custom fields of a given user.
+  params:
+  - name: user_id
+    type: integer
+    description: user's internal identifier
+  folder: XTRF Home Portal API/Users
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/customFields
+- key: update_custom_fields_2
+  name: Updates custom fields of a given user.
+  description: Updates custom fields of a given user.
+  params:
+  - name: user_id
+    type: integer
+    description: user's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: customFields, empty."
+  folder: XTRF Home Portal API/Users
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}/customFields
+    body: "{{body}}"
+- key: get_custom_field_1
+  name: Returns custom field of a given user.
+  description: Returns custom field of a given user.
+  params:
+  - name: user_id
+    type: integer
+    description: user's internal identifier
+  - name: custom_field_key
+    type: text
+    description: custom field's key
+  folder: XTRF Home Portal API/Users
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/customFields/{{custom_field_key}}
+- key: update_custom_field_1
+  name: Updates given custom field of a given user.
+  description: Updates given custom field of a given user.
+  params:
+  - name: user_id
+    type: integer
+    description: user's internal identifier
+  - name: custom_field_key
+    type: text
+    description: custom field's key
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, name, type, value."
+  folder: XTRF Home Portal API/Users
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}/customFields/{{custom_field_key}}
+    body: "{{body}}"
+- key: change_password
+  name: Sets user's password to a new value.
+  description: Sets user's password to a new value.
+  params:
+  - name: user_id
+    type: integer
+    description: user's internal identifier
+  folder: XTRF Home Portal API/Users
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}/password
+- key: get_by_external_id
+  name: getByExternalId
+  params:
+  - name: external_project_id
+    type: text
+    optional: true
+    description: job's externalProjectId
+  - name: external_id
+    type: text
+    optional: true
+    description: job's external identifier
+  folder: XTRF Home Portal API/Jobs (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/jobs/for-external-id
+    query:
+      externalId: "{{external_id}}"
+      externalProjectId: "{{external_project_id}}"
+- key: get_file_by_id_1
+  name: Returns details for a job.
+  description: Returns details for a job.
+  params:
+  - name: job_id
+    type: text
+    description: job's internal identifier
+  folder: XTRF Home Portal API/Jobs (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/jobs/{{job_id}}
+- key: change_dates
+  name: Updates dates of a given job. (change_dates)
+  description: Updates dates of a given job.
+  params:
+  - name: job_id
+    type: text
+    description: job's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: actualEndDate, actualStartDate, deadline, startDate."
+  folder: XTRF Home Portal API/Jobs (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/jobs/{{job_id}}/dates
+    body: "{{body}}"
+- key: add_external_file_link
+  name: addExternalFileLink
+  params:
+  - name: job_id
+    type: text
+    description: job's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: category, externalInfo, filename, languageCombinationIds, languageIds."
+  folder: XTRF Home Portal API/Jobs (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/jobs/{{job_id}}/files/addExternalLink
+    body: "{{body}}"
+- key: get_delivered_files
+  name: Returns list of files delivered in the job.
+  description: Returns list of files delivered in the job.
+  params:
+  - name: job_id
+    type: text
+    description: job's internal identifier
+  folder: XTRF Home Portal API/Jobs (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/jobs/{{job_id}}/files/delivered
+- key: add_files
+  name: Adds files to the project as delivered in the job.
+  description: >-
+    Adds files to the project as delivered in the job. The files have to be
+    uploaded beforehand (see "POST /jobs/{jobId}/files/upload" operation). The following
+    properties can be specified for each file:<ul><li>category (required, 400 Bad
+    Request is returned otherwise)</li><li>languageIds – when the file category depends on
+    a list of languages</li><li>languageCombinationIds – when the file category
+    depends on a list of language combinations</li></ul>
+  params:
+  - name: job_id
+    type: text
+    description: job's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: files."
+  folder: XTRF Home Portal API/Jobs (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/jobs/{{job_id}}/files/delivered/add
+    body: "{{body}}"
+- key: add_file_links
+  name: Adds file link to the project as a link delivered in the job.
+  description: >-
+    Adds file link to the project as a link delivered in the job. The following
+    properties can be specified for each file link:<ul><li>url (required, 400 Bad
+    Request is returned otherwise)</li><li>category (required, 400 Bad Request is returned
+    otherwise)</li><li>languageIds – when the file category depends on a list of
+    languages</li><li>languageCombinationIds – when the file category depends on a list
+    of language combinations</li></ul>
+  params:
+  - name: job_id
+    type: text
+    description: job's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: fileLinks."
+  folder: XTRF Home Portal API/Jobs (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/jobs/{{job_id}}/files/delivered/addLink
+    body: "{{body}}"
+- key: get_shared_reference_files
+  name: Returns list of files shared with the job as Reference Files.
+  description: Returns list of files shared with the job as Reference Files.
+  params:
+  - name: job_id
+    type: text
+    description: job's internal identifier
+  folder: XTRF Home Portal API/Jobs (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/jobs/{{job_id}}/files/sharedReferenceFiles
+- key: share_as_reference_files
+  name: Shares selected files as Reference Files with a job in a project.
+  description: >-
+    Shares selected files as Reference Files with a job in a project. The files and
+    the job have to be part of the same project. The operation is finished
+    successfully even if some of the selected files were already shared with the job. If a
+    file was shared with the job as Work File, it will now be shared as Reference File
+    (and not as Work File).
+  params:
+  - name: job_id
+    type: text
+    description: job's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: files."
+  folder: XTRF Home Portal API/Jobs (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/jobs/{{job_id}}/files/sharedReferenceFiles/share
+    body: "{{body}}"
+- key: get_shared_work_files
+  name: Returns list of files shared with the job as Work Files.
+  description: Returns list of files shared with the job as Work Files.
+  params:
+  - name: job_id
+    type: text
+    description: job's internal identifier
+  folder: XTRF Home Portal API/Jobs (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/jobs/{{job_id}}/files/sharedWorkFiles
+- key: share_as_work_files
+  name: Shares selected files as Work Files with a job in a project.
+  description: >-
+    Shares selected files as Work Files with a job in a project. The files and the
+    job have to be part of the same project. The operation is finished successfully
+    even if some of the selected files were already shared with the job. If a file was
+    shared with the job as Reference File, it will now be shared as Work File (and
+    not as Reference File).
+  params:
+  - name: job_id
+    type: text
+    description: job's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: files."
+  folder: XTRF Home Portal API/Jobs (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/jobs/{{job_id}}/files/sharedWorkFiles/share
+    body: "{{body}}"
+- key: stop_sharing
+  name: Stops sharing selected files with a job in a project.
+  description: >-
+    Stops sharing selected files with a job in a project. The files and the job
+    have to be part of the same project. The operation is finished successfully even if
+    some of the selected files were not shared with the job.
+  params:
+  - name: job_id
+    type: text
+    description: job's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: files."
+  folder: XTRF Home Portal API/Jobs (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/jobs/{{job_id}}/files/stopSharing
+    body: "{{body}}"
+- key: update_instructions_4
+  name: Updates instructions for a job. (update_instructions_4)
+  description: >-
+    Updates instructions for a job. See also "PUT
+    /projects/{projectId}/vendorInstructions" and "PUT /quotes/{quoteId}/vendorInstructions" for updating instructions
+    for all jobs in a project or quote.
+  params:
+  - name: job_id
+    type: text
+    description: job's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: XTRF Home Portal API/Jobs (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/jobs/{{job_id}}/instructions
+    body: "{{body}}"
+- key: change_status_1
+  name: >-
+    Changes job status if possible (400 Bad Request is returned otherwise).
+    (change_status_1)
+  description: "Changes job status if possible (400 Bad Request is returned otherwise). The status has to be specified using one of the following keys:<ul><li>OPEN – available when the job has one of the following statuses: ACCEPTED, CANCELED</li><li>ACCEPTED – available when the job has one of the following statuses: OPEN (Vendor and dates have to be set before calling the operation), STARTED</li><li>STARTED – available when the job has one of the following statuses: ACCEPTED, READY</li><li>READY – available…"
+  params:
+  - name: job_id
+    type: text
+    description: job's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: externalId, status."
+  folder: XTRF Home Portal API/Jobs (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/jobs/{{job_id}}/status
+    body: "{{body}}"
+- key: assign_vendor_1
+  name: Assigns vendor to a job in a project. (assign_vendor_1)
+  description: Assigns vendor to a job in a project.
+  params:
+  - name: job_id
+    type: text
+    description: job's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: vendorPriceProfileId."
+  folder: XTRF Home Portal API/Jobs (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/jobs/{{job_id}}/vendor
+    body: "{{body}}"
+- key: create_6
+  name: Creates a new Smart Project.
+  description: >-
+    Creates a new Smart Project. If the specified service ID refers to Classic
+    Project, 400 Bad Request is returned instead.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clientId, externalId, name, serviceId."
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/projects
+    body: "{{body}}"
+- key: archive
+  name: Prepares a ZIP archive that contains the specified files.
+  description: Prepares a ZIP archive that contains the specified files.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: files."
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/projects/files/archive
+    body: "{{body}}"
+- key: get_file_by_id_2
+  name: Returns details of a file.
+  description: Returns details of a file.
+  params:
+  - name: file_id
+    type: text
+    description: file's internal identifier
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/projects/files/{{file_id}}
+- key: get_by_external_id_1
+  name: Returns project details. (get_by_external_id_1)
+  description: Returns project details.
+  params:
+  - name: external_project_id
+    type: text
+    description: project's external identifier
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/projects/for-external-id/{{external_project_id}}
+- key: get_by_id_9
+  name: Returns project details. (get_by_id_9)
+  description: >-
+    Returns project details. If the specified project ID refers to Classic Project,
+    400 Bad Request is returned instead.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/projects/{{project_id}}
+- key: add_job_to_process
+  name: Returns process id.
+  params:
+  - name: project_id
+    type: text
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/projects/{{project_id}}/addJob
+- key: get_cattool_project_info
+  name: Returns if cat tool project is created or queued.
+  params:
+  - name: project_id
+    type: text
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/projects/{{project_id}}/catToolProject
+- key: get_contacts_2
+  name: Returns Client Contacts information for a project.
+  description: Returns Client Contacts information for a project
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/projects/{{project_id}}/clientContacts
+  records: /additionalIds
+- key: update_contacts_2
+  name: Updates Client Contacts for a project.
+  description: Updates Client Contacts for a project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: additionalIds, primaryId."
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/projects/{{project_id}}/clientContacts
+    body: "{{body}}"
+- key: update_client_deadline
+  name: Updates Client Deadline for a project.
+  description: Updates Client Deadline for a project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/projects/{{project_id}}/clientDeadline
+    body: "{{body}}"
+- key: update_client_notes
+  name: Updates Client Notes for a project.
+  description: Updates Client Notes for a project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/projects/{{project_id}}/clientNotes
+    body: "{{body}}"
+- key: update_client_reference_number
+  name: Updates Client Reference Number for a project.
+  description: Updates Client Reference Number for a project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/projects/{{project_id}}/clientReferenceNumber
+    body: "{{body}}"
+- key: get_custom_fields_8
+  name: Returns a list of custom field keys and values for a project.
+  description: Returns a list of custom field keys and values for a project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/projects/{{project_id}}/customFields
+- key: update_custom_field_2
+  name: Updates a custom field with a specified key in a project
+  description: Updates a custom field with a specified key in a project
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: key
+    type: text
+    description: custom field's key
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/projects/{{project_id}}/customFields/{{key}}
+    body: "{{body}}"
+- key: get_files
+  name: Returns list of files in a project.
+  description: >-
+    Returns list of files in a project. Only files added to the project (i.e. files
+    that have assigned category and languages) are listed.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/projects/{{project_id}}/files
+- key: add_files_1
+  name: Adds files to the project as added by PM.
+  description: >-
+    Adds files to the project as added by PM. The files have to be uploaded
+    beforehand (see "POST /v2/projects/{projectId}/files/upload" operation). The following
+    properties can be specified for each file:<ul><li>category (required, 400 Bad
+    Request is returned otherwise)</li><li>languageIds – when the file category depends
+    on a list of languages</li><li>languageCombinationIds – when the file category
+    depends on a list of language combinations</li></ul>
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: files."
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/projects/{{project_id}}/files/add
+    body: "{{body}}"
+- key: add_external_file_links
+  name: addExternalFileLinks
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: category, externalInfo, filename, languageCombinationIds, languageIds."
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/projects/{{project_id}}/files/addExternalLink
+    body: "{{body}}"
+- key: add_file_links_1
+  name: Adds file links to the project as added by PM.
+  description: >-
+    Adds file links to the project as added by PM. The following properties can be
+    specified for each file link:<ul><li>url (required, 400 Bad Request is returned
+    otherwise)</li><li>category (required, 400 Bad Request is returned
+    otherwise)</li><li>languageIds – when the file category depends on a list of
+    languages</li><li>languageCombinationIds – when the file category depends on a list of language
+    combinations</li></ul>
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: fileLinks."
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/projects/{{project_id}}/files/addLink
+    body: "{{body}}"
+- key: get_deliverable_files
+  name: Returns list of files in a project, that are ready to be delivered to client.
+  description: >-
+    Returns list of files in a project, that are ready to be delivered to client. A
+    file is considered deliverable to client when all of the following criteria are
+    met:<ul><li>the file was added to a job in the last step in the
+    process</li><li>the file is marked as verified (if it was added in a verification step and the
+    file is verifiable, according to its category)</li><li>the job is finished (has
+    Ready status)</li></ul>
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/projects/{{project_id}}/files/deliverable
+- key: get_finance_2
+  name: Returns finance information for a project.
+  description: Returns finance information for a project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/projects/{{project_id}}/finance
+- key: create_payable_2
+  name: Adds a payable to a project. (create_payable_2)
+  description: Adds a payable to a project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: calculationUnitId, catLogFile, currencyId, description, id, ignoreMinimumCharge, invoiceId, jobId, jobTypeId, languageCombination, languageCombinationIdNumber, minimumCharge, quantity, rate, rateOrigin, total, type."
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/projects/{{project_id}}/finance/payables
+    body: "{{body}}"
+- key: update_payable_2
+  name: Updates a payable. (update_payable_2)
+  description: Updates a payable.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: payable_id
+    type: integer
+    description: payable's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: calculationUnitId, currencyId, description, id, ignoreMinimumCharge, invoiceId, jobId, jobTypeId, languageCombination, languageCombinationIdNumber, minimumCharge, quantity, rate, rateOrigin, total, type."
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/projects/{{project_id}}/finance/payables/{{payable_id}}
+    body: "{{body}}"
+- key: delete_payable_2
+  name: Deletes a payable. (delete_payable_2)
+  description: Deletes a payable.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: payable_id
+    type: integer
+    description: payable's internal identifier
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/projects/{{project_id}}/finance/payables/{{payable_id}}
+- key: create_receivable_2
+  name: Adds a receivable to a project. (create_receivable_2)
+  description: Adds a receivable to a project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: calculationUnitId, catLogFile, currencyId, description, id, ignoreMinimumCharge, invoiceId, jobTypeId, languageCombination, languageCombinationIdNumber, minimumCharge, quantity, rate, rateOrigin, taskId, total, type."
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/projects/{{project_id}}/finance/receivables
+    body: "{{body}}"
+- key: update_receivable_2
+  name: Updates a receivable. (update_receivable_2)
+  description: Updates a receivable.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: receivable_id
+    type: integer
+    description: receivable's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: calculationUnitId, currencyId, description, id, ignoreMinimumCharge, invoiceId, jobTypeId, languageCombination, languageCombinationIdNumber, minimumCharge, quantity, rate, rateOrigin, taskId, total, type."
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/projects/{{project_id}}/finance/receivables/{{receivable_id}}
+    body: "{{body}}"
+- key: delete_receivable_2
+  name: Deletes a receivable. (delete_receivable_2)
+  description: Deletes a receivable.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: receivable_id
+    type: integer
+    description: receivable's internal identifier
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/projects/{{project_id}}/finance/receivables/{{receivable_id}}
+- key: update_internal_notes
+  name: Updates Internal Notes for a project.
+  description: Updates Internal Notes for a project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/projects/{{project_id}}/internalNotes
+    body: "{{body}}"
+- key: get_jobs
+  name: Returns list of jobs in a project.
+  description: Returns list of jobs in a project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/projects/{{project_id}}/jobs
+- key: update_ordered_on
+  name: Updates Order Date for a project.
+  description: Updates Order Date for a project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/projects/{{project_id}}/orderDate
+    body: "{{body}}"
+- key: get_process_id
+  name: Returns process id. (get_process_id)
+  params:
+  - name: project_id
+    type: text
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/projects/{{project_id}}/process
+- key: update_source_language
+  name: Updates source language for a project.
+  description: Updates source language for a project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: sourceLanguageId."
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/projects/{{project_id}}/sourceLanguage
+    body: "{{body}}"
+- key: update_specialization
+  name: Updates specialization for a project.
+  description: Updates specialization for a project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: specializationId."
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/projects/{{project_id}}/specialization
+    body: "{{body}}"
+- key: change_status_2
+  name: Changes project status if possible (400 Bad Request is returned otherwise).
+  description: "Changes project status if possible (400 Bad Request is returned otherwise). The status has to be specified using one of the following keys: <ul><li>CANCELLED – available when the job has one of the following statuses: OPEN, STARTED</li></ul>"
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: status."
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/projects/{{project_id}}/status
+    body: "{{body}}"
+- key: update_target_languages
+  name: Updates target languages for a project.
+  description: Updates target languages for a project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: targetLanguageIds."
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/projects/{{project_id}}/targetLanguages
+    body: "{{body}}"
+- key: update_vendor_instructions
+  name: Updates instructions for all vendors performing the jobs in a project.
+  description: >-
+    Updates instructions for all vendors performing the jobs in a project. See also
+    "PUT /jobs/{jobId}/instructions" for updating instructions for a specific job in
+    a project or quote.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/projects/{{project_id}}/vendorInstructions
+    body: "{{body}}"
+- key: update_volume
+  name: Updates volume for a project.
+  description: Updates volume for a project.
+  params:
+  - name: project_id
+    type: text
+    description: project's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: XTRF Home Portal API/Projects (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/projects/{{project_id}}/volume
+    body: "{{body}}"
+- key: create_7
+  name: Creates a new Smart Quote.
+  description: >-
+    Creates a new Smart Quote. If the specified service ID refers to Classic Quote,
+    400 Bad Request is returned instead.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clientId, name, opportunityOfferId, serviceId."
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/quotes
+    body: "{{body}}"
+- key: archive_1
+  name: Prepares a ZIP archive that contains the specified files. (archive_1)
+  description: Prepares a ZIP archive that contains the specified files.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: files."
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/quotes/files/archive
+    body: "{{body}}"
+- key: get_file_by_id_3
+  name: Returns details of a file. (get_file_by_id_3)
+  description: Returns details of a file.
+  params:
+  - name: file_id
+    type: text
+    description: file's internal identifier
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/quotes/files/{{file_id}}
+- key: get_by_id_10
+  name: Returns quote details. (get_by_id_10)
+  description: >-
+    Returns quote details. If the specified quote ID refers to Classic Quote, 400
+    Bad Request is returned instead.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/quotes/{{quote_id}}
+- key: update_business_days
+  name: Updates Business Days for a quote.
+  description: Updates Business Days for a quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/quotes/{{quote_id}}/businessDays
+    body: "{{body}}"
+- key: get_contacts_3
+  name: Returns Client Contacts information for a quote.
+  description: Returns Client Contacts information for a quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/quotes/{{quote_id}}/clientContacts
+  records: /additionalIds
+- key: update_contacts_3
+  name: Updates Client Contacts for a quote.
+  description: Updates Client Contacts for a quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: additionalIds, primaryId."
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/quotes/{{quote_id}}/clientContacts
+    body: "{{body}}"
+- key: update_client_notes_1
+  name: Updates Client Notes for a quote.
+  description: Updates Client Notes for a quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/quotes/{{quote_id}}/clientNotes
+    body: "{{body}}"
+- key: update_client_reference_number_1
+  name: Updates Client Reference Number for a quote.
+  description: Updates Client Reference Number for a quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/quotes/{{quote_id}}/clientReferenceNumber
+    body: "{{body}}"
+- key: get_custom_fields_9
+  name: >-
+    Returns a list of custom field keys and values for a project.
+    (get_custom_fields_9)
+  description: Returns a list of custom field keys and values for a project.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/quotes/{{quote_id}}/customFields
+- key: update_custom_field_3
+  name: Updates a custom field with a specified key in a quote.
+  description: Updates a custom field with a specified key in a quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: key
+    type: text
+    description: custom field's key
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/quotes/{{quote_id}}/customFields/{{key}}
+    body: "{{body}}"
+- key: update_expected_delivery_date
+  name: Updates Expected Delivery Date for a quote.
+  description: Updates Expected Delivery Date for a quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/quotes/{{quote_id}}/expectedDeliveryDate
+    body: "{{body}}"
+- key: get_files_1
+  name: Returns list of files in a quote.
+  description: >-
+    Returns list of files in a quote. Only files added to the quote (i.e. files
+    that have assigned category and languages) are listed.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/quotes/{{quote_id}}/files
+- key: add_files_2
+  name: Adds files to the quote as added by PM.
+  description: >-
+    Adds files to the quote as added by PM. The files have to be uploaded
+    beforehand (see "POST v2/quotes/{quoteId}/files/upload" operation). The following
+    properties can be specified for each file:<ul><li>category (required, 400 Bad Request is
+    returned otherwise)</li><li>languageIds – when the file category depends on a
+    list of languages</li><li>languageCombinationIds – when the file category depends on
+    a list of language combinations</li></ul>
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/quotes/{{quote_id}}/files/add
+    body: "{{body}}"
+- key: get_finance_3
+  name: Returns finance information for a quote.
+  description: Returns finance information for a quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/quotes/{{quote_id}}/finance
+- key: create_payable_3
+  name: Adds a payable to a quote.
+  description: Adds a payable to a quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: calculationUnitId, catLogFile, currencyId, description, id, ignoreMinimumCharge, invoiceId, jobId, jobTypeId, languageCombination, languageCombinationIdNumber, minimumCharge, quantity, rate, rateOrigin, total, type."
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/quotes/{{quote_id}}/finance/payables
+    body: "{{body}}"
+- key: update_payable_3
+  name: Updates a payable. (update_payable_3)
+  description: Updates a payable.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: payable_id
+    type: integer
+    description: payable's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: calculationUnitId, currencyId, description, id, ignoreMinimumCharge, invoiceId, jobId, jobTypeId, languageCombination, languageCombinationIdNumber, minimumCharge, quantity, rate, rateOrigin, total, type."
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/quotes/{{quote_id}}/finance/payables/{{payable_id}}
+    body: "{{body}}"
+- key: delete_payable_3
+  name: Deletes a payable. (delete_payable_3)
+  description: Deletes a payable.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: payable_id
+    type: integer
+    description: payable's internal identifier
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/quotes/{{quote_id}}/finance/payables/{{payable_id}}
+- key: create_receivable_3
+  name: Adds a receivable to a quote.
+  description: Adds a receivable to a quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: calculationUnitId, catLogFile, currencyId, description, id, ignoreMinimumCharge, invoiceId, jobTypeId, languageCombination, languageCombinationIdNumber, minimumCharge, quantity, rate, rateOrigin, taskId, total, type."
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/quotes/{{quote_id}}/finance/receivables
+    body: "{{body}}"
+- key: update_receivable_3
+  name: Updates a receivable. (update_receivable_3)
+  description: Updates a receivable.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: receivable_id
+    type: integer
+    description: receivable's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: calculationUnitId, currencyId, description, id, ignoreMinimumCharge, invoiceId, jobTypeId, languageCombination, languageCombinationIdNumber, minimumCharge, quantity, rate, rateOrigin, taskId, total, type."
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/quotes/{{quote_id}}/finance/receivables/{{receivable_id}}
+    body: "{{body}}"
+- key: delete_receivable_3
+  name: Deletes a receivable. (delete_receivable_3)
+  description: Deletes a receivable.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: receivable_id
+    type: integer
+    description: receivable's internal identifier
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/quotes/{{quote_id}}/finance/receivables/{{receivable_id}}
+- key: update_internal_notes_1
+  name: Updates Internal Notes for a quote.
+  description: Updates Internal Notes for a quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/quotes/{{quote_id}}/internalNotes
+    body: "{{body}}"
+- key: get_jobs_1
+  name: Returns list of jobs in a quote.
+  description: Returns list of jobs in a quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  request:
+    method: get
+    path: /v2/quotes/{{quote_id}}/jobs
+- key: update_quote_expiry
+  name: Updates Quote Expiry Date for a quote.
+  description: Updates Quote Expiry Date for a quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/quotes/{{quote_id}}/quoteExpiry
+    body: "{{body}}"
+- key: update_source_language_1
+  name: Updates source language for a quote.
+  description: Updates source language for a quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: sourceLanguageId."
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/quotes/{{quote_id}}/sourceLanguage
+    body: "{{body}}"
+- key: update_specialization_1
+  name: Updates specialization for a quote.
+  description: Updates specialization for a quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: specializationId."
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/quotes/{{quote_id}}/specialization
+    body: "{{body}}"
+- key: change_status_3
+  name: Changes quote status if possible (400 Bad Request is returned otherwise).
+  description: "Changes quote status if possible (400 Bad Request is returned otherwise). The status has to be specified using one of the following keys: <ul><li>PENDING – available when the job has one of the following statuses: REQUESTED, REJECTED</li><li>SENT – available when the job has one of the following statuses: PENDING</li><li>APPROVED – available when the job has one of the following statuses: REQUESTED, PENDING, SENT, APPROVED_BY_CLIENT</li><li>REJECTED – available when the job has one of the follo…"
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: status."
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/quotes/{{quote_id}}/status
+    body: "{{body}}"
+- key: update_target_languages_1
+  name: Updates target languages for a quote.
+  description: Updates target languages for a quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: targetLanguageIds."
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/quotes/{{quote_id}}/targetLanguages
+    body: "{{body}}"
+- key: update_vendor_instructions_1
+  name: Updates instructions for all vendors performing the jobs in a quote.
+  description: >-
+    Updates instructions for all vendors performing the jobs in a quote. See also
+    "PUT /jobs/{jobId}/instructions" for updating instructions for a specific job in a
+    project or quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/quotes/{{quote_id}}/vendorInstructions
+    body: "{{body}}"
+- key: update_volume_1
+  name: Updates volume for a quote.
+  description: Updates volume for a quote.
+  params:
+  - name: quote_id
+    type: text
+    description: quote's internal identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: XTRF Home Portal API/Quotes (Smart)(v2)
+  connector: xtrf_eu
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/quotes/{{quote_id}}/volume
+    body: "{{body}}"

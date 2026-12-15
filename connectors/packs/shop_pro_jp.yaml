@@ -1,0 +1,263 @@
+key: shop_pro_jp
+name: shop-pro.jp
+version: "0.1.0"
+connectors:
+- name: shop_pro_jp
+  kind: rest
+  host: api.shop-pro.jp
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: post_application_charge
+  name: アプリ内課金データの作成
+  description: >-
+    「アプリ内課金」はすでにインストール済みのアプリ上において、利用者が追加の買い切りによる課金によって新たなアプリ内の機能を提供される場合などに、利用者へ買い切りの課金分の請求を行うための課金形式です。
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: application_charge."
+  folder: カラーミーショップアプリストア API/application_charge
+  connector: shop_pro_jp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /appstore/v1/application_charges.json
+    body: "{{body}}"
+- key: delete_installation
+  name: アプリストアアプリのアンインストール
+  description: >-
+    このAPIは OAuth のアクセストークンに紐付くアプリケーションをショップから削除します。
+    このAPIを利用した場合、ショップオーナーがアンインストールした場合と異なり、アンインストールフックは実行されません。 代わりにアンインストールフックで通知される情報は、このAPIのレスポンスに含まれています。
+  folder: カラーミーショップアプリストア API/uninstallation
+  connector: shop_pro_jp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /appstore/v1/installation.json
+- key: create_usage_charge
+  name: 従量課金データの作成
+  description: >-
+    アプリ内で基本機能が利用された頻度に伴って毎月の請求が変動するようなアプリの場合は「従量課金」を使って利用者に変動分の請求を行うことができます。
+    ※無料お試し期間中のショップに対しては従量課金データを作成できません。
+  params:
+  - name: recurring_application_charge_id
+    type: text
+    description: 課金契約ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: usage_charge."
+  folder: カラーミーショップアプリストア API/application_charge
+  connector: shop_pro_jp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /appstore/v1/recurring_application_charges/{{recurring_application_charge_id}}/usage_charges.json
+    body: "{{body}}"
+- key: get_shop_script_tags
+  name: スクリプトタグの取得
+  folder: カラーミーショップアプリストア API/script
+  connector: shop_pro_jp
+  kind: http
+  request:
+    method: get
+    path: /appstore/v1/script_tags.json
+  records: /script_tags
+- key: create_shop_script_tag
+  name: スクリプトタグの作成
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: script_tag."
+  folder: カラーミーショップアプリストア API/script
+  connector: shop_pro_jp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /appstore/v1/script_tags.json
+    body: "{{body}}"
+- key: get_shop_script_tag
+  name: スクリプトタグの取得 (get_shop_script_tag)
+  params:
+  - name: script_tag_id
+    type: integer
+    description: スクリプトタグID
+  folder: カラーミーショップアプリストア API/script
+  connector: shop_pro_jp
+  kind: http
+  request:
+    method: get
+    path: /appstore/v1/script_tags/{{script_tag_id}}.json
+- key: update_shop_script_tag
+  name: スクリプトタグの更新
+  params:
+  - name: script_tag_id
+    type: integer
+    description: スクリプトタグID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: script_tag."
+  folder: カラーミーショップアプリストア API/script
+  connector: shop_pro_jp
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /appstore/v1/script_tags/{{script_tag_id}}.json
+    body: "{{body}}"
+- key: delete_script_tag
+  name: スクリプトタグの削除
+  params:
+  - name: script_tag_id
+    type: integer
+    description: スクリプトタグID
+  folder: カラーミーショップアプリストア API/script
+  connector: shop_pro_jp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /appstore/v1/script_tags/{{script_tag_id}}.json
+- key: get_inline_script_tags
+  name: インラインスクリプトタグの取得
+  folder: カラーミーショップアプリストア API/inline_script
+  connector: shop_pro_jp
+  kind: http
+  request:
+    method: get
+    path: /v1/inline_script_tags.json
+  records: /inline_script_tags
+- key: create_inline_script_tag
+  name: インラインスクリプトタグの登録
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: inline_script_tag."
+  folder: カラーミーショップアプリストア API/inline_script
+  connector: shop_pro_jp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/inline_script_tags.json
+    body: "{{body}}"
+- key: get_inline_script_tag
+  name: インラインスクリプトタグの取得 (get_inline_script_tag)
+  params:
+  - name: inline_script_tag_id
+    type: integer
+    description: インラインスクリプトタグID
+  folder: カラーミーショップアプリストア API/inline_script
+  connector: shop_pro_jp
+  kind: http
+  request:
+    method: get
+    path: /v1/inline_script_tags/{{inline_script_tag_id}}.json
+- key: update_inline_script_tag
+  name: インラインスクリプトタグの更新
+  params:
+  - name: inline_script_tag_id
+    type: integer
+    description: インラインスクリプトタグID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: inline_script_tag."
+  folder: カラーミーショップアプリストア API/inline_script
+  connector: shop_pro_jp
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/inline_script_tags/{{inline_script_tag_id}}.json
+    body: "{{body}}"
+- key: delete_inline_script_tag
+  name: インラインスクリプトタグの削除
+  params:
+  - name: inline_script_tag_id
+    type: integer
+    description: インラインスクリプトタグID
+  folder: カラーミーショップアプリストア API/inline_script
+  connector: shop_pro_jp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/inline_script_tags/{{inline_script_tag_id}}.json
+- key: get_script_tags
+  name: スクリプトタグの取得 (get_script_tags)
+  folder: カラーミーショップアプリストア API/script(deprecated)
+  connector: shop_pro_jp
+  kind: http
+  request:
+    method: get
+    path: /v1/script_tags.json
+  records: /script_tags
+- key: create_script_tag
+  name: スクリプトタグの作成 (create_script_tag)
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: script_tag."
+  folder: カラーミーショップアプリストア API/script(deprecated)
+  connector: shop_pro_jp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/script_tags.json
+    body: "{{body}}"
+- key: get_script_tag
+  name: スクリプトタグの取得 (get_script_tag)
+  params:
+  - name: script_tag_id
+    type: integer
+    description: スクリプトタグID
+  folder: カラーミーショップアプリストア API/script(deprecated)
+  connector: shop_pro_jp
+  kind: http
+  request:
+    method: get
+    path: /v1/script_tags/{{script_tag_id}}.json
+- key: update_script_tag
+  name: スクリプトタグの更新 (update_script_tag)
+  params:
+  - name: script_tag_id
+    type: integer
+    description: スクリプトタグID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: script_tag."
+  folder: カラーミーショップアプリストア API/script(deprecated)
+  connector: shop_pro_jp
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/script_tags/{{script_tag_id}}.json
+    body: "{{body}}"
+- key: delete_v1_script_tags_script_tag_id_json
+  name: スクリプトタグの削除 (delete_v1_script_tags_script_tag_id_json)
+  params:
+  - name: script_tag_id
+    type: integer
+    description: スクリプトタグID
+  folder: カラーミーショップアプリストア API/script(deprecated)
+  connector: shop_pro_jp
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/script_tags/{{script_tag_id}}.json

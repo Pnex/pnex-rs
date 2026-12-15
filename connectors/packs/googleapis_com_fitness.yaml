@@ -1,0 +1,1094 @@
+key: googleapis_com_fitness
+name: googleapis.com:fitness
+version: "0.1.0"
+connectors:
+- name: googleapis_com_fitness
+  kind: rest
+  host: fitness.googleapis.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /fitness/v1/users
+    auth: none
+queries:
+- key: fitness_users_data_sources_list
+  name: fitness.users.dataSources.list
+  description: >-
+    Lists all data sources that are visible to the developer, using the OAuth
+    scopes provided. The list is not exhaustive; the user may have private data sources
+    that are only visible to other developers, or calls using other scopes.
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      List data sources for the person identified. Use me to indicate the
+      authenticated user. Only me is supported at this time.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: data_type_name
+    type: text
+    optional: true
+    description: >-
+      The names of data types to include in the list. If not specified, all data
+      sources will be returned.
+  folder: Fitness API/users
+  connector: googleapis_com_fitness
+  kind: http
+  request:
+    method: get
+    path: /{{user_id}}/dataSources
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      dataTypeName: "{{data_type_name}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /dataSource
+- key: fitness_users_data_sources_create
+  name: fitness.users.dataSources.create
+  description: >-
+    Creates a new data source that is unique across all data sources belonging to
+    this user. A data source is a unique source of sensor data. Data sources can
+    expose raw data coming from hardware sensors on local or companion devices. They can
+    also expose derived data, created by transforming or merging other data sources.
+    Multiple data sources can exist for the same data type. Every data point in every
+    dataset inserted into or read from the Fitness API has an associated data source.
+    Each data sour…
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      Create the data source for the person identified. Use me to indicate the
+      authenticated user. Only me is supported at this time.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: application, dataQualityStandard, dataStreamId, dataStreamName, dataType, device, name, type."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Fitness API/users
+  connector: googleapis_com_fitness
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{user_id}}/dataSources
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: fitness_users_data_sources_get
+  name: fitness.users.dataSources.get
+  description: Returns the specified data source.
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      Retrieve a data source for the person identified. Use me to indicate the
+      authenticated user. Only me is supported at this time.
+  - name: data_source_id
+    type: text
+    description: The data stream ID of the data source to retrieve.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Fitness API/users
+  connector: googleapis_com_fitness
+  kind: http
+  request:
+    method: get
+    path: /{{user_id}}/dataSources/{{data_source_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: fitness_users_data_sources_update
+  name: fitness.users.dataSources.update
+  description: >-
+    Updates the specified data source. The dataStreamId, dataType, type,
+    dataStreamName, and device properties with the exception of version, cannot be modified.
+    Data sources are identified by their dataStreamId.
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      Update the data source for the person identified. Use me to indicate the
+      authenticated user. Only me is supported at this time.
+  - name: data_source_id
+    type: text
+    description: The data stream ID of the data source to update.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: application, dataQualityStandard, dataStreamId, dataStreamName, dataType, device, name, type."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Fitness API/users
+  connector: googleapis_com_fitness
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{user_id}}/dataSources/{{data_source_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: fitness_users_data_sources_delete
+  name: fitness.users.dataSources.delete
+  description: >-
+    Deletes the specified data source. The request will fail if the data source
+    contains any data points.
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      Retrieve a data source for the person identified. Use me to indicate the
+      authenticated user. Only me is supported at this time.
+  - name: data_source_id
+    type: text
+    description: The data stream ID of the data source to delete.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Fitness API/users
+  connector: googleapis_com_fitness
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{user_id}}/dataSources/{{data_source_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: fitness_users_data_sources_data_point_changes_list
+  name: fitness.users.dataSources.dataPointChanges.list
+  description: Queries for user's data point changes for a particular data source.
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      List data points for the person identified. Use me to indicate the
+      authenticated user. Only me is supported at this time.
+  - name: data_source_id
+    type: text
+    description: The data stream ID of the data source that created the dataset.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Fitness API/users
+  connector: googleapis_com_fitness
+  kind: http
+  request:
+    method: get
+    path: /{{user_id}}/dataSources/{{data_source_id}}/dataPointChanges
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: fitness_users_data_sources_datasets_get
+  name: fitness.users.dataSources.datasets.get
+  description: >-
+    Returns a dataset containing all data points whose start and end times overlap
+    with the specified range of the dataset minimum start time and maximum end time.
+    Specifically, any data point whose start time is less than or equal to the
+    dataset end time and whose end time is greater than or equal to the dataset start time.
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      Retrieve a dataset for the person identified. Use me to indicate the
+      authenticated user. Only me is supported at this time.
+  - name: data_source_id
+    type: text
+    description: The data stream ID of the data source that created the dataset.
+  - name: dataset_id
+    type: text
+    description: "Dataset identifier that is a composite of the minimum data point start time and maximum data point end time represented as nanoseconds from the epoch. The ID is formatted like: \"startTime-endTime\" where startTime and endTime are 64 bit integers."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Fitness API/users
+  connector: googleapis_com_fitness
+  kind: http
+  request:
+    method: get
+    path: /{{user_id}}/dataSources/{{data_source_id}}/datasets/{{dataset_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: fitness_users_data_sources_datasets_patch
+  name: fitness.users.dataSources.datasets.patch
+  description: "Adds data points to a dataset. The dataset need not be previously created. All points within the given dataset will be returned with subsquent calls to retrieve this dataset. Data points can belong to more than one dataset. This method does not use patch semantics: the data points provided are merely inserted, with no existing data replaced."
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      Patch a dataset for the person identified. Use me to indicate the authenticated
+      user. Only me is supported at this time.
+  - name: data_source_id
+    type: text
+    description: The data stream ID of the data source that created the dataset.
+  - name: dataset_id
+    type: text
+    description: This field is not used, and can be safely omitted.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: dataSourceId, maxEndTimeNs, minStartTimeNs, nextPageToken, point."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Fitness API/users
+  connector: googleapis_com_fitness
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{user_id}}/dataSources/{{data_source_id}}/datasets/{{dataset_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: fitness_users_data_sources_datasets_delete
+  name: fitness.users.dataSources.datasets.delete
+  description: >-
+    Performs an inclusive delete of all data points whose start and end times have
+    any overlap with the time range specified by the dataset ID. For most data types,
+    the entire data point will be deleted. For data types where the time span
+    represents a consistent value (such as com.google.activity.segment), and a data point
+    straddles either end point of the dataset, only the overlapping portion of the
+    data point will be deleted.
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      Delete a dataset for the person identified. Use me to indicate the
+      authenticated user. Only me is supported at this time.
+  - name: data_source_id
+    type: text
+    description: The data stream ID of the data source that created the dataset.
+  - name: dataset_id
+    type: text
+    description: "Dataset identifier that is a composite of the minimum data point start time and maximum data point end time represented as nanoseconds from the epoch. The ID is formatted like: \"startTime-endTime\" where startTime and endTime are 64 bit integers."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Fitness API/users
+  connector: googleapis_com_fitness
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{user_id}}/dataSources/{{data_source_id}}/datasets/{{dataset_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: fitness_users_dataset_aggregate
+  name: fitness.users.dataset.aggregate
+  description: >-
+    Aggregates data of a certain type or stream into buckets divided by a given
+    type of boundary. Multiple data sets of multiple types and from multiple sources can
+    be aggregated into exactly one bucket type per request.
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      Aggregate data for the person identified. Use me to indicate the authenticated
+      user. Only me is supported at this time.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: aggregateBy, bucketByActivitySegment, bucketByActivityType, bucketBySession, bucketByTime, endTimeMillis, filteredDataQualityStandard, startTimeMillis."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Fitness API/users
+  connector: googleapis_com_fitness
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{user_id}}/dataset:aggregate
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: fitness_users_sessions_list
+  name: fitness.users.sessions.list
+  description: Lists sessions previously created.
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      List sessions for the person identified. Use me to indicate the authenticated
+      user. Only me is supported at this time.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: activity_type
+    type: text
+    optional: true
+    description: If non-empty, only sessions with these activity types should be returned.
+  folder: Fitness API/users
+  connector: googleapis_com_fitness
+  kind: http
+  request:
+    method: get
+    path: /{{user_id}}/sessions
+    query:
+      access_token: "{{access_token}}"
+      activityType: "{{activity_type}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: fitness_users_sessions_update
+  name: fitness.users.sessions.update
+  description: Updates or insert a given session.
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      Create sessions for the person identified. Use me to indicate the authenticated
+      user. Only me is supported at this time.
+  - name: session_id
+    type: text
+    description: The ID of the session to be created.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: activeTimeMillis, activityType, application, description, endTimeMillis, id, modifiedTimeMillis, name, startTimeMillis."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Fitness API/users
+  connector: googleapis_com_fitness
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{user_id}}/sessions/{{session_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: fitness_users_sessions_delete
+  name: fitness.users.sessions.delete
+  description: Deletes a session specified by the given session ID.
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      Delete a session for the person identified. Use me to indicate the
+      authenticated user. Only me is supported at this time.
+  - name: session_id
+    type: text
+    description: The ID of the session to be deleted.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Fitness API/users
+  connector: googleapis_com_fitness
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{user_id}}/sessions/{{session_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"

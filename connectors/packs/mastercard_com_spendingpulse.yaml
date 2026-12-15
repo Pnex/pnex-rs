@@ -1,0 +1,150 @@
+key: mastercard_com_spendingpulse
+name: mastercard.com:SpendingPulse
+version: "0.1.0"
+connectors:
+- name: mastercard_com_spendingpulse
+  kind: rest
+  host: api.mastercard.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /spendingpulse/v1/spulse.svc
+    auth: none
+queries:
+- key: get_gasweekly
+  name: >-
+    Returns the weekly gasoline report. This resource pulls back the report with
+    ProductLine = "US Weekly Gasoline Demand Report". Keep in mind that you…
+  description: >-
+    Returns the weekly gasoline report. This resource pulls back the report with
+    ProductLine = "US Weekly Gasoline Demand Report". Keep in mind that you must be
+    subscribed to the gasoline weekly report to be able to receive data back from this
+    resource.
+  params:
+  - name: current_row
+    type: text
+    optional: true
+    description: Starting record number to return.
+  - name: offset
+    type: text
+    optional: true
+    description: Used to restrict the number of records returned if needed to be less than max.
+  folder: Spending Pulse/Gas Weekly
+  connector: mastercard_com_spendingpulse
+  kind: http
+  request:
+    method: get
+    path: /gasweekly
+    query:
+      CurrentRow: "{{current_row}}"
+      Offset: "{{offset}}"
+- key: get_parameters
+  name: >-
+    Returns a distinct list of all reports are available and that one is subscribed
+    to.
+  description: >-
+    Returns a distinct list of all reports are available and that one is subscribed
+    to.
+  params:
+  - name: current_row
+    type: text
+    optional: true
+    description: Starting record number to return.
+  - name: offset
+    type: text
+    optional: true
+    description: Used to restrict the number of records returned if needed to be less than max.
+  folder: Spending Pulse/Parameters
+  connector: mastercard_com_spendingpulse
+  kind: http
+  request:
+    method: get
+    path: /parameters
+    query:
+      CurrentRow: "{{current_row}}"
+      Offset: "{{offset}}"
+- key: get_spendingpulse
+  name: >-
+    Returns all Spending Pulse reports (with the exception of the gasoline weekly
+    report, which has its own resource), that one is subscribed to.
+  description: >-
+    Returns all Spending Pulse reports (with the exception of the gasoline weekly
+    report, which has its own resource), that one is subscribed to.
+  params:
+  - name: current_row
+    type: text
+    optional: true
+    description: Starting record number to return.
+  - name: offset
+    type: text
+    optional: true
+    description: Used to restrict the number of records returned if needed to be less than max.
+  - name: product_line
+    type: text
+    optional: true
+    description: Product Line. Either ?US Executive Report? or ?Weekly Sales?
+  - name: publication_coverage_period
+    type: text
+    optional: true
+    description: >-
+      Publication Coverage Period indicates what period is to be covered, often the
+      current report will include the month prior.
+  - name: country
+    type: text
+    optional: true
+    description: Country code.
+  - name: report_type
+    type: text
+    optional: true
+    description: Report type name, today the only report supported is "monitor".
+  - name: period
+    type: text
+    optional: true
+    description: >-
+      Indicates the period covered by the data with possible values of - day, week,
+      month, quarter, annual
+  - name: sector
+    type: text
+    optional: true
+    description: Sector name.
+  - name: ecomm
+    type: text
+    optional: true
+    description: Ecommerce indicator.
+  folder: Spending Pulse/SpendingPulse Report
+  connector: mastercard_com_spendingpulse
+  kind: http
+  request:
+    method: get
+    path: /spendingpulse
+    query:
+      Country: "{{country}}"
+      CurrentRow: "{{current_row}}"
+      Ecomm: "{{ecomm}}"
+      Offset: "{{offset}}"
+      Period: "{{period}}"
+      ProductLine: "{{product_line}}"
+      PublicationCoveragePeriod: "{{publication_coverage_period}}"
+      ReportType: "{{report_type}}"
+      Sector: "{{sector}}"
+- key: get_subscription
+  name: Returns a list of all reports one is currently subscribed to.
+  description: Returns a list of all reports one is currently subscribed to.
+  params:
+  - name: current_row
+    type: text
+    optional: true
+    description: Starting record number to return.
+  - name: offset
+    type: text
+    optional: true
+    description: Used to restrict the number of records returned if needed to be less than max.
+  folder: Spending Pulse/Subscription
+  connector: mastercard_com_spendingpulse
+  kind: http
+  request:
+    method: get
+    path: /subscription
+    query:
+      CurrentRow: "{{current_row}}"
+      Offset: "{{offset}}"

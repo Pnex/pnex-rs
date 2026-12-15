@@ -1,0 +1,92 @@
+key: azure_com_azsadmin_disks
+name: azure.com:azsadmin-Disks
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_disks
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: disks_list
+  name: Disks_List
+  description: Returns a list of disks.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  - name: user_subscription_id
+    type: text
+    optional: true
+    description: User Subscription Id which the resource belongs to.
+  - name: status
+    type: text
+    optional: true
+    description: The parameters of disk state.
+  - name: share_path
+    type: text
+    optional: true
+    description: The source share which the resource belongs to.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ComputeDiskAdminManagementClient/Disks
+  connector: azure_com_azsadmin_disks
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Compute.Admin/locations/{{location}}/disks
+    query:
+      api-version: "{{api_version}}"
+      sharePath: "{{share_path}}"
+      status: "{{status}}"
+      userSubscriptionId: "{{user_subscription_id}}"
+  records: /value
+  paging:
+    paging: offset
+    page_param: start
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: disks_get
+  name: Disks_Get
+  description: Returns the disk.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: disk_id
+    type: text
+    description: The disk guid as identity.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ComputeDiskAdminManagementClient/Disks
+  connector: azure_com_azsadmin_disks
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Compute.Admin/locations/{{location}}/disks/{{disk_id}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,1998 @@
+key: presalytics_io_ooxml
+name: presalytics.io:ooxml
+version: "0.1.0"
+connectors:
+- name: presalytics_io_ooxml
+  kind: rest
+  host: api.presalytics.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /ooxml-automation
+    auth: none
+queries:
+- key: chart_axes_get_id
+  name: "Axes: Get by Id"
+  description: "Get by Id: Use this method to retrieve a Axes object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Charts Axes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/Axes/{{id}}
+- key: chart_axisdatatypes_get
+  name: "AxisDataTypes: List All Possible Types"
+  description: "List Types: Use this method to retreive a list of possible options for the AxisDataTypes type. Use the Id from oneof the returned elements on to make changes to elements in the Chart object space."
+  folder: OOXML Automation/Charts AxisDataTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/AxisDataTypes
+- key: chart_axisdatatypes_typeid_get_type_id
+  name: "AxisDataTypes: Get By Type Id"
+  description: >-
+    This endpoint returns Type metadata from an integer type_id that can found on
+    objects throughout the api.
+  params:
+  - name: type_id
+    type: integer
+  folder: OOXML Automation/Charts AxisDataTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/AxisDataTypes/TypeId/{{type_id}}
+- key: chart_axisdatatypes_get_id
+  name: "AxisDataTypes: Get by Id"
+  description: "Get by Id: Use this method to retrieve a AxisDataTypes object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Charts AxisDataTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/AxisDataTypes/{{id}}
+- key: chart_chartdata_get_id
+  name: "ChartData: Get by Id"
+  description: "Get by Id: Use this method to retrieve a ChartData object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Charts ChartData
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/ChartData/{{id}}
+- key: charts_charts_chartupdate_get_id
+  name: "Charts: Get Chart Data"
+  description: >-
+    Gets a ChartDataDTO object, usually used for downstream analytics and chart
+    updates
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Charts
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/ChartUpdate/{{id}}
+- key: charts_charts_chartupdate_put_id
+  name: "Charts: Update Chart Data"
+  description: Simplifies chart update by allowing users to supply data via ChartDataDTO
+  params:
+  - name: id
+    type: uuid
+    description: The Chart Id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: categoryNames, chartId, dataPoints, seriesNames."
+  folder: OOXML Automation/Charts
+  connector: presalytics_io_ooxml
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /Charts/ChartUpdate/{{id}}
+    body: "{{body}}"
+- key: charts_charts_childobjects_get_id
+  name: "Charts: Get Dependent Objects Tree"
+  description: >-
+    This endpoint is helpful for helping users and bots identify dependent objects
+    to this Chart and retreive their corresponding metadata in order to make
+    modifications to those objects in downstream operations.
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Charts
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/ChildObjects/{{id}}
+- key: chart_columncollections_get_id
+  name: "ColumnCollections: Get by Id"
+  description: "Get by Id: Use this method to retrieve a ColumnCollections object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Charts ColumnCollections
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/ColumnCollections/{{id}}
+- key: chart_columns_get_id
+  name: "Columns: Get by Id"
+  description: "Get by Id: Use this method to retrieve a Columns object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Charts Columns
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/Columns/{{id}}
+- key: chart_datapoints_get_id
+  name: "DataPoints: Get by Id"
+  description: "Get by Id: Use this method to retrieve a DataPoints object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Charts DataPoints
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/DataPoints/{{id}}
+- key: charts_charts_details_get_id
+  name: "Charts: Get Details"
+  description: Returns object metadata and information about relative dependent objects
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Charts
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/Details/{{id}}
+- key: charts_charts_openofficexml_get_id_updated
+  name: "Charts: Get Underlying Xml"
+  description: >-
+    Return the subset of the xml content from within the latest edited version of
+    the OpenXmlDocument from this Chart object. The returned xml data conforms to the
+    [Ecma-376
+    standard](http://www.ecma-international.org/publications/standards/Ecma-376.htm). Use this endpoint a starting point for building client-side extensions
+    that modify Presalytics widgets containing Chart objects.
+  params:
+  - name: id
+    type: uuid
+  - name: updated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates whether API should return the orginal uploaded xml (false) or the
+      actively updated version (true, default)
+  folder: OOXML Automation/Charts
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/OpenOfficeXml/{{id}}
+    query:
+      updated: "{{updated}}"
+- key: charts_charts_openofficexml_put_id
+  name: "Charts: Modify Underlying Xml"
+  description: >-
+    Directly eidt the underlying xml of a Chart object within an OpenOpenXml (e.g.
+    Excel, Powerpoint) document. This endpoint will validatate the submitted xml
+    against the [Ecma-376
+    standard](http://www.ecma-international.org/publications/standards/Ecma-376.htm) prior to saving modification. Invalid xml will rejected by this
+    endpoint and a (hopefully) helpful error message will be returned. Use this
+    endpoint for client-side automation of modifications ot Chart objects.
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, openOfficeXml, type."
+  folder: OOXML Automation/Charts
+  connector: presalytics_io_ooxml
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /Charts/OpenOfficeXml/{{id}}
+    body: "{{body}}"
+- key: chart_plottype_get
+  name: "PlotType: List All Possible Types"
+  description: "List Types: Use this method to retreive a list of possible options for the PlotType type. Use the Id from oneof the returned elements on to make changes to elements in the Chart object space."
+  folder: OOXML Automation/Charts PlotType
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/PlotType
+- key: chart_plottype_typeid_get_type_id
+  name: "PlotType: Get By Type Id"
+  description: >-
+    This endpoint returns Type metadata from an integer type_id that can found on
+    objects throughout the api.
+  params:
+  - name: type_id
+    type: integer
+  folder: OOXML Automation/Charts PlotType
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/PlotType/TypeId/{{type_id}}
+- key: chart_plottype_get_id
+  name: "PlotType: Get by Id"
+  description: "Get by Id: Use this method to retrieve a PlotType object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Charts PlotType
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/PlotType/{{id}}
+- key: chart_rowcol_get
+  name: "RowCol: List All Possible Types"
+  description: "List Types: Use this method to retreive a list of possible options for the RowCol type. Use the Id from oneof the returned elements on to make changes to elements in the Chart object space."
+  folder: OOXML Automation/Charts RowCol
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/RowCol
+- key: chart_rowcol_typeid_get_type_id
+  name: "RowCol: Get By Type Id"
+  description: >-
+    This endpoint returns Type metadata from an integer type_id that can found on
+    objects throughout the api.
+  params:
+  - name: type_id
+    type: integer
+  folder: OOXML Automation/Charts RowCol
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/RowCol/TypeId/{{type_id}}
+- key: chart_rowcol_get_id
+  name: "RowCol: Get by Id"
+  description: "Get by Id: Use this method to retrieve a RowCol object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Charts RowCol
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/RowCol/{{id}}
+- key: chart_rowcollections_get_id
+  name: "RowCollections: Get by Id"
+  description: "Get by Id: Use this method to retrieve a RowCollections object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Charts RowCollections
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/RowCollections/{{id}}
+- key: chart_rownameformattypes_get
+  name: "RowNameFormatTypes: List All Possible Types"
+  description: "List Types: Use this method to retreive a list of possible options for the RowNameFormatTypes type. Use the Id from oneof the returned elements on to make changes to elements in the Chart object space."
+  folder: OOXML Automation/Charts RowNameFormatTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/RowNameFormatTypes
+- key: chart_rownameformattypes_typeid_get_type_id
+  name: "RowNameFormatTypes: Get By Type Id"
+  description: >-
+    This endpoint returns Type metadata from an integer type_id that can found on
+    objects throughout the api.
+  params:
+  - name: type_id
+    type: integer
+  folder: OOXML Automation/Charts RowNameFormatTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/RowNameFormatTypes/TypeId/{{type_id}}
+- key: chart_rownameformattypes_get_id
+  name: "RowNameFormatTypes: Get by Id"
+  description: "Get by Id: Use this method to retrieve a RowNameFormatTypes object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Charts RowNameFormatTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/RowNameFormatTypes/{{id}}
+- key: chart_rows_get_id
+  name: "Rows: Get by Id"
+  description: "Get by Id: Use this method to retrieve a Rows object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Charts Rows
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/Rows/{{id}}
+- key: charts_charts_get_id
+  name: "Charts: Get by Id"
+  description: "Get by Id: Use this method to retrieve a Charts object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+    description: An Id of the respository DTO elemennt
+  folder: OOXML Automation/Charts
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Charts/{{id}}
+- key: slides_connectionshapes_childobjects_get_id
+  name: "Slides: Get Dependent Objects Tree"
+  description: >-
+    This endpoint is helpful for helping users and bots identify dependent objects
+    to this Slide and retreive their corresponding metadata in order to make
+    modifications to those objects in downstream operations.
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/ConnectionShapes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /ConnectionShapes/ChildObjects/{{id}}
+- key: slides_connectionshapes_details_get_id
+  name: "Slides: Get Details"
+  description: Returns object metadata and information about relative dependent objects
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/ConnectionShapes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /ConnectionShapes/Details/{{id}}
+- key: slides_connectionshapes_openofficexml_get_id_updated
+  name: "Slides: Get Underlying Xml"
+  description: >-
+    Return the subset of the xml content from within the latest edited version of
+    the OpenXmlDocument from this Slide object. The returned xml data conforms to the
+    [Ecma-376
+    standard](http://www.ecma-international.org/publications/standards/Ecma-376.htm). Use this endpoint a starting point for building client-side extensions
+    that modify Presalytics widgets containing Slide objects.
+  params:
+  - name: id
+    type: uuid
+  - name: updated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates whether API should return the orginal uploaded xml (false) or the
+      actively updated version (true, default)
+  folder: OOXML Automation/ConnectionShapes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /ConnectionShapes/OpenOfficeXml/{{id}}
+    query:
+      updated: "{{updated}}"
+- key: slides_connectionshapes_openofficexml_put_id
+  name: "Slides: Modify Underlying Xml"
+  description: >-
+    Directly eidt the underlying xml of a Slide object within an OpenOpenXml (e.g.
+    Excel, Powerpoint) document. This endpoint will validatate the submitted xml
+    against the [Ecma-376
+    standard](http://www.ecma-international.org/publications/standards/Ecma-376.htm) prior to saving modification. Invalid xml will rejected by this
+    endpoint and a (hopefully) helpful error message will be returned. Use this
+    endpoint for client-side automation of modifications ot Slide objects.
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, openOfficeXml, type."
+  folder: OOXML Automation/ConnectionShapes
+  connector: presalytics_io_ooxml
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ConnectionShapes/OpenOfficeXml/{{id}}
+    body: "{{body}}"
+- key: slides_connectionshapes_get_id
+  name: "ConnectionShapes: Get by Id"
+  description: "Get by Id: Use this method to retrieve a ConnectionShapes object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+    description: An Id of the respository DTO elemennt
+  folder: OOXML Automation/ConnectionShapes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /ConnectionShapes/{{id}}
+- key: documents_post
+  name: "Documents: Upload"
+  description: Upload an OpenOfficeXml document (e.g., .xlsx, .pptx) for processing by the API.
+  folder: OOXML Automation/Documents
+  connector: presalytics_io_ooxml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Documents
+- key: documents_childobjects_get_id
+  name: "DocumentsController: Get Dependent Objects Tree"
+  description: >-
+    This endpoint is helpful for helping users and bots identify dependent objects
+    to this DocumentsController and retreive their corresponding metadata in order to
+    make modifications to those objects in downstream operations.
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Documents
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Documents/ChildObjects/{{id}}
+- key: documents_clone_post_id
+  name: "Documents: Clone an existing Ooxml Document to new Parent Story"
+  description: Clone A Document that has already been uploaded to a new Story
+  params:
+  - name: id
+    type: uuid
+    description: the Source document Id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, storyId."
+  folder: OOXML Automation/Documents
+  connector: presalytics_io_ooxml
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Documents/Clone/{{id}}
+    body: "{{body}}"
+- key: documents_documenttype_get
+  name: "DocumentType: List All Possible Types"
+  description: "List Types: Use this method to retreive a list of possible options for the DocumentType type. Use the Id from oneof the returned elements on to make changes to elements in the Documents object space."
+  folder: OOXML Automation/Documents DocumentType
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Documents/DocumentType
+- key: documents_documenttype_typeid_get_type_id
+  name: "DocumentType: Get By Type Id"
+  description: >-
+    This endpoint returns Type metadata from an integer type_id that can found on
+    objects throughout the api.
+  params:
+  - name: type_id
+    type: integer
+  folder: OOXML Automation/Documents DocumentType
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Documents/DocumentType/TypeId/{{type_id}}
+- key: documents_documenttype_get_id
+  name: "DocumentType: Get by Id"
+  description: "Get by Id: Use this method to retrieve a DocumentType object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Documents DocumentType
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Documents/DocumentType/{{id}}
+- key: documents_get_id
+  name: "Documents: Get by Id"
+  description: "Get by Id: Use this method to retrieve a Documents object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Documents
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Documents/{{id}}
+- key: documents_delete_id
+  name: "Documents: Delete by Id"
+  description: >-
+    Permantly delete a document from the Ooxml Automation API. Note that is does
+    not make changes to the related Presalytics APIs. Please use the delete endpoint in
+    the story API to ensure that stories are not left with orphaned references to
+    the Ooxml Automation API.
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Documents
+  connector: presalytics_io_ooxml
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /Documents/{{id}}
+- key: slides_groups_childobjects_get_id
+  name: "Slides: Get Dependent Objects Tree (slides_groups_childobjects_get_id)"
+  description: >-
+    This endpoint is helpful for helping users and bots identify dependent objects
+    to this Slide and retreive their corresponding metadata in order to make
+    modifications to those objects in downstream operations.
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Groups
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Groups/ChildObjects/{{id}}
+- key: slides_groups_details_get_id
+  name: "Slides: Get Details (slides_groups_details_get_id)"
+  description: Returns object metadata and information about relative dependent objects
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Groups
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Groups/Details/{{id}}
+- key: slides_groups_openofficexml_get_id_updated
+  name: "Slides: Get Underlying Xml (slides_groups_openofficexml_get_id_updated)"
+  description: >-
+    Return the subset of the xml content from within the latest edited version of
+    the OpenXmlDocument from this Slide object. The returned xml data conforms to the
+    [Ecma-376
+    standard](http://www.ecma-international.org/publications/standards/Ecma-376.htm). Use this endpoint a starting point for building client-side extensions
+    that modify Presalytics widgets containing Slide objects.
+  params:
+  - name: id
+    type: uuid
+  - name: updated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates whether API should return the orginal uploaded xml (false) or the
+      actively updated version (true, default)
+  folder: OOXML Automation/Groups
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Groups/OpenOfficeXml/{{id}}
+    query:
+      updated: "{{updated}}"
+- key: slides_groups_openofficexml_put_id
+  name: "Slides: Modify Underlying Xml (slides_groups_openofficexml_put_id)"
+  description: >-
+    Directly eidt the underlying xml of a Slide object within an OpenOpenXml (e.g.
+    Excel, Powerpoint) document. This endpoint will validatate the submitted xml
+    against the [Ecma-376
+    standard](http://www.ecma-international.org/publications/standards/Ecma-376.htm) prior to saving modification. Invalid xml will rejected by this
+    endpoint and a (hopefully) helpful error message will be returned. Use this
+    endpoint for client-side automation of modifications ot Slide objects.
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, openOfficeXml, type."
+  folder: OOXML Automation/Groups
+  connector: presalytics_io_ooxml
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /Groups/OpenOfficeXml/{{id}}
+    body: "{{body}}"
+- key: slides_groups_get_id
+  name: "Groups: Get by Id"
+  description: "Get by Id: Use this method to retrieve a Groups object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+    description: An Id of the respository DTO elemennt
+  folder: OOXML Automation/Groups
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Groups/{{id}}
+- key: shared_images_childobjects_get_id
+  name: "Shared: Get Dependent Objects Tree"
+  description: >-
+    This endpoint is helpful for helping users and bots identify dependent objects
+    to this Shared and retreive their corresponding metadata in order to make
+    modifications to those objects in downstream operations.
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Images
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Images/ChildObjects/{{id}}
+- key: shared_images_details_get_id
+  name: "Shared: Get Details"
+  description: Returns object metadata and information about relative dependent objects
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Images
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Images/Details/{{id}}
+- key: shared_images_getimage_put_id
+  name: "Image: Download Image"
+  description: Download Images extracted from Ooxml Documents
+  params:
+  - name: id
+    type: uuid
+    description: The Image Id
+  folder: OOXML Automation/Images
+  connector: presalytics_io_ooxml
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /Images/GetImage/{{id}}
+- key: shared_images_openofficexml_get_id_updated
+  name: "Shared: Get Underlying Xml"
+  description: >-
+    Return the subset of the xml content from within the latest edited version of
+    the OpenXmlDocument from this Shared object. The returned xml data conforms to the
+    [Ecma-376
+    standard](http://www.ecma-international.org/publications/standards/Ecma-376.htm). Use this endpoint a starting point for building client-side
+    extensions that modify Presalytics widgets containing Shared objects.
+  params:
+  - name: id
+    type: uuid
+  - name: updated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates whether API should return the orginal uploaded xml (false) or the
+      actively updated version (true, default)
+  folder: OOXML Automation/Images
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Images/OpenOfficeXml/{{id}}
+    query:
+      updated: "{{updated}}"
+- key: shared_images_openofficexml_put_id
+  name: "Shared: Modify Underlying Xml"
+  description: >-
+    Directly eidt the underlying xml of a Shared object within an OpenOpenXml (e.g.
+    Excel, Powerpoint) document. This endpoint will validatate the submitted xml
+    against the [Ecma-376
+    standard](http://www.ecma-international.org/publications/standards/Ecma-376.htm) prior to saving modification. Invalid xml will rejected by
+    this endpoint and a (hopefully) helpful error message will be returned. Use this
+    endpoint for client-side automation of modifications ot Shared objects.
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, openOfficeXml, type."
+  folder: OOXML Automation/Images
+  connector: presalytics_io_ooxml
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /Images/OpenOfficeXml/{{id}}
+    body: "{{body}}"
+- key: shared_images_get_id
+  name: "Images: Get by Id"
+  description: "Get by Id: Use this method to retrieve a Images object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+    description: An Id of the respository DTO elemennt
+  folder: OOXML Automation/Images
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Images/{{id}}
+- key: slides_shapetrees_childobjects_get_id
+  name: "Slides: Get Dependent Objects Tree (slides_shapetrees_childobjects_get_id)"
+  description: >-
+    This endpoint is helpful for helping users and bots identify dependent objects
+    to this Slide and retreive their corresponding metadata in order to make
+    modifications to those objects in downstream operations.
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/ShapeTrees
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /ShapeTrees/ChildObjects/{{id}}
+- key: slides_shapetrees_details_get_id
+  name: "Slides: Get Details (slides_shapetrees_details_get_id)"
+  description: Returns object metadata and information about relative dependent objects
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/ShapeTrees
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /ShapeTrees/Details/{{id}}
+- key: slides_shapetrees_openofficexml_get_id_updated
+  name: "Slides: Get Underlying Xml (slides_shapetrees_openofficexml_get_id_updated)"
+  description: >-
+    Return the subset of the xml content from within the latest edited version of
+    the OpenXmlDocument from this Slide object. The returned xml data conforms to the
+    [Ecma-376
+    standard](http://www.ecma-international.org/publications/standards/Ecma-376.htm). Use this endpoint a starting point for building client-side extensions
+    that modify Presalytics widgets containing Slide objects.
+  params:
+  - name: id
+    type: uuid
+  - name: updated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates whether API should return the orginal uploaded xml (false) or the
+      actively updated version (true, default)
+  folder: OOXML Automation/ShapeTrees
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /ShapeTrees/OpenOfficeXml/{{id}}
+    query:
+      updated: "{{updated}}"
+- key: slides_shapetrees_openofficexml_put_id
+  name: "Slides: Modify Underlying Xml (slides_shapetrees_openofficexml_put_id)"
+  description: >-
+    Directly eidt the underlying xml of a Slide object within an OpenOpenXml (e.g.
+    Excel, Powerpoint) document. This endpoint will validatate the submitted xml
+    against the [Ecma-376
+    standard](http://www.ecma-international.org/publications/standards/Ecma-376.htm) prior to saving modification. Invalid xml will rejected by this
+    endpoint and a (hopefully) helpful error message will be returned. Use this
+    endpoint for client-side automation of modifications ot Slide objects.
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, openOfficeXml, type."
+  folder: OOXML Automation/ShapeTrees
+  connector: presalytics_io_ooxml
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ShapeTrees/OpenOfficeXml/{{id}}
+    body: "{{body}}"
+- key: slides_shapetrees_get_id
+  name: "ShapeTrees: Get by Id"
+  description: "Get by Id: Use this method to retrieve a ShapeTrees object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+    description: An Id of the respository DTO elemennt
+  folder: OOXML Automation/ShapeTrees
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /ShapeTrees/{{id}}
+- key: slides_shapes_childobjects_get_id
+  name: "Slides: Get Dependent Objects Tree (slides_shapes_childobjects_get_id)"
+  description: >-
+    This endpoint is helpful for helping users and bots identify dependent objects
+    to this Slide and retreive their corresponding metadata in order to make
+    modifications to those objects in downstream operations.
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Shapes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shapes/ChildObjects/{{id}}
+- key: slides_shapes_details_get_id
+  name: "Slides: Get Details (slides_shapes_details_get_id)"
+  description: Returns object metadata and information about relative dependent objects
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Shapes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shapes/Details/{{id}}
+- key: slides_shapes_openofficexml_get_id_updated
+  name: "Slides: Get Underlying Xml (slides_shapes_openofficexml_get_id_updated)"
+  description: >-
+    Return the subset of the xml content from within the latest edited version of
+    the OpenXmlDocument from this Slide object. The returned xml data conforms to the
+    [Ecma-376
+    standard](http://www.ecma-international.org/publications/standards/Ecma-376.htm). Use this endpoint a starting point for building client-side extensions
+    that modify Presalytics widgets containing Slide objects.
+  params:
+  - name: id
+    type: uuid
+  - name: updated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates whether API should return the orginal uploaded xml (false) or the
+      actively updated version (true, default)
+  folder: OOXML Automation/Shapes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shapes/OpenOfficeXml/{{id}}
+    query:
+      updated: "{{updated}}"
+- key: slides_shapes_openofficexml_put_id
+  name: "Slides: Modify Underlying Xml (slides_shapes_openofficexml_put_id)"
+  description: >-
+    Directly eidt the underlying xml of a Slide object within an OpenOpenXml (e.g.
+    Excel, Powerpoint) document. This endpoint will validatate the submitted xml
+    against the [Ecma-376
+    standard](http://www.ecma-international.org/publications/standards/Ecma-376.htm) prior to saving modification. Invalid xml will rejected by this
+    endpoint and a (hopefully) helpful error message will be returned. Use this
+    endpoint for client-side automation of modifications ot Slide objects.
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, openOfficeXml, type."
+  folder: OOXML Automation/Shapes
+  connector: presalytics_io_ooxml
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /Shapes/OpenOfficeXml/{{id}}
+    body: "{{body}}"
+- key: slides_shapes_get_id
+  name: "Shapes: Get by Id"
+  description: "Get by Id: Use this method to retrieve a Shapes object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+    description: An Id of the respository DTO elemennt
+  folder: OOXML Automation/Shapes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shapes/{{id}}
+- key: shared_colortransformationattributes_get_id
+  name: "ColorTransformationAttributes: Get by Id"
+  description: "Get by Id: Use this method to retrieve a ColorTransformationAttributes object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Shared ColorTransformationAttributes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/ColorTransformationAttributes/{{id}}
+- key: shared_colortransformations_get_id
+  name: "ColorTransformations: Get by Id"
+  description: "Get by Id: Use this method to retrieve a ColorTransformations object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Shared ColorTransformations
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/ColorTransformations/{{id}}
+- key: shared_colortypes_get
+  name: "ColorTypes: List All Possible Types"
+  description: "List Types: Use this method to retreive a list of possible options for the ColorTypes type. Use the Id from oneof the returned elements on to make changes to elements in the Shared object space."
+  folder: OOXML Automation/Shared ColorTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/ColorTypes
+- key: shared_colortypes_typeid_get_type_id
+  name: "ColorTypes: Get By Type Id"
+  description: >-
+    This endpoint returns Type metadata from an integer type_id that can found on
+    objects throughout the api.
+  params:
+  - name: type_id
+    type: integer
+  folder: OOXML Automation/Shared ColorTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/ColorTypes/TypeId/{{type_id}}
+- key: shared_colortypes_get_id
+  name: "ColorTypes: Get by Id"
+  description: "Get by Id: Use this method to retrieve a ColorTypes object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Shared ColorTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/ColorTypes/{{id}}
+- key: shared_dashtypes_get
+  name: "DashTypes: List All Possible Types"
+  description: "List Types: Use this method to retreive a list of possible options for the DashTypes type. Use the Id from oneof the returned elements on to make changes to elements in the Shared object space."
+  folder: OOXML Automation/Shared DashTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/DashTypes
+- key: shared_dashtypes_typeid_get_type_id
+  name: "DashTypes: Get By Type Id"
+  description: >-
+    This endpoint returns Type metadata from an integer type_id that can found on
+    objects throughout the api.
+  params:
+  - name: type_id
+    type: integer
+  folder: OOXML Automation/Shared DashTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/DashTypes/TypeId/{{type_id}}
+- key: shared_dashtypes_get_id
+  name: "DashTypes: Get by Id"
+  description: "Get by Id: Use this method to retrieve a DashTypes object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Shared DashTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/DashTypes/{{id}}
+- key: shared_effectattributes_get_id
+  name: "EffectAttributes: Get by Id"
+  description: "Get by Id: Use this method to retrieve a EffectAttributes object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Shared EffectAttributes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/EffectAttributes/{{id}}
+- key: shared_effecttypes_get
+  name: "EffectTypes: List All Possible Types"
+  description: "List Types: Use this method to retreive a list of possible options for the EffectTypes type. Use the Id from oneof the returned elements on to make changes to elements in the Shared object space."
+  folder: OOXML Automation/Shared EffectTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/EffectTypes
+- key: shared_effecttypes_typeid_get_type_id
+  name: "EffectTypes: Get By Type Id"
+  description: >-
+    This endpoint returns Type metadata from an integer type_id that can found on
+    objects throughout the api.
+  params:
+  - name: type_id
+    type: integer
+  folder: OOXML Automation/Shared EffectTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/EffectTypes/TypeId/{{type_id}}
+- key: shared_effecttypes_get_id
+  name: "EffectTypes: Get by Id"
+  description: "Get by Id: Use this method to retrieve a EffectTypes object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Shared EffectTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/EffectTypes/{{id}}
+- key: shared_effects_get_id
+  name: "Effects: Get by Id"
+  description: "Get by Id: Use this method to retrieve a Effects object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Shared Effects
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/Effects/{{id}}
+- key: shared_fillmap_get_id
+  name: "FillMap: Get by Id"
+  description: "Get by Id: Use this method to retrieve a FillMap object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Shared FillMap
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/FillMap/{{id}}
+- key: shared_filltypes_get
+  name: "FillTypes: List All Possible Types"
+  description: "List Types: Use this method to retreive a list of possible options for the FillTypes type. Use the Id from oneof the returned elements on to make changes to elements in the Shared object space."
+  folder: OOXML Automation/Shared FillTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/FillTypes
+- key: shared_filltypes_typeid_get_type_id
+  name: "FillTypes: Get By Type Id"
+  description: >-
+    This endpoint returns Type metadata from an integer type_id that can found on
+    objects throughout the api.
+  params:
+  - name: type_id
+    type: integer
+  folder: OOXML Automation/Shared FillTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/FillTypes/TypeId/{{type_id}}
+- key: shared_filltypes_get_id
+  name: "FillTypes: Get by Id"
+  description: "Get by Id: Use this method to retrieve a FillTypes object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Shared FillTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/FillTypes/{{id}}
+- key: shared_gradientfills_get_id
+  name: "GradientFills: Get by Id"
+  description: "Get by Id: Use this method to retrieve a GradientFills object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Shared GradientFills
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/GradientFills/{{id}}
+- key: shared_gradientstops_get_id
+  name: "GradientStops: Get by Id"
+  description: "Get by Id: Use this method to retrieve a GradientStops object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Shared GradientStops
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/GradientStops/{{id}}
+- key: shared_imagefills_get_id
+  name: "ImageFills: Get by Id"
+  description: "Get by Id: Use this method to retrieve a ImageFills object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Shared ImageFills
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/ImageFills/{{id}}
+- key: shared_lineendsizes_get
+  name: "LineEndSizes: List All Possible Types"
+  description: "List Types: Use this method to retreive a list of possible options for the LineEndSizes type. Use the Id from oneof the returned elements on to make changes to elements in the Shared object space."
+  folder: OOXML Automation/Shared LineEndSizes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/LineEndSizes
+- key: shared_lineendsizes_typeid_get_type_id
+  name: "LineEndSizes: Get By Type Id"
+  description: >-
+    This endpoint returns Type metadata from an integer type_id that can found on
+    objects throughout the api.
+  params:
+  - name: type_id
+    type: integer
+  folder: OOXML Automation/Shared LineEndSizes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/LineEndSizes/TypeId/{{type_id}}
+- key: shared_lineendsizes_get_id
+  name: "LineEndSizes: Get by Id"
+  description: "Get by Id: Use this method to retrieve a LineEndSizes object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Shared LineEndSizes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/LineEndSizes/{{id}}
+- key: shared_lineendtypes_get
+  name: "LineEndTypes: List All Possible Types"
+  description: "List Types: Use this method to retreive a list of possible options for the LineEndTypes type. Use the Id from oneof the returned elements on to make changes to elements in the Shared object space."
+  folder: OOXML Automation/Shared LineEndTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/LineEndTypes
+- key: shared_lineendtypes_typeid_get_type_id
+  name: "LineEndTypes: Get By Type Id"
+  description: >-
+    This endpoint returns Type metadata from an integer type_id that can found on
+    objects throughout the api.
+  params:
+  - name: type_id
+    type: integer
+  folder: OOXML Automation/Shared LineEndTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/LineEndTypes/TypeId/{{type_id}}
+- key: shared_lineendtypes_get_id
+  name: "LineEndTypes: Get by Id"
+  description: "Get by Id: Use this method to retrieve a LineEndTypes object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Shared LineEndTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/LineEndTypes/{{id}}
+- key: shared_lines_get_id
+  name: "Lines: Get by Id"
+  description: "Get by Id: Use this method to retrieve a Lines object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Shared Lines
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/Lines/{{id}}
+- key: shared_paragraph_get_id
+  name: "Paragraph: Get by Id"
+  description: "Get by Id: Use this method to retrieve a Paragraph object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Shared Paragraph
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/Paragraph/{{id}}
+- key: shared_solidfills_get_id
+  name: "SolidFills: Get by Id"
+  description: "Get by Id: Use this method to retrieve a SolidFills object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Shared SolidFills
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/SolidFills/{{id}}
+- key: shared_text_get_id
+  name: "Text: Get by Id"
+  description: "Get by Id: Use this method to retrieve a Text object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Shared Text
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/Text/{{id}}
+- key: shared_textcontainer_get_id
+  name: "TextContainer: Get by Id"
+  description: "Get by Id: Use this method to retrieve a TextContainer object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Shared TextContainer
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Shared/TextContainer/{{id}}
+- key: slides_slides_childobjects_get_id
+  name: "Slides: Get Dependent Objects Tree (slides_slides_childobjects_get_id)"
+  description: >-
+    This endpoint is helpful for helping users and bots identify dependent objects
+    to this Slide and retreive their corresponding metadata in order to make
+    modifications to those objects in downstream operations.
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Slides
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Slides/ChildObjects/{{id}}
+- key: slides_colormaps_get_id
+  name: "ColorMaps: Get by Id"
+  description: "Get by Id: Use this method to retrieve a ColorMaps object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Slides ColorMaps
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Slides/ColorMaps/{{id}}
+- key: slides_slides_details_get_id
+  name: "Slides: Get Details (slides_slides_details_get_id)"
+  description: Returns object metadata and information about relative dependent objects
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Slides
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Slides/Details/{{id}}
+- key: slides_graphictypes_get
+  name: "GraphicTypes: List All Possible Types"
+  description: "List Types: Use this method to retreive a list of possible options for the GraphicTypes type. Use the Id from oneof the returned elements on to make changes to elements in the Slides object space."
+  folder: OOXML Automation/Slides GraphicTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Slides/GraphicTypes
+- key: slides_graphictypes_typeid_get_type_id
+  name: "GraphicTypes: Get By Type Id"
+  description: >-
+    This endpoint returns Type metadata from an integer type_id that can found on
+    objects throughout the api.
+  params:
+  - name: type_id
+    type: integer
+  folder: OOXML Automation/Slides GraphicTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Slides/GraphicTypes/TypeId/{{type_id}}
+- key: slides_graphictypes_get_id
+  name: "GraphicTypes: Get by Id"
+  description: "Get by Id: Use this method to retrieve a GraphicTypes object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Slides GraphicTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Slides/GraphicTypes/{{id}}
+- key: slides_graphics_get_id
+  name: "Graphics: Get by Id"
+  description: "Get by Id: Use this method to retrieve a Graphics object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Slides Graphics
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Slides/Graphics/{{id}}
+- key: slides_groupelementtypes_get
+  name: "GroupElementTypes: List All Possible Types"
+  description: "List Types: Use this method to retreive a list of possible options for the GroupElementTypes type. Use the Id from oneof the returned elements on to make changes to elements in the Slides object space."
+  folder: OOXML Automation/Slides GroupElementTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Slides/GroupElementTypes
+- key: slides_groupelementtypes_typeid_get_type_id
+  name: "GroupElementTypes: Get By Type Id"
+  description: >-
+    This endpoint returns Type metadata from an integer type_id that can found on
+    objects throughout the api.
+  params:
+  - name: type_id
+    type: integer
+  folder: OOXML Automation/Slides GroupElementTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Slides/GroupElementTypes/TypeId/{{type_id}}
+- key: slides_groupelementtypes_get_id
+  name: "GroupElementTypes: Get by Id"
+  description: "Get by Id: Use this method to retrieve a GroupElementTypes object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Slides GroupElementTypes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Slides/GroupElementTypes/{{id}}
+- key: slides_groupelements_get_id
+  name: "GroupElements: Get by Id"
+  description: "Get by Id: Use this method to retrieve a GroupElements object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Slides GroupElements
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Slides/GroupElements/{{id}}
+- key: slides_slides_openofficexml_get_id_updated
+  name: "Slides: Get Underlying Xml (slides_slides_openofficexml_get_id_updated)"
+  description: >-
+    Return the subset of the xml content from within the latest edited version of
+    the OpenXmlDocument from this Slide object. The returned xml data conforms to the
+    [Ecma-376
+    standard](http://www.ecma-international.org/publications/standards/Ecma-376.htm). Use this endpoint a starting point for building client-side extensions
+    that modify Presalytics widgets containing Slide objects.
+  params:
+  - name: id
+    type: uuid
+  - name: updated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates whether API should return the orginal uploaded xml (false) or the
+      actively updated version (true, default)
+  folder: OOXML Automation/Slides
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Slides/OpenOfficeXml/{{id}}
+    query:
+      updated: "{{updated}}"
+- key: slides_slides_openofficexml_put_id
+  name: "Slides: Modify Underlying Xml (slides_slides_openofficexml_put_id)"
+  description: >-
+    Directly eidt the underlying xml of a Slide object within an OpenOpenXml (e.g.
+    Excel, Powerpoint) document. This endpoint will validatate the submitted xml
+    against the [Ecma-376
+    standard](http://www.ecma-international.org/publications/standards/Ecma-376.htm) prior to saving modification. Invalid xml will rejected by this
+    endpoint and a (hopefully) helpful error message will be returned. Use this
+    endpoint for client-side automation of modifications ot Slide objects.
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, openOfficeXml, type."
+  folder: OOXML Automation/Slides
+  connector: presalytics_io_ooxml
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /Slides/OpenOfficeXml/{{id}}
+    body: "{{body}}"
+- key: slides_slidemasters_get_id
+  name: "SlideMasters: Get by Id"
+  description: "Get by Id: Use this method to retrieve a SlideMasters object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Slides SlideMasters
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Slides/SlideMasters/{{id}}
+- key: slides_slides_get_id
+  name: "Slides: Get by Id"
+  description: "Get by Id: Use this method to retrieve a Slides object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+    description: An Id of the respository DTO elemennt
+  folder: OOXML Automation/Slides
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Slides/{{id}}
+- key: slides_smartarts_childobjects_get_id
+  name: "Slides: Get Dependent Objects Tree (slides_smartarts_childobjects_get_id)"
+  description: >-
+    This endpoint is helpful for helping users and bots identify dependent objects
+    to this Slide and retreive their corresponding metadata in order to make
+    modifications to those objects in downstream operations.
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/SmartArts
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /SmartArts/ChildObjects/{{id}}
+- key: slides_smartarts_details_get_id
+  name: "Slides: Get Details (slides_smartarts_details_get_id)"
+  description: Returns object metadata and information about relative dependent objects
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/SmartArts
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /SmartArts/Details/{{id}}
+- key: slides_smartarts_openofficexml_get_id_updated
+  name: "Slides: Get Underlying Xml (slides_smartarts_openofficexml_get_id_updated)"
+  description: >-
+    Return the subset of the xml content from within the latest edited version of
+    the OpenXmlDocument from this Slide object. The returned xml data conforms to the
+    [Ecma-376
+    standard](http://www.ecma-international.org/publications/standards/Ecma-376.htm). Use this endpoint a starting point for building client-side extensions
+    that modify Presalytics widgets containing Slide objects.
+  params:
+  - name: id
+    type: uuid
+  - name: updated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates whether API should return the orginal uploaded xml (false) or the
+      actively updated version (true, default)
+  folder: OOXML Automation/SmartArts
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /SmartArts/OpenOfficeXml/{{id}}
+    query:
+      updated: "{{updated}}"
+- key: slides_smartarts_openofficexml_put_id
+  name: "Slides: Modify Underlying Xml (slides_smartarts_openofficexml_put_id)"
+  description: >-
+    Directly eidt the underlying xml of a Slide object within an OpenOpenXml (e.g.
+    Excel, Powerpoint) document. This endpoint will validatate the submitted xml
+    against the [Ecma-376
+    standard](http://www.ecma-international.org/publications/standards/Ecma-376.htm) prior to saving modification. Invalid xml will rejected by this
+    endpoint and a (hopefully) helpful error message will be returned. Use this
+    endpoint for client-side automation of modifications ot Slide objects.
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, openOfficeXml, type."
+  folder: OOXML Automation/SmartArts
+  connector: presalytics_io_ooxml
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /SmartArts/OpenOfficeXml/{{id}}
+    body: "{{body}}"
+- key: slides_smartarts_get_id
+  name: "SmartArts: Get by Id"
+  description: "Get by Id: Use this method to retrieve a SmartArts object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+    description: An Id of the respository DTO elemennt
+  folder: OOXML Automation/SmartArts
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /SmartArts/{{id}}
+- key: tables_borders_get_id
+  name: "Borders: Get by Id"
+  description: "Get by Id: Use this method to retrieve a Borders object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Tables Borders
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Tables/Borders/{{id}}
+- key: tables_cells_get_id
+  name: "Cells: Get by Id"
+  description: "Get by Id: Use this method to retrieve a Cells object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Tables Cells
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Tables/Cells/{{id}}
+- key: tables_tables_childobjects_get_id
+  name: "Tables: Get Dependent Objects Tree"
+  description: >-
+    This endpoint is helpful for helping users and bots identify dependent objects
+    to this Table and retreive their corresponding metadata in order to make
+    modifications to those objects in downstream operations.
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Tables
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Tables/ChildObjects/{{id}}
+- key: tables_columns_get_id
+  name: "Columns: Get by Id (tables_columns_get_id)"
+  description: "Get by Id: Use this method to retrieve a Columns object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Tables Columns
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Tables/Columns/{{id}}
+- key: tables_tables_details_get_id
+  name: "Tables: Get Details"
+  description: Returns object metadata and information about relative dependent objects
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Tables
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Tables/Details/{{id}}
+  records: /rows
+- key: tables_tables_openofficexml_get_id_updated
+  name: "Tables: Get Underlying Xml"
+  description: >-
+    Return the subset of the xml content from within the latest edited version of
+    the OpenXmlDocument from this Table object. The returned xml data conforms to the
+    [Ecma-376
+    standard](http://www.ecma-international.org/publications/standards/Ecma-376.htm). Use this endpoint a starting point for building client-side extensions
+    that modify Presalytics widgets containing Table objects.
+  params:
+  - name: id
+    type: uuid
+  - name: updated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates whether API should return the orginal uploaded xml (false) or the
+      actively updated version (true, default)
+  folder: OOXML Automation/Tables
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Tables/OpenOfficeXml/{{id}}
+    query:
+      updated: "{{updated}}"
+- key: tables_tables_openofficexml_put_id
+  name: "Tables: Modify Underlying Xml"
+  description: >-
+    Directly eidt the underlying xml of a Table object within an OpenOpenXml (e.g.
+    Excel, Powerpoint) document. This endpoint will validatate the submitted xml
+    against the [Ecma-376
+    standard](http://www.ecma-international.org/publications/standards/Ecma-376.htm) prior to saving modification. Invalid xml will rejected by this
+    endpoint and a (hopefully) helpful error message will be returned. Use this
+    endpoint for client-side automation of modifications ot Table objects.
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, openOfficeXml, type."
+  folder: OOXML Automation/Tables
+  connector: presalytics_io_ooxml
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /Tables/OpenOfficeXml/{{id}}
+    body: "{{body}}"
+- key: tables_rows_get_id
+  name: "Rows: Get by Id (tables_rows_get_id)"
+  description: "Get by Id: Use this method to retrieve a Rows object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Tables Rows
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Tables/Rows/{{id}}
+- key: tables_tables_tableupdate_get_id
+  name: "Table: Get Table Data"
+  description: >-
+    Gets a TabletDataDTO object, usually used for downstream updates to table
+    content
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Tables
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Tables/TableUpdate/{{id}}
+- key: tables_tables_tableupdate_put_id
+  name: "Tables: Update Table Data"
+  description: >-
+    Simplifies table update by allowing users to supply strings to table cells via
+    TableDataDTO
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: tableData, tableId."
+  folder: OOXML Automation/Tables
+  connector: presalytics_io_ooxml
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /Tables/TableUpdate/{{id}}
+    body: "{{body}}"
+- key: tables_tables_get_id
+  name: "Tables: Get by Id"
+  description: "Get by Id: Use this method to retrieve a Tables object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+    description: An Id of the respository DTO elemennt
+  folder: OOXML Automation/Tables
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Tables/{{id}}
+- key: themes_backgroundfills_get_id
+  name: "BackgroundFills: Get by Id"
+  description: "Get by Id: Use this method to retrieve a BackgroundFills object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Themes BackgroundFills
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Themes/BackgroundFills/{{id}}
+- key: theme_themes_childobjects_get_id
+  name: "Theme: Get Dependent Objects Tree"
+  description: >-
+    This endpoint is helpful for helping users and bots identify dependent objects
+    to this Theme and retreive their corresponding metadata in order to make
+    modifications to those objects in downstream operations.
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Themes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Themes/ChildObjects/{{id}}
+- key: themes_colors_get_id
+  name: "Colors: Get by Id"
+  description: "Get by Id: Use this method to retrieve a Colors object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Themes Colors
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Themes/Colors/{{id}}
+- key: themes_customcolors_get_id
+  name: "CustomColors: Get by Id"
+  description: "Get by Id: Use this method to retrieve a CustomColors object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Themes CustomColors
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Themes/CustomColors/{{id}}
+- key: theme_themes_details_get_id
+  name: "Theme: Get Details"
+  description: Returns object metadata and information about relative dependent objects
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Themes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Themes/Details/{{id}}
+- key: themes_effectmap_get_id
+  name: "EffectMap: Get by Id"
+  description: "Get by Id: Use this method to retrieve a EffectMap object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Themes EffectMap
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Themes/EffectMap/{{id}}
+- key: themes_fills_get_id
+  name: "Fills: Get by Id"
+  description: "Get by Id: Use this method to retrieve a Fills object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Themes Fills
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Themes/Fills/{{id}}
+- key: themes_fonts_get_id
+  name: "Fonts: Get by Id"
+  description: "Get by Id: Use this method to retrieve a Fonts object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Themes Fonts
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Themes/Fonts/{{id}}
+- key: themes_intensity_get
+  name: "Intensity: List All Possible Types"
+  description: "List Types: Use this method to retreive a list of possible options for the Intensity type. Use the Id from oneof the returned elements on to make changes to elements in the Themes object space."
+  folder: OOXML Automation/Themes Intensity
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Themes/Intensity
+- key: themes_intensity_typeid_get_type_id
+  name: "Intensity: Get By Type Id"
+  description: >-
+    This endpoint returns Type metadata from an integer type_id that can found on
+    objects throughout the api.
+  params:
+  - name: type_id
+    type: integer
+  folder: OOXML Automation/Themes Intensity
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Themes/Intensity/TypeId/{{type_id}}
+- key: themes_intensity_get_id
+  name: "Intensity: Get by Id"
+  description: "Get by Id: Use this method to retrieve a Intensity object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Themes Intensity
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Themes/Intensity/{{id}}
+- key: themes_linemap_get_id
+  name: "LineMap: Get by Id"
+  description: "Get by Id: Use this method to retrieve a LineMap object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+  folder: OOXML Automation/Themes LineMap
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Themes/LineMap/{{id}}
+- key: theme_themes_openofficexml_get_id_updated
+  name: "Theme: Get Underlying Xml"
+  description: >-
+    Return the subset of the xml content from within the latest edited version of
+    the OpenXmlDocument from this Theme object. The returned xml data conforms to the
+    [Ecma-376
+    standard](http://www.ecma-international.org/publications/standards/Ecma-376.htm). Use this endpoint a starting point for building client-side extensions
+    that modify Presalytics widgets containing Theme objects.
+  params:
+  - name: id
+    type: uuid
+  - name: updated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates whether API should return the orginal uploaded xml (false) or the
+      actively updated version (true, default)
+  folder: OOXML Automation/Themes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Themes/OpenOfficeXml/{{id}}
+    query:
+      updated: "{{updated}}"
+- key: theme_themes_openofficexml_put_id
+  name: "Theme: Modify Underlying Xml"
+  description: >-
+    Directly eidt the underlying xml of a Theme object within an OpenOpenXml (e.g.
+    Excel, Powerpoint) document. This endpoint will validatate the submitted xml
+    against the [Ecma-376
+    standard](http://www.ecma-international.org/publications/standards/Ecma-376.htm) prior to saving modification. Invalid xml will rejected by this
+    endpoint and a (hopefully) helpful error message will be returned. Use this
+    endpoint for client-side automation of modifications ot Theme objects.
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, openOfficeXml, type."
+  folder: OOXML Automation/Themes
+  connector: presalytics_io_ooxml
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /Themes/OpenOfficeXml/{{id}}
+    body: "{{body}}"
+- key: theme_themes_get_id
+  name: "Themes: Get by Id"
+  description: "Get by Id: Use this method to retrieve a Themes object by its primary key (id)"
+  params:
+  - name: id
+    type: uuid
+    description: An Id of the respository DTO elemennt
+  folder: OOXML Automation/Themes
+  connector: presalytics_io_ooxml
+  kind: http
+  request:
+    method: get
+    path: /Themes/{{id}}

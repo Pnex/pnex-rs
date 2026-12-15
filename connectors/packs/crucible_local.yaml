@@ -1,0 +1,1586 @@
+key: crucible_local
+name: crucible.local
+version: "0.1.0"
+connectors:
+- name: crucible_local
+  kind: rest
+  host: crucible.local
+  port: 80
+  tls: false
+  rest:
+    base_path: /context
+    auth: none
+queries:
+- key: login
+  name: login
+  description: >-
+    Get the user authentication token. This is a legacy version of the login
+    request. Using GET is deprecated as your password is likely to appear in logs which
+    record request URLs. Use the POST version instead.
+  params:
+  - name: user_name
+    type: text
+    optional: true
+    description: the username of the user to get the token for
+  - name: password
+    type: text
+    optional: true
+    description: the password for the user to get the token for
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/auth-v1/login
+    query:
+      password: "{{password}}"
+      userName: "{{user_name}}"
+- key: login_post
+  name: loginPost
+  description: Get the user authentication token.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/auth-v1/login
+- key: get_all_projects
+  name: getAllProjects
+  description: Get the list of projects that the authenticated user is entitled to access.
+  params:
+  - name: exclude_allowed_reviewers
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      if set to true, user data (e.g. allowedReviewers) which is expensive to
+      compute, will not be included in the response data. Defaults to false so
+      allowedReviewers are included in the response.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/projects-v1
+    query:
+      excludeAllowedReviewers: "{{exclude_allowed_reviewers}}"
+- key: get_project
+  name: getProject
+  description: Returns a project description.
+  params:
+  - name: key
+    type: text
+    description: the key of a Crucible project.
+  - name: exclude_allowed_reviewers
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/projects-v1/{{key}}
+    query:
+      excludeAllowedReviewers: "{{exclude_allowed_reviewers}}"
+- key: get_all_repositories
+  name: getAllRepositories
+  description: Returns a list of all repositories. This includes plugin provided repositories
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      filter repositories by the repository key, only repositories of keys containing
+      this value would be returned if value was provided. Case insensitive.
+  - name: enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      filter repositories by enabled flag. Only enabled/disabled repositories would
+      be returned accordingly if value was provided.
+  - name: available
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      filter repositories by its availability. Only available/unavailable
+      repositories would be returned accordingly if value was provided.
+  - name: type
+    type: text
+    optional: true
+    description: "filter repositories by type. Allowed values: cvs, svn, p4, git, hg, plugin (for light SCM repositories). Parameter can be specified more than once."
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum number of repositories to be returned.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/repositories-v1
+    query:
+      available: "{{available}}"
+      enabled: "{{enabled}}"
+      limit: "{{limit}}"
+      name: "{{name}}"
+      type: "{{type}}"
+- key: browse
+  name: browse
+  description: Lists the contents of the specified directory.
+  params:
+  - name: repository
+    type: text
+    description: the key of the Crucible SCM plugin repository.
+  - name: path
+    type: text
+    description: >-
+      path to a directory. When path represents a file name, the result is
+      unspecified.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/repositories-v1/browse/{{repository}}/{{path}}
+- key: change
+  name: change
+  description: Represents a particular changeset.
+  params:
+  - name: repository
+    type: text
+    description: the key of the Crucible SCM plugin repository.
+  - name: revision
+    type: text
+    description: the SCM revision string.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/repositories-v1/change/{{repository}}/{{revision}}
+- key: changes
+  name: changes
+  description: Represents a sorted list of changesets, newest first.
+  params:
+  - name: repository
+    type: text
+    description: the key of the Crucible SCM plugin repository.
+  - name: path
+    type: text
+    description: >-
+      only show change sets which contain at least one revision with a path under
+      this path. Changesets with some revisions outside this path still include all
+      revisions. i.e. Revisions outside the path are *not* excluded from the change set.
+  - name: oldest_csid
+    type: text
+    optional: true
+    description: >-
+      only return change sets after this change set. If omitted there is no
+      restriction.
+  - name: include_oldest
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: include the change set with id "from" in the change sets returned.
+  - name: newest_csid
+    type: text
+    optional: true
+    description: >-
+      only return change sets before this change set. If omitted there is no
+      restriction.
+  - name: include_newest
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: include the change set with id "to" in the change sets returned.
+  - name: max
+    type: integer
+    optional: true
+    description: return only the newest change sets, to a maximum of maxChangesets.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/repositories-v1/changes/{{repository}}/{{path}}
+    query:
+      includeNewest: "{{include_newest}}"
+      includeOldest: "{{include_oldest}}"
+      max: "{{max}}"
+      newestCsid: "{{newest_csid}}"
+      oldestCsid: "{{oldest_csid}}"
+- key: get_contents
+  name: getContents
+  description: >-
+    Returns the raw content of the specified file revision as a binary stream. No
+    attempt is made to identify the content type and no mime type is provided.
+  params:
+  - name: repository
+    type: text
+    description: the key of the Crucible SCM plugin repository.
+  - name: revision
+    type: text
+    description: the SCM revision string.
+  - name: path
+    type: text
+    description: the path of a file.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/repositories-v1/content/{{repository}}/{{revision}}/{{path}}
+- key: history
+  name: history
+  description: Represents the history of a versioned entity.
+  params:
+  - name: repository
+    type: text
+    description: the key of the Crucible SCM plugin repository.
+  - name: revision
+    type: text
+    description: the SCM revision string.
+  - name: path
+    type: text
+    description: >-
+      the path of a file or versioned directory (note that versioned directories are
+      not supported by all SCM plugins).
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/repositories-v1/history/{{repository}}/{{revision}}/{{path}}
+- key: get_repository_details
+  name: getRepositoryDetails
+  params:
+  - name: repository
+    type: text
+    description: the key of the Crucible SCM plugin repository.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/repositories-v1/{{repository}}
+- key: get_svn_repository_details
+  name: getSvnRepositoryDetails
+  description: >-
+    For backward compatibility we provide this method, but repositories should be
+    referred to just by their key.
+  params:
+  - name: repository
+    type: text
+    description: the key of a FishEye or Crucible SCM plugin repository
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/repositories-v1/{{repository}}/svn
+- key: details
+  name: details
+  params:
+  - name: repository
+    type: text
+    description: the key of the Crucible SCM plugin repository.
+  - name: revision
+    type: text
+    description: the SCM revision string.
+  - name: path
+    type: text
+    description: >-
+      the path of a file or versioned directory (note that versioned directories are
+      not supported by all SCM plugins).
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/repositories-v1/{{repository}}/{{revision}}/{{path}}
+- key: get_all_reviews
+  name: getAllReviews
+  params:
+  - name: state
+    type: text
+    optional: true
+    description: only return reviews that are in these states.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1
+    query:
+      state: "{{state}}"
+- key: create_review
+  name: createReview
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1
+- key: get_all_detailed_reviews
+  name: getAllDetailedReviews
+  description: >-
+    Retrieves all reviews that are in one of the the specified states. For each
+    review all details are included (review items + comments). The wiki rendered
+    comments will be available via the <messageAsHtml> element
+  params:
+  - name: state
+    type: text
+    optional: true
+    description: the review states to match.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/details
+    query:
+      state: "{{state}}"
+- key: get_custom_filter_reviews
+  name: getCustomFilterReviews
+  description: To ignore a property, omit it from the query string.
+  params:
+  - name: title
+    type: text
+    optional: true
+    description: a string that will be searched for in review titles.
+  - name: author
+    type: text
+    optional: true
+    description: reviews authored by this user.
+  - name: moderator
+    type: text
+    optional: true
+    description: reviews moderated by this user.
+  - name: creator
+    type: text
+    optional: true
+    description: reviews created by this user.
+  - name: states
+    type: text
+    optional: true
+    description: "comma-separated list of amy of the following strings: (Draft, Approval, Review, Summarize, Closed, Dead, Rejected, Unknown)."
+  - name: reviewer
+    type: text
+    optional: true
+    description: reviews reviewed by this user.
+  - name: or_roles
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: whether the value of , , and should be OR'd () or AND'd () together.
+  - name: complete
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: reviews that the specified reviewer has completed.
+  - name: all_reviewers_complete
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Reviews that all reviewers have completed.
+  - name: project
+    type: text
+    optional: true
+    description: reviews for the specified project.
+  - name: from_date
+    type: integer
+    optional: true
+    description: >-
+      reviews with last activity date after the specified timestamp, in milliseconds.
+      Inclusive.
+  - name: to_date
+    type: integer
+    optional: true
+    description: >-
+      reviews with last activity date before the specified timestamp, in
+      milliseconds. Inclusive.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/filter
+    query:
+      allReviewersComplete: "{{all_reviewers_complete}}"
+      author: "{{author}}"
+      complete: "{{complete}}"
+      creator: "{{creator}}"
+      fromDate: "{{from_date}}"
+      moderator: "{{moderator}}"
+      orRoles: "{{or_roles}}"
+      project: "{{project}}"
+      reviewer: "{{reviewer}}"
+      states: "{{states}}"
+      title: "{{title}}"
+      toDate: "{{to_date}}"
+- key: post_custom_filter_reviews
+  name: postCustomFilterReviews
+  description: >-
+    This method should no longer be used, as it uses a POST for a read-only
+    retrieval operation and is provided for backward compatibility only.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/filter
+- key: get_detailed_custom_filter_reviews
+  name: getDetailedCustomFilterReviews
+  description: To ignore a property, omit it from the query string.
+  params:
+  - name: title
+    type: text
+    optional: true
+    description: a string that will be searched for in review titles.
+  - name: author
+    type: text
+    optional: true
+    description: reviews authored by this user.
+  - name: moderator
+    type: text
+    optional: true
+    description: reviews moderated by this user.
+  - name: creator
+    type: text
+    optional: true
+    description: reviews created by this user.
+  - name: states
+    type: text
+    optional: true
+    description: "comma-separated list of amy of the following strings: (Draft, Approval, Review, Summarize, Closed, Dead, Rejected, Unknown)."
+  - name: reviewer
+    type: text
+    optional: true
+    description: reviews reviewed by this user.
+  - name: or_roles
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: whether the value of , , and should be OR'd () or AND'd () together.
+  - name: complete
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: reviews that the specified reviewer has completed.
+  - name: all_reviewers_complete
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Reviews that all reviewers have completed.
+  - name: project
+    type: text
+    optional: true
+    description: reviews for the specified project.
+  - name: from_date
+    type: integer
+    optional: true
+    description: >-
+      reviews with last activity date after the specified timestamp, in milliseconds.
+      Inclusive.
+  - name: to_date
+    type: integer
+    optional: true
+    description: >-
+      reviews with last activity date before the specified timestamp, in
+      milliseconds. Inclusive.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/filter/details
+    query:
+      allReviewersComplete: "{{all_reviewers_complete}}"
+      author: "{{author}}"
+      complete: "{{complete}}"
+      creator: "{{creator}}"
+      fromDate: "{{from_date}}"
+      moderator: "{{moderator}}"
+      orRoles: "{{or_roles}}"
+      project: "{{project}}"
+      reviewer: "{{reviewer}}"
+      states: "{{states}}"
+      title: "{{title}}"
+      toDate: "{{to_date}}"
+- key: post_detailed_custom_filter_reviews
+  name: postDetailedCustomFilterReviews
+  description: >-
+    This method should no longer be used, as it uses a POST for a read-only
+    retrieval operation and is provided for backward compatibility only.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/filter/details
+- key: get_filtered_reviews_for_user
+  name: getFilteredReviewsForUser
+  description: Get all the reviews which match the given filter, for the current user.
+  params:
+  - name: filter
+    type: text
+    description: a predefined filter type.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/filter/{{filter}}
+- key: get_detailed_filtered_reviews_for_user
+  name: getDetailedFilteredReviewsForUser
+  description: Gets a list of all the reviews that match the specified filter criteria.
+  params:
+  - name: filter
+    type: text
+    description: a predefined filter type.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/filter/{{filter}}/details
+- key: get_metrics
+  name: getMetrics
+  description: Get comment metrics metadata for the specified metrics version.
+  params:
+  - name: version
+    type: text
+    description: a metrics version.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/metrics/{{version}}
+- key: get_reviews_for_path
+  name: getReviewsForPath
+  description: Return a list of Reviews which include a particular file.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to search for file
+  - name: path
+    type: text
+    optional: true
+    description: path to find in reviews
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/search/{{repository}}
+    query:
+      path: "{{path}}"
+- key: get_reviews_details_for_path
+  name: getReviewsDetailsForPath
+  description: Return a list of Reviews which include a particular file.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to search for file.
+  - name: path
+    type: text
+    optional: true
+    description: path to find in reviews.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/search/{{repository}}/details
+    query:
+      path: "{{path}}"
+- key: get_version_info
+  name: getVersionInfo
+  description: Returns Crucible version information.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/versionInfo
+- key: get_review
+  name: getReview
+  description: >-
+    Get a single review by its permId (e.g. "CR-45"). If the review does not exist,
+    a 404 is returned. The moderator element may not exist if the review does not
+    have a Moderator.
+  params:
+  - name: id
+    type: text
+    description: the permId of the review to delete (e.g. "CR-45").
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/{{id}}
+- key: delete_review
+  name: deleteReview
+  description: Permanently deletes the specified review. The review must have been abandoned.
+  params:
+  - name: id
+    type: text
+    description: the permId of the review to delete (e.g. "CR-45").
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service/reviews-v1/{{id}}
+- key: get_available_actions
+  name: getAvailableActions
+  description: >-
+    Get a list of the actions which the current user is allowed to perform on the
+    review.
+  params:
+  - name: id
+    type: text
+    description: the permId of the a review (e.g. "CR-45").
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/{{id}}/actions
+- key: add_changeset_to_review
+  name: addChangesetToReview
+  params:
+  - name: id
+    type: text
+    description: the perm id of the review to add the changeset to
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/addChangeset
+- key: add_file
+  name: addFile
+  params:
+  - name: id
+    type: text
+    description: the review perma id to add the file
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/addFile
+- key: add_patch_review0
+  name: addPatchReview0
+  description: >-
+    Old, non-restful name. Kept for backwards compatibility. Exactly the same as
+    POSTing to /{id}/patch
+  params:
+  - name: id
+    type: text
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/addPatch
+- key: close_review_with_comment
+  name: closeReviewWithComment
+  description: Closes the given review with the summary given.
+  params:
+  - name: id
+    type: text
+    description: the review perma id to close. it should be in the open state.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/close
+- key: get_all_comments
+  name: getAllComments
+  description: Return all the comments visible to the requesting user for the review.
+  params:
+  - name: id
+    type: text
+    description: the review perma-id
+  - name: render
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      indicate whether to render the wiki text in the returned comments. If set to
+      "true", the comments will contain a <messageAsHtml> element containing the wiki
+      rendered html.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/{{id}}/comments
+    query:
+      render: "{{render}}"
+- key: add_general_comment
+  name: addGeneralComment
+  description: Add a general comment to the review.
+  params:
+  - name: id
+    type: text
+    description: the review perma-id
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/comments
+- key: get_general_comments
+  name: getGeneralComments
+  params:
+  - name: id
+    type: text
+    description: review perma-id
+  - name: render
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      indicate whether to render the wiki text in the returned comments. If set to
+      "true", the comments will contain a <messageAsHtml> element containing the wiki
+      rendered html.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/{{id}}/comments/general
+    query:
+      render: "{{render}}"
+- key: mark_all_comments_as_read
+  name: markAllCommentsAsRead
+  description: >-
+    For the effective user, mark all comments in a review as read (except those
+    marked as leave unread).
+  params:
+  - name: id
+    type: text
+    description: the review perma-id (e.g. "CR-45").
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/comments/markAllAsRead
+- key: get_versioned_comments
+  name: getVersionedComments
+  params:
+  - name: id
+    type: text
+    description: review perma-id
+  - name: render
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      indicate whether to render the wiki text in the returned comments. If set to
+      "true", the comments will contain a <messageAsHtml> element containing the wiki
+      rendered html.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/{{id}}/comments/versioned
+    query:
+      render: "{{render}}"
+- key: get_comment
+  name: getComment
+  description: Gets the given comment.
+  params:
+  - name: id
+    type: text
+    description: the perma id of the review
+  - name: c_id
+    type: text
+    description: the id of the comment
+  - name: render
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      true if the wiki text should be rendered into html, into the field
+      <messageAsHtml>.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/{{id}}/comments/{{c_id}}
+    query:
+      render: "{{render}}"
+- key: update_comment
+  name: updateComment
+  description: Updates the comment given by the perma id to the new comment posted.
+  params:
+  - name: id
+    type: text
+    description: the perma id of the review
+  - name: c_id
+    type: text
+    description: the id of the comment
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/comments/{{c_id}}
+- key: remove_comment
+  name: removeComment
+  description: Deletes the given comment.
+  params:
+  - name: id
+    type: text
+    description: the perma id of the review
+  - name: c_id
+    type: text
+    description: the id of the comment
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service/reviews-v1/{{id}}/comments/{{c_id}}
+- key: mark_comment_as_leave_unread
+  name: markCommentAsLeaveUnread
+  description: >-
+    Marks the comment as leave unread to the current user - it will not
+    automatically be marked as read by crucible.
+  params:
+  - name: id
+    type: text
+    description: the review perma id for the comment
+  - name: c_id
+    type: text
+    description: the comment perma id
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/comments/{{c_id}}/markAsLeaveUnread
+- key: mark_comment_as_read
+  name: markCommentAsRead
+  description: Mark the given comment as read for the user used to make this POST.
+  params:
+  - name: id
+    type: text
+    description: the review perma id
+  - name: c_id
+    type: text
+    description: the comment perma id.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/comments/{{c_id}}/markAsRead
+- key: get_replies
+  name: getReplies
+  description: Gets the replies to the given comment.
+  params:
+  - name: id
+    type: text
+    description: the review perma-id (e.g. "CR-45").
+  - name: c_id
+    type: text
+    description: the comment to reply to
+  - name: render
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      true if the comments should also be rendered into html, into the element
+      <messageAsHtml>
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/{{id}}/comments/{{c_id}}/replies
+    query:
+      render: "{{render}}"
+- key: add_reply
+  name: addReply
+  description: >-
+    Adds a reply to the given comment. This call includes the repsonse header that
+    contains the URL of the newly created entity.
+  params:
+  - name: id
+    type: text
+    description: the review perma-id (e.g. "CR-45").
+  - name: c_id
+    type: text
+    description: the comment to reply to
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/comments/{{c_id}}/replies
+- key: update_reply
+  name: updateReply
+  description: Updates a reply with the given newComment.
+  params:
+  - name: id
+    type: text
+    description: The review perma id
+  - name: c_id
+    type: text
+    description: the reply's parent comment perma id
+  - name: r_id
+    type: text
+    description: the perma id of the reply to delete
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/comments/{{c_id}}/replies/{{r_id}}
+- key: remove_reply
+  name: removeReply
+  description: Deletes the reply.
+  params:
+  - name: id
+    type: text
+    description: The review perma id
+  - name: c_id
+    type: text
+    description: the reply's parent comment perma id
+  - name: r_id
+    type: text
+    description: the perma id of the reply to delete
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service/reviews-v1/{{id}}/comments/{{c_id}}/replies/{{r_id}}
+- key: complete_review
+  name: completeReview
+  description: Completes the review for the current user
+  params:
+  - name: id
+    type: text
+    description: the review perma id
+  - name: ignore_warnings
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: if {@code ignoreWarnings==true} then condition failure warnings will be ignored
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/complete
+    query:
+      ignoreWarnings: "{{ignore_warnings}}"
+- key: get_detailed_review
+  name: getDetailedReview
+  description: Returns the specified review.
+  params:
+  - name: id
+    type: text
+    description: the permId of the review (e.g. "CR-45").
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/{{id}}/details
+- key: get_review_patches
+  name: getReviewPatches
+  description: Get a list of patches and their details for the given review
+  params:
+  - name: id
+    type: text
+    description: the review id to get the patches for
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/{{id}}/patch
+- key: add_patch_to_review
+  name: addPatchToReview
+  description: Add the revisions in a patch to an existing review.
+  params:
+  - name: id
+    type: text
+    description: the review id to get the patches for
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/patch
+- key: remove_patch
+  name: removePatch
+  description: >-
+    Removes the patch with the given id from the review. All of the revisions
+    provided by the patch will be removed as well.
+  params:
+  - name: id
+    type: text
+    description: the permaId of the review
+  - name: patch_id
+    type: integer
+    description: the id of the patch (as returned by the '{id}/patch' resource)
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service/reviews-v1/{{id}}/patch/{{patch_id}}
+- key: publish_all_comments
+  name: publishAllComments
+  description: Publishes all the draft comments of the current user.
+  params:
+  - name: id
+    type: text
+    description: the review perma id to look for draft comments
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/publish
+- key: publish_comment
+  name: publishComment
+  description: publishes the given draft comment.
+  params:
+  - name: id
+    type: text
+    description: the review perma id
+  - name: c_id
+    type: text
+    description: the comment perma id
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/publish/{{c_id}}
+- key: remind_incomplete_reviewers
+  name: remindIncompleteReviewers
+  description: Immediately send a reminder to incomplete reviewers about the given review.
+  params:
+  - name: id
+    type: text
+    description: the review perma id to remind about. it should be in the open state.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/remind
+- key: get_reviewers
+  name: getReviewers
+  description: Get a list of reviewers in the review given by the permaid id.
+  params:
+  - name: id
+    type: text
+    description: the id of the review to add to
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/{{id}}/reviewers
+- key: add_reviewers
+  name: addReviewers
+  description: Adds the given list of reviewers to the review.
+  params:
+  - name: id
+    type: text
+    description: the id of the review to add to
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/reviewers
+- key: get_completed_reviewers
+  name: getCompletedReviewers
+  description: Gets a list of completed reviewers.
+  params:
+  - name: id
+    type: text
+    description: the review perma id to retrieve reviewers
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/{{id}}/reviewers/completed
+- key: get_uncompleted_reviewers
+  name: getUncompletedReviewers
+  description: Gets a list of reviewers that have not completed the review.
+  params:
+  - name: id
+    type: text
+    description: the review perma id to retrieve reviewers
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/{{id}}/reviewers/uncompleted
+- key: remove_reviewer
+  name: removeReviewer
+  description: Removes the reviewer from the review.
+  params:
+  - name: id
+    type: text
+    description: the perma id of the review
+  - name: username
+    type: text
+    description: the name of the reviewer.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service/reviews-v1/{{id}}/reviewers/{{username}}
+- key: get_review_items_for_review
+  name: getReviewItemsForReview
+  description: Returns a list of all the items in a review.
+  params:
+  - name: id
+    type: text
+    description: the id of the review (e.g. "CR-362").
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/{{id}}/reviewitems
+- key: add_fisheye_review_item
+  name: addFisheyeReviewItem
+  description: Add the changes between two files in a fisheye repository to the review.
+  params:
+  - name: id
+    type: text
+    description: the id of the review (e.g. "CR-362").
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/reviewitems
+- key: add_review_item
+  name: addReviewItem
+  description: >-
+    Adds the given review item to the review. This will always create a new review
+    item, even if there is an existing one with the same data in the review (in which
+    case the existing item will be replaced).
+  params:
+  - name: id
+    type: text
+    description: the id of the review (e.g. "CR-362").
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/reviewitems/details
+- key: add_review_items
+  name: addReviewItems
+  description: Adds a review item for each of the supplied crucibleRevisionData elements.
+  params:
+  - name: id
+    type: text
+    description: the id of the review (e.g. "CR-362").
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/reviewitems/revisions
+- key: get_review_item
+  name: getReviewItem
+  description: Returns detailed information for a specific review item.
+  params:
+  - name: id
+    type: text
+    description: review id (e.g. "CR-345").
+  - name: ri_id
+    type: text
+    description: review item id (e.g. "CFR-6312").
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/{{id}}/reviewitems/{{ri_id}}
+- key: remove_review_item
+  name: removeReviewItem
+  description: Removes an item from a review.
+  params:
+  - name: id
+    type: text
+    description: review id (e.g. "CR-345").
+  - name: ri_id
+    type: text
+    description: review item id (e.g. "CFR-6312").
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service/reviews-v1/{{id}}/reviewitems/{{ri_id}}
+- key: get_review_items_comments
+  name: getReviewItemsComments
+  params:
+  - name: id
+    type: text
+    description: the review perma id
+  - name: ri_id
+    type: text
+    description: the review item id.
+  - name: render
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      indicate whether to render the wiki text in the returned comments. If set to
+      "true", the comments will contain a <messageAsHtml> element containing the wiki
+      rendered html.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/{{id}}/reviewitems/{{ri_id}}/comments
+    query:
+      render: "{{render}}"
+- key: add_versioned_comment
+  name: addVersionedComment
+  description: >-
+    This call includes the repsonse header that contains the URL of the newly
+    created entity.
+  params:
+  - name: id
+    type: text
+    description: the review perma id
+  - name: ri_id
+    type: text
+    description: the review item id.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/reviewitems/{{ri_id}}/comments
+- key: set_review_item
+  name: setReviewItem
+  description: >-
+    Sets the review item specified by itemId with the given reviewItem. The old
+    review item is discarded. Can only perform this operation if the old review item
+    specified by itemId can be deleted. The old review item's permId is not changed.
+  params:
+  - name: id
+    type: text
+    description: a valid review id (e.g. "CR-345").
+  - name: ri_id
+    type: text
+    description: a valid review item id (e.g. "CFR-5622").
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service/reviews-v1/{{id}}/reviewitems/{{ri_id}}/details
+- key: add_review_item_revisions
+  name: addReviewItemRevisions
+  description: "Adds the given list of revisions to the supplied review item, merging if required. For example, if the review item for contains revisions 3 to 6, and if:"
+  params:
+  - name: id
+    type: text
+    description: the id of the review (e.g. "CR-345").
+  - name: ri_id
+    type: text
+    description: the id of the review item (e.g. "CFR-5622").
+  - name: rev
+    type: text
+    optional: true
+    description: >-
+      a list of revisions to add to the review item, merging if required. If a
+      revision already exists in the given review item, then the given revision is ignored.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/reviewitems/{{ri_id}}/revisions
+    query:
+      rev: "{{rev}}"
+- key: remove_review_item_revisions
+  name: removeReviewItemRevisions
+  description: >-
+    Removes the revisions given from the review item in the review specified by the
+    id. If the review item has no more revisions left, it is automatically deleted.
+  params:
+  - name: id
+    type: text
+    description: the id of the review (e.g. "CR-345").
+  - name: ri_id
+    type: text
+    description: the id of the review item (e.g. "CFR-5622").
+  - name: rev
+    type: text
+    optional: true
+    description: >-
+      a list of revisions to add to the review item, merging if required. If a
+      revision already exists in the given review item, then the given revision is ignored.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service/reviews-v1/{{id}}/reviewitems/{{ri_id}}/revisions
+    query:
+      rev: "{{rev}}"
+- key: change_state
+  name: changeState
+  description: Change the state of a review by performing an action on it.
+  params:
+  - name: id
+    type: text
+    description: the review perma-id (e.g. "CR-45").
+  - name: action
+    type: text
+    optional: true
+    description: "the string representation of the action to perform. Valid actions are: Note:"
+  - name: ignore_warnings
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: if then condition failure warnings will be ignored
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/transition
+    query:
+      action: "{{action}}"
+      ignoreWarnings: "{{ignore_warnings}}"
+- key: get_available_transitions
+  name: getAvailableTransitions
+  description: >-
+    Get a list of the actions which the current user can perform on this review,
+    given its current state and the user's permissions.
+  params:
+  - name: id
+    type: text
+    description: the permId of the a review (e.g. "CR-45").
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/reviews-v1/{{id}}/transitions
+- key: uncomplete_review
+  name: uncompleteReview
+  description: Uncompletes the review for the current user.
+  params:
+  - name: id
+    type: text
+    description: the review perma id
+  - name: ignore_warnings
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: if {@code ignoreWarnings==true} then condition failure warnings will be ignored
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service/reviews-v1/{{id}}/uncomplete
+    query:
+      ignoreWarnings: "{{ignore_warnings}}"
+- key: get_reviews_for_term
+  name: getReviewsForTerm
+  description: >-
+    Search for reviews where the name, description, state or permaId contain the
+    specified term.
+  params:
+  - name: term
+    type: text
+    optional: true
+    description: a search term.
+  - name: max_return
+    type: text
+    optional: true
+    description: the maximum number of reviews to return.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/search-v1/reviews
+    query:
+      maxReturn: "{{max_return}}"
+      term: "{{term}}"
+- key: get_reviews_for_issue_key
+  name: getReviewsForIssueKey
+  description: Get a list of all reviews that have been linked to the specified JIRA issue key.
+  params:
+  - name: jira_key
+    type: text
+    optional: true
+    description: a Jira issue key (e.g. "FOO-3453")
+  - name: max_return
+    type: text
+    optional: true
+    description: the maximum number of reviews to return.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/search-v1/reviewsForIssue
+    query:
+      jiraKey: "{{jira_key}}"
+      maxReturn: "{{max_return}}"
+- key: get_users
+  name: getUsers
+  description: Get a list of all the users. You can also ask for a set of users.
+  params:
+  - name: username
+    type: text
+    optional: true
+    description: >-
+      a username (or a few) to limit the number of returned entries. It will return
+      only existing users.
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/users-v1
+    query:
+      username: "{{username}}"
+- key: get_mapped_user
+  name: getMappedUser
+  description: Returns the user details of the user mapped to a committer in a repository.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository
+  - name: username
+    type: text
+    description: the name of the committer
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/users-v1/{{repository}}/{{username}}
+- key: get_user_profile
+  name: getUserProfile
+  description: Returns the user's profile details.
+  params:
+  - name: username
+    type: text
+    description: the username of the user
+  folder: Crucible
+  connector: crucible_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service/users-v1/{{username}}

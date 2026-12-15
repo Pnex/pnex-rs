@@ -1,0 +1,1857 @@
+key: yodlee_com
+name: yodlee.com
+version: "0.1.0"
+connectors:
+- name: yodlee_com
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_all_accounts
+  name: Get Accounts
+  description: >-
+    The get accounts service provides information about accounts added by the
+    user.<br>By default, this service returns information for active and to be closed
+    accounts.<br>If requestId is provided, the accounts that are updated in the context
+    of the requestId will be provided in the
+    response.<br><br><b>Note:</b><br><li>fullAccountNumber is deprecated and is replaced with fullAccountNumberList in include
+    parameter and response.</li><li>fullAccountNumberList, PII (Personal
+    Identifiable Information)…
+  params:
+  - name: account_id
+    type: text
+    optional: true
+    description: Comma separated accountIds.
+  - name: container
+    type: text
+    optional: true
+    description: >-
+      bank/creditCard/investment/insurance/loan/reward/realEstate/otherAssets/otherLiabilities
+  - name: include
+    type: text
+    optional: true
+    description: >-
+      profile, holder, fullAccountNumber, fullAccountNumberList, paymentProfile,
+      autoRefresh<br><b>Note:</b>fullAccountNumber is deprecated and is replaced with
+      fullAccountNumberList in include parameter and response.
+  - name: provider_account_id
+    type: text
+    optional: true
+    description: Comma separated providerAccountIds.
+  - name: request_id
+    type: text
+    optional: true
+    description: The unique identifier that returns contextual data
+  - name: status
+    type: text
+    optional: true
+    description: ACTIVE,INACTIVE,TO_BE_CLOSED,CLOSED
+  folder: Yodlee Core APIs/Accounts
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /accounts
+    query:
+      accountId: "{{account_id}}"
+      container: "{{container}}"
+      include: "{{include}}"
+      providerAccountId: "{{provider_account_id}}"
+      requestId: "{{request_id}}"
+      status: "{{status}}"
+  records: /account
+- key: create_manual_account
+  name: Add Manual Account
+  description: >-
+    The add account service is used to add manual accounts.<br>The response of add
+    account service includes the account name , account number and Yodlee generated
+    account id.<br>All manual accounts added will be included as part of networth
+    calculation by default.<br>Add manual account support is available for bank, card,
+    investment, insurance and loan container only.<br><br><b>Note:</b> <li>A real
+    estate account addition is only supported for SYSTEM and MANUAL valuation type.</li>
+  params:
+  - name: account
+    type: json
+  folder: Yodlee Core APIs/Accounts
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts
+    body:
+      account: "{{account}}"
+- key: evaluate_address
+  name: Evaluate Address
+  description: >-
+    Use this service to validate the address before adding the real estate
+    account.<br>If the address is valid, the service will return the complete address
+    information.<br>The response will contain multiple addresses if the user-provided input
+    matches with multiple entries in the vendor database.<br>In the case of multiple
+    matches, the user can select the appropriate address from the list and then
+    invoke the add account service with the complete address.<br><br><b>Note:</b>
+    <li>Yodlee recommends t…
+  params:
+  - name: address
+    type: json
+  folder: Yodlee Core APIs/Accounts
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts/evaluateAddress
+    body:
+      address: "{{address}}"
+- key: get_historical_balances
+  name: Get Historical Balances
+  description: >-
+    The historical balances service is used to retrieve the historical balances for
+    an account or a user.<br>Historical balances are daily (D), weekly (W), and
+    monthly (M). <br>The interval input should be passed as D, W, and M to retrieve the
+    desired historical balances. The default interval is daily (D). <br>When no
+    account id is provided, historical balances of the accounts that are active, to be
+    closed, and closed are provided in the response. <br>If the fromDate and toDate are
+    not passed, the…
+  params:
+  - name: account_id
+    type: text
+    optional: true
+    description: accountId
+  - name: from_date
+    type: text
+    optional: true
+    description: from date for balance retrieval (YYYY-MM-DD)
+  - name: include_cf
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Consider carry forward logic for missing balances
+  - name: interval
+    type: text
+    optional: true
+    description: D-daily, W-weekly or M-monthly
+  - name: to_date
+    type: text
+    optional: true
+    description: toDate for balance retrieval (YYYY-MM-DD)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Yodlee Core APIs/Accounts
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /accounts/historicalBalances
+    query:
+      accountId: "{{account_id}}"
+      fromDate: "{{from_date}}"
+      includeCF: "{{include_cf}}"
+      interval: "{{interval}}"
+      toDate: "{{to_date}}"
+  records: /account
+  paging:
+    paging: offset
+    page_param: skip
+    size_param: top
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_account
+  name: Get Account Details
+  description: >-
+    The get account details service provides detailed information of an
+    account.<br><br><b>Note:</b><li>fullAccountNumber is deprecated and is replaced with
+    fullAccountNumberList in include parameter and response.</li>
+  params:
+  - name: account_id
+    type: integer
+    description: accountId
+  - name: include
+    type: text
+    optional: true
+    description: >-
+      profile, holder, fullAccountNumber, fullAccountNumberList, paymentProfile,
+      autoRefresh<br><b>Note:</b>fullAccountNumber is deprecated and is replaced with
+      fullAccountNumberList in include parameter and response.
+  folder: Yodlee Core APIs/Accounts
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}
+    query:
+      include: "{{include}}"
+- key: update_account
+  name: Update Account
+  description: >-
+    The update account service is used to update manual and aggregated
+    accounts.<br>The HTTP response code is 204 (Success without content).<br>Update manual
+    account support is available for bank, card, investment, insurance, loan, otherAssets,
+    otherLiabilities and realEstate containers only.<br><br><b>Note:</b><li> A real
+    estate account update is only supported for SYSTEM and MANUAL valuation
+    type.</li><li> Attribute <b>isEbillEnrolled</b> is deprecated as it is applicable for bill
+    accounts only.<…
+  params:
+  - name: account_id
+    type: integer
+    description: accountId
+  - name: account
+    type: json
+  folder: Yodlee Core APIs/Accounts
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /accounts/{{account_id}}
+    body:
+      account: "{{account}}"
+- key: delete_account
+  name: Delete Account
+  description: >-
+    The delete account service allows an account to be deleted.<br>This service
+    does not return a response. The HTTP response code is 204 (Success with no
+    content).<br>
+  params:
+  - name: account_id
+    type: integer
+    description: accountId
+  folder: Yodlee Core APIs/Accounts
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts/{{account_id}}
+- key: get_api_keys
+  name: Get API Keys
+  description: >-
+    This endpoint provides the list of API keys that exist for a customer.<br>You
+    can use one of the following authorization methods to access this
+    API:<br><ol><li>cobsession</li><li>JWT token</li></ol><b>Notes:</b><li>This service is not
+    available in developer sandbox environment and will be made available for testing in
+    your dedicated environment.
+  folder: Yodlee Core APIs/Auth
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /auth/apiKey
+  records: /apiKey
+- key: generate_api_key
+  name: Generate API Key
+  description: >-
+    This endpoint is used to generate an API key. The RSA public key you provide
+    should be in 2048 bit PKCS#8 encoded format. <br>A public key is a mandatory input
+    for generating the API key.<br/>The public key should be a unique key. The
+    apiKeyId you get in the response is what you should use to generate the JWT token.<br>
+    You can use one of the following authorization methods to access<br/>this
+    API:<br><ol><li>cobsession</li><li>JWT token</li></ol> Alternatively, you can use base
+    64 encoded cobra…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: publicKey."
+  folder: Yodlee Core APIs/Auth
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/apiKey
+    body: "{{body}}"
+- key: delete_api_key
+  name: Delete API Key
+  description: >-
+    This endpoint allows an existing API key to be deleted.<br>You can use one of
+    the following authorization methods to access this
+    API:<br><ol><li>cobsession</li><li>JWT token</li></ol> <b>Notes:</b> <li>This service is not available in
+    developer sandbox environment and will be made availablefor testing in your dedicated
+    environment.
+  params:
+  - name: key
+    type: text
+    description: key
+  folder: Yodlee Core APIs/Auth
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /auth/apiKey/{{key}}
+- key: generate_access_token
+  name: Generate Access Token
+  description: >-
+    <b>Generate Access Token using client credential authentication.</b><br>This
+    service returns access tokens required to access Yodlee 1.1 APIs. These tokens are
+    the simplest and easiest of several alternatives for authenticating with Yodlee
+    servers.<br>The most commonly used services obtain data specific to an end user
+    (your customer). For these services, you need a <b>user access token</b>. These are
+    simply tokens created with the user name parameter (<b>loginName</b>) set to the
+    id of your end…
+  folder: Yodlee Core APIs/Auth
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/token
+- key: delete_token
+  name: Delete Token
+  description: >-
+    This endpoint revokes the token passed in the Authorization header. This
+    service is applicable for JWT-based (and all API key-based) authentication and also
+    client credential (clientId and secret) based authentication. This service does not
+    return a response body. The HTTP response code is 204 (success with no content).
+    <br>Tokens generally have limited lifetime of up to 30 minutes. You will call
+    this service when you finish working with one user, and you want to delete the valid
+    token rather t…
+  folder: Yodlee Core APIs/Auth
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /auth/token
+- key: get_subscribed_events
+  name: Get Subscribed Events
+  description: >-
+    <b>Refer GET /configs/notifications/events.</b><br>The get events service
+    provides the list of events for which consumers subscribed <br>to receive
+    notifications. <br>
+  params:
+  - name: event_name
+    type: choice
+    values:
+    - REFRESH
+    - DATA_UPDATES
+    - AUTO_REFRESH_UPDATES
+    optional: true
+    description: eventName
+  folder: Yodlee Core APIs/Cobrand
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /cobrand/config/notifications/events
+    query:
+      eventName: "{{event_name}}"
+  records: /event
+- key: create_subscription_event
+  name: Subscribe Event
+  description: >-
+    <b>Refer POST /configs/notifications/events/{eventName}.</b><br>The subscribe
+    events service is used to subscribe to an event for receiving
+    notifications.<br>The callback URL, where the notification will be posted should be provided to this
+    service.<br>If the callback URL is invalid or inaccessible, the subscription will
+    be unsuccessful, and an error will be thrown.<br>Customers can subscribe to
+    REFRESH,DATA_UPDATES and AUTO_REFRESH_UPDATES event.<br><br><b>Notes</b>:<br>This
+    service is not ava…
+  params:
+  - name: event_name
+    type: choice
+    values:
+    - REFRESH
+    - DATA_UPDATES
+    - AUTO_REFRESH_UPDATES
+    description: eventName
+  - name: event
+    type: json
+  folder: Yodlee Core APIs/Cobrand
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cobrand/config/notifications/events/{{event_name}}
+    body:
+      event: "{{event}}"
+- key: update_subscribed_event
+  name: Update Subscription
+  description: >-
+    <b>Refer PUT /configs/notifications/events/{eventName}.</b><br>The update
+    events service is used to update the callback URL.<br>If the callback URL is invalid
+    or inaccessible, the subscription will be unsuccessful, and an error will be
+    thrown.<br><b>Note:</b> The content type has to be passed as application/json for the
+    body parameter. <br>
+  params:
+  - name: event_name
+    type: choice
+    values:
+    - REFRESH
+    - DATA_UPDATES
+    - AUTO_REFRESH_UPDATES
+    description: eventName
+  - name: event
+    type: json
+  folder: Yodlee Core APIs/Cobrand
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /cobrand/config/notifications/events/{{event_name}}
+    body:
+      event: "{{event}}"
+- key: delete_subscribed_event
+  name: Delete Subscription
+  description: >-
+    <b>Refer DELETE /configs/notifications/events/{eventName}.</b><br>The delete
+    events service is used to unsubscribe from an events service.<br>
+  params:
+  - name: event_name
+    type: choice
+    values:
+    - REFRESH
+    - DATA_UPDATES
+    - AUTO_REFRESH_UPDATES
+    description: eventName
+  folder: Yodlee Core APIs/Cobrand
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /cobrand/config/notifications/events/{{event_name}}
+- key: cobrand_login
+  name: Cobrand Login
+  description: >-
+    The cobrand login service authenticates a cobrand.<br>Cobrand session in the
+    response includes the cobrand session token (cobSession) <br>which is used in
+    subsequent API calls like registering or signing in the user. <br>The idle timeout for
+    a cobrand session is 2 hours and the absolute timeout is 24 hours. This service
+    can be <br>invoked to create a new cobrand session token. <br><b>Note:</b> This
+    endpoint is deprecated for customers using the API Key-based authentication and is
+    applicable onl…
+  params:
+  - name: cobrand
+    type: json
+  folder: Yodlee Core APIs/Cobrand
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cobrand/login
+    body:
+      cobrand: "{{cobrand}}"
+- key: cobrand_logout
+  name: Cobrand Logout
+  description: >-
+    The cobrand logout service is used to log out the cobrand.<br>This service does
+    not return a response. The HTTP response code is 204 (Success with no
+    content).<br><b>Note:</b> This endpoint is deprecated for customers using the API Key-based
+    authentication and is applicable only to customers who use the SAML-based
+    authentication.<br>
+  folder: Yodlee Core APIs/Cobrand
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cobrand/logout
+- key: get_public_key
+  name: Get Public Key
+  description: >-
+    <b>Refer GET /configs/publicKey.</b><br>The get public key service provides the
+    customer the public key that should be used to encrypt the user credentials
+    before sending it to Yodlee.<br>This endpoint is useful only for PKI enabled.<br>
+  folder: Yodlee Core APIs/Cobrand
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /cobrand/publicKey
+- key: get_subscribed_notification_events
+  name: Get Subscribed Notification Events
+  description: >-
+    The get events service provides the list of events for which consumers
+    subscribed to receive notifications. <br>
+  params:
+  - name: event_name
+    type: choice
+    values:
+    - REFRESH
+    - DATA_UPDATES
+    - AUTO_REFRESH_UPDATES
+    optional: true
+    description: eventName
+  folder: Yodlee Core APIs/Configs
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /configs/notifications/events
+    query:
+      eventName: "{{event_name}}"
+  records: /event
+- key: create_subscription_notification_event
+  name: Subscribe For Notification Event
+  description: >-
+    The subscribe events service is used to subscribe to an event for receiving
+    notifications.<br>The callback URL, where the notification will be posted should be
+    provided to this service.<br>If the callback URL is invalid or inaccessible, the
+    subscription will be unsuccessful, and an error will be thrown.<br>Customers can
+    subscribe to REFRESH,DATA_UPDATES and AUTO_REFRESH_UPDATES
+    event.<br><br><b>Notes:</b><li>This service is not available in developer sandbox/test environment and
+    will be made av…
+  params:
+  - name: event_name
+    type: choice
+    values:
+    - REFRESH
+    - DATA_UPDATES
+    - AUTO_REFRESH_UPDATES
+    description: eventName
+  - name: event
+    type: json
+  folder: Yodlee Core APIs/Configs
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /configs/notifications/events/{{event_name}}
+    body:
+      event: "{{event}}"
+- key: update_subscribed_notification_event
+  name: Update Notification Subscription
+  description: >-
+    The update events service is used to update the callback URL.<br>If the
+    callback URL is invalid or inaccessible, the subscription will be unsuccessful, and an
+    error will be thrown.<br><br><b>Note:</b> <li>The content type has to be passed as
+    application/json for the body parameter. <br>
+  params:
+  - name: event_name
+    type: choice
+    values:
+    - REFRESH
+    - DATA_UPDATES
+    - AUTO_REFRESH_UPDATES
+    description: eventName
+  - name: event
+    type: json
+  folder: Yodlee Core APIs/Configs
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /configs/notifications/events/{{event_name}}
+    body:
+      event: "{{event}}"
+- key: delete_subscribed_notification_event
+  name: Delete Notification Subscription
+  description: The delete events service is used to unsubscribe from an events service.<br>
+  params:
+  - name: event_name
+    type: choice
+    values:
+    - REFRESH
+    - DATA_UPDATES
+    - AUTO_REFRESH_UPDATES
+    description: eventName
+  folder: Yodlee Core APIs/Configs
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /configs/notifications/events/{{event_name}}
+- key: get_public_encryption_key
+  name: Get Public Key (get_public_encryption_key)
+  description: >-
+    The get public key service provides the public key that should be used to
+    encrypt user credentials while invoking POST /providerAccounts and PUT
+    /providerAccounts endpoints.<br>This service will only work if the PKI (public key
+    infrastructure) feature is enabled for the customer.<br><br><b>Note:</b><li> The key in the
+    response is a string in PEM format.</li><li>This endpoint is not available in the
+    Sandbox environment and it is useful only if the PKI feature is enabled.</li>
+  folder: Yodlee Core APIs/Configs
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /configs/publicKey
+- key: get_data_extracts_events
+  name: Get Events
+  description: >-
+    The get extracts events service is used to learn about occurrences of data
+    extract related events. This service currently supports only the DATA_UPDATES
+    event.<br>Passing the event name as DATA_UPDATES provides information about users for
+    whom data has been modified in the system for the specified time range. To learn
+    more, please refer to the <a
+    href="https://developer.yodlee.com/docs/api/1.1/DataExtracts">dataExtracts</a> page.<br>You can retrieve data in increments of no more
+    than 60 minutes…
+  params:
+  - name: event_name
+    type: text
+    description: Event Name
+  - name: from_date
+    type: text
+    description: From DateTime (YYYY-MM-DDThh:mm:ssZ)
+  - name: to_date
+    type: text
+    description: To DateTime (YYYY-MM-DDThh:mm:ssZ)
+  folder: Yodlee Core APIs/DataExtracts
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /dataExtracts/events
+    query:
+      eventName: "{{event_name}}"
+      fromDate: "{{from_date}}"
+      toDate: "{{to_date}}"
+- key: get_data_extracts_user_data
+  name: Get userData
+  description: >-
+    The get user data service is used to get a user's modified data for a
+    particular period of time for accounts, transactions, holdings, and provider account
+    information.<br>The time difference between fromDate and toDate fields cannot be more
+    than 60 minutes.<br>By default, pagination is available for the transaction
+    entity in this API. In the first response, the API will retrieve 500 transactions
+    along with other data. The response header will provide a link to retrieve the next
+    set of transacti…
+  params:
+  - name: from_date
+    type: text
+    description: From DateTime (YYYY-MM-DDThh:mm:ssZ)
+  - name: login_name
+    type: text
+    description: Login Name
+  - name: to_date
+    type: text
+    description: To DateTime (YYYY-MM-DDThh:mm:ssZ)
+  folder: Yodlee Core APIs/DataExtracts
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /dataExtracts/userData
+    query:
+      fromDate: "{{from_date}}"
+      loginName: "{{login_name}}"
+      toDate: "{{to_date}}"
+  records: /userData
+- key: get_holding_summary
+  name: Get Holding Summary
+  description: >-
+    The get holding summary service is used to get the summary of asset
+    classifications for the user.<br>By default, accounts with status as ACTIVE and TO BE CLOSED
+    will be considered.<br>If the include parameter value is passed as details then
+    a summary with holdings and account information is returned.<br>
+  params:
+  - name: account_ids
+    type: text
+    optional: true
+    description: Comma separated accountIds
+  - name: classification_type
+    type: text
+    optional: true
+    description: e.g. Country, Sector, etc.
+  - name: include
+    type: text
+    optional: true
+    description: details
+  folder: Yodlee Core APIs/Derived
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /derived/holdingSummary
+    query:
+      accountIds: "{{account_ids}}"
+      classificationType: "{{classification_type}}"
+      include: "{{include}}"
+  records: /holdingSummary
+- key: get_networth
+  name: Get Networth Summary
+  description: >-
+    The get networth service is used to get the networth for the user.<br>If the
+    include parameter value is passed as details then networth with historical balances
+    is returned. <br>
+  params:
+  - name: account_ids
+    type: text
+    optional: true
+    description: comma separated accountIds
+  - name: container
+    type: text
+    optional: true
+    description: >-
+      bank/creditCard/investment/insurance/loan/realEstate/otherAssets/otherLiabilities
+  - name: from_date
+    type: text
+    optional: true
+    description: from date for balance retrieval (YYYY-MM-DD)
+  - name: include
+    type: text
+    optional: true
+    description: details
+  - name: interval
+    type: text
+    optional: true
+    description: D-daily, W-weekly or M-monthly
+  - name: to_date
+    type: text
+    optional: true
+    description: toDate for balance retrieval (YYYY-MM-DD)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Yodlee Core APIs/Derived
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /derived/networth
+    query:
+      accountIds: "{{account_ids}}"
+      container: "{{container}}"
+      fromDate: "{{from_date}}"
+      include: "{{include}}"
+      interval: "{{interval}}"
+      toDate: "{{to_date}}"
+  records: /networth
+  paging:
+    paging: offset
+    page_param: skip
+    size_param: top
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_transaction_summary
+  name: Get Transaction Summary
+  description: >-
+    The transaction summary service provides the summary values of transactions for
+    the given date range by category type, high-level categories, or system-defined
+    categories.<br><br>Yodlee has the transaction data stored for a day, month, year
+    and week per category as per the availability of user's data. If the include
+    parameter value is passed as details, then summary details will be returned depending
+    on the interval passed-monthly is the default.<br><br><b>Notes:</b><ol> <li>
+    Details can be req…
+  params:
+  - name: group_by
+    type: text
+    description: CATEGORY_TYPE, HIGH_LEVEL_CATEGORY or CATEGORY
+  - name: account_id
+    type: text
+    optional: true
+    description: comma separated account Ids
+  - name: category_id
+    type: text
+    optional: true
+    description: comma separated categoryIds
+  - name: category_type
+    type: text
+    optional: true
+    description: INCOME, EXPENSE, TRANSFER, UNCATEGORIZE or DEFERRED_COMPENSATION
+  - name: from_date
+    type: text
+    optional: true
+    description: YYYY-MM-DD format
+  - name: include
+    type: text
+    optional: true
+    description: details
+  - name: include_user_category
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: TRUE/FALSE
+  - name: interval
+    type: text
+    optional: true
+    description: D-daily, W-weekly, M-mothly or Y-yearly
+  - name: to_date
+    type: text
+    optional: true
+    description: YYYY-MM-DD format
+  folder: Yodlee Core APIs/Derived
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /derived/transactionSummary
+    query:
+      accountId: "{{account_id}}"
+      categoryId: "{{category_id}}"
+      categoryType: "{{category_type}}"
+      fromDate: "{{from_date}}"
+      groupBy: "{{group_by}}"
+      include: "{{include}}"
+      includeUserCategory: "{{include_user_category}}"
+      interval: "{{interval}}"
+      toDate: "{{to_date}}"
+  records: /transactionSummary
+- key: get_documents
+  name: Get Documents
+  description: >-
+    The get documents service allows customers to search or retrieve metadata
+    related to documents. <br>The API returns the document as per the input parameters
+    passed. If no date range is provided then all downloaded documents will be
+    retrieved. Details of deleted documents or documents associated to closed providerAccount
+    will not be returned. <br>This API is a premium service which requires
+    subscription in advance to use. Please contact Yodlee Client Services for more information.
+    <br>
+  params:
+  - name: keyword
+    type: text
+    optional: true
+    description: The string used to search a document by its name.
+  - name: account_id
+    type: text
+    optional: true
+    description: The unique identifier of an account. Retrieve documents for a given accountId.
+  - name: doc_type
+    type: text
+    optional: true
+    description: "Accepts only one of the following valid document types: STMT, TAX, and EBILL."
+  - name: from_date
+    type: text
+    optional: true
+    description: The date from which documents have to be retrieved.
+  - name: to_date
+    type: text
+    optional: true
+    description: The date to which documents have to be retrieved.
+  folder: Yodlee Core APIs/Documents
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /documents
+    query:
+      Keyword: "{{keyword}}"
+      accountId: "{{account_id}}"
+      docType: "{{doc_type}}"
+      fromDate: "{{from_date}}"
+      toDate: "{{to_date}}"
+  records: /document
+- key: download_document
+  name: Download a Document
+  description: >-
+    The get document details service allows consumers to download a document. The
+    document is provided in base64.<br>This API is a premium service which requires
+    subscription in advance to use. Please contact Yodlee Client Services for more
+    information. <br>
+  params:
+  - name: document_id
+    type: text
+    description: documentId
+  folder: Yodlee Core APIs/Documents
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /documents/{{document_id}}
+- key: delete_document
+  name: Delete Document
+  description: >-
+    The delete document service allows the consumer to delete a document. The
+    deleted document will not be returned in the get documents API. The HTTP response code
+    is 204 (success without content).<br>Documents can be deleted only if the
+    document related dataset attributes are subscribed.<br>
+  params:
+  - name: document_id
+    type: text
+    description: documentId
+  folder: Yodlee Core APIs/Documents
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /documents/{{document_id}}
+- key: get_holdings
+  name: Get Holdings
+  description: >-
+    The get holdings service is used to get the list of holdings of a
+    user.<br>Supported holding types can be employeeStockOption, moneyMarketFund, bond, etc. and
+    is obtained using get holding type list service. <br>Asset classifications for the
+    holdings need to be requested through the "include" parameter.<br>Asset
+    classification information for holdings are not available by default, as it is a premium
+    feature.<br>
+  params:
+  - name: account_id
+    type: text
+    optional: true
+    description: Comma separated accountId
+  - name: asset_classification_classification_type
+    type: text
+    optional: true
+    description: e.g. Country, Sector, etc.
+  - name: classification_value
+    type: text
+    optional: true
+    description: e.g. US
+  - name: include
+    type: text
+    optional: true
+    description: assetClassification
+  - name: provider_account_id
+    type: text
+    optional: true
+    description: providerAccountId
+  folder: Yodlee Core APIs/Holdings
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /holdings
+    query:
+      accountId: "{{account_id}}"
+      assetClassification.classificationType: "{{asset_classification_classification_type}}"
+      classificationValue: "{{classification_value}}"
+      include: "{{include}}"
+      providerAccountId: "{{provider_account_id}}"
+  records: /holding
+- key: get_asset_classification_list
+  name: Get Asset Classification List
+  description: >-
+    The get asset classifications list service is used to get the supported asset
+    classifications. <br>The response includes different classification types like
+    assetClass, country, sector, style, etc. and the values corresponding to each
+    type.<br>
+  folder: Yodlee Core APIs/Holdings
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /holdings/assetClassificationList
+  records: /assetClassificationList
+- key: get_holding_type_list
+  name: Get Holding Type List
+  description: >-
+    The get holding types list service is used to get the supported holding
+    types.<br>The response includes different holding types such as future, moneyMarketFund,
+    stock, etc. and it returns the supported holding types <br>
+  folder: Yodlee Core APIs/Holdings
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /holdings/holdingTypeList
+  records: /holdingType
+- key: get_securities
+  name: Get Security Details
+  description: >-
+    The get security details service is used to get all the security information
+    for the holdings<br>
+  params:
+  - name: holding_id
+    type: text
+    optional: true
+    description: Comma separated holdingId
+  folder: Yodlee Core APIs/Holdings
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /holdings/securities
+    query:
+      holdingId: "{{holding_id}}"
+  records: /holding
+- key: get_all_provider_accounts
+  name: Get Provider Accounts
+  description: >-
+    The get provider accounts service is used to return all the provider accounts
+    added by the user. <br>This includes the failed and successfully added provider
+    accounts.<br>
+  params:
+  - name: include
+    type: text
+    optional: true
+    description: include
+  - name: provider_ids
+    type: text
+    optional: true
+    description: Comma separated providerIds.
+  folder: Yodlee Core APIs/ProviderAccounts
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /providerAccounts
+    query:
+      include: "{{include}}"
+      providerIds: "{{provider_ids}}"
+  records: /providerAccount
+- key: edit_credentials_or_refresh_provider_account
+  name: Update Account (edit_credentials_or_refresh_provider_account)
+  description: >-
+    The update account API is used to:<br> <ul><li>Retrieve the latest information
+    for accounts that belong to one providerAccount from the provider site. You must
+    allow at least 15 min between requests.<li>Retrieve the latest information of all
+    the eligible accounts that belong to the user.<li>Data to be retrieved from the
+    provider site can be overridden using datasetName or dataset. If you do pass
+    datasetName, all the datasets that are implicitly configured for the dataset will be
+    retrieved. This…
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: field. Optional: aggregationSource, consentId, dataset, datasetName, preferences."
+  - name: provider_account_ids
+    type: text
+    description: comma separated providerAccountIds
+  folder: Yodlee Core APIs/ProviderAccounts
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /providerAccounts
+    query:
+      providerAccountIds: "{{provider_account_ids}}"
+    body: "{{body}}"
+- key: get_provider_account_profiles
+  name: Get User Profile Details
+  description: >-
+    The get provider accounts profile service is used to return the user profile
+    details that are associated to the provider account. <br>
+  params:
+  - name: provider_account_id
+    type: text
+    optional: true
+    description: Comma separated providerAccountIds.
+  folder: Yodlee Core APIs/ProviderAccounts
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /providerAccounts/profile
+    query:
+      providerAccountId: "{{provider_account_id}}"
+  records: /providerAccount
+- key: get_provider_account
+  name: Get Provider Account Details
+  description: >-
+    The get provider account details service is used to learn the status of adding
+    accounts and updating accounts.<br>This service has to be called continuously to
+    know the progress level of the triggered process. This service also provides the
+    MFA information requested by the provider site.<br>When <i>include =
+    credentials</i>, questions is passed as input, the service returns the credentials
+    (non-password values) and questions stored in the Yodlee system for that provider account.
+    <br><br><b>Note…
+  params:
+  - name: provider_account_id
+    type: integer
+    description: providerAccountId
+  - name: include
+    type: text
+    optional: true
+    description: include credentials,questions
+  - name: request_id
+    type: text
+    optional: true
+    description: The unique identifier for the request that returns contextual data
+  folder: Yodlee Core APIs/ProviderAccounts
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /providerAccounts/{{provider_account_id}}
+    query:
+      include: "{{include}}"
+      requestId: "{{request_id}}"
+- key: delete_provider_account
+  name: Delete Provider Account
+  description: >-
+    The delete provider account service is used to delete a provider account from
+    the Yodlee system. This service also deletes the accounts that are created in the
+    Yodlee system for that provider account. <br>This service does not return a
+    response. The HTTP response code is 204 (Success with no content).<br>
+  params:
+  - name: provider_account_id
+    type: integer
+    description: providerAccountId
+  folder: Yodlee Core APIs/ProviderAccounts
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /providerAccounts/{{provider_account_id}}
+- key: update_preferences
+  name: Update Preferences
+  description: >-
+    This endpoint is used to update preferences like data extracts and auto
+    refreshes without triggering refresh for the providerAccount.<br>Setting
+    isDataExtractsEnabled to false will not trigger data extracts notification and
+    dataExtracts/events will not reflect any data change that is happening for the
+    providerAccount.<br>Modified data will not be provided in the dataExtracts/userData
+    endpoint.<br>Setting isAutoRefreshEnabled to false will not trigger auto refreshes for the
+    provider account.<br>
+  params:
+  - name: provider_account_id
+    type: integer
+    description: providerAccountId
+  - name: body
+    type: json
+    description: "JSON body. Optional: preferences."
+  folder: Yodlee Core APIs/ProviderAccounts
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /providerAccounts/{{provider_account_id}}/preferences
+    body: "{{body}}"
+- key: get_all_providers
+  name: Get Providers
+  description: "The get provider service is used to get all the providers that are enabled, search a provider service by name or routing number and get popular sites of a region. <br>Searching for a provider using a routing number is applicable only to the USA and Canada regions.<br>The valid values for priority are: <br> 1. cobrand: Returns providers enabled for the cobrand (Default priority)<br> 2. popular: Returns providers popular among users of the customer<br><br>Only the datasets, attributes, and contai…"
+  params:
+  - name: capability
+    type: text
+    optional: true
+    description: CHALLENGE_DEPOSIT_VERIFICATION - capability search is deprecated
+  - name: full_account_number_fields
+    type: text
+    optional: true
+    description: >-
+      Specify to filter the providers with values
+      paymentAccountNumber,unmaskedAccountNumber.
+  - name: institution_id
+    type: integer
+    optional: true
+    description: Institution Id for Single site selection
+  - name: name
+    type: text
+    optional: true
+    description: Name in minimum 1 character or routing number.
+  - name: priority
+    type: text
+    optional: true
+    description: Search priority
+  - name: provider_id
+    type: text
+    optional: true
+    description: Max 5 Comma seperated Provider Ids
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Yodlee Core APIs/Providers
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /providers
+    query:
+      capability: "{{capability}}"
+      fullAccountNumberFields: "{{full_account_number_fields}}"
+      institutionId: "{{institution_id}}"
+      name: "{{name}}"
+      priority: "{{priority}}"
+      providerId: "{{provider_id}}"
+  records: /provider
+  paging:
+    paging: offset
+    page_param: skip
+    size_param: top
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_providers_count
+  name: Get Providers Count
+  description: >-
+    The count service provides the total number of providers that get returned in
+    the GET /providers depending on the input parameters passed.<br>If you are
+    implementing pagination for providers, call this endpoint before calling GET /providers
+    to know the number of providers that are returned for the input parameters
+    passed.<br>The functionality of the input parameters remains the same as that of the
+    GET /providers endpoint<br><br><b>Note:</b> <li>The capability has been deprecated
+    in the query pa…
+  params:
+  - name: capability
+    type: text
+    optional: true
+    description: CHALLENGE_DEPOSIT_VERIFICATION - capability search is deprecated
+  - name: full_account_number_fields
+    type: text
+    optional: true
+    description: >-
+      Specify to filter the providers with values
+      paymentAccountNumber,unmaskedAccountNumber.
+  - name: name
+    type: text
+    optional: true
+    description: Name in minimum 1 character or routing number.
+  - name: priority
+    type: text
+    optional: true
+    description: Search priority
+  folder: Yodlee Core APIs/Providers
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /providers/count
+    query:
+      capability: "{{capability}}"
+      fullAccountNumberFields: "{{full_account_number_fields}}"
+      name: "{{name}}"
+      priority: "{{priority}}"
+- key: get_provider
+  name: Get Provider Details
+  description: >-
+    The get provider detail service is used to get detailed information including
+    the login form for a provider.<br>The response is a provider object that includes
+    information such as name of the provider, <br>provider's base URL, a list of
+    containers supported by the provider, the login form details of the provider,
+    etc.<br>Only enabled datasets, attributes and containers gets returned in the
+    response.<br><br><b>Note:</b><li>This service supports the localization feature and accepts
+    locale as a he…
+  params:
+  - name: provider_id
+    type: integer
+    description: providerId
+  folder: Yodlee Core APIs/Providers
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /providers/{{provider_id}}
+- key: get_statements
+  name: Get Statements
+  description: >-
+    The statements service is used to get the list of statement related
+    information. <br>By default, all the latest statements of active and to be closed accounts
+    are retrieved for the user. <br>Certain sites do not have both a statement date
+    and a due date. When a fromDate is passed as an input, all the statements that have
+    the due date on or after the passed date are retrieved. <br>For sites that do
+    not have the due date, statements that have the statement date on or after the
+    passed date are ret…
+  params:
+  - name: account_id
+    type: text
+    optional: true
+    description: accountId
+  - name: container
+    type: text
+    optional: true
+    description: creditCard/loan/insurance
+  - name: from_date
+    type: text
+    optional: true
+    description: from date for statement retrieval (YYYY-MM-DD)
+  - name: is_latest
+    type: text
+    optional: true
+    description: isLatest (true/false)
+  - name: status
+    type: text
+    optional: true
+    description: ACTIVE,TO_BE_CLOSED,CLOSED
+  folder: Yodlee Core APIs/Statements
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /statements
+    query:
+      accountId: "{{account_id}}"
+      container: "{{container}}"
+      fromDate: "{{from_date}}"
+      isLatest: "{{is_latest}}"
+      status: "{{status}}"
+  records: /statement
+- key: get_transactions
+  name: Get Transactions
+  description: "The Transaction service is used to get a list of transactions for a user.<br>By default, this service returns the last 30 days of transactions from today's date.<br>The keyword parameter performs a contains search on the original, consumer, and simple description attributes, replace the special characters #, &, and + with percent-encoding values %23, %26, and %2B respectively. Eg: for -Debit# , pass the input as -Debit%23.<br>Values for categoryId parameter can be fetched from get transaction c…"
+  params:
+  - name: account_id
+    type: text
+    optional: true
+    description: Comma separated accountIds
+  - name: base_type
+    type: text
+    optional: true
+    description: DEBIT/CREDIT
+  - name: category_id
+    type: text
+    optional: true
+    description: Comma separated categoryIds
+  - name: category_type
+    type: text
+    optional: true
+    description: >-
+      Transaction Category Type(UNCATEGORIZE, INCOME, TRANSFER, EXPENSE or
+      DEFERRED_COMPENSATION)
+  - name: container
+    type: text
+    optional: true
+    description: bank/creditCard/investment/insurance/loan
+  - name: detail_category_id
+    type: text
+    optional: true
+    description: Comma separated detailCategoryIds
+  - name: from_date
+    type: text
+    optional: true
+    description: Transaction from date(YYYY-MM-DD)
+  - name: high_level_category_id
+    type: text
+    optional: true
+    description: Comma separated highLevelCategoryIds
+  - name: keyword
+    type: text
+    optional: true
+    description: Transaction search text
+  - name: to_date
+    type: text
+    optional: true
+    description: Transaction end date (YYYY-MM-DD)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Yodlee Core APIs/Transactions
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /transactions
+    query:
+      accountId: "{{account_id}}"
+      baseType: "{{base_type}}"
+      categoryId: "{{category_id}}"
+      categoryType: "{{category_type}}"
+      container: "{{container}}"
+      detailCategoryId: "{{detail_category_id}}"
+      fromDate: "{{from_date}}"
+      highLevelCategoryId: "{{high_level_category_id}}"
+      keyword: "{{keyword}}"
+      toDate: "{{to_date}}"
+  records: /transaction
+  paging:
+    paging: offset
+    page_param: skip
+    size_param: top
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_transaction_categories
+  name: Get Transaction Category List
+  description: >-
+    The categories service returns the list of available transaction
+    categories.<br>High level category is returned in the response only if it is opted by the
+    customer.<br>When invoked by passing the cobrand session or admin access token, this
+    service returns the supported transaction categories at the cobrand level.
+    <br>When invoked by passing the cobrand session and the user session or user access
+    token, this service returns the transaction categories <br>along with user-defined
+    categories.<br>Do…
+  folder: Yodlee Core APIs/Transactions
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /transactions/categories
+  records: /transactionCategory
+- key: create_transaction_category
+  name: Create Category
+  description: >-
+    The create transaction categories service is used to create user-defined
+    categories for a system-defined category.<br>The parentCategoryId is the system-defined
+    category id.This can be retrieved using get transaction categories
+    service.<br>The categoryName can accept minimum of 1, maximum of 50 alphanumeric or special
+    characters.<br>The HTTP response code is 201 (Created successfully).<br>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: parentCategoryId. Optional: categoryName, source."
+  folder: Yodlee Core APIs/Transactions
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transactions/categories
+    body: "{{body}}"
+- key: update_transaction_category
+  name: Update Category
+  description: >-
+    The update transaction categories service is used to update the transaction
+    category name<br>for a high level category, a system-defined category and a
+    user-defined category.<br>The renamed category can be set back to the original name by
+    passing an empty string for categoryName.<br>The categoryName can accept minimum of
+    1, maximum of 50 alphanumeric or special characters.<br>The HTTP response code
+    is 204 (Success without content).<br>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: id, source. Optional: categoryName, highLevelCategoryName."
+  folder: Yodlee Core APIs/Transactions
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /transactions/categories
+    body: "{{body}}"
+- key: get_transaction_categorization_rules_deprecated
+  name: Get Transaction Categorization Rules
+  description: >-
+    The get transaction categorization rule service is used to get all the
+    categorization rules.<br>
+  folder: Yodlee Core APIs/Transactions
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /transactions/categories/rules
+- key: create_or_run_transaction_categorization_rules
+  name: Create or Run Transaction Categorization Rule
+  description: "The Create or Run Transaction Categorization Rule endpoint is used to: <br>Create transaction categorization rules for both system and user-defined categories.<br>Run all the transaction categorization rules to categorize transactions by calling the endpoint with action=run as the query parameter. <br><br>The input body parameters to create transaction categorization rules follow:<br> categoryId - This field is mandatory and numeric<br> priority - This field is optional and numeric. Priority de…"
+  params:
+  - name: action
+    type: text
+    optional: true
+    description: To run rules, pass action=run. Only value run is supported
+  - name: rule_param
+    type: text
+    optional: true
+    description: rules(JSON format) to categorize the transactions
+  folder: Yodlee Core APIs/Transactions
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transactions/categories/rules
+    query:
+      action: "{{action}}"
+      ruleParam: "{{rule_param}}"
+- key: run_transaction_categorization_rule
+  name: Run Transaction Categorization Rule
+  description: >-
+    The run transaction categorization rule service is used to run a rule on
+    transactions, to categorize the transactions.<br>The HTTP response code is 204 (Success
+    with no content).<br>
+  params:
+  - name: rule_id
+    type: integer
+    description: Unique id of the categorization rule
+  - name: action
+    type: choice
+    values:
+    - run
+  folder: Yodlee Core APIs/Transactions
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /transactions/categories/rules/{{rule_id}}
+    query:
+      action: "{{action}}"
+- key: update_transaction_categorization_rule
+  name: Update Transaction Categorization Rule
+  description: >-
+    The update transaction categorization rule service is used to update a
+    categorization rule for both system-defined category as well as user-defined
+    category.<br>ruleParam JSON input should be as explained in the create transaction
+    categorization rule service.<br>The HTTP response code is 204 (Success without content).<br>
+  params:
+  - name: rule_id
+    type: integer
+    description: ruleId
+  - name: rule
+    type: json
+  folder: Yodlee Core APIs/Transactions
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /transactions/categories/rules/{{rule_id}}
+    body:
+      rule: "{{rule}}"
+- key: delete_transaction_categorization_rule
+  name: Delete Transaction Categorization Rule
+  description: >-
+    The delete transaction categorization rule service is used to delete the given
+    user-defined transaction categorization rule for both system-defined category as
+    well as user-defined category.<br>This will delete all the corresponding rule
+    clauses associated with the rule.<br>The HTTP response code is 204 (Success without
+    content).<br>
+  params:
+  - name: rule_id
+    type: integer
+    description: ruleId
+  folder: Yodlee Core APIs/Transactions
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /transactions/categories/rules/{{rule_id}}
+- key: get_transaction_categorization_rules
+  name: Get Transaction Categorization Rules (get_transaction_categorization_rules)
+  description: >-
+    The get transaction categorization rule service is used to get all the
+    categorization rules.<br>
+  folder: Yodlee Core APIs/Transactions
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /transactions/categories/txnRules
+  records: /txnRules
+- key: delete_transaction_category
+  name: Delete Category
+  description: >-
+    The delete transaction categories service is used to delete the given
+    user-defined category.<br>The HTTP response code is 204 (Success without content).<br>
+  params:
+  - name: category_id
+    type: integer
+    description: categoryId
+  folder: Yodlee Core APIs/Transactions
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /transactions/categories/{{category_id}}
+- key: get_transactions_count
+  name: Get Transactions Count
+  description: >-
+    The count service provides the total number of transactions for a specific user
+    depending on the input parameters passed.<br>If you are implementing pagination
+    for transactions, call this endpoint before calling GET /transactions to know the
+    number of transactions that are returned for the input parameters passed.<br>The
+    functionality of the input parameters remains the same as that of the GET
+    /transactions endpoint.<br>
+  params:
+  - name: account_id
+    type: text
+    optional: true
+    description: Comma separated accountIds
+  - name: base_type
+    type: text
+    optional: true
+    description: DEBIT/CREDIT
+  - name: category_id
+    type: text
+    optional: true
+    description: Comma separated categoryIds
+  - name: category_type
+    type: text
+    optional: true
+    description: >-
+      Transaction Category Type(UNCATEGORIZE, INCOME, TRANSFER, EXPENSE or
+      DEFERRED_COMPENSATION)
+  - name: container
+    type: text
+    optional: true
+    description: bank/creditCard/investment/insurance/loan
+  - name: detail_category_id
+    type: text
+    optional: true
+    description: Comma separated detailCategoryIds
+  - name: from_date
+    type: text
+    optional: true
+    description: Transaction from date(YYYY-MM-DD)
+  - name: high_level_category_id
+    type: text
+    optional: true
+    description: Comma separated highLevelCategoryIds
+  - name: keyword
+    type: text
+    optional: true
+    description: Transaction search text
+  - name: to_date
+    type: text
+    optional: true
+    description: Transaction end date (YYYY-MM-DD)
+  - name: type
+    type: text
+    optional: true
+    description: Transaction Type(SELL,SWEEP, etc.)
+  folder: Yodlee Core APIs/Transactions
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /transactions/count
+    query:
+      accountId: "{{account_id}}"
+      baseType: "{{base_type}}"
+      categoryId: "{{category_id}}"
+      categoryType: "{{category_type}}"
+      container: "{{container}}"
+      detailCategoryId: "{{detail_category_id}}"
+      fromDate: "{{from_date}}"
+      highLevelCategoryId: "{{high_level_category_id}}"
+      keyword: "{{keyword}}"
+      toDate: "{{to_date}}"
+      type: "{{type}}"
+- key: update_transaction
+  name: Update Transaction
+  description: >-
+    The update transaction service is used to update the category,consumer
+    description, memo for a transaction.<br>The HTTP response code is 204 (Success without
+    content).<br>
+  params:
+  - name: transaction_id
+    type: integer
+    description: transactionId
+  - name: transaction
+    type: json
+  folder: Yodlee Core APIs/Transactions
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /transactions/{{transaction_id}}
+    body:
+      transaction: "{{transaction}}"
+- key: get_user
+  name: Get User Details
+  description: >-
+    The get user details service is used to get the user profile information and
+    the application preferences set at the time of user registration.<br>
+  folder: Yodlee Core APIs/User
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /user
+- key: update_user
+  name: Update User Details
+  description: >-
+    The update user details service is used to update user details like name,
+    address, currency preference, etc.<br>Currency provided in the input will be respected
+    in the <a
+    href="https://developer.yodlee.com/api-reference#tag/Derived">derived</a> services and the amount fields in the response will be provided in the
+    preferred currency.<br>The HTTP response code is 204 (Success without content). <br>
+  params:
+  - name: user
+    type: json
+  folder: Yodlee Core APIs/User
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user
+    body:
+      user: "{{user}}"
+- key: get_access_tokens
+  name: Get Access Tokens
+  description: >-
+    The Get Access Tokens service is used to retrieve the access tokens for the
+    application id(s) provided.<br>URL in the response can be used to launch the
+    application for which token is requested.<br><br><b>Note:</b> <li>This endpoint is
+    deprecated for customers using the API Key-based authentication and is applicable only
+    to customers who use the SAML-based authentication.<br>
+  params:
+  - name: app_ids
+    type: text
+    description: appIds
+  folder: Yodlee Core APIs/User
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /user/accessTokens
+    query:
+      appIds: "{{app_ids}}"
+- key: user_logout
+  name: User Logout
+  description: "<b>Deprecated</b>: This endpoint is deprecated for API Key-based authentication. The user logout service allows the user to log out of the application.<br>The service does not return a response body. The HTTP response code is 204 (Success with no content).<br>"
+  folder: Yodlee Core APIs/User
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/logout
+- key: register_user
+  name: Register User
+  description: >-
+    The register user service is used to register a user in Yodlee.<br>The
+    loginName cannot include spaces and must be between 3 and 150 characters.<br>locale
+    passed must be one of the supported locales for the customer. <br>Currency provided in
+    the input will be respected in the derived services and the amount fields in the
+    response will be provided in the preferred currency.<br>userParam is accepted as
+    a body parameter. <br><br><b>Note:</b> <li>The content type has to be passed as
+    application/jso…
+  params:
+  - name: user
+    type: json
+  folder: Yodlee Core APIs/User
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/register
+    body:
+      user: "{{user}}"
+- key: saml_login
+  name: Saml Login
+  description: >-
+    The SAML login service is used to authenticate system users with a SAML
+    response.<br>A new user will be created with the input provided if that user isn't
+    already in the system.<br>For existing users, the system will make updates based on
+    changes or new information.<br>When authentication is successful, a user session
+    token is returned.<br><br><b>Note:</b> <li>The content type has to be passed as
+    application/x-www-form-urlencoded. <li>issuer, source and samlResponse should be
+    passed as body par…
+  params:
+  - name: issuer
+    type: text
+    description: issuer
+  - name: saml_response
+    type: text
+    description: samlResponse
+  - name: source
+    type: text
+    optional: true
+    description: source
+  folder: Yodlee Core APIs/User
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/samlLogin
+    query:
+      issuer: "{{issuer}}"
+      samlResponse: "{{saml_response}}"
+      source: "{{source}}"
+- key: unregister
+  name: Delete User
+  description: >-
+    The delete user service is used to delete or unregister a user from Yodlee.
+    <br>Once deleted, the information related to the users cannot be retrieved. <br>The
+    HTTP response code is 204 (Success without content)<br>
+  folder: Yodlee Core APIs/User
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /user/unregister
+- key: get_verification_status
+  name: Get Verification Status
+  description: >-
+    The get verification status service is used to retrieve the verification status
+    of all accounts for which the MS or CDV process has been initiated.<br>For the
+    MS process, the account details object returns the aggregated information of the
+    verified accounts. For the CDV process, the account details object returns the
+    user provided account information.<br>
+  params:
+  - name: account_id
+    type: text
+    optional: true
+    description: Comma separated accountId
+  - name: provider_account_id
+    type: text
+    optional: true
+    description: Comma separated providerAccountId
+  - name: verification_type
+    type: text
+    optional: true
+    description: verificationType
+  folder: Yodlee Core APIs/Verification
+  connector: yodlee_com
+  kind: http
+  request:
+    method: get
+    path: /verification
+    query:
+      accountId: "{{account_id}}"
+      providerAccountId: "{{provider_account_id}}"
+      verificationType: "{{verification_type}}"
+  records: /verification
+- key: initiate_matching_or_challenge_deposite_verification
+  name: Initiaite Matching Service and Challenge Deposit
+  description: >-
+    The post verification service is used to initiate the matching service (MS) and
+    the challenge deposit account verification (CDV) process to verify account
+    ownership.<br>The MS and CDV process can verify ownership of only bank accounts (i.e.,
+    checking and savings).<br>The MS verification can be initiated only for an
+    already aggregated account or a providerAccount.<br>The prerequisite for the MS
+    verification process is to request the ACCT_PROFILE dataset with the HOLDER_NAME
+    attribute.<br>In the…
+  params:
+  - name: verification
+    type: json
+  folder: Yodlee Core APIs/Verification
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /verification
+    body:
+      verification: "{{verification}}"
+- key: verify_challenge_deposit
+  name: Verify Challenge Deposit
+  description: >-
+    The put verification service is used to complete the challenge deposit
+    verification (CDV) process.<br>This service is used only by the customer of CDV
+    flow.<br>In the CDV process, the user-provided microtransaction details (i.e., credit and
+    debit) is matched against the microtransactions posted by Yodlee. For a
+    successful verification of the account's ownership both the microtransaction details
+    should match.<br>The CDV process is currently supported only in the United
+    States.<br><br><b>Notes:</…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: verification."
+  folder: Yodlee Core APIs/Verification
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /verification
+    body: "{{body}}"
+- key: initiate_account_verification
+  name: Verify Accounts Using Transactions
+  description: >-
+    The verify account service is used to verify the account's ownership by
+    matching the transaction details with the accounts aggregated for the
+    user.<br><ul><li>If a match is identified, the service returns details of all the accounts along
+    with the matched transaction's details.<li>If no transaction match is found, an
+    empty response will be returned.<li>A maximum of 5 transactionCriteria can be passed
+    in a request.<li>The baseType, date, and amount parameters should mandatorily be
+    passed.<li>The…
+  params:
+  - name: provider_account_id
+    type: text
+    description: providerAccountId
+  - name: body
+    type: json
+    description: "JSON body. Required: transactionCriteria. Optional: accountId, container."
+  folder: Yodlee Core APIs/Verify Account
+  connector: yodlee_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /verifyAccount/{{provider_account_id}}
+    body: "{{body}}"

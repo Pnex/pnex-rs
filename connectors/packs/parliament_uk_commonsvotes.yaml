@@ -1,0 +1,264 @@
+key: parliament_uk_commonsvotes
+name: parliament.uk:commonsvotes
+version: "0.1.0"
+connectors:
+- name: parliament_uk_commonsvotes
+  kind: rest
+  host: commonsvotes-api.parliament.uk
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: divisions_get_division_by_id
+  name: Return a Division
+  description: Single Division which has the specified Id
+  params:
+  - name: division_id
+    type: integer
+    description: Id number of a Division whose records are to be returned
+  - name: format
+    type: text
+    description: xml or json
+  folder: Commons Votes API/Divisions
+  connector: parliament_uk_commonsvotes
+  kind: http
+  request:
+    method: get
+    path: /data/division/{{division_id}}.{{format}}
+- key: divisions_get_divisions_groups_by_party
+  name: Return Divisions results grouped by party
+  description: Division results which meet the specified criteria grouped by parties
+  params:
+  - name: format
+    type: text
+    description: xml or json
+  - name: query_parameters_search_term
+    type: text
+    optional: true
+    description: Divisions containing search term within title or number
+  - name: query_parameters_member_id
+    type: integer
+    optional: true
+    description: Divisions returning Member with Member ID voting records
+  - name: query_parameters_include_when_member_was_teller
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Divisions where member was a teller as well as if they actually voted
+  - name: query_parameters_start_date
+    type: timestamp
+    optional: true
+    description: >-
+      Divisions where division date in one or after date provided. Date format is
+      yyyy-MM-dd
+  - name: query_parameters_end_date
+    type: timestamp
+    optional: true
+    description: >-
+      Divisions where division date in one or before date provided. Date format is
+      yyyy-MM-dd
+  - name: query_parameters_division_number
+    type: integer
+    optional: true
+    description: >-
+      Division Number - as specified by the House, unique within a session. This is
+      different to the division id which uniquely identifies a division in this system
+      and is passed to the GET division endpoint
+  folder: Commons Votes API/Divisions
+  connector: parliament_uk_commonsvotes
+  kind: http
+  request:
+    method: get
+    path: /data/divisions.{{format}}/groupedbyparty
+    query:
+      queryParameters.divisionNumber: "{{query_parameters_division_number}}"
+      queryParameters.endDate: "{{query_parameters_end_date}}"
+      queryParameters.includeWhenMemberWasTeller: "{{query_parameters_include_when_member_was_teller}}"
+      queryParameters.memberId: "{{query_parameters_member_id}}"
+      queryParameters.searchTerm: "{{query_parameters_search_term}}"
+      queryParameters.startDate: "{{query_parameters_start_date}}"
+- key: divisions_get_voting_records_for_member
+  name: Return voting records for a Member
+  description: List of voting records for a member which meet the specified criteria.
+  params:
+  - name: format
+    type: text
+    description: xml or json
+  - name: query_parameters_member_id
+    type: integer
+    description: Id number of a Member whose voting records are to be returned
+  - name: query_parameters_skip
+    type: integer
+    optional: true
+    description: The number of records to skip. Default is 0
+  - name: query_parameters_take
+    type: integer
+    optional: true
+    description: The number of records to return per page. Default is 25
+  - name: query_parameters_search_term
+    type: text
+    optional: true
+    description: Divisions containing search term within title or number
+  - name: query_parameters_include_when_member_was_teller
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Divisions where member was a teller as well as if they actually voted
+  - name: query_parameters_start_date
+    type: timestamp
+    optional: true
+    description: >-
+      Divisions where division date in one or after date provided. Date format is
+      yyyy-MM-dd
+  - name: query_parameters_end_date
+    type: timestamp
+    optional: true
+    description: >-
+      Divisions where division date in one or before date provided. Date format is
+      yyyy-MM-dd
+  - name: query_parameters_division_number
+    type: integer
+    optional: true
+    description: >-
+      Division Number - as specified by the House, unique within a session. This is
+      different to the division id which uniquely identifies a division in this system
+      and is passed to the GET division endpoint
+  folder: Commons Votes API/Divisions
+  connector: parliament_uk_commonsvotes
+  kind: http
+  request:
+    method: get
+    path: /data/divisions.{{format}}/membervoting
+    query:
+      queryParameters.divisionNumber: "{{query_parameters_division_number}}"
+      queryParameters.endDate: "{{query_parameters_end_date}}"
+      queryParameters.includeWhenMemberWasTeller: "{{query_parameters_include_when_member_was_teller}}"
+      queryParameters.memberId: "{{query_parameters_member_id}}"
+      queryParameters.searchTerm: "{{query_parameters_search_term}}"
+      queryParameters.skip: "{{query_parameters_skip}}"
+      queryParameters.startDate: "{{query_parameters_start_date}}"
+      queryParameters.take: "{{query_parameters_take}}"
+- key: divisions_search_divisions
+  name: Return a list of Divisions
+  description: List of Divisions which meet the specified criteria
+  params:
+  - name: format
+    type: text
+    description: json or xml
+  - name: query_parameters_skip
+    type: integer
+    optional: true
+    description: The number of records to skip. Default is 0
+  - name: query_parameters_take
+    type: integer
+    optional: true
+    description: The number of records to return per page. Default is 25
+  - name: query_parameters_search_term
+    type: text
+    optional: true
+    description: Divisions containing search term within title or number
+  - name: query_parameters_member_id
+    type: integer
+    optional: true
+    description: Divisions returning Member with Member ID voting records
+  - name: query_parameters_include_when_member_was_teller
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Divisions where member was a teller as well as if they actually voted
+  - name: query_parameters_start_date
+    type: timestamp
+    optional: true
+    description: >-
+      Divisions where division date in one or after date provided. Date format is
+      yyyy-MM-dd
+  - name: query_parameters_end_date
+    type: timestamp
+    optional: true
+    description: >-
+      Divisions where division date in one or before date provided. Date format is
+      yyyy-MM-dd
+  - name: query_parameters_division_number
+    type: integer
+    optional: true
+    description: >-
+      Division Number - as specified by the House, unique within a session. This is
+      different to the division id which uniquely identifies a division in this system
+      and is passed to the GET division endpoint
+  folder: Commons Votes API/Divisions
+  connector: parliament_uk_commonsvotes
+  kind: http
+  request:
+    method: get
+    path: /data/divisions.{{format}}/search
+    query:
+      queryParameters.divisionNumber: "{{query_parameters_division_number}}"
+      queryParameters.endDate: "{{query_parameters_end_date}}"
+      queryParameters.includeWhenMemberWasTeller: "{{query_parameters_include_when_member_was_teller}}"
+      queryParameters.memberId: "{{query_parameters_member_id}}"
+      queryParameters.searchTerm: "{{query_parameters_search_term}}"
+      queryParameters.skip: "{{query_parameters_skip}}"
+      queryParameters.startDate: "{{query_parameters_start_date}}"
+      queryParameters.take: "{{query_parameters_take}}"
+- key: divisions_search_total_results
+  name: Return total results count
+  description: Total count of Divisions meeting the specified criteria
+  params:
+  - name: format
+    type: text
+    description: json or xml
+  - name: query_parameters_search_term
+    type: text
+    optional: true
+    description: Divisions containing search term within title or number
+  - name: query_parameters_member_id
+    type: integer
+    optional: true
+    description: Divisions returning Member with Member ID voting records
+  - name: query_parameters_include_when_member_was_teller
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Divisions where member was a teller as well as if they actually voted
+  - name: query_parameters_start_date
+    type: timestamp
+    optional: true
+    description: >-
+      Divisions where division date in one or after date provided. Date format is
+      yyyy-MM-dd
+  - name: query_parameters_end_date
+    type: timestamp
+    optional: true
+    description: >-
+      Divisions where division date in one or before date provided. Date format is
+      yyyy-MM-dd
+  - name: query_parameters_division_number
+    type: integer
+    optional: true
+    description: >-
+      Division Number - as specified by the House, unique within a session. This is
+      different to the division id which uniquely identifies a division in this system
+      and is passed to the GET division endpoint
+  folder: Commons Votes API/Divisions
+  connector: parliament_uk_commonsvotes
+  kind: http
+  request:
+    method: get
+    path: /data/divisions.{{format}}/searchTotalResults
+    query:
+      queryParameters.divisionNumber: "{{query_parameters_division_number}}"
+      queryParameters.endDate: "{{query_parameters_end_date}}"
+      queryParameters.includeWhenMemberWasTeller: "{{query_parameters_include_when_member_was_teller}}"
+      queryParameters.memberId: "{{query_parameters_member_id}}"
+      queryParameters.searchTerm: "{{query_parameters_search_term}}"
+      queryParameters.startDate: "{{query_parameters_start_date}}"

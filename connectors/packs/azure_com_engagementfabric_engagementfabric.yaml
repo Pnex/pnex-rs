@@ -1,0 +1,423 @@
+key: azure_com_engagementfabric_engagementfabric
+name: azure.com:engagementfabric-EngagementFabric
+version: "0.1.0"
+connectors:
+- name: azure_com_engagementfabric_engagementfabric
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: List operation of EngagementFabric resources
+  params:
+  - name: api_version
+    type: text
+    description: API version
+  folder: EngagementFabric/Operations
+  connector: azure_com_engagementfabric_engagementfabric
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.EngagementFabric/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: accounts_list
+  name: List the EngagementFabric accounts in given subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID
+  - name: api_version
+    type: text
+    description: API version
+  folder: EngagementFabric/Accounts
+  connector: azure_com_engagementfabric_engagementfabric
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.EngagementFabric/Accounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: skus_list
+  name: List available SKUs of EngagementFabric resource
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID
+  - name: api_version
+    type: text
+    description: API version
+  folder: EngagementFabric/Skus
+  connector: azure_com_engagementfabric_engagementfabric
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.EngagementFabric/skus
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: accounts_list_by_resource_group
+  name: List EngagementFabric accounts in given resource group
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID
+  - name: resource_group_name
+    type: text
+    description: Resource Group Name
+  - name: api_version
+    type: text
+    description: API version
+  folder: EngagementFabric/Accounts
+  connector: azure_com_engagementfabric_engagementfabric
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EngagementFabric/Accounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: accounts_get
+  name: Get the EngagementFabric account
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID
+  - name: resource_group_name
+    type: text
+    description: Resource Group Name
+  - name: account_name
+    type: text
+    description: Account Name
+  - name: api_version
+    type: text
+    description: API version
+  folder: EngagementFabric/Accounts
+  connector: azure_com_engagementfabric_engagementfabric
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EngagementFabric/Accounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: accounts_create_or_update
+  name: Create or Update the EngagementFabric account
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID
+  - name: resource_group_name
+    type: text
+    description: Resource Group Name
+  - name: account_name
+    type: text
+    description: Account Name
+  - name: body
+    type: json
+    description: "JSON body. Required: location, sku. Optional: id, name, tags, type."
+  - name: api_version
+    type: text
+    description: API version
+  folder: EngagementFabric/Accounts
+  connector: azure_com_engagementfabric_engagementfabric
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EngagementFabric/Accounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: accounts_update
+  name: Update EngagementFabric account
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID
+  - name: resource_group_name
+    type: text
+    description: Resource Group Name
+  - name: account_name
+    type: text
+    description: Account Name
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: API version
+  folder: EngagementFabric/Accounts
+  connector: azure_com_engagementfabric_engagementfabric
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EngagementFabric/Accounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: accounts_delete
+  name: Delete the EngagementFabric account
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID
+  - name: resource_group_name
+    type: text
+    description: Resource Group Name
+  - name: account_name
+    type: text
+    description: Account Name
+  - name: api_version
+    type: text
+    description: API version
+  folder: EngagementFabric/Accounts
+  connector: azure_com_engagementfabric_engagementfabric
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EngagementFabric/Accounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: channels_list_by_account
+  name: List the EngagementFabric channels
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID
+  - name: resource_group_name
+    type: text
+    description: Resource Group Name
+  - name: account_name
+    type: text
+    description: Account Name
+  - name: api_version
+    type: text
+    description: API version
+  folder: EngagementFabric/Channels
+  connector: azure_com_engagementfabric_engagementfabric
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EngagementFabric/Accounts/{{account_name}}/Channels
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: channels_get
+  name: Get the EngagementFabric channel
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID
+  - name: resource_group_name
+    type: text
+    description: Resource Group Name
+  - name: account_name
+    type: text
+    description: Account Name
+  - name: channel_name
+    type: text
+    description: Channel Name
+  - name: api_version
+    type: text
+    description: API version
+  folder: EngagementFabric/Channels
+  connector: azure_com_engagementfabric_engagementfabric
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EngagementFabric/Accounts/{{account_name}}/Channels/{{channel_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: channels_create_or_update
+  name: Create or Update the EngagementFabric channel
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID
+  - name: resource_group_name
+    type: text
+    description: Resource Group Name
+  - name: account_name
+    type: text
+    description: Account Name
+  - name: channel_name
+    type: text
+    description: Channel Name
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: API version
+  folder: EngagementFabric/Channels
+  connector: azure_com_engagementfabric_engagementfabric
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EngagementFabric/Accounts/{{account_name}}/Channels/{{channel_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: channels_delete
+  name: Delete the EngagementFabric channel
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID
+  - name: resource_group_name
+    type: text
+    description: Resource Group Name
+  - name: account_name
+    type: text
+    description: Account Name
+  - name: channel_name
+    type: text
+    description: The EngagementFabric channel name
+  - name: api_version
+    type: text
+    description: API version
+  folder: EngagementFabric/Channels
+  connector: azure_com_engagementfabric_engagementfabric
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EngagementFabric/Accounts/{{account_name}}/Channels/{{channel_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: accounts_list_channel_types
+  name: List available EngagementFabric channel types and functions
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID
+  - name: resource_group_name
+    type: text
+    description: Resource Group Name
+  - name: account_name
+    type: text
+    description: Account Name
+  - name: api_version
+    type: text
+    description: API version
+  folder: EngagementFabric/Accounts
+  connector: azure_com_engagementfabric_engagementfabric
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EngagementFabric/Accounts/{{account_name}}/listChannelTypes
+    query:
+      api-version: "{{api_version}}"
+- key: accounts_list_keys
+  name: List keys of the EngagementFabric account
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID
+  - name: resource_group_name
+    type: text
+    description: Resource Group Name
+  - name: account_name
+    type: text
+    description: Account Name
+  - name: api_version
+    type: text
+    description: API version
+  folder: EngagementFabric/Accounts
+  connector: azure_com_engagementfabric_engagementfabric
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EngagementFabric/Accounts/{{account_name}}/listKeys
+    query:
+      api-version: "{{api_version}}"
+- key: accounts_regenerate_key
+  name: Regenerate key of the EngagementFabric account
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID
+  - name: resource_group_name
+    type: text
+    description: Resource Group Name
+  - name: account_name
+    type: text
+    description: Account Name
+  - name: name
+    type: text
+    description: The name of key to be regenerated
+  - name: rank
+    type: choice
+    values:
+    - PrimaryKey
+    - SecondaryKey
+    description: The rank of the EngagementFabric account key
+  - name: api_version
+    type: text
+    description: API version
+  folder: EngagementFabric/Accounts
+  connector: azure_com_engagementfabric_engagementfabric
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EngagementFabric/Accounts/{{account_name}}/regenerateKey
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      rank: "{{rank}}"
+- key: check_name_availability
+  name: Check availability of EngagementFabric resource
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID
+  - name: resource_group_name
+    type: text
+    description: Resource Group Name
+  - name: name
+    type: text
+    description: The name to be checked
+  - name: type
+    type: text
+    description: The fully qualified resource type for the name to be checked
+  - name: api_version
+    type: text
+    description: API version
+  folder: EngagementFabric/NameAvailability
+  connector: azure_com_engagementfabric_engagementfabric
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EngagementFabric/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"

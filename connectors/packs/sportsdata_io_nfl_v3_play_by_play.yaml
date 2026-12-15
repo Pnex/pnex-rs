@@ -1,0 +1,95 @@
+key: sportsdata_io_nfl_v3_play_by_play
+name: sportsdata.io:nfl-v3-play-by-play
+version: "0.1.0"
+connectors:
+- name: sportsdata_io_nfl_v3_play_by_play
+  kind: rest
+  host: azure-api.sportsdata.io
+  port: 80
+  tls: false
+  rest:
+    base_path: /v3/nfl/pbp
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: play_by_play
+  name: Play By Play
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season and the season type. If no season type is provided, then the default is regular season. <br>Examples: <code>2015REG</code>, <code>2015PRE</code>, <code>2015POST</code>."
+  - name: week
+    type: text
+    description: "Week of the season. Valid values are as follows: Preseason 0 to 4, Regular Season 1 to 17, Postseason 1 to 4. Example: <code>1</code>"
+  - name: hometeam
+    type: text
+    description: "Abbreviation of the home team. Example: <code>WAS</code>."
+  folder: NFL v3 Play-by-Play
+  connector: sportsdata_io_nfl_v3_play_by_play
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayByPlay/{{season}}/{{week}}/{{hometeam}}
+- key: play_by_play_delta
+  name: Play By Play Delta
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season and the season type. If no season type is provided, then the default is regular season. <br>Examples: <code>2015REG</code>, <code>2015PRE</code>, <code>2015POST</code>."
+  - name: week
+    type: text
+    description: "Week of the season. Valid values are as follows: Preseason 0 to 4, Regular Season 1 to 17, Postseason 1 to 4. Example: <code>1</code>"
+  - name: minutes
+    type: text
+    description: >-
+      Only returns player statistics that have changed in the last X minutes. You
+      specify how many minutes in time to go back. Valid entries are:<br> <code>1</code>
+      or <code>2</code>.
+  folder: NFL v3 Play-by-Play
+  connector: sportsdata_io_nfl_v3_play_by_play
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayByPlayDelta/{{season}}/{{week}}/{{minutes}}
+- key: play_by_play_simulation
+  name: Play By Play Simulation
+  description: >-
+    Gets simulated live play-by-play of NFL games, covering the Conference
+    Championship games on January 21, 2018.
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: numberofplays
+    type: text
+    description: >-
+      The number of plays to progress in this NFL live game simulation. Example
+      entries are <code>0</code>, <code>1</code>, <code>2</code>, <code>3</code>,
+      <code>150</code>, <code>200</code>, etc.
+  folder: NFL v3 Play-by-Play
+  connector: sportsdata_io_nfl_v3_play_by_play
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/SimulatedPlayByPlay/{{numberofplays}}

@@ -1,0 +1,113 @@
+key: microsoft_com_cognitiveservices_customsearch
+name: microsoft.com:cognitiveservices-CustomSearch
+version: "0.1.0"
+connectors:
+- name: microsoft_com_cognitiveservices_customsearch
+  kind: rest
+  host: api.cognitive.microsoft.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /bingcustomsearch/v7.0
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: custom_instance_search
+  name: >-
+    The Custom Search API lets you send a search query to Bing and get back web
+    pages found in your custom view of the web.
+  params:
+  - name: custom_config
+    type: text
+    description: The identifier for the custom search configuration
+  - name: q
+    type: text
+    description: "The user's search query term. The term may not be empty. The term may contain Bing Advanced Operators. For example, to limit results to a specific domain, use the site: operator."
+  - name: cc
+    type: text
+    optional: true
+    description: >-
+      A 2-character country code of the country where the results come from. This API
+      supports only the United States market. If you specify this query parameter, it
+      must be set to us. If you set this parameter, you must also specify the
+      Accept-Language header. Bing uses the first supported language it f…
+  - name: count
+    type: integer
+    optional: true
+    description: >-
+      The number of search results to return in the response. The default is 10 and
+      the maximum value is 50. The actual number delivered may be less than
+      requested.Use this parameter along with the offset parameter to page results.For example, if
+      your user interface displays 10 search results per page, s…
+  - name: mkt
+    type: text
+    optional: true
+    description: >-
+      The market where the results come from. Typically, mkt is the country where the
+      user is making the request from. However, it could be a different country if the
+      user is not located in a country where Bing delivers results. The market must be
+      in the form <language code>-<country code>. For example,…
+  - name: offset
+    type: integer
+    optional: true
+    description: >-
+      The zero-based offset that indicates the number of search results to skip
+      before returning results. The default is 0. The offset should be less than
+      (totalEstimatedMatches - count). Use this parameter along with the count parameter to page
+      results. For example, if your user interface displays 10 se…
+  - name: safe_search
+    type: choice
+    values:
+    - Moderate
+    - Strict
+    optional: true
+    description: "A filter used to filter adult content. Off: Return webpages with adult text, images, or videos. Moderate: Return webpages with adult text, but not adult images or videos. Strict: Do not return webpages with adult text, images, or videos. The default is Moderate. If the request comes from a market t…"
+  - name: set_lang
+    type: text
+    optional: true
+    description: >-
+      The language to use for user interface strings. Specify the language using the
+      ISO 639-1 2-letter language code. For example, the language code for English is
+      EN. The default is EN (English). Although optional, you should always specify the
+      language. Typically, you set setLang to the same language…
+  - name: text_decorations
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A Boolean value that determines whether display strings should contain
+      decoration markers such as hit highlighting characters. If true, the strings may include
+      markers. The default is false. To specify whether to use Unicode characters or
+      HTML tags as the markers, see the textFormat query parameter.
+  - name: text_format
+    type: choice
+    values:
+    - Raw
+    - Html
+    optional: true
+    description: >-
+      The type of markers to use for text decorations (see the textDecorations query
+      parameter). Possible values are Raw—Use Unicode characters to mark content that
+      needs special formatting. The Unicode characters are in the range E000 through
+      E019. For example, Bing uses E000 and E001 to mark the beginn…
+  folder: Custom Search Client/CustomSearch
+  connector: microsoft_com_cognitiveservices_customsearch
+  kind: http
+  request:
+    method: get
+    path: /search
+    query:
+      cc: "{{cc}}"
+      count: "{{count}}"
+      customConfig: "{{custom_config}}"
+      mkt: "{{mkt}}"
+      offset: "{{offset}}"
+      q: "{{q}}"
+      safeSearch: "{{safe_search}}"
+      setLang: "{{set_lang}}"
+      textDecorations: "{{text_decorations}}"
+      textFormat: "{{text_format}}"
+    headers:
+      X-BingApis-SDK: "true"

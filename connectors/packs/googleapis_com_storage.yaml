@@ -1,0 +1,4109 @@
+key: googleapis_com_storage
+name: googleapis.com:storage
+version: "0.1.0"
+connectors:
+- name: googleapis_com_storage
+  kind: rest
+  host: storage.googleapis.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /storage/v1
+    auth: none
+queries:
+- key: storage_buckets_list
+  name: storage.buckets.list
+  description: Retrieves a list of buckets for a given project.
+  params:
+  - name: project
+    type: text
+    description: A valid API project identifier.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: prefix
+    type: text
+    optional: true
+    description: Filter results to buckets whose names begin with this prefix.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Cloud Storage JSON API/buckets
+  connector: googleapis_com_storage
+  kind: http
+  request:
+    method: get
+    path: /b
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prefix: "{{prefix}}"
+      prettyPrint: "{{pretty_print}}"
+      project: "{{project}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: storage_buckets_insert
+  name: storage.buckets.insert
+  description: Creates a new bucket.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: acl, autoclass, billing, cors, customPlacementConfig, defaultEventBasedHold, defaultObjectAcl, encryption, etag, iamConfiguration, id, kind, labels, lifecycle, location, locationType, logging, metageneration, name, owner, projectNumber, retentionPolicy, rpo, satisfiesPZS, selfLink, storageClass, timeCreated, updated, versioning, website."
+  - name: project
+    type: text
+    description: A valid API project identifier.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: predefined_acl
+    type: choice
+    values:
+    - authenticatedRead
+    - private
+    - projectPrivate
+    - publicRead
+    - publicReadWrite
+    optional: true
+    description: Apply a predefined set of access controls to this bucket.
+  - name: predefined_default_object_acl
+    type: choice
+    values:
+    - authenticatedRead
+    - bucketOwnerFullControl
+    - bucketOwnerRead
+    - private
+    - projectPrivate
+    - publicRead
+    optional: true
+    description: Apply a predefined set of default object access controls to this bucket.
+  folder: Cloud Storage JSON API/buckets
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /b
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      predefinedAcl: "{{predefined_acl}}"
+      predefinedDefaultObjectAcl: "{{predefined_default_object_acl}}"
+      prettyPrint: "{{pretty_print}}"
+      project: "{{project}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: storage_buckets_get
+  name: storage.buckets.get
+  description: Returns metadata for the specified bucket.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: if_metageneration_match
+    type: text
+    optional: true
+    description: >-
+      Makes the return of the bucket metadata conditional on whether the bucket's
+      current metageneration matches the given value.
+  - name: if_metageneration_not_match
+    type: text
+    optional: true
+    description: >-
+      Makes the return of the bucket metadata conditional on whether the bucket's
+      current metageneration does not match the given value.
+  - name: projection
+    type: choice
+    values:
+    - full
+    - noAcl
+    optional: true
+    description: Set of properties to return. Defaults to noAcl.
+  folder: Cloud Storage JSON API/buckets
+  connector: googleapis_com_storage
+  kind: http
+  request:
+    method: get
+    path: /b/{{bucket}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      ifMetagenerationMatch: "{{if_metageneration_match}}"
+      ifMetagenerationNotMatch: "{{if_metageneration_not_match}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      projection: "{{projection}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+- key: storage_buckets_update
+  name: storage.buckets.update
+  description: >-
+    Updates a bucket. Changes to the bucket will be readable immediately after
+    writing, but configuration changes may take time to propagate.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: acl, autoclass, billing, cors, customPlacementConfig, defaultEventBasedHold, defaultObjectAcl, encryption, etag, iamConfiguration, id, kind, labels, lifecycle, location, locationType, logging, metageneration, name, owner, projectNumber, retentionPolicy, rpo, satisfiesPZS, selfLink, storageClass, timeCreated, updated, versioning, website."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: if_metageneration_match
+    type: text
+    optional: true
+    description: >-
+      Makes the return of the bucket metadata conditional on whether the bucket's
+      current metageneration matches the given value.
+  - name: if_metageneration_not_match
+    type: text
+    optional: true
+    description: >-
+      Makes the return of the bucket metadata conditional on whether the bucket's
+      current metageneration does not match the given value.
+  folder: Cloud Storage JSON API/buckets
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /b/{{bucket}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      ifMetagenerationMatch: "{{if_metageneration_match}}"
+      ifMetagenerationNotMatch: "{{if_metageneration_not_match}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: storage_buckets_patch
+  name: storage.buckets.patch
+  description: >-
+    Patches a bucket. Changes to the bucket will be readable immediately after
+    writing, but configuration changes may take time to propagate.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: acl, autoclass, billing, cors, customPlacementConfig, defaultEventBasedHold, defaultObjectAcl, encryption, etag, iamConfiguration, id, kind, labels, lifecycle, location, locationType, logging, metageneration, name, owner, projectNumber, retentionPolicy, rpo, satisfiesPZS, selfLink, storageClass, timeCreated, updated, versioning, website."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: if_metageneration_match
+    type: text
+    optional: true
+    description: >-
+      Makes the return of the bucket metadata conditional on whether the bucket's
+      current metageneration matches the given value.
+  - name: if_metageneration_not_match
+    type: text
+    optional: true
+    description: >-
+      Makes the return of the bucket metadata conditional on whether the bucket's
+      current metageneration does not match the given value.
+  folder: Cloud Storage JSON API/buckets
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /b/{{bucket}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      ifMetagenerationMatch: "{{if_metageneration_match}}"
+      ifMetagenerationNotMatch: "{{if_metageneration_not_match}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: storage_buckets_delete
+  name: storage.buckets.delete
+  description: Permanently deletes an empty bucket.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: if_metageneration_match
+    type: text
+    optional: true
+    description: If set, only deletes the bucket if its metageneration matches this value.
+  - name: if_metageneration_not_match
+    type: text
+    optional: true
+    description: If set, only deletes the bucket if its metageneration does not match this value.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/buckets
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /b/{{bucket}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      ifMetagenerationMatch: "{{if_metageneration_match}}"
+      ifMetagenerationNotMatch: "{{if_metageneration_not_match}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+- key: storage_bucket_access_controls_list
+  name: storage.bucketAccessControls.list
+  description: Retrieves ACL entries on the specified bucket.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/bucketAccessControls
+  connector: googleapis_com_storage
+  kind: http
+  request:
+    method: get
+    path: /b/{{bucket}}/acl
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+  records: /items
+- key: storage_bucket_access_controls_insert
+  name: storage.bucketAccessControls.insert
+  description: Creates a new ACL entry on the specified bucket.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bucket, domain, email, entity, entityId, etag, id, kind, projectTeam, role, selfLink."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/bucketAccessControls
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /b/{{bucket}}/acl
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+    body: "{{body}}"
+- key: storage_bucket_access_controls_get
+  name: storage.bucketAccessControls.get
+  description: Returns the ACL entry for the specified entity on the specified bucket.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: entity
+    type: text
+    description: >-
+      The entity holding the permission. Can be user-userId, user-emailAddress,
+      group-groupId, group-emailAddress, allUsers, or allAuthenticatedUsers.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/bucketAccessControls
+  connector: googleapis_com_storage
+  kind: http
+  request:
+    method: get
+    path: /b/{{bucket}}/acl/{{entity}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+- key: storage_bucket_access_controls_update
+  name: storage.bucketAccessControls.update
+  description: Updates an ACL entry on the specified bucket.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: entity
+    type: text
+    description: >-
+      The entity holding the permission. Can be user-userId, user-emailAddress,
+      group-groupId, group-emailAddress, allUsers, or allAuthenticatedUsers.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bucket, domain, email, entity, entityId, etag, id, kind, projectTeam, role, selfLink."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/bucketAccessControls
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /b/{{bucket}}/acl/{{entity}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+    body: "{{body}}"
+- key: storage_bucket_access_controls_patch
+  name: storage.bucketAccessControls.patch
+  description: Patches an ACL entry on the specified bucket.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: entity
+    type: text
+    description: >-
+      The entity holding the permission. Can be user-userId, user-emailAddress,
+      group-groupId, group-emailAddress, allUsers, or allAuthenticatedUsers.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bucket, domain, email, entity, entityId, etag, id, kind, projectTeam, role, selfLink."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/bucketAccessControls
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /b/{{bucket}}/acl/{{entity}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+    body: "{{body}}"
+- key: storage_bucket_access_controls_delete
+  name: storage.bucketAccessControls.delete
+  description: >-
+    Permanently deletes the ACL entry for the specified entity on the specified
+    bucket.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: entity
+    type: text
+    description: >-
+      The entity holding the permission. Can be user-userId, user-emailAddress,
+      group-groupId, group-emailAddress, allUsers, or allAuthenticatedUsers.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/bucketAccessControls
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /b/{{bucket}}/acl/{{entity}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+- key: storage_default_object_access_controls_list
+  name: storage.defaultObjectAccessControls.list
+  description: Retrieves default object ACL entries on the specified bucket.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: if_metageneration_match
+    type: text
+    optional: true
+    description: >-
+      If present, only return default ACL listing if the bucket's current
+      metageneration matches this value.
+  - name: if_metageneration_not_match
+    type: text
+    optional: true
+    description: >-
+      If present, only return default ACL listing if the bucket's current
+      metageneration does not match the given value.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/defaultObjectAccessControls
+  connector: googleapis_com_storage
+  kind: http
+  request:
+    method: get
+    path: /b/{{bucket}}/defaultObjectAcl
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      ifMetagenerationMatch: "{{if_metageneration_match}}"
+      ifMetagenerationNotMatch: "{{if_metageneration_not_match}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+  records: /items
+- key: storage_default_object_access_controls_insert
+  name: storage.defaultObjectAccessControls.insert
+  description: Creates a new default object ACL entry on the specified bucket.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bucket, domain, email, entity, entityId, etag, generation, id, kind, object, projectTeam, role, selfLink."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/defaultObjectAccessControls
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /b/{{bucket}}/defaultObjectAcl
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+    body: "{{body}}"
+- key: storage_default_object_access_controls_get
+  name: storage.defaultObjectAccessControls.get
+  description: >-
+    Returns the default object ACL entry for the specified entity on the specified
+    bucket.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: entity
+    type: text
+    description: >-
+      The entity holding the permission. Can be user-userId, user-emailAddress,
+      group-groupId, group-emailAddress, allUsers, or allAuthenticatedUsers.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/defaultObjectAccessControls
+  connector: googleapis_com_storage
+  kind: http
+  request:
+    method: get
+    path: /b/{{bucket}}/defaultObjectAcl/{{entity}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+- key: storage_default_object_access_controls_update
+  name: storage.defaultObjectAccessControls.update
+  description: Updates a default object ACL entry on the specified bucket.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: entity
+    type: text
+    description: >-
+      The entity holding the permission. Can be user-userId, user-emailAddress,
+      group-groupId, group-emailAddress, allUsers, or allAuthenticatedUsers.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bucket, domain, email, entity, entityId, etag, generation, id, kind, object, projectTeam, role, selfLink."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/defaultObjectAccessControls
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /b/{{bucket}}/defaultObjectAcl/{{entity}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+    body: "{{body}}"
+- key: storage_default_object_access_controls_patch
+  name: storage.defaultObjectAccessControls.patch
+  description: Patches a default object ACL entry on the specified bucket.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: entity
+    type: text
+    description: >-
+      The entity holding the permission. Can be user-userId, user-emailAddress,
+      group-groupId, group-emailAddress, allUsers, or allAuthenticatedUsers.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bucket, domain, email, entity, entityId, etag, generation, id, kind, object, projectTeam, role, selfLink."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/defaultObjectAccessControls
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /b/{{bucket}}/defaultObjectAcl/{{entity}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+    body: "{{body}}"
+- key: storage_default_object_access_controls_delete
+  name: storage.defaultObjectAccessControls.delete
+  description: >-
+    Permanently deletes the default object ACL entry for the specified entity on
+    the specified bucket.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: entity
+    type: text
+    description: >-
+      The entity holding the permission. Can be user-userId, user-emailAddress,
+      group-groupId, group-emailAddress, allUsers, or allAuthenticatedUsers.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/defaultObjectAccessControls
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /b/{{bucket}}/defaultObjectAcl/{{entity}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+- key: storage_buckets_get_iam_policy
+  name: storage.buckets.getIamPolicy
+  description: Returns an IAM policy for the specified bucket.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: options_requested_policy_version
+    type: integer
+    optional: true
+    description: >-
+      The IAM policy format version to be returned. If the
+      optionsRequestedPolicyVersion is for an older version that doesn't support part of the requested IAM
+      policy, the request fails.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/buckets
+  connector: googleapis_com_storage
+  kind: http
+  request:
+    method: get
+    path: /b/{{bucket}}/iam
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      optionsRequestedPolicyVersion: "{{options_requested_policy_version}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+  records: /bindings
+- key: storage_buckets_set_iam_policy
+  name: storage.buckets.setIamPolicy
+  description: Updates an IAM policy for the specified bucket.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bindings, etag, kind, resourceId, version."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/buckets
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /b/{{bucket}}/iam
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+    body: "{{body}}"
+- key: storage_buckets_test_iam_permissions
+  name: storage.buckets.testIamPermissions
+  description: >-
+    Tests a set of permissions on the given bucket to see which, if any, are held
+    by the caller.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: permissions
+    type: text
+    description: Permissions to test.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/buckets
+  connector: googleapis_com_storage
+  kind: http
+  request:
+    method: get
+    path: /b/{{bucket}}/iam/testPermissions
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      permissions: "{{permissions}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+  records: /permissions
+- key: storage_buckets_lock_retention_policy
+  name: storage.buckets.lockRetentionPolicy
+  description: Locks retention policy on a bucket.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: if_metageneration_match
+    type: text
+    description: >-
+      Makes the operation conditional on whether bucket's current metageneration
+      matches the given value.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/buckets
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /b/{{bucket}}/lockRetentionPolicy
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      ifMetagenerationMatch: "{{if_metageneration_match}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+- key: storage_notifications_list
+  name: storage.notifications.list
+  description: Retrieves a list of notification subscriptions for a given bucket.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a Google Cloud Storage bucket.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/notifications
+  connector: googleapis_com_storage
+  kind: http
+  request:
+    method: get
+    path: /b/{{bucket}}/notificationConfigs
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+  records: /items
+- key: storage_notifications_insert
+  name: storage.notifications.insert
+  description: Creates a notification subscription for a given bucket.
+  params:
+  - name: bucket
+    type: text
+    description: The parent bucket of the notification.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: custom_attributes, etag, event_types, id, kind, object_name_prefix, payload_format, selfLink, topic."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/notifications
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /b/{{bucket}}/notificationConfigs
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+    body: "{{body}}"
+- key: storage_notifications_get
+  name: storage.notifications.get
+  description: View a notification configuration.
+  params:
+  - name: bucket
+    type: text
+    description: The parent bucket of the notification.
+  - name: notification
+    type: text
+    description: Notification ID
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/notifications
+  connector: googleapis_com_storage
+  kind: http
+  request:
+    method: get
+    path: /b/{{bucket}}/notificationConfigs/{{notification}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+- key: storage_notifications_delete
+  name: storage.notifications.delete
+  description: Permanently deletes a notification subscription.
+  params:
+  - name: bucket
+    type: text
+    description: The parent bucket of the notification.
+  - name: notification
+    type: text
+    description: ID of the notification to delete.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/notifications
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /b/{{bucket}}/notificationConfigs/{{notification}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+- key: storage_objects_list
+  name: storage.objects.list
+  description: Retrieves a list of objects matching the criteria.
+  params:
+  - name: bucket
+    type: text
+    description: Name of the bucket in which to look for objects.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: delimiter
+    type: text
+    optional: true
+    description: >-
+      Returns results in a directory-like mode. items will contain only objects whose
+      names, aside from the prefix, do not contain delimiter. Objects whose names,
+      aside from the prefix, contain delimiter will have their name, truncated after the
+      delimiter, returned in prefixes. Duplicate prefixes are omi…
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Cloud Storage JSON API/objects
+  connector: googleapis_com_storage
+  kind: http
+  request:
+    method: get
+    path: /b/{{bucket}}/o
+    query:
+      alt: "{{alt}}"
+      delimiter: "{{delimiter}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: storage_objects_insert
+  name: storage.objects.insert
+  description: Stores a new object and metadata.
+  params:
+  - name: bucket
+    type: text
+    description: >-
+      Name of the bucket in which to store the new object. Overrides the provided
+      object metadata's bucket value, if any.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: content_encoding
+    type: text
+    optional: true
+    description: >-
+      If set, sets the contentEncoding property of the final object to this value.
+      Setting this parameter is equivalent to setting the contentEncoding metadata
+      property. This can be useful when uploading an object with uploadType=media to indicate
+      the encoding of the content being uploaded.
+  - name: if_generation_match
+    type: text
+    optional: true
+    description: >-
+      Makes the operation conditional on whether the object's current generation
+      matches the given value. Setting to 0 makes the operation succeed only if there are
+      no live versions of the object.
+  - name: if_generation_not_match
+    type: text
+    optional: true
+    description: >-
+      Makes the operation conditional on whether the object's current generation does
+      not match the given value. If no live object exists, the precondition fails.
+      Setting to 0 makes the operation succeed only if there is a live version of the
+      object.
+  folder: Cloud Storage JSON API/objects
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /b/{{bucket}}/o
+    query:
+      alt: "{{alt}}"
+      contentEncoding: "{{content_encoding}}"
+      fields: "{{fields}}"
+      ifGenerationMatch: "{{if_generation_match}}"
+      ifGenerationNotMatch: "{{if_generation_not_match}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+- key: storage_objects_watch_all
+  name: storage.objects.watchAll
+  description: Watch for changes on all objects in a bucket.
+  params:
+  - name: bucket
+    type: text
+    description: Name of the bucket in which to look for objects.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, expiration, id, kind, params, payload, resourceId, resourceUri, token, type."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: delimiter
+    type: text
+    optional: true
+    description: >-
+      Returns results in a directory-like mode. items will contain only objects whose
+      names, aside from the prefix, do not contain delimiter. Objects whose names,
+      aside from the prefix, contain delimiter will have their name, truncated after the
+      delimiter, returned in prefixes. Duplicate prefixes are omi…
+  - name: end_offset
+    type: text
+    optional: true
+    description: >-
+      Filter results to objects whose names are lexicographically before endOffset.
+      If startOffset is also set, the objects listed will have names between startOffset
+      (inclusive) and endOffset (exclusive).
+  folder: Cloud Storage JSON API/objects
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /b/{{bucket}}/o/watch
+    query:
+      alt: "{{alt}}"
+      delimiter: "{{delimiter}}"
+      endOffset: "{{end_offset}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: storage_objects_get
+  name: storage.objects.get
+  description: Retrieves an object or its metadata.
+  params:
+  - name: bucket
+    type: text
+    description: Name of the bucket in which the object resides.
+  - name: object
+    type: text
+    description: >-
+      Name of the object. For information about how to URL encode object names to be
+      path safe, see Encoding URI Path Parts.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: generation
+    type: text
+    optional: true
+    description: >-
+      If present, selects a specific revision of this object (as opposed to the
+      latest version, the default).
+  - name: if_generation_match
+    type: text
+    optional: true
+    description: >-
+      Makes the operation conditional on whether the object's current generation
+      matches the given value. Setting to 0 makes the operation succeed only if there are
+      no live versions of the object.
+  folder: Cloud Storage JSON API/objects
+  connector: googleapis_com_storage
+  kind: http
+  request:
+    method: get
+    path: /b/{{bucket}}/o/{{object}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      generation: "{{generation}}"
+      ifGenerationMatch: "{{if_generation_match}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+- key: storage_objects_update
+  name: storage.objects.update
+  description: Updates an object's metadata.
+  params:
+  - name: bucket
+    type: text
+    description: Name of the bucket in which the object resides.
+  - name: object
+    type: text
+    description: >-
+      Name of the object. For information about how to URL encode object names to be
+      path safe, see Encoding URI Path Parts.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: acl, bucket, cacheControl, componentCount, contentDisposition, contentEncoding, contentLanguage, contentType, crc32c, customTime, customerEncryption, etag, eventBasedHold, generation, id, kind, kmsKeyName, md5Hash, mediaLink, metadata, metageneration, name, owner, retentionExpirationTime, selfLink, size, storageClass, temporaryHold, timeCreated, timeDeleted, timeStorageClassUpdated, updated."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: generation
+    type: text
+    optional: true
+    description: >-
+      If present, selects a specific revision of this object (as opposed to the
+      latest version, the default).
+  folder: Cloud Storage JSON API/objects
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /b/{{bucket}}/o/{{object}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      generation: "{{generation}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: storage_objects_patch
+  name: storage.objects.patch
+  description: Patches an object's metadata.
+  params:
+  - name: bucket
+    type: text
+    description: Name of the bucket in which the object resides.
+  - name: object
+    type: text
+    description: >-
+      Name of the object. For information about how to URL encode object names to be
+      path safe, see Encoding URI Path Parts.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: acl, bucket, cacheControl, componentCount, contentDisposition, contentEncoding, contentLanguage, contentType, crc32c, customTime, customerEncryption, etag, eventBasedHold, generation, id, kind, kmsKeyName, md5Hash, mediaLink, metadata, metageneration, name, owner, retentionExpirationTime, selfLink, size, storageClass, temporaryHold, timeCreated, timeDeleted, timeStorageClassUpdated, updated."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: generation
+    type: text
+    optional: true
+    description: >-
+      If present, selects a specific revision of this object (as opposed to the
+      latest version, the default).
+  folder: Cloud Storage JSON API/objects
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /b/{{bucket}}/o/{{object}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      generation: "{{generation}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: storage_objects_delete
+  name: storage.objects.delete
+  description: >-
+    Deletes an object and its metadata. Deletions are permanent if versioning is
+    not enabled for the bucket, or if the generation parameter is used.
+  params:
+  - name: bucket
+    type: text
+    description: Name of the bucket in which the object resides.
+  - name: object
+    type: text
+    description: >-
+      Name of the object. For information about how to URL encode object names to be
+      path safe, see Encoding URI Path Parts.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: generation
+    type: text
+    optional: true
+    description: >-
+      If present, permanently deletes a specific revision of this object (as opposed
+      to the latest version, the default).
+  - name: if_generation_match
+    type: text
+    optional: true
+    description: >-
+      Makes the operation conditional on whether the object's current generation
+      matches the given value. Setting to 0 makes the operation succeed only if there are
+      no live versions of the object.
+  folder: Cloud Storage JSON API/objects
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /b/{{bucket}}/o/{{object}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      generation: "{{generation}}"
+      ifGenerationMatch: "{{if_generation_match}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+- key: storage_object_access_controls_list
+  name: storage.objectAccessControls.list
+  description: Retrieves ACL entries on the specified object.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: object
+    type: text
+    description: >-
+      Name of the object. For information about how to URL encode object names to be
+      path safe, see Encoding URI Path Parts.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: generation
+    type: text
+    optional: true
+    description: >-
+      If present, selects a specific revision of this object (as opposed to the
+      latest version, the default).
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/objectAccessControls
+  connector: googleapis_com_storage
+  kind: http
+  request:
+    method: get
+    path: /b/{{bucket}}/o/{{object}}/acl
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      generation: "{{generation}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+  records: /items
+- key: storage_object_access_controls_insert
+  name: storage.objectAccessControls.insert
+  description: Creates a new ACL entry on the specified object.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: object
+    type: text
+    description: >-
+      Name of the object. For information about how to URL encode object names to be
+      path safe, see Encoding URI Path Parts.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bucket, domain, email, entity, entityId, etag, generation, id, kind, object, projectTeam, role, selfLink."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: generation
+    type: text
+    optional: true
+    description: >-
+      If present, selects a specific revision of this object (as opposed to the
+      latest version, the default).
+  folder: Cloud Storage JSON API/objectAccessControls
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /b/{{bucket}}/o/{{object}}/acl
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      generation: "{{generation}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: storage_object_access_controls_get
+  name: storage.objectAccessControls.get
+  description: Returns the ACL entry for the specified entity on the specified object.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: object
+    type: text
+    description: >-
+      Name of the object. For information about how to URL encode object names to be
+      path safe, see Encoding URI Path Parts.
+  - name: entity
+    type: text
+    description: >-
+      The entity holding the permission. Can be user-userId, user-emailAddress,
+      group-groupId, group-emailAddress, allUsers, or allAuthenticatedUsers.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: generation
+    type: text
+    optional: true
+    description: >-
+      If present, selects a specific revision of this object (as opposed to the
+      latest version, the default).
+  folder: Cloud Storage JSON API/objectAccessControls
+  connector: googleapis_com_storage
+  kind: http
+  request:
+    method: get
+    path: /b/{{bucket}}/o/{{object}}/acl/{{entity}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      generation: "{{generation}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+- key: storage_object_access_controls_update
+  name: storage.objectAccessControls.update
+  description: Updates an ACL entry on the specified object.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: object
+    type: text
+    description: >-
+      Name of the object. For information about how to URL encode object names to be
+      path safe, see Encoding URI Path Parts.
+  - name: entity
+    type: text
+    description: >-
+      The entity holding the permission. Can be user-userId, user-emailAddress,
+      group-groupId, group-emailAddress, allUsers, or allAuthenticatedUsers.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bucket, domain, email, entity, entityId, etag, generation, id, kind, object, projectTeam, role, selfLink."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Cloud Storage JSON API/objectAccessControls
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /b/{{bucket}}/o/{{object}}/acl/{{entity}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: storage_object_access_controls_patch
+  name: storage.objectAccessControls.patch
+  description: Patches an ACL entry on the specified object.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: object
+    type: text
+    description: >-
+      Name of the object. For information about how to URL encode object names to be
+      path safe, see Encoding URI Path Parts.
+  - name: entity
+    type: text
+    description: >-
+      The entity holding the permission. Can be user-userId, user-emailAddress,
+      group-groupId, group-emailAddress, allUsers, or allAuthenticatedUsers.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bucket, domain, email, entity, entityId, etag, generation, id, kind, object, projectTeam, role, selfLink."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Cloud Storage JSON API/objectAccessControls
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /b/{{bucket}}/o/{{object}}/acl/{{entity}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: storage_object_access_controls_delete
+  name: storage.objectAccessControls.delete
+  description: >-
+    Permanently deletes the ACL entry for the specified entity on the specified
+    object.
+  params:
+  - name: bucket
+    type: text
+    description: Name of a bucket.
+  - name: object
+    type: text
+    description: >-
+      Name of the object. For information about how to URL encode object names to be
+      path safe, see Encoding URI Path Parts.
+  - name: entity
+    type: text
+    description: >-
+      The entity holding the permission. Can be user-userId, user-emailAddress,
+      group-groupId, group-emailAddress, allUsers, or allAuthenticatedUsers.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: generation
+    type: text
+    optional: true
+    description: >-
+      If present, selects a specific revision of this object (as opposed to the
+      latest version, the default).
+  folder: Cloud Storage JSON API/objectAccessControls
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /b/{{bucket}}/o/{{object}}/acl/{{entity}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      generation: "{{generation}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+- key: storage_objects_get_iam_policy
+  name: storage.objects.getIamPolicy
+  description: Returns an IAM policy for the specified object.
+  params:
+  - name: bucket
+    type: text
+    description: Name of the bucket in which the object resides.
+  - name: object
+    type: text
+    description: >-
+      Name of the object. For information about how to URL encode object names to be
+      path safe, see Encoding URI Path Parts.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: generation
+    type: text
+    optional: true
+    description: >-
+      If present, selects a specific revision of this object (as opposed to the
+      latest version, the default).
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request. Required for Requester Pays buckets.
+  folder: Cloud Storage JSON API/objects
+  connector: googleapis_com_storage
+  kind: http
+  request:
+    method: get
+    path: /b/{{bucket}}/o/{{object}}/iam
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      generation: "{{generation}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+  records: /bindings
+- key: storage_objects_set_iam_policy
+  name: storage.objects.setIamPolicy
+  description: Updates an IAM policy for the specified object.
+  params:
+  - name: bucket
+    type: text
+    description: Name of the bucket in which the object resides.
+  - name: object
+    type: text
+    description: >-
+      Name of the object. For information about how to URL encode object names to be
+      path safe, see Encoding URI Path Parts.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bindings, etag, kind, resourceId, version."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: generation
+    type: text
+    optional: true
+    description: >-
+      If present, selects a specific revision of this object (as opposed to the
+      latest version, the default).
+  folder: Cloud Storage JSON API/objects
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /b/{{bucket}}/o/{{object}}/iam
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      generation: "{{generation}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: storage_objects_test_iam_permissions
+  name: storage.objects.testIamPermissions
+  description: >-
+    Tests a set of permissions on the given object to see which, if any, are held
+    by the caller.
+  params:
+  - name: bucket
+    type: text
+    description: Name of the bucket in which the object resides.
+  - name: object
+    type: text
+    description: >-
+      Name of the object. For information about how to URL encode object names to be
+      path safe, see Encoding URI Path Parts.
+  - name: permissions
+    type: text
+    description: Permissions to test.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: generation
+    type: text
+    optional: true
+    description: >-
+      If present, selects a specific revision of this object (as opposed to the
+      latest version, the default).
+  folder: Cloud Storage JSON API/objects
+  connector: googleapis_com_storage
+  kind: http
+  request:
+    method: get
+    path: /b/{{bucket}}/o/{{object}}/iam/testPermissions
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      generation: "{{generation}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      permissions: "{{permissions}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+  records: /permissions
+- key: storage_objects_compose
+  name: storage.objects.compose
+  description: Concatenates a list of existing objects into a new object in the same bucket.
+  params:
+  - name: destination_bucket
+    type: text
+    description: >-
+      Name of the bucket containing the source objects. The destination object is
+      stored in this bucket.
+  - name: destination_object
+    type: text
+    description: >-
+      Name of the new object. For information about how to URL encode object names to
+      be path safe, see Encoding URI Path Parts.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: destination, kind, sourceObjects."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: destination_predefined_acl
+    type: choice
+    values:
+    - authenticatedRead
+    - bucketOwnerFullControl
+    - bucketOwnerRead
+    - private
+    - projectPrivate
+    - publicRead
+    optional: true
+    description: Apply a predefined set of access controls to the destination object.
+  folder: Cloud Storage JSON API/objects
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /b/{{destination_bucket}}/o/{{destination_object}}/compose
+    query:
+      alt: "{{alt}}"
+      destinationPredefinedAcl: "{{destination_predefined_acl}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: storage_objects_copy
+  name: storage.objects.copy
+  description: Copies a source object to a destination object. Optionally overrides metadata.
+  params:
+  - name: source_bucket
+    type: text
+    description: Name of the bucket in which to find the source object.
+  - name: source_object
+    type: text
+    description: >-
+      Name of the source object. For information about how to URL encode object names
+      to be path safe, see Encoding URI Path Parts.
+  - name: destination_bucket
+    type: text
+    description: >-
+      Name of the bucket in which to store the new object. Overrides the provided
+      object metadata's bucket value, if any.For information about how to URL encode
+      object names to be path safe, see Encoding URI Path Parts.
+  - name: destination_object
+    type: text
+    description: >-
+      Name of the new object. Required when the object metadata is not otherwise
+      provided. Overrides the object metadata's name value, if any.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: acl, bucket, cacheControl, componentCount, contentDisposition, contentEncoding, contentLanguage, contentType, crc32c, customTime, customerEncryption, etag, eventBasedHold, generation, id, kind, kmsKeyName, md5Hash, mediaLink, metadata, metageneration, name, owner, retentionExpirationTime, selfLink, size, storageClass, temporaryHold, timeCreated, timeDeleted, timeStorageClassUpdated, updated."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  folder: Cloud Storage JSON API/objects
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /b/{{source_bucket}}/o/{{source_object}}/copyTo/b/{{destination_bucket}}/o/{{destination_object}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+    body: "{{body}}"
+- key: storage_objects_rewrite
+  name: storage.objects.rewrite
+  description: Rewrites a source object to a destination object. Optionally overrides metadata.
+  params:
+  - name: source_bucket
+    type: text
+    description: Name of the bucket in which to find the source object.
+  - name: source_object
+    type: text
+    description: >-
+      Name of the source object. For information about how to URL encode object names
+      to be path safe, see Encoding URI Path Parts.
+  - name: destination_bucket
+    type: text
+    description: >-
+      Name of the bucket in which to store the new object. Overrides the provided
+      object metadata's bucket value, if any.
+  - name: destination_object
+    type: text
+    description: >-
+      Name of the new object. Required when the object metadata is not otherwise
+      provided. Overrides the object metadata's name value, if any. For information about
+      how to URL encode object names to be path safe, see Encoding URI Path Parts.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: acl, bucket, cacheControl, componentCount, contentDisposition, contentEncoding, contentLanguage, contentType, crc32c, customTime, customerEncryption, etag, eventBasedHold, generation, id, kind, kmsKeyName, md5Hash, mediaLink, metadata, metageneration, name, owner, retentionExpirationTime, selfLink, size, storageClass, temporaryHold, timeCreated, timeDeleted, timeStorageClassUpdated, updated."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  folder: Cloud Storage JSON API/objects
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /b/{{source_bucket}}/o/{{source_object}}/rewriteTo/b/{{destination_bucket}}/o/{{destination_object}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+    body: "{{body}}"
+- key: storage_channels_stop
+  name: storage.channels.stop
+  description: Stop watching resources through this channel
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, expiration, id, kind, params, payload, resourceId, resourceUri, token, type."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  folder: Cloud Storage JSON API/channels
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/stop
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+    body: "{{body}}"
+- key: storage_projects_hmac_keys_list
+  name: storage.projects.hmacKeys.list
+  description: Retrieves a list of HMAC keys matching the criteria.
+  params:
+  - name: project_id
+    type: text
+    description: Name of the project in which to look for HMAC keys.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: service_account_email
+    type: text
+    optional: true
+    description: If present, only keys for the given service account are returned.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Cloud Storage JSON API/projects
+  connector: googleapis_com_storage
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/hmacKeys
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      serviceAccountEmail: "{{service_account_email}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: storage_projects_hmac_keys_create
+  name: storage.projects.hmacKeys.create
+  description: Creates a new HMAC key for the specified service account.
+  params:
+  - name: project_id
+    type: text
+    description: Project ID owning the service account.
+  - name: service_account_email
+    type: text
+    description: Email address of the service account.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request.
+  folder: Cloud Storage JSON API/projects
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/hmacKeys
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      serviceAccountEmail: "{{service_account_email}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+- key: storage_projects_hmac_keys_get
+  name: storage.projects.hmacKeys.get
+  description: Retrieves an HMAC key's metadata
+  params:
+  - name: project_id
+    type: text
+    description: Project ID owning the service account of the requested key.
+  - name: access_id
+    type: text
+    description: Name of the HMAC key.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request.
+  folder: Cloud Storage JSON API/projects
+  connector: googleapis_com_storage
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/hmacKeys/{{access_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+- key: storage_projects_hmac_keys_update
+  name: storage.projects.hmacKeys.update
+  description: >-
+    Updates the state of an HMAC key. See the HMAC Key resource descriptor for
+    valid states.
+  params:
+  - name: project_id
+    type: text
+    description: Project ID owning the service account of the updated key.
+  - name: access_id
+    type: text
+    description: Name of the HMAC key being updated.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: accessId, etag, id, kind, projectId, selfLink, serviceAccountEmail, state, timeCreated, updated."
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request.
+  folder: Cloud Storage JSON API/projects
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{project_id}}/hmacKeys/{{access_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+    body: "{{body}}"
+- key: storage_projects_hmac_keys_delete
+  name: storage.projects.hmacKeys.delete
+  description: Deletes an HMAC key.
+  params:
+  - name: project_id
+    type: text
+    description: Project ID owning the requested key
+  - name: access_id
+    type: text
+    description: Name of the HMAC key to be deleted.
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request.
+  folder: Cloud Storage JSON API/projects
+  connector: googleapis_com_storage
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/hmacKeys/{{access_id}}
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"
+- key: storage_projects_service_account_get
+  name: storage.projects.serviceAccount.get
+  description: Get the email address of this project's Google Cloud Storage service account.
+  params:
+  - name: project_id
+    type: text
+    description: Project ID
+  - name: alt
+    type: choice
+    values:
+    - json
+    optional: true
+    description: Data format for the response.
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      An opaque string that represents a user for quota purposes. Must not exceed 40
+      characters.
+  - name: upload_type
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "media", "multipart", "resumable").
+  - name: user_ip
+    type: text
+    optional: true
+    description: Deprecated. Please use quotaUser instead.
+  - name: user_project
+    type: text
+    optional: true
+    description: The project to be billed for this request.
+  folder: Cloud Storage JSON API/projects
+  connector: googleapis_com_storage
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/serviceAccount
+    query:
+      alt: "{{alt}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      userIp: "{{user_ip}}"
+      userProject: "{{user_project}}"

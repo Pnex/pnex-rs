@@ -1,0 +1,4137 @@
+key: azure_com_recoveryservicessiterecovery_service
+name: azure.com:recoveryservicessiterecovery-service
+version: "0.1.0"
+connectors:
+- name: azure_com_recoveryservicessiterecovery_service
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: replication_eligibility_results_list
+  name: Gets the validation errors in case the VM is unsuitable for protection.
+  description: >-
+    Validates whether a given VM can be protected or not in which case returns list
+    of errors.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: virtual_machine_name
+    type: text
+    description: Virtual Machine name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationEligibilityResults
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/virtualMachines/{{virtual_machine_name}}/providers/Microsoft.RecoveryServices/replicationEligibilityResults
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_eligibility_results_get
+  name: >-
+    Gets the validation errors in case the VM is unsuitable for protection.
+    (replication_eligibility_results_get)
+  description: >-
+    Validates whether a given VM can be protected or not in which case returns list
+    of errors.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: virtual_machine_name
+    type: text
+    description: Virtual Machine name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationEligibilityResults
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/virtualMachines/{{virtual_machine_name}}/providers/Microsoft.RecoveryServices/replicationEligibilityResults/default
+    query:
+      api-version: "{{api_version}}"
+- key: operations_list
+  name: Returns the list of available operations.
+  description: Operation to return the list of available operations.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/Operations
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_alert_settings_list
+  name: Gets the list of configured email notification(alert) configurations.
+  description: Gets the list of email notification(alert) configurations for the vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationAlertSettings
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationAlertSettings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_alert_settings_get
+  name: Gets an email notification(alert) configuration.
+  description: Gets the details of the specified email notification(alert) configuration.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: alert_setting_name
+    type: text
+    description: The name of the email notification configuration.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationAlertSettings
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationAlertSettings/{{alert_setting_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_alert_settings_create
+  name: Configures email notifications for this vault.
+  description: Create or update an email notification(alert) configuration.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: alert_setting_name
+    type: text
+    description: The name of the email notification(alert) configuration.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationAlertSettings
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationAlertSettings/{{alert_setting_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_events_list
+  name: Gets the list of Azure Site Recovery events.
+  description: Gets the list of Azure Site Recovery events for the vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationEvents
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationEvents
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_events_get
+  name: Get the details of an Azure Site recovery event.
+  description: The operation to get the details of an Azure Site recovery event.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: event_name
+    type: text
+    description: The name of the Azure Site Recovery event.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationEvents
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationEvents/{{event_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_fabrics_list
+  name: Gets the list of ASR fabrics
+  description: Gets a list of the Azure Site Recovery fabrics in the vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationFabrics
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_fabrics_get
+  name: Gets the details of an ASR fabric.
+  description: Gets the details of an Azure Site Recovery fabric.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationFabrics
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_fabrics_create
+  name: Creates an Azure Site Recovery fabric.
+  description: The operation to create an Azure Site Recovery fabric (for e.g. Hyper-V site)
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Name of the ASR fabric.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationFabrics
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_fabrics_purge
+  name: Purges the site.
+  description: The operation to purge(force delete) an Azure Site Recovery fabric.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: ASR fabric to purge.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationFabrics
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_fabrics_check_consistency
+  name: Checks the consistency of the ASR fabric.
+  description: The operation to perform a consistency check on the fabric.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationFabrics
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/checkConsistency
+    query:
+      api-version: "{{api_version}}"
+- key: replication_fabrics_migrate_to_aad
+  name: Migrates the site to AAD.
+  description: The operation to migrate an Azure Site Recovery fabric to AAD.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: ASR fabric to migrate.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationFabrics
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/migratetoaad
+    query:
+      api-version: "{{api_version}}"
+- key: replication_fabrics_reassociate_gateway
+  name: Perform failover of the process server.
+  description: >-
+    The operation to move replications from a process server to another process
+    server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: The name of the fabric containing the process server.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationFabrics
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/reassociateGateway
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_fabrics_delete
+  name: Deletes the site.
+  description: The operation to delete or remove an Azure Site Recovery fabric.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: ASR fabric to delete
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationFabrics
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/remove
+    query:
+      api-version: "{{api_version}}"
+- key: replication_fabrics_renew_certificate
+  name: Renews certificate for the fabric.
+  description: Renews the connection certificate for the ASR replication fabric.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: fabric name to renew certs for.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationFabrics
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/renewCertificate
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_logical_networks_list_by_replication_fabrics
+  name: Gets the list of logical networks under a fabric.
+  description: Lists all the logical networks of the Azure Site Recovery fabric
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Server Id.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationLogicalNetworks
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationLogicalNetworks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_logical_networks_get
+  name: Gets a logical network with specified server id and logical network name.
+  description: Gets the details of a logical network.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Server Id.
+  - name: logical_network_name
+    type: text
+    description: Logical network name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationLogicalNetworks
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationLogicalNetworks/{{logical_network_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_networks_list_by_replication_fabrics
+  name: Gets the list of networks under a fabric.
+  description: Lists the networks available for a fabric.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationNetworks
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationNetworks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_networks_get
+  name: Gets a network with specified server id and network name.
+  description: Gets the details of a network.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Server Id.
+  - name: network_name
+    type: text
+    description: Primary network name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationNetworks
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationNetworks/{{network_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_network_mappings_list_by_replication_networks
+  name: Gets all the network mappings under a network.
+  description: Lists all ASR network mappings for the specified network.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Primary fabric name.
+  - name: network_name
+    type: text
+    description: Primary network name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationNetworkMappings
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationNetworks/{{network_name}}/replicationNetworkMappings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_network_mappings_get
+  name: Gets network mapping by name.
+  description: Gets the details of an ASR network mapping
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Primary fabric name.
+  - name: network_name
+    type: text
+    description: Primary network name.
+  - name: network_mapping_name
+    type: text
+    description: Network mapping name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationNetworkMappings
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationNetworks/{{network_name}}/replicationNetworkMappings/{{network_mapping_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_network_mappings_create
+  name: Creates network mapping.
+  description: The operation to create an ASR network mapping.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Primary fabric name.
+  - name: network_name
+    type: text
+    description: Primary network name.
+  - name: network_mapping_name
+    type: text
+    description: Network mapping name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationNetworkMappings
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationNetworks/{{network_name}}/replicationNetworkMappings/{{network_mapping_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_network_mappings_update
+  name: Updates network mapping.
+  description: The operation to update an ASR network mapping.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Primary fabric name.
+  - name: network_name
+    type: text
+    description: Primary network name.
+  - name: network_mapping_name
+    type: text
+    description: Network mapping name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationNetworkMappings
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationNetworks/{{network_name}}/replicationNetworkMappings/{{network_mapping_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_network_mappings_delete
+  name: Delete network mapping.
+  description: The operation to delete a network mapping.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Primary fabric name.
+  - name: network_name
+    type: text
+    description: Primary network name.
+  - name: network_mapping_name
+    type: text
+    description: ARM Resource Name for network mapping.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationNetworkMappings
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationNetworks/{{network_name}}/replicationNetworkMappings/{{network_mapping_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_protection_containers_list_by_replication_fabrics
+  name: Gets the list of protection container for a fabric.
+  description: Lists the protection containers in the specified fabric.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectionContainers
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_protection_containers_get
+  name: Gets the protection container details.
+  description: Gets the details of a protection container.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectionContainers
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_protection_containers_create
+  name: Create a protection container.
+  description: Operation to create a protection container.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Unique fabric ARM name.
+  - name: protection_container_name
+    type: text
+    description: Unique protection container ARM name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectionContainers
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_protection_containers_discover_protectable_item
+  name: Adds a protectable item to the replication protection container.
+  description: >-
+    The operation to a add a protectable item to a protection container(Add
+    physical server.)
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: The name of the fabric.
+  - name: protection_container_name
+    type: text
+    description: The name of the protection container.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectionContainers
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/discoverProtectableItem
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_protection_containers_delete
+  name: Removes a protection container.
+  description: Operation to remove a protection container.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Unique fabric ARM name.
+  - name: protection_container_name
+    type: text
+    description: Unique protection container ARM name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectionContainers
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/remove
+    query:
+      api-version: "{{api_version}}"
+- key: replication_migration_items_list_by_replication_protection_conta
+  name: Gets the list of migration items in the protection container.
+  description: Gets the list of ASR migration items in the protection container.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationMigrationItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationMigrationItems
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_migration_items_get
+  name: Gets the details of a migration item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric unique name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: migration_item_name
+    type: text
+    description: Migration item name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationMigrationItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationMigrationItems/{{migration_item_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_migration_items_create
+  name: Enables migration.
+  description: The operation to create an ASR migration item (enable migration).
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: migration_item_name
+    type: text
+    description: Migration item name.
+  - name: properties
+    type: json
+    description: Enable migration input properties.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationMigrationItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationMigrationItems/{{migration_item_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: replication_migration_items_update
+  name: Updates migration item.
+  description: The operation to update the recovery settings of an ASR migration item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: migration_item_name
+    type: text
+    description: Migration item name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationMigrationItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationMigrationItems/{{migration_item_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_migration_items_delete
+  name: Delete the migration item.
+  description: The operation to delete an ASR migration item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: migration_item_name
+    type: text
+    description: Migration item name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: delete_option
+    type: text
+    optional: true
+    description: The delete option.
+  folder: SiteRecoveryManagementClient/ReplicationMigrationItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationMigrationItems/{{migration_item_name}}
+    query:
+      api-version: "{{api_version}}"
+      deleteOption: "{{delete_option}}"
+- key: replication_migration_items_migrate
+  name: Migrate item.
+  description: The operation to initiate migration of the item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: migration_item_name
+    type: text
+    description: Migration item name.
+  - name: properties
+    type: json
+    description: Migrate input properties.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationMigrationItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationMigrationItems/{{migration_item_name}}/migrate
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: migration_recovery_points_list_by_replication_migration_items
+  name: Gets the recovery points for a migration item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric unique name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: migration_item_name
+    type: text
+    description: Migration item name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/MigrationRecoveryPoints
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationMigrationItems/{{migration_item_name}}/migrationRecoveryPoints
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: migration_recovery_points_get
+  name: Gets a recovery point for a migration item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric unique name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: migration_item_name
+    type: text
+    description: Migration item name.
+  - name: migration_recovery_point_name
+    type: text
+    description: The migration recovery point name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/MigrationRecoveryPoints
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationMigrationItems/{{migration_item_name}}/migrationRecoveryPoints/{{migration_recovery_point_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_migration_items_test_migrate
+  name: Test migrate item.
+  description: The operation to initiate test migration of the item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: migration_item_name
+    type: text
+    description: Migration item name.
+  - name: properties
+    type: json
+    description: Test migrate input properties.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationMigrationItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationMigrationItems/{{migration_item_name}}/testMigrate
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: replication_migration_items_test_migrate_cleanup
+  name: Test migrate cleanup.
+  description: The operation to initiate test migrate cleanup.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: migration_item_name
+    type: text
+    description: Migration item name.
+  - name: properties
+    type: json
+    description: Test migrate cleanup input properties.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationMigrationItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationMigrationItems/{{migration_item_name}}/testMigrateCleanup
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: replication_protectable_items_list_by_replication_protection_con
+  name: Gets the list of protectable items.
+  description: Lists the protectable items in a protection container.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectableItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectableItems
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_protectable_items_get
+  name: Gets the details of a protectable item.
+  description: The operation to get the details of a protectable item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: protectable_item_name
+    type: text
+    description: Protectable item name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectableItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectableItems/{{protectable_item_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_protected_items_list_by_replication_protection_conta
+  name: Gets the list of Replication protected items.
+  description: Gets the list of ASR replication protected items in the protection container.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectedItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectedItems
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_protected_items_get
+  name: Gets the details of a Replication protected item.
+  description: Gets the details of an ASR replication protected item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric unique name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: replicated_protected_item_name
+    type: text
+    description: Replication protected item name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectedItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectedItems/{{replicated_protected_item_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_protected_items_create
+  name: Enables protection.
+  description: The operation to create an ASR replication protected item (Enable replication).
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Name of the fabric.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: replicated_protected_item_name
+    type: text
+    description: A name for the replication protected item.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectedItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectedItems/{{replicated_protected_item_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_protected_items_update
+  name: Updates protection.
+  description: >-
+    The operation to update the recovery settings of an ASR replication protected
+    item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: replicated_protected_item_name
+    type: text
+    description: Replication protected item name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectedItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectedItems/{{replicated_protected_item_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_protected_items_purge
+  name: Purges protection.
+  description: >-
+    The operation to delete or purge a replication protected item. This operation
+    will force delete the replication protected item. Use the remove operation on
+    replication protected item to perform a clean disable replication for the item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: replicated_protected_item_name
+    type: text
+    description: Replication protected item name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectedItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectedItems/{{replicated_protected_item_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_protected_items_resolve_health_errors
+  name: Resolve health errors.
+  description: Operation to resolve health issues of the replication protected item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Unique fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: replicated_protected_item_name
+    type: text
+    description: Replication protected item name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectedItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectedItems/{{replicated_protected_item_name}}/ResolveHealthErrors
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_protected_items_add_disks
+  name: Add disk(s) for protection.
+  description: Operation to add disks(s) to the replication protected item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Unique fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: replicated_protected_item_name
+    type: text
+    description: Replication protected item name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectedItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectedItems/{{replicated_protected_item_name}}/addDisks
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_protected_items_apply_recovery_point
+  name: Change or apply recovery point.
+  description: >-
+    The operation to change the recovery point of a failed over replication
+    protected item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: The ARM fabric name.
+  - name: protection_container_name
+    type: text
+    description: The protection container name.
+  - name: replicated_protected_item_name
+    type: text
+    description: The replicated protected item's name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectedItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectedItems/{{replicated_protected_item_name}}/applyRecoveryPoint
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_protected_items_failover_commit
+  name: Execute commit failover
+  description: Operation to commit the failover of the replication protected item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Unique fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: replicated_protected_item_name
+    type: text
+    description: Replication protected item name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectedItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectedItems/{{replicated_protected_item_name}}/failoverCommit
+    query:
+      api-version: "{{api_version}}"
+- key: replication_protected_items_planned_failover
+  name: Execute planned failover
+  description: Operation to initiate a planned failover of the replication protected item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Unique fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: replicated_protected_item_name
+    type: text
+    description: Replication protected item name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectedItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectedItems/{{replicated_protected_item_name}}/plannedFailover
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_protected_items_reprotect
+  name: Execute Reverse Replication\Reprotect
+  description: >-
+    Operation to reprotect or reverse replicate a failed over replication protected
+    item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Unique fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: replicated_protected_item_name
+    type: text
+    description: Replication protected item name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectedItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectedItems/{{replicated_protected_item_name}}/reProtect
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: recovery_points_list_by_replication_protected_items
+  name: Get recovery points for a replication protected item.
+  description: Lists the available recovery points for a replication protected item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: The fabric name.
+  - name: protection_container_name
+    type: text
+    description: The protection container name.
+  - name: replicated_protected_item_name
+    type: text
+    description: The replication protected item's name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/RecoveryPoints
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectedItems/{{replicated_protected_item_name}}/recoveryPoints
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: recovery_points_get
+  name: Get a recovery point.
+  description: Get the details of specified recovery point.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: The fabric name.
+  - name: protection_container_name
+    type: text
+    description: The protection container name.
+  - name: replicated_protected_item_name
+    type: text
+    description: The replication protected item's name.
+  - name: recovery_point_name
+    type: text
+    description: The recovery point name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/RecoveryPoints
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectedItems/{{replicated_protected_item_name}}/recoveryPoints/{{recovery_point_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_protected_items_delete
+  name: Disables protection.
+  description: >-
+    The operation to disable replication on a replication protected item. This will
+    also remove the item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: replicated_protected_item_name
+    type: text
+    description: Replication protected item name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectedItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectedItems/{{replicated_protected_item_name}}/remove
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_protected_items_remove_disks
+  name: Removes disk(s).
+  description: Operation to remove disk(s) from the replication protected item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Unique fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: replicated_protected_item_name
+    type: text
+    description: Replication protected item name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectedItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectedItems/{{replicated_protected_item_name}}/removeDisks
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_protected_items_repair_replication
+  name: Resynchronize or repair replication.
+  description: >-
+    The operation to start resynchronize/repair replication for a replication
+    protected item requiring resynchronization.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: The name of the fabric.
+  - name: protection_container_name
+    type: text
+    description: The name of the container.
+  - name: replicated_protected_item_name
+    type: text
+    description: The name of the replication protected item.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectedItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectedItems/{{replicated_protected_item_name}}/repairReplication
+    query:
+      api-version: "{{api_version}}"
+- key: target_compute_sizes_list_by_replication_protected_items
+  name: Gets the list of target compute sizes for the replication protected item.
+  description: Lists the available target compute sizes for a replication protected item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: protection_container_name
+    type: text
+    description: protection container name.
+  - name: replicated_protected_item_name
+    type: text
+    description: Replication protected item name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/TargetComputeSizes
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectedItems/{{replicated_protected_item_name}}/targetComputeSizes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_protected_items_test_failover
+  name: Execute test failover
+  description: Operation to perform a test failover of the replication protected item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Unique fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: replicated_protected_item_name
+    type: text
+    description: Replication protected item name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectedItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectedItems/{{replicated_protected_item_name}}/testFailover
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_protected_items_test_failover_cleanup
+  name: Execute test failover cleanup.
+  description: Operation to clean up the test failover of a replication protected item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Unique fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: replicated_protected_item_name
+    type: text
+    description: Replication protected item name.
+  - name: properties
+    type: json
+    description: Input definition for test failover cleanup input properties.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectedItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectedItems/{{replicated_protected_item_name}}/testFailoverCleanup
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: replication_protected_items_unplanned_failover
+  name: Execute unplanned failover
+  description: Operation to initiate a failover of the replication protected item.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Unique fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: replicated_protected_item_name
+    type: text
+    description: Replication protected item name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectedItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectedItems/{{replicated_protected_item_name}}/unplannedFailover
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_protected_items_update_mobility_service
+  name: Update the mobility service on a protected item.
+  description: >-
+    The operation to update(push update) the installed mobility service software on
+    a replication protected item to the latest available version.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: The name of the fabric containing the protected item.
+  - name: protection_container_name
+    type: text
+    description: The name of the container containing the protected item.
+  - name: replication_protected_item_name
+    type: text
+    description: The name of the protected item on which the agent is to be updated.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectedItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectedItems/{{replication_protected_item_name}}/updateMobilityService
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_protection_container_mappings_list_by_replication_pr
+  name: Gets the list of protection container mappings for a protection container.
+  description: Lists the protection container mappings for a protection container.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectionContainerMappings
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectionContainerMappings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_protection_container_mappings_get
+  name: Gets a protection container mapping/
+  description: Gets the details of a protection container mapping.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: mapping_name
+    type: text
+    description: Protection Container mapping name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectionContainerMappings
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectionContainerMappings/{{mapping_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_protection_container_mappings_create
+  name: Create protection container mapping.
+  description: The operation to create a protection container mapping.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: mapping_name
+    type: text
+    description: Protection container mapping name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectionContainerMappings
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectionContainerMappings/{{mapping_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_protection_container_mappings_update
+  name: Update protection container mapping.
+  description: The operation to update protection container mapping.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: mapping_name
+    type: text
+    description: Protection container mapping name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectionContainerMappings
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectionContainerMappings/{{mapping_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_protection_container_mappings_purge
+  name: Purge protection container mapping.
+  description: The operation to purge(force delete) a protection container mapping
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: mapping_name
+    type: text
+    description: Protection container mapping name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectionContainerMappings
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectionContainerMappings/{{mapping_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_protection_container_mappings_delete
+  name: Remove protection container mapping.
+  description: The operation to delete or remove a protection container mapping.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: mapping_name
+    type: text
+    description: Protection container mapping name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectionContainerMappings
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/replicationProtectionContainerMappings/{{mapping_name}}/remove
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_protection_containers_switch_protection
+  name: >-
+    Switches protection from one container to another or one replication provider
+    to another.
+  description: >-
+    Operation to switch protection from one container to another or one replication
+    provider to another.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Unique fabric name.
+  - name: protection_container_name
+    type: text
+    description: Protection container name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectionContainers
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationProtectionContainers/{{protection_container_name}}/switchprotection
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_recovery_services_providers_list_by_replication_fabr
+  name: Gets the list of registered recovery services providers for the fabric.
+  description: Lists the registered recovery services providers for the specified fabric.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationRecoveryServicesProviders
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationRecoveryServicesProviders
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_recovery_services_providers_get
+  name: Gets the details of a recovery services provider.
+  description: Gets the details of registered recovery services provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: provider_name
+    type: text
+    description: Recovery services provider name
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationRecoveryServicesProviders
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationRecoveryServicesProviders/{{provider_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_recovery_services_providers_create
+  name: Adds a recovery services provider.
+  description: The operation to add a recovery services provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: provider_name
+    type: text
+    description: Recovery services provider name.
+  - name: properties
+    type: json
+    description: The properties of an add provider request.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationRecoveryServicesProviders
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationRecoveryServicesProviders/{{provider_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: replication_recovery_services_providers_purge
+  name: Purges recovery service provider from fabric
+  description: >-
+    The operation to purge(force delete) a recovery services provider from the
+    vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: provider_name
+    type: text
+    description: Recovery services provider name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationRecoveryServicesProviders
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationRecoveryServicesProviders/{{provider_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_recovery_services_providers_refresh_provider
+  name: Refresh details from the recovery services provider.
+  description: The operation to refresh the information from the recovery services provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: provider_name
+    type: text
+    description: Recovery services provider name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationRecoveryServicesProviders
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationRecoveryServicesProviders/{{provider_name}}/refreshProvider
+    query:
+      api-version: "{{api_version}}"
+- key: replication_recovery_services_providers_delete
+  name: "Deletes provider from fabric. Note: Deleting provider for any fabric other than SingleHost is unsupported. To maintain backward compatibility for rel…"
+  description: >-
+    The operation to removes/delete(unregister) a recovery services provider from
+    the vault
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: provider_name
+    type: text
+    description: Recovery services provider name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationRecoveryServicesProviders
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationRecoveryServicesProviders/{{provider_name}}/remove
+    query:
+      api-version: "{{api_version}}"
+- key: replication_storage_classifications_list_by_replication_fabrics
+  name: Gets the list of storage classification objects under a fabric.
+  description: Lists the storage classifications available in the specified fabric.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Site name of interest.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationStorageClassifications
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationStorageClassifications
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_storage_classifications_get
+  name: Gets the details of a storage classification.
+  description: Gets the details of the specified storage classification.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: storage_classification_name
+    type: text
+    description: Storage classification name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationStorageClassifications
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationStorageClassifications/{{storage_classification_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_storage_classification_mappings_list_by_replication_
+  name: Gets the list of storage classification mappings objects under a storage.
+  description: Lists the storage classification mappings for the fabric.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: storage_classification_name
+    type: text
+    description: Storage classification name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationStorageClassificationMappings
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationStorageClassifications/{{storage_classification_name}}/replicationStorageClassificationMappings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_storage_classification_mappings_get
+  name: Gets the details of a storage classification mapping.
+  description: Gets the details of the specified storage classification mapping.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: storage_classification_name
+    type: text
+    description: Storage classification name.
+  - name: storage_classification_mapping_name
+    type: text
+    description: Storage classification mapping name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationStorageClassificationMappings
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationStorageClassifications/{{storage_classification_name}}/replicationStorageClassificationMappings/{{storage_classification_mapping_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_storage_classification_mappings_create
+  name: Create storage classification mapping.
+  description: The operation to create a storage classification mapping.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: storage_classification_name
+    type: text
+    description: Storage classification name.
+  - name: storage_classification_mapping_name
+    type: text
+    description: Storage classification mapping name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationStorageClassificationMappings
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationStorageClassifications/{{storage_classification_name}}/replicationStorageClassificationMappings/{{storage_classification_mapping_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_storage_classification_mappings_delete
+  name: Delete a storage classification mapping.
+  description: The operation to delete a storage classification mapping.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: storage_classification_name
+    type: text
+    description: Storage classification name.
+  - name: storage_classification_mapping_name
+    type: text
+    description: Storage classification mapping name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationStorageClassificationMappings
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationStorageClassifications/{{storage_classification_name}}/replicationStorageClassificationMappings/{{storage_classification_mapping_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replicationv_centers_list_by_replication_fabrics
+  name: Gets the list of vCenter registered under a fabric.
+  description: Lists the vCenter servers registered in a fabric.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationvCenters
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationvCenters
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replicationv_centers_get
+  name: Gets the details of a vCenter.
+  description: Gets the details of a registered vCenter server(Add vCenter server.)
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: v_center_name
+    type: text
+    description: vCenter name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationvCenters
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationvCenters/{{v_center_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replicationv_centers_create
+  name: Add vCenter.
+  description: The operation to create a vCenter object..
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: v_center_name
+    type: text
+    description: vCenter name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationvCenters
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationvCenters/{{v_center_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replicationv_centers_update
+  name: Update vCenter operation.
+  description: The operation to update a registered vCenter.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: v_center_name
+    type: text
+    description: vCenter name
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationvCenters
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationvCenters/{{v_center_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replicationv_centers_delete
+  name: Remove vCenter operation.
+  description: The operation to remove(unregister) a registered vCenter server from the vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: fabric_name
+    type: text
+    description: Fabric name.
+  - name: v_center_name
+    type: text
+    description: vCenter name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationvCenters
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationFabrics/{{fabric_name}}/replicationvCenters/{{v_center_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_jobs_list
+  name: Gets the list of jobs.
+  description: Gets the list of Azure Site Recovery Jobs for the vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationJobs
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationJobs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_jobs_export
+  name: Exports the details of the Azure Site Recovery jobs of the vault.
+  description: >-
+    The operation to export the details of the Azure Site Recovery jobs of the
+    vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: body
+    type: json
+    description: "JSON body. Optional: affectedObjectTypes, endTime, fabricId, jobStatus, startTime."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationJobs
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationJobs/export
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_jobs_get
+  name: Gets the job details.
+  description: Get the details of an Azure Site Recovery job.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: job_name
+    type: text
+    description: Job identifier
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationJobs
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationJobs/{{job_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_jobs_cancel
+  name: Cancels the specified job.
+  description: The operation to cancel an Azure Site Recovery job.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: job_name
+    type: text
+    description: Job identifier.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationJobs
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationJobs/{{job_name}}/cancel
+    query:
+      api-version: "{{api_version}}"
+- key: replication_jobs_restart
+  name: Restarts the specified job.
+  description: The operation to restart an Azure Site Recovery job.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: job_name
+    type: text
+    description: Job identifier.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationJobs
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationJobs/{{job_name}}/restart
+    query:
+      api-version: "{{api_version}}"
+- key: replication_jobs_resume
+  name: Resumes the specified job.
+  description: The operation to resume an Azure Site Recovery job
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: job_name
+    type: text
+    description: Job identifier.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationJobs
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationJobs/{{job_name}}/resume
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_migration_items_list
+  name: Gets the list of migration items in the vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: skip_token
+    type: text
+    optional: true
+    description: The pagination token.
+  folder: SiteRecoveryManagementClient/ReplicationMigrationItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationMigrationItems
+    query:
+      api-version: "{{api_version}}"
+      skipToken: "{{skip_token}}"
+  records: /value
+- key: replication_network_mappings_list
+  name: Gets all the network mappings under a vault.
+  description: Lists all ASR network mappings in the vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationNetworkMappings
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationNetworkMappings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_networks_list
+  name: Gets the list of networks. View-only API.
+  description: Lists the networks available in a vault
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationNetworks
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationNetworks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_policies_list
+  name: Gets the list of replication policies
+  description: Lists the replication policies for a vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationPolicies
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_policies_get
+  name: Gets the requested policy.
+  description: Gets the details of a replication policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: policy_name
+    type: text
+    description: Replication policy name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationPolicies
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationPolicies/{{policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_policies_create
+  name: Creates the policy.
+  description: The operation to create a replication policy
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: policy_name
+    type: text
+    description: Replication policy name
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationPolicies
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationPolicies/{{policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_policies_update
+  name: Updates the policy.
+  description: The operation to update a replication policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: policy_name
+    type: text
+    description: Policy Id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationPolicies
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationPolicies/{{policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_policies_delete
+  name: Delete the policy.
+  description: The operation to delete a replication policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: policy_name
+    type: text
+    description: Replication policy name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationPolicies
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationPolicies/{{policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_protected_items_list
+  name: Gets the list of replication protected items.
+  description: Gets the list of ASR replication protected items in the vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: skip_token
+    type: text
+    optional: true
+    description: "The pagination token. Possible values: \"FabricId\" or \"FabricId_CloudId\" or null"
+  folder: SiteRecoveryManagementClient/ReplicationProtectedItems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationProtectedItems
+    query:
+      api-version: "{{api_version}}"
+      skipToken: "{{skip_token}}"
+  records: /value
+- key: replication_protection_container_mappings_list
+  name: Gets the list of all protection container mappings in a vault.
+  description: Lists the protection container mappings in the vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectionContainerMappings
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationProtectionContainerMappings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_protection_containers_list
+  name: Gets the list of all protection containers in a vault.
+  description: Lists the protection containers in a vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationProtectionContainers
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationProtectionContainers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_recovery_plans_list
+  name: Gets the list of recovery plans.
+  description: Lists the recovery plans in the vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationRecoveryPlans
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationRecoveryPlans
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_recovery_plans_get
+  name: Gets the requested recovery plan.
+  description: Gets the details of the recovery plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: recovery_plan_name
+    type: text
+    description: Name of the recovery plan.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationRecoveryPlans
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationRecoveryPlans/{{recovery_plan_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_recovery_plans_create
+  name: Creates a recovery plan with the given details.
+  description: The operation to create a recovery plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: recovery_plan_name
+    type: text
+    description: Recovery plan name.
+  - name: properties
+    type: json
+    description: Recovery plan creation properties.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationRecoveryPlans
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationRecoveryPlans/{{recovery_plan_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: replication_recovery_plans_update
+  name: Updates the given recovery plan.
+  description: The operation to update a recovery plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: recovery_plan_name
+    type: text
+    description: Recovery plan name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationRecoveryPlans
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationRecoveryPlans/{{recovery_plan_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: replication_recovery_plans_delete
+  name: Deletes the specified recovery plan.
+  description: Delete a recovery plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: recovery_plan_name
+    type: text
+    description: Recovery plan name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationRecoveryPlans
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationRecoveryPlans/{{recovery_plan_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_recovery_plans_failover_commit
+  name: Execute commit failover of the recovery plan.
+  description: The operation to commit the fail over of a recovery plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: recovery_plan_name
+    type: text
+    description: Recovery plan name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationRecoveryPlans
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationRecoveryPlans/{{recovery_plan_name}}/failoverCommit
+    query:
+      api-version: "{{api_version}}"
+- key: replication_recovery_plans_planned_failover
+  name: Execute planned failover of the recovery plan.
+  description: The operation to start the planned failover of a recovery plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: recovery_plan_name
+    type: text
+    description: Recovery plan name.
+  - name: properties
+    type: json
+    description: Recovery plan planned failover input properties.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationRecoveryPlans
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationRecoveryPlans/{{recovery_plan_name}}/plannedFailover
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: replication_recovery_plans_reprotect
+  name: Execute reprotect of the recovery plan.
+  description: The operation to reprotect(reverse replicate) a recovery plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: recovery_plan_name
+    type: text
+    description: Recovery plan name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationRecoveryPlans
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationRecoveryPlans/{{recovery_plan_name}}/reProtect
+    query:
+      api-version: "{{api_version}}"
+- key: replication_recovery_plans_test_failover
+  name: Execute test failover of the recovery plan.
+  description: The operation to start the test failover of a recovery plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: recovery_plan_name
+    type: text
+    description: Recovery plan name.
+  - name: properties
+    type: json
+    description: Recovery plan test failover input properties.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationRecoveryPlans
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationRecoveryPlans/{{recovery_plan_name}}/testFailover
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: replication_recovery_plans_test_failover_cleanup
+  name: Execute test failover cleanup of the recovery plan.
+  description: The operation to cleanup test failover of a recovery plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: recovery_plan_name
+    type: text
+    description: Recovery plan name.
+  - name: properties
+    type: json
+    description: Recovery plan test failover cleanup input properties.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationRecoveryPlans
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationRecoveryPlans/{{recovery_plan_name}}/testFailoverCleanup
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: replication_recovery_plans_unplanned_failover
+  name: Execute unplanned failover of the recovery plan.
+  description: The operation to start the failover of a recovery plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: recovery_plan_name
+    type: text
+    description: Recovery plan name.
+  - name: properties
+    type: json
+    description: Recovery plan unplanned failover input properties.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationRecoveryPlans
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationRecoveryPlans/{{recovery_plan_name}}/unplannedFailover
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: replication_recovery_services_providers_list
+  name: >-
+    Gets the list of registered recovery services providers in the vault. This is a
+    view only api.
+  description: Lists the registered recovery services providers in the vault
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationRecoveryServicesProviders
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationRecoveryServicesProviders
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_storage_classification_mappings_list
+  name: Gets the list of storage classification mappings objects under a vault.
+  description: Lists the storage classification mappings in the vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationStorageClassificationMappings
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationStorageClassificationMappings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_storage_classifications_list
+  name: Gets the list of storage classification objects under a vault.
+  description: Lists the storage classifications in the vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationStorageClassifications
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationStorageClassifications
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: supported_operating_systems_get
+  name: Gets the data of supported OSes by SRS.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/SupportedOperatingSystems
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationSupportedOperatingSystems
+    query:
+      api-version: "{{api_version}}"
+- key: replication_vault_health_get
+  name: Gets the health summary for the vault.
+  description: Gets the health details of the vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationVaultHealth
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationVaultHealth
+    query:
+      api-version: "{{api_version}}"
+- key: replication_vault_health_refresh
+  name: Refreshes health summary of the vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationVaultHealth
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationVaultHealth/default/refresh
+    query:
+      api-version: "{{api_version}}"
+- key: replication_vault_setting_list
+  name: Gets the list of vault setting.
+  description: >-
+    Gets the list of vault setting. This includes the Migration Hub connection
+    settings.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationVaultSetting
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationVaultSettings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_vault_setting_get
+  name: Gets the vault setting.
+  description: Gets the vault setting. This includes the Migration Hub connection settings.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: vault_setting_name
+    type: text
+    description: Vault setting name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationVaultSetting
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationVaultSettings/{{vault_setting_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_vault_setting_create
+  name: >-
+    Updates vault setting. A vault setting object is a singleton per vault and it
+    is always present by default.
+  description: The operation to configure vault setting.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: vault_setting_name
+    type: text
+    description: Vault setting name.
+  - name: properties
+    type: json
+    description: Input to create vault setting.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationVaultSetting
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationVaultSettings/{{vault_setting_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: replicationv_centers_list
+  name: Gets the list of vCenter registered under the vault.
+  description: Lists the vCenter servers registered in the vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group where the recovery services vault is present.
+  - name: resource_name
+    type: text
+    description: The name of the recovery services vault.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SiteRecoveryManagementClient/ReplicationvCenters
+  connector: azure_com_recoveryservicessiterecovery_service
+  kind: http
+  request:
+    method: get
+    path: >-
+      /Subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{resource_name}}/replicationvCenters
+    query:
+      api-version: "{{api_version}}"
+  records: /value

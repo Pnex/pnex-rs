@@ -1,0 +1,111 @@
+key: pdfbroker_io
+name: pdfbroker.io
+version: "0.1.0"
+connectors:
+- name: pdfbroker_io
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: oauth2_client_credentials
+    token_url: https://login.pdfbroker.io/connect/token
+queries:
+- key: get_api_pdf
+  name: Basic method to verify api is up and running
+  folder: PdfBroker.io API/Pdf
+  connector: pdfbroker_io
+  kind: http
+  request:
+    method: get
+    path: /api/pdf
+- key: post_api_pdf_pdfconcat
+  name: Concatenate multiple pdf files into single pdf file..
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: PdfDocumentsAsBase64String."
+  folder: PdfBroker.io API/Pdf
+  connector: pdfbroker_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/pdf/pdfconcat
+    body: "{{body}}"
+- key: post_api_pdf_pdftoimage
+  name: Generate an image of to provided pdf file
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: Options, PdfFileBase64String."
+  folder: PdfBroker.io API/Pdf
+  connector: pdfbroker_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/pdf/pdftoimage
+    body: "{{body}}"
+- key: post_api_pdf_pdfwritestring
+  name: Write text on a page in a pdf document.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: FontFileBase64String, Options, PdfFileBase64String."
+  folder: PdfBroker.io API/Pdf
+  connector: pdfbroker_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/pdf/pdfwritestring
+    body: "{{body}}"
+- key: post_api_pdf_wkhtmltopdf
+  name: Generate pdf file from url using the excellent tool wkhtmltopdf.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: HtmlBase64String, Resources, Url, WkHtmlToPdfArguments."
+  folder: PdfBroker.io API/Pdf
+  connector: pdfbroker_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/pdf/wkhtmltopdf
+    body: "{{body}}"
+- key: post_api_pdf_xslfo
+  name: Create pdf-file from complete XSL-FO document.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: FoDocumentBase64String, Metadata, Resources."
+  folder: PdfBroker.io API/Pdf
+  connector: pdfbroker_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/pdf/xslfo
+    body: "{{body}}"
+- key: post_api_pdf_xslfowithtransform
+  name: Create pdf-file from transforming xml document with Xsl-Fo transform document.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: FoDocumentBase64String, Metadata, Resources, XmlDataDocumentBase64String."
+  folder: PdfBroker.io API/Pdf
+  connector: pdfbroker_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/pdf/xslfowithtransform
+    body: "{{body}}"

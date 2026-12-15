@@ -1,0 +1,396 @@
+key: tomtom_com_routing
+name: tomtom.com:routing
+version: "0.1.0"
+connectors:
+- name: tomtom_com_routing
+  kind: rest
+  host: api.tomtom.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_routing_version_number_calculate_reachable_range_origin_cont
+  name: Reachable Range
+  description: Calculates a set of locations that can be reached from the origin point.
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "1"
+    description: Service version number. The current value is 1.
+  - name: origin
+    type: text
+    description: Point from which the range calculation should start.
+  - name: content_type
+    type: choice
+    values:
+    - xml
+    - json
+    - jsonp
+    description: >-
+      The content type of the response structure. If the content type is jsonp, a
+      callback method can be specified in the query parameters.
+  - name: fuel_budget_in_liters
+    type: number
+    optional: true
+    description: >-
+      Fuel budget in liters. Determines the maximum vehicle range using the specified
+      Combustion Consumption Model.
+  - name: energy_budget_ink_wh
+    type: number
+    optional: true
+    description: >-
+      Electric energy budget in kilowatt hours (kWh). Determines the maximum vehicle
+      range using the specified Electric Consumption Model.
+  - name: time_budget_in_sec
+    type: number
+    optional: true
+    description: >-
+      Time budget in seconds. Determines the maximum vehicle range using the
+      specified driving time. The consumption parameters in the request will only affect
+      eco-routes, and thereby indirectly the driving time.
+  - name: callback
+    type: text
+    optional: true
+    description: Specifies the jsonp callback method.
+  - name: report
+    type: choice
+    values:
+    - effectiveSettings
+    optional: true
+    description: Specifies which data should be reported for diagnosis purposes.
+  - name: depart_at
+    type: text
+    optional: true
+    description: >-
+      The date and time of departure from the origin point. Departure times apart
+      from <i>now</i> must be specified as a dateTime.
+  - name: arrive_at
+    type: text
+    optional: true
+    description: >-
+      The date and time of arrival at the destination point. It must be specified as
+      a dateTime.
+  - name: route_type
+    type: choice
+    values:
+    - fastest
+    - shortest
+    - eco
+    - thrilling
+    optional: true
+    description: The type of route requested.
+  - name: traffic
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Determines whether current traffic is used in route calculations. Note that
+      information on historic road speeds is always used.
+  folder: Routing/Routing
+  connector: tomtom_com_routing
+  kind: http
+  request:
+    method: get
+    path: /routing/{{version_number}}/calculateReachableRange/{{origin}}/{{content_type}}
+    query:
+      arriveAt: "{{arrive_at}}"
+      callback: "{{callback}}"
+      departAt: "{{depart_at}}"
+      energyBudgetInkWh: "{{energy_budget_ink_wh}}"
+      fuelBudgetInLiters: "{{fuel_budget_in_liters}}"
+      report: "{{report}}"
+      routeType: "{{route_type}}"
+      timeBudgetInSec: "{{time_budget_in_sec}}"
+      traffic: "{{traffic}}"
+- key: post_routing_version_number_calculate_reachable_range_origin_con
+  name: >-
+    Reachable Range
+    (post_routing_version_number_calculate_reachable_range_origin_con)
+  description: "Calculates a set of locations that can be reached from the origin point. POST method handles additionally parameters: <em>supportingPoints</em>, <em>allowVignette</em>, <em>avoidVignette</em>, <em>avoidAreas</em>."
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "1"
+    description: Service version number. The current value is 1.
+  - name: origin
+    type: text
+    description: Point from which the range calculation should start.
+  - name: content_type
+    type: choice
+    values:
+    - xml
+    - json
+    - jsonp
+    description: >-
+      The content type of the response structure. If the content type is jsonp, a
+      callback method can be specified in the query parameters.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: allowVignette, avoidAreas, avoidVignette."
+  - name: fuel_budget_in_liters
+    type: number
+    optional: true
+    description: >-
+      Fuel budget in liters. Determines the maximum vehicle range using the specified
+      Combustion Consumption Model.
+  - name: energy_budget_ink_wh
+    type: number
+    optional: true
+    description: >-
+      Electric energy budget in kilowatt hours (kWh). Determines the maximum vehicle
+      range using the specified Electric Consumption Model.
+  - name: time_budget_in_sec
+    type: number
+    optional: true
+    description: >-
+      Time budget in seconds. Determines the maximum vehicle range using the
+      specified driving time. The consumption parameters in the request will only affect
+      eco-routes, and thereby indirectly the driving time.
+  - name: callback
+    type: text
+    optional: true
+    description: Specifies the jsonp callback method.
+  - name: report
+    type: choice
+    values:
+    - effectiveSettings
+    optional: true
+    description: Specifies which data should be reported for diagnosis purposes.
+  - name: depart_at
+    type: text
+    optional: true
+    description: >-
+      The date and time of departure from the origin point. Departure times apart
+      from <i>now</i> must be specified as a dateTime.
+  - name: arrive_at
+    type: text
+    optional: true
+    description: >-
+      The date and time of arrival at the destination point. It must be specified as
+      a dateTime.
+  - name: route_type
+    type: choice
+    values:
+    - fastest
+    - shortest
+    - eco
+    - thrilling
+    optional: true
+    description: The type of route requested.
+  folder: Routing/Routing
+  connector: tomtom_com_routing
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /routing/{{version_number}}/calculateReachableRange/{{origin}}/{{content_type}}
+    query:
+      arriveAt: "{{arrive_at}}"
+      callback: "{{callback}}"
+      departAt: "{{depart_at}}"
+      energyBudgetInkWh: "{{energy_budget_ink_wh}}"
+      fuelBudgetInLiters: "{{fuel_budget_in_liters}}"
+      report: "{{report}}"
+      routeType: "{{route_type}}"
+      timeBudgetInSec: "{{time_budget_in_sec}}"
+    body: "{{body}}"
+- key: get_routing_version_number_calculate_route_locations_content_typ
+  name: Calculate Route
+  description: Calculates a route between an origin and a destination.
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "1"
+    description: Service version number. The current value is 1.
+  - name: locations
+    type: text
+    description: Locations through which the calculated route must pass.
+  - name: content_type
+    type: choice
+    values:
+    - xml
+    - json
+    - jsonp
+    description: >-
+      The content type of the response structure. If the content type is jsonp, a
+      callback method can be specified in the query parameters.
+  - name: max_alternatives
+    type: integer
+    optional: true
+    description: Number of alternative routes to be calculated.
+  - name: alternative_type
+    type: choice
+    values:
+    - anyRoute
+    - betterRoute
+    optional: true
+    description: >-
+      Determines whether the alternative routes to be calculated should be better
+      with respect to the planning criteria provided than the reference route.
+  - name: min_deviation_distance
+    type: integer
+    optional: true
+    description: >-
+      All alternative routes will follow the reference route for the specified
+      minimum number of meters starting from the origin point.
+  - name: min_deviation_time
+    type: integer
+    optional: true
+    description: >-
+      All alternative routes will follow the reference route for the specified
+      minimum number of seconds starting from the origin point.
+  - name: instructions_type
+    type: choice
+    values:
+    - coded
+    - text
+    - tagged
+    optional: true
+    description: If specified, guidance instructions will be returned (if available).
+  - name: language
+    type: text
+    optional: true
+    description: The language parameter determines the language of the guidance messages.
+  - name: compute_best_order
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Re-order the route waypoints to reduce the route length.
+  - name: route_representation
+    type: choice
+    values:
+    - polyline
+    - none
+    optional: true
+    description: Specifies the representation of the set of routes provided as a response.
+  - name: compute_travel_time_for
+    type: choice
+    values:
+    - none
+    - all
+    optional: true
+    description: >-
+      Specifies whether to return additional travel times using different types of
+      traffic information (none, historic, live) as well as the default best-estimate
+      travel time.
+  folder: Routing/Routing
+  connector: tomtom_com_routing
+  kind: http
+  request:
+    method: get
+    path: /routing/{{version_number}}/calculateRoute/{{locations}}/{{content_type}}
+    query:
+      alternativeType: "{{alternative_type}}"
+      computeBestOrder: "{{compute_best_order}}"
+      computeTravelTimeFor: "{{compute_travel_time_for}}"
+      instructionsType: "{{instructions_type}}"
+      language: "{{language}}"
+      maxAlternatives: "{{max_alternatives}}"
+      minDeviationDistance: "{{min_deviation_distance}}"
+      minDeviationTime: "{{min_deviation_time}}"
+      routeRepresentation: "{{route_representation}}"
+- key: post_routing_version_number_calculate_route_locations_content_ty
+  name: >-
+    Calculate Route
+    (post_routing_version_number_calculate_route_locations_content_ty)
+  description: "Calculates a route between an origin and a destination. POST method handles additionally parameters: <em>supportingPoints</em>, <em>allowVignette</em>, <em>avoidVignette</em>, <em>avoidAreas</em>."
+  params:
+  - name: version_number
+    type: choice
+    values:
+    - "1"
+    description: Service version number. The current value is 1.
+  - name: locations
+    type: text
+    description: Locations through which the calculated route must pass.
+  - name: content_type
+    type: choice
+    values:
+    - xml
+    - json
+    - jsonp
+    description: >-
+      The content type of the response structure. If the content type is jsonp, a
+      callback method can be specified in the query parameters.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: allowVignette, avoidAreas, avoidVignette, supportingPoints."
+  - name: max_alternatives
+    type: integer
+    optional: true
+    description: Number of alternative routes to be calculated.
+  - name: alternative_type
+    type: choice
+    values:
+    - anyRoute
+    - betterRoute
+    optional: true
+    description: >-
+      Determines whether the alternative routes to be calculated should be better
+      with respect to the planning criteria provided than the reference route.
+  - name: min_deviation_distance
+    type: integer
+    optional: true
+    description: >-
+      All alternative routes will follow the reference route for the specified
+      minimum number of meters starting from the origin point.
+  - name: min_deviation_time
+    type: integer
+    optional: true
+    description: >-
+      All alternative routes will follow the reference route for the specified
+      minimum number of seconds starting from the origin point.
+  - name: instructions_type
+    type: choice
+    values:
+    - coded
+    - text
+    - tagged
+    optional: true
+    description: If specified, guidance instructions will be returned (if available).
+  - name: language
+    type: text
+    optional: true
+    description: The language parameter determines the language of the guidance messages.
+  - name: compute_best_order
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Re-order the route waypoints to reduce the route length.
+  - name: route_representation
+    type: choice
+    values:
+    - polyline
+    - none
+    optional: true
+    description: Specifies the representation of the set of routes provided as a response.
+  folder: Routing/Routing
+  connector: tomtom_com_routing
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /routing/{{version_number}}/calculateRoute/{{locations}}/{{content_type}}
+    query:
+      alternativeType: "{{alternative_type}}"
+      computeBestOrder: "{{compute_best_order}}"
+      instructionsType: "{{instructions_type}}"
+      language: "{{language}}"
+      maxAlternatives: "{{max_alternatives}}"
+      minDeviationDistance: "{{min_deviation_distance}}"
+      minDeviationTime: "{{min_deviation_time}}"
+      routeRepresentation: "{{route_representation}}"
+    body: "{{body}}"

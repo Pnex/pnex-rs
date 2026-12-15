@@ -1,0 +1,137 @@
+key: azure_com_apimanagement_apimnamedvalues
+name: azure.com:apimanagement-apimnamedvalues
+version: "0.1.0"
+connectors:
+- name: azure_com_apimanagement_apimnamedvalues
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: named_value_list_by_service
+  name: NamedValue_ListByService
+  description: Lists a collection of NamedValues defined within a service instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/NamedValue
+  connector: azure_com_apimanagement_apimnamedvalues
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/namedValues
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: named_value_get
+  name: NamedValue_Get
+  description: Gets the details of the NamedValue specified by its identifier.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: named_value_id
+    type: text
+    description: Identifier of the NamedValue.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/NamedValue
+  connector: azure_com_apimanagement_apimnamedvalues
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/namedValues/{{named_value_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: named_value_create_or_update
+  name: NamedValue_CreateOrUpdate
+  description: Creates or updates a NamedValue.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: named_value_id
+    type: text
+    description: Identifier of the NamedValue.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/NamedValue
+  connector: azure_com_apimanagement_apimnamedvalues
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/namedValues/{{named_value_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: named_value_list_value
+  name: NamedValue_ListValue
+  description: Gets the secret value of the NamedValue.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: named_value_id
+    type: text
+    description: Identifier of the NamedValue.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/NamedValue
+  connector: azure_com_apimanagement_apimnamedvalues
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/namedValues/{{named_value_id}}/listValue
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,303 @@
+key: surevoip_co_uk
+name: surevoip.co.uk
+version: "0.1.0"
+connectors:
+- name: surevoip_co_uk
+  kind: rest
+  host: api.surevoip.co.uk
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: get
+  name: List global resources
+  params:
+  - name: hypermedia
+    type: text
+    optional: true
+    description: Disable Hypermedia
+  - name: content_type
+    type: choice
+    values:
+    - application/json
+    - text/html
+    - text/xml
+    - application/xml
+    optional: true
+    description: Content Type
+  folder: The SureVoIP RESTful API/global
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /
+    query:
+      content-type: "{{content_type}}"
+      hypermedia: "{{hypermedia}}"
+- key: get_announcements
+  name: List global announcements
+  folder: The SureVoIP RESTful API/announcements
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /announcements
+- key: get_areacodes
+  name: List areacodes
+  folder: The SureVoIP RESTful API/areacodes
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /areacodes
+- key: get_billing
+  name: List global billing detail
+  folder: The SureVoIP RESTful API/billing
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /billing
+- key: get_calls
+  name: Validate a phone number by calling it once
+  params:
+  - name: validate
+    type: integer
+    optional: true
+    description: >-
+      Validate a phone number by calling it for one ring. Note; not 100% proof the
+      number is in service.
+  folder: The SureVoIP RESTful API/calls
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /calls
+    query:
+      validate: "{{validate}}"
+- key: post_calls
+  name: Create phone calls with or without announcements and scheduled hangups
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: caller_id, from, to. Optional: announcement_at, announcement_id, hangup_announcement_id, hangup_at, options."
+  folder: The SureVoIP RESTful API/calls
+  connector: surevoip_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calls
+    body: "{{body}}"
+- key: get_charges
+  name: List charges
+  folder: The SureVoIP RESTful API/charges
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /charges
+- key: post_charges
+  name: Create charges for invoices
+  folder: The SureVoIP RESTful API/charges
+  connector: surevoip_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /charges
+- key: get_contacts
+  name: List contacts
+  folder: The SureVoIP RESTful API/contacts
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /contacts
+- key: get_customers
+  name: List all customers or find your own account
+  folder: The SureVoIP RESTful API/customers
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /customers
+- key: get_customer
+  name: Represents a customer
+  params:
+  - name: account
+    type: integer
+    description: Account ID of customer
+  folder: The SureVoIP RESTful API/customers
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /customers/{{account}}
+- key: get_customers_account_announcements
+  name: List of announcement audio files
+  params:
+  - name: account
+    type: integer
+    description: Account ID of customer
+  folder: The SureVoIP RESTful API/announcements
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /customers/{{account}}/announcements
+  records: /list
+- key: get_customers_account_announcements_announcement_id
+  name: Represents an announcement audio file
+  params:
+  - name: account
+    type: text
+  - name: announcement_id
+    type: text
+    description: Announcement ID of audio file
+  folder: The SureVoIP RESTful API/announcements
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /customers/{{account}}/announcements/{{announcement_id}}
+- key: delete_customers_account_announcements_announcement_id
+  name: Delete an announcement audio file
+  params:
+  - name: account
+    type: text
+  - name: announcement_id
+    type: text
+  folder: The SureVoIP RESTful API/announcements
+  connector: surevoip_co_uk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /customers/{{account}}/announcements/{{announcement_id}}
+- key: get_faxes
+  name: List global ongoing faxes
+  folder: The SureVoIP RESTful API/faxes
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /faxes
+- key: get_hosted
+  name: List Hosted VoIP domains
+  folder: The SureVoIP RESTful API/hosted
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /hosted
+- key: get_ip_address
+  name: Return the IP address from where your API request originated
+  folder: The SureVoIP RESTful API/support
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /ip-address
+- key: get_mobile
+  name: List mobile accounts
+  folder: The SureVoIP RESTful API/mobile
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /mobile
+- key: get_numbers
+  name: List available SureVoIP Ofcom number allocations for purchase
+  folder: The SureVoIP RESTful API/numbers
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /numbers
+- key: get_numbers_areacodes
+  name: Search available numbers by areacode
+  description: You can search by area name, area code or filter using both.
+  folder: The SureVoIP RESTful API/areacodes
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /numbers/areacodes
+- key: get_partners
+  name: List SureVoIP Partner accounts
+  folder: The SureVoIP RESTful API/partners
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /partners
+- key: get_porting
+  name: List ported numbers
+  folder: The SureVoIP RESTful API/porting
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /porting
+- key: get_service_status
+  name: List all Service Status messages
+  folder: The SureVoIP RESTful API/support
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /service-status
+- key: get_sip
+  name: List all SIP accounts
+  folder: The SureVoIP RESTful API/sip
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /sip
+- key: get_sms
+  name: List SMS
+  folder: The SureVoIP RESTful API/sms
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /sms
+- key: post_support_echo
+  name: Return your POSTed data for testing
+  folder: The SureVoIP RESTful API/echo
+  connector: surevoip_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /support/echo
+- key: get_support_ip_address
+  name: >-
+    Return the IP address from where your API request originated
+    (get_support_ip_address)
+  folder: The SureVoIP RESTful API/support
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /support/ip-address
+- key: get_support_service_status
+  name: List all Service Status messages (get_support_service_status)
+  folder: The SureVoIP RESTful API/support
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /support/service-status
+- key: get_topups
+  name: List all account credit topups
+  folder: The SureVoIP RESTful API/topups
+  connector: surevoip_co_uk
+  kind: http
+  request:
+    method: get
+    path: /topups

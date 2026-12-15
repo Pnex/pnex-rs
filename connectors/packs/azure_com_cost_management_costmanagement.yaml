@@ -1,0 +1,349 @@
+key: azure_com_cost_management_costmanagement
+name: azure.com:cost-management-costmanagement
+version: "0.1.0"
+connectors:
+- name: azure_com_cost_management_costmanagement
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available consumption REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-04-01-preview
+  folder: CostManagementClient/Operations
+  connector: azure_com_cost_management_costmanagement
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.CostManagement/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: views_list
+  name: Views_List
+  description: Lists all views by tenant and object.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-04-01-preview
+  folder: CostManagementClient/Views
+  connector: azure_com_cost_management_costmanagement
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.CostManagement/views
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: views_get
+  name: Views_Get
+  description: Gets the view by view name.
+  params:
+  - name: view_name
+    type: text
+    description: View name
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-04-01-preview
+  folder: CostManagementClient/Views
+  connector: azure_com_cost_management_costmanagement
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.CostManagement/views/{{view_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: views_create_or_update
+  name: Views_CreateOrUpdate
+  description: >-
+    The operation to create or update a view. Update operation requires latest eTag
+    to be set in the request. You may obtain the latest eTag by performing a get
+    operation. Create operation does not require eTag.
+  params:
+  - name: view_name
+    type: text
+    description: View name
+  - name: body
+    type: json
+    description: "JSON body. Optional: eTag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-04-01-preview
+  folder: CostManagementClient/Views
+  connector: azure_com_cost_management_costmanagement
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /providers/Microsoft.CostManagement/views/{{view_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: views_delete
+  name: Views_Delete
+  description: The operation to delete a view.
+  params:
+  - name: view_name
+    type: text
+    description: View name
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-04-01-preview
+  folder: CostManagementClient/Views
+  connector: azure_com_cost_management_costmanagement
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /providers/Microsoft.CostManagement/views/{{view_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: budgets_list
+  name: Budgets_List
+  description: Lists all budgets for the defined scope.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope associated with budget operations. This includes
+      '/subscriptions/{subscriptionId}/' for subscription scope,
+      '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}' for resourceGroup scope,
+      '/providers/Microsoft.Billing/billingAccounts/{billingAccountId}' for Billing Account s…
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-04-01-preview
+  folder: CostManagementClient/Budgets
+  connector: azure_com_cost_management_costmanagement
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.CostManagement/budgets
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: budget_get
+  name: Budget_Get
+  description: Gets the budget for the scope by budget name.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope associated with budget operations. This includes
+      '/subscriptions/{subscriptionId}/' for subscription scope,
+      '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}' for resourceGroup scope,
+      '/providers/Microsoft.Billing/billingAccounts/{billingAccountId}' for Billing Account s…
+  - name: budget_name
+    type: text
+    description: Budget Name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-04-01-preview
+  folder: CostManagementClient/Budgets
+  connector: azure_com_cost_management_costmanagement
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.CostManagement/budgets/{{budget_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: budget_create_or_update
+  name: Budget_CreateOrUpdate
+  description: >-
+    The operation to create or update a budget. Update operation requires latest
+    eTag to be set in the request mandatorily. You may obtain the latest eTag by
+    performing a get operation. Create operation does not require eTag.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope associated with budget operations. This includes
+      '/subscriptions/{subscriptionId}/' for subscription scope,
+      '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}' for resourceGroup scope,
+      '/providers/Microsoft.Billing/billingAccounts/{billingAccountId}' for Billing Account s…
+  - name: budget_name
+    type: text
+    description: Budget Name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: eTag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-04-01-preview
+  folder: CostManagementClient/Budgets
+  connector: azure_com_cost_management_costmanagement
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{scope}}/providers/Microsoft.CostManagement/budgets/{{budget_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: budget_delete
+  name: Budget_Delete
+  description: The operation to delete a budget.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope associated with budget operations. This includes
+      '/subscriptions/{subscriptionId}/' for subscription scope,
+      '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}' for resourceGroup scope,
+      '/providers/Microsoft.Billing/billingAccounts/{billingAccountId}' for Billing Account s…
+  - name: budget_name
+    type: text
+    description: Budget Name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-04-01-preview
+  folder: CostManagementClient/Budgets
+  connector: azure_com_cost_management_costmanagement
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{scope}}/providers/Microsoft.CostManagement/budgets/{{budget_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: views_list_by_scope
+  name: Views_ListByScope
+  description: Lists all views at the given scope.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope associated with view operations. This includes
+      'subscriptions/{subscriptionId}' for subscription scope,
+      'subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}' for resourceGroup scope,
+      'providers/Microsoft.Billing/billingAccounts/{billingAccountId}' for Billing Account scope,…
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-04-01-preview
+  folder: CostManagementClient/Views
+  connector: azure_com_cost_management_costmanagement
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.CostManagement/views
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: views_get_by_scope
+  name: Views_GetByScope
+  description: Gets the view for the defined scope by view name.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope associated with view operations. This includes
+      'subscriptions/{subscriptionId}' for subscription scope,
+      'subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}' for resourceGroup scope,
+      'providers/Microsoft.Billing/billingAccounts/{billingAccountId}' for Billing Account scope,…
+  - name: view_name
+    type: text
+    description: View name
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-04-01-preview
+  folder: CostManagementClient/Views
+  connector: azure_com_cost_management_costmanagement
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.CostManagement/views/{{view_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: views_create_or_update_by_scope
+  name: Views_CreateOrUpdateByScope
+  description: >-
+    The operation to create or update a view. Update operation requires latest eTag
+    to be set in the request. You may obtain the latest eTag by performing a get
+    operation. Create operation does not require eTag.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope associated with view operations. This includes
+      'subscriptions/{subscriptionId}' for subscription scope,
+      'subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}' for resourceGroup scope,
+      'providers/Microsoft.Billing/billingAccounts/{billingAccountId}' for Billing Account scope,…
+  - name: view_name
+    type: text
+    description: View name
+  - name: body
+    type: json
+    description: "JSON body. Optional: eTag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-04-01-preview
+  folder: CostManagementClient/Views
+  connector: azure_com_cost_management_costmanagement
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{scope}}/providers/Microsoft.CostManagement/views/{{view_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: views_delete_by_scope
+  name: Views_DeleteByScope
+  description: The operation to delete a view.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope associated with view operations. This includes
+      'subscriptions/{subscriptionId}' for subscription scope,
+      'subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}' for resourceGroup scope,
+      'providers/Microsoft.Billing/billingAccounts/{billingAccountId}' for Billing Account scope,…
+  - name: view_name
+    type: text
+    description: View name
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-04-01-preview
+  folder: CostManagementClient/Views
+  connector: azure_com_cost_management_costmanagement
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{scope}}/providers/Microsoft.CostManagement/views/{{view_name}}
+    query:
+      api-version: "{{api_version}}"

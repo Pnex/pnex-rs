@@ -1,0 +1,450 @@
+key: twilio_com_twilio_trunking_v1
+name: twilio.com:twilio_trunking_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_trunking_v1
+  kind: rest
+  host: trunking.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_trunk
+  name: ListTrunk
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Trunks
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /trunks
+- key: create_trunk
+  name: CreateTrunk
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Trunks
+- key: fetch_trunk
+  name: FetchTrunk
+  params:
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the Trunk resource to fetch.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Trunks/{{sid}}
+- key: update_trunk
+  name: UpdateTrunk
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The unique string that we created to identify the OriginationUrl resource to
+      update.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Trunks/{{sid}}
+- key: delete_trunk
+  name: DeleteTrunk
+  params:
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the Trunk resource to delete.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Trunks/{{sid}}
+- key: list_credential_list
+  name: ListCredentialList
+  params:
+  - name: trunk_sid
+    type: text
+    description: The SID of the Trunk from which to read the credential lists.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Trunks/{{trunk_sid}}/CredentialLists
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /credential_lists
+- key: create_credential_list
+  name: CreateCredentialList
+  params:
+  - name: trunk_sid
+    type: text
+    description: The SID of the Trunk to associate the credential list with.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Trunks/{{trunk_sid}}/CredentialLists
+- key: fetch_credential_list
+  name: FetchCredentialList
+  params:
+  - name: trunk_sid
+    type: text
+    description: The SID of the Trunk from which to fetch the credential list.
+  - name: sid
+    type: text
+    description: >-
+      The unique string that we created to identify the CredentialList resource to
+      fetch.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Trunks/{{trunk_sid}}/CredentialLists/{{sid}}
+- key: delete_credential_list
+  name: DeleteCredentialList
+  params:
+  - name: trunk_sid
+    type: text
+    description: The SID of the Trunk from which to delete the credential list.
+  - name: sid
+    type: text
+    description: >-
+      The unique string that we created to identify the CredentialList resource to
+      delete.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Trunks/{{trunk_sid}}/CredentialLists/{{sid}}
+- key: list_ip_access_control_list
+  name: ListIpAccessControlList
+  description: List all IP Access Control Lists for a Trunk
+  params:
+  - name: trunk_sid
+    type: text
+    description: The SID of the Trunk from which to read the IP Access Control Lists.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Trunks/{{trunk_sid}}/IpAccessControlLists
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /ip_access_control_lists
+- key: create_ip_access_control_list
+  name: CreateIpAccessControlList
+  description: Associate an IP Access Control List with a Trunk
+  params:
+  - name: trunk_sid
+    type: text
+    description: The SID of the Trunk to associate the IP Access Control List with.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Trunks/{{trunk_sid}}/IpAccessControlLists
+- key: fetch_ip_access_control_list
+  name: FetchIpAccessControlList
+  params:
+  - name: trunk_sid
+    type: text
+    description: The SID of the Trunk from which to fetch the IP Access Control List.
+  - name: sid
+    type: text
+    description: >-
+      The unique string that we created to identify the IpAccessControlList resource
+      to fetch.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Trunks/{{trunk_sid}}/IpAccessControlLists/{{sid}}
+- key: delete_ip_access_control_list
+  name: DeleteIpAccessControlList
+  description: Remove an associated IP Access Control List from a Trunk
+  params:
+  - name: trunk_sid
+    type: text
+    description: The SID of the Trunk from which to delete the IP Access Control List.
+  - name: sid
+    type: text
+    description: >-
+      The unique string that we created to identify the IpAccessControlList resource
+      to delete.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Trunks/{{trunk_sid}}/IpAccessControlLists/{{sid}}
+- key: list_origination_url
+  name: ListOriginationUrl
+  params:
+  - name: trunk_sid
+    type: text
+    description: The SID of the Trunk from which to read the OriginationUrl.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Trunks/{{trunk_sid}}/OriginationUrls
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /origination_urls
+- key: create_origination_url
+  name: CreateOriginationUrl
+  params:
+  - name: trunk_sid
+    type: text
+    description: The SID of the Trunk to associate the resource with.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Trunks/{{trunk_sid}}/OriginationUrls
+- key: fetch_origination_url
+  name: FetchOriginationUrl
+  params:
+  - name: trunk_sid
+    type: text
+    description: The SID of the Trunk from which to fetch the OriginationUrl.
+  - name: sid
+    type: text
+    description: >-
+      The unique string that we created to identify the OriginationUrl resource to
+      fetch.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Trunks/{{trunk_sid}}/OriginationUrls/{{sid}}
+- key: update_origination_url
+  name: UpdateOriginationUrl
+  params:
+  - name: trunk_sid
+    type: text
+    description: The SID of the Trunk from which to update the OriginationUrl.
+  - name: sid
+    type: text
+    description: >-
+      The unique string that we created to identify the OriginationUrl resource to
+      update.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Trunks/{{trunk_sid}}/OriginationUrls/{{sid}}
+- key: delete_origination_url
+  name: DeleteOriginationUrl
+  params:
+  - name: trunk_sid
+    type: text
+    description: The SID of the Trunk from which to delete the OriginationUrl.
+  - name: sid
+    type: text
+    description: >-
+      The unique string that we created to identify the OriginationUrl resource to
+      delete.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Trunks/{{trunk_sid}}/OriginationUrls/{{sid}}
+- key: list_phone_number
+  name: ListPhoneNumber
+  params:
+  - name: trunk_sid
+    type: text
+    description: The SID of the Trunk from which to read the PhoneNumber resources.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Trunks/{{trunk_sid}}/PhoneNumbers
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /phone_numbers
+- key: create_phone_number
+  name: CreatePhoneNumber
+  params:
+  - name: trunk_sid
+    type: text
+    description: The SID of the Trunk to associate the phone number with.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Trunks/{{trunk_sid}}/PhoneNumbers
+- key: fetch_phone_number
+  name: FetchPhoneNumber
+  params:
+  - name: trunk_sid
+    type: text
+    description: The SID of the Trunk from which to fetch the PhoneNumber resource.
+  - name: sid
+    type: text
+    description: The unique string that we created to identify the PhoneNumber resource to fetch.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Trunks/{{trunk_sid}}/PhoneNumbers/{{sid}}
+- key: delete_phone_number
+  name: DeletePhoneNumber
+  params:
+  - name: trunk_sid
+    type: text
+    description: The SID of the Trunk from which to delete the PhoneNumber resource.
+  - name: sid
+    type: text
+    description: >-
+      The unique string that we created to identify the PhoneNumber resource to
+      delete.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Trunks/{{trunk_sid}}/PhoneNumbers/{{sid}}
+- key: fetch_recording
+  name: FetchRecording
+  params:
+  - name: trunk_sid
+    type: text
+    description: The SID of the Trunk from which to fetch the recording settings.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Trunks/{{trunk_sid}}/Recording
+- key: update_recording
+  name: UpdateRecording
+  params:
+  - name: trunk_sid
+    type: text
+    description: The SID of the Trunk that will have its recording settings updated.
+  folder: Twilio - Trunking
+  connector: twilio_com_twilio_trunking_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Trunks/{{trunk_sid}}/Recording

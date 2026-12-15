@@ -1,0 +1,672 @@
+key: amazonaws_com_mediaconvert
+name: amazonaws.com:mediaconvert
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_mediaconvert
+  kind: rest
+  host: mediaconvert.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: associate_certificate
+  name: AssociateCertificate
+  description: >-
+    Associates an AWS Certificate Manager (ACM) Amazon Resource Name (ARN) with AWS
+    Elemental MediaConvert.
+  params:
+  - name: arn
+    type: text
+    description: >-
+      The ARN of the ACM certificate that you want to associate with your
+      MediaConvert resource.
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2017-08-29/certificates
+    body:
+      arn: "{{arn}}"
+- key: disassociate_certificate
+  name: DisassociateCertificate
+  description: >-
+    Removes an association between the Amazon Resource Name (ARN) of an AWS
+    Certificate Manager (ACM) certificate and an AWS Elemental MediaConvert resource.
+  params:
+  - name: arn
+    type: text
+    description: >-
+      The ARN of the ACM certificate that you want to disassociate from your
+      MediaConvert resource.
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2017-08-29/certificates/{{arn}}
+- key: describe_endpoints
+  name: DescribeEndpoints
+  description: >-
+    Send an request with an empty body to the regional API endpoint to get your
+    account API endpoint.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxResults, mode, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2017-08-29/endpoints
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_job_templates
+  name: ListJobTemplates
+  description: >-
+    Retrieve a JSON array of up to twenty of your job templates. This will return
+    the templates themselves, not just a list of them. To retrieve the next twenty
+    templates, use the nextToken string returned with the array
+  params:
+  - name: category
+    type: text
+    optional: true
+    description: >-
+      Optionally, specify a job template category to limit responses to only job
+      templates from that category.
+  - name: list_by
+    type: choice
+    values:
+    - NAME
+    - CREATION_DATE
+    - SYSTEM
+    optional: true
+    description: >-
+      Optional. When you request a list of job templates, you can choose to list them
+      alphabetically by NAME or chronologically by CREATION_DATE. If you don't
+      specify, the service will list them by name.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      Optional. Number of job templates, up to twenty, that will be returned at one
+      time.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      Use this string, provided with the response to a previous request, to request
+      the next batch of job templates.
+  - name: order
+    type: choice
+    values:
+    - ASCENDING
+    - DESCENDING
+    optional: true
+    description: >-
+      Optional. When you request lists of resources, you can specify whether they are
+      sorted in ASCENDING or DESCENDING order. Default varies by resource.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  request:
+    method: get
+    path: /2017-08-29/jobTemplates
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      category: "{{category}}"
+      listBy: "{{list_by}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      order: "{{order}}"
+- key: create_job_template
+  name: CreateJobTemplate
+  description: >-
+    Create a new job template. For information about job templates see the User
+    Guide at http://docs.aws.amazon.com/mediaconvert/latest/ug/what-is.html
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, settings. Optional: accelerationSettings, category, description, hopDestinations, priority, queue, statusUpdateInterval, tags."
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2017-08-29/jobTemplates
+    body: "{{body}}"
+- key: get_job_template
+  name: GetJobTemplate
+  description: Retrieve the JSON for a specific job template.
+  params:
+  - name: name
+    type: text
+    description: The name of the job template.
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  request:
+    method: get
+    path: /2017-08-29/jobTemplates/{{name}}
+- key: update_job_template
+  name: UpdateJobTemplate
+  description: Modify one of your existing job templates.
+  params:
+  - name: name
+    type: text
+    description: The name of the job template you are modifying
+  - name: body
+    type: json
+    description: "JSON body. Optional: accelerationSettings, category, description, hopDestinations, priority, queue, settings, statusUpdateInterval."
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /2017-08-29/jobTemplates/{{name}}
+    body: "{{body}}"
+- key: delete_job_template
+  name: DeleteJobTemplate
+  description: Permanently delete a job template you have created.
+  params:
+  - name: name
+    type: text
+    description: The name of the job template to be deleted.
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2017-08-29/jobTemplates/{{name}}
+- key: list_jobs
+  name: ListJobs
+  description: >-
+    Retrieve a JSON array of up to twenty of your most recently created jobs. This
+    array includes in-process, completed, and errored jobs. This will return the jobs
+    themselves, not just a list of the jobs. To retrieve the twenty next most recent
+    jobs, use the nextToken string returned with the array.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: Optional. Number of jobs, up to twenty, that will be returned at one time.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      Optional. Use this string, provided with the response to a previous request, to
+      request the next batch of jobs.
+  - name: order
+    type: choice
+    values:
+    - ASCENDING
+    - DESCENDING
+    optional: true
+    description: >-
+      Optional. When you request lists of resources, you can specify whether they are
+      sorted in ASCENDING or DESCENDING order. Default varies by resource.
+  - name: queue
+    type: text
+    optional: true
+    description: Optional. Provide a queue name to get back only jobs from that queue.
+  - name: status
+    type: choice
+    values:
+    - SUBMITTED
+    - PROGRESSING
+    - COMPLETE
+    - CANCELED
+    - ERROR
+    optional: true
+    description: >-
+      Optional. A job's status can be SUBMITTED, PROGRESSING, COMPLETE, CANCELED, or
+      ERROR.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  request:
+    method: get
+    path: /2017-08-29/jobs
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      order: "{{order}}"
+      queue: "{{queue}}"
+      status: "{{status}}"
+- key: create_job
+  name: CreateJob
+  description: >-
+    Create a new transcoding job. For information about jobs and job settings, see
+    the User Guide at http://docs.aws.amazon.com/mediaconvert/latest/ug/what-is.html
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: role, settings. Optional: accelerationSettings, billingTagsSource, clientRequestToken, hopDestinations, jobTemplate, priority, queue, simulateReservedQueue, statusUpdateInterval, tags, userMetadata."
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2017-08-29/jobs
+    body: "{{body}}"
+- key: get_job
+  name: GetJob
+  description: Retrieve the JSON for a specific completed transcoding job.
+  params:
+  - name: id
+    type: text
+    description: the job ID of the job.
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  request:
+    method: get
+    path: /2017-08-29/jobs/{{id}}
+- key: cancel_job
+  name: CancelJob
+  description: >-
+    Permanently cancel a job. Once you have canceled a job, you can't start it
+    again.
+  params:
+  - name: id
+    type: text
+    description: The Job ID of the job to be cancelled.
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2017-08-29/jobs/{{id}}
+- key: get_policy
+  name: GetPolicy
+  description: Retrieve the JSON for your policy.
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  request:
+    method: get
+    path: /2017-08-29/policy
+- key: put_policy
+  name: PutPolicy
+  description: >-
+    Create or change your policy. For more information about policies, see the user
+    guide at http://docs.aws.amazon.com/mediaconvert/latest/ug/what-is.html
+  params:
+  - name: policy
+    type: json
+    description: >-
+      A policy configures behavior that you allow or disallow for your account. For
+      information about MediaConvert policies, see the user guide at
+      http://docs.aws.amazon.com/mediaconvert/latest/ug/what-is.html
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /2017-08-29/policy
+    body:
+      policy: "{{policy}}"
+- key: delete_policy
+  name: DeletePolicy
+  description: Permanently delete a policy that you created.
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2017-08-29/policy
+- key: list_presets
+  name: ListPresets
+  description: >-
+    Retrieve a JSON array of up to twenty of your presets. This will return the
+    presets themselves, not just a list of them. To retrieve the next twenty presets,
+    use the nextToken string returned with the array.
+  params:
+  - name: category
+    type: text
+    optional: true
+    description: >-
+      Optionally, specify a preset category to limit responses to only presets from
+      that category.
+  - name: list_by
+    type: choice
+    values:
+    - NAME
+    - CREATION_DATE
+    - SYSTEM
+    optional: true
+    description: >-
+      Optional. When you request a list of presets, you can choose to list them
+      alphabetically by NAME or chronologically by CREATION_DATE. If you don't specify, the
+      service will list them by name.
+  - name: max_results
+    type: integer
+    optional: true
+    description: Optional. Number of presets, up to twenty, that will be returned at one time
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      Use this string, provided with the response to a previous request, to request
+      the next batch of presets.
+  - name: order
+    type: choice
+    values:
+    - ASCENDING
+    - DESCENDING
+    optional: true
+    description: >-
+      Optional. When you request lists of resources, you can specify whether they are
+      sorted in ASCENDING or DESCENDING order. Default varies by resource.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  request:
+    method: get
+    path: /2017-08-29/presets
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      category: "{{category}}"
+      listBy: "{{list_by}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      order: "{{order}}"
+- key: create_preset
+  name: CreatePreset
+  description: >-
+    Create a new preset. For information about job templates see the User Guide at
+    http://docs.aws.amazon.com/mediaconvert/latest/ug/what-is.html
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, settings. Optional: category, description, tags."
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2017-08-29/presets
+    body: "{{body}}"
+- key: get_preset
+  name: GetPreset
+  description: Retrieve the JSON for a specific preset.
+  params:
+  - name: name
+    type: text
+    description: The name of the preset.
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  request:
+    method: get
+    path: /2017-08-29/presets/{{name}}
+- key: update_preset
+  name: UpdatePreset
+  description: Modify one of your existing presets.
+  params:
+  - name: name
+    type: text
+    description: The name of the preset you are modifying.
+  - name: body
+    type: json
+    description: "JSON body. Optional: category, description, settings."
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /2017-08-29/presets/{{name}}
+    body: "{{body}}"
+- key: delete_preset
+  name: DeletePreset
+  description: Permanently delete a preset you have created.
+  params:
+  - name: name
+    type: text
+    description: The name of the preset to be deleted.
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2017-08-29/presets/{{name}}
+- key: list_queues
+  name: ListQueues
+  description: >-
+    Retrieve a JSON array of up to twenty of your queues. This will return the
+    queues themselves, not just a list of them. To retrieve the next twenty queues, use
+    the nextToken string returned with the array.
+  params:
+  - name: list_by
+    type: choice
+    values:
+    - NAME
+    - CREATION_DATE
+    optional: true
+    description: >-
+      Optional. When you request a list of queues, you can choose to list them
+      alphabetically by NAME or chronologically by CREATION_DATE. If you don't specify, the
+      service will list them by creation date.
+  - name: max_results
+    type: integer
+    optional: true
+    description: Optional. Number of queues, up to twenty, that will be returned at one time.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      Use this string, provided with the response to a previous request, to request
+      the next batch of queues.
+  - name: order
+    type: choice
+    values:
+    - ASCENDING
+    - DESCENDING
+    optional: true
+    description: >-
+      Optional. When you request lists of resources, you can specify whether they are
+      sorted in ASCENDING or DESCENDING order. Default varies by resource.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  request:
+    method: get
+    path: /2017-08-29/queues
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      listBy: "{{list_by}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      order: "{{order}}"
+- key: create_queue
+  name: CreateQueue
+  description: >-
+    Create a new transcoding queue. For information about queues, see Working With
+    Queues in the User Guide at
+    https://docs.aws.amazon.com/mediaconvert/latest/ug/working-with-queues.html
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: description, pricingPlan, reservationPlanSettings, status, tags."
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2017-08-29/queues
+    body: "{{body}}"
+- key: get_queue
+  name: GetQueue
+  description: Retrieve the JSON for a specific queue.
+  params:
+  - name: name
+    type: text
+    description: The name of the queue that you want information about.
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  request:
+    method: get
+    path: /2017-08-29/queues/{{name}}
+- key: update_queue
+  name: UpdateQueue
+  description: Modify one of your existing queues.
+  params:
+  - name: name
+    type: text
+    description: The name of the queue that you are modifying.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, reservationPlanSettings, status."
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /2017-08-29/queues/{{name}}
+    body: "{{body}}"
+- key: delete_queue
+  name: DeleteQueue
+  description: Permanently delete a queue you have created.
+  params:
+  - name: name
+    type: text
+    description: The name of the queue that you want to delete.
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2017-08-29/queues/{{name}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    Add tags to a MediaConvert queue, preset, or job template. For information
+    about tagging, see the User Guide at
+    https://docs.aws.amazon.com/mediaconvert/latest/ug/tagging-resources.html
+  params:
+  - name: arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the resource that you want to tag. To get the
+      ARN, send a GET request with the resource name.
+  - name: tags
+    type: json
+    description: >-
+      The tags that you want to add to the resource. You can tag resources with a
+      key-value pair or with only a key.
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2017-08-29/tags
+    body:
+      arn: "{{arn}}"
+      tags: "{{tags}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Retrieve the tags for a MediaConvert resource.
+  params:
+  - name: arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the resource that you want to list tags for.
+      To get the ARN, send a GET request with the resource name.
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  request:
+    method: get
+    path: /2017-08-29/tags/{{arn}}
+- key: untag_resource
+  name: UntagResource
+  description: >-
+    Remove tags from a MediaConvert queue, preset, or job template. For information
+    about tagging, see the User Guide at
+    https://docs.aws.amazon.com/mediaconvert/latest/ug/tagging-resources.html
+  params:
+  - name: arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the resource that you want to remove tags
+      from. To get the ARN, send a GET request with the resource name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tagKeys."
+  folder: AWS Elemental MediaConvert
+  connector: amazonaws_com_mediaconvert
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /2017-08-29/tags/{{arn}}
+    body: "{{body}}"

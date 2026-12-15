@@ -1,0 +1,2117 @@
+key: contract_p_fit
+name: contract-p.fit
+version: "0.1.0"
+connectors:
+- name: contract_p_fit
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_release_notes
+  name: get_release_notes
+  folder: Contract.fit API/about
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /about/release_notes
+- key: get_version
+  name: get_version
+  folder: Contract.fit API/about
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /about/version
+- key: post_auth
+  name: Login and retrieve a JWT Token
+  description: >-
+    Login with the provided credentials (POST data) and return a JWT Token for this
+    user.
+  params:
+  - name: password
+    type: text
+    description: the user password
+  - name: username
+    type: text
+    description: the user username
+  folder: Contract.fit API/auth
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth
+    body:
+      password: "{{password}}"
+      username: "{{username}}"
+- key: get_api_keys_resource
+  name: Get all API-Key
+  description: "**Permission required:** view_api_keys"
+  folder: Contract.fit API/auth
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /auth/api-key
+- key: post_api_keys_resource
+  name: Create a new API Key
+  description: >-
+    API Keys are simple randomly generated strings bound to roles that grant access
+    to resources.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: roles, user. Optional: active, expire_at."
+  folder: Contract.fit API/auth
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/api-key
+    body: "{{body}}"
+- key: get_api_keys_inbox_resource
+  name: Get all API-Keys for this inbox
+  description: "**Permission required:** view_api_keys"
+  params:
+  - name: inbox_id
+    type: text
+  folder: Contract.fit API/auth
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /auth/api-key/inbox/{{inbox_id}}
+- key: post_api_keys_inbox_resource
+  name: Create a new API Key on inbox level
+  description: The requesting user needs to have inbox level permissions
+  params:
+  - name: inbox_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: roles, user. Optional: active, expire_at."
+  folder: Contract.fit API/auth
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/api-key/inbox/{{inbox_id}}
+    body: "{{body}}"
+- key: get_api_key_resource
+  name: Get details of an API-Key
+  description: "**Permission required:** view_api_keys"
+  params:
+  - name: key
+    type: text
+  folder: Contract.fit API/auth
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /auth/api-key/{{key}}
+- key: patch_api_key_resource
+  name: Edit an API-Key
+  description: "**roles** can't be modified after creation: you need to create a new token if you want other roles."
+  params:
+  - name: key
+    type: text
+  folder: Contract.fit API/auth
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /auth/api-key/{{key}}
+- key: delete_api_key_resource
+  name: Delete an API Key
+  description: Completely remove an API Key, thus disabling it. The token won't be recoverable
+  params:
+  - name: key
+    type: text
+  folder: Contract.fit API/auth
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /auth/api-key/{{key}}
+- key: post_ephemeral_token_resource
+  name: Create a new ephemeral token
+  description: >-
+    Ephemeral tokens are short lived tokens that can be used to temporary grant
+    access to resources.
+  folder: Contract.fit API/auth
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/ephemeral
+- key: post_get_jwt_resource
+  name: Create a new JWT Token
+  description: "## This endpoint is *deprecated* : use /auth/ephemeral and /auth/token instead"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: username. Optional: roles."
+  folder: Contract.fit API/auth
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/get_JWT
+    body: "{{body}}"
+- key: post_reset_password
+  name: Reset the user password
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: new_password, token, user_name."
+  folder: Contract.fit API/auth
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/reset_password
+    body: "{{body}}"
+- key: post_token_resource
+  name: Create a new token
+  description: >-
+    Bearer tokens can be used to authenticated without session or without sending
+    credentials.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: username. Optional: roles."
+  folder: Contract.fit API/auth
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/token
+    body: "{{body}}"
+- key: get_connections_resource
+  name: Get all Connections
+  description: Return the list of set up connections
+  folder: Contract.fit API/connections
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /connections
+- key: post_connections_resource
+  name: Create connection
+  description: Create a new connection bound to the given scope (can be a project or inbox)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: event, integration, what. Optional: routing, scope."
+  folder: Contract.fit API/connections
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /connections
+    body: "{{body}}"
+- key: get_connection_resource
+  name: Get connection
+  description: Return the connection attributes
+  params:
+  - name: connection_id
+    type: text
+  folder: Contract.fit API/connections
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /connections/{{connection_id}}
+- key: patch_connection_resource
+  name: Update connection
+  description: attributes
+  params:
+  - name: connection_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: event, integration, what. Optional: routing, scope."
+  folder: Contract.fit API/connections
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /connections/{{connection_id}}
+    body: "{{body}}"
+- key: delete_connection_resource
+  name: Delete a connection
+  description: Delete the given connection.
+  params:
+  - name: connection_id
+    type: text
+  folder: Contract.fit API/connections
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /connections/{{connection_id}}
+- key: get_data_retention_resource
+  name: Get all data retention settings
+  description: "**Permission required:** read_data_retention_settings"
+  folder: Contract.fit API/data_retention_settings
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /data_retention_settings
+- key: get_data_retention_settings_level_id
+  name: Get scoped data retention settings
+  description: "**Permission required:** read_data_retention_settings"
+  params:
+  - name: level
+    type: text
+  - name: id
+    type: text
+  folder: Contract.fit API/data_retention_settings
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /data_retention_settings/{{level}}/{{id}}
+- key: patch_data_retention_resource
+  name: Update scoped data retention settings
+  description: "**Permission required:** edit_data_retention_settings"
+  params:
+  - name: level
+    type: text
+  - name: id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: settings."
+  folder: Contract.fit API/data_retention_settings
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /data_retention_settings/{{level}}/{{id}}
+    body: "{{body}}"
+- key: delete_data_retention_resource
+  name: Delete scoped sampling settings
+  description: "**Permission required:** edit_data_retention_settings"
+  params:
+  - name: level
+    type: text
+  - name: id
+    type: text
+  folder: Contract.fit API/data_retention_settings
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /data_retention_settings/{{level}}/{{id}}
+- key: post_document_custom_output_resource
+  name: Generate custom output for documents
+  description: Using the provided filter on documents, will generate a custom output.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom, excel, filter."
+  folder: Contract.fit API/documents
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /documents/custom_output
+    body: "{{body}}"
+- key: post_enrichment_resource
+  name: post_enrichment_resource
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Contract.fit API/documents
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /documents/enrich
+    body: "{{body}}"
+- key: post_document_data_resource
+  name: post_document_data_resource
+  params:
+  - name: data_type
+    type: text
+    description: "Define the data that you want to get out. Possible options: ['document', 'reverse', 'text']"
+  - name: body
+    type: json
+    description: "JSON body. Optional: document_ids."
+  folder: Contract.fit API/documents
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /documents/file_query/{{data_type}}
+    body: "{{body}}"
+- key: post_document_query
+  name: post_document_query
+  params:
+  - name: query_type
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: filter, type."
+  folder: Contract.fit API/documents
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /documents/query/{{query_type}}
+    body: "{{body}}"
+- key: get_document_delete_resource
+  name: Get the document
+  description: Simple endpoint that will fetch the given document
+  params:
+  - name: document_id
+    type: text
+  folder: Contract.fit API/documents
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /documents/{{document_id}}
+- key: delete_document_delete_resource
+  name: Delete the document
+  description: "how parameter: if how == \"FULL\", we delete the entire document, including its source files if how == \"SOURCE_FILES\", we only remove the (source) files and we set the archived flag. In practice this means all information in the database (json) remains available, but you can no longer download / visualise the original document."
+  params:
+  - name: document_id
+    type: text
+  - name: how
+    type: choice
+    values:
+    - FULL
+    - SOURCE_FILES
+    optional: true
+  folder: Contract.fit API/documents
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /documents/{{document_id}}
+    query:
+      how: "{{how}}"
+- key: post_document_compare_versions_resource
+  name: post_document_compare_versions_resource
+  params:
+  - name: document_id
+    type: text
+  - name: cmp_version_1
+    type: text
+  - name: cmp_version_2
+    type: text
+  - name: name
+    type: text
+  folder: Contract.fit API/documents
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /documents/{{document_id}}/compare_versions
+    body:
+      cmp_version_1: "{{cmp_version_1}}"
+      cmp_version_2: "{{cmp_version_2}}"
+      name: "{{name}}"
+- key: get_document_transform_resource
+  name: Get custom output formatted document
+  description: >-
+    If you have a custom output configured (this is set by contract.fit team), This
+    allows you to get the custom output formatted document.
+  params:
+  - name: document_id
+    type: text
+  folder: Contract.fit API/documents
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /documents/{{document_id}}/custom_output
+- key: post_document_submit_eval_resource
+  name: Submit a feedback
+  description: Send a feedback for the given document and optionally evaluate.
+  params:
+  - name: document_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: annotations, cmp_version, evaluate, lines, name, sections."
+  folder: Contract.fit API/documents
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /documents/{{document_id}}/feedback
+    body: "{{body}}"
+- key: get_document_last_version_resource
+  name: Get latest version
+  description: >-
+    Get the latest possible version for this document, optionally with constraints
+    on the source or name
+  params:
+  - name: document_id
+    type: text
+  - name: name
+    type: text
+    optional: true
+    description: Return a specific named version, default is latest
+  - name: source
+    type: text
+    optional: true
+    description: human or machine (default either)
+  - name: is_evaluated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Do you want to receive unevaluated version (for display, default) or evaluated
+      (for stats)
+  folder: Contract.fit API/documents
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /documents/{{document_id}}/last_version
+    query:
+      is_evaluated: "{{is_evaluated}}"
+      name: "{{name}}"
+      source: "{{source}}"
+- key: get_document_original_file_resource
+  name: Get document original file
+  description: Return the document original file, as attachment.
+  params:
+  - name: document_id
+    type: text
+  folder: Contract.fit API/documents
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /documents/{{document_id}}/original_file
+- key: get_document_page_image_resource
+  name: get_document_page_image_resource
+  params:
+  - name: document_id
+    type: text
+  - name: page_range
+    type: text
+    description: >-
+      The number of the page, starting from 0. A range of pages, separated by ":" is
+      also allowed to return a zip file.
+  folder: Contract.fit API/documents
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /documents/{{document_id}}/page/{{page_range}}
+- key: get_document_page_image_thumbnail_resource
+  name: get_document_page_image_thumbnail_resource
+  params:
+  - name: document_id
+    type: text
+  - name: page_range
+    type: text
+  folder: Contract.fit API/documents
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /documents/{{document_id}}/page_thumbnail/{{page_range}}
+- key: post_document_process_table_annotation
+  name: Process a table-level annotation
+  description: >-
+    A fast and convenient annotation tool that converts a table-level annotation to
+    cell-level feedback.
+  params:
+  - name: document_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: bottom_right, columns, first_row_y_bounds, header_bottom_y, name, top_left."
+  folder: Contract.fit API/documents
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /documents/{{document_id}}/process_table_annotation
+    body: "{{body}}"
+- key: post_reprocess_document_resource
+  name: Schedule document reprocessing
+  description: >-
+    This endpoint schedules (async) reprocessing for the given document; it will
+    call the async processing with the given desired version name, similar to the async
+    document upload but skipping OCR. It works asynchronously, so results need to be
+    consulted by a separate call (or webhook)
+  params:
+  - name: document_id
+    type: text
+  - name: name
+    type: text
+    optional: true
+  - name: reviewer
+    type: choice
+    values:
+    - Human
+    - Machine
+    optional: true
+    description: >-
+      If human repcrocessing is triggered, the last version will become the passed
+      version. No processing is done.
+  folder: Contract.fit API/documents
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /documents/{{document_id}}/reprocess
+    query:
+      name: "{{name}}"
+      reviewer: "{{reviewer}}"
+- key: get_document_reverse_resource
+  name: get_document_reverse_resource
+  params:
+  - name: document_id
+    type: text
+  - name: page_range
+    type: text
+    description: >-
+      The number of the page, starting from 0. A range of pages, separated by ":" is
+      also allowed to return a zip file.
+  folder: Contract.fit API/documents
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /documents/{{document_id}}/reverse/{{page_range}}
+- key: post_document_status_data_resource
+  name: Update document status
+  description: Update the given document status data with the request user and date.
+  params:
+  - name: document_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: escalate, last_version, lock, opened_by, reject, status_data, submitted, timings."
+  folder: Contract.fit API/documents
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /documents/{{document_id}}/status_data
+    body: "{{body}}"
+- key: get_document_text_resource
+  name: Get the document text
+  description: >-
+    Return the optimal text for the document; will either be the OCR text, the
+    native text, the raw text or a translated version.
+  params:
+  - name: document_id
+    type: text
+  folder: Contract.fit API/documents
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /documents/{{document_id}}/text
+- key: get_document_workflow_resource
+  name: Get the document Workflow
+  description: "**WARNING experimental use only**"
+  params:
+  - name: document_id
+    type: text
+  folder: Contract.fit API/documents
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /documents/{{document_id}}/workflow
+- key: patch_document_copy_resource
+  name: Copy documents to another inbox
+  description: Copy documents in the provided list to another inbox.
+  params:
+  - name: inbox_id
+    type: text
+    description: The uuid of the inbox where the document(s) should be copied to
+  - name: body
+    type: json
+    description: "JSON body. Optional: document_ids."
+  folder: Contract.fit API/documents
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /documents/{{inbox_id}}/copy_inbox
+    body: "{{body}}"
+- key: patch_document_move_resource
+  name: Move documents to another inbox
+  description: Move documents in the provided list to another inbox.
+  params:
+  - name: inbox_id
+    type: text
+    description: The uuid of the inbox where the document(s) have to be moved
+  - name: body
+    type: json
+    description: "JSON body. Optional: document_ids."
+  folder: Contract.fit API/documents
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /documents/{{inbox_id}}/move_inbox
+    body: "{{body}}"
+- key: get_formats_resource
+  name: Get lists of format
+  description: Return the formats
+  folder: Contract.fit API/formats
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /formats
+- key: post_formats_resource
+  name: Create format
+  description: Create an new format
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: labels, name. Optional: display_name, document_types, separators, table_types."
+  folder: Contract.fit API/formats
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /formats
+    body: "{{body}}"
+- key: get_formats_doc_types_resource
+  name: Get supported document_types
+  description: "**Permission required:** edit_format_settings"
+  folder: Contract.fit API/formats
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /formats/document_types
+  records: /document_types
+- key: get_format_resource
+  name: Get format attributes
+  description: Return the given format attributes
+  params:
+  - name: format_id
+    type: text
+  folder: Contract.fit API/formats
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /formats/{{format_id}}
+- key: patch_format_resource
+  name: Update the format
+  description: settings with the given attributes
+  params:
+  - name: format_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: display_name, document_types, labels, name, separators, table_types."
+  folder: Contract.fit API/formats
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /formats/{{format_id}}
+    body: "{{body}}"
+- key: delete_format_resource
+  name: Delete the format
+  description: "**WARNING** This will completely remove the documents, this is **not recoverable**"
+  params:
+  - name: format_id
+    type: text
+  folder: Contract.fit API/formats
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /formats/{{format_id}}
+- key: get_format_tag_fields_resource
+  name: Get tags values
+  description: Get the tag fields values bound to the given scope.
+  params:
+  - name: scope
+    type: text
+  folder: Contract.fit API/formats
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /formats/{{scope}}/tag_fields
+- key: get_inboxes_resource
+  name: Get list of inboxes
+  description: Simply return the list of inboxes
+  folder: Contract.fit API/inboxes
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /inboxes
+- key: post_inboxes_resource
+  name: Create an inbox
+  description: Create a new inbox in the given **project**
+  params:
+  - name: name
+    type: text
+  - name: project
+    type: text
+  folder: Contract.fit API/inboxes
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inboxes
+    body:
+      name: "{{name}}"
+      project: "{{project}}"
+- key: get_inbox_resource
+  name: Get Inbox attributes
+  description: Get the given inbox attributes
+  params:
+  - name: inbox_id
+    type: text
+  folder: Contract.fit API/inboxes
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /inboxes/{{inbox_id}}
+- key: patch_inbox_resource
+  name: Update inbox
+  description: Update the given inbox with the provided arguments
+  params:
+  - name: inbox_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, project."
+  folder: Contract.fit API/inboxes
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /inboxes/{{inbox_id}}
+    body: "{{body}}"
+- key: delete_inbox_resource
+  name: Delete an inbox
+  description: Delete the given inbox.
+  params:
+  - name: inbox_id
+    type: text
+  folder: Contract.fit API/inboxes
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /inboxes/{{inbox_id}}
+- key: get_inbox_document_versions_resource
+  name: get_inbox_document_versions_resource
+  params:
+  - name: inbox_id
+    type: text
+  folder: Contract.fit API/inboxes
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /inboxes/{{inbox_id}}/document_versions
+- key: get_inbox_document_resource
+  name: Get documents in the inbox
+  description: "**Permission required:** view_list"
+  params:
+  - name: inbox_id
+    type: text
+  folder: Contract.fit API/inboxes
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /inboxes/{{inbox_id}}/documents
+- key: delete_inbox_document_resource
+  name: Delete documents
+  description: in the given inbox.
+  params:
+  - name: inbox_id
+    type: text
+  - name: how
+    type: choice
+    values:
+    - FULL
+    - SOURCE_FILES
+    optional: true
+  - name: what
+    type: choice
+    values:
+    - ALL
+    - DONE
+    optional: true
+  - name: start_date
+    type: timestamp
+    optional: true
+  - name: end_date
+    type: timestamp
+    optional: true
+  folder: Contract.fit API/inboxes
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /inboxes/{{inbox_id}}/documents
+    query:
+      end_date: "{{end_date}}"
+      how: "{{how}}"
+      start_date: "{{start_date}}"
+      what: "{{what}}"
+- key: get_inbox_paginated_resource
+  name: Get paginated list of documents in the inbox
+  description: "**Permission required:** view_list"
+  params:
+  - name: inbox_id
+    type: text
+  - name: start_receive_date
+    type: timestamp
+    optional: true
+  - name: end_receive_date
+    type: timestamp
+    optional: true
+  - name: order_by
+    type: text
+    optional: true
+    description: comma seperated list of fields to order by
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Contract.fit API/inboxes
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /inboxes/{{inbox_id}}/paginated
+    query:
+      end_receive_date: "{{end_receive_date}}"
+      order_by: "{{order_by}}"
+      start_receive_date: "{{start_receive_date}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_inbox_reprocess_resource
+  name: Schedule inbox reprocessing
+  description: >-
+    This endpoint schedule reprocessing for documents in the given inbox; this will
+    call the async processing, just like async document upload
+  params:
+  - name: inbox_id
+    type: text
+  - name: name
+    type: text
+    optional: true
+  - name: reviewer
+    type: choice
+    values:
+    - Human
+    - Machine
+    optional: true
+    description: >-
+      If human repcrocessing is triggered, the last version will become the passed
+      version. No processing is done.
+  folder: Contract.fit API/inboxes
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inboxes/{{inbox_id}}/reprocess
+    query:
+      name: "{{name}}"
+      reviewer: "{{reviewer}}"
+- key: get_integration_resources
+  name: Get all integrations
+  description: Return the list of set up integrations
+  folder: Contract.fit API/integrations
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /integrations/
+- key: post_integration_resources
+  name: Create integration
+  description: >-
+    Create a new integration. Each type of integration has its own initialization
+    logic and thus may yield suitable error codes depending on the underlying issue,
+    such as credentials or connectivity issue.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: type."
+  folder: Contract.fit API/integrations
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /integrations/
+    body: "{{body}}"
+- key: get_integration_resource
+  name: Get integration attributes
+  description: Return the given integration attributes
+  params:
+  - name: integration_id
+    type: text
+  folder: Contract.fit API/integrations
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /integrations/{{integration_id}}
+- key: patch_integration_resource
+  name: Update integration
+  description: Update the given integration attributes
+  params:
+  - name: integration_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: type."
+  folder: Contract.fit API/integrations
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /integrations/{{integration_id}}
+    body: "{{body}}"
+- key: delete_integration_resource
+  name: Delete an integration
+  description: Delete the given integration.
+  params:
+  - name: integration_id
+    type: text
+  folder: Contract.fit API/integrations
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /integrations/{{integration_id}}
+- key: get_email_integration_activation_resource
+  name: get_email_integration_activation_resource
+  params:
+  - name: integration_id
+    type: text
+  - name: secret
+    type: text
+  folder: Contract.fit API/integrations
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /integrations/{{integration_id}}/activate
+    query:
+      secret: "{{secret}}"
+- key: get_predictor_settings_resource
+  name: Get all predictor settings
+  description: "**Permission required:** edit_predictor_settings"
+  folder: Contract.fit API/predictor_settings
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /predictor_settings
+- key: get_predictor_setting_resource
+  name: Get scoped predictor settings
+  description: "**Permission required:** edit_predictor_settings"
+  params:
+  - name: scope
+    type: text
+  folder: Contract.fit API/predictor_settings
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /predictor_settings/{{scope}}
+- key: patch_predictor_setting_resource
+  name: Update scoped predictor settings
+  description: "**Permission required:** edit_predictor_settings"
+  params:
+  - name: scope
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: blacklist, expected_values, fallback, key_value_pairs, table_extraction_settings, whitelist."
+  folder: Contract.fit API/predictor_settings
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /predictor_settings/{{scope}}
+    body: "{{body}}"
+- key: delete_predictor_setting_resource
+  name: Delete scoped predictor settings
+  description: "**Permission required:** edit_predictor_settings"
+  params:
+  - name: scope
+    type: text
+  folder: Contract.fit API/predictor_settings
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /predictor_settings/{{scope}}
+- key: get_projects_resource
+  name: Get the list of projects
+  description: Return the list of projects in the organization
+  folder: Contract.fit API/projects
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /projects
+- key: post_projects_resource
+  name: Create a project
+  description: Simply create a new project
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: formats, name, split_into_sections, sub_page_splitting. Optional: default_document_type, default_format, timeout."
+  folder: Contract.fit API/projects
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects
+    body: "{{body}}"
+- key: get_project_resource
+  name: Get project attributes
+  description: Get the attributes of the given project
+  params:
+  - name: project_id
+    type: text
+  folder: Contract.fit API/projects
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}
+- key: patch_project_resource
+  name: Update project
+  description: Update the project attributes with the provided arguments
+  params:
+  - name: project_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: default_document_type, default_format, formats, name, split_into_sections, sub_page_splitting, timeout."
+  folder: Contract.fit API/projects
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /projects/{{project_id}}
+    body: "{{body}}"
+- key: delete_project_resource
+  name: Delete project
+  description: Delete the given project.
+  params:
+  - name: project_id
+    type: text
+  folder: Contract.fit API/projects
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}
+- key: get_reports_resource
+  name: Get all reports
+  description: Return the list of reports
+  folder: Contract.fit API/reports
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /reports
+- key: post_reports_resource
+  name: Create report
+  description: Create a new report
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: annotations, automation_blockers, automation_score, automation_what_if, cover, documents, elapse_time, evaluations, field_automation, inboxes, lines, metadata, name, page_classification, projects, sections, separator, sources, text, version_name."
+  folder: Contract.fit API/reports
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reports
+    body: "{{body}}"
+- key: post_generate_report_resource
+  name: Generate report based on input
+  description: "**Note**: start_date and end_date filter on status update"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: annotations, automation_blockers, automation_score, automation_what_if, cover, delivery_method, documents, elapse_time, email, end_date, evaluations, field_automation, inboxes, lines, metadata, name, page_classification, projects, sections, separator, sources, start_date, text, version_name."
+  folder: Contract.fit API/reports
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reports/generate
+    body: "{{body}}"
+- key: get_report_resource
+  name: Get report
+  description: Return report attributes
+  params:
+  - name: report_id
+    type: text
+  folder: Contract.fit API/reports
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /reports/{{report_id}}
+- key: patch_report_resource
+  name: Update report
+  description: Modify the report with the given arguments
+  params:
+  - name: report_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: annotations, automation_blockers, automation_score, automation_what_if, cover, documents, elapse_time, evaluations, field_automation, inboxes, lines, metadata, name, page_classification, projects, sections, separator, sources, text, version_name."
+  folder: Contract.fit API/reports
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /reports/{{report_id}}
+    body: "{{body}}"
+- key: delete_report_resource
+  name: Delete a report
+  description: Delete the given report.
+  params:
+  - name: report_id
+    type: text
+  folder: Contract.fit API/reports
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /reports/{{report_id}}
+- key: post_generate_report_id_resource
+  name: Generate report based on report id
+  description: "**Note**: start_date and end_date filter on status update"
+  params:
+  - name: report_id
+    type: text
+  - name: delivery_method
+    type: choice
+    values:
+    - download
+    - email
+  - name: email
+    type: text
+    optional: true
+  - name: start_date
+    type: timestamp
+    optional: true
+  - name: end_date
+    type: timestamp
+    optional: true
+  folder: Contract.fit API/reports
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reports/{{report_id}}/generate
+    query:
+      delivery_method: "{{delivery_method}}"
+      email: "{{email}}"
+      end_date: "{{end_date}}"
+      start_date: "{{start_date}}"
+- key: get_roles_resource
+  name: Get all roles
+  description: Return the list of roles
+  folder: Contract.fit API/roles
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /roles
+- key: post_roles_resource
+  name: Create role
+  description: Create a new role
+  params:
+  - name: name
+    type: text
+  - name: permissions
+    type: json
+  folder: Contract.fit API/roles
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /roles
+    body:
+      name: "{{name}}"
+      permissions: "{{permissions}}"
+- key: get_role_resource
+  name: Get role
+  description: Return role attributes
+  params:
+  - name: role_id
+    type: text
+  folder: Contract.fit API/roles
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /roles/{{role_id}}
+- key: patch_role_resource
+  name: Update role
+  description: Modify the role with the given arguments
+  params:
+  - name: role_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, permissions."
+  folder: Contract.fit API/roles
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /roles/{{role_id}}
+    body: "{{body}}"
+- key: delete_role_resource
+  name: Delete a role
+  description: Delete the given role.
+  params:
+  - name: role_id
+    type: text
+  folder: Contract.fit API/roles
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /roles/{{role_id}}
+- key: get_rule_configs_resource
+  name: Get all rule configs
+  description: "**Permission required:** edit_predictor_settings"
+  folder: Contract.fit API/rule_config
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /rule_config
+- key: post_debug_rule_entity_resource
+  name: Get the regexes that are generated by the rule
+  description: "**Permission required:** edit_predictor_settings"
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Contract.fit API/rule_config
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rule_config/rule_entity/
+    body: "{{body}}"
+- key: post_debug_rule_entity_document_resource
+  name: Evaluate a rule on a document
+  description: "**Permission required:** edit_predictor_settings"
+  params:
+  - name: document_id
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Contract.fit API/rule_config
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rule_config/rule_entity/{{document_id}}
+    body: "{{body}}"
+- key: post_debug_where_to_search
+  name: Get the text a where_to_search specification will generate
+  description: >-
+    Returns a list of strings per granularity. If no granularity is specified. It
+    is considered to be the whole document
+  params:
+  - name: document_id
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Contract.fit API/rule_config
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rule_config/where_to_search/{{document_id}}
+    body: "{{body}}"
+- key: get_rule_config_resource
+  name: Get scoped rule config
+  description: "**Permission required:** edit_predictor_settings"
+  params:
+  - name: scope
+    type: text
+  folder: Contract.fit API/rule_config
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /rule_config/{{scope}}
+- key: patch_rule_config_resource
+  name: Update scoped rule config
+  description: "**Permission required:** edit_predictor_settings"
+  params:
+  - name: scope
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: rule_config."
+  folder: Contract.fit API/rule_config
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /rule_config/{{scope}}
+    body: "{{body}}"
+- key: delete_rule_config_resource
+  name: Delete scoped rule config
+  description: "**Permission required:** edit_predictor_settings"
+  params:
+  - name: scope
+    type: text
+  folder: Contract.fit API/rule_config
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rule_config/{{scope}}
+- key: get_setting_samplings_resource
+  name: Get all sampling settings
+  description: "**Permission required:** edit_sampling_settings / review"
+  folder: Contract.fit API/sampling_settings
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /sampling_settings
+- key: get_setting_sampling_resource
+  name: Get scoped sampling settings
+  description: "**Permission required:** edit_sampling_settings / review"
+  params:
+  - name: scope
+    type: text
+  folder: Contract.fit API/sampling_settings
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /sampling_settings/{{scope}}
+- key: patch_setting_sampling_resource
+  name: Update scoped sampling settings
+  description: "**Permission required:** edit_sampling_settings"
+  params:
+  - name: scope
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: auto_reject_FFR, auto_submit_FFR, second_pass_FFR, second_pass_STP."
+  folder: Contract.fit API/sampling_settings
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /sampling_settings/{{scope}}
+    body: "{{body}}"
+- key: delete_setting_sampling_resource
+  name: Delete scoped sampling settings (delete_setting_sampling_resource)
+  description: "**Permission required:** edit_sampling_settings"
+  params:
+  - name: scope
+    type: text
+  folder: Contract.fit API/sampling_settings
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sampling_settings/{{scope}}
+- key: get_dashboard_settings_atomic_resource
+  name: Get scoped dashboard setting
+  description: Get the dashboard settings for the given scope (project or inbox)
+  params:
+  - name: scope
+    type: text
+    optional: true
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Contract.fit API/settings
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /settings/dashboard
+    query:
+      full: "{{full}}"
+      scope: "{{scope}}"
+- key: patch_dashboard_settings_atomic_resource
+  name: Update scoped dashboard setting
+  description: Update the dashboard settings for the given scope (project or inbox)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: scope, settings."
+  folder: Contract.fit API/settings
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /settings/dashboard
+    body: "{{body}}"
+- key: get_review_settings_atomic_resource
+  name: Get scoped review setting
+  description: Get the review settings for the given scope (project or inbox)
+  params:
+  - name: scope
+    type: text
+    optional: true
+  - name: full
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Contract.fit API/settings
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /settings/review
+    query:
+      full: "{{full}}"
+      scope: "{{scope}}"
+- key: patch_review_settings_atomic_resource
+  name: Update scoped review setting
+  description: Update the review settings for the given scope (project or inbox)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: scope, settings."
+  folder: Contract.fit API/settings
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /settings/review
+    body: "{{body}}"
+- key: get_sso_config_resources
+  name: get_sso_config_resources
+  folder: Contract.fit API/sso
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /sso/config
+- key: post_sso_config_resources
+  name: post_sso_config_resources
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: provider. Optional: extra, type, url."
+  folder: Contract.fit API/sso
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sso/config
+    body: "{{body}}"
+- key: delete_sso_config_resources
+  name: Get integration attributes (delete_sso_config_resources)
+  description: Return the given integration attributes
+  params:
+  - name: sso_config_id
+    type: text
+  folder: Contract.fit API/sso
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sso/config/{{sso_config_id}}
+- key: post_oauth_login_resource
+  name: post_oauth_login_resource
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: token, type."
+  folder: Contract.fit API/sso
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sso/login
+    body: "{{body}}"
+- key: get_usage_stats_resource
+  name: get_usage_stats_resource
+  params:
+  - name: start_date
+    type: text
+  - name: end_date
+    type: text
+  - name: inbox_id
+    type: text
+    optional: true
+  - name: excel_output
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Set to 'true' to get data in an excel. (Default output format: JSON)"
+  folder: Contract.fit API/stats
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /stats/usage
+    query:
+      end_date: "{{end_date}}"
+      excel_output: "{{excel_output}}"
+      inbox_id: "{{inbox_id}}"
+      start_date: "{{start_date}}"
+- key: get_stats_resource
+  name: Get inbox statistics
+  description: >-
+    Compute and return statistics on the given inbox, optionally restricted to a
+    date range and a field.
+  params:
+  - name: inbox_id
+    type: text
+  - name: field_name
+    type: text
+    optional: true
+    description: >-
+      The field names to include in the stats. If left empty, all fields are
+      included.Additionally, `__all_fields__` field name is also added, and aggregates the
+      stats for all fields
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: The minimum upload time of the file. If left empty, no filter is applied.
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: The maximum upload time of the file. If left empty, no filter is applied.
+  - name: version_name
+    type: text
+    optional: true
+    description: >-
+      The name of the version to evaluate. If left empty, latest evaluated version is
+      chosen.
+  folder: Contract.fit API/stats
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /stats/{{inbox_id}}
+    query:
+      end_date: "{{end_date}}"
+      field_name: "{{field_name}}"
+      start_date: "{{start_date}}"
+      version_name: "{{version_name}}"
+- key: get_automation_blockers_stats
+  name: Get summary or details of automation blockers
+  description: "**Permission required:** view_statistics"
+  params:
+  - name: inbox_id
+    type: text
+  - name: start_date
+    type: timestamp
+    optional: true
+  - name: end_date
+    type: timestamp
+    optional: true
+  - name: version_name
+    type: text
+    optional: true
+    description: provide the version name to evaluate
+  - name: include_detail
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Contract.fit API/stats
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /stats/{{inbox_id}}/automation_blockers
+    query:
+      end_date: "{{end_date}}"
+      include_detail: "{{include_detail}}"
+      start_date: "{{start_date}}"
+      version_name: "{{version_name}}"
+- key: post_blue_dots_resource
+  name: Get the Blue Dots statistics for the inbox
+  description: >-
+    Compute and return the blue dots statistics, optionally restricted to date
+    range, fields and versions
+  params:
+  - name: inbox_id
+    type: text
+  folder: Contract.fit API/stats
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stats/{{inbox_id}}/blue_dots
+- key: get_evaluated_versions
+  name: Get the documents with evaluated versions
+  description: >-
+    If filter_on_version_date is True, the document versions are filtered by
+    timestamp, otherwise, documents are filtered by receive_time.
+  params:
+  - name: inbox_id
+    type: text
+  - name: start_date
+    type: timestamp
+    optional: true
+  - name: end_date
+    type: timestamp
+    optional: true
+  - name: filter_versions
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: last_one_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: version_name
+    type: text
+    optional: true
+    description: filter the version by name. If not specified, all version names are considered
+  folder: Contract.fit API/stats
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /stats/{{inbox_id}}/evaluated_versions
+    query:
+      end_date: "{{end_date}}"
+      filter_versions: "{{filter_versions}}"
+      last_one_only: "{{last_one_only}}"
+      start_date: "{{start_date}}"
+      version_name: "{{version_name}}"
+- key: get_processing_stats
+  name: Get processing runtime stats
+  description: "**This endpoint is in _preview_ and its interface may change.**"
+  params:
+  - name: inbox_id
+    type: text
+  - name: start_date
+    type: timestamp
+    optional: true
+  - name: end_date
+    type: timestamp
+    optional: true
+  - name: group_by
+    type: text
+    optional: true
+    description: Group stats per this given attribute. Only **pages** is supported
+  folder: Contract.fit API/stats
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /stats/{{inbox_id}}/processing
+    query:
+      end_date: "{{end_date}}"
+      group_by: "{{group_by}}"
+      start_date: "{{start_date}}"
+- key: get_volume_stats
+  name: "**Permission required:** view_statistics"
+  params:
+  - name: inbox_id
+    type: text
+  - name: start_date
+    type: timestamp
+    optional: true
+  - name: end_date
+    type: timestamp
+    optional: true
+  - name: status
+    type: text
+    optional: true
+  - name: user
+    type: text
+    optional: true
+  folder: Contract.fit API/stats
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /stats/{{inbox_id}}/volume
+    query:
+      end_date: "{{end_date}}"
+      start_date: "{{start_date}}"
+      status: "{{status}}"
+      user: "{{user}}"
+- key: get_accuracy_resource
+  name: Get the Accuracy counts on documents, sections and fields in the given inbox
+  description: "**Permission required:** view_statistics"
+  params:
+  - name: scope
+    type: text
+  - name: start_date
+    type: timestamp
+    optional: true
+  - name: end_date
+    type: timestamp
+    optional: true
+  - name: stp_files_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: stp_fields_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: version_name
+    type: text
+    optional: true
+    description: provide the version name to evaluate
+  - name: filter_by
+    type: text
+    optional: true
+    description: Choose to filter the results by doctype, process label, ...
+  folder: Contract.fit API/stats
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /stats/{{scope}}/accuracy
+    query:
+      end_date: "{{end_date}}"
+      filter_by: "{{filter_by}}"
+      start_date: "{{start_date}}"
+      stp_fields_only: "{{stp_fields_only}}"
+      stp_files_only: "{{stp_files_only}}"
+      version_name: "{{version_name}}"
+- key: get_stp_resource
+  name: Get the STP counts on documents, sections and fields in the given inbox
+  description: "**Permission required:** view_statistics"
+  params:
+  - name: scope
+    type: text
+  - name: start_date
+    type: timestamp
+    optional: true
+  - name: end_date
+    type: timestamp
+    optional: true
+  - name: version_name
+    type: text
+    optional: true
+    description: >-
+      Provide the evaluated version name to inspect automation (of the predictions)
+      for
+  - name: filter_by
+    type: text
+    optional: true
+    description: Choose to filter the results by doctype, process label, ...
+  folder: Contract.fit API/stats
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /stats/{{scope}}/stp
+    query:
+      end_date: "{{end_date}}"
+      filter_by: "{{filter_by}}"
+      start_date: "{{start_date}}"
+      version_name: "{{version_name}}"
+- key: get_style_sheet_resource
+  name: Get the custom CSS file
+  folder: Contract.fit API/style
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /style/custom.css
+- key: get_style_logo_resource
+  name: Get the custom logo
+  folder: Contract.fit API/style
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /style/logo.png
+- key: delete_tenant_resource
+  name: delete_tenant_resource
+  folder: Contract.fit API/tenant
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tenant
+- key: patch_activate_tenant_resource
+  name: patch_activate_tenant_resource
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: code, email."
+  folder: Contract.fit API/tenant
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /tenant/activate
+    body: "{{body}}"
+- key: get_settings_threshold_resource
+  name: Get all thresholds settings
+  description: "**Permission required:** read_thresholds_settings / review"
+  folder: Contract.fit API/threshold_settings
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /threshold_settings
+- key: get_setting_threshold_resource
+  name: Get the scoped thresholds settings
+  description: "**Permission required:** read_thresholds_settings / review"
+  params:
+  - name: scope
+    type: text
+  - name: default
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Contract.fit API/threshold_settings
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /threshold_settings/{{scope}}
+    query:
+      default: "{{default}}"
+- key: patch_setting_threshold_resource
+  name: Update the scoped thresholds settings
+  description: "**Permission required:** edit_thresholds_settings"
+  params:
+  - name: scope
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: thresholds."
+  folder: Contract.fit API/threshold_settings
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /threshold_settings/{{scope}}
+    body: "{{body}}"
+- key: delete_setting_threshold_resource
+  name: Delete the thresholds settings
+  description: "**Permission required:** edit_thresholds_settings"
+  params:
+  - name: scope
+    type: text
+  folder: Contract.fit API/threshold_settings
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /threshold_settings/{{scope}}
+- key: get_users_resource
+  name: Get all users
+  description: Return the list of users
+  folder: Contract.fit API/users
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /users
+- key: post_users_resource
+  name: Create user
+  description: Create a new user with the provided attributes and roles
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: active, roles, username. Optional: password."
+  folder: Contract.fit API/users
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+    body: "{{body}}"
+- key: get_me
+  name: Return info on the current user
+  description: Return user info of the authenticated used making the call
+  folder: Contract.fit API/users
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /users/me
+  records: /roles
+- key: post_change_password
+  name: Change the current user password
+  description: Update the current authenticated user password
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: new_password, old_password."
+  folder: Contract.fit API/users
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/me/change_password
+    body: "{{body}}"
+- key: get_user_resource
+  name: Get user
+  description: Return user attribute
+  params:
+  - name: user_id
+    type: text
+  folder: Contract.fit API/users
+  connector: contract_p_fit
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}
+- key: patch_user_resource
+  name: Update user
+  description: Update the given user with the provided attributes
+  params:
+  - name: user_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: roles, username."
+  folder: Contract.fit API/users
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/{{user_id}}
+    body: "{{body}}"
+- key: delete_user_resource
+  name: Delete a user
+  description: Delete the given user.
+  params:
+  - name: user_id
+    type: text
+  folder: Contract.fit API/users
+  connector: contract_p_fit
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}

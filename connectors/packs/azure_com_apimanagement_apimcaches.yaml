@@ -1,0 +1,110 @@
+key: azure_com_apimanagement_apimcaches
+name: azure.com:apimanagement-apimcaches
+version: "0.1.0"
+connectors:
+- name: azure_com_apimanagement_apimcaches
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: cache_list_by_service
+  name: Cache_ListByService
+  description: Lists a collection of all external Caches in the specified service instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/Cache
+  connector: azure_com_apimanagement_apimcaches
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/caches
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: cache_get
+  name: Cache_Get
+  description: Gets the details of the Cache specified by its identifier.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: cache_id
+    type: text
+    description: >-
+      Identifier of the Cache entity. Cache identifier (should be either 'default' or
+      valid Azure region identifier).
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/Cache
+  connector: azure_com_apimanagement_apimcaches
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/caches/{{cache_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: cache_create_or_update
+  name: Cache_CreateOrUpdate
+  description: Creates or updates an External Cache to be used in Api Management instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: cache_id
+    type: text
+    description: >-
+      Identifier of the Cache entity. Cache identifier (should be either 'default' or
+      valid Azure region identifier).
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/Cache
+  connector: azure_com_apimanagement_apimcaches
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/caches/{{cache_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

@@ -1,0 +1,532 @@
+key: apisetu_gov_in_edistricthp
+name: apisetu.gov.in:edistricthp
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_edistricthp
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /edistricthp/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: aecmw
+  name: Application for Renewal of Contractor Migrant Workmen license
+  description: API to verify Application for Renewal of Contractor Migrant Workmen license.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /aecmw/certificate
+    body: "{{body}}"
+- key: aemtw
+  name: Application for Renewal of Motor Transport Worker Registration
+  description: API to verify Application for Renewal of Motor Transport Worker Registration.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /aemtw/certificate
+    body: "{{body}}"
+- key: agcer
+  name: Agriculture/ Agriculturist Certificate
+  description: API to verify Agriculture/ Agriculturist Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /agcer/certificate
+    body: "{{body}}"
+- key: alimw
+  name: Application for License for Inter State Migrant Workmen
+  description: API to verify Application for License for Inter State Migrant Workmen.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /alimw/certificate
+    body: "{{body}}"
+- key: arcmw
+  name: Application for Registration of Contractor Migrant Workmen license
+  description: >-
+    API to verify Application for Registration of Contractor Migrant Workmen
+    license.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /arcmw/certificate
+    body: "{{body}}"
+- key: armtw
+  name: Application for Registration of Motor Transport Worker Registration
+  description: >-
+    API to verify Application for Registration of Motor Transport Worker
+    Registration.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /armtw/certificate
+    body: "{{body}}"
+- key: bacer
+  name: Backward Area Certificate
+  description: API to verify Backward Area Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bacer/certificate
+    body: "{{body}}"
+- key: bhcer
+  name: Bonafide Certificate
+  description: API to verify Bonafide Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bhcer/certificate
+    body: "{{body}}"
+- key: bpcrd
+  name: BPL Card
+  description: API to verify BPL Card.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bpcrd/certificate
+    body: "{{body}}"
+- key: btcer
+  name: Birth Certificate
+  description: API to verify Birth Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /btcer/certificate
+    body: "{{body}}"
+- key: cecer
+  name: Renewal Certificate of Contract Labour License
+  description: API to verify Renewal Certificate of Contract Labour License.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cecer/certificate
+    body: "{{body}}"
+- key: chcer
+  name: Character Certificate
+  description: API to verify Character Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /chcer/certificate
+    body: "{{body}}"
+- key: clcer
+  name: Registration Certificate for Contract Labour License
+  description: API to verify Registration Certificate for Contract Labour License.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /clcer/certificate
+    body: "{{body}}"
+- key: coprg
+  name: Copy of Pariwar Register
+  description: API to verify Copy of Pariwar Register.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /coprg/certificate
+    body: "{{body}}"
+- key: dccer
+  name: Dogra Class Certificate
+  description: API to verify Dogra Class Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dccer/certificate
+    body: "{{body}}"
+- key: dmcer
+  name: Domicile Certificate
+  description: API to verify Domicile Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dmcer/certificate
+    body: "{{body}}"
+- key: dpicr
+  name: Disabled Person Identity Card/ Certificate
+  description: API to verify Disabled Person Identity Card/ Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dpicr/certificate
+    body: "{{body}}"
+- key: dtcer
+  name: Death Certificate
+  description: API to verify Death Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dtcer/certificate
+    body: "{{body}}"
+- key: ercer
+  name: Registration Certificate of Establishment Employing Contract Labour
+  description: >-
+    API to verify Registration Certificate of Establishment Employing Contract
+    Labour.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ercer/certificate
+    body: "{{body}}"
+- key: ffcer
+  name: Freedom Fighter Certificate
+  description: API to verify Freedom Fighter Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ffcer/certificate
+    body: "{{body}}"
+- key: igcer
+  name: Indigent (Needy Person) Certificate
+  description: API to verify Indigent (Needy Person) Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /igcer/certificate
+    body: "{{body}}"
+- key: incer
+  name: Income Certificate
+  description: API to verify Income Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /incer/certificate
+    body: "{{body}}"
+- key: lhcer
+  name: Legal Heir Certificate
+  description: API to verify Legal Heir Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lhcer/certificate
+    body: "{{body}}"
+- key: mncer
+  name: Minority Certificate
+  description: API to verify Minority Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mncer/certificate
+    body: "{{body}}"
+- key: mnrga
+  name: MNREGA Job Card
+  description: API to verify MNREGA Job Card.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mnrga/certificate
+    body: "{{body}}"
+- key: obcer
+  name: OBC Certificate
+  description: API to verify OBC Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /obcer/certificate
+    body: "{{body}}"
+- key: racer
+  name: Rural Area Certificate
+  description: API to verify Rural Area Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /racer/certificate
+    body: "{{body}}"
+- key: rmcer
+  name: Marriage Certificate
+  description: API to verify Marriage Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rmcer/certificate
+    body: "{{body}}"
+- key: secer
+  name: Renewal Certificate of Shops And Commercial Establishment
+  description: API to verify Renewal Certificate of Shops And Commercial Establishment.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /secer/certificate
+    body: "{{body}}"
+- key: shcer
+  name: SC/ST Certificate
+  description: API to verify SC/ST Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shcer/certificate
+    body: "{{body}}"
+- key: sicrd
+  name: Senior Citizen Identity Card/ Certificate
+  description: API to verify Senior Citizen Identity Card/ Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sicrd/certificate
+    body: "{{body}}"
+- key: srcer
+  name: Registration Certificate of Shops And Commercial Establishment
+  description: API to verify Registration Certificate of Shops And Commercial Establishment.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Himachal Pradesh, Himachal Pradesh/APIs
+  connector: apisetu_gov_in_edistricthp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /srcer/certificate
+    body: "{{body}}"

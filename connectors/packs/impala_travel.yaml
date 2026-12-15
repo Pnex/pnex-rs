@@ -1,0 +1,306 @@
+key: impala_travel
+name: impala.travel
+version: "0.1.0"
+connectors:
+- name: impala_travel
+  kind: rest
+  host: sandbox.impala.travel
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: bearer
+queries:
+- key: list_bookings
+  name: List all bookings
+  description: Returns a list of all the bookings you've made.
+  params:
+  - name: sort_by
+    type: text
+    optional: true
+    description: >-
+      Order in which the results should be sorted. Currently allows you to sort by
+      `createdAt` and `updatedAt`. Specify multiple paramaters by separating with commas
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Impala Hotel Booking API/Bookings
+  connector: impala_travel
+  kind: http
+  request:
+    method: get
+    path: /bookings
+    query:
+      sortBy: "{{sort_by}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_booking
+  name: Create a booking
+  description: Creates a booking for for the rate and dates you specify in the request body.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: bookingContact, end, rooms, start. Optional: notes, paymentType."
+  folder: Impala Hotel Booking API/Bookings
+  connector: impala_travel
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bookings
+    body: "{{body}}"
+- key: retrieve_booking
+  name: Retrieve a booking
+  description: Returns all details for the specified booking.
+  params:
+  - name: booking_id
+    type: text
+    description: The unique identifier of the booking you would like to update.
+  folder: Impala Hotel Booking API/Bookings
+  connector: impala_travel
+  kind: http
+  request:
+    method: get
+    path: /bookings/{{booking_id}}
+- key: update_booking
+  name: Change a booking
+  description: "<!-- theme: danger -->"
+  params:
+  - name: booking_id
+    type: text
+    description: The unique identifier of the booking you would like to update.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: bookingContact, end, rooms, start, updateBookingVersionAtTimestamp. Optional: notes, paymentType."
+  folder: Impala Hotel Booking API/Bookings
+  connector: impala_travel
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /bookings/{{booking_id}}
+    body: "{{body}}"
+- key: cancel_booking
+  name: Cancel a booking
+  description: "<!-- theme: danger -->"
+  params:
+  - name: booking_id
+    type: text
+    description: The unique identifier of the booking you would like to update.
+  folder: Impala Hotel Booking API/Bookings
+  connector: impala_travel
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /bookings/{{booking_id}}
+- key: update_booking_contact
+  name: Change a booking contact
+  description: >-
+    Updates a confirmed booking with the booking contact details you provide in the
+    request body.
+  params:
+  - name: booking_id
+    type: text
+    description: The unique identifier of the booking you would like to update.
+  - name: booking_contact
+    type: json
+    description: Information on a person and their contact details.
+  - name: update_booking_version_at_timestamp
+    type: timestamp
+    description: The timestamp of when the booking was last updated
+  folder: Impala Hotel Booking API/Bookings
+  connector: impala_travel
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /bookings/{{booking_id}}/booking-contact
+    body:
+      bookingContact: "{{booking_contact}}"
+      updateBookingVersionAtTimestamp: "{{update_booking_version_at_timestamp}}"
+- key: list_hotels
+  name: List all hotels
+  description: Returns a list of all hotels worldwide that can be booked through Impala.
+  params:
+  - name: start
+    type: text
+    optional: true
+    description: The arrival day of the desired stay range in ISO 8601 format (`YYYY-MM-DD`).
+  - name: end
+    type: text
+    optional: true
+    description: The departure day of the desired stay range in ISO 8601 format (`YYYY-MM-DD`).
+  - name: latitude
+    type: number
+    optional: true
+    description: The WGS 84 latitude of the location to search around (e.g. `58.386186`).
+  - name: longitude
+    type: number
+    optional: true
+    description: The WGS 84 longitude of the location to search around (e.g. `-9.952549`).
+  - name: radius
+    type: integer
+    optional: true
+    description: >-
+      The distance (in meters) to search around the specified location (e.g. `10000`
+      for 10 km).
+  - name: hotel_ids
+    type: text
+    optional: true
+    description: >-
+      A comma-separated list of hotel ids you wish to filter by (e.g.
+      `60a06628-2c71-44bf-9685-efbd2df4179e,60a06628-2c71-44bf-9685-efbd2df4179e`).
+  - name: sort_by
+    type: text
+    optional: true
+    description: >-
+      Order in which the results should be sorted. Currently allows you to sort by
+      `name` (alphabetical), star `rating`, and `distance_m` in meters from the specified
+      latitude/longitude. Allows for a comma-separated list of of arguments with
+      modifiers for `:asc` (ascending) and `:desc` (descending) order…
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Impala Hotel Booking API/Hotels
+  connector: impala_travel
+  kind: http
+  request:
+    method: get
+    path: /hotels
+    query:
+      end: "{{end}}"
+      hotelIds: "{{hotel_ids}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      radius: "{{radius}}"
+      sortBy: "{{sort_by}}"
+      start: "{{start}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: retrieve_hotel
+  name: Retrieve a hotel
+  description: Returns the full content, room types and rates for the specified hotel.
+  params:
+  - name: hotel_id
+    type: uuid
+    description: The unique identifier of this hotel on the Impala platform.
+  - name: start
+    type: text
+    optional: true
+    description: The arrival day of the desired stay range in ISO 8601 format (`YYYY-MM-DD`).
+  - name: end
+    type: text
+    optional: true
+    description: The departure day of the desired stay range in ISO 8601 format (`YYYY-MM-DD`).
+  folder: Impala Hotel Booking API/Hotels
+  connector: impala_travel
+  kind: http
+  request:
+    method: get
+    path: /hotels/{{hotel_id}}
+    query:
+      end: "{{end}}"
+      start: "{{start}}"
+- key: list_rate_plans_for_hotel
+  name: List all rate plans (rate calendar) for a hotel (Beta endpoint)
+  description: Returns a list of all rate plans available for you for a hotel.
+  params:
+  - name: hotel_id
+    type: uuid
+    description: The uuid of hotel for which rate plans are being fetched.
+  - name: start
+    type: text
+    optional: true
+    description: Start date of the considered time window for the returned rate plan.
+  - name: end
+    type: text
+    optional: true
+    description: Start date of the considered time window for the returned rate plan.
+  - name: room_id
+    type: uuid
+    optional: true
+    description: The UUID of room for which rate plans are being fetched.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Impala Hotel Booking API/Rate Calendar
+  connector: impala_travel
+  kind: http
+  request:
+    method: get
+    path: /hotels/{{hotel_id}}/rate-plans
+    query:
+      end: "{{end}}"
+      roomId: "{{room_id}}"
+      start: "{{start}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: list_rate_plan_for_hotel_for_rate_plan_id
+  name: List a rate plan (rate calendar) for a hotel (Beta endpoint).
+  description: Returns a single rate plan available for you for a hotel.
+  params:
+  - name: hotel_id
+    type: uuid
+    description: The uuid of hotel for which rate plans are being fetched.
+  - name: rate_plan_id
+    type: integer
+    description: The id of requested rateplan
+  - name: size
+    type: number
+    optional: true
+    description: Number of rate plans returned on a given page (pagination).
+  - name: offset
+    type: number
+    optional: true
+    description: Offset from the first rate plan in the result (for pagination).
+  - name: start
+    type: text
+    optional: true
+    description: Start date of the considered time window for the returned rate plan.
+  - name: end
+    type: text
+    optional: true
+    description: Start date of the considered time window for the returned rate plan.
+  - name: room_type_id
+    type: uuid
+    optional: true
+    description: The uuid of room for which rate plans are being fetched.
+  folder: Impala Hotel Booking API/Rate Calendar
+  connector: impala_travel
+  kind: http
+  request:
+    method: get
+    path: /hotels/{{hotel_id}}/rate-plans/{{rate_plan_id}}
+    query:
+      end: "{{end}}"
+      offset: "{{offset}}"
+      roomTypeId: "{{room_type_id}}"
+      size: "{{size}}"
+      start: "{{start}}"

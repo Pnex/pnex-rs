@@ -1,0 +1,24 @@
+key: trapstreet_com
+name: trapstreet.com
+version: "0.1.0"
+connectors:
+- name: trapstreet_com
+  kind: rest
+  host: api.trapstreet.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_address
+  name: get_address
+  params:
+  - name: address
+    type: text
+  folder: TrapStreet API
+  connector: trapstreet_com
+  kind: http
+  request:
+    method: get
+    path: /{{address}}

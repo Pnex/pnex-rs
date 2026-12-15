@@ -1,0 +1,299 @@
+key: simplyrets_com
+name: simplyrets.com
+version: "0.1.0"
+connectors:
+- name: simplyrets_com
+  kind: rest
+  host: api.simplyrets.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: get_openhouses
+  name: The SimplyRETS OpenHouses API
+  description: This is the main endpoint for accessing openhouses.
+  params:
+  - name: type
+    type: choice
+    values:
+    - residential
+    - rental
+    - multifamily
+    - condominium
+    - commercial
+    - land
+    - farm
+    optional: true
+    description: >-
+      Request listings by a specific property type. This defaults to Residential, and
+      you can only specify one type in a single query.
+  - name: listing_id
+    type: text
+    optional: true
+    description: Request openhouses for a specific `listingId`.
+  - name: cities
+    type: text
+    optional: true
+    description: Filter the openhouses returned by a list of valid cities.
+  - name: brokers
+    type: text
+    optional: true
+    description: >-
+      Filter the listings returned by brokerage with a Broker ID. You can specific
+      multiple broker parameters. Note, the Broker ID is provided by your MLS.
+  - name: agent
+    type: text
+    optional: true
+    description: >-
+      Filter the listings returned by an agent ID. Note, the Agent ID is provided by
+      your MLS.
+  - name: minprice
+    type: integer
+    optional: true
+    description: Filter listings by a minimum price.
+  - name: startdate
+    type: timestamp
+    optional: true
+    description: Scheduled date and time of the open house showing
+  - name: last_id
+    type: integer
+    optional: true
+    description: Used as a cursor for pagination.
+  - name: sort
+    type: choice
+    values:
+    - listprice
+    - -listprice
+    - listdate
+    - -listdate
+    - beds
+    - -beds
+    - baths
+    - -baths
+    optional: true
+    description: >-
+      Sort the response by a specific field. Values starting with a minus (-) denote
+      descending order, while the others are ascending.
+  - name: include
+    type: text
+    optional: true
+    description: >-
+      Include a extra fields which are not in the default response body -
+      'association' includes additional HOA data - 'agreement' information on the listing
+      agreement - 'garageSpaces' additional garage data - 'maintenanceExpense' data on
+      maintenance expenses - 'parking' additional parking data - 'pool'…
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SimplyRETS
+  connector: simplyrets_com
+  kind: http
+  request:
+    method: get
+    path: /openhouses
+    query:
+      agent: "{{agent}}"
+      brokers: "{{brokers}}"
+      cities: "{{cities}}"
+      include: "{{include}}"
+      lastId: "{{last_id}}"
+      listingId: "{{listing_id}}"
+      minprice: "{{minprice}}"
+      sort: "{{sort}}"
+      startdate: "{{startdate}}"
+      type: "{{type}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_openhouses_open_house_key
+  name: Single OpenHouse Endpoint
+  description: Use this endpoint for accessing a single OpenHouse.
+  params:
+  - name: open_house_key
+    type: integer
+    description: A unique OpenHouse identification key
+  - name: include
+    type: text
+    optional: true
+    description: >-
+      Include a extra fields which are not in the default response body -
+      'association' includes additional HOA data - 'agreement' information on the listing
+      agreement - 'garageSpaces' additional garage data - 'maintenanceExpense' data on
+      maintenance expenses - 'parking' additional parking data - 'pool'…
+  folder: SimplyRETS
+  connector: simplyrets_com
+  kind: http
+  request:
+    method: get
+    path: /openhouses/{{open_house_key}}
+    query:
+      include: "{{include}}"
+- key: get_properties
+  name: The SimplyRETS Listings API
+  description: >-
+    This is the main endpoint for accessing your properties. View all of the
+    available query parameters and make requests below! The API uses Basic Authentication,
+    which most HTTP libraries will handle for you. To use the test data (which is
+    what this pages uses), you can use the api key `simplyrets` and secret `simplyrets`.
+    Note that these test listings are not live MLS listings but the data, query
+    parameters, and response bodies will all work the same.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: "A textual keyword search. This parameter will search the following fields, when available: - listingId (This does _not_ search the `mlsId` field in the SimplyRETS response body) - street number - street name - mls area (major) - city - subdivision name - postal code"
+  - name: status
+    type: choice
+    values:
+    - Active
+    - Pending
+    - Closed
+    - ActiveUnderContract
+    - Hold
+    - Withdrawn
+    - Expired
+    - Delete
+    - Incomplete
+    - ComingSoon
+    optional: true
+    description: >-
+      Request listings by a specific status. This parameter defaults to active and
+      you can specify multiple statuses in a single query.
+  - name: type
+    type: choice
+    values:
+    - residential
+    - rental
+    - multifamily
+    - condominium
+    - commercial
+    - land
+    - farm
+    optional: true
+    description: >-
+      Request listings by a specific property type. This defaults to Residential and
+      Rental. You can specify multiple property types in a single query.
+  - name: subtype
+    type: choice
+    values:
+    - apartment
+    - boatslip
+    - singlefamilyresidence
+    - deededparking
+    - cabin
+    - condominium
+    - duplex
+    - manufacturedhome
+    - ownyourown
+    - quadruplex
+    - stockcooperative
+    - townhouse
+    - timeshare
+    - triplex
+    - manufacturedonland
+    optional: true
+    description: Request listings by a specific property sub type.
+  - name: agent
+    type: text
+    optional: true
+    description: >-
+      Filter the listings returned by an agent ID. Note, the Agent ID is provided by
+      your MLS.
+  - name: brokers
+    type: text
+    optional: true
+    description: >-
+      Filter the listings returned by brokerage with a Broker ID. For some MLS areas,
+      this is the ListOfficeId (Listing Office ID). You can specific multiple broker
+      parameters. Note, this query parameter is only available if a Broker ID is
+      provided by your MLS.
+  - name: minprice
+    type: integer
+    optional: true
+    description: Filter listings by a minimum price.
+  - name: maxprice
+    type: integer
+    optional: true
+    description: Filter listings by a maximum price
+  - name: minarea
+    type: integer
+    optional: true
+    description: Filter listings by a minimum area size in Sq Ft.
+  - name: maxarea
+    type: integer
+    optional: true
+    description: Filter listings by a maximum area size in Sq Ft.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: SimplyRETS
+  connector: simplyrets_com
+  kind: http
+  request:
+    method: get
+    path: /properties
+    query:
+      agent: "{{agent}}"
+      brokers: "{{brokers}}"
+      maxarea: "{{maxarea}}"
+      maxprice: "{{maxprice}}"
+      minarea: "{{minarea}}"
+      minprice: "{{minprice}}"
+      q: "{{q}}"
+      status: "{{status}}"
+      subtype: "{{subtype}}"
+      type: "{{type}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_properties_mls_id
+  name: Single Listing Endpoint
+  description: >-
+    Use this endpoint for accessing a single listing. When you make a search to the
+    `/properties` endpoint, each listing in the response will contain a unique
+    `mlsId` field which should be used to request that listing on this route.
+  params:
+  - name: mls_id
+    type: integer
+    description: >-
+      The `mlsId` field is a unique identifier which is specific to the SimplyRETS
+      API only. This field is different from the `listingId` field (which is the public
+      number given to a listing by the MLS and is not used here).
+  - name: include
+    type: choice
+    values:
+    - association
+    - agreement
+    - garageSpaces
+    - maintenanceExpense
+    - parking
+    - pool
+    - rooms
+    optional: true
+    description: >-
+      Include a extra fields which are not in the default response body -
+      'association' includes additional HOA data - 'agreement' information on the listing
+      agreement - 'garageSpaces' additional garage data - 'maintenanceExpense' data on
+      maintenance expenses - 'parking' additional parking data - 'pool'…
+  folder: SimplyRETS
+  connector: simplyrets_com
+  kind: http
+  request:
+    method: get
+    path: /properties/{{mls_id}}
+    query:
+      include: "{{include}}"

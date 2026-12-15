@@ -1,0 +1,168 @@
+key: globalwinescore_com
+name: globalwinescore.com
+version: "0.1.0"
+connectors:
+- name: globalwinescore_com
+  kind: rest
+  host: api.globalwinescore.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_historical_gws
+  name: List all historical GWS
+  description: Returns all available GWS
+  params:
+  - name: wine_id
+    type: text
+    optional: true
+    description: >-
+      The exact `id` of the wine. Can be used multiple times (e.g
+      `?wine_id=114959&wine_id=114952`) <br/> If you need to find the `wine_id` for your wines, use our <a
+      href="https://api.globalwinescore.com/search/" target="_blank">search page</a>
+  - name: vintage
+    type: text
+    optional: true
+    description: The vintage you want to search against.
+  - name: color
+    type: choice
+    values:
+    - red
+    - white
+    - pink
+    optional: true
+    description: The lowercase color of the wine.
+  - name: is_primeurs
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Only show the <a href="See https://en.wikipedia.org/wiki/En_primeur">en
+      primeur</a> GlobalWineScores
+  - name: lwin
+    type: text
+    optional: true
+    description: >-
+      L-WIN wine identifier (See definition <a href="https://www.liv-ex.com/lwin/"
+      target="_blank">here</a>)
+  - name: lwin_11
+    type: text
+    optional: true
+    description: >-
+      L-WIN wine/vintage identifier (See definition <a
+      href="https://www.liv-ex.com/lwin/" target="_blank">here</a>)
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: offset
+    type: integer
+    optional: true
+    description: The initial index from which to return the results.
+  - name: ordering
+    type: choice
+    values:
+    - date
+    - -date
+    - score
+    - -score
+    optional: true
+    description: Which field to use when ordering the results.
+  folder: GlobalWineScore API Documentation/GlobalWineScore
+  connector: globalwinescore_com
+  kind: http
+  request:
+    method: get
+    path: /globalwinescores/
+    query:
+      color: "{{color}}"
+      is_primeurs: "{{is_primeurs}}"
+      limit: "{{limit}}"
+      lwin: "{{lwin}}"
+      lwin_11: "{{lwin_11}}"
+      offset: "{{offset}}"
+      ordering: "{{ordering}}"
+      vintage: "{{vintage}}"
+      wine_id: "{{wine_id}}"
+- key: get_globalwinescores_latest
+  name: List all latest GWS
+  description: Returns the latest GWS available per wine/vintage.
+  params:
+  - name: wine_id
+    type: text
+    optional: true
+    description: >-
+      The exact `id` of the wine. Can be used multiple times (e.g
+      `?wine_id=114959&wine_id=114952`) <br/> If you need to find the `wine_id` for your wines, use our <a
+      href="https://api.globalwinescore.com/search/" target="_blank">search page</a>
+  - name: vintage
+    type: text
+    optional: true
+    description: The vintage you want to search against.
+  - name: color
+    type: choice
+    values:
+    - red
+    - white
+    - pink
+    optional: true
+    description: The lowercase color of the wine.
+  - name: is_primeurs
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Only show the <a href="See https://en.wikipedia.org/wiki/En_primeur">en
+      primeur</a> GlobalWineScores
+  - name: lwin
+    type: text
+    optional: true
+    description: >-
+      L-WIN wine identifier (See definition <a href="https://www.liv-ex.com/lwin/"
+      target="_blank">here</a>)
+  - name: lwin_11
+    type: text
+    optional: true
+    description: >-
+      L-WIN wine/vintage identifier (See definition <a
+      href="https://www.liv-ex.com/lwin/" target="_blank">here</a>)
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results to return per page.
+  - name: offset
+    type: integer
+    optional: true
+    description: The initial index from which to return the results.
+  - name: ordering
+    type: choice
+    values:
+    - date
+    - -date
+    - score
+    - -score
+    optional: true
+    description: Which field to use when ordering the results.
+  folder: GlobalWineScore API Documentation/GlobalWineScore
+  connector: globalwinescore_com
+  kind: http
+  request:
+    method: get
+    path: /globalwinescores/latest/
+    query:
+      color: "{{color}}"
+      is_primeurs: "{{is_primeurs}}"
+      limit: "{{limit}}"
+      lwin: "{{lwin}}"
+      lwin_11: "{{lwin_11}}"
+      offset: "{{offset}}"
+      ordering: "{{ordering}}"
+      vintage: "{{vintage}}"
+      wine_id: "{{wine_id}}"

@@ -1,0 +1,111 @@
+key: azure_com_apimanagement_apimtags
+name: azure.com:apimanagement-apimtags
+version: "0.1.0"
+connectors:
+- name: azure_com_apimanagement_apimtags
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: tag_list_by_service
+  name: Tag_ListByService
+  description: Lists a collection of tags defined within a service instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  - name: scope
+    type: text
+    optional: true
+    description: Scope like 'apis', 'products' or 'apis/{apiId}
+  folder: ApiManagementClient/Tag
+  connector: azure_com_apimanagement_apimtags
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/tags
+    query:
+      api-version: "{{api_version}}"
+      scope: "{{scope}}"
+  records: /value
+- key: tag_get
+  name: Tag_Get
+  description: Gets the details of the tag specified by its identifier.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: tag_id
+    type: text
+    description: Tag identifier. Must be unique in the current API Management service instance.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/Tag
+  connector: azure_com_apimanagement_apimtags
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/tags/{{tag_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: tag_create_or_update
+  name: Tag_CreateOrUpdate
+  description: Creates a tag.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: tag_id
+    type: text
+    description: Tag identifier. Must be unique in the current API Management service instance.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/Tag
+  connector: azure_com_apimanagement_apimtags
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/tags/{{tag_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

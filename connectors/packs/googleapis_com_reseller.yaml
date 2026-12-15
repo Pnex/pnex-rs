@@ -1,0 +1,1513 @@
+key: googleapis_com_reseller
+name: googleapis.com:reseller
+version: "0.1.0"
+connectors:
+- name: googleapis_com_reseller
+  kind: rest
+  host: reseller.googleapis.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: reseller_customers_insert
+  name: reseller.customers.insert
+  description: >-
+    Orders a new customer's account. Before ordering a new customer account,
+    establish whether the customer account already exists using the
+    [`customers.get`](/admin-sdk/reseller/v1/reference/customers/get) If the customer account exists as a
+    direct Google account or as a resold customer account from another reseller, use
+    the `customerAuthToken\` as described in [order a resold account for an existing
+    customer](/admin-sdk/reseller/v1/how-tos/manage_customers#create_existing_customer). For more info…
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: alternateEmail, customerDomain, customerDomainVerified, customerId, customerType, kind, phoneNumber, postalAddress, primaryAdmin, resourceUiUrl."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: customer_auth_token
+    type: text
+    optional: true
+    description: >-
+      The `customerAuthToken` query string is required when creating a resold account
+      that transfers a direct customer's subscription or transfers another reseller
+      customer's subscription to your reseller management. This is a hexadecimal
+      authentication token needed to complete the subscription transfer.…
+  folder: Google Workspace Reseller API/customers
+  connector: googleapis_com_reseller
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/reseller/v1/customers
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      customerAuthToken: "{{customer_auth_token}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: reseller_customers_get
+  name: reseller.customers.get
+  description: >-
+    Gets a customer account. Use this operation to see a customer account already
+    in your reseller management, or to see the minimal account information for an
+    existing customer that you do not manage. For more information about the API response
+    for existing customers, see [retrieving a customer
+    account](/admin-sdk/reseller/v1/how-tos/manage_customers#get_customer).
+  params:
+  - name: customer_id
+    type: text
+    description: >-
+      This can be either the customer's primary domain name or the customer's unique
+      identifier. If the domain name for a customer changes, the old domain name cannot
+      be used to access the customer, but the customer's unique identifier (as
+      returned by the API) can always be used. We recommend storing the…
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Workspace Reseller API/customers
+  connector: googleapis_com_reseller
+  kind: http
+  request:
+    method: get
+    path: /apps/reseller/v1/customers/{{customer_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: reseller_customers_update
+  name: reseller.customers.update
+  description: >-
+    Updates a customer account's settings. You cannot update `customerType` via the
+    Reseller API, but a `"team"` customer can verify their domain and become
+    `customerType = "domain"`. For more information, see [update a customer's
+    settings](/admin-sdk/reseller/v1/how-tos/manage_customers#update_customer).
+  params:
+  - name: customer_id
+    type: text
+    description: >-
+      This can be either the customer's primary domain name or the customer's unique
+      identifier. If the domain name for a customer changes, the old domain name cannot
+      be used to access the customer, but the customer's unique identifier (as
+      returned by the API) can always be used. We recommend storing the…
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: alternateEmail, customerDomain, customerDomainVerified, customerId, customerType, kind, phoneNumber, postalAddress, primaryAdmin, resourceUiUrl."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Workspace Reseller API/customers
+  connector: googleapis_com_reseller
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apps/reseller/v1/customers/{{customer_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: reseller_customers_patch
+  name: reseller.customers.patch
+  description: >-
+    Updates a customer account's settings. This method supports patch semantics.
+    You cannot update `customerType` via the Reseller API, but a `"team"` customer can
+    verify their domain and become `customerType = "domain"`. For more information,
+    see [Verify your domain to unlock Essentials
+    features](https://support.google.com/a/answer/9122284).
+  params:
+  - name: customer_id
+    type: text
+    description: >-
+      This can be either the customer's primary domain name or the customer's unique
+      identifier. If the domain name for a customer changes, the old domain name cannot
+      be used to access the customer, but the customer's unique identifier (as
+      returned by the API) can always be used. We recommend storing the…
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: alternateEmail, customerDomain, customerDomainVerified, customerId, customerType, kind, phoneNumber, postalAddress, primaryAdmin, resourceUiUrl."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Workspace Reseller API/customers
+  connector: googleapis_com_reseller
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /apps/reseller/v1/customers/{{customer_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: reseller_subscriptions_insert
+  name: reseller.subscriptions.insert
+  description: >-
+    Creates or transfer a subscription. Create a subscription for a customer's
+    account that you ordered using the [Order a new customer
+    account](/admin-sdk/reseller/v1/reference/customers/insert.html) method. For more information about creating
+    a subscription for different payment plans, see [manage
+    subscriptions](/admin-sdk/reseller/v1/how-tos/manage_subscriptions#create_subscription).\ If you did not
+    order the customer's account using the customer insert method, use the customer's
+    `customerAuthTo…
+  params:
+  - name: customer_id
+    type: text
+    description: >-
+      This can be either the customer's primary domain name or the customer's unique
+      identifier. If the domain name for a customer changes, the old domain name cannot
+      be used to access the customer, but the customer's unique identifier (as
+      returned by the API) can always be used. We recommend storing the…
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: billingMethod, creationTime, customerDomain, customerId, dealCode, kind, plan, purchaseOrderId, renewalSettings, resourceUiUrl, seats, skuId, skuName, status, subscriptionId, suspensionReasons, transferInfo, trialSettings."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Workspace Reseller API/subscriptions
+  connector: googleapis_com_reseller
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/reseller/v1/customers/{{customer_id}}/subscriptions
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: reseller_subscriptions_get
+  name: reseller.subscriptions.get
+  description: >-
+    Gets a specific subscription. The `subscriptionId` can be found using the
+    [Retrieve all reseller
+    subscriptions](/admin-sdk/reseller/v1/how-tos/manage_subscriptions#get_all_subscriptions) method. For more information about retrieving a
+    specific subscription, see the information descrived in [manage
+    subscriptions](/admin-sdk/reseller/v1/how-tos/manage_subscriptions#get_subscription).
+  params:
+  - name: customer_id
+    type: text
+    description: >-
+      This can be either the customer's primary domain name or the customer's unique
+      identifier. If the domain name for a customer changes, the old domain name cannot
+      be used to access the customer, but the customer's unique identifier (as
+      returned by the API) can always be used. We recommend storing the…
+  - name: subscription_id
+    type: text
+    description: >-
+      This is a required property. The `subscriptionId` is the subscription
+      identifier and is unique for each customer. Since a `subscriptionId` changes when a
+      subscription is updated, we recommend to not use this ID as a key for persistent data.
+      And the `subscriptionId` can be found using the retrieve a…
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Workspace Reseller API/subscriptions
+  connector: googleapis_com_reseller
+  kind: http
+  request:
+    method: get
+    path: /apps/reseller/v1/customers/{{customer_id}}/subscriptions/{{subscription_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: reseller_subscriptions_delete
+  name: reseller.subscriptions.delete
+  description: Cancels, suspends, or transfers a subscription to direct.
+  params:
+  - name: customer_id
+    type: text
+    description: >-
+      This can be either the customer's primary domain name or the customer's unique
+      identifier. If the domain name for a customer changes, the old domain name cannot
+      be used to access the customer, but the customer's unique identifier (as
+      returned by the API) can always be used. We recommend storing the…
+  - name: subscription_id
+    type: text
+    description: >-
+      This is a required property. The `subscriptionId` is the subscription
+      identifier and is unique for each customer. Since a `subscriptionId` changes when a
+      subscription is updated, we recommend to not use this ID as a key for persistent data.
+      And the `subscriptionId` can be found using the retrieve a…
+  - name: deletion_type
+    type: choice
+    values:
+    - deletion_type_undefined
+    - cancel
+    - transfer_to_direct
+    description: >-
+      The `deletionType` query string enables the cancellation, downgrade, or
+      suspension of a subscription.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Workspace Reseller API/subscriptions
+  connector: googleapis_com_reseller
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/reseller/v1/customers/{{customer_id}}/subscriptions/{{subscription_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      deletionType: "{{deletion_type}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: reseller_subscriptions_activate
+  name: reseller.subscriptions.activate
+  description: >-
+    Activates a subscription previously suspended by the reseller. If you did not
+    suspend the customer subscription and it is suspended for any other reason, such
+    as for abuse or a pending ToS acceptance, this call will not reactivate the
+    customer subscription.
+  params:
+  - name: customer_id
+    type: text
+    description: >-
+      This can be either the customer's primary domain name or the customer's unique
+      identifier. If the domain name for a customer changes, the old domain name cannot
+      be used to access the customer, but the customer's unique identifier (as
+      returned by the API) can always be used. We recommend storing the…
+  - name: subscription_id
+    type: text
+    description: >-
+      This is a required property. The `subscriptionId` is the subscription
+      identifier and is unique for each customer. Since a `subscriptionId` changes when a
+      subscription is updated, we recommend to not use this ID as a key for persistent data.
+      And the `subscriptionId` can be found using the retrieve a…
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Workspace Reseller API/subscriptions
+  connector: googleapis_com_reseller
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /apps/reseller/v1/customers/{{customer_id}}/subscriptions/{{subscription_id}}/activate
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: reseller_subscriptions_change_plan
+  name: reseller.subscriptions.changePlan
+  description: >-
+    Updates a subscription plan. Use this method to update a plan for a 30-day
+    trial or a flexible plan subscription to an annual commitment plan with monthly or
+    yearly payments. How a plan is updated differs depending on the plan and the
+    products. For more information, see the description in [manage
+    subscriptions](/admin-sdk/reseller/v1/how-tos/manage_subscriptions#update_subscription_plan).
+  params:
+  - name: customer_id
+    type: text
+    description: >-
+      This can be either the customer's primary domain name or the customer's unique
+      identifier. If the domain name for a customer changes, the old domain name cannot
+      be used to access the customer, but the customer's unique identifier (as
+      returned by the API) can always be used. We recommend storing the…
+  - name: subscription_id
+    type: text
+    description: >-
+      This is a required property. The `subscriptionId` is the subscription
+      identifier and is unique for each customer. Since a `subscriptionId` changes when a
+      subscription is updated, we recommend to not use this ID as a key for persistent data.
+      And the `subscriptionId` can be found using the retrieve a…
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: dealCode, kind, planName, purchaseOrderId, seats."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Workspace Reseller API/subscriptions
+  connector: googleapis_com_reseller
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /apps/reseller/v1/customers/{{customer_id}}/subscriptions/{{subscription_id}}/changePlan
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: reseller_subscriptions_change_renewal_settings
+  name: reseller.subscriptions.changeRenewalSettings
+  description: >-
+    Updates a user license's renewal settings. This is applicable for accounts with
+    annual commitment plans only. For more information, see the description in
+    [manage
+    subscriptions](/admin-sdk/reseller/v1/how-tos/manage_subscriptions#update_renewal).
+  params:
+  - name: customer_id
+    type: text
+    description: >-
+      This can be either the customer's primary domain name or the customer's unique
+      identifier. If the domain name for a customer changes, the old domain name cannot
+      be used to access the customer, but the customer's unique identifier (as
+      returned by the API) can always be used. We recommend storing the…
+  - name: subscription_id
+    type: text
+    description: >-
+      This is a required property. The `subscriptionId` is the subscription
+      identifier and is unique for each customer. Since a `subscriptionId` changes when a
+      subscription is updated, we recommend to not use this ID as a key for persistent data.
+      And the `subscriptionId` can be found using the retrieve a…
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: kind, renewalType."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Workspace Reseller API/subscriptions
+  connector: googleapis_com_reseller
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /apps/reseller/v1/customers/{{customer_id}}/subscriptions/{{subscription_id}}/changeRenewalSettings
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: reseller_subscriptions_change_seats
+  name: reseller.subscriptions.changeSeats
+  description: >-
+    Updates a subscription's user license settings. For more information about
+    updating an annual commitment plan or a flexible plan subscription’s licenses, see
+    [Manage
+    Subscriptions](/admin-sdk/reseller/v1/how-tos/manage_subscriptions#update_subscription_seat).
+  params:
+  - name: customer_id
+    type: text
+    description: >-
+      This can be either the customer's primary domain name or the customer's unique
+      identifier. If the domain name for a customer changes, the old domain name cannot
+      be used to access the customer, but the customer's unique identifier (as
+      returned by the API) can always be used. We recommend storing the…
+  - name: subscription_id
+    type: text
+    description: >-
+      This is a required property. The `subscriptionId` is the subscription
+      identifier and is unique for each customer. Since a `subscriptionId` changes when a
+      subscription is updated, we recommend to not use this ID as a key for persistent data.
+      And the `subscriptionId` can be found using the retrieve a…
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: kind, licensedNumberOfSeats, maximumNumberOfSeats, numberOfSeats."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Google Workspace Reseller API/subscriptions
+  connector: googleapis_com_reseller
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /apps/reseller/v1/customers/{{customer_id}}/subscriptions/{{subscription_id}}/changeSeats
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: reseller_subscriptions_start_paid_service
+  name: reseller.subscriptions.startPaidService
+  description: >-
+    Immediately move a 30-day free trial subscription to a paid service
+    subscription. This method is only applicable if a payment plan has already been set up for
+    the 30-day trial subscription. For more information, see [manage
+    subscriptions](/admin-sdk/reseller/v1/how-tos/manage_subscriptions#paid_service).
+  params:
+  - name: customer_id
+    type: text
+    description: >-
+      This can be either the customer's primary domain name or the customer's unique
+      identifier. If the domain name for a customer changes, the old domain name cannot
+      be used to access the customer, but the customer's unique identifier (as
+      returned by the API) can always be used. We recommend storing the…
+  - name: subscription_id
+    type: text
+    description: >-
+      This is a required property. The `subscriptionId` is the subscription
+      identifier and is unique for each customer. Since a `subscriptionId` changes when a
+      subscription is updated, we recommend to not use this ID as a key for persistent data.
+      And the `subscriptionId` can be found using the retrieve a…
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Workspace Reseller API/subscriptions
+  connector: googleapis_com_reseller
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /apps/reseller/v1/customers/{{customer_id}}/subscriptions/{{subscription_id}}/startPaidService
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: reseller_subscriptions_suspend
+  name: reseller.subscriptions.suspend
+  description: "Suspends an active subscription. You can use this method to suspend a paid subscription that is currently in the `ACTIVE` state. * For `FLEXIBLE` subscriptions, billing is paused. * For `ANNUAL_MONTHLY_PAY` or `ANNUAL_YEARLY_PAY` subscriptions: * Suspending the subscription does not change the renewal date that was originally committed to. * A suspended subscription does not renew. If you activate the subscription after the original renewal date, a new annual subscription will be created, start…"
+  params:
+  - name: customer_id
+    type: text
+    description: >-
+      This can be either the customer's primary domain name or the customer's unique
+      identifier. If the domain name for a customer changes, the old domain name cannot
+      be used to access the customer, but the customer's unique identifier (as
+      returned by the API) can always be used. We recommend storing the…
+  - name: subscription_id
+    type: text
+    description: >-
+      This is a required property. The `subscriptionId` is the subscription
+      identifier and is unique for each customer. Since a `subscriptionId` changes when a
+      subscription is updated, we recommend to not use this ID as a key for persistent data.
+      And the `subscriptionId` can be found using the retrieve a…
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Workspace Reseller API/subscriptions
+  connector: googleapis_com_reseller
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /apps/reseller/v1/customers/{{customer_id}}/subscriptions/{{subscription_id}}/suspend
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: reseller_resellernotify_getwatchdetails
+  name: reseller.resellernotify.getwatchdetails
+  description: Returns all the details of the watch corresponding to the reseller.
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Google Workspace Reseller API/resellernotify
+  connector: googleapis_com_reseller
+  kind: http
+  request:
+    method: get
+    path: /apps/reseller/v1/resellernotify/getwatchdetails
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /serviceAccountEmailAddresses
+- key: reseller_resellernotify_register
+  name: reseller.resellernotify.register
+  description: Registers a Reseller for receiving notifications.
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: service_account_email_address
+    type: text
+    optional: true
+    description: The service account which will own the created Cloud-PubSub topic.
+  folder: Google Workspace Reseller API/resellernotify
+  connector: googleapis_com_reseller
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/reseller/v1/resellernotify/register
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      serviceAccountEmailAddress: "{{service_account_email_address}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: reseller_resellernotify_unregister
+  name: reseller.resellernotify.unregister
+  description: Unregisters a Reseller for receiving notifications.
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: service_account_email_address
+    type: text
+    optional: true
+    description: The service account which owns the Cloud-PubSub topic.
+  folder: Google Workspace Reseller API/resellernotify
+  connector: googleapis_com_reseller
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/reseller/v1/resellernotify/unregister
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      serviceAccountEmailAddress: "{{service_account_email_address}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: reseller_subscriptions_list
+  name: reseller.subscriptions.list
+  description: >-
+    Lists of subscriptions managed by the reseller. The list can be all
+    subscriptions, all of a customer's subscriptions, or all of a customer's transferable
+    subscriptions. Optionally, this method can filter the response by a
+    `customerNamePrefix`. For more information, see [manage
+    subscriptions](/admin-sdk/reseller/v1/how-tos/manage_subscriptions).
+  params:
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Google Workspace Reseller API/subscriptions
+  connector: googleapis_com_reseller
+  kind: http
+  request:
+    method: get
+    path: /apps/reseller/v1/subscriptions
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /subscriptions
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"

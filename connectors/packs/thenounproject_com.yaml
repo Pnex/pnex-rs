@@ -1,0 +1,276 @@
+key: thenounproject_com
+name: thenounproject.com
+version: "0.1.0"
+connectors:
+- name: thenounproject_com
+  kind: rest
+  host: api.thenounproject.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_collection_by_id
+  name: Get collection by id
+  description: Returns a single collection
+  params:
+  - name: id
+    type: integer
+    description: Collection id
+  folder: The Noun Project/collection
+  connector: thenounproject_com
+  kind: http
+  request:
+    method: get
+    path: /collection/{{id}}
+- key: get_collection_icons_by_id
+  name: Get collection icons by id
+  description: Returns a list of icons associated with a collection
+  params:
+  - name: id
+    type: integer
+    description: Collection id
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of results
+  - name: offset
+    type: integer
+    optional: true
+    description: Number of results to displace or skip over
+  - name: page
+    type: integer
+    optional: true
+    description: Number of results of limit length to displace or skip over
+  folder: The Noun Project/collection
+  connector: thenounproject_com
+  kind: http
+  request:
+    method: get
+    path: /collection/{{id}}/icons
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      page: "{{page}}"
+- key: get_collection_by_slug
+  name: Get collection by slug
+  description: Returns a single collection
+  params:
+  - name: slug
+    type: text
+    description: Collection slug
+  folder: The Noun Project/collection
+  connector: thenounproject_com
+  kind: http
+  request:
+    method: get
+    path: /collection/{{slug}}
+- key: get_collection_icons_by_slug
+  name: Get collection icons by slug
+  description: Returns a list of icons associated with a collection
+  params:
+  - name: slug
+    type: text
+    description: Collection slug
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of results
+  - name: offset
+    type: integer
+    optional: true
+    description: Number of results to displace or skip over
+  - name: page
+    type: integer
+    optional: true
+    description: Number of results of limit length to displace or skip over
+  folder: The Noun Project/collection
+  connector: thenounproject_com
+  kind: http
+  request:
+    method: get
+    path: /collection/{{slug}}/icons
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      page: "{{page}}"
+- key: get_all_collections
+  name: Get all collections
+  description: Return's a list of all collections
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of results
+  - name: offset
+    type: integer
+    optional: true
+    description: Number of results to displace or skip over
+  - name: page
+    type: integer
+    optional: true
+    description: Number of results of limit length to displace or skip over
+  folder: The Noun Project/collections
+  connector: thenounproject_com
+  kind: http
+  request:
+    method: get
+    path: /collections
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      page: "{{page}}"
+- key: get_icon_by_id
+  name: Get icon by id
+  description: Returns a single icon
+  params:
+  - name: id
+    type: integer
+    description: Icon id
+  folder: The Noun Project/icon
+  connector: thenounproject_com
+  kind: http
+  request:
+    method: get
+    path: /icon/{{id}}
+- key: get_icon_by_term
+  name: Get icon by term
+  description: Returns a single icon
+  params:
+  - name: term
+    type: text
+    description: Icon term
+  folder: The Noun Project/icon
+  connector: thenounproject_com
+  kind: http
+  request:
+    method: get
+    path: /icon/{{term}}
+- key: get_recent_icons
+  name: Get recent icons
+  description: Returns list of most recently uploaded icons
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of results
+  - name: offset
+    type: integer
+    optional: true
+    description: Number of results to displace or skip over
+  - name: page
+    type: integer
+    optional: true
+    description: Number of results of limit length to displace or skip over
+  folder: The Noun Project/icons
+  connector: thenounproject_com
+  kind: http
+  request:
+    method: get
+    path: /icons/recent_uploads
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      page: "{{page}}"
+- key: get_icons_by_term
+  name: Get icons by term
+  description: Returns a list of icons
+  params:
+  - name: term
+    type: text
+    description: Icon term
+  - name: limit_to_public_domain
+    type: integer
+    optional: true
+    description: Limit results to public domain icons only
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of results
+  - name: offset
+    type: integer
+    optional: true
+    description: Number of results to displace or skip over
+  - name: page
+    type: integer
+    optional: true
+    description: Number of results of limit length to displace or skip over
+  folder: The Noun Project/icons
+  connector: thenounproject_com
+  kind: http
+  request:
+    method: get
+    path: /icons/{{term}}
+    query:
+      limit: "{{limit}}"
+      limit_to_public_domain: "{{limit_to_public_domain}}"
+      offset: "{{offset}}"
+      page: "{{page}}"
+- key: get_api_quota_status
+  name: Get api quota status
+  description: Returns current oauth usage and limits
+  folder: The Noun Project/oauth
+  connector: thenounproject_com
+  kind: http
+  request:
+    method: get
+    path: /oauth/usage
+- key: get_user_collections
+  name: Get user collections
+  description: Returns a list of collections associated with a user
+  params:
+  - name: user_id
+    type: integer
+    description: User id
+  folder: The Noun Project/user
+  connector: thenounproject_com
+  kind: http
+  request:
+    method: get
+    path: /user/{{user_id}}/collections
+- key: get_user_collection
+  name: Get user collection
+  description: Returns a single collection associated with a user
+  params:
+  - name: user_id
+    type: integer
+    description: User id
+  - name: slug
+    type: text
+    description: Collection slug
+  folder: The Noun Project/user
+  connector: thenounproject_com
+  kind: http
+  request:
+    method: get
+    path: /user/{{user_id}}/collections/{{slug}}
+- key: get_user_uploads_with_user
+  name: Get user uploads with user
+  description: Returns a list of uploads associated with a user
+  params:
+  - name: username
+    type: text
+    description: Username
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of results
+  - name: offset
+    type: integer
+    optional: true
+    description: Number of results to displace or skip over
+  - name: page
+    type: integer
+    optional: true
+    description: Number of results of limit length to displace or skip over
+  folder: The Noun Project/user
+  connector: thenounproject_com
+  kind: http
+  request:
+    method: get
+    path: /user/{{username}}/uploads
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      page: "{{page}}"

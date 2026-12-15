@@ -1,0 +1,138 @@
+key: azure_com_security_adaptivenetworkhardenings
+name: azure.com:security-adaptiveNetworkHardenings
+version: "0.1.0"
+connectors:
+- name: azure_com_security_adaptivenetworkhardenings
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: adaptive_network_hardenings_list_by_extended_resource
+  name: AdaptiveNetworkHardenings_ListByExtendedResource
+  description: >-
+    Gets a list of Adaptive Network Hardenings resources in scope of an extended
+    resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: resource_namespace
+    type: text
+    description: The Namespace of the resource.
+  - name: resource_type
+    type: text
+    description: The type of the resource.
+  - name: resource_name
+    type: text
+    description: Name of the resource.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/AdaptiveNetworkHardenings
+  connector: azure_com_security_adaptivenetworkhardenings
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/{{resource_namespace}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.Security/adaptiveNetworkHardenings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: adaptive_network_hardenings_get
+  name: AdaptiveNetworkHardenings_Get
+  description: Gets a single Adaptive Network Hardening resource
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: resource_namespace
+    type: text
+    description: The Namespace of the resource.
+  - name: resource_type
+    type: text
+    description: The type of the resource.
+  - name: resource_name
+    type: text
+    description: Name of the resource.
+  - name: adaptive_network_hardening_resource_name
+    type: text
+    description: The name of the Adaptive Network Hardening resource.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/AdaptiveNetworkHardenings
+  connector: azure_com_security_adaptivenetworkhardenings
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/{{resource_namespace}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.Security/adaptiveNetworkHardenings/{{adaptive_network_hardening_resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: adaptive_network_hardenings_enforce
+  name: AdaptiveNetworkHardenings_Enforce
+  description: Enforces the given rules on the NSG(s) listed in the request
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: resource_namespace
+    type: text
+    description: The Namespace of the resource.
+  - name: resource_type
+    type: text
+    description: The type of the resource.
+  - name: resource_name
+    type: text
+    description: Name of the resource.
+  - name: adaptive_network_hardening_resource_name
+    type: text
+    description: The name of the Adaptive Network Hardening resource.
+  - name: adaptive_network_hardening_enforce_action
+    type: choice
+    values:
+    - enforce
+    description: Enforces the given rules on the NSG(s) listed in the request
+  - name: network_security_groups
+    type: json
+    description: >-
+      The Azure resource IDs of the effective network security groups that will be
+      updated with the created security rules from the Adaptive Network Hardening rules
+  - name: rules
+    type: json
+    description: The rules to enforce
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/AdaptiveNetworkHardenings
+  connector: azure_com_security_adaptivenetworkhardenings
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/{{resource_namespace}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.Security/adaptiveNetworkHardenings/{{adaptive_network_hardening_resource_name}}/{{adaptive_network_hardening_enforce_action}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      networkSecurityGroups: "{{network_security_groups}}"
+      rules: "{{rules}}"

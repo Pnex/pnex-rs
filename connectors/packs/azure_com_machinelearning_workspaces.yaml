@@ -1,0 +1,239 @@
+key: azure_com_machinelearning_workspaces
+name: azure.com:machinelearning-workspaces
+version: "0.1.0"
+connectors:
+- name: azure_com_machinelearning_workspaces
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available Azure Machine Learning Studio REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: Machine Learning Workspaces Management Client/Operation
+  connector: azure_com_machinelearning_workspaces
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.MachineLearning/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workspaces_list
+  name: Workspaces_List
+  description: >-
+    Lists all the available machine learning workspaces under the specified
+    subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: Machine Learning Workspaces Management Client/Workspaces
+  connector: azure_com_machinelearning_workspaces
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.MachineLearning/workspaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workspaces_list_by_resource_group
+  name: Workspaces_ListByResourceGroup
+  description: >-
+    Lists all the available machine learning workspaces under the specified
+    resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the machine learning workspace belongs.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: Machine Learning Workspaces Management Client/Workspaces
+  connector: azure_com_machinelearning_workspaces
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/workspaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workspaces_get
+  name: Workspaces_Get
+  description: Gets the properties of the specified machine learning workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the machine learning workspace belongs.
+  - name: workspace_name
+    type: text
+    description: The name of the machine learning workspace.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: Machine Learning Workspaces Management Client/Workspaces
+  connector: azure_com_machinelearning_workspaces
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/workspaces/{{workspace_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workspaces_create_or_update
+  name: Workspaces_CreateOrUpdate
+  description: Creates or updates a workspace with the specified parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the machine learning workspace belongs.
+  - name: workspace_name
+    type: text
+    description: The name of the machine learning workspace.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: Machine Learning Workspaces Management Client/Workspaces
+  connector: azure_com_machinelearning_workspaces
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/workspaces/{{workspace_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workspaces_update
+  name: Workspaces_Update
+  description: Updates a machine learning workspace with the specified parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the machine learning workspace belongs.
+  - name: workspace_name
+    type: text
+    description: The name of the machine learning workspace.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: Machine Learning Workspaces Management Client/Workspaces
+  connector: azure_com_machinelearning_workspaces
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/workspaces/{{workspace_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workspaces_delete
+  name: Workspaces_Delete
+  description: Deletes a machine learning workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the machine learning workspace belongs.
+  - name: workspace_name
+    type: text
+    description: The name of the machine learning workspace.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: Machine Learning Workspaces Management Client/Workspaces
+  connector: azure_com_machinelearning_workspaces
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/workspaces/{{workspace_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workspaces_list_workspace_keys
+  name: Workspaces_ListWorkspaceKeys
+  description: List the authorization keys associated with this workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the machine learning workspace belongs.
+  - name: workspace_name
+    type: text
+    description: The name of the machine learning workspace.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: Machine Learning Workspaces Management Client/Workspaces
+  connector: azure_com_machinelearning_workspaces
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/workspaces/{{workspace_name}}/listWorkspaceKeys
+    query:
+      api-version: "{{api_version}}"
+- key: workspaces_resync_storage_keys
+  name: Workspaces_ResyncStorageKeys
+  description: Resync storage keys associated with this workspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the machine learning workspace belongs.
+  - name: workspace_name
+    type: text
+    description: The name of the machine learning workspace.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: Machine Learning Workspaces Management Client/Workspaces
+  connector: azure_com_machinelearning_workspaces
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/workspaces/{{workspace_name}}/resyncStorageKeys
+    query:
+      api-version: "{{api_version}}"

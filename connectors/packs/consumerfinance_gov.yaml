@@ -1,0 +1,77 @@
+key: consumerfinance_gov
+name: consumerfinance.gov
+version: "0.1.0"
+connectors:
+- name: consumerfinance_gov
+  kind: rest
+  host: api.consumerfinance.gov
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_datasets
+  name: Get a list of all datasets.
+  folder: The Consumer Financial Protection Bureau/data
+  connector: consumerfinance_gov
+  kind: http
+  request:
+    method: get
+    path: /data
+- key: get_dataset_hmda
+  name: Get metadata for this dataset.
+  folder: The Consumer Financial Protection Bureau/hmda
+  connector: consumerfinance_gov
+  kind: http
+  request:
+    method: get
+    path: /data/hmda
+- key: get_concept_hmda
+  name: Get information about a particular concept in this dataset.
+  params:
+  - name: concept
+    type: text
+    description: Name of concept
+  folder: The Consumer Financial Protection Bureau/hmda
+  connector: consumerfinance_gov
+  kind: http
+  request:
+    method: get
+    path: /data/hmda/concept/{{concept}}
+- key: query_slice_hmda
+  name: Query a slice in this dataset.
+  params:
+  - name: slice
+    type: text
+    description: Name of slice
+  folder: The Consumer Financial Protection Bureau/hmda
+  connector: consumerfinance_gov
+  kind: http
+  request:
+    method: get
+    path: /data/hmda/slice/{{slice}}
+- key: get_slice_metadata_hmda
+  name: Get the metadata for a slice in this dataset.
+  params:
+  - name: slice
+    type: text
+    description: Name of slice
+  folder: The Consumer Financial Protection Bureau/hmda
+  connector: consumerfinance_gov
+  kind: http
+  request:
+    method: get
+    path: /data/hmda/slice/{{slice}}/metadata
+- key: get_dataset
+  name: Get metadata about a dataset.
+  params:
+  - name: dataset
+    type: text
+    description: Name of dataset
+  folder: The Consumer Financial Protection Bureau/data
+  connector: consumerfinance_gov
+  kind: http
+  request:
+    method: get
+    path: /data/{{dataset}}

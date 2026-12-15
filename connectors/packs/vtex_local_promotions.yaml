@@ -1,0 +1,529 @@
+key: vtex_local_promotions
+name: vtex.local:Promotions-
+version: "0.1.0"
+connectors:
+- name: vtex_local_promotions
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-VTEX-API-AppKey
+queries:
+- key: usagenotification
+  name: Usage notification
+  description: Usage notification
+  params:
+  - name: account_id
+    type: text
+  - name: calculator_ids
+    type: json
+  - name: coupon
+    type: text
+  - name: items_count
+    type: integer
+  - name: order_id
+    type: text
+  - name: profile_id
+    type: text
+  - name: used
+    type: json
+  folder: Promotions & Taxes API/Notifications
+  connector: vtex_local_promotions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rnb/pub/notifications
+    body:
+      accountId: "{{account_id}}"
+      calculatorIds: "{{calculator_ids}}"
+      coupon: "{{coupon}}"
+      itemsCount: "{{items_count}}"
+      orderId: "{{order_id}}"
+      profileId: "{{profile_id}}"
+      used: "{{used}}"
+- key: get_archived_promotions
+  name: List Archived Promotions
+  description: Lists all archived promotions.
+  folder: Promotions & Taxes API/Promotions and Taxes
+  connector: vtex_local_promotions
+  kind: http
+  request:
+    method: get
+    path: /api/rnb/pvt/archive/benefits/calculatorConfiguration
+  records: /items
+- key: archive_promotion
+  name: Archive Promotion or Tax
+  description: Archives a Promotion or Tax by its ID.
+  params:
+  - name: id_calculator_configuration
+    type: text
+    description: Promotion ID or tax ID.
+  folder: Promotions & Taxes API/Promotions and Taxes
+  connector: vtex_local_promotions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rnb/pvt/archive/calculatorConfiguration/{{id_calculator_configuration}}
+- key: getarchivedbycouponcode
+  name: Get archived coupon by coupon code
+  description: Retrieves a specific archived coupon by its coupon code.
+  params:
+  - name: coupon_code
+    type: text
+    description: Coupon Code
+  folder: Promotions & Taxes API/Coupons
+  connector: vtex_local_promotions
+  kind: http
+  request:
+    method: get
+    path: /api/rnb/pvt/archive/coupon/{{coupon_code}}
+- key: archivebycouponcode
+  name: Archive coupon by coupon code
+  description: Archives a specifc coupon by its coupon code.
+  params:
+  - name: coupon_code
+    type: text
+    description: Coupon Code
+  folder: Promotions & Taxes API/Coupons
+  connector: vtex_local_promotions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rnb/pvt/archive/coupon/{{coupon_code}}
+- key: get_archived_taxes
+  name: List Archived Taxes
+  description: Lists all archived taxes.
+  folder: Promotions & Taxes API/Promotions and Taxes
+  connector: vtex_local_promotions
+  kind: http
+  request:
+    method: get
+    path: /api/rnb/pvt/archive/taxes/calculatorConfiguration
+  records: /items
+- key: get_all_benefits
+  name: Get All Promotions
+  description: >-
+    Retrieves all promotions from an account. > 📘 Onboarding guide > > Check the
+    new [Promotions onboarding
+    guide](https://developers.vtex.com/vtex-rest-api/docs/promotions-overview). We created this guide to improve the onboarding experience
+    for developers at VTEX. It assembles all documentation on our Developer Portal
+    about the Promotions and is organized by focusing on the developer's journey.
+  folder: Promotions & Taxes API/Promotions and Taxes
+  connector: vtex_local_promotions
+  kind: http
+  request:
+    method: get
+    path: /api/rnb/pvt/benefits/calculatorconfiguration
+  records: /items
+- key: create_or_update_calculator_configuration
+  name: Create or Update Promotion or Tax
+  description: >-
+    Creates or updates a specific Promotion by its Promotion ID or a specific Tax
+    by its Tax ID.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: absoluteShippingDiscountValue, accumulateWithManualPrice, activateGiftsMultiplier, activeDaysOfWeek, affiliates, applyToAllShippings, areSalesChannelIdsExclusive, beginDateUtc, brands, brandsAreInclusive, campaigns, cardIssuers, categories, categoriesAreInclusive, clusterExpressions, collections, collections1BuyTogether, collections2BuyTogether, collectionsIsInclusive, compareListPriceAndPrice, conditionsIds, coupon, cumulative, daysAgoOfPurchases, description, disableDeal, discountType, enableBuyTogetherPerSku, endDateUtc, firstBuyIsProfileOptimistic, giftListTypes, idCalculatorConfiguration, idSeller, idSellerIsInclusive, idsSalesChannel, installment, isActive, isArchived, isDifferentListPriceAndPrice, isFeatured, isFirstBuy, isMinMaxInstallments, isSlaSelected, itemMaxPrice, itemMinPrice, lastModified, listSku1BuyTogether, listSku2BuyTogether, marketingTags, marketingTagsAreNotInclusive, maxInstallment, maxNumberOfAffectedItems, maxNumberOfAffectedItemsGroupKey…"
+  folder: Promotions & Taxes API/Promotions and Taxes
+  connector: vtex_local_promotions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rnb/pvt/calculatorconfiguration
+    body: "{{body}}"
+- key: getcampaignaudiences
+  name: Get all campaign audiences
+  description: Retrieves a list of all campaign audiences and their respective configurations.
+  folder: Promotions & Taxes API/Campaign Audiences
+  connector: vtex_local_promotions
+  kind: http
+  request:
+    method: get
+    path: /api/rnb/pvt/campaignConfiguration
+- key: setcampaignconfiguration
+  name: Create campaign audience
+  description: Creates a new campaign audience.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: beginDateUtc, endDateUtc, id, isActive, isAndOperator, isArchived, lastModified, name, targetConfigurations."
+  folder: Promotions & Taxes API/Campaign Audiences
+  connector: vtex_local_promotions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rnb/pvt/campaignConfiguration
+    body: "{{body}}"
+- key: getcampaignconfiguration
+  name: Get campaign audience configuration
+  description: >-
+    Retrieves a specific campaign audience configuration by its ID. This API uses
+    the campaign ID, not the campaign name.
+  params:
+  - name: campaign_id
+    type: text
+    description: Campaign audience unique identifier.
+  folder: Promotions & Taxes API/Campaign Audiences
+  connector: vtex_local_promotions
+  kind: http
+  request:
+    method: get
+    path: /api/rnb/pvt/campaignConfiguration/{{campaign_id}}
+- key: getall
+  name: Get all coupons
+  description: "> Check the new [Promotions onboarding guide](https://developers.vtex.com/vtex-rest-api/docs/promotions-overview). We created this guide to improve the onboarding experience for developers at VTEX. It assembles all documentation on our Developer Portal about Promotions and is organized by focusing on the developer's journey. Retrieves all coupons from an account."
+  folder: Promotions & Taxes API/Coupons
+  connector: vtex_local_promotions
+  kind: http
+  request:
+    method: get
+    path: /api/rnb/pvt/coupon
+- key: update
+  name: Update coupon
+  description: Updates information of a specific coupon.
+  params:
+  - name: coupon_code
+    type: text
+    description: Coupon code.
+  - name: expiration_interval_per_use
+    type: text
+    description: Coupon expiration interval per use.
+  - name: is_archived
+    type: json
+    description: Defines if the coupon is archived (`true`) or not (`false`).
+  - name: max_items_per_client
+    type: integer
+    description: Maximum items per client that the coupon can be applied.
+  - name: utm_campaign
+    type: text
+    description: UTM campaign code.
+  - name: utm_source
+    type: text
+    description: UTM source code.
+  folder: Promotions & Taxes API/Coupons
+  connector: vtex_local_promotions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rnb/pvt/coupon
+    body:
+      couponCode: "{{coupon_code}}"
+      expirationIntervalPerUse: "{{expiration_interval_per_use}}"
+      isArchived: "{{is_archived}}"
+      maxItemsPerClient: "{{max_items_per_client}}"
+      utmCampaign: "{{utm_campaign}}"
+      utmSource: "{{utm_source}}"
+- key: post_api_rnb_pvt_coupon
+  name: Create coupon
+  description: Creates a single new coupon.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: couponCode, expirationIntervalPerUse, maxItemsPerClient, utmSource. Optional: utmCampaign."
+  folder: Promotions & Taxes API/Coupons
+  connector: vtex_local_promotions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rnb/pvt/coupon/
+    body: "{{body}}"
+- key: getusage
+  name: Get coupon usage
+  description: Retrieves information about the coupon usage.
+  params:
+  - name: coupon_code
+    type: text
+    description: Coupon Code
+  folder: Promotions & Taxes API/Coupons
+  connector: vtex_local_promotions
+  kind: http
+  request:
+    method: get
+    path: /api/rnb/pvt/coupon/usage/{{coupon_code}}
+- key: getbycouponcode
+  name: Get coupon by coupon code
+  description: Retrieves a specific coupon by its coupon code.
+  params:
+  - name: coupon_code
+    type: text
+    description: Coupon Code
+  folder: Promotions & Taxes API/Coupons
+  connector: vtex_local_promotions
+  kind: http
+  request:
+    method: get
+    path: /api/rnb/pvt/coupon/{{coupon_code}}
+- key: massive_generation
+  name: Coupon Massive Generation
+  description: Generates a massive amount of coupons
+  params:
+  - name: coupon_code
+    type: text
+    description: Coupon code.
+  - name: expiration_interval_per_use
+    type: text
+    description: Coupon expiration interval per use.
+  - name: max_items_per_client
+    type: integer
+    description: Defines if the coupon is archived (`true`) or not (`false`).
+  - name: utm_campaign
+    type: text
+    description: UTM campaign code.
+  - name: utm_source
+    type: text
+    description: UTM source code.
+  - name: quantity
+    type: integer
+    description: Quantity of coupons to generate
+  folder: Promotions & Taxes API/Coupons
+  connector: vtex_local_promotions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rnb/pvt/coupons
+    query:
+      quantity: "{{quantity}}"
+    body:
+      couponCode: "{{coupon_code}}"
+      expirationIntervalPerUse: "{{expiration_interval_per_use}}"
+      maxItemsPerClient: "{{max_items_per_client}}"
+      utmCampaign: "{{utm_campaign}}"
+      utmSource: "{{utm_source}}"
+- key: post_api_rnb_pvt_multiple_coupons
+  name: Create multiple coupons
+  description: >-
+    Creates multiple coupons with different coupon codes. This endpoint has a
+    throttling of 60 requests per minute.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Promotions & Taxes API/Coupons
+  connector: vtex_local_promotions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rnb/pvt/multiple-coupons
+    body: "{{body}}"
+- key: get_all_taxes
+  name: Get All Taxes
+  description: Retrieves all taxes from an account.
+  folder: Promotions & Taxes API/Promotions and Taxes
+  connector: vtex_local_promotions
+  kind: http
+  request:
+    method: get
+    path: /api/rnb/pvt/taxes/calculatorconfiguration
+  records: /items
+- key: unarchive_promotion
+  name: Unarchive Promotion or Tax
+  description: Unarchives a Promotion or Tax by its ID.
+  params:
+  - name: id_calculator_configuration
+    type: text
+    description: Promotion ID or tax ID.
+  folder: Promotions & Taxes API/Promotions and Taxes
+  connector: vtex_local_promotions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rnb/pvt/unarchive/calculatorConfiguration/{{id_calculator_configuration}}
+- key: unarchivebycouponcode
+  name: Unarchive coupon by coupon code
+  description: Unarchives a specifc coupon by its coupon code.
+  params:
+  - name: coupon_code
+    type: text
+    description: Coupon Code
+  folder: Promotions & Taxes API/Coupons
+  connector: vtex_local_promotions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rnb/pvt/unarchive/coupon/{{coupon_code}}
+- key: saveprice
+  name: Save Price
+  description: >-
+    Save price. > If your account is using Pricing v2, you should avoid using these
+    routes. Please refer directly to the [Pricing v2
+    API](https://documenter.getpostman.com/view/101975/vtex-pricing-api/6YsWxKT)
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: an
+    type: text
+  folder: Promotions & Taxes API/Prices (Legacy - v1)
+  connector: vtex_local_promotions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /price-sheet
+    query:
+      an: "{{an}}"
+    body: "{{body}}"
+- key: getallpaged
+  name: Get all paged prices
+  description: >-
+    Get all paged prices. > If your account is using Pricing v2, you should avoid
+    using these routes. Please refer directly to the [Pricing v2
+    API](https://documenter.getpostman.com/view/101975/vtex-pricing-api/6YsWxKT)
+  params:
+  - name: page
+    type: text
+  - name: page_size
+    type: text
+  - name: an
+    type: text
+  folder: Promotions & Taxes API/Prices (Legacy - v1)
+  connector: vtex_local_promotions
+  kind: http
+  request:
+    method: get
+    path: /price-sheet/all/{{page}}/{{page_size}}
+    query:
+      an: "{{an}}"
+- key: pricebycontext
+  name: Get Price by context
+  description: >-
+    Get price by context. > If your account is using Pricing v2, you should avoid
+    using these routes. Please refer directly to the [Pricing v2
+    API](https://documenter.getpostman.com/view/101975/vtex-pricing-api/6YsWxKT)
+  params:
+  - name: id
+    type: integer
+  - name: item_id
+    type: integer
+  - name: sales_channel
+    type: integer
+  - name: seller_id
+    type: text
+  - name: valid_from
+    type: text
+  - name: valid_to
+    type: text
+  - name: an
+    type: text
+  folder: Promotions & Taxes API/Prices (Legacy - v1)
+  connector: vtex_local_promotions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /price-sheet/context
+    query:
+      an: "{{an}}"
+    body:
+      id: "{{id}}"
+      itemId: "{{item_id}}"
+      salesChannel: "{{sales_channel}}"
+      sellerId: "{{seller_id}}"
+      validFrom: "{{valid_from}}"
+      validTo: "{{valid_to}}"
+- key: pricebysku_id
+  name: Get Price by SKU ID
+  description: >-
+    Price by SKU ID > If your account is using Pricing v2, you should avoid using
+    these routes. Please refer directly to the [Pricing v2
+    API](https://developers.vtex.com/docs/api-reference/pricing-api)
+  params:
+  - name: sku_id
+    type: text
+  - name: an
+    type: text
+  folder: Promotions & Taxes API/Prices (Legacy - v1)
+  connector: vtex_local_promotions
+  kind: http
+  request:
+    method: get
+    path: /price-sheet/{{sku_id}}
+    query:
+      an: "{{an}}"
+- key: deletebysku_id
+  name: Delete Price by SKU Id
+  description: >-
+    Delete all prices from an SKU. > If your account is using Pricing v2, you
+    should avoid using these routes. Please refer directly to the [Pricing v2
+    API](https://documenter.getpostman.com/view/101975/vtex-pricing-api/6YsWxKT)
+  params:
+  - name: sku_id
+    type: text
+  - name: an
+    type: text
+  folder: Promotions & Taxes API/Prices (Legacy - v1)
+  connector: vtex_local_promotions
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /price-sheet/{{sku_id}}
+    query:
+      an: "{{an}}"
+- key: pricebysku_idandtrade_policy
+  name: Get Price by SKU ID and Trade Policy
+  description: >-
+    Retrieve price by SKU ID and Trade Policy. > If your account is using Pricing
+    v2, you should avoid using these routes. Please refer directly to the [Pricing v2
+    API](https://documenter.getpostman.com/view/101975/vtex-pricing-api/6YsWxKT)
+  params:
+  - name: sku_id
+    type: text
+  - name: trade_policy
+    type: text
+  - name: an
+    type: text
+  folder: Promotions & Taxes API/Prices (Legacy - v1)
+  connector: vtex_local_promotions
+  kind: http
+  request:
+    method: get
+    path: /price-sheet/{{sku_id}}/{{trade_policy}}
+    query:
+      an: "{{an}}"
+- key: calculatediscountsandtaxes_bundles
+  name: Calculate discounts and taxes (Bundles)
+  description: Calculate discounts and taxes
+  params:
+  - name: is_shopping_cart
+    type: json
+  - name: items
+    type: json
+  - name: origin
+    type: text
+  - name: params
+    type: json
+  - name: profile_id
+    type: text
+  - name: sales_channel
+    type: text
+  folder: Promotions & Taxes API/Bundles
+  connector: vtex_local_promotions
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pub/bundles
+    body:
+      isShoppingCart: "{{is_shopping_cart}}"
+      items: "{{items}}"
+      origin: "{{origin}}"
+      params: "{{params}}"
+      profileId: "{{profile_id}}"
+      salesChannel: "{{sales_channel}}"

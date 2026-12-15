@@ -1,0 +1,97 @@
+key: azure_com_security_allowedconnections
+name: azure.com:security-allowedConnections
+version: "0.1.0"
+connectors:
+- name: azure_com_security_allowedconnections
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: allowed_connections_list
+  name: AllowedConnections_List
+  description: Gets the list of all possible traffic between resources for the subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/AllowedConnections
+  connector: azure_com_security_allowedconnections
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/allowedConnections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: allowed_connections_list_by_home_region
+  name: AllowedConnections_ListByHomeRegion
+  description: >-
+    Gets the list of all possible traffic between resources for the subscription
+    and location.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: asc_location
+    type: text
+    description: >-
+      The location where ASC stores the data of the subscription. can be retrieved
+      from Get locations
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/AllowedConnections
+  connector: azure_com_security_allowedconnections
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/locations/{{asc_location}}/allowedConnections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: allowed_connections_get
+  name: AllowedConnections_Get
+  description: >-
+    Gets the list of all possible traffic between resources for the subscription
+    and location, based on connection type.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: asc_location
+    type: text
+    description: >-
+      The location where ASC stores the data of the subscription. can be retrieved
+      from Get locations
+  - name: connection_type
+    type: choice
+    values:
+    - Internal
+    - External
+    description: The type of allowed connections (Internal, External)
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/AllowedConnections
+  connector: azure_com_security_allowedconnections
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/locations/{{asc_location}}/allowedConnections/{{connection_type}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,1450 @@
+key: mandrillapp_com
+name: mandrillapp.com
+version: "0.1.0"
+connectors:
+- name: mandrillapp_com
+  kind: rest
+  host: mandrillapp.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/1.0
+    auth: none
+queries:
+- key: post_exports_activity_json
+  name: post_exports_activity_json
+  description: "Begins an export of your activity history. The activity will be exported to a zip archive containing a single file named activity.csv in the same format as you would be able to export from your account's activity view. It includes the following fields: Date, Email Address, Sender, Subject, Status, Tags, Opens, Clicks, Bounce Detail. If you have configured any custom metadata fields, they will be included in the exported data."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: api_keys, date_from, date_to, key, notify_email, senders, states, tags."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /exports/activity.json
+    body: "{{body}}"
+- key: post_exports_info_json
+  name: post_exports_info_json
+  description: >-
+    Returns information about an export job. If the export job's state is
+    'complete', the returned data will include a URL you can use to fetch the results. Every
+    export job produces a zip archive, but the format of the archive is distinct for
+    each job type. The api calls that initiate exports include more details about the
+    output format for that job type.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /exports/info.json
+    body: "{{body}}"
+- key: post_exports_list_json
+  name: post_exports_list_json
+  description: Returns a list of your exports.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /exports/list.json
+    body: "{{body}}"
+- key: post_exports_rejects_json
+  name: post_exports_rejects_json
+  description: "Begins an export of your rejection blacklist. The blacklist will be exported to a zip archive containing a single file named rejects.csv that includes the following fields: email, reason, detail, created_at, expires_at, last_event_at, expires_at."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, notify_email."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /exports/rejects.json
+    body: "{{body}}"
+- key: post_exports_whitelist_json
+  name: post_exports_whitelist_json
+  description: "Begins an export of your rejection whitelist. The whitelist will be exported to a zip archive containing a single file named whitelist.csv that includes the following fields: email, detail, created_at."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, notify_email."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /exports/whitelist.json
+    body: "{{body}}"
+- key: post_inbound_add_domain_json
+  name: post_inbound_add_domain_json
+  description: Add an inbound domain to your account
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inbound/add-domain.json
+    body: "{{body}}"
+- key: post_inbound_add_route_json
+  name: post_inbound_add_route_json
+  description: Add a new mailbox route to an inbound domain
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, key, pattern, url."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inbound/add-route.json
+    body: "{{body}}"
+- key: post_inbound_check_domain_json
+  name: post_inbound_check_domain_json
+  description: >-
+    Check the MX settings for an inbound domain. The domain must have already been
+    added with the add-domain call
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inbound/check-domain.json
+    body: "{{body}}"
+- key: post_inbound_delete_domain_json
+  name: post_inbound_delete_domain_json
+  description: >-
+    Delete an inbound domain from the account. All mail will stop routing for this
+    domain immediately.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inbound/delete-domain.json
+    body: "{{body}}"
+- key: post_inbound_delete_route_json
+  name: post_inbound_delete_route_json
+  description: Delete an existing inbound mailbox route
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inbound/delete-route.json
+    body: "{{body}}"
+- key: post_inbound_domains_json
+  name: post_inbound_domains_json
+  description: List the domains that have been configured for inbound delivery
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inbound/domains.json
+    body: "{{body}}"
+- key: post_inbound_routes_json
+  name: post_inbound_routes_json
+  description: List the mailbox routes defined for an inbound domain
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inbound/routes.json
+    body: "{{body}}"
+- key: post_inbound_send_raw_json
+  name: post_inbound_send_raw_json
+  description: >-
+    Take a raw MIME document destined for a domain with inbound domains set up, and
+    send it to the inbound hook exactly as if it had been sent over SMTP
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_address, helo, key, mail_from, raw_message, to."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inbound/send-raw.json
+    body: "{{body}}"
+- key: post_inbound_update_route_json
+  name: post_inbound_update_route_json
+  description: >-
+    Update the pattern or webhook of an existing inbound mailbox route. If null is
+    provided for any fields, the values will remain unchanged.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, key, pattern, url."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inbound/update-route.json
+    body: "{{body}}"
+- key: post_ips_cancel_warmup_json
+  name: post_ips_cancel_warmup_json
+  description: Cancels the warmup process for a dedicated IP.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ip, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ips/cancel-warmup.json
+    body: "{{body}}"
+- key: post_ips_check_custom_dns_json
+  name: post_ips_check_custom_dns_json
+  description: >-
+    Tests whether a domain name is valid for use as the custom reverse DNS for a
+    dedicated IP.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, ip, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ips/check-custom-dns.json
+    body: "{{body}}"
+- key: post_ips_create_pool_json
+  name: post_ips_create_pool_json
+  description: >-
+    Creates a pool and returns it. If a pool already exists with this name, no
+    action will be performed.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, pool."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ips/create-pool.json
+    body: "{{body}}"
+- key: post_ips_delete_pool_json
+  name: post_ips_delete_pool_json
+  description: >-
+    Deletes a pool. A pool must be empty before you can delete it, and you cannot
+    delete your default pool.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, pool."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ips/delete-pool.json
+    body: "{{body}}"
+- key: post_ips_delete_json
+  name: post_ips_delete_json
+  description: Deletes a dedicated IP. This is permanent and cannot be undone.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ip, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ips/delete.json
+    body: "{{body}}"
+- key: post_ips_info_json
+  name: post_ips_info_json
+  description: Retrieves information about a single dedicated ip.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ip, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ips/info.json
+    body: "{{body}}"
+- key: post_ips_list_pools_json
+  name: post_ips_list_pools_json
+  description: Lists your dedicated IP pools.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ips/list-pools.json
+    body: "{{body}}"
+- key: post_ips_list_json
+  name: post_ips_list_json
+  description: Lists your dedicated IPs.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ips/list.json
+    body: "{{body}}"
+- key: post_ips_pool_info_json
+  name: post_ips_pool_info_json
+  description: Describes a single dedicated IP pool.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, pool."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ips/pool-info.json
+    body: "{{body}}"
+- key: post_ips_provision_json
+  name: post_ips_provision_json
+  description: >-
+    Requests an additional dedicated IP for your account. Accounts may have one
+    outstanding request at any time, and provisioning requests are processed within 24
+    hours.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, pool, warmup."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ips/provision.json
+    body: "{{body}}"
+- key: post_ips_set_custom_dns_json
+  name: post_ips_set_custom_dns_json
+  description: Configures the custom DNS name for a dedicated IP.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, ip, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ips/set-custom-dns.json
+    body: "{{body}}"
+- key: post_ips_set_pool_json
+  name: post_ips_set_pool_json
+  description: Moves a dedicated IP to a different pool.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: create_pool, ip, key, pool."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ips/set-pool.json
+    body: "{{body}}"
+- key: post_ips_start_warmup_json
+  name: post_ips_start_warmup_json
+  description: >-
+    Begins the warmup process for a dedicated IP. During the warmup process,
+    Mandrill will gradually increase the percentage of your mail that is sent over the
+    warming-up IP, over a period of roughly 30 days. The rest of your mail will be sent
+    over shared IPs or other dedicated IPs in the same pool.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ip, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ips/start-warmup.json
+    body: "{{body}}"
+- key: post_messages_cancel_scheduled_json
+  name: post_messages_cancel_scheduled_json
+  description: Cancels a scheduled email.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/cancel-scheduled.json
+    body: "{{body}}"
+- key: post_messages_content_json
+  name: post_messages_content_json
+  description: Get the full content of a recently sent message
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/content.json
+    body: "{{body}}"
+- key: post_messages_info_json
+  name: post_messages_info_json
+  description: Get the information for a single recently sent message
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/info.json
+    body: "{{body}}"
+- key: post_messages_list_scheduled_json
+  name: post_messages_list_scheduled_json
+  description: Queries your scheduled emails by sender or recipient, or both.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, to."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/list-scheduled.json
+    body: "{{body}}"
+- key: post_messages_parse_json
+  name: post_messages_parse_json
+  description: >-
+    Parse the full MIME document for an email message, returning the content of the
+    message broken into its constituent pieces
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, raw_message."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/parse.json
+    body: "{{body}}"
+- key: post_messages_reschedule_json
+  name: post_messages_reschedule_json
+  description: Reschedules a scheduled email.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, key, send_at."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/reschedule.json
+    body: "{{body}}"
+- key: post_messages_search_time_series_json
+  name: post_messages_search_time_series_json
+  description: >-
+    Search the content of recently sent messages and return the aggregated hourly
+    stats for matching messages
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: date_from, date_to, key, query, senders, tags."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/search-time-series.json
+    body: "{{body}}"
+- key: post_messages_search_json
+  name: post_messages_search_json
+  description: >-
+    Search the content of recently sent messages and optionally narrow by date
+    range, tags and senders. This method may be called up to 20 times per minute. If you
+    need the data more often, you can use /messages/info.json to get the information
+    for a single message, or webhooks to push activity to your own application for
+    querying.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: api_keys, date_from, date_to, key, limit, query, senders, tags."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/search.json
+    body: "{{body}}"
+- key: post_messages_send_raw_json
+  name: post_messages_send_raw_json
+  description: >-
+    Take a raw MIME document for a message, and send it exactly as if it were sent
+    through Mandrill's SMTP servers
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: async, from_email, from_name, ip_pool, key, raw_message, return_path_domain, send_at, to."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/send-raw.json
+    body: "{{body}}"
+- key: post_messages_send_template_json
+  name: post_messages_send_template_json
+  description: Send a new transactional message through Mandrill using a template
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: async, ip_pool, key, message, send_at, template_content, template_name."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/send-template.json
+    body: "{{body}}"
+- key: post_messages_send_json
+  name: post_messages_send_json
+  description: Send a new transactional message through Mandrill
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: async, ip_pool, key, message, send_at."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/send.json
+    body: "{{body}}"
+- key: post_metadata_add_json
+  name: post_metadata_add_json
+  description: Add a new custom metadata field to be indexed for the account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, name, view_template."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metadata/add.json
+    body: "{{body}}"
+- key: post_metadata_delete_json
+  name: post_metadata_delete_json
+  description: >-
+    Delete an existing custom metadata field. Deletion isn't instataneous, and
+    /metadata/list will continue to return the field until the asynchronous deletion
+    process is complete.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, name."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metadata/delete.json
+    body: "{{body}}"
+- key: post_metadata_list_json
+  name: post_metadata_list_json
+  description: Get the list of custom metadata fields indexed for the account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metadata/list.json
+    body: "{{body}}"
+- key: post_metadata_update_json
+  name: post_metadata_update_json
+  description: Update an existing custom metadata field.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, name, view_template."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /metadata/update.json
+    body: "{{body}}"
+- key: post_rejects_add_json
+  name: post_rejects_add_json
+  description: >-
+    Adds an email to your email rejection blacklist. Addresses that you add
+    manually will never expire and there is no reputation penalty for removing them from
+    your blacklist. Attempting to blacklist an address that has been whitelisted will
+    have no effect.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: comment, email, key, subaccount."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rejects/add.json
+    body: "{{body}}"
+- key: post_rejects_delete_json
+  name: post_rejects_delete_json
+  description: >-
+    Deletes an email rejection. There is no limit to how many rejections you can
+    remove from your blacklist, but keep in mind that each deletion has an affect on
+    your reputation.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, key, subaccount."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rejects/delete.json
+    body: "{{body}}"
+- key: post_rejects_list_json
+  name: post_rejects_list_json
+  description: >-
+    Retrieves your email rejection blacklist. You can provide an email address to
+    limit the results. Returns up to 1000 results. By default, entries that have
+    expired are excluded from the results; set include_expired to true to include them.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, include_expired, key, subaccount."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rejects/list.json
+    body: "{{body}}"
+- key: post_senders_add_domain_json
+  name: post_senders_add_domain_json
+  description: >-
+    Adds a sender domain to your account. Sender domains are added automatically as
+    you send, but you can use this call to add them ahead of time.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /senders/add-domain.json
+    body: "{{body}}"
+- key: post_senders_check_domain_json
+  name: post_senders_check_domain_json
+  description: >-
+    Checks the SPF and DKIM settings for a domain. If you haven't already added
+    this domain to your account, it will be added automatically.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /senders/check-domain.json
+    body: "{{body}}"
+- key: post_senders_domains_json
+  name: post_senders_domains_json
+  description: Returns the sender domains that have been added to this account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /senders/domains.json
+    body: "{{body}}"
+- key: post_senders_info_json
+  name: post_senders_info_json
+  description: >-
+    Return more detailed information about a single sender, including aggregates of
+    recent stats
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: address, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /senders/info.json
+    body: "{{body}}"
+- key: post_senders_list_json
+  name: post_senders_list_json
+  description: Return the senders that have tried to use this account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /senders/list.json
+    body: "{{body}}"
+- key: post_senders_time_series_json
+  name: post_senders_time_series_json
+  description: Return the recent history (hourly stats for the last 30 days) for a sender
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: address, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /senders/time-series.json
+    body: "{{body}}"
+- key: post_senders_verify_domain_json
+  name: post_senders_verify_domain_json
+  description: >-
+    Sends a verification email in order to verify ownership of a domain. Domain
+    verification is an optional step to confirm ownership of a domain. Once a domain has
+    been verified in a Mandrill account, other accounts may not have their messages
+    signed by that domain unless they also verify the domain. This prevents other
+    Mandrill accounts from sending mail signed by your domain.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, key, mailbox."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /senders/verify-domain.json
+    body: "{{body}}"
+- key: post_subaccounts_add_json
+  name: post_subaccounts_add_json
+  description: Add a new subaccount
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom_quota, id, key, name, notes."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subaccounts/add.json
+    body: "{{body}}"
+- key: post_subaccounts_delete_json
+  name: post_subaccounts_delete_json
+  description: >-
+    Delete an existing subaccount. Any email related to the subaccount will be
+    saved, but stats will be removed and any future sending calls to this subaccount will
+    fail.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subaccounts/delete.json
+    body: "{{body}}"
+- key: post_subaccounts_info_json
+  name: post_subaccounts_info_json
+  description: Given the ID of an existing subaccount, return the data about it
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subaccounts/info.json
+    body: "{{body}}"
+- key: post_subaccounts_list_json
+  name: post_subaccounts_list_json
+  description: >-
+    Get the list of subaccounts defined for the account, optionally filtered by a
+    prefix
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, q."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subaccounts/list.json
+    body: "{{body}}"
+- key: post_subaccounts_pause_json
+  name: post_subaccounts_pause_json
+  description: >-
+    Pause a subaccount's sending. Any future emails delivered to this subaccount
+    will be queued for a maximum of 3 days until the subaccount is resumed.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subaccounts/pause.json
+    body: "{{body}}"
+- key: post_subaccounts_resume_json
+  name: post_subaccounts_resume_json
+  description: Resume a paused subaccount's sending
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subaccounts/resume.json
+    body: "{{body}}"
+- key: post_subaccounts_update_json
+  name: post_subaccounts_update_json
+  description: Update an existing subaccount
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom_quota, id, key, name, notes."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subaccounts/update.json
+    body: "{{body}}"
+- key: post_tags_all_time_series_json
+  name: post_tags_all_time_series_json
+  description: Return the recent history (hourly stats for the last 30 days) for all tags
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/all-time-series.json
+    body: "{{body}}"
+- key: post_tags_delete_json
+  name: post_tags_delete_json
+  description: >-
+    Deletes a tag permanently. Deleting a tag removes the tag from any messages
+    that have been sent, and also deletes the tag's stats. There is no way to undo this
+    operation, so use it carefully.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, tag."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/delete.json
+    body: "{{body}}"
+- key: post_tags_info_json
+  name: post_tags_info_json
+  description: >-
+    Return more detailed information about a single tag, including aggregates of
+    recent stats
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, tag."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/info.json
+    body: "{{body}}"
+- key: post_tags_list_json
+  name: post_tags_list_json
+  description: Return all of the user-defined tag information
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/list.json
+    body: "{{body}}"
+- key: post_tags_time_series_json
+  name: post_tags_time_series_json
+  description: Return the recent history (hourly stats for the last 30 days) for a tag
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, tag."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/time-series.json
+    body: "{{body}}"
+- key: post_templates_add_json
+  name: post_templates_add_json
+  description: Add a new template
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: code, from_email, from_name, key, labels, name, publish, subject, text."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/add.json
+    body: "{{body}}"
+- key: post_templates_delete_json
+  name: post_templates_delete_json
+  description: Delete a template
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, name."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/delete.json
+    body: "{{body}}"
+- key: post_templates_info_json
+  name: post_templates_info_json
+  description: Get the information for an existing template
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, name."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/info.json
+    body: "{{body}}"
+- key: post_templates_list_json
+  name: post_templates_list_json
+  description: Return a list of all the templates available to this user
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, label."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/list.json
+    body: "{{body}}"
+- key: post_templates_publish_json
+  name: post_templates_publish_json
+  description: >-
+    Publish the content for the template. Any new messages sent using this template
+    will start using the content that was previously in draft.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, name."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/publish.json
+    body: "{{body}}"
+- key: post_templates_render_json
+  name: post_templates_render_json
+  description: >-
+    Inject content and optionally merge fields into a template, returning the HTML
+    that results
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, merge_vars, template_content, template_name."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/render.json
+    body: "{{body}}"
+- key: post_templates_time_series_json
+  name: post_templates_time_series_json
+  description: Return the recent history (hourly stats for the last 30 days) for a template
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, name."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/time-series.json
+    body: "{{body}}"
+- key: post_templates_update_json
+  name: post_templates_update_json
+  description: >-
+    Update the code for an existing template. If null is provided for any fields,
+    the values will remain unchanged.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: code, from_email, from_name, key, labels, name, publish, subject, text."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/update.json
+    body: "{{body}}"
+- key: post_urls_add_tracking_domain_json
+  name: post_urls_add_tracking_domain_json
+  description: Add a tracking domain to your account
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /urls/add-tracking-domain.json
+    body: "{{body}}"
+- key: post_urls_check_tracking_domain_json
+  name: post_urls_check_tracking_domain_json
+  description: >-
+    Checks the CNAME settings for a tracking domain. The domain must have been
+    added already with the add-tracking-domain call
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /urls/check-tracking-domain.json
+    body: "{{body}}"
+- key: post_urls_list_json
+  name: post_urls_list_json
+  description: Get the 100 most clicked URLs
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /urls/list.json
+    body: "{{body}}"
+- key: post_urls_search_json
+  name: post_urls_search_json
+  description: Return the 100 most clicked URLs that match the search query given
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, q."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /urls/search.json
+    body: "{{body}}"
+- key: post_urls_time_series_json
+  name: post_urls_time_series_json
+  description: Return the recent history (hourly stats for the last 30 days) for a url
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key, url."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /urls/time-series.json
+    body: "{{body}}"
+- key: post_urls_tracking_domains_json
+  name: post_urls_tracking_domains_json
+  description: Get the list of tracking domains set up for this account
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /urls/tracking-domains.json
+    body: "{{body}}"
+- key: post_users_info_json
+  name: post_users_info_json
+  description: Return the information about the API-connected user
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/info.json
+    body: "{{body}}"
+- key: post_users_ping_json
+  name: post_users_ping_json
+  description: Validate an API key and respond to a ping
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/ping.json
+    body: "{{body}}"
+- key: post_users_ping2_json
+  name: post_users_ping2_json
+  description: Validate an API key and respond to a ping (anal JSON parser version)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/ping2.json
+    body: "{{body}}"
+- key: post_users_senders_json
+  name: post_users_senders_json
+  description: >-
+    Return the senders that have tried to use this account, both verified and
+    unverified
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/senders.json
+    body: "{{body}}"
+- key: post_webhooks_add_json
+  name: post_webhooks_add_json
+  description: Add a new webhook
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, events, key, url."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks/add.json
+    body: "{{body}}"
+- key: post_webhooks_delete_json
+  name: post_webhooks_delete_json
+  description: Delete an existing webhook
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks/delete.json
+    body: "{{body}}"
+- key: post_webhooks_info_json
+  name: post_webhooks_info_json
+  description: Given the ID of an existing webhook, return the data about it
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks/info.json
+    body: "{{body}}"
+- key: post_webhooks_list_json
+  name: post_webhooks_list_json
+  description: Get the list of all webhooks defined on the account
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks/list.json
+    body: "{{body}}"
+- key: post_webhooks_update_json
+  name: post_webhooks_update_json
+  description: Update an existing webhook
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, events, id, key, url."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks/update.json
+    body: "{{body}}"
+- key: post_whitelists_add_json
+  name: post_whitelists_add_json
+  description: >-
+    Adds an email to your email rejection whitelist. If the address is currently on
+    your blacklist, that blacklist entry will be removed automatically.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /whitelists/add.json
+    body: "{{body}}"
+- key: post_whitelists_delete_json
+  name: post_whitelists_delete_json
+  description: Removes an email address from the whitelist.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /whitelists/delete.json
+    body: "{{body}}"
+- key: post_whitelists_list_json
+  name: post_whitelists_list_json
+  description: >-
+    Retrieves your email rejection whitelist. You can provide an email address or
+    search prefix to limit the results. Returns up to 1000 results.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, key."
+  folder: Mandrill
+  connector: mandrillapp_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /whitelists/list.json
+    body: "{{body}}"

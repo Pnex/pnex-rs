@@ -1,0 +1,160 @@
+key: chompthis_com
+name: chompthis.com
+version: "0.1.0"
+connectors:
+- name: chompthis_com
+  kind: rest
+  host: chompthis.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v2
+    auth: none
+queries:
+- key: get_food_branded_barcode_php
+  name: Get a branded food item using a barcode
+  description: "## Get data for a branded food using the food's UPC/EAN barcode."
+  params:
+  - name: code
+    type: text
+    description: "#### UPC/EAN barcode"
+  folder: Chomp Food Database API Documentation
+  connector: chompthis_com
+  kind: http
+  request:
+    method: get
+    path: /food/branded/barcode.php
+    query:
+      code: "{{code}}"
+  records: /items
+- key: get_food_branded_name_php
+  name: Get a branded food item by name
+  description: "## Search for branded food items by name."
+  params:
+  - name: name
+    type: text
+    description: "#### Search for branded food items using a general food name keyword. This does not have to exactly match the \"official\" name for the food."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Chomp Food Database API Documentation
+  connector: chompthis_com
+  kind: http
+  request:
+    method: get
+    path: /food/branded/name.php
+    query:
+      name: "{{name}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_food_branded_search_php
+  name: Get data for branded food items using various search parameters
+  description: "## Search for branded food items using various parameters."
+  params:
+  - name: allergen
+    type: text
+    optional: true
+    description: "#### Filter the search to only include branded foods that contain a specific allergen."
+  - name: brand
+    type: text
+    optional: true
+    description: "#### Filter the search to only include branded foods that are owned by a specific brand."
+  - name: category
+    type: text
+    optional: true
+    description: "#### Filter the search to only include branded foods from a specific category."
+  - name: country
+    type: text
+    optional: true
+    description: "#### Filter the search to only include branded foods that are sold in a specific country."
+  - name: diet
+    type: choice
+    values:
+    - Vegan
+    - Vegetarian
+    - Gluten Free
+    optional: true
+    description: "#### Filter the search to only include branded foods that are considered compatible with a specific diet."
+  - name: ingredient
+    type: text
+    optional: true
+    description: "#### Filter the search to only include branded foods that contain a specific ingredient."
+  - name: keyword
+    type: text
+    optional: true
+    description: "#### Filter the search to only include branded foods that are associated with a specific keyword."
+  - name: mineral
+    type: text
+    optional: true
+    description: "#### Filter the search to only include branded foods that contain a specific mineral."
+  - name: nutrient
+    type: text
+    optional: true
+    description: "#### Filter the search to only include branded foods that contain a specific nutrient."
+  - name: palm_oil
+    type: text
+    optional: true
+    description: "#### Filter the search to only include branded foods that contain a specific ingredient made using palm oil."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Chomp Food Database API Documentation
+  connector: chompthis_com
+  kind: http
+  request:
+    method: get
+    path: /food/branded/search.php
+    query:
+      allergen: "{{allergen}}"
+      brand: "{{brand}}"
+      category: "{{category}}"
+      country: "{{country}}"
+      diet: "{{diet}}"
+      ingredient: "{{ingredient}}"
+      keyword: "{{keyword}}"
+      mineral: "{{mineral}}"
+      nutrient: "{{nutrient}}"
+      palm_oil: "{{palm_oil}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_food_ingredient_search_php
+  name: Get raw/generic food ingredient item(s)
+  description: "## Get data for a specific ingredient or a specific set of ingredients."
+  params:
+  - name: find
+    type: text
+    description: Search our database for a single ingredient or a specific set of ingredients.
+  - name: limit
+    type: choice
+    values:
+    - "1"
+    - "2"
+    - "3"
+    optional: true
+    description: "#### Set maximum number of records you want the API to return, per search term. The default value is \"**1**.\""
+  folder: Chomp Food Database API Documentation
+  connector: chompthis_com
+  kind: http
+  request:
+    method: get
+    path: /food/ingredient/search.php
+    query:
+      find: "{{find}}"
+      limit: "{{limit}}"
+  records: /items

@@ -1,0 +1,46 @@
+key: apisetu_gov_in_cgbse
+name: apisetu.gov.in:cgbse
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_cgbse
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /cgbse/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: hscer
+  name: Class XII Marksheet
+  description: API to verify Class XII Marksheet.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Chhattisgarh State Board of Secondary Education, Chhattisga…/APIs
+  connector: apisetu_gov_in_cgbse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hscer/certificate
+    body: "{{body}}"
+- key: sscer
+  name: Class X Marksheet
+  description: API to verify Class X Marksheet.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Chhattisgarh State Board of Secondary Education, Chhattisga…/APIs
+  connector: apisetu_gov_in_cgbse
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sscer/certificate
+    body: "{{body}}"

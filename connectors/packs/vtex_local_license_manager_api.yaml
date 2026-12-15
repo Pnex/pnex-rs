@@ -1,0 +1,253 @@
+key: vtex_local_license_manager_api
+name: vtex.local:License-Manager-API
+version: "0.1.0"
+connectors:
+- name: vtex_local_license_manager_api
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-VTEX-API-AppKey
+queries:
+- key: get_list_users
+  name: Get List of Users
+  description: >-
+    Returns a list of registered users. The response is divided in pages. The query
+    parameter `numItems` defines the number of items in each page, and consequently
+    the amount of pages for the whole list.
+  params:
+  - name: num_items
+    type: integer
+    optional: true
+    description: Number of items in the returned page
+  - name: sort
+    type: text
+    optional: true
+    description: Chooses the field that the list will be sorted by
+  - name: sort_type
+    type: text
+    optional: true
+    description: >-
+      Defines the sorting order. `ASC` is used for ascendant order. `DSC` is used for
+      descendant order
+  - name: pages
+    type: integer
+    default: 5
+  folder: License Manager API/User
+  connector: vtex_local_license_manager_api
+  kind: http
+  request:
+    method: get
+    path: /api/license-manager/site/pvt/logins/list/paged
+    query:
+      numItems: "{{num_items}}"
+      sort: "{{sort}}"
+      sortType: "{{sort_type}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_list_roles
+  name: Get List of Roles
+  description: >-
+    Returns a list of available roles. The response is divided in pages. The query
+    parameter `numItems` defines the number of items in each page, and consequently
+    the amount of pages for the whole list.
+  params:
+  - name: num_items
+    type: integer
+    optional: true
+    description: Number of items in the returned page
+  - name: sort
+    type: text
+    optional: true
+    description: Chooses the field that the list will be sorted by
+  - name: sort_type
+    type: text
+    optional: true
+    description: >-
+      Defines the sorting order. ASC is used for ascendant order. DSC is used for
+      descendant order
+  - name: pages
+    type: integer
+    default: 5
+  folder: License Manager API/Roles
+  connector: vtex_local_license_manager_api
+  kind: http
+  request:
+    method: get
+    path: /api/license-manager/site/pvt/roles/list/paged
+    query:
+      numItems: "{{num_items}}"
+      sort: "{{sort}}"
+      sortType: "{{sort_type}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: create_user
+  name: Create User
+  description: >-
+    Allows you to create a user by providing an email (mandatory) and name
+    (optional). The email must be in a valid format. The success response will contain the
+    generated `userId` for that user.
+  params:
+  - name: email
+    type: text
+    description: Email of the user
+  - name: name
+    type: text
+    description: Name of the user
+  folder: License Manager API/User
+  connector: vtex_local_license_manager_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/license-manager/users
+    body:
+      email: "{{email}}"
+      name: "{{name}}"
+- key: get_user
+  name: Get User
+  description: >-
+    Allows you to get a user from the database, using the `userId` as the
+    identifier.
+  params:
+  - name: user_id
+    type: text
+    description: ID from queried user.
+  folder: License Manager API/User
+  connector: vtex_local_license_manager_api
+  kind: http
+  request:
+    method: get
+    path: /api/license-manager/users/{{user_id}}
+- key: get_rolesby_user
+  name: Get Roles by User/appKey
+  description: Gets roles of a particular user or application key.
+  params:
+  - name: user_id
+    type: text
+    description: ID corresponding to the user
+  folder: License Manager API/Roles
+  connector: vtex_local_license_manager_api
+  kind: http
+  request:
+    method: get
+    path: /api/license-manager/users/{{user_id}}/roles
+- key: put_rolesin_user
+  name: Put Roles in User/appKey
+  description: >-
+    Allows you to add roles to a particular user or application key by specifying
+    the list of roles' IDs on the request's body.
+  params:
+  - name: user_id
+    type: text
+    description: ID corresponding to the user
+  - name: body
+    type: json
+    description: JSON body.
+  folder: License Manager API/Roles
+  connector: vtex_local_license_manager_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/license-manager/users/{{user_id}}/roles
+    body: "{{body}}"
+- key: remove_rolefrom_user
+  name: Remove Role from User/appKey
+  description: >-
+    Allows you to remove a role from a specific user or application key. This
+    method only allows the removal of one role per request. The role's ID must be
+    specified on the request path, not on the request body. > Note that a successful response
+    returns a `204` response with an empty body. A deletion on a role or user that
+    does not exist will also return a `204`. Thus, this method should not be used to
+    verify the existence of a specific user or role.
+  params:
+  - name: user_id
+    type: text
+    description: ID corresponding to the user
+  - name: role_id
+    type: text
+    description: ID of the role which will be removed from the user
+  folder: License Manager API/Roles
+  connector: vtex_local_license_manager_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/license-manager/users/{{user_id}}/roles/{{role_id}}
+- key: get_account
+  name: Get information about account
+  description: >-
+    Retrieves information from an account, such as company and sponsor user
+    details, stores, and appTokens. This endpoint only accepts requests from the host list
+    designated for that store. If you want to try this request from this portal, be
+    sure to add it to the list. Learn how to add hosts to the list in [How to manage
+    accounts](https://help.vtex.com/en/tutorial/how-to-manage-accounts--tutorials_6285#).
+  folder: License Manager API/Account
+  connector: vtex_local_license_manager_api
+  kind: http
+  request:
+    method: get
+    path: /api/vlm/account
+- key: get_by_account
+  name: Get Stores
+  description: Gets the stores and respective hosts of the account
+  folder: License Manager API/Store
+  connector: vtex_local_license_manager_api
+  kind: http
+  request:
+    method: get
+    path: /api/vlm/account/stores
+- key: getappkeysfromaccount
+  name: Get appKeys from account
+  description: Gets all application keys from an account.
+  folder: License Manager API/App Keys
+  connector: vtex_local_license_manager_api
+  kind: http
+  request:
+    method: get
+    path: /api/vlm/appkeys
+- key: createnewappkey
+  name: Create new appkey
+  description: Creates a new pair of `appKey` and `appToken`.
+  params:
+  - name: label
+    type: text
+    description: Label for application key
+  folder: License Manager API/App Keys
+  connector: vtex_local_license_manager_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/vlm/appkeys
+    body:
+      label: "{{label}}"
+- key: updateappkey
+  name: Update appkey
+  description: Activates or deactivates an `appKey` by its ID.
+  params:
+  - name: id
+    type: text
+    description: ID from the appKey which will be updated
+  - name: is_active
+    type: json
+    description: If the application key should be active or inactive
+  folder: License Manager API/App Keys
+  connector: vtex_local_license_manager_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/vlm/appkeys/{{id}}
+    body:
+      isActive: "{{is_active}}"

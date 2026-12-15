@@ -1,0 +1,236 @@
+key: azure_com_sql_failovergroups
+name: azure.com:sql-failoverGroups
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_failovergroups
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: failover_groups_list_by_server
+  name: FailoverGroups_ListByServer
+  description: Lists the failover groups in a server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server containing the failover group.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/FailoverGroups
+  connector: azure_com_sql_failovergroups
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/failoverGroups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: failover_groups_get
+  name: FailoverGroups_Get
+  description: Gets a failover group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server containing the failover group.
+  - name: failover_group_name
+    type: text
+    description: The name of the failover group.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/FailoverGroups
+  connector: azure_com_sql_failovergroups
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/failoverGroups/{{failover_group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: failover_groups_create_or_update
+  name: FailoverGroups_CreateOrUpdate
+  description: Creates or updates a failover group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server containing the failover group.
+  - name: failover_group_name
+    type: text
+    description: The name of the failover group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/FailoverGroups
+  connector: azure_com_sql_failovergroups
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/failoverGroups/{{failover_group_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: failover_groups_update
+  name: FailoverGroups_Update
+  description: Updates a failover group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server containing the failover group.
+  - name: failover_group_name
+    type: text
+    description: The name of the failover group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/FailoverGroups
+  connector: azure_com_sql_failovergroups
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/failoverGroups/{{failover_group_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: failover_groups_delete
+  name: FailoverGroups_Delete
+  description: Deletes a failover group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server containing the failover group.
+  - name: failover_group_name
+    type: text
+    description: The name of the failover group.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/FailoverGroups
+  connector: azure_com_sql_failovergroups
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/failoverGroups/{{failover_group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: failover_groups_failover
+  name: FailoverGroups_Failover
+  description: Fails over from the current primary server to this server.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server containing the failover group.
+  - name: failover_group_name
+    type: text
+    description: The name of the failover group.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/FailoverGroups
+  connector: azure_com_sql_failovergroups
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/failoverGroups/{{failover_group_name}}/failover
+    query:
+      api-version: "{{api_version}}"
+- key: failover_groups_force_failover_allow_data_loss
+  name: FailoverGroups_ForceFailoverAllowDataLoss
+  description: >-
+    Fails over from the current primary server to this server. This operation might
+    result in data loss.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server containing the failover group.
+  - name: failover_group_name
+    type: text
+    description: The name of the failover group.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/FailoverGroups
+  connector: azure_com_sql_failovergroups
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/failoverGroups/{{failover_group_name}}/forceFailoverAllowDataLoss
+    query:
+      api-version: "{{api_version}}"

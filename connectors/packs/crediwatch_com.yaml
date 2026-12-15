@@ -1,0 +1,94 @@
+key: crediwatch_com
+name: crediwatch.com
+version: "0.1.0"
+connectors:
+- name: crediwatch_com
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: status_call_api_v1_status_call_get
+  name: Status Call
+  params:
+  - name: query
+    type: text
+  folder: Crediwatch's Covid APIs
+  connector: crediwatch_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/status/call
+    query:
+      query: "{{query}}"
+- key: status_sku_api_v1_status_sku_get
+  name: Status Sku
+  params:
+  - name: query
+    type: text
+  folder: Crediwatch's Covid APIs
+  connector: crediwatch_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/status/sku
+    query:
+      query: "{{query}}"
+- key: verify_name_api_v1_verify_name_get
+  name: Verify Name
+  params:
+  - name: query
+    type: text
+  - name: state
+    type: text
+    optional: true
+  - name: city
+    type: text
+    optional: true
+  folder: Crediwatch's Covid APIs
+  connector: crediwatch_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/verify/name
+    query:
+      city: "{{city}}"
+      query: "{{query}}"
+      state: "{{state}}"
+  records: /data
+- key: verify_business_api_v1_verify_phone_get
+  name: Verify Business
+  params:
+  - name: query
+    type: text
+  - name: locking_period
+    type: text
+    optional: true
+  folder: Crediwatch's Covid APIs
+  connector: crediwatch_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/verify/phone
+    query:
+      locking_period: "{{locking_period}}"
+      query: "{{query}}"
+- key: verify_sku_api_v1_verify_sku_get
+  name: Verify Sku
+  params:
+  - name: query
+    type: text
+  - name: locking_period
+    type: text
+    optional: true
+  folder: Crediwatch's Covid APIs
+  connector: crediwatch_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/verify/sku
+    query:
+      locking_period: "{{locking_period}}"
+      query: "{{query}}"

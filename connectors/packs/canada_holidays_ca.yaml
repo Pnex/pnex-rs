@@ -1,0 +1,186 @@
+key: canada_holidays_ca
+name: canada-holidays.ca
+version: "0.1.0"
+connectors:
+- name: canada_holidays_ca
+  kind: rest
+  host: canada-holidays.ca
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: root
+  name: root
+  description: Returns a welcome message.
+  folder: Canada Holidays API/info
+  connector: canada_holidays_ca
+  kind: http
+  request:
+    method: get
+    path: /api/v1
+- key: holidays
+  name: Get all holidays
+  description: >-
+    Returns Canadian public holidays. Each holiday lists the regions that observe
+    it.
+  params:
+  - name: year
+    type: integer
+    optional: true
+    description: A calendar year
+  - name: federal
+    type: choice
+    values:
+    - "1"
+    - "0"
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A boolean parameter. If true or 1, will return only federal holidays. If false
+      or 0, will return no federal holidays.
+  - name: optional
+    type: choice
+    values:
+    - "1"
+    - "0"
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A boolean parameter. If false or 0 (default), will return only legislated
+      holidays. If true or 1, will return optional holidays from Alberta and BC.
+  folder: Canada Holidays API/holidays
+  connector: canada_holidays_ca
+  kind: http
+  request:
+    method: get
+    path: /api/v1/holidays
+    query:
+      federal: "{{federal}}"
+      optional: "{{optional}}"
+      year: "{{year}}"
+  records: /holidays
+- key: holiday
+  name: Get a holiday by id
+  description: >-
+    Returns one Canadian statutory holiday by integer id. Returns a 404 response
+    for invalid ids.
+  params:
+  - name: holiday_id
+    type: integer
+    description: Primary key for a holiday
+  - name: year
+    type: integer
+    optional: true
+    description: A calendar year
+  - name: optional
+    type: choice
+    values:
+    - "1"
+    - "0"
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A boolean parameter. If false or 0 (default), will return provinces for which
+      this is a legislated holiday. If true or 1, will return provinces which optionally
+      celebrate this holiday.
+  folder: Canada Holidays API/holidays
+  connector: canada_holidays_ca
+  kind: http
+  request:
+    method: get
+    path: /api/v1/holidays/{{holiday_id}}
+    query:
+      optional: "{{optional}}"
+      year: "{{year}}"
+- key: provinces
+  name: Get all provinces
+  description: >-
+    Returns provinces and territories in Canada. Each province or territory lists
+    its associated holidays.
+  params:
+  - name: year
+    type: integer
+    optional: true
+    description: A calendar year
+  - name: optional
+    type: choice
+    values:
+    - "1"
+    - "0"
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A boolean parameter. If false or 0 (default), will return only legislated
+      holidays. If true or 1, will return optional holidays from Alberta and BC.
+  folder: Canada Holidays API/provinces
+  connector: canada_holidays_ca
+  kind: http
+  request:
+    method: get
+    path: /api/v1/provinces
+    query:
+      optional: "{{optional}}"
+      year: "{{year}}"
+  records: /provinces
+- key: province
+  name: Get a province or territory by abbreviation
+  description: >-
+    Returns a Canadian province or territory with its associated holidays. Returns
+    a 404 response for invalid abbreviations.
+  params:
+  - name: province_id
+    type: choice
+    values:
+    - AB
+    - BC
+    - MB
+    - NB
+    - NL
+    - NS
+    - NT
+    - NU
+    - PE
+    - QC
+    - SK
+    - YT
+    description: A Canadian province abbreviation
+  - name: year
+    type: integer
+    optional: true
+    description: A calendar year
+  - name: optional
+    type: choice
+    values:
+    - "1"
+    - "0"
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A boolean parameter (AB and BC only). If false or 0 (default), will return only
+      legislated holidays. If true or 1, will return optional holidays from Alberta
+      and BC.
+  folder: Canada Holidays API/provinces
+  connector: canada_holidays_ca
+  kind: http
+  request:
+    method: get
+    path: /api/v1/provinces/{{province_id}}
+    query:
+      optional: "{{optional}}"
+      year: "{{year}}"
+- key: spec
+  name: Get JSON schema
+  description: Gets the schema for the JSON API as a yaml file.
+  folder: Canada Holidays API/info
+  connector: canada_holidays_ca
+  kind: http
+  request:
+    method: get
+    path: /api/v1/spec

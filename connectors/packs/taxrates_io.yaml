@@ -1,0 +1,131 @@
+key: taxrates_io
+name: taxrates.io
+version: "0.1.0"
+connectors:
+- name: taxrates_io
+  kind: rest
+  host: api.taxrates.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: tax_rates_by_country_code
+  name: Tax rates by Country Code
+  description: "Get request. This method returns all tax rates for country discovered based on country code. The country code must be 2 letters ISO 3166-1 alfa-2 country code (see <a href=\"https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes\">here</a> for more information). You can use 'filter' parameter to narrow results to selected type of tax <p>For US sales tax you can filter the tax rate you want for each state or zip code with one of the following: (they are case sensitive)</p> <ul> <li>CombinedR…"
+  params:
+  - name: domain
+    type: text
+    optional: true
+    description: "Domain name: api.taxrates.io"
+  - name: country_code
+    type: text
+    optional: true
+    description: Country code alpha 2
+  - name: filter
+    type: text
+    optional: true
+    description: "You can filter your taxes by one of following types: 'standard', 'reduced', 'second reduced', 'third reduced' and 'super reduced'."
+  - name: zip
+    type: text
+    optional: true
+    description: >-
+      You must provide a zip code if one of your selected countries is United States
+      and you've had selected a state on your Taxrates.io member's dashboard.
+  - name: product_codes
+    type: text
+    optional: true
+    description: Use one or many product code/s.
+  - name: date
+    type: text
+    optional: true
+  folder: Taxrates.io API/v1 tax
+  connector: taxrates_io
+  kind: http
+  request:
+    method: get
+    path: /v1/tax/countrycode
+    query:
+      country_code: "{{country_code}}"
+      date: "{{date}}"
+      domain: "{{domain}}"
+      filter: "{{filter}}"
+      "product_codes[]": "{{product_codes}}"
+      zip: "{{zip}}"
+  records: /taxes
+- key: tax_rates_by_ip_address
+  name: Tax rates by IP address
+  description: "Get request. This method returns all tax rates for country discovered on either your IP address or IP address param. The IP param is not required. When empty, the taxrates.io will try to discover your IP address and based on this will retrieve the tax rates. You can use 'filter' parameter to narrow results to selected type of tax <p>For US sales tax you can filter the tax rate you want for each state or zip code with one of the following: (they are case sensitive)</p> <ul> <li>CombinedRate</li>…"
+  params:
+  - name: domain
+    type: text
+    optional: true
+    description: "Domain name: api.taxrates.io"
+  - name: ip
+    type: text
+    optional: true
+    description: Customer's IP address
+  - name: filter
+    type: text
+    optional: true
+    description: For US sales tax you can filter the tax type
+  - name: zip
+    type: text
+    optional: true
+    description: For US sales tax a Zipcode must be proivded
+  - name: product_code
+    type: text
+    optional: true
+    description: Your can filter your taxes by product code
+  folder: Taxrates.io API/v1 tax
+  connector: taxrates_io
+  kind: http
+  request:
+    method: get
+    path: /v1/tax/ip
+    query:
+      domain: "{{domain}}"
+      filter: "{{filter}}"
+      ip: "{{ip}}"
+      product_code: "{{product_code}}"
+      zip: "{{zip}}"
+- key: all_tax_rates
+  name: All tax rates
+  description: >-
+    <p>Get request. This method returns all tax rates configured on your account.
+    Based on your country selection the endpoint will return all taxes for all
+    countries. You can use the 'filter' parameter to narrow results to selected type of tax.
+    Use 'zip' parameter when you have selected the United States.</p> <p>We have
+    development an easy to use scheduler so you can call the API to get the rates every
+    hour or day. Please click on the following link to see the <a
+    href="https://gist.github.com/greg…
+  params:
+  - name: domain
+    type: text
+    optional: true
+    description: "Domain name: api.taxrates.io"
+  - name: filter
+    type: text
+    optional: true
+    description: "You can filter your taxes by one of following types: 'standard', 'CombinedRate', 'CountyRate', 'CityRate', 'SPDRate' and 'MTARate'."
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Cursor shows from which record you want to get information. Default value is 0,
+      next value can be retrieved from X-Cursor-Next header.
+  - name: product_code
+    type: text
+    optional: true
+  folder: Taxrates.io API/v3 tax
+  connector: taxrates_io
+  kind: http
+  request:
+    method: get
+    path: /v3/tax/rates
+    query:
+      Product_code: "{{product_code}}"
+      cursor: "{{cursor}}"
+      domain: "{{domain}}"
+      filter: "{{filter}}"

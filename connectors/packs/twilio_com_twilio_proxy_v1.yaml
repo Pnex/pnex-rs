@@ -1,0 +1,756 @@
+key: twilio_com_twilio_proxy_v1
+name: twilio.com:twilio_proxy_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_proxy_v1
+  kind: rest
+  host: proxy.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_service
+  name: ListService
+  description: >-
+    Retrieve a list of all Services for Twilio Proxy. A maximum of 100 records will
+    be returned per page.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /services
+- key: create_service
+  name: CreateService
+  description: Create a new Service for Twilio Proxy
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services
+- key: list_phone_number
+  name: ListPhoneNumber
+  description: >-
+    Retrieve a list of all Phone Numbers in the Proxy Number Pool for a Service. A
+    maximum of 100 records will be returned per page.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      of the PhoneNumber resources to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/PhoneNumbers
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /phone_numbers
+- key: create_phone_number
+  name: CreatePhoneNumber
+  description: Add a Phone Number to a Service's Proxy Number Pool.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      resource of the new PhoneNumber resource.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/PhoneNumbers
+- key: fetch_phone_number
+  name: FetchPhoneNumber
+  description: Fetch a specific Phone Number.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      of the PhoneNumber resource to fetch.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the PhoneNumber resource to
+      fetch.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/PhoneNumbers/{{sid}}
+- key: update_phone_number
+  name: UpdatePhoneNumber
+  description: Update a specific Proxy Number.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      of the PhoneNumber resource to update.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the PhoneNumber resource to
+      update.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/PhoneNumbers/{{sid}}
+- key: delete_phone_number
+  name: DeletePhoneNumber
+  description: Delete a specific Phone Number from a Service.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      of the PhoneNumber resource to delete.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the PhoneNumber resource to
+      delete.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/PhoneNumbers/{{sid}}
+- key: list_session
+  name: ListSession
+  description: >-
+    Retrieve a list of all Sessions for the Service. A maximum of 100 records will
+    be returned per page.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      of the resource to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Sessions
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /sessions
+- key: create_session
+  name: CreateSession
+  description: Create a new Session
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      resource.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Sessions
+- key: list_interaction
+  name: ListInteraction
+  description: >-
+    Retrieve a list of all Interactions for a Session. A maximum of 100 records
+    will be returned per page.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      to read the resources from.
+  - name: session_sid
+    type: text
+    description: >-
+      The SID of the parent [Session](https://www.twilio.com/docs/proxy/api/session)
+      to read the resources from.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Sessions/{{session_sid}}/Interactions
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /interactions
+- key: fetch_interaction
+  name: FetchInteraction
+  description: >-
+    Retrieve a list of Interactions for a given
+    [Session](https://www.twilio.com/docs/proxy/api/session).
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      of the resource to fetch.
+  - name: session_sid
+    type: text
+    description: >-
+      The SID of the parent [Session](https://www.twilio.com/docs/proxy/api/session)
+      of the resource to fetch.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Interaction resource to
+      fetch.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Sessions/{{session_sid}}/Interactions/{{sid}}
+- key: delete_interaction
+  name: DeleteInteraction
+  description: Delete a specific Interaction.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      of the resource to delete.
+  - name: session_sid
+    type: text
+    description: >-
+      The SID of the parent [Session](https://www.twilio.com/docs/proxy/api/session)
+      of the resource to delete.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Interaction resource to
+      delete.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Sessions/{{session_sid}}/Interactions/{{sid}}
+- key: list_participant
+  name: ListParticipant
+  description: Retrieve a list of all Participants in a Session.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      of the resources to read.
+  - name: session_sid
+    type: text
+    description: >-
+      The SID of the parent [Session](https://www.twilio.com/docs/proxy/api/session)
+      of the resources to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Sessions/{{session_sid}}/Participants
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /participants
+- key: create_participant
+  name: CreateParticipant
+  description: Add a new Participant to the Session
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      resource.
+  - name: session_sid
+    type: text
+    description: >-
+      The SID of the parent [Session](https://www.twilio.com/docs/proxy/api/session)
+      resource.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Sessions/{{session_sid}}/Participants
+- key: list_message_interaction
+  name: ListMessageInteraction
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      to read the resources from.
+  - name: session_sid
+    type: text
+    description: >-
+      The SID of the parent [Session](https://www.twilio.com/docs/proxy/api/session)
+      to read the resources from.
+  - name: participant_sid
+    type: text
+    description: >-
+      The SID of the [Participant](https://www.twilio.com/docs/proxy/api/participant)
+      to read the resources from.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/Services/{{service_sid}}/Sessions/{{session_sid}}/Participants/{{participant_sid}}/MessageInteractions
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /interactions
+- key: create_message_interaction
+  name: CreateMessageInteraction
+  description: >-
+    Create a new message Interaction to send directly from your system to one
+    [Participant](https://www.twilio.com/docs/proxy/api/participant). The `inbound`
+    properties for the Interaction will always be empty.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      resource.
+  - name: session_sid
+    type: text
+    description: >-
+      The SID of the parent [Session](https://www.twilio.com/docs/proxy/api/session)
+      resource.
+  - name: participant_sid
+    type: text
+    description: >-
+      The SID of the [Participant](https://www.twilio.com/docs/proxy/api/participant)
+      resource.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1/Services/{{service_sid}}/Sessions/{{session_sid}}/Participants/{{participant_sid}}/MessageInteractions
+- key: fetch_message_interaction
+  name: FetchMessageInteraction
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      of the resource to fetch.
+  - name: session_sid
+    type: text
+    description: >-
+      The SID of the parent [Session](https://www.twilio.com/docs/proxy/api/session)
+      of the resource to fetch.
+  - name: participant_sid
+    type: text
+    description: >-
+      The SID of the [Participant](https://www.twilio.com/docs/proxy/api/participant)
+      resource.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the MessageInteraction
+      resource to fetch.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/Services/{{service_sid}}/Sessions/{{session_sid}}/Participants/{{participant_sid}}/MessageInteractions/{{sid}}
+- key: fetch_participant
+  name: FetchParticipant
+  description: Fetch a specific Participant.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      of the resource to fetch.
+  - name: session_sid
+    type: text
+    description: >-
+      The SID of the parent [Session](https://www.twilio.com/docs/proxy/api/session)
+      of the resource to fetch.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Participant resource to
+      fetch.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Sessions/{{session_sid}}/Participants/{{sid}}
+- key: delete_participant
+  name: DeleteParticipant
+  description: >-
+    Delete a specific Participant. This is a soft-delete. The participant remains
+    associated with the session and cannot be re-added. Participants are only
+    permanently deleted when the [Session](https://www.twilio.com/docs/proxy/api/session) is
+    deleted.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      of the resource to delete.
+  - name: session_sid
+    type: text
+    description: >-
+      The SID of the parent [Session](https://www.twilio.com/docs/proxy/api/session)
+      of the resource to delete.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Participant resource to
+      delete.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Sessions/{{session_sid}}/Participants/{{sid}}
+- key: fetch_session
+  name: FetchSession
+  description: Fetch a specific Session.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      of the resource to fetch.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Session resource to
+      fetch.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Sessions/{{sid}}
+- key: update_session
+  name: UpdateSession
+  description: Update a specific Session.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      of the resource to update.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Session resource to
+      update.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Sessions/{{sid}}
+- key: delete_session
+  name: DeleteSession
+  description: Delete a specific Session.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      of the resource to delete.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Session resource to
+      delete.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Sessions/{{sid}}
+- key: list_short_code
+  name: ListShortCode
+  description: >-
+    Retrieve a list of all Short Codes in the Proxy Number Pool for the Service. A
+    maximum of 100 records will be returned per page.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      to read the resources from.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/ShortCodes
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /short_codes
+- key: create_short_code
+  name: CreateShortCode
+  description: Add a Short Code to the Proxy Number Pool for the Service.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      resource.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/ShortCodes
+- key: fetch_short_code
+  name: FetchShortCode
+  description: Fetch a specific Short Code.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      to fetch the resource from.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the ShortCode resource to
+      fetch.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/ShortCodes/{{sid}}
+- key: update_short_code
+  name: UpdateShortCode
+  description: Update a specific Short Code.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      of the resource to update.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the ShortCode resource to
+      update.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/ShortCodes/{{sid}}
+- key: delete_short_code
+  name: DeleteShortCode
+  description: Delete a specific Short Code from a Service.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the parent [Service](https://www.twilio.com/docs/proxy/api/service)
+      resource to delete the ShortCode resource from.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the ShortCode resource to
+      delete.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/ShortCodes/{{sid}}
+- key: fetch_service
+  name: FetchService
+  description: Fetch a specific Service.
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Service resource to
+      fetch.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{sid}}
+- key: update_service
+  name: UpdateService
+  description: Update a specific Service.
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Service resource to
+      update.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{sid}}
+- key: delete_service
+  name: DeleteService
+  description: Delete a specific Service.
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Service resource to
+      delete.
+  folder: Twilio - Proxy
+  connector: twilio_com_twilio_proxy_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{sid}}

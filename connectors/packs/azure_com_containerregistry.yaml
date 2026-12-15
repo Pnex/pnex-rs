@@ -1,0 +1,453 @@
+key: azure_com_containerregistry
+name: azure.com:containerregistry
+version: "0.1.0"
+connectors:
+- name: azure_com_containerregistry
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: repository_get_list
+  name: Repository_GetList
+  description: List repositories
+  params:
+  - name: last
+    type: text
+    optional: true
+    description: >-
+      Query parameter for the last item in previous query. Result set will include
+      values lexically after last.
+  - name: pages
+    type: integer
+    default: 5
+  folder: Azure Container Registry/AcrRepository
+  connector: azure_com_containerregistry
+  kind: http
+  request:
+    method: get
+    path: /acr/v1/_catalog
+    query:
+      last: "{{last}}"
+  records: /repositories
+  paging:
+    paging: link
+    max_pages: "{{pages}}"
+- key: repository_get_attributes
+  name: Repository_GetAttributes
+  description: Get repository attributes
+  params:
+  - name: name
+    type: text
+    description: Name of the image (including the namespace)
+  folder: Azure Container Registry/AcrRepository
+  connector: azure_com_containerregistry
+  kind: http
+  request:
+    method: get
+    path: /acr/v1/{{name}}
+- key: repository_update_attributes
+  name: Repository_UpdateAttributes
+  description: >-
+    Update the attribute identified by `name` where `reference` is the name of the
+    repository.
+  params:
+  - name: name
+    type: text
+    description: Name of the image (including the namespace)
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: deleteEnabled, listEnabled, readEnabled, writeEnabled."
+  folder: Azure Container Registry/AcrRepository
+  connector: azure_com_containerregistry
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /acr/v1/{{name}}
+    body: "{{body}}"
+- key: repository_delete
+  name: Repository_Delete
+  description: Delete the repository identified by `name`
+  params:
+  - name: name
+    type: text
+    description: Name of the image (including the namespace)
+  folder: Azure Container Registry/AcrRepository
+  connector: azure_com_containerregistry
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /acr/v1/{{name}}
+- key: manifests_get_list
+  name: Manifests_GetList
+  description: List manifests of a repository
+  params:
+  - name: name
+    type: text
+    description: Name of the image (including the namespace)
+  - name: last
+    type: text
+    optional: true
+    description: >-
+      Query parameter for the last item in previous query. Result set will include
+      values lexically after last.
+  - name: orderby
+    type: text
+    optional: true
+    description: orderby query parameter
+  folder: Azure Container Registry/AcrManifest
+  connector: azure_com_containerregistry
+  kind: http
+  request:
+    method: get
+    path: /acr/v1/{{name}}/_manifests
+    query:
+      last: "{{last}}"
+      orderby: "{{orderby}}"
+  records: /manifests
+- key: manifests_get_attributes
+  name: Manifests_GetAttributes
+  description: Get manifest attributes
+  params:
+  - name: name
+    type: text
+    description: Name of the image (including the namespace)
+  - name: reference
+    type: text
+    description: A tag or a digest, pointing to a specific image
+  folder: Azure Container Registry/AcrManifest
+  connector: azure_com_containerregistry
+  kind: http
+  request:
+    method: get
+    path: /acr/v1/{{name}}/_manifests/{{reference}}
+- key: manifests_update_attributes
+  name: Manifests_UpdateAttributes
+  description: Update attributes of a manifest
+  params:
+  - name: name
+    type: text
+    description: Name of the image (including the namespace)
+  - name: reference
+    type: text
+    description: A tag or a digest, pointing to a specific image
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: deleteEnabled, listEnabled, readEnabled, writeEnabled."
+  folder: Azure Container Registry/AcrManifest
+  connector: azure_com_containerregistry
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /acr/v1/{{name}}/_manifests/{{reference}}
+    body: "{{body}}"
+- key: tag_get_list
+  name: Tag_GetList
+  description: List tags of a repository
+  params:
+  - name: name
+    type: text
+    description: Name of the image (including the namespace)
+  - name: last
+    type: text
+    optional: true
+    description: >-
+      Query parameter for the last item in previous query. Result set will include
+      values lexically after last.
+  - name: orderby
+    type: text
+    optional: true
+    description: orderby query parameter
+  - name: digest
+    type: text
+    optional: true
+    description: filter by digest
+  folder: Azure Container Registry/AcrTag
+  connector: azure_com_containerregistry
+  kind: http
+  request:
+    method: get
+    path: /acr/v1/{{name}}/_tags
+    query:
+      digest: "{{digest}}"
+      last: "{{last}}"
+      orderby: "{{orderby}}"
+  records: /tags
+- key: tag_get_attributes
+  name: Tag_GetAttributes
+  description: Get tag attributes by tag
+  params:
+  - name: name
+    type: text
+    description: Name of the image (including the namespace)
+  - name: reference
+    type: text
+    description: Tag name
+  folder: Azure Container Registry/AcrTag
+  connector: azure_com_containerregistry
+  kind: http
+  request:
+    method: get
+    path: /acr/v1/{{name}}/_tags/{{reference}}
+- key: tag_update_attributes
+  name: Tag_UpdateAttributes
+  description: Update tag attributes
+  params:
+  - name: name
+    type: text
+    description: Name of the image (including the namespace)
+  - name: reference
+    type: text
+    description: Tag name
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: deleteEnabled, listEnabled, readEnabled, writeEnabled."
+  folder: Azure Container Registry/AcrTag
+  connector: azure_com_containerregistry
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /acr/v1/{{name}}/_tags/{{reference}}
+    body: "{{body}}"
+- key: tag_delete
+  name: Tag_Delete
+  description: Delete tag
+  params:
+  - name: name
+    type: text
+    description: Name of the image (including the namespace)
+  - name: reference
+    type: text
+    description: Tag name
+  folder: Azure Container Registry/AcrTag
+  connector: azure_com_containerregistry
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /acr/v1/{{name}}/_tags/{{reference}}
+- key: access_tokens_get_from_login
+  name: AccessTokens_GetFromLogin
+  description: Exchange Username, Password and Scope an ACR Access Token
+  params:
+  - name: service
+    type: text
+    description: Indicates the name of your Azure container registry.
+  - name: scope
+    type: text
+    description: >-
+      Expected to be a valid scope, and can be specified more than once for multiple
+      scope requests. You can obtain this from the Www-Authenticate response header
+      from the challenge.
+  folder: Azure Container Registry/AcrToken
+  connector: azure_com_containerregistry
+  kind: http
+  request:
+    method: get
+    path: /oauth2/token
+    query:
+      scope: "{{scope}}"
+      service: "{{service}}"
+- key: v2_support_check
+  name: V2Support_Check
+  description: Tells whether this Docker Registry instance supports Docker Registry HTTP API v2
+  folder: Azure Container Registry/v2
+  connector: azure_com_containerregistry
+  kind: http
+  request:
+    method: get
+    path: /v2/
+- key: blob_mount
+  name: Blob_Mount
+  description: Mount a blob identified by the `mount` parameter from another repository.
+  params:
+  - name: name
+    type: text
+    description: Name of the image (including the namespace)
+  - name: from
+    type: text
+    description: Name of the source repository.
+  - name: mount
+    type: text
+    description: Digest of blob to mount from the source repository.
+  folder: Azure Container Registry/Layer
+  connector: azure_com_containerregistry
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/{{name}}/blobs/uploads/
+    query:
+      from: "{{from}}"
+      mount: "{{mount}}"
+- key: blob_delete
+  name: Blob_Delete
+  description: Removes an already uploaded blob.
+  params:
+  - name: name
+    type: text
+    description: Name of the image (including the namespace)
+  - name: digest
+    type: text
+    description: Digest of a BLOB
+  folder: Azure Container Registry/Layer
+  connector: azure_com_containerregistry
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/{{name}}/blobs/{{digest}}
+- key: manifests_get
+  name: Manifests_Get
+  description: >-
+    Get the manifest identified by `name` and `reference` where `reference` can be
+    a tag or digest.
+  params:
+  - name: name
+    type: text
+    description: Name of the image (including the namespace)
+  - name: reference
+    type: text
+    description: A tag or a digest, pointing to a specific image
+  folder: Azure Container Registry/Manifest
+  connector: azure_com_containerregistry
+  kind: http
+  request:
+    method: get
+    path: /v2/{{name}}/manifests/{{reference}}
+- key: manifests_create
+  name: Manifests_Create
+  description: >-
+    Put the manifest identified by `name` and `reference` where `reference` can be
+    a tag or digest.
+  params:
+  - name: name
+    type: text
+    description: Name of the image (including the namespace)
+  - name: reference
+    type: text
+    description: A tag or a digest, pointing to a specific image
+  - name: body
+    type: json
+    description: "JSON body. Optional: schemaVersion."
+  folder: Azure Container Registry/Manifest
+  connector: azure_com_containerregistry
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/{{name}}/manifests/{{reference}}
+    body: "{{body}}"
+- key: manifests_delete
+  name: Manifests_Delete
+  description: >-
+    Delete the manifest identified by `name` and `reference`. Note that a manifest
+    can _only_ be deleted by `digest`.
+  params:
+  - name: name
+    type: text
+    description: Name of the image (including the namespace)
+  - name: reference
+    type: text
+    description: A tag or a digest, pointing to a specific image
+  folder: Azure Container Registry/Manifest
+  connector: azure_com_containerregistry
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/{{name}}/manifests/{{reference}}
+- key: blob_get_status
+  name: Blob_GetStatus
+  description: >-
+    Retrieve status of upload identified by uuid. The primary purpose of this
+    endpoint is to resolve the current status of a resumable upload.
+  params:
+  - name: next_blob_uuid_link
+    type: text
+    description: >-
+      Link acquired from upload start or previous chunk. Note, do not include initial
+      / (must do substring(1) )
+  folder: Azure Container Registry/Layer
+  connector: azure_com_containerregistry
+  kind: http
+  request:
+    method: get
+    path: /{{next_blob_uuid_link}}
+- key: blob_end_upload
+  name: Blob_EndUpload
+  description: >-
+    Complete the upload, providing all the data in the body, if necessary. A
+    request without a body will just complete the upload with previously uploaded content.
+  params:
+  - name: next_blob_uuid_link
+    type: text
+    description: >-
+      Link acquired from upload start or previous chunk. Note, do not include initial
+      / (must do substring(1) )
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: digest
+    type: text
+    description: Digest of a BLOB
+  folder: Azure Container Registry/Layer
+  connector: azure_com_containerregistry
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{next_blob_uuid_link}}
+    query:
+      digest: "{{digest}}"
+    body: "{{body}}"
+- key: blob_upload
+  name: Blob_Upload
+  description: Upload a stream of data without completing the upload.
+  params:
+  - name: next_blob_uuid_link
+    type: text
+    description: >-
+      Link acquired from upload start or previous chunk. Note, do not include initial
+      / (must do substring(1) )
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Azure Container Registry/Layer
+  connector: azure_com_containerregistry
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{next_blob_uuid_link}}
+    body: "{{body}}"
+- key: blob_cancel_upload
+  name: Blob_CancelUpload
+  description: >-
+    Cancel outstanding upload processes, releasing associated resources. If this is
+    not called, the unfinished uploads will eventually timeout.
+  params:
+  - name: next_blob_uuid_link
+    type: text
+    description: >-
+      Link acquired from upload start or previous chunk. Note, do not include initial
+      / (must do substring(1) )
+  folder: Azure Container Registry/Layer
+  connector: azure_com_containerregistry
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{next_blob_uuid_link}}

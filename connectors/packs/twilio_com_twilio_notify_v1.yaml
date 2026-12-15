@@ -1,0 +1,308 @@
+key: twilio_com_twilio_notify_v1
+name: twilio.com:twilio_notify_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_notify_v1
+  kind: rest
+  host: notify.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_credential
+  name: ListCredential
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Notify
+  connector: twilio_com_twilio_notify_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Credentials
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /credentials
+- key: create_credential
+  name: CreateCredential
+  folder: Twilio - Notify
+  connector: twilio_com_twilio_notify_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Credentials
+- key: fetch_credential
+  name: FetchCredential
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Credential resource to
+      fetch.
+  folder: Twilio - Notify
+  connector: twilio_com_twilio_notify_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Credentials/{{sid}}
+- key: update_credential
+  name: UpdateCredential
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Credential resource to
+      update.
+  folder: Twilio - Notify
+  connector: twilio_com_twilio_notify_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Credentials/{{sid}}
+- key: delete_credential
+  name: DeleteCredential
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Credential resource to
+      delete.
+  folder: Twilio - Notify
+  connector: twilio_com_twilio_notify_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Credentials/{{sid}}
+- key: list_service
+  name: ListService
+  params:
+  - name: friendly_name
+    type: text
+    optional: true
+    description: The string that identifies the Service resources to read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Notify
+  connector: twilio_com_twilio_notify_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services
+    query:
+      FriendlyName: "{{friendly_name}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /services
+- key: create_service
+  name: CreateService
+  folder: Twilio - Notify
+  connector: twilio_com_twilio_notify_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services
+- key: list_binding
+  name: ListBinding
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the
+      [Service](https://www.twilio.com/docs/notify/api/service-resource) to read the resource from.
+  - name: start_date
+    type: date
+    optional: true
+    description: >-
+      Only include usage that has occurred on or after this date. Specify the date in
+      GMT and format as `YYYY-MM-DD`.
+  - name: end_date
+    type: date
+    optional: true
+    description: >-
+      Only include usage that occurred on or before this date. Specify the date in
+      GMT and format as `YYYY-MM-DD`.
+  - name: identity
+    type: text
+    optional: true
+    description: >-
+      The [User](https://www.twilio.com/docs/chat/rest/user-resource)'s `identity`
+      value of the resources to read.
+  - name: tag
+    type: text
+    optional: true
+    description: "Only list Bindings that have all of the specified Tags. The following implicit tags are available: `all`, `apn`, `fcm`, `gcm`, `sms`, `facebook-messenger`. Up to 5 tags are allowed."
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Notify
+  connector: twilio_com_twilio_notify_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Bindings
+    query:
+      EndDate: "{{end_date}}"
+      Identity: "{{identity}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      StartDate: "{{start_date}}"
+      Tag: "{{tag}}"
+  records: /bindings
+- key: create_binding
+  name: CreateBinding
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the
+      [Service](https://www.twilio.com/docs/notify/api/service-resource) to create the resource under.
+  folder: Twilio - Notify
+  connector: twilio_com_twilio_notify_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Bindings
+- key: fetch_binding
+  name: FetchBinding
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the
+      [Service](https://www.twilio.com/docs/notify/api/service-resource) to fetch the resource from.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Binding resource to
+      fetch.
+  folder: Twilio - Notify
+  connector: twilio_com_twilio_notify_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Bindings/{{sid}}
+- key: delete_binding
+  name: DeleteBinding
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the
+      [Service](https://www.twilio.com/docs/notify/api/service-resource) to delete the resource from.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Binding resource to
+      delete.
+  folder: Twilio - Notify
+  connector: twilio_com_twilio_notify_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Bindings/{{sid}}
+- key: create_notification
+  name: CreateNotification
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the
+      [Service](https://www.twilio.com/docs/notify/api/service-resource) to create the resource under.
+  folder: Twilio - Notify
+  connector: twilio_com_twilio_notify_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Notifications
+- key: fetch_service
+  name: FetchService
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Service resource to
+      fetch.
+  folder: Twilio - Notify
+  connector: twilio_com_twilio_notify_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{sid}}
+- key: update_service
+  name: UpdateService
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Service resource to
+      update.
+  folder: Twilio - Notify
+  connector: twilio_com_twilio_notify_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{sid}}
+- key: delete_service
+  name: DeleteService
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Service resource to
+      delete.
+  folder: Twilio - Notify
+  connector: twilio_com_twilio_notify_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{sid}}

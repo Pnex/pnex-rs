@@ -1,0 +1,509 @@
+key: azure_com_servicebus_servicebus_preview
+name: azure.com:servicebus-servicebus-preview
+version: "0.1.0"
+connectors:
+- name: azure_com_servicebus_servicebus_preview
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available ServiceBus REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ServiceBusManagementClient/Operations
+  connector: azure_com_servicebus_servicebus_preview
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ServiceBus/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: namespaces_list
+  name: Namespaces_List
+  description: >-
+    Gets all the available namespaces within the subscription, irrespective of the
+    resource groups.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ServiceBusManagementClient/Namespaces
+  connector: azure_com_servicebus_servicebus_preview
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.ServiceBus/namespaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: namespaces_list_by_resource_group
+  name: Namespaces_ListByResourceGroup
+  description: Gets the available namespaces within a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ServiceBusManagementClient/Namespaces
+  connector: azure_com_servicebus_servicebus_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceBus/namespaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: namespaces_get
+  name: Namespaces_Get
+  description: Gets a description for the specified namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The namespace name
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ServiceBusManagementClient/Namespaces
+  connector: azure_com_servicebus_servicebus_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceBus/namespaces/{{namespace_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: namespaces_create_or_update
+  name: Namespaces_CreateOrUpdate
+  description: >-
+    Creates or updates a service namespace. Once created, this namespace's resource
+    manifest is immutable. This operation is idempotent.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The namespace name.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ServiceBusManagementClient/Namespaces
+  connector: azure_com_servicebus_servicebus_preview
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceBus/namespaces/{{namespace_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: namespaces_update
+  name: Namespaces_Update
+  description: >-
+    Updates a service namespace. Once created, this namespace's resource manifest
+    is immutable. This operation is idempotent.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The namespace name
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ServiceBusManagementClient/Namespaces
+  connector: azure_com_servicebus_servicebus_preview
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceBus/namespaces/{{namespace_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: namespaces_delete
+  name: Namespaces_Delete
+  description: >-
+    Deletes an existing namespace. This operation also removes all associated
+    resources under the namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The namespace name
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ServiceBusManagementClient/Namespaces
+  connector: azure_com_servicebus_servicebus_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceBus/namespaces/{{namespace_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: namespaces_list_ip_filter_rules
+  name: Namespaces_ListIpFilterRules
+  description: Gets a list of IP Filter rules for a Namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The namespace name
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ServiceBusManagementClient/Namespaces
+  connector: azure_com_servicebus_servicebus_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceBus/namespaces/{{namespace_name}}/ipfilterrules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: namespaces_get_ip_filter_rule
+  name: Namespaces_GetIpFilterRule
+  description: Gets an IpFilterRule for a Namespace by rule name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The namespace name
+  - name: ip_filter_rule_name
+    type: text
+    description: The IP Filter Rule name.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ServiceBusManagementClient/Namespaces
+  connector: azure_com_servicebus_servicebus_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceBus/namespaces/{{namespace_name}}/ipfilterrules/{{ip_filter_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: namespaces_create_or_update_ip_filter_rule
+  name: Namespaces_CreateOrUpdateIpFilterRule
+  description: Creates or updates an IpFilterRule for a Namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The namespace name
+  - name: ip_filter_rule_name
+    type: text
+    description: The IP Filter Rule name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ServiceBusManagementClient/Namespaces
+  connector: azure_com_servicebus_servicebus_preview
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceBus/namespaces/{{namespace_name}}/ipfilterrules/{{ip_filter_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: namespaces_delete_ip_filter_rule
+  name: Namespaces_DeleteIpFilterRule
+  description: Deletes an IpFilterRule for a Namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The namespace name
+  - name: ip_filter_rule_name
+    type: text
+    description: The IP Filter Rule name.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ServiceBusManagementClient/Namespaces
+  connector: azure_com_servicebus_servicebus_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceBus/namespaces/{{namespace_name}}/ipfilterrules/{{ip_filter_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: namespaces_get_network_rule_set
+  name: Namespaces_GetNetworkRuleSet
+  description: Gets NetworkRuleSet for a Namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The namespace name
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ServiceBusManagementClient/Namespaces
+  connector: azure_com_servicebus_servicebus_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceBus/namespaces/{{namespace_name}}/networkrulesets/default
+    query:
+      api-version: "{{api_version}}"
+- key: namespaces_create_or_update_network_rule_set
+  name: Namespaces_CreateOrUpdateNetworkRuleSet
+  description: Gets NetworkRuleSet for a Namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The namespace name
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ServiceBusManagementClient/Namespaces
+  connector: azure_com_servicebus_servicebus_preview
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceBus/namespaces/{{namespace_name}}/networkrulesets/default
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: namespaces_list_virtual_network_rules
+  name: Namespaces_ListVirtualNetworkRules
+  description: Gets a list of VirtualNetwork rules for a Namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The namespace name
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ServiceBusManagementClient/Namespaces
+  connector: azure_com_servicebus_servicebus_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceBus/namespaces/{{namespace_name}}/virtualnetworkrules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: namespaces_get_virtual_network_rule
+  name: Namespaces_GetVirtualNetworkRule
+  description: Gets an VirtualNetworkRule for a Namespace by rule name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The namespace name
+  - name: virtual_network_rule_name
+    type: text
+    description: The Virtual Network Rule name.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ServiceBusManagementClient/Namespaces
+  connector: azure_com_servicebus_servicebus_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceBus/namespaces/{{namespace_name}}/virtualnetworkrules/{{virtual_network_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: namespaces_create_or_update_virtual_network_rule
+  name: Namespaces_CreateOrUpdateVirtualNetworkRule
+  description: Creates or updates an VirtualNetworkRule for a Namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The namespace name
+  - name: virtual_network_rule_name
+    type: text
+    description: The Virtual Network Rule name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ServiceBusManagementClient/Namespaces
+  connector: azure_com_servicebus_servicebus_preview
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceBus/namespaces/{{namespace_name}}/virtualnetworkrules/{{virtual_network_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: namespaces_delete_virtual_network_rule
+  name: Namespaces_DeleteVirtualNetworkRule
+  description: Deletes an VirtualNetworkRule for a Namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The namespace name
+  - name: virtual_network_rule_name
+    type: text
+    description: The Virtual Network Rule name.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: ServiceBusManagementClient/Namespaces
+  connector: azure_com_servicebus_servicebus_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServiceBus/namespaces/{{namespace_name}}/virtualnetworkrules/{{virtual_network_rule_name}}
+    query:
+      api-version: "{{api_version}}"

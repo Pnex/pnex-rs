@@ -1,0 +1,89 @@
+key: azure_com_security_topologies
+name: azure.com:security-topologies
+version: "0.1.0"
+connectors:
+- name: azure_com_security_topologies
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: topology_list_by_home_region
+  name: Topology_ListByHomeRegion
+  description: Gets a list that allows to build a topology view of a subscription and location.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: asc_location
+    type: text
+    description: >-
+      The location where ASC stores the data of the subscription. can be retrieved
+      from Get locations
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Topology
+  connector: azure_com_security_topologies
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/locations/{{asc_location}}/topologies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: topology_list
+  name: Topology_List
+  description: Gets a list that allows to build a topology view of a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Topology
+  connector: azure_com_security_topologies
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Security/topologies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: topology_get
+  name: Topology_Get
+  description: Gets a specific topology component.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: asc_location
+    type: text
+    description: >-
+      The location where ASC stores the data of the subscription. can be retrieved
+      from Get locations
+  - name: topology_resource_name
+    type: text
+    description: Name of a topology resources collection.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Topology
+  connector: azure_com_security_topologies
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/locations/{{asc_location}}/topologies/{{topology_resource_name}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,112 @@
+key: adyen_com_storedvalueservice
+name: adyen.com:StoredValueService
+version: "0.1.0"
+connectors:
+- name: adyen_com_storedvalueservice
+  kind: rest
+  host: pal-test.adyen.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /pal/servlet/StoredValue/v46
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: post_change_status
+  name: Changes the status of the payment method.
+  description: Changes the status of the provided payment method to the specified status.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: merchantAccount, paymentMethod, reference, status. Optional: amount, recurringDetailReference, shopperInteraction, shopperReference, store."
+  folder: Adyen Stored Value API/General
+  connector: adyen_com_storedvalueservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /changeStatus
+    body: "{{body}}"
+- key: post_check_balance
+  name: Checks the balance.
+  description: Checks the balance of the provided payment method.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: merchantAccount, paymentMethod, reference. Optional: amount, recurringDetailReference, shopperInteraction, shopperReference, store."
+  folder: Adyen Stored Value API/General
+  connector: adyen_com_storedvalueservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /checkBalance
+    body: "{{body}}"
+- key: post_issue
+  name: Issues a new card.
+  description: Issues a new card of the given payment method.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: merchantAccount, paymentMethod, reference. Optional: amount, recurringDetailReference, shopperInteraction, shopperReference, store."
+  folder: Adyen Stored Value API/General
+  connector: adyen_com_storedvalueservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /issue
+    body: "{{body}}"
+- key: post_load
+  name: Loads the payment method.
+  description: Loads the payment method with the specified funds.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: amount, merchantAccount, paymentMethod, reference. Optional: loadType, recurringDetailReference, shopperInteraction, shopperReference, store."
+  folder: Adyen Stored Value API/General
+  connector: adyen_com_storedvalueservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /load
+    body: "{{body}}"
+- key: post_merge_balance
+  name: Merge the balance of two cards.
+  description: >-
+    Increases the balance of the paymentmethod by the full amount left on the
+    source paymentmethod
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: merchantAccount, paymentMethod, reference, sourcePaymentMethod. Optional: amount, recurringDetailReference, shopperInteraction, shopperReference, store."
+  folder: Adyen Stored Value API/General
+  connector: adyen_com_storedvalueservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mergeBalance
+    body: "{{body}}"
+- key: post_void_transaction
+  name: Voids a transaction.
+  description: Voids the referenced stored value transaction.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: merchantAccount, originalReference. Optional: reference, store, tenderReference, uniqueTerminalId."
+  folder: Adyen Stored Value API/General
+  connector: adyen_com_storedvalueservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /voidTransaction
+    body: "{{body}}"

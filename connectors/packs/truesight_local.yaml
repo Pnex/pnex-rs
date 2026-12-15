@@ -1,0 +1,680 @@
+key: truesight_local
+name: truesight.local
+version: "0.1.0"
+connectors:
+- name: truesight_local
+  kind: rest
+  host: truesight.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Cookie
+queries:
+- key: collect_now
+  name: Triggers a new collect on a specific device.
+  description: >-
+    You need to provide the <b>Device ID</b> and <b>Monitor Class</b> parameters to
+    identify the device:<br>- Use the <b>/hardware/devices</b> service in the
+    <b>Device</b> section to retrieve the <b>Device ID</b> of any device.<br>- Use the
+    <b>/hardware/device-monitors/{deviceId}</b> service in the <b>Device</b> section to
+    retrieve the <b>Monitor Class</b> of a device.
+  params:
+  - name: device_id
+    type: integer
+    description: The ID of the device.
+  - name: monitor_class
+    type: text
+    description: The Monitor Class of the device.
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Actions
+  connector: truesight_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hardware/actions/{{device_id}}/collect-now
+    query:
+      monitorClass: "{{monitor_class}}"
+- key: rediscover
+  name: Triggers a new discovery on a specific device.
+  description: >-
+    You need to provide the <b>Device ID</b> to identify the device:<br>- Use the
+    <b>/hardware/devices</b> service in the <b>Device</b> section to retrieve the
+    <b>Device ID</b> of a device.
+  params:
+  - name: device_id
+    type: integer
+    description: The ID of the device.
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Actions
+  connector: truesight_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hardware/actions/{{device_id}}/rediscover
+- key: reinitialize
+  name: Sends a 'Reinitialize KM' command.
+  description: >-
+    Launches a 'Reinitialize KM' command for the following parameters:<br>-
+    resetDiscoveryAndPollingIntervals<br>- resetAlertAfterNTimes<br>- resetAlertActions<br>-
+    resetOtherA<br>- resetSettings<br>- resetDebugMode<br>-
+    resetRemovedPausedObjectList<br>- resetReportSettings<br>- resetJavaSettings<br>-
+    resetThresholds<br><br>You need to provide the <b>Device ID</b> to identify the device:<br>- Use the
+    <b>/hardware/devices</b> service in the <b>Device</b> section to retrieve the
+    <b>Device ID</b> of a…
+  params:
+  - name: device_id
+    type: integer
+    description: The ID of the device.
+  - name: body
+    type: json
+    description: "JSON body. Optional: resetAlertActions, resetAlertAfterNTimes, resetDebugMode, resetDiscoveryAndPollingIntervals, resetJavaSettings, resetOtherAlertSettings, resetRemovedPausedObjectList, resetReportSettings, resetThresholds."
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Actions
+  connector: truesight_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hardware/actions/{{device_id}}/reinitialize
+    body: "{{body}}"
+- key: remove
+  name: Removes a specific instance from the monitoring environment.
+  description: >-
+    You need to provide the <b>Device ID</b>, the <b>Monitor Class</b> and the
+    <b>Monitor SID</b> parameters:<br>- Use the <b>/hardware/devices</b> service in the
+    <b>Device</b> section to retrieve the <b>Device ID</b> of any device.<br>- Use the
+    <b>/hardware/device-monitors/{deviceId}</b> service in the <b>Device</b> section
+    to retrieve the <b>Monitor Class</b> and the <b>Monitor SID</b> for a
+    device.<br><br>(Example:"path":"/MS_HW_MAIN/10025150" where <em>MS_HW_MAIN</em> is the
+    Monitor Class and <…
+  params:
+  - name: device_id
+    type: integer
+    description: The ID of the device.
+  - name: monitor_class
+    type: text
+    description: The Monitor Class of the device.
+  - name: monitor_sid
+    type: text
+    description: The Monitor SID of the device.
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Actions
+  connector: truesight_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hardware/actions/{{device_id}}/remove
+    query:
+      monitorClass: "{{monitor_class}}"
+      monitorSid: "{{monitor_sid}}"
+- key: reset
+  name: Resets the Error Count parameter.
+  description: >-
+    Sets the Error Count parameter to 0.<br><br>You need to provide the <b>Device
+    ID</b>, the <b>Monitor Class</b> and the <b>Monitor SID</b> parameters:<br>- Use
+    the <b>/hardware/devices</b> service in the <b>Device</b> section to retrieve the
+    <b>Device ID</b> of any device.<br>- Use the
+    <b>/hardware/device-monitors/{deviceId}</b> service in the <b>Device</b> section to retrieve the <b>Monitor Class</b>
+    and the <b>Monitor SID</b> for a
+    device.<br><br>(Example:"path":"/MS_HW_MAIN/10025150" where <e…
+  params:
+  - name: device_id
+    type: integer
+    description: The ID of the device.
+  - name: monitor_class
+    type: text
+    description: The Monitor Class of the device.
+  - name: monitor_sid
+    type: text
+    description: The Monitor SID of the device.
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Actions
+  connector: truesight_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hardware/actions/{{device_id}}/reset-error-count
+    query:
+      monitorClass: "{{monitor_class}}"
+      monitorSid: "{{monitor_sid}}"
+- key: get_applications
+  name: Gets summarized information about all monitored applications.
+  description: Lists all the available ApplicationSummary instances.
+  params:
+  - name: page
+    type: text
+    optional: true
+    description: The page number to retrieve (first page is 0).
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of entries per page.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sorting order (case insensitive).
+  - name: sort
+    type: text
+    optional: true
+    description: The column to sort by (case insensitive).
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Applications
+  connector: truesight_local
+  kind: http
+  request:
+    method: get
+    path: /hardware/applications
+    query:
+      direction: "{{direction}}"
+      limit: "{{limit}}"
+      page: "{{page}}"
+      sort: "{{sort}}"
+  records: /items
+- key: get_one_application
+  name: Gets detailed information for a specific application.
+  description: >-
+    You need to provide an <b>Application ID</b>:<br>- use the
+    <b>hardware/applications</b> service to retrieve all available application IDs.
+  params:
+  - name: application_id
+    type: text
+    description: The ID of the application.
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Applications
+  connector: truesight_local
+  kind: http
+  request:
+    method: get
+    path: /hardware/applications/{{application_id}}
+- key: get_device_monitors
+  name: Gets the Monitors for a specific device.
+  description: >-
+    You need to provide a <b>Device ID</b>:<br>- use the <b>hardware/devices</b>
+    service to get all available device IDs.
+  params:
+  - name: device_id
+    type: integer
+    description: The ID of the device.
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Devices
+  connector: truesight_local
+  kind: http
+  request:
+    method: get
+    path: /hardware/device-monitors/{{device_id}}
+- key: get_devices
+  name: Gets summarized information about all monitored devices.
+  description: >-
+    Lists the available DeviceSummary instances.<br><br>If a parent ID (group ID,
+    application ID, or service ID) is provided, the function narrows down the devices
+    list to those attached to the specified parent:<br>- use the
+    <b>hardware/groups</b> service in the <b>Groups</b> section to get all available group IDs.<br>- use
+    the <b>hardware/applications</b> service in the <b>Applications</b> section to
+    get all available application IDs.<br>- use the <b>hardware/services</b> service in
+    the <b>Service…
+  params:
+  - name: page
+    type: text
+    optional: true
+    description: The page number to retrieve (first page is 0).
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of entries per page.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sorting order (case insensitive).
+  - name: sort
+    type: text
+    optional: true
+    description: The column to sort by (case insensitive).
+  - name: group_id
+    type: text
+    optional: true
+    description: The ID of the group.
+  - name: application_id
+    type: text
+    optional: true
+    description: The ID of the application.
+  - name: service_id
+    type: text
+    optional: true
+    description: The ID of the service.
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Devices
+  connector: truesight_local
+  kind: http
+  request:
+    method: get
+    path: /hardware/devices
+    query:
+      applicationId: "{{application_id}}"
+      direction: "{{direction}}"
+      groupId: "{{group_id}}"
+      limit: "{{limit}}"
+      page: "{{page}}"
+      serviceId: "{{service_id}}"
+      sort: "{{sort}}"
+  records: /items
+- key: get_devices_summary
+  name: Gets overall information for all devices.
+  description: Lists the GlobalSummary instance for all the monitored devices.
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Devices
+  connector: truesight_local
+  kind: http
+  request:
+    method: get
+    path: /hardware/devices-summary
+- key: get_device
+  name: Gets detailed information about a specific device.
+  description: >-
+    You need to provide a <b>Device ID</b>:<br>-use the <b>hardware/devices</b>
+    service to get all available device IDs.
+  params:
+  - name: device_id
+    type: integer
+    description: The ID of the device.
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Devices
+  connector: truesight_local
+  kind: http
+  request:
+    method: get
+    path: /hardware/devices/{{device_id}}
+- key: get_device_agent
+  name: Gets detailed information about an Agent.
+  description: >-
+    You need to provide a <b>Device ID</b> to retrieve detailed information about
+    the Agent that Monitors the device:<br>-use the <b>hardware/devices</b> service to
+    get all available device IDs.
+  params:
+  - name: device_id
+    type: integer
+    description: The ID of the device.
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Devices
+  connector: truesight_local
+  kind: http
+  request:
+    method: get
+    path: /hardware/devices/{{device_id}}/agent
+- key: get_agent_devices
+  name: Gets a list of all the devices monitored by an Agent.
+  description: >-
+    You need to provide the <b>Device ID</b> of a device to retrieve any other
+    devices monitored by the same Agent:<br>-use the <b>hardware/devices</b> service to
+    get all available device IDs.
+  params:
+  - name: device_id
+    type: integer
+    description: The ID of the device.
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Devices
+  connector: truesight_local
+  kind: http
+  request:
+    method: get
+    path: /hardware/devices/{{device_id}}/agent-devices
+  records: /items
+- key: get_device_parameter_history
+  name: Gets data history for a parameter of a specific device over a given period.
+  description: >-
+    You need to provide the <b>Device ID</b>, <b>Parameter Name</b>, <b>Monitor
+    Type</b> and <b>Monitor SID</b>:<br>- use the <b>hardware/devices</b> service to get
+    all available device IDs<br>- use the
+    <b>/hardware/device-monitors/{deviceId}</b> to get the parameter name, the Monitor type and the Monitor
+    SID.<br><br>Finally, define the period for which you wish to retrieve data history.
+  params:
+  - name: device_id
+    type: integer
+    description: The ID of the device.
+  - name: parameter_name
+    type: text
+    description: The name of the parameter.
+  - name: monitor_type
+    type: text
+    description: The unique name of the Monitor type.
+  - name: from
+    type: integer
+    optional: true
+    description: Beginning of the period (Epoch time, in seconds).
+  - name: to
+    type: integer
+    optional: true
+    description: End of the period (Epoch time, in seconds).
+  - name: monitor_sid
+    type: text
+    optional: true
+    description: The Monitor SID (to filter the list of Monitors).
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Devices
+  connector: truesight_local
+  kind: http
+  request:
+    method: get
+    path: /hardware/devices/{{device_id}}/parameter-history
+    query:
+      from: "{{from}}"
+      monitorSid: "{{monitor_sid}}"
+      monitorType: "{{monitor_type}}"
+      parameterName: "{{parameter_name}}"
+      to: "{{to}}"
+  records: /items
+- key: get_device_energy_usage
+  name: Gets the energy usage for a specific device and a given period.
+  description: >-
+    You need to provide the device ID:<br>- use the <b>hardware/devices</b> service
+    to get all available device IDs.
+  params:
+  - name: device_id
+    type: integer
+    description: The ID of the device.
+  - name: roll_period
+    type: choice
+    values:
+    - ONE_DAY
+    - ONE_WEEK
+    - ONE_MONTH
+    - SIX_MONTHS
+    - ONE_YEAR
+    optional: true
+    description: The period for which you wish to retrieve energy usage data.
+  - name: basis
+    type: choice
+    values:
+    - MONTHLY
+    - DAILY
+    - HOURLY
+    optional: true
+    description: Subdivision of the period for which you wish to retrieve energy usage data.
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Devices
+  connector: truesight_local
+  kind: http
+  request:
+    method: get
+    path: /hardware/energy-usage/{{device_id}}
+    query:
+      basis: "{{basis}}"
+      rollPeriod: "{{roll_period}}"
+  records: /items
+- key: get_groups
+  name: Gets all group summaries.
+  description: Lists the available GroupSummary instances.
+  params:
+  - name: page
+    type: text
+    optional: true
+    description: The page number to retrieve (first page is 0).
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of entries per page.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sorting order (case insensitive).
+  - name: sort
+    type: text
+    optional: true
+    description: The column to sort by (case insensitive).
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Groups
+  connector: truesight_local
+  kind: http
+  request:
+    method: get
+    path: /hardware/groups
+    query:
+      direction: "{{direction}}"
+      limit: "{{limit}}"
+      page: "{{page}}"
+      sort: "{{sort}}"
+  records: /items
+- key: get_one_group
+  name: Gets detailed information about a specific group.
+  description: >-
+    You need to provide a <b>Device ID</b>:<br>- use the <b>hardware/groups</b>
+    service to get all available group ID.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the group.
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Groups
+  connector: truesight_local
+  kind: http
+  request:
+    method: get
+    path: /hardware/groups/{{group_id}}
+- key: update_energy_cost
+  name: Updates the values of the energy footprint parameter for a specific group.
+  description: >-
+    You need to provide a <b>Device ID</b>:<br>- use the <b>hardware/groups</b>
+    service to get all available group ID.<br><br>If the ID is <em>"global"</em>, then
+    the group being updated is the GlobalSummary.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the group.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: co2Emission, energyCost, groupNameFilter."
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Groups
+  connector: truesight_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /hardware/groups/{{group_id}}
+    body: "{{body}}"
+- key: get_heating_margin_coverage
+  name: Gets the heating margin values for each monitored device, when available.
+  description: >-
+    If a parent ID (group ID, application ID, or service ID) is provided, the
+    function narrows down the devices list to those attached to the specified parent:<br>-
+    use the <b>hardware/groups</b> service in the <b>Groups</b> section to get all
+    available group IDs.<br>- use the <b>hardware/applications</b> service in the
+    <b>Applications</b> section to get all available application IDs.<br>- use the
+    <b>hardware/services</b> service in the <b>Services</b> section to get all available
+    service IDs.<br><…
+  params:
+  - name: covered
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to <em>true</em>, only gets devices whose heating margin information is
+      available.<br>Otherwise, gets any other devices.
+  - name: page
+    type: text
+    optional: true
+    description: The page number to retrieve (first page is 0).
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of entries per page.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sorting order (case insensitive).
+  - name: sort
+    type: text
+    optional: true
+    description: The column to sort by (case insensitive).
+  - name: group_id
+    type: text
+    optional: true
+    description: The ID of the group.
+  - name: application_id
+    type: text
+    optional: true
+    description: The ID of the application.
+  - name: service_id
+    type: text
+    optional: true
+    description: The ID of the service.
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Devices
+  connector: truesight_local
+  kind: http
+  request:
+    method: get
+    path: /hardware/heating-margin-devices
+    query:
+      applicationId: "{{application_id}}"
+      covered: "{{covered}}"
+      direction: "{{direction}}"
+      groupId: "{{group_id}}"
+      limit: "{{limit}}"
+      page: "{{page}}"
+      serviceId: "{{service_id}}"
+      sort: "{{sort}}"
+  records: /items
+- key: get_history
+  name: Gets historical data for a specific group, application or service.
+  description: >-
+    Gets the historical data for a specific group, application or service, for a
+    given period.<br><br>If a parent ID (group ID, application ID, or service ID) is
+    provided, the function narrows down the devices list to those attached to the
+    specified parent:<br>- use the <b>hardware/groups</b> service in the <b>Groups</b>
+    section to get all available group IDs.<br>- use the <b>hardware/applications</b>
+    service in the <b>Applications</b> section to get all available application
+    IDs.<br>- use the <b>h…
+  params:
+  - name: group_id
+    type: text
+    optional: true
+    description: The ID of the group.
+  - name: application_id
+    type: text
+    optional: true
+    description: The ID of the application.
+  - name: service_id
+    type: text
+    optional: true
+    description: The ID of the service.
+  - name: from
+    type: integer
+    optional: true
+    description: Beginning of the period (Epoch time, in seconds).
+  - name: to
+    type: integer
+    optional: true
+    description: End of the period (Epoch time, in seconds).
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Historical Data
+  connector: truesight_local
+  kind: http
+  request:
+    method: get
+    path: /hardware/history
+    query:
+      applicationId: "{{application_id}}"
+      from: "{{from}}"
+      groupId: "{{group_id}}"
+      serviceId: "{{service_id}}"
+      to: "{{to}}"
+  records: /items
+- key: search_devices
+  name: Searches devices by name, model, manufacturer or serial number.
+  description: >-
+    Gets the DeviceSummary instances whose name, model, manufacturer or serial
+    number match the specified criteria.<br><br>If a parent ID (group ID, application ID,
+    or service ID) is provided, the function narrows down the devices list to those
+    attached to the specified parent:<br>- use the <b>hardware/groups</b> service in
+    the <b>Groups</b> section to get all available group IDs.<br>- use the
+    <b>hardware/applications</b> service in the <b>Applications</b> section to get all
+    available application I…
+  params:
+  - name: search_terms
+    type: text
+    description: Space-separated search criteria.
+  - name: group_id
+    type: text
+    optional: true
+    description: The ID of the group.
+  - name: application_id
+    type: text
+    optional: true
+    description: The ID of the application.
+  - name: service_id
+    type: text
+    optional: true
+    description: The ID of the service.
+  - name: page
+    type: text
+    optional: true
+    description: The page number to retrieve (first page is 0).
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of entries per page.
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Devices
+  connector: truesight_local
+  kind: http
+  request:
+    method: get
+    path: /hardware/search-devices
+    query:
+      applicationId: "{{application_id}}"
+      groupId: "{{group_id}}"
+      limit: "{{limit}}"
+      page: "{{page}}"
+      searchTerms: "{{search_terms}}"
+      serviceId: "{{service_id}}"
+  records: /items
+- key: get_services
+  name: Gets summarized information about all monitored services.
+  description: Lists the available ServiceSummary instances.
+  params:
+  - name: page
+    type: text
+    optional: true
+    description: The page number to retrieve (first page is 0).
+  - name: limit
+    type: integer
+    optional: true
+    description: The maximum number of entries per page.
+  - name: direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The sorting order (case insensitive).
+  - name: sort
+    type: text
+    optional: true
+    description: The column to sort by (case insensitive).
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Services
+  connector: truesight_local
+  kind: http
+  request:
+    method: get
+    path: /hardware/services
+    query:
+      direction: "{{direction}}"
+      limit: "{{limit}}"
+      page: "{{page}}"
+      sort: "{{sort}}"
+  records: /items
+- key: get_one_service
+  name: Gets detailed information about a specific service.
+  description: >-
+    You need to provide a <b>Service ID</b> ID :<br>- use the
+    <b>hardware/services</b> service to get all available service IDs.
+  params:
+  - name: service_id
+    type: text
+    description: The ID of the service.
+  folder: Hardware Sentry TrueSight Presentation Server REST API/Services
+  connector: truesight_local
+  kind: http
+  request:
+    method: get
+    path: /hardware/services/{{service_id}}

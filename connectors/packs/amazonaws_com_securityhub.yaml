@@ -1,0 +1,1305 @@
+key: amazonaws_com_securityhub
+name: amazonaws.com:securityhub
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_securityhub
+  kind: rest
+  host: securityhub.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: describe_hub
+  name: DescribeHub
+  description: >-
+    Returns details about the Hub resource in your account, including the
+    <code>HubArn</code> and the time when you enabled Security Hub.
+  params:
+  - name: hub_arn
+    type: text
+    optional: true
+    description: The ARN of the Hub resource to retrieve.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  request:
+    method: get
+    path: /accounts
+    query:
+      HubArn: "{{hub_arn}}"
+- key: enable_security_hub
+  name: EnableSecurityHub
+  description: >-
+    <p>Enables Security Hub for your account in the current Region or the Region
+    you specify in the request.</p> <p>When you enable Security Hub, you grant to
+    Security Hub the permissions necessary to gather findings from other services that are
+    integrated with Security Hub.</p> <p>When you use the
+    <code>EnableSecurityHub</code> operation to enable Security Hub, you also automatically enable the
+    following standards:</p> <ul> <li> <p>Center for Internet Security (CIS) Amazon Web
+    Services Foundations…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ControlFindingGenerator, EnableDefaultStandards, Tags."
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts
+    body: "{{body}}"
+- key: update_security_hub_configuration
+  name: UpdateSecurityHubConfiguration
+  description: Updates configuration options for Security Hub.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AutoEnableControls, ControlFindingGenerator."
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /accounts
+    body: "{{body}}"
+- key: disable_security_hub
+  name: DisableSecurityHub
+  description: >-
+    <p>Disables Security Hub in your account only in the current Region. To disable
+    Security Hub in all Regions, you must submit one request per Region where you
+    have enabled Security Hub.</p> <p>When you disable Security Hub for an
+    administrator account, it doesn't disable Security Hub for any associated member
+    accounts.</p> <p>When you disable Security Hub, your existing findings and insights and any
+    Security Hub configuration settings are deleted after 90 days and cannot be
+    recovered. Any standa…
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /accounts
+- key: create_action_target
+  name: CreateActionTarget
+  description: >-
+    <p>Creates a custom action target in Security Hub.</p> <p>You can use custom
+    actions on findings and insights in Security Hub to trigger target actions in
+    Amazon CloudWatch Events.</p>
+  params:
+  - name: description
+    type: text
+    description: The description for the custom action target.
+  - name: id
+    type: text
+    description: >-
+      The ID for the custom action target. Can contain up to 20 alphanumeric
+      characters.
+  - name: name
+    type: text
+    description: The name of the custom action target. Can contain up to 20 characters.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /actionTargets
+    body:
+      Description: "{{description}}"
+      Id: "{{id}}"
+      Name: "{{name}}"
+- key: describe_action_targets
+  name: DescribeActionTargets
+  description: Returns a list of the custom action targets in Security Hub in your account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ActionTargetArns, MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /actionTargets/get
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: update_action_target
+  name: UpdateActionTarget
+  description: Updates the name and description of a custom action target in Security Hub.
+  params:
+  - name: action_target_arn
+    type: text
+    description: The ARN of the custom action target to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, Name."
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /actionTargets/{{action_target_arn}}
+    body: "{{body}}"
+- key: delete_action_target
+  name: DeleteActionTarget
+  description: >-
+    <p>Deletes a custom action target from Security Hub.</p> <p>Deleting a custom
+    action target does not affect any findings or insights that were already sent to
+    Amazon CloudWatch Events using the custom action.</p>
+  params:
+  - name: action_target_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the custom action target to delete.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /actionTargets/{{action_target_arn}}
+- key: get_administrator_account
+  name: GetAdministratorAccount
+  description: >-
+    <p>Provides the details for the Security Hub administrator account for the
+    current member account.</p> <p>Can be used by both member accounts that are managed
+    using Organizations and accounts that were invited manually.</p>
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  request:
+    method: get
+    path: /administrator
+- key: accept_administrator_invitation
+  name: AcceptAdministratorInvitation
+  description: >-
+    <p>Accepts the invitation to be a member account and be monitored by the
+    Security Hub administrator account that the invitation was sent from.</p> <p>This
+    operation is only used by member accounts that are not added through
+    Organizations.</p> <p>When the member account accepts the invitation, permission is granted to the
+    administrator account to view findings generated in the member account.</p>
+  params:
+  - name: administrator_id
+    type: text
+    description: >-
+      The account ID of the Security Hub administrator account that sent the
+      invitation.
+  - name: invitation_id
+    type: text
+    description: >-
+      The identifier of the invitation sent from the Security Hub administrator
+      account.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /administrator
+    body:
+      AdministratorId: "{{administrator_id}}"
+      InvitationId: "{{invitation_id}}"
+- key: disassociate_from_administrator_account
+  name: DisassociateFromAdministratorAccount
+  description: >-
+    <p>Disassociates the current Security Hub member account from the associated
+    administrator account.</p> <p>This operation is only used by accounts that are not
+    part of an organization. For organization accounts, only the administrator
+    account can disassociate a member account.</p>
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /administrator/disassociate
+- key: batch_update_standards_control_associations
+  name: BatchUpdateStandardsControlAssociations
+  description: >-
+    For a batch of security controls and standards, this operation updates the
+    enablement status of a control in a standard.
+  params:
+  - name: standards_control_association_updates
+    type: json
+    description: Updates the enablement status of a security control in a specified standard.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /associations
+    body:
+      StandardsControlAssociationUpdates: "{{standards_control_association_updates}}"
+- key: batch_get_standards_control_associations
+  name: BatchGetStandardsControlAssociations
+  description: >-
+    For a batch of security controls and standards, identifies whether each control
+    is currently enabled or disabled in a standard.
+  params:
+  - name: standards_control_association_ids
+    type: json
+    description: >-
+      An array with one or more objects that includes a security control (identified
+      with <code>SecurityControlId</code>, <code>SecurityControlArn</code>, or a mix of
+      both parameters) and the Amazon Resource Name (ARN) of a standard. This field is
+      used to query the enablement status of a control in a spe…
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /associations/batchGet
+    body:
+      StandardsControlAssociationIds: "{{standards_control_association_ids}}"
+- key: create_finding_aggregator
+  name: CreateFindingAggregator
+  description: >-
+    <p>Used to enable finding aggregation. Must be called from the aggregation
+    Region.</p> <p>For more details about cross-Region replication, see <a
+    href="https://docs.aws.amazon.com/securityhub/latest/userguide/finding-aggregation.html">Configuring finding aggregation</a> in the <i>Security Hub User Guide</i>. </p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: RegionLinkingMode. Optional: Regions."
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /findingAggregator/create
+    body: "{{body}}"
+- key: delete_finding_aggregator
+  name: DeleteFindingAggregator
+  description: >-
+    <p>Deletes a finding aggregator. When you delete the finding aggregator, you
+    stop finding aggregation.</p> <p>When you stop finding aggregation, findings that
+    were already aggregated to the aggregation Region are still visible from the
+    aggregation Region. New findings and finding updates are not aggregated. </p>
+  params:
+  - name: finding_aggregator_arn
+    type: text
+    description: >-
+      The ARN of the finding aggregator to delete. To obtain the ARN, use
+      <code>ListFindingAggregators</code>.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /findingAggregator/delete/{{finding_aggregator_arn}}
+- key: get_finding_aggregator
+  name: GetFindingAggregator
+  description: Returns the current finding aggregation configuration.
+  params:
+  - name: finding_aggregator_arn
+    type: text
+    description: >-
+      The ARN of the finding aggregator to return details for. To obtain the ARN, use
+      <code>ListFindingAggregators</code>.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  request:
+    method: get
+    path: /findingAggregator/get/{{finding_aggregator_arn}}
+- key: list_finding_aggregators
+  name: ListFindingAggregators
+  description: >-
+    If finding aggregation is enabled, then <code>ListFindingAggregators</code>
+    returns the ARN of the finding aggregator. You can run this operation from any
+    Region.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token returned with the previous set of results. Identifies the next set of
+      results to return.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of results to return. This operation currently only returns
+      a single result.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  request:
+    method: get
+    path: /findingAggregator/list
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: update_finding_aggregator
+  name: UpdateFindingAggregator
+  description: >-
+    <p>Updates the finding aggregation configuration. Used to update the Region
+    linking mode and the list of included or excluded Regions. You cannot use
+    <code>UpdateFindingAggregator</code> to change the aggregation Region.</p> <p>You must run
+    <code>UpdateFindingAggregator</code> from the current aggregation Region. </p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: FindingAggregatorArn, RegionLinkingMode. Optional: Regions."
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /findingAggregator/update
+    body: "{{body}}"
+- key: get_findings
+  name: GetFindings
+  description: >-
+    <p>Returns a list of findings that match the specified criteria.</p> <p>If
+    finding aggregation is enabled, then when you call <code>GetFindings</code> from the
+    aggregation Region, the results include all of the matching findings from both
+    the aggregation Region and the linked Regions.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Filters, MaxResults, NextToken, SortCriteria."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /findings
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: update_findings
+  name: UpdateFindings
+  description: >-
+    <p> <code>UpdateFindings</code> is deprecated. Instead of
+    <code>UpdateFindings</code>, use <code>BatchUpdateFindings</code>.</p> <p>Updates the
+    <code>Note</code> and <code>RecordState</code> of the Security Hub-aggregated findings that the
+    filter attributes specify. Any member account that can view the finding also sees
+    the update to the finding.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Filters. Optional: Note, RecordState."
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /findings
+    body: "{{body}}"
+- key: batch_update_findings
+  name: BatchUpdateFindings
+  description: >-
+    <p>Used by Security Hub customers to update information about their
+    investigation into a finding. Requested by administrator accounts or member accounts.
+    Administrator accounts can update findings for their account and their member accounts.
+    Member accounts can update findings for their account.</p> <p>Updates from
+    <code>BatchUpdateFindings</code> do not affect the value of <code>UpdatedAt</code> for
+    a finding.</p> <p>Administrator and member accounts can use
+    <code>BatchUpdateFindings</code> to…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: FindingIdentifiers. Optional: Confidence, Criticality, Note, RelatedFindings, Severity, Types, UserDefinedFields, VerificationState, Workflow."
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /findings/batchupdate
+    body: "{{body}}"
+- key: batch_import_findings
+  name: BatchImportFindings
+  description: >-
+    <p>Imports security findings generated by a finding provider into Security Hub.
+    This action is requested by the finding provider to import its findings into
+    Security Hub.</p> <p> <code>BatchImportFindings</code> must be called by one of the
+    following:</p> <ul> <li> <p>The Amazon Web Services account that is associated
+    with a finding if you are using the <a
+    href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-custom-providers.html#securityhub-custom-providers-bfi-reqs">defa…
+  params:
+  - name: findings
+    type: json
+    description: >-
+      A list of findings to import. To successfully import a finding, it must follow
+      the <a
+      href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-findings-format.html">Amazon Web Services Security Finding Format</a>. Maximum
+      of 100 findings per request.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /findings/import
+    body:
+      Findings: "{{findings}}"
+- key: create_insight
+  name: CreateInsight
+  description: >-
+    <p>Creates a custom insight in Security Hub. An insight is a consolidation of
+    findings that relate to a security issue that requires attention or
+    remediation.</p> <p>To group the related findings in the insight, use the
+    <code>GroupByAttribute</code>.</p>
+  params:
+  - name: filters
+    type: json
+    description: >-
+      <p>A collection of attributes that are applied to all active Security
+      Hub-aggregated findings and that result in a subset of findings that are included in this
+      insight.</p> <p>You can filter by up to 10 finding attributes. For each
+      attribute, you can provide up to 20 filter values.</p>
+  - name: group_by_attribute
+    type: text
+    description: >-
+      The attribute used to group the findings for the insight. The grouping
+      attribute identifies the type of item that the insight applies to. For example, if an
+      insight is grouped by resource identifier, then the insight produces a list of
+      resource identifiers.
+  - name: name
+    type: text
+    description: The name of the custom insight to create.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /insights
+    body:
+      Filters: "{{filters}}"
+      GroupByAttribute: "{{group_by_attribute}}"
+      Name: "{{name}}"
+- key: get_insights
+  name: GetInsights
+  description: Lists and describes insights for the specified insight ARNs.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: InsightArns, MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /insights/get
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: get_insight_results
+  name: GetInsightResults
+  description: Lists the results of the Security Hub insight specified by the insight ARN.
+  params:
+  - name: insight_arn
+    type: text
+    description: The ARN of the insight for which to return results.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  request:
+    method: get
+    path: /insights/results/{{insight_arn}}
+- key: update_insight
+  name: UpdateInsight
+  description: Updates the Security Hub insight identified by the specified insight ARN.
+  params:
+  - name: insight_arn
+    type: text
+    description: The ARN of the insight that you want to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Filters, GroupByAttribute, Name."
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /insights/{{insight_arn}}
+    body: "{{body}}"
+- key: delete_insight
+  name: DeleteInsight
+  description: Deletes the insight specified by the <code>InsightArn</code>.
+  params:
+  - name: insight_arn
+    type: text
+    description: The ARN of the insight to delete.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /insights/{{insight_arn}}
+- key: list_invitations
+  name: ListInvitations
+  description: >-
+    <p>Lists all Security Hub membership invitations that were sent to the current
+    Amazon Web Services account.</p> <p>This operation is only used by accounts that
+    are managed by invitation. Accounts that are managed using the integration with
+    Organizations do not receive invitations.</p>
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of items to return in the response.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <p>The token that is required for pagination. On your first call to the
+      <code>ListInvitations</code> operation, set the value of this parameter to
+      <code>NULL</code>.</p> <p>For subsequent calls to the operation, to continue listing data, set
+      the value of this parameter to the value returned from th…
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  request:
+    method: get
+    path: /invitations
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: get_invitations_count
+  name: GetInvitationsCount
+  description: >-
+    Returns the count of all Security Hub membership invitations that were sent to
+    the current member account, not including the currently accepted invitation.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  request:
+    method: get
+    path: /invitations/count
+- key: decline_invitations
+  name: DeclineInvitations
+  description: >-
+    <p>Declines invitations to become a member account.</p> <p>A prospective member
+    account uses this operation to decline an invitation to become a member.</p>
+    <p>This operation is only called by member accounts that aren't part of an
+    organization. Organization accounts don't receive invitations.</p>
+  params:
+  - name: account_ids
+    type: json
+    description: The list of prospective member account IDs for which to decline an invitation.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invitations/decline
+    body:
+      AccountIds: "{{account_ids}}"
+- key: delete_invitations
+  name: DeleteInvitations
+  description: >-
+    <p>Deletes invitations received by the Amazon Web Services account to become a
+    member account.</p> <p>A Security Hub administrator account can use this
+    operation to delete invitations sent to one or more member accounts.</p> <p>This
+    operation is only used to delete invitations that are sent to member accounts that aren't
+    part of an organization. Organization accounts don't receive invitations.</p>
+  params:
+  - name: account_ids
+    type: json
+    description: The list of member account IDs that received the invitations you want to delete.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invitations/delete
+    body:
+      AccountIds: "{{account_ids}}"
+- key: get_master_account
+  name: GetMasterAccount
+  description: >-
+    <p>This method is deprecated. Instead, use
+    <code>GetAdministratorAccount</code>.</p> <p>The Security Hub console continues to use <code>GetMasterAccount</code>.
+    It will eventually change to use <code>GetAdministratorAccount</code>. Any IAM
+    policies that specifically control access to this function must continue to use
+    <code>GetMasterAccount</code>. You should also add
+    <code>GetAdministratorAccount</code> to your policies to ensure that the correct permissions are in place after
+    the console begi…
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  request:
+    method: get
+    path: /master
+- key: accept_invitation
+  name: AcceptInvitation
+  description: >-
+    <p>This method is deprecated. Instead, use
+    <code>AcceptAdministratorInvitation</code>.</p> <p>The Security Hub console continues to use
+    <code>AcceptInvitation</code>. It will eventually change to use
+    <code>AcceptAdministratorInvitation</code>. Any IAM policies that specifically control access to this function must
+    continue to use <code>AcceptInvitation</code>. You should also add
+    <code>AcceptAdministratorInvitation</code> to your policies to ensure that the correct permissions
+    are in place afte…
+  params:
+  - name: invitation_id
+    type: text
+    description: >-
+      The identifier of the invitation sent from the Security Hub administrator
+      account.
+  - name: master_id
+    type: text
+    description: >-
+      The account ID of the Security Hub administrator account that sent the
+      invitation.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /master
+    body:
+      InvitationId: "{{invitation_id}}"
+      MasterId: "{{master_id}}"
+- key: disassociate_from_master_account
+  name: DisassociateFromMasterAccount
+  description: >-
+    <p>This method is deprecated. Instead, use
+    <code>DisassociateFromAdministratorAccount</code>.</p> <p>The Security Hub console continues to use
+    <code>DisassociateFromMasterAccount</code>. It will eventually change to use
+    <code>DisassociateFromAdministratorAccount</code>. Any IAM policies that specifically control access
+    to this function must continue to use <code>DisassociateFromMasterAccount</code>.
+    You should also add <code>DisassociateFromAdministratorAccount</code> to your
+    policies to ensure…
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /master/disassociate
+- key: list_members
+  name: ListMembers
+  description: >-
+    <p>Lists details about all member accounts for the current Security Hub
+    administrator account.</p> <p>The results include both member accounts that belong to an
+    organization and member accounts that were invited manually.</p>
+  params:
+  - name: only_associated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      <p>Specifies which member accounts to include in the response based on their
+      relationship status with the administrator account. The default value is
+      <code>TRUE</code>.</p> <p>If <code>OnlyAssociated</code> is set to <code>TRUE</code>, the
+      response includes member accounts whose relationship status…
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of items to return in the response.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <p>The token that is required for pagination. On your first call to the
+      <code>ListMembers</code> operation, set the value of this parameter to
+      <code>NULL</code>.</p> <p>For subsequent calls to the operation, to continue listing data, set the
+      value of this parameter to the value returned from the pr…
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  request:
+    method: get
+    path: /members
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+      OnlyAssociated: "{{only_associated}}"
+- key: create_members
+  name: CreateMembers
+  description: >-
+    <p>Creates a member association in Security Hub between the specified accounts
+    and the account used to make the request, which is the administrator account. If
+    you are integrated with Organizations, then the administrator account is
+    designated by the organization management account.</p> <p> <code>CreateMembers</code> is
+    always used to add accounts that are not organization members.</p> <p>For
+    accounts that are managed using Organizations, <code>CreateMembers</code> is only used
+    in the following…
+  params:
+  - name: account_details
+    type: json
+    description: >-
+      The list of accounts to associate with the Security Hub administrator account.
+      For each account, the list includes the account ID and optionally the email
+      address.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /members
+    body:
+      AccountDetails: "{{account_details}}"
+- key: delete_members
+  name: DeleteMembers
+  description: >-
+    <p>Deletes the specified member accounts from Security Hub.</p> <p>Can be used
+    to delete member accounts that belong to an organization as well as member
+    accounts that were invited manually.</p>
+  params:
+  - name: account_ids
+    type: json
+    description: The list of account IDs for the member accounts to delete.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /members/delete
+    body:
+      AccountIds: "{{account_ids}}"
+- key: disassociate_members
+  name: DisassociateMembers
+  description: >-
+    <p>Disassociates the specified member accounts from the associated
+    administrator account.</p> <p>Can be used to disassociate both accounts that are managed
+    using Organizations and accounts that were invited manually.</p>
+  params:
+  - name: account_ids
+    type: json
+    description: >-
+      The account IDs of the member accounts to disassociate from the administrator
+      account.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /members/disassociate
+    body:
+      AccountIds: "{{account_ids}}"
+- key: get_members
+  name: GetMembers
+  description: >-
+    <p>Returns the details for the Security Hub member accounts for the specified
+    account IDs.</p> <p>An administrator account can be either the delegated Security
+    Hub administrator account for an organization or an administrator account that
+    enabled Security Hub manually.</p> <p>The results include both member accounts that
+    are managed using Organizations and accounts that were invited manually.</p>
+  params:
+  - name: account_ids
+    type: json
+    description: >-
+      The list of account IDs for the Security Hub member accounts to return the
+      details for.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /members/get
+    body:
+      AccountIds: "{{account_ids}}"
+- key: invite_members
+  name: InviteMembers
+  description: >-
+    <p>Invites other Amazon Web Services accounts to become member accounts for the
+    Security Hub administrator account that the invitation is sent from.</p> <p>This
+    operation is only used to invite accounts that do not belong to an organization.
+    Organization accounts do not receive invitations.</p> <p>Before you can use this
+    action to invite a member, you must first use the <code>CreateMembers</code>
+    action to create the member account in Security Hub.</p> <p>When the account owner
+    enables Security…
+  params:
+  - name: account_ids
+    type: json
+    description: >-
+      The list of account IDs of the Amazon Web Services accounts to invite to
+      Security Hub as members.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /members/invite
+    body:
+      AccountIds: "{{account_ids}}"
+- key: list_organization_admin_accounts
+  name: ListOrganizationAdminAccounts
+  description: >-
+    Lists the Security Hub administrator accounts. Can only be called by the
+    organization management account.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of items to return in the response.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token that is required for pagination. On your first call to the
+      <code>ListOrganizationAdminAccounts</code> operation, set the value of this parameter to
+      <code>NULL</code>. For subsequent calls to the operation, to continue listing data,
+      set the value of this parameter to the value returned fro…
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  request:
+    method: get
+    path: /organization/admin
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: disable_organization_admin_account
+  name: DisableOrganizationAdminAccount
+  description: >-
+    Disables a Security Hub administrator account. Can only be called by the
+    organization management account.
+  params:
+  - name: admin_account_id
+    type: text
+    description: >-
+      The Amazon Web Services account identifier of the Security Hub administrator
+      account.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organization/admin/disable
+    body:
+      AdminAccountId: "{{admin_account_id}}"
+- key: enable_organization_admin_account
+  name: EnableOrganizationAdminAccount
+  description: >-
+    Designates the Security Hub administrator account for an organization. Can only
+    be called by the organization management account.
+  params:
+  - name: admin_account_id
+    type: text
+    description: >-
+      The Amazon Web Services account identifier of the account to designate as the
+      Security Hub administrator account.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organization/admin/enable
+    body:
+      AdminAccountId: "{{admin_account_id}}"
+- key: describe_organization_configuration
+  name: DescribeOrganizationConfiguration
+  description: >-
+    Returns information about the Organizations configuration for Security Hub. Can
+    only be called from a Security Hub administrator account.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  request:
+    method: get
+    path: /organization/configuration
+- key: update_organization_configuration
+  name: UpdateOrganizationConfiguration
+  description: >-
+    Used to update the configuration related to Organizations. Can only be called
+    from a Security Hub administrator account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: AutoEnable. Optional: AutoEnableStandards."
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organization/configuration
+    body: "{{body}}"
+- key: list_enabled_products_for_import
+  name: ListEnabledProductsForImport
+  description: >-
+    Lists all findings-generating solutions (products) that you are subscribed to
+    receive findings from in Security Hub.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <p>The token that is required for pagination. On your first call to the
+      <code>ListEnabledProductsForImport</code> operation, set the value of this parameter to
+      <code>NULL</code>.</p> <p>For subsequent calls to the operation, to continue
+      listing data, set the value of this parameter to the value ret…
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of items to return in the response.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  request:
+    method: get
+    path: /productSubscriptions
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: enable_import_findings_for_product
+  name: EnableImportFindingsForProduct
+  description: >-
+    <p>Enables the integration of a partner product with Security Hub. Integrated
+    products send findings to Security Hub.</p> <p>When you enable a product
+    integration, a permissions policy that grants permission for the product to send findings
+    to Security Hub is applied.</p>
+  params:
+  - name: product_arn
+    type: text
+    description: The ARN of the product to enable the integration for.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /productSubscriptions
+    body:
+      ProductArn: "{{product_arn}}"
+- key: disable_import_findings_for_product
+  name: DisableImportFindingsForProduct
+  description: >-
+    Disables the integration of the specified product with Security Hub. After the
+    integration is disabled, findings from that product are no longer sent to
+    Security Hub.
+  params:
+  - name: product_subscription_arn
+    type: text
+    description: The ARN of the integrated product to disable the integration for.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /productSubscriptions/{{product_subscription_arn}}
+- key: describe_products
+  name: DescribeProducts
+  description: >-
+    <p>Returns information about product integrations in Security Hub.</p> <p>You
+    can optionally provide an integration ARN. If you provide an integration ARN, then
+    the results only include that integration.</p> <p>If you do not provide an
+    integration ARN, then the results include all of the available product integrations.
+    </p>
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <p>The token that is required for pagination. On your first call to the
+      <code>DescribeProducts</code> operation, set the value of this parameter to
+      <code>NULL</code>.</p> <p>For subsequent calls to the operation, to continue listing data,
+      set the value of this parameter to the value returned from t…
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: product_arn
+    type: text
+    optional: true
+    description: The ARN of the integration to return.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  request:
+    method: get
+    path: /products
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+      ProductArn: "{{product_arn}}"
+- key: batch_get_security_controls
+  name: BatchGetSecurityControls
+  description: >-
+    Provides details about a batch of security controls for the current Amazon Web
+    Services account and Amazon Web Services Region.
+  params:
+  - name: security_control_ids
+    type: json
+    description: >-
+      A list of security controls (identified with <code>SecurityControlId</code>,
+      <code>SecurityControlArn</code>, or a mix of both parameters). The security control
+      ID or Amazon Resource Name (ARN) is the same across standards.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /securityControls/batchGet
+    body:
+      SecurityControlIds: "{{security_control_ids}}"
+- key: list_security_control_definitions
+  name: ListSecurityControlDefinitions
+  description: Lists all of the security controls that apply to a specified standard.
+  params:
+  - name: standards_arn
+    type: text
+    optional: true
+    description: >-
+      The Amazon Resource Name (ARN) of the standard that you want to view controls
+      for.
+  - name: next_token
+    type: text
+    optional: true
+    description: Optional pagination parameter.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      An optional parameter that limits the total results of the API response to the
+      specified number. If this parameter isn't provided in the request, the results
+      include the first 25 security controls that apply to the specified standard. The
+      results also include a <code>NextToken</code> parameter that…
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  request:
+    method: get
+    path: /securityControls/definitions
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+      StandardsArn: "{{standards_arn}}"
+- key: describe_standards
+  name: DescribeStandards
+  description: >-
+    <p>Returns a list of the available standards in Security Hub.</p> <p>For each
+    standard, the results include the standard ARN, the name, and a description. </p>
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <p>The token that is required for pagination. On your first call to the
+      <code>DescribeStandards</code> operation, set the value of this parameter to
+      <code>NULL</code>.</p> <p>For subsequent calls to the operation, to continue listing data,
+      set the value of this parameter to the value returned from…
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of standards to return.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  request:
+    method: get
+    path: /standards
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: update_standards_control
+  name: UpdateStandardsControl
+  description: >-
+    Used to control whether an individual security standard control is enabled or
+    disabled.
+  params:
+  - name: standards_control_arn
+    type: text
+    description: The ARN of the security standard control to enable or disable.
+  - name: body
+    type: json
+    description: "JSON body. Optional: ControlStatus, DisabledReason."
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /standards/control/{{standards_control_arn}}
+    body: "{{body}}"
+- key: describe_standards_controls
+  name: DescribeStandardsControls
+  description: >-
+    <p>Returns a list of security standards controls.</p> <p>For each control, the
+    results include information about whether it is currently enabled, the severity,
+    and a link to remediation information.</p>
+  params:
+  - name: standards_subscription_arn
+    type: text
+    description: >-
+      The ARN of a resource that represents your subscription to a supported
+      standard. To get the subscription ARNs of the standards you have enabled, use the
+      <code>GetEnabledStandards</code> operation.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <p>The token that is required for pagination. On your first call to the
+      <code>DescribeStandardsControls</code> operation, set the value of this parameter to
+      <code>NULL</code>.</p> <p>For subsequent calls to the operation, to continue listing
+      data, set the value of this parameter to the value return…
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of security standard controls to return.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  request:
+    method: get
+    path: /standards/controls/{{standards_subscription_arn}}
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: batch_disable_standards
+  name: BatchDisableStandards
+  description: >-
+    <p>Disables the standards specified by the provided
+    <code>StandardsSubscriptionArns</code>.</p> <p>For more information, see <a
+    href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-standards.html">Security Standards</a>
+    section of the <i>Security Hub User Guide</i>.</p>
+  params:
+  - name: standards_subscription_arns
+    type: json
+    description: The ARNs of the standards subscriptions to disable.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /standards/deregister
+    body:
+      StandardsSubscriptionArns: "{{standards_subscription_arns}}"
+- key: get_enabled_standards
+  name: GetEnabledStandards
+  description: Returns a list of the standards that are currently enabled.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: MaxResults, NextToken, StandardsSubscriptionArns."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /standards/get
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: batch_enable_standards
+  name: BatchEnableStandards
+  description: >-
+    <p>Enables the standards specified by the provided <code>StandardsArn</code>.
+    To obtain the ARN for a standard, use the <code>DescribeStandards</code>
+    operation.</p> <p>For more information, see the <a
+    href="https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-standards.html">Security Standards</a>
+    section of the <i>Security Hub User Guide</i>.</p>
+  params:
+  - name: standards_subscription_requests
+    type: json
+    description: The list of standards checks to enable.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /standards/register
+    body:
+      StandardsSubscriptionRequests: "{{standards_subscription_requests}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Returns a list of tags associated with a resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The ARN of the resource to retrieve tags for.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: Adds one or more tags to a resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The ARN of the resource to apply the tags to.
+  - name: tags
+    type: json
+    description: >-
+      The tags to add to the resource. You can add up to 50 tags at a time. The tag
+      keys can be no longer than 128 characters. The tag values can be no longer than
+      256 characters.
+  folder: AWS SecurityHub
+  connector: amazonaws_com_securityhub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      Tags: "{{tags}}"

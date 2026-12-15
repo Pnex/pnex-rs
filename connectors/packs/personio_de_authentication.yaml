@@ -1,0 +1,33 @@
+key: personio_de_authentication
+name: personio.de:authentication
+version: "0.1.0"
+connectors:
+- name: personio_de_authentication
+  kind: rest
+  host: api.personio.de
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: post_auth
+  name: post_auth
+  description: Request Authentication Token
+  params:
+  - name: client_id
+    type: text
+    description: Client id of the downloaded credentials file
+  - name: client_secret
+    type: text
+    description: Client secret of the downloaded credentials file
+  folder: Authentication
+  connector: personio_de_authentication
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth
+    query:
+      client_id: "{{client_id}}"
+      client_secret: "{{client_secret}}"

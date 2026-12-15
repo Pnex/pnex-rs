@@ -1,0 +1,189 @@
+key: nexmo_com_external_accounts
+name: nexmo.com:external-accounts
+version: "0.1.0"
+connectors:
+- name: nexmo_com_external_accounts
+  kind: rest
+  host: api.nexmo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /beta/chatapp-accounts
+    auth: bearer
+queries:
+- key: get_all_accounts
+  name: Retrieve all accounts you own
+  params:
+  - name: provider
+    type: choice
+    values:
+    - messenger
+    - viber_service_msg
+    - whatsapp
+    optional: true
+    description: Filter by provider
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: External Accounts API/Account
+  connector: nexmo_com_external_accounts
+  kind: http
+  request:
+    method: get
+    path: /
+    query:
+      provider: "{{provider}}"
+  records: /_embedded
+  paging:
+    paging: page
+    page_param: page_number
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_messenger_account
+  name: Create a Messenger account
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_token, external_id. Optional: applications, name."
+  folder: External Accounts API/Facebook Messenger
+  connector: nexmo_com_external_accounts
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messenger
+    body: "{{body}}"
+- key: get_messenger_account
+  name: Retrieve a Messenger account
+  params:
+  - name: external_id
+    type: text
+    description: >-
+      External id of the account you want to retrieve. In this case it is the
+      Facebook Page ID.
+  folder: External Accounts API/Facebook Messenger
+  connector: nexmo_com_external_accounts
+  kind: http
+  request:
+    method: get
+    path: /messenger/{{external_id}}
+- key: update_messenger_account
+  name: Update a Messenger account
+  params:
+  - name: external_id
+    type: text
+    description: >-
+      External id of the account you want to update. In this case it is the Facebook
+      Page ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: access_token, applications, name."
+  folder: External Accounts API/Facebook Messenger
+  connector: nexmo_com_external_accounts
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /messenger/{{external_id}}
+    body: "{{body}}"
+- key: delete_messenger_account
+  name: Delete a Messenger account
+  params:
+  - name: external_id
+    type: text
+    description: >-
+      External id of the account you want to delete. In this case it is the Facebook
+      Page ID.
+  folder: External Accounts API/Facebook Messenger
+  connector: nexmo_com_external_accounts
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /messenger/{{external_id}}
+- key: get_vsmaccount
+  name: Retrieve a Viber Service Message account
+  params:
+  - name: external_id
+    type: text
+    description: >-
+      External id of the account you want to retrieve. In this case it will be your
+      Viber Service Message ID.
+  folder: External Accounts API/Viber Service Message
+  connector: nexmo_com_external_accounts
+  kind: http
+  request:
+    method: get
+    path: /viber_service_msg/{{external_id}}
+- key: get_waaccount
+  name: Retrieve a Whatsapp account
+  params:
+  - name: external_id
+    type: text
+    description: >-
+      External id of the account you want to retrieve. In this case it will be the
+      WhatsApp number.
+  folder: External Accounts API/WhatsApp
+  connector: nexmo_com_external_accounts
+  kind: http
+  request:
+    method: get
+    path: /whatsapp/{{external_id}}
+- key: link_application
+  name: Link application to an account
+  params:
+  - name: provider
+    type: choice
+    values:
+    - messenger
+    - viber_service_msg
+    - whatsapp
+    description: Provider of the account you want to assign an application to
+  - name: external_id
+    type: text
+    description: >-
+      External id of the account you want to assign an application to. This is
+      channel dependent. For Facebook it will be your Facebook Page ID, for Viber your Viber
+      Service Message ID and for WhatsApp your WhatsApp number.
+  - name: application
+    type: text
+    description: >-
+      There is just one application allowed per an account. The application type must
+      be type "messages". For more information please see [Application API
+      Spec](https://developer.nexmo.com/api/application.v2)
+  folder: External Accounts API/Application
+  connector: nexmo_com_external_accounts
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{provider}}/{{external_id}}/applications
+    body:
+      application: "{{application}}"
+- key: unli_without_applicationnk_application
+  name: Unlink application from an account
+  params:
+  - name: provider
+    type: choice
+    values:
+    - messenger
+    - viber_service_msg
+    - whatsapp
+    description: Provider of the account you want to unlink an application from
+  - name: external_id
+    type: text
+    description: External id of the account you want to unlink an application from
+  - name: application_id
+    type: text
+    description: Id of the application you want to unlink
+  folder: External Accounts API/Application
+  connector: nexmo_com_external_accounts
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{provider}}/{{external_id}}/applications/{{application_id}}

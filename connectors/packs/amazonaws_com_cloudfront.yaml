@@ -1,0 +1,275 @@
+key: amazonaws_com_cloudfront
+name: amazonaws.com:cloudfront
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_cloudfront
+  kind: rest
+  host: cloudfront.amazonaws.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: delete_cache_policy2020_05_31
+  name: DeleteCachePolicy2020_05_31
+  description: >-
+    <p>Deletes a cache policy.</p> <p>You cannot delete a cache policy if it's
+    attached to a cache behavior. First update your distributions to remove the cache
+    policy from all cache behaviors, then delete the cache policy.</p> <p>To delete a
+    cache policy, you must provide the policy's identifier and version. To get these
+    values, you can use <code>ListCachePolicies</code> or
+    <code>GetCachePolicy</code>.</p>
+  params:
+  - name: id
+    type: text
+    description: >-
+      The unique identifier for the cache policy that you are deleting. To get the
+      identifier, you can use <code>ListCachePolicies</code>.
+  folder: Amazon CloudFront
+  connector: amazonaws_com_cloudfront
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2020-05-31/cache-policy/{{id}}
+- key: delete_continuous_deployment_policy2020_05_31
+  name: DeleteContinuousDeploymentPolicy2020_05_31
+  description: >-
+    <p>Deletes a continuous deployment policy.</p> <p>You cannot delete a
+    continuous deployment policy that's attached to a primary distribution. First update your
+    distribution to remove the continuous deployment policy, then you can delete the
+    policy.</p>
+  params:
+  - name: id
+    type: text
+    description: The identifier of the continuous deployment policy that you are deleting.
+  folder: Amazon CloudFront
+  connector: amazonaws_com_cloudfront
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2020-05-31/continuous-deployment-policy/{{id}}
+- key: delete_distribution2020_05_31
+  name: DeleteDistribution2020_05_31
+  description: Delete a distribution.
+  params:
+  - name: id
+    type: text
+    description: The distribution ID.
+  folder: Amazon CloudFront
+  connector: amazonaws_com_cloudfront
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2020-05-31/distribution/{{id}}
+- key: update_distribution_with_staging_config2020_05_31
+  name: UpdateDistributionWithStagingConfig2020_05_31
+  description: >-
+    <p>Copies the staging distribution's configuration to its corresponding primary
+    distribution. The primary distribution retains its <code>Aliases</code> (also
+    known as alternate domain names or CNAMEs) and
+    <code>ContinuousDeploymentPolicyId</code> value, but otherwise its configuration is overwritten to match the staging
+    distribution.</p> <p>You can use this operation in a continuous deployment
+    workflow after you have tested configuration changes on the staging distribution. After
+    using a contin…
+  params:
+  - name: id
+    type: text
+    description: >-
+      The identifier of the primary distribution to which you are copying a staging
+      distribution's configuration.
+  - name: staging_distribution_id
+    type: text
+    optional: true
+    description: >-
+      The identifier of the staging distribution whose configuration you are copying
+      to the primary distribution.
+  folder: Amazon CloudFront
+  connector: amazonaws_com_cloudfront
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /2020-05-31/distribution/{{id}}/promote-staging-config
+    query:
+      StagingDistributionId: "{{staging_distribution_id}}"
+- key: delete_monitoring_subscription2020_05_31
+  name: DeleteMonitoringSubscription2020_05_31
+  description: >-
+    Disables additional CloudWatch metrics for the specified CloudFront
+    distribution.
+  params:
+  - name: distribution_id
+    type: text
+    description: The ID of the distribution that you are disabling metrics for.
+  folder: Amazon CloudFront
+  connector: amazonaws_com_cloudfront
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2020-05-31/distributions/{{distribution_id}}/monitoring-subscription/
+- key: delete_field_level_encryption_profile2020_05_31
+  name: DeleteFieldLevelEncryptionProfile2020_05_31
+  description: Remove a field-level encryption profile.
+  params:
+  - name: id
+    type: text
+    description: Request the ID of the profile you want to delete from CloudFront.
+  folder: Amazon CloudFront
+  connector: amazonaws_com_cloudfront
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2020-05-31/field-level-encryption-profile/{{id}}
+- key: delete_field_level_encryption_config2020_05_31
+  name: DeleteFieldLevelEncryptionConfig2020_05_31
+  description: Remove a field-level encryption configuration.
+  params:
+  - name: id
+    type: text
+    description: The ID of the configuration you want to delete from CloudFront.
+  folder: Amazon CloudFront
+  connector: amazonaws_com_cloudfront
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2020-05-31/field-level-encryption/{{id}}
+- key: delete_key_group2020_05_31
+  name: DeleteKeyGroup2020_05_31
+  description: >-
+    <p>Deletes a key group.</p> <p>You cannot delete a key group that is referenced
+    in a cache behavior. First update your distributions to remove the key group
+    from all cache behaviors, then delete the key group.</p> <p>To delete a key group,
+    you must provide the key group's identifier and version. To get these values, use
+    <code>ListKeyGroups</code> followed by <code>GetKeyGroup</code> or
+    <code>GetKeyGroupConfig</code>.</p>
+  params:
+  - name: id
+    type: text
+    description: >-
+      The identifier of the key group that you are deleting. To get the identifier,
+      use <code>ListKeyGroups</code>.
+  folder: Amazon CloudFront
+  connector: amazonaws_com_cloudfront
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2020-05-31/key-group/{{id}}
+- key: delete_origin_access_control2020_05_31
+  name: DeleteOriginAccessControl2020_05_31
+  description: >-
+    <p>Deletes a CloudFront origin access control.</p> <p>You cannot delete an
+    origin access control if it's in use. First, update all distributions to remove the
+    origin access control from all origins, then delete the origin access control.</p>
+  params:
+  - name: id
+    type: text
+    description: The unique identifier of the origin access control that you are deleting.
+  folder: Amazon CloudFront
+  connector: amazonaws_com_cloudfront
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2020-05-31/origin-access-control/{{id}}
+- key: delete_cloud_front_origin_access_identity2020_05_31
+  name: DeleteCloudFrontOriginAccessIdentity2020_05_31
+  description: Delete an origin access identity.
+  params:
+  - name: id
+    type: text
+    description: The origin access identity's ID.
+  folder: Amazon CloudFront
+  connector: amazonaws_com_cloudfront
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2020-05-31/origin-access-identity/cloudfront/{{id}}
+- key: delete_origin_request_policy2020_05_31
+  name: DeleteOriginRequestPolicy2020_05_31
+  description: >-
+    <p>Deletes an origin request policy.</p> <p>You cannot delete an origin request
+    policy if it's attached to any cache behaviors. First update your distributions
+    to remove the origin request policy from all cache behaviors, then delete the
+    origin request policy.</p> <p>To delete an origin request policy, you must provide
+    the policy's identifier and version. To get the identifier, you can use
+    <code>ListOriginRequestPolicies</code> or <code>GetOriginRequestPolicy</code>.</p>
+  params:
+  - name: id
+    type: text
+    description: >-
+      The unique identifier for the origin request policy that you are deleting. To
+      get the identifier, you can use <code>ListOriginRequestPolicies</code>.
+  folder: Amazon CloudFront
+  connector: amazonaws_com_cloudfront
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2020-05-31/origin-request-policy/{{id}}
+- key: delete_public_key2020_05_31
+  name: DeletePublicKey2020_05_31
+  description: Remove a public key you previously added to CloudFront.
+  params:
+  - name: id
+    type: text
+    description: The ID of the public key you want to remove from CloudFront.
+  folder: Amazon CloudFront
+  connector: amazonaws_com_cloudfront
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2020-05-31/public-key/{{id}}
+- key: delete_response_headers_policy2020_05_31
+  name: DeleteResponseHeadersPolicy2020_05_31
+  description: >-
+    <p>Deletes a response headers policy.</p> <p>You cannot delete a response
+    headers policy if it's attached to a cache behavior. First update your distributions
+    to remove the response headers policy from all cache behaviors, then delete the
+    response headers policy.</p> <p>To delete a response headers policy, you must
+    provide the policy's identifier and version. To get these values, you can use
+    <code>ListResponseHeadersPolicies</code> or <code>GetResponseHeadersPolicy</code>.</p>
+  params:
+  - name: id
+    type: text
+    description: >-
+      <p>The identifier for the response headers policy that you are deleting.</p>
+      <p>To get the identifier, you can use <code>ListResponseHeadersPolicies</code>.</p>
+  folder: Amazon CloudFront
+  connector: amazonaws_com_cloudfront
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2020-05-31/response-headers-policy/{{id}}
+- key: delete_streaming_distribution2020_05_31
+  name: DeleteStreamingDistribution2020_05_31
+  description: >-
+    <p>Delete a streaming distribution. To delete an RTMP distribution using the
+    CloudFront API, perform the following steps.</p> <p> <b>To delete an RTMP
+    distribution using the CloudFront API</b>:</p> <ol> <li> <p>Disable the RTMP
+    distribution.</p> </li> <li> <p>Submit a <code>GET Streaming Distribution Config</code>
+    request to get the current configuration and the <code>Etag</code> header for the
+    distribution. </p> </li> <li> <p>Update the XML document that was returned in the
+    response to your <c…
+  params:
+  - name: id
+    type: text
+    description: The distribution ID.
+  folder: Amazon CloudFront
+  connector: amazonaws_com_cloudfront
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2020-05-31/streaming-distribution/{{id}}

@@ -1,0 +1,2963 @@
+key: vmware_local
+name: vmware.local
+version: "0.1.0"
+connectors:
+- name: vmware_local
+  kind: rest
+  host: vmware.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: create
+  name: Create an auth token
+  description: >-
+    <html><body> vRealize Network Insight supports token based
+    authentication.Tokens are non-modifiable identifiers returned by the system when the user has
+    successfully authenticated using valid credentials. Token expires after expiry time
+    returned in the response. All API requests must provide the auth token in
+    Authorization header in following format.<br> Authorization &#58; NetworkInsight {token}
+    <br> If a token is invalid or expired, 401-Unauthorized error gets returned in the
+    response of the…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, password, username."
+  folder: vRealize Network Insight API Reference/Authentication
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/token
+    body: "{{body}}"
+- key: delete
+  name: Delete an auth token.
+  description: >-
+    Deletes the auth token provided in Authorization header. Deleting an expired or
+    invalid token will result in 401 Unauthorized error.
+  folder: vRealize Network Insight API Reference/Authentication
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /auth/token
+- key: list_arista_switches
+  name: List arista switch data sources
+  description: List arista switch data sources
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/arista-switches
+  records: /results
+- key: add_arista_switch
+  name: Create an arista switch data source
+  description: Add arista switch data source
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: nickname, proxy_id. Optional: credentials, enabled, fqdn, ip, notes."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/arista-switches
+    body: "{{body}}"
+- key: get_arista_switch
+  name: Show arista switch data source details
+  description: Show arista switch data source details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/arista-switches/{{id}}
+- key: update_arista_switch
+  name: Update an arista switch data source
+  description: Update an switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: credentials, enabled, entity_id, entity_type, fqdn, ip, nickname, notes, proxy_id."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /data-sources/arista-switches/{{id}}
+    body: "{{body}}"
+- key: delete_arista_switch
+  name: Delete an arista switch data source
+  description: Delete an arista switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /data-sources/arista-switches/{{id}}
+- key: disable_arista_switch
+  name: Disable an arista switch data source
+  description: Disable an arista switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/arista-switches/{{id}}/disable
+- key: enable_arista_switch
+  name: Enable an arista switch data source
+  description: Enable an arista switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/arista-switches/{{id}}/enable
+- key: get_arista_switch_snmp_config
+  name: Show snmp config for arista switch data source
+  description: Show snmp config for arista switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/arista-switches/{{id}}/snmp-config
+- key: update_arista_switch_snmp_config
+  name: Update snmp config for arista switch data source
+  description: Update snmp config for arista switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: config_snmp_2c, config_snmp_3, snmp_enabled, snmp_version."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /data-sources/arista-switches/{{id}}/snmp-config
+    body: "{{body}}"
+- key: list_brocade_switches
+  name: List brocade switch data sources
+  description: List brocade switch data sources
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/brocade-switches
+  records: /results
+- key: add_brocade_switch
+  name: Create a brocade switch data source
+  description: Add brocade switch as a data source
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: nickname, proxy_id. Optional: credentials, enabled, fqdn, ip, notes."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/brocade-switches
+    body: "{{body}}"
+- key: get_brocade_switch
+  name: Show brocade switch data source details
+  description: Show brocade switch data source details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/brocade-switches/{{id}}
+- key: update_brocade_switch
+  name: Update a brocade switch data source
+  description: >-
+    Update a brocade switch data source. Only credentials, nickname and notes can
+    be updated.
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: credentials, enabled, entity_id, entity_type, fqdn, ip, nickname, notes, proxy_id."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /data-sources/brocade-switches/{{id}}
+    body: "{{body}}"
+- key: delete_brocade_switch
+  name: Delete a brocade switch data source
+  description: Delete a brocade switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /data-sources/brocade-switches/{{id}}
+- key: disable_brocade_switch
+  name: Disable a brocade switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/brocade-switches/{{id}}/disable
+- key: enable_brocade_switch
+  name: Enable a brocade switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/brocade-switches/{{id}}/enable
+- key: get_brocade_switch_snmp_config
+  name: Show snmp config for brocade switch data source
+  description: Show snmp config for brocade switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/brocade-switches/{{id}}/snmp-config
+- key: update_brocade_switch_snmp_config
+  name: Update snmp config for brocade switch data source
+  description: Update snmp config for brocade switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: config_snmp_2c, config_snmp_3, snmp_enabled, snmp_version."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /data-sources/brocade-switches/{{id}}/snmp-config
+    body: "{{body}}"
+- key: list_checkpoint_firewalls
+  name: List checkpoint firewall data sources
+  description: List checkpoint firewall data sources
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/checkpoint-firewalls
+  records: /results
+- key: add_checkpoint_firewall
+  name: Create a checkpoint firewall
+  description: Add checkpoint firewall as data source
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: nickname, proxy_id. Optional: credentials, enabled, fqdn, ip, notes."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/checkpoint-firewalls
+    body: "{{body}}"
+- key: get_checkpoint_firewall
+  name: Show checkpoint firewall data source details
+  description: Show checkpoint firewall data source details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/checkpoint-firewalls/{{id}}
+- key: update_checkpoint_firewall
+  name: Update a checkpoint firewall data source
+  description: Update a checkpoint firewall data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: credentials, enabled, entity_id, entity_type, fqdn, ip, nickname, notes, proxy_id."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /data-sources/checkpoint-firewalls/{{id}}
+    body: "{{body}}"
+- key: delete_checkpoint_firewall
+  name: Delete a checkpoint firewall data source
+  description: Delete a checkpoint firewall data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /data-sources/checkpoint-firewalls/{{id}}
+- key: disable_checkpoint_firewall
+  name: Disable a checkpoint firewall data source
+  description: Disable a checkpoint firewall data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/checkpoint-firewalls/{{id}}/disable
+- key: enable_checkpoint_firewall
+  name: Enable a checkpoint firewall data source
+  description: Enable a checkpoint firewall data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/checkpoint-firewalls/{{id}}/enable
+- key: list_cisco_switches
+  name: List cisco switch data sources
+  description: List cisco switch data sources
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/cisco-switches
+  records: /results
+- key: add_cisco_switch
+  name: Create a cisco switch data source
+  description: >-
+    Add cisco switch as data source. User must provide one of ip or fqdn field in
+    the request body. Appropriate proxy id is retrieved from infra/nodes URL to select
+    the proxy node.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: nickname, proxy_id. Optional: credentials, enabled, fqdn, ip, notes, switch_type."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/cisco-switches
+    body: "{{body}}"
+- key: get_cisco_switch
+  name: Show cisco switch data source details
+  description: Show cisco switch data source details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/cisco-switches/{{id}}
+- key: update_cisco_switch
+  name: Update a cisco switch data source
+  description: >-
+    Update a cisco switch data source. Only credentials, nickname and notes can be
+    updated.
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: credentials, enabled, entity_id, entity_type, fqdn, ip, nickname, notes, proxy_id, switch_type."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /data-sources/cisco-switches/{{id}}
+    body: "{{body}}"
+- key: delete_cisco_switch
+  name: Delete a cisco switch data source
+  description: Delete a cisco switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /data-sources/cisco-switches/{{id}}
+- key: disable_cisco_switch
+  name: Disable a cisco switch data source
+  description: Disable a cisco switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/cisco-switches/{{id}}/disable
+- key: enable_cisco_switch
+  name: Enable a cisco switch data source
+  description: Enable a cisco switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/cisco-switches/{{id}}/enable
+- key: get_cisco_switch_snmp_config
+  name: Show snmp config for cisco switch data source
+  description: Show snmp config for cisco switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/cisco-switches/{{id}}/snmp-config
+- key: update_cisco_switch_snmp_config
+  name: Update snmp config for cisco switch data source
+  description: Update snmp config for cisco switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: config_snmp_2c, config_snmp_3, snmp_enabled, snmp_version."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /data-sources/cisco-switches/{{id}}/snmp-config
+    body: "{{body}}"
+- key: list_dell_switches
+  name: List dell switch data sources
+  description: List dell switch data sources
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/dell-switches
+  records: /results
+- key: add_dell_switch
+  name: Create a dell switch data source
+  description: Add a dell switch as data source
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: nickname, proxy_id. Optional: credentials, enabled, fqdn, ip, notes, switch_type."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/dell-switches
+    body: "{{body}}"
+- key: get_dell_switch
+  name: Show dell switch data source details
+  description: Get a dell switch data source details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/dell-switches/{{id}}
+- key: update_dell_switch
+  name: Update a dell switch data source
+  description: >-
+    Update a dell switch data source. Only credentials, nickname and notes can be
+    updated
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: credentials, enabled, entity_id, entity_type, fqdn, ip, nickname, notes, proxy_id, switch_type."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /data-sources/dell-switches/{{id}}
+    body: "{{body}}"
+- key: delete_dell_switch
+  name: Delete a dell switch data source
+  description: Delete a data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /data-sources/dell-switches/{{id}}
+- key: disable_dell_switch
+  name: Disable a dell switch data source
+  description: Disable a dell switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/dell-switches/{{id}}/disable
+- key: enable_dell_switch
+  name: Enable a dell switch data source
+  description: Enable a dell switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/dell-switches/{{id}}/enable
+- key: get_dell_switch_snmp_config
+  name: Show snmp config for dell switch data source
+  description: Show snmp config for dell switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/dell-switches/{{id}}/snmp-config
+- key: update_dell_switch_snmp_config
+  name: Update snmp config for dell switch data source
+  description: Update snmp config for dell switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: config_snmp_2c, config_snmp_3, snmp_enabled, snmp_version."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /data-sources/dell-switches/{{id}}/snmp-config
+    body: "{{body}}"
+- key: list_hpov_managers
+  name: List hp oneview manager data sources
+  description: List hp oneview manager data sources
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/hpov-managers
+  records: /results
+- key: add_hpov_manager
+  name: Create a hp oneview manager data source
+  description: Add a hp oneview manager data source
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: credentials, enabled, entity_id, entity_type, fqdn, ip, nickname, notes, proxy_id."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/hpov-managers
+    body: "{{body}}"
+- key: get_hpov_manager
+  name: Show hp oneview data source details
+  description: Show hp oneview data source details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/hpov-managers/{{id}}
+- key: update_hpov_manager
+  name: Update a hp oneview data source
+  description: Update a hp oneview data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: credentials, enabled, entity_id, entity_type, fqdn, ip, nickname, notes, proxy_id."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /data-sources/hpov-managers/{{id}}
+    body: "{{body}}"
+- key: delete_hpov_manager
+  name: Delete a hp oneview data source
+  description: Delete a hp oneview data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /data-sources/hpov-managers/{{id}}
+- key: disable_hpov_manager
+  name: Disable a hp oneview data source
+  description: Disable a hp oneview data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/hpov-managers/{{id}}/disable
+- key: enable_hpov_manager
+  name: Enable a hp oneview data source
+  description: Enable a hp oneview data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/hpov-managers/{{id}}/enable
+- key: list_hpvc_managers
+  name: List hpvc manager data sources
+  description: List hpvc manager data sources
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/hpvc-managers
+  records: /results
+- key: add_hpvc_manager
+  name: Create a hpvc manager data source
+  description: Add hpvc manager data source
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: credentials, enabled, entity_id, entity_type, fqdn, ip, nickname, notes, proxy_id."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/hpvc-managers
+    body: "{{body}}"
+- key: get_hpvc_manager
+  name: Show hpvc data source details
+  description: Show hpvc data source details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/hpvc-managers/{{id}}
+- key: update_hpvc_manager
+  name: Update a hpvc manager data source
+  description: Update a hpvc manager data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: credentials, enabled, entity_id, entity_type, fqdn, ip, nickname, notes, proxy_id."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /data-sources/hpvc-managers/{{id}}
+    body: "{{body}}"
+- key: delete_hpvc_manager
+  name: Delete a hpvc manager data source
+  description: Delete a hpvc manager data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /data-sources/hpvc-managers/{{id}}
+- key: disable_hpvc_manager
+  name: Disable a hpvc manager data source
+  description: Disable a hpvc manager data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/hpvc-managers/{{id}}/disable
+- key: enable_hpvc_manager
+  name: Enable a hpvc manager data source
+  description: Enable a hpvc manager data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/hpvc-managers/{{id}}/enable
+- key: list_juniper_switches
+  name: List juniper switch data sources
+  description: List juniper switch data sources
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/juniper-switches
+  records: /results
+- key: add_juniper_switch
+  name: Add a juniper switch as data source
+  description: Add switch Datasource
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: nickname, proxy_id. Optional: credentials, enabled, fqdn, ip, notes."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/juniper-switches
+    body: "{{body}}"
+- key: get_juniper_switch
+  name: Show juniper switch data source details
+  description: Show juniper switch data source details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/juniper-switches/{{id}}
+- key: update_juniper_switch
+  name: Update a juniper switch data source
+  description: Update a juniper switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: credentials, enabled, entity_id, entity_type, fqdn, ip, nickname, notes, proxy_id."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /data-sources/juniper-switches/{{id}}
+    body: "{{body}}"
+- key: delete_juniper_switch
+  name: Delete a juniper switch data source
+  description: Delete a juniper switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /data-sources/juniper-switches/{{id}}
+- key: disable_juniper_switch
+  name: Disable a juniper switch data source
+  description: Disable a juniper switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/juniper-switches/{{id}}/disable
+- key: enable_juniper_switch
+  name: Enable a juniper switch data source
+  description: Enable a juniper switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/juniper-switches/{{id}}/enable
+- key: get_juniper_switch_snmp_config
+  name: Show snmp config for juniper switch data source
+  description: Show snmp config for juniper switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/juniper-switches/{{id}}/snmp-config
+- key: update_juniper_switch_snmp_config
+  name: Update snmp config for a juniper switch data source
+  description: Update snmp config for a juniper switch data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: config_snmp_2c, config_snmp_3, snmp_enabled, snmp_version."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /data-sources/juniper-switches/{{id}}/snmp-config
+    body: "{{body}}"
+- key: list_nsxv_managers
+  name: List nsx-v manager data sources
+  description: List nsx-v manager data sources
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/nsxv-managers
+  records: /results
+- key: add_nsxv_manager_datasource
+  name: Create a nsx-v manager data source
+  description: Add a nsx-v manager data source
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: credentials, nickname, proxy_id, vcenter_id. Optional: central_cli_enabled, enabled, fqdn, ip, ipfix_enabled, notes."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/nsxv-managers
+    body: "{{body}}"
+- key: get_nsxv_manager
+  name: Show nsx-v manager data source details
+  description: Show nsx-v manager data source details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/nsxv-managers/{{id}}
+- key: update_nsxv_manager
+  name: Update a nsx-v manager data source
+  description: Update a nsx-v manager data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: central_cli_enabled, credentials, enabled, entity_id, entity_type, fqdn, ip, ipfix_enabled, nickname, notes, proxy_id, vcenter_id."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /data-sources/nsxv-managers/{{id}}
+    body: "{{body}}"
+- key: delete_nsxv_manager
+  name: Delete a nsx-v manager data source
+  description: Delete a nsx-v manager data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /data-sources/nsxv-managers/{{id}}
+- key: get_nsxv_controller_cluster
+  name: Show nsx controller-cluster details
+  description: Show nsx controller-cluster details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/nsxv-managers/{{id}}/controller-cluster
+- key: update_nsxv_controller_cluster
+  name: Update nsx controller-cluster details
+  description: Update nsx controller-cluster details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: controller_password, enabled."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /data-sources/nsxv-managers/{{id}}/controller-cluster
+    body: "{{body}}"
+- key: disable_nsxv_manager
+  name: Disable a nsx-v manager data source
+  description: Disable a nsx-v manager data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/nsxv-managers/{{id}}/disable
+- key: enable_nsxv_manager
+  name: Enable a nsx-v manager data source
+  description: Enable a nsx-v manager data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/nsxv-managers/{{id}}/enable
+- key: list_panorama_firewalls
+  name: List panorama firewall data sources
+  description: List panorama firewall data sources
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/panorama-firewalls
+  records: /results
+- key: add_panorama_firewall
+  name: Create panorama firewall data source
+  description: Add panorama firewall as data source
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: nickname, proxy_id. Optional: credentials, enabled, fqdn, ip, notes."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/panorama-firewalls
+    body: "{{body}}"
+- key: get_panorama_firewall
+  name: Show panorama firewall data source details
+  description: Show panorama firewall data source details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/panorama-firewalls/{{id}}
+- key: update_panorama_firewall
+  name: Update a panorama firewall data source
+  description: Update a panorama firewall data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: credentials, enabled, entity_id, entity_type, fqdn, ip, nickname, notes, proxy_id."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /data-sources/panorama-firewalls/{{id}}
+    body: "{{body}}"
+- key: delete_panorama_firewall
+  name: Delete a panorama firewall data source
+  description: Delete a panorama firewall data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /data-sources/panorama-firewalls/{{id}}
+- key: disable_panorama_firewall
+  name: Disable a panorama firewall data source
+  description: Disable a panorama firewall data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/panorama-firewalls/{{id}}/disable
+- key: enable_panorama_firewall
+  name: Enable a panorama firewall data source
+  description: Enable a panorama firewall data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/panorama-firewalls/{{id}}/enable
+- key: list_ucs_managers
+  name: List ucs manager data sources
+  description: List ucs manager data sources
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/ucs-managers
+  records: /results
+- key: add_ucs_manager
+  name: Create an ucs manager data source
+  description: Add an ucs manager as data source
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: credentials, enabled, entity_id, entity_type, fqdn, ip, nickname, notes, proxy_id."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/ucs-managers
+    body: "{{body}}"
+- key: get_ucs_manager
+  name: Show ucs manager data source details
+  description: Show ucs manager data source details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/ucs-managers/{{id}}
+- key: update_ucs_manager
+  name: Update an ucs manager data source
+  description: Update an ucs manager data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: credentials, enabled, entity_id, entity_type, fqdn, ip, nickname, notes, proxy_id."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /data-sources/ucs-managers/{{id}}
+    body: "{{body}}"
+- key: delete_ucs_manager
+  name: Delete an ucs manager data source
+  description: Delete an ucs manager data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /data-sources/ucs-managers/{{id}}
+- key: disable_ucs_manager
+  name: Disable an ucs manager data source
+  description: Disable an ucs manager data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/ucs-managers/{{id}}/disable
+- key: enable_ucs_manager
+  name: Enable an ucs manager data source
+  description: Enable an ucs manager data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/ucs-managers/{{id}}/enable
+- key: get_ucs_snmp_config
+  name: Show snmp config for ucs fabric interconnects
+  description: Show snmp config for ucs fabric interconnects
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/ucs-managers/{{id}}/snmp-config
+- key: update_ucs_snmp_config
+  name: Update snmp config for ucs fabric interconnects
+  description: Update snmp config for ucs fabric interconnects
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: config_snmp_2c, config_snmp_3, snmp_enabled, snmp_version."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /data-sources/ucs-managers/{{id}}/snmp-config
+    body: "{{body}}"
+- key: list_vcenters
+  name: List vCenter data sources
+  description: List vCenter data sources
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/vcenters
+  records: /results
+- key: add_vcenter_datasource
+  name: Create a vCenter data source
+  description: >-
+    Add a vcenter data source. User must provide one of ip or fqdn field in the
+    request body. Appropriate proxy id is retrieved from infra/nodes URL to select the
+    proxy node.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: nickname, proxy_id. Optional: credentials, enabled, fqdn, ip, notes."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/vcenters
+    body: "{{body}}"
+- key: get_vcenter
+  name: Show vCenter data source details
+  description: Show vCenter data source details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /data-sources/vcenters/{{id}}
+- key: update_vcenter
+  name: Update a vCenter data source.
+  description: >-
+    Update a vcenter data source. Only nickname, notes and credentials can be
+    updated.
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: credentials, enabled, entity_id, entity_type, fqdn, ip, nickname, notes, proxy_id."
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /data-sources/vcenters/{{id}}
+    body: "{{body}}"
+- key: delete_vcenter
+  name: Delete a vCenter data source
+  description: Delete a data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /data-sources/vcenters/{{id}}
+- key: disable_vcenter
+  name: Disable a vCenter data source
+  description: Disable a vCenter data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/vcenters/{{id}}/disable
+- key: enable_vcenter
+  name: Enable a vCenter data source
+  description: Enable a vCenter data source
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Data Sources
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /data-sources/vcenters/{{id}}/enable
+- key: list_clusters
+  name: List clusters
+  description: List clusters
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/clusters
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_cluster
+  name: Show cluster details
+  description: Show cluster details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/clusters/{{id}}
+    query:
+      time: "{{time}}"
+- key: list_datastores
+  name: List datastores
+  description: List datastores
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/datastores
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_datastore
+  name: Show datastore details
+  description: Show datastore details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/datastores/{{id}}
+    query:
+      time: "{{time}}"
+- key: list_distributed_virtual_portgroups
+  name: List distributed virtual portgroups
+  description: List distributed virtual portgroups
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/distributed-virtual-portgroups
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_distributed_virtual_portgroup
+  name: Show distributed virtual portgroup details
+  description: Show distributed virtual portgroup details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/distributed-virtual-portgroups/{{id}}
+    query:
+      time: "{{time}}"
+- key: list_distributed_virtual_switches
+  name: List distributed virtual switches
+  description: List distributed virtual switches
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/distributed-virtual-switches
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_distributed_virtual_switch
+  name: Show distributed virtual switch details
+  description: Show distributed virtual switch details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/distributed-virtual-switches/{{id}}
+    query:
+      time: "{{time}}"
+- key: list_firewall_rules
+  name: List firewall rules
+  description: List firewall rules
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/firewall-rules
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_firewall_rule
+  name: Show firewall rule details
+  description: Show firewall rule details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/firewall-rules/{{id}}
+    query:
+      time: "{{time}}"
+- key: list_firewalls
+  name: List firewalls
+  description: List firewalls
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/firewalls
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_firewall
+  name: Show firewall details
+  description: Show firewall details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/firewalls/{{id}}
+    query:
+      time: "{{time}}"
+- key: get_flows
+  name: List flows
+  description: List flows
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/flows
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_flow
+  name: Show flow details
+  description: Show flow details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/flows/{{id}}
+    query:
+      time: "{{time}}"
+- key: list_folders
+  name: List folders
+  description: List folders
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/folders
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_folder
+  name: Show folder details
+  description: Show folder details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/folders/{{id}}
+    query:
+      time: "{{time}}"
+- key: list_hosts
+  name: List hosts
+  description: List hosts
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/hosts
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_host
+  name: Show host details
+  description: Show host details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/hosts/{{id}}
+    query:
+      time: "{{time}}"
+- key: list_ipsets
+  name: List ip sets
+  description: List ip sets
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/ip-sets
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_ipset
+  name: Show ip set details
+  description: Show ip set details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/ip-sets/{{id}}
+    query:
+      time: "{{time}}"
+- key: list_layer2_networks
+  name: List layer2 networks
+  description: List layer2 networks
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/layer2-networks
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_layer2_network
+  name: Show layer2 network details
+  description: Show layer2 network details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/layer2-networks/{{id}}
+    query:
+      time: "{{time}}"
+- key: get_names
+  name: Get names for entities
+  description: Get names for entities.Limit of 1000 entities in a single request.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: entities."
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /entities/names
+    body: "{{body}}"
+- key: get_name
+  name: Get name of an entity
+  description: Get name of an entity
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/names/{{id}}
+    query:
+      time: "{{time}}"
+- key: list_nsxmanagers
+  name: List nsx managers
+  description: List nsx managers
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/nsx-managers
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_nsxmanager
+  name: Show nsx manager details
+  description: Show nsx manager details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/nsx-managers/{{id}}
+    query:
+      time: "{{time}}"
+- key: list_problem_events
+  name: List problems
+  description: List problem events.
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/problems
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_problem_event
+  name: Show problem details
+  description: Show problem event details.
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/problems/{{id}}
+    query:
+      time: "{{time}}"
+- key: list_security_groups
+  name: List security groups
+  description: List security groups
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/security-groups
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_security_group
+  name: Show security group details
+  description: Show security group details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/security-groups/{{id}}
+    query:
+      time: "{{time}}"
+- key: list_security_tags
+  name: List security tags
+  description: List security tags
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/security-tags
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_security_tag
+  name: Show security tag details
+  description: Show security tag details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/security-tags/{{id}}
+    query:
+      time: "{{time}}"
+- key: list_service_groups
+  name: List service groups
+  description: List service groups
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/service-groups
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_service_group
+  name: Show service group details
+  description: Show service group details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/service-groups/{{id}}
+    query:
+      time: "{{time}}"
+- key: list_services
+  name: List services
+  description: List services
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/services
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_service
+  name: Show service details
+  description: Show service details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/services/{{id}}
+    query:
+      time: "{{time}}"
+- key: list_datacenters
+  name: List vCenter datacenters
+  description: List vCenter datacenters
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/vc-datacenters
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_datacenter
+  name: Show vCenter datacenter details
+  description: Show vCenter datacenter details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/vc-datacenters/{{id}}
+    query:
+      time: "{{time}}"
+- key: list_vcenter_managers
+  name: List vCenter managers
+  description: List vCenter managers
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/vcenter-managers
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_vcenter_manager
+  name: Show vCenter manager details
+  description: Show vCenter manager details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/vcenter-managers/{{id}}
+    query:
+      time: "{{time}}"
+- key: list_vmknics
+  name: List vmknics
+  description: List vmknics
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/vmknics
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_vmknic
+  name: Show vmknic details
+  description: Show vmknic details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/vmknics/{{id}}
+    query:
+      time: "{{time}}"
+- key: list_vms
+  name: List vms
+  description: List vms
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/vms
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_vm
+  name: Show vm details
+  description: Show vm details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/vms/{{id}}
+    query:
+      time: "{{time}}"
+- key: list_vnics
+  name: List vnics
+  description: List vnics
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/vnics
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_vnic
+  name: Show vnic details
+  description: Show vnic details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: time
+    type: integer
+    optional: true
+    description: time in epoch seconds
+  folder: vRealize Network Insight API Reference/Entities
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /entities/vnics/{{id}}
+    query:
+      time: "{{time}}"
+- key: list_applications
+  name: List applications
+  description: List applications
+  params:
+  - name: start_time
+    type: number
+    optional: true
+    description: start time for query in epoch seconds
+  - name: end_time
+    type: number
+    optional: true
+    description: end time for query in epoch seconds
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: vRealize Network Insight API Reference/Applications
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /groups/applications
+    query:
+      end_time: "{{end_time}}"
+      start_time: "{{start_time}}"
+  records: /results
+  paging:
+    paging: cursor
+    size_param: size
+    page_size: "{{size}}"
+    cursor_pointer: /cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: add_application
+  name: Create an application
+  description: >-
+    Application is a group of tiers. A tier is a group of virtual machines based on
+    membership criteria. Tiers are bound to single application. An application name
+    is unique and should not conflict with another application name.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: vRealize Network Insight API Reference/Applications
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/applications
+    body: "{{body}}"
+- key: get_application
+  name: Show application details
+  description: Show application details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Applications
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /groups/applications/{{id}}
+- key: delete_application
+  name: Delete an application
+  description: >-
+    Deleting an application deletes all the tiers of the application along with the
+    application
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Applications
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/applications/{{id}}
+- key: list_application_tiers
+  name: List tiers of an application
+  description: List tiers of an application
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Applications
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /groups/applications/{{id}}/tiers
+  records: /results
+- key: add_tier
+  name: Create tier in application
+  description: >-
+    Create a tier of an application by with specified membership criteria. The
+    membership criteria id defined in terms of virtual machines or ip addresses/subnet.
+    Please refer to API Guide on how to construct membership criteria.
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: body
+    type: json
+    description: "JSON body. Optional: group_membership_criteria, name."
+  folder: vRealize Network Insight API Reference/Applications
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/applications/{{id}}/tiers
+    body: "{{body}}"
+- key: get_application_tier
+  name: Show tier details
+  description: Show tier details
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: tier_id
+    type: text
+  folder: vRealize Network Insight API Reference/Applications
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /groups/applications/{{id}}/tiers/{{tier_id}}
+- key: delete_tier
+  name: Delete tier
+  description: Delete tier of an application
+  params:
+  - name: id
+    type: text
+    description: entity id
+  - name: tier_id
+    type: text
+  folder: vRealize Network Insight API Reference/Applications
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/applications/{{id}}/tiers/{{tier_id}}
+- key: get_tier
+  name: Show tier details (get_tier)
+  description: Show tier details
+  params:
+  - name: tier_id
+    type: text
+  folder: vRealize Network Insight API Reference/Applications
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /groups/tiers/{{tier_id}}
+- key: get_version
+  name: Show version info
+  description: Show version info
+  folder: vRealize Network Insight API Reference/Info
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /info/version
+- key: list_nodes
+  name: List nodes
+  description: >-
+    Get list of infrastructure nodes. Only admin users can retrieve this
+    information.
+  folder: vRealize Network Insight API Reference/Infrastructure
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /infra/nodes
+  records: /results
+- key: get_node
+  name: Show node details
+  description: >-
+    Get details of infrastructure nodes. Only admin users can get this information.
+    The proxy id is required for adding a data source for selecting appropriate
+    proxy node to add the data source.
+  params:
+  - name: id
+    type: text
+    description: entity id
+  folder: vRealize Network Insight API Reference/Infrastructure
+  connector: vmware_local
+  kind: http
+  request:
+    method: get
+    path: /infra/nodes/{{id}}
+- key: list_recommended_rules
+  name: Get logical recommended rules
+  description: >-
+    Get recommended firewall rules based on the flow data gathered by vRealize
+    Network Insight. This API provides service to retrieve recommended rules based on
+    flow traffic that is observed between two groups OR for a single group based on all
+    the inbound and outboud traffic for that group. In case two groups are provided,
+    both the groups should be of same type. Currently supported groups are
+    Application, Tier, NSXSecurityGroup, EC2SecurityGroup.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: group_1, group_2, time_range."
+  folder: vRealize Network Insight API Reference/Microsegmentation
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /micro-seg/recommended-rules
+    body: "{{body}}"
+- key: export_nsx_recommended_rules
+  name: Export recommended rules for NSX-V
+  description: >-
+    Export recommended firewall rules based on the flow data gathered by vRealize
+    Network Insight in NSX-V compatible format
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: group_1, group_2, time_range."
+  folder: vRealize Network Insight API Reference/Microsegmentation
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /micro-seg/recommended-rules/nsx
+    body: "{{body}}"
+- key: search_entities
+  name: Search entities
+  description: >-
+    Using search API you can search vRealize Network Insight entities by specifying
+    entity type and filter expression. A filter expression is a predicate expression
+    (similar to SQL where clause) used to define the search criteria. Please refer
+    to API Guide on details of how to construct filter expression. A successful search
+    request will return a list of entity ids that matches the search criteria.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: cursor, entity_type, filter, size, sort_by, time_range."
+  folder: vRealize Network Insight API Reference/Search
+  connector: vmware_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search
+    body: "{{body}}"

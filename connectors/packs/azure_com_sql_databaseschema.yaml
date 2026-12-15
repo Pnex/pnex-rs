@@ -1,0 +1,223 @@
+key: azure_com_sql_databaseschema
+name: azure.com:sql-DatabaseSchema
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_databaseschema
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: database_schemas_list_by_database
+  name: DatabaseSchemas_ListByDatabase
+  description: List database schemas
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/DatabaseSchemas
+  connector: azure_com_sql_databaseschema
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/schemas
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: database_schemas_get
+  name: DatabaseSchemas_Get
+  description: Get database schema
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: schema_name
+    type: text
+    description: The name of the schema.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/DatabaseSchemas
+  connector: azure_com_sql_databaseschema
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/schemas/{{schema_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: database_tables_list_by_schema
+  name: DatabaseTables_ListBySchema
+  description: List database tables
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: schema_name
+    type: text
+    description: The name of the schema.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/DatabaseTables
+  connector: azure_com_sql_databaseschema
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/schemas/{{schema_name}}/tables
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: database_tables_get
+  name: DatabaseTables_Get
+  description: Get database table
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: schema_name
+    type: text
+    description: The name of the schema.
+  - name: table_name
+    type: text
+    description: The name of the table.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/DatabaseTables
+  connector: azure_com_sql_databaseschema
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/schemas/{{schema_name}}/tables/{{table_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: database_columns_list_by_table
+  name: DatabaseColumns_ListByTable
+  description: List database columns
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: schema_name
+    type: text
+    description: The name of the schema.
+  - name: table_name
+    type: text
+    description: The name of the table.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/DatabaseColumns
+  connector: azure_com_sql_databaseschema
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/schemas/{{schema_name}}/tables/{{table_name}}/columns
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: database_columns_get
+  name: DatabaseColumns_Get
+  description: Get database column
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: schema_name
+    type: text
+    description: The name of the schema.
+  - name: table_name
+    type: text
+    description: The name of the table.
+  - name: column_name
+    type: text
+    description: The name of the column.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/DatabaseColumns
+  connector: azure_com_sql_databaseschema
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/schemas/{{schema_name}}/tables/{{table_name}}/columns/{{column_name}}
+    query:
+      api-version: "{{api_version}}"

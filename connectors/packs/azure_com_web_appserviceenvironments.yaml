@@ -1,0 +1,1351 @@
+key: azure_com_web_appserviceenvironments
+name: azure.com:web-AppServiceEnvironments
+version: "0.1.0"
+connectors:
+- name: azure_com_web_appserviceenvironments
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: app_service_environments_list
+  name: Get all App Service Environments for a subscription.
+  description: Get all App Service Environments for a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Web/hostingEnvironments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_environments_list_by_resource_group
+  name: Get all App Service Environments in a resource group.
+  description: Get all App Service Environments in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_environments_get
+  name: Get the properties of an App Service Environment.
+  description: Get the properties of an App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_environments_create_or_update
+  name: Create or update an App Service Environment.
+  description: Create or update an App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, kind, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: app_service_environments_update
+  name: Create or update an App Service Environment. (app_service_environments_update)
+  description: Create or update an App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, name, properties, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: app_service_environments_delete
+  name: Delete an App Service Environment.
+  description: Delete an App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  - name: force_delete
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify <code>true</code> to force the deletion even if the App Service
+      Environment contains resources. The default is <code>false</code>.
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}
+    query:
+      api-version: "{{api_version}}"
+      forceDelete: "{{force_delete}}"
+- key: app_service_environments_list_capacities
+  name: Get the used, available, and total worker capacity an App Service Environment.
+  description: Get the used, available, and total worker capacity an App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/capacities/compute
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_environments_list_vips
+  name: Get IP addresses assigned to an App Service Environment.
+  description: Get IP addresses assigned to an App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/capacities/virtualip
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_environments_change_vnet
+  name: Move an App Service Environment to a different VNET.
+  description: Move an App Service Environment to a different VNET.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, subnet, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/changeVirtualNetwork
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: app_service_environments_list_diagnostics
+  name: Get diagnostic information for an App Service Environment.
+  description: Get diagnostic information for an App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/diagnostics
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_environments_get_diagnostics_item
+  name: Get a diagnostics item for an App Service Environment.
+  description: Get a diagnostics item for an App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: diagnostics_name
+    type: text
+    description: Name of the diagnostics item.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/diagnostics/{{diagnostics_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_environments_get_inbound_network_dependencies_endpoi
+  name: >-
+    Get the network endpoints of all inbound dependencies of an App Service
+    Environment.
+  description: >-
+    Get the network endpoints of all inbound dependencies of an App Service
+    Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/inboundNetworkDependenciesEndpoints
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_environments_list_metric_definitions
+  name: Get global metric definitions of an App Service Environment.
+  description: Get global metric definitions of an App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/metricdefinitions
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_environments_list_metrics
+  name: Get global metrics of an App Service Environment.
+  description: Get global metrics of an App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  - name: details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify <code>true</code> to include instance details. The default is
+      <code>false</code>.
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/metrics
+    query:
+      api-version: "{{api_version}}"
+      details: "{{details}}"
+  records: /value
+- key: app_service_environments_list_multi_role_pools
+  name: Get all multi-role pools.
+  description: Get all multi-role pools.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/multiRolePools
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_environments_get_multi_role_pool
+  name: Get properties of a multi-role pool.
+  description: Get properties of a multi-role pool.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/multiRolePools/default
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_environments_create_or_update_multi_role_pool
+  name: Create or update a multi-role pool.
+  description: Create or update a multi-role pool.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, name, properties, sku, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/multiRolePools/default
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: app_service_environments_update_multi_role_pool
+  name: >-
+    Create or update a multi-role pool.
+    (app_service_environments_update_multi_role_pool)
+  description: Create or update a multi-role pool.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, name, properties, sku, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/multiRolePools/default
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: app_service_environments_list_multi_role_pool_instance_metric_de
+  name: >-
+    Get metric definitions for a specific instance of a multi-role pool of an App
+    Service Environment.
+  description: >-
+    Get metric definitions for a specific instance of a multi-role pool of an App
+    Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: instance
+    type: text
+    description: Name of the instance in the multi-role pool.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/multiRolePools/default/instances/{{instance}}/metricdefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_environments_list_multi_role_pool_instance_metrics
+  name: >-
+    Get metrics for a specific instance of a multi-role pool of an App Service
+    Environment.
+  description: >-
+    Get metrics for a specific instance of a multi-role pool of an App Service
+    Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: instance
+    type: text
+    description: Name of the instance in the multi-role pool.
+  - name: api_version
+    type: text
+    description: API Version
+  - name: details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify <code>true</code> to include instance details. The default is
+      <code>false</code>.
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/multiRolePools/default/instances/{{instance}}/metrics
+    query:
+      api-version: "{{api_version}}"
+      details: "{{details}}"
+  records: /value
+- key: app_service_environments_list_multi_role_metric_definitions
+  name: Get metric definitions for a multi-role pool of an App Service Environment.
+  description: Get metric definitions for a multi-role pool of an App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/multiRolePools/default/metricdefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_environments_list_multi_role_metrics
+  name: Get metrics for a multi-role pool of an App Service Environment.
+  description: Get metrics for a multi-role pool of an App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  - name: start_time
+    type: text
+    optional: true
+    description: Beginning time of the metrics query.
+  - name: end_time
+    type: text
+    optional: true
+    description: End time of the metrics query.
+  - name: time_grain
+    type: text
+    optional: true
+    description: Time granularity of the metrics query.
+  - name: details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify <code>true</code> to include instance details. The default is
+      <code>false</code>.
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/multiRolePools/default/metrics
+    query:
+      api-version: "{{api_version}}"
+      details: "{{details}}"
+      endTime: "{{end_time}}"
+      startTime: "{{start_time}}"
+      timeGrain: "{{time_grain}}"
+  records: /value
+- key: app_service_environments_list_multi_role_pool_skus
+  name: Get available SKUs for scaling a multi-role pool.
+  description: Get available SKUs for scaling a multi-role pool.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/multiRolePools/default/skus
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_environments_list_multi_role_usages
+  name: Get usage metrics for a multi-role pool of an App Service Environment.
+  description: Get usage metrics for a multi-role pool of an App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/multiRolePools/default/usages
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_environments_list_operations
+  name: List all currently running operations on the App Service Environment.
+  description: List all currently running operations on the App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/operations
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_environments_get_outbound_network_dependencies_endpo
+  name: >-
+    Get the network endpoints of all outbound dependencies of an App Service
+    Environment.
+  description: >-
+    Get the network endpoints of all outbound dependencies of an App Service
+    Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/outboundNetworkDependenciesEndpoints
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_environments_reboot
+  name: Reboot all machines in an App Service Environment.
+  description: Reboot all machines in an App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/reboot
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_environments_resume
+  name: Resume an App Service Environment.
+  description: Resume an App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/resume
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_environments_list_app_service_plans
+  name: Get all App Service plans in an App Service Environment.
+  description: Get all App Service plans in an App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/serverfarms
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_environments_list_web_apps
+  name: Get all apps in an App Service Environment.
+  description: Get all apps in an App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  - name: properties_to_include
+    type: text
+    optional: true
+    description: Comma separated list of app properties to include.
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/sites
+    query:
+      api-version: "{{api_version}}"
+      propertiesToInclude: "{{properties_to_include}}"
+  records: /value
+- key: app_service_environments_suspend
+  name: Suspend an App Service Environment.
+  description: Suspend an App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/suspend
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_environments_list_usages
+  name: Get global usage metrics of an App Service Environment.
+  description: Get global usage metrics of an App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/usages
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_environments_list_worker_pools
+  name: Get all worker pools of an App Service Environment.
+  description: Get all worker pools of an App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/workerPools
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_environments_get_worker_pool
+  name: Get properties of a worker pool.
+  description: Get properties of a worker pool.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: worker_pool_name
+    type: text
+    description: Name of the worker pool.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/workerPools/{{worker_pool_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_environments_create_or_update_worker_pool
+  name: Create or update a worker pool.
+  description: Create or update a worker pool.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: worker_pool_name
+    type: text
+    description: Name of the worker pool.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, name, properties, sku, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/workerPools/{{worker_pool_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: app_service_environments_update_worker_pool
+  name: Create or update a worker pool. (app_service_environments_update_worker_pool)
+  description: Create or update a worker pool.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: worker_pool_name
+    type: text
+    description: Name of the worker pool.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, name, properties, sku, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/workerPools/{{worker_pool_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: app_service_environments_list_worker_pool_instance_metric_defini
+  name: >-
+    Get metric definitions for a specific instance of a worker pool of an App
+    Service Environment.
+  description: >-
+    Get metric definitions for a specific instance of a worker pool of an App
+    Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: worker_pool_name
+    type: text
+    description: Name of the worker pool.
+  - name: instance
+    type: text
+    description: Name of the instance in the worker pool.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/workerPools/{{worker_pool_name}}/instances/{{instance}}/metricdefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_environments_list_worker_pool_instance_metrics
+  name: >-
+    Get metrics for a specific instance of a worker pool of an App Service
+    Environment.
+  description: >-
+    Get metrics for a specific instance of a worker pool of an App Service
+    Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: worker_pool_name
+    type: text
+    description: Name of the worker pool.
+  - name: instance
+    type: text
+    description: Name of the instance in the worker pool.
+  - name: api_version
+    type: text
+    description: API Version
+  - name: details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify <code>true</code> to include instance details. The default is
+      <code>false</code>.
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/workerPools/{{worker_pool_name}}/instances/{{instance}}/metrics
+    query:
+      api-version: "{{api_version}}"
+      details: "{{details}}"
+  records: /value
+- key: app_service_environments_list_web_worker_metric_definitions
+  name: Get metric definitions for a worker pool of an App Service Environment.
+  description: Get metric definitions for a worker pool of an App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: worker_pool_name
+    type: text
+    description: Name of the worker pool.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/workerPools/{{worker_pool_name}}/metricdefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_environments_list_web_worker_metrics
+  name: >-
+    Get metrics for a worker pool of a AppServiceEnvironment (App Service
+    Environment).
+  description: >-
+    Get metrics for a worker pool of a AppServiceEnvironment (App Service
+    Environment).
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: worker_pool_name
+    type: text
+    description: Name of worker pool
+  - name: api_version
+    type: text
+    description: API Version
+  - name: details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify <code>true</code> to include instance details. The default is
+      <code>false</code>.
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/workerPools/{{worker_pool_name}}/metrics
+    query:
+      api-version: "{{api_version}}"
+      details: "{{details}}"
+  records: /value
+- key: app_service_environments_list_worker_pool_skus
+  name: Get available SKUs for scaling a worker pool.
+  description: Get available SKUs for scaling a worker pool.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: worker_pool_name
+    type: text
+    description: Name of the worker pool.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/workerPools/{{worker_pool_name}}/skus
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_environments_list_web_worker_usages
+  name: Get usage metrics for a worker pool of an App Service Environment.
+  description: Get usage metrics for a worker pool of an App Service Environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service Environment.
+  - name: worker_pool_name
+    type: text
+    description: Name of the worker pool.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceEnvironments API Client/AppServiceEnvironments
+  connector: azure_com_web_appserviceenvironments
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{name}}/workerPools/{{worker_pool_name}}/usages
+    query:
+      api-version: "{{api_version}}"
+  records: /value

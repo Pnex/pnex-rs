@@ -1,0 +1,319 @@
+key: azure_com_machinelearning_commitmentplans
+name: azure.com:machinelearning-commitmentPlans
+version: "0.1.0"
+connectors:
+- name: azure_com_machinelearning_commitmentplans
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: >-
+    Lists all of the available Azure Machine Learning Studio Commitment Plan RP
+    REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The version of the Microsoft.MachineLearning resource provider API to use.
+  folder: Azure ML Commitment Plans Management Client/Operation
+  connector: azure_com_machinelearning_commitmentplans
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.MachineLearning/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: commitment_plans_list
+  name: CommitmentPlans_List
+  description: Retrieve all Azure ML commitment plans in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: api_version
+    type: text
+    description: The version of the Microsoft.MachineLearning resource provider API to use.
+  folder: Azure ML Commitment Plans Management Client/CommitmentPlans
+  connector: azure_com_machinelearning_commitmentplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.MachineLearning/commitmentPlans
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: skus_list
+  name: Skus_List
+  description: Lists the available commitment plan SKUs.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: api_version
+    type: text
+    description: The version of the Microsoft.MachineLearning resource provider API to use.
+  folder: Azure ML Commitment Plans Management Client/Skus
+  connector: azure_com_machinelearning_commitmentplans
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.MachineLearning/skus
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: commitment_plans_list_in_resource_group
+  name: CommitmentPlans_ListInResourceGroup
+  description: Retrieve all Azure ML commitment plans in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: api_version
+    type: text
+    description: The version of the Microsoft.MachineLearning resource provider API to use.
+  folder: Azure ML Commitment Plans Management Client/CommitmentPlans
+  connector: azure_com_machinelearning_commitmentplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/commitmentPlans
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: commitment_plans_get
+  name: CommitmentPlans_Get
+  description: >-
+    Retrieve an Azure ML commitment plan by its subscription, resource group and
+    name.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: commitment_plan_name
+    type: text
+    description: The Azure ML commitment plan name.
+  - name: api_version
+    type: text
+    description: The version of the Microsoft.MachineLearning resource provider API to use.
+  folder: Azure ML Commitment Plans Management Client/CommitmentPlans
+  connector: azure_com_machinelearning_commitmentplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/commitmentPlans/{{commitment_plan_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: commitment_plans_create_or_update
+  name: CommitmentPlans_CreateOrUpdate
+  description: Create a new Azure ML commitment plan resource or updates an existing one.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: commitment_plan_name
+    type: text
+    description: The Azure ML commitment plan name.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: etag, id, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: The version of the Microsoft.MachineLearning resource provider API to use.
+  folder: Azure ML Commitment Plans Management Client/CommitmentPlans
+  connector: azure_com_machinelearning_commitmentplans
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/commitmentPlans/{{commitment_plan_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: commitment_plans_patch
+  name: CommitmentPlans_Patch
+  description: Patch an existing Azure ML commitment plan resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: commitment_plan_name
+    type: text
+    description: The Azure ML commitment plan name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: sku, tags."
+  - name: api_version
+    type: text
+    description: The version of the Microsoft.MachineLearning resource provider API to use.
+  folder: Azure ML Commitment Plans Management Client/CommitmentPlans
+  connector: azure_com_machinelearning_commitmentplans
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/commitmentPlans/{{commitment_plan_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: commitment_plans_remove
+  name: CommitmentPlans_Remove
+  description: Remove an existing Azure ML commitment plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: commitment_plan_name
+    type: text
+    description: The Azure ML commitment plan name.
+  - name: api_version
+    type: text
+    description: The version of the Microsoft.MachineLearning resource provider API to use.
+  folder: Azure ML Commitment Plans Management Client/CommitmentPlans
+  connector: azure_com_machinelearning_commitmentplans
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/commitmentPlans/{{commitment_plan_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: commitment_associations_list
+  name: CommitmentAssociations_List
+  description: Get all commitment associations for a parent commitment plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: commitment_plan_name
+    type: text
+    description: The Azure ML commitment plan name.
+  - name: api_version
+    type: text
+    description: The version of the Microsoft.MachineLearning resource provider API to use.
+  folder: Azure ML Commitment Plans Management Client/CommitmentAssociations
+  connector: azure_com_machinelearning_commitmentplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/commitmentPlans/{{commitment_plan_name}}/commitmentAssociations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: commitment_associations_get
+  name: CommitmentAssociations_Get
+  description: Get a commitment association.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: commitment_plan_name
+    type: text
+    description: The Azure ML commitment plan name.
+  - name: commitment_association_name
+    type: text
+    description: The commitment association name.
+  - name: api_version
+    type: text
+    description: The version of the Microsoft.MachineLearning resource provider API to use.
+  folder: Azure ML Commitment Plans Management Client/CommitmentAssociations
+  connector: azure_com_machinelearning_commitmentplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/commitmentPlans/{{commitment_plan_name}}/commitmentAssociations/{{commitment_association_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: commitment_associations_move
+  name: CommitmentAssociations_Move
+  description: Re-parent a commitment association from one commitment plan to another.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: commitment_plan_name
+    type: text
+    description: The Azure ML commitment plan name.
+  - name: commitment_association_name
+    type: text
+    description: The commitment association name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: destinationPlanId."
+  - name: api_version
+    type: text
+    description: The version of the Microsoft.MachineLearning resource provider API to use.
+  folder: Azure ML Commitment Plans Management Client/CommitmentAssociations
+  connector: azure_com_machinelearning_commitmentplans
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/commitmentPlans/{{commitment_plan_name}}/commitmentAssociations/{{commitment_association_name}}/move
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: usage_history_list
+  name: UsageHistory_List
+  description: Retrieve the usage history for an Azure ML commitment plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: commitment_plan_name
+    type: text
+    description: The Azure ML commitment plan name.
+  - name: api_version
+    type: text
+    description: The version of the Microsoft.MachineLearning resource provider API to use.
+  folder: Azure ML Commitment Plans Management Client/CommitmentPlans
+  connector: azure_com_machinelearning_commitmentplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearning/commitmentPlans/{{commitment_plan_name}}/usageHistory
+    query:
+      api-version: "{{api_version}}"
+  records: /value

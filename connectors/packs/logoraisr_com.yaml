@@ -1,0 +1,131 @@
+key: logoraisr_com
+name: logoraisr.com
+version: "0.1.0"
+connectors:
+- name: logoraisr_com
+  kind: rest
+  host: api.logoraisr.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /rest-v1
+    auth: header
+    header_name: Authorization
+queries:
+- key: previews_read
+  name: Get preview image of uploaded file
+  description: >-
+    This GET-Method returns the URL where the preview image of uploaded file can
+    downloaded from.
+  params:
+  - name: file_id
+    type: text
+    description: Id of the file for which the preview_img_url is generated.
+  folder: API docs | logoraisr.com/previews
+  connector: logoraisr_com
+  kind: http
+  request:
+    method: get
+    path: /previews/{{file_id}}/
+- key: processes_list
+  name: Get process list.
+  description: This GET-Method lists all on logoraisr available processes.
+  folder: API docs | logoraisr.com/processes
+  connector: logoraisr_com
+  kind: http
+  request:
+    method: get
+    path: /processes/
+- key: projects_list
+  name: Get user project list.
+  description: This GET-Method lists the user's projects.
+  folder: API docs | logoraisr.com/projects
+  connector: logoraisr_com
+  kind: http
+  request:
+    method: get
+    path: /projects/
+- key: projects_create
+  name: Create a new project.
+  description: This POST-Method creates a new project.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: file_id, project_title. Optional: process."
+  folder: API docs | logoraisr.com/projects
+  connector: logoraisr_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/
+    body: "{{body}}"
+- key: projects_read
+  name: Get project details.
+  description: This GET-Method returns a specific project.
+  params:
+  - name: project_number
+    type: text
+    description: Number of the project.
+  folder: API docs | logoraisr.com/projects
+  connector: logoraisr_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_number}}/
+- key: reports_list
+  name: Get user report list.
+  description: This GET method lists the user's reports.
+  folder: API docs | logoraisr.com/reports
+  connector: logoraisr_com
+  kind: http
+  request:
+    method: get
+    path: /reports/
+  records: /result/colors
+- key: reports_create
+  name: Create a new report.
+  description: This POST-Method creates a new report.
+  params:
+  - name: file_id
+    type: uuid
+    description: Id of the file on which the process is to be applied.
+  - name: process
+    type: text
+    description: Process which should applied. Processes are "color-classification".
+  folder: API docs | logoraisr.com/reports
+  connector: logoraisr_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reports/
+    body:
+      file_id: "{{file_id}}"
+      process: "{{process}}"
+- key: reports_read
+  name: Get report details.
+  description: This GET-Method returns the details of a specific report.
+  params:
+  - name: report_number
+    type: text
+  folder: API docs | logoraisr.com/reports
+  connector: logoraisr_com
+  kind: http
+  request:
+    method: get
+    path: /reports/{{report_number}}/
+  records: /result/colors
+- key: results_read
+  name: Get the result from image processing
+  description: This GET-Method returns the URL where the result can downloaded from.
+  params:
+  - name: result_file_id
+    type: text
+    description: Id of the result_file for which the result_file_url is generated.
+  folder: API docs | logoraisr.com/results
+  connector: logoraisr_com
+  kind: http
+  request:
+    method: get
+    path: /results/{{result_file_id}}/

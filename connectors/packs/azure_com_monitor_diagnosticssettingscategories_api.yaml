@@ -1,0 +1,54 @@
+key: azure_com_monitor_diagnosticssettingscategories_api
+name: azure.com:monitor-diagnosticsSettingsCategories_API
+version: "0.1.0"
+connectors:
+- name: azure_com_monitor_diagnosticssettingscategories_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: diagnostic_settings_category_list
+  name: DiagnosticSettingsCategory_List
+  description: Lists the diagnostic settings categories for the specified resource.
+  params:
+  - name: resource_uri
+    type: text
+    description: The identifier of the resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/DiagnosticSettingsCategories
+  connector: azure_com_monitor_diagnosticssettingscategories_api
+  kind: http
+  request:
+    method: get
+    path: /{{resource_uri}}/providers/microsoft.insights/diagnosticSettingsCategories
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: diagnostic_settings_category_get
+  name: DiagnosticSettingsCategory_Get
+  description: Gets the diagnostic settings category for the specified resource.
+  params:
+  - name: resource_uri
+    type: text
+    description: The identifier of the resource.
+  - name: name
+    type: text
+    description: The name of the diagnostic setting.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/DiagnosticSettingsCategories
+  connector: azure_com_monitor_diagnosticssettingscategories_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{resource_uri}}/providers/microsoft.insights/diagnosticSettingsCategories/{{name}}
+    query:
+      api-version: "{{api_version}}"

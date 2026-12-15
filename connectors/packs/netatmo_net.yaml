@@ -1,0 +1,556 @@
+key: netatmo_net
+name: netatmo.net
+version: "0.1.0"
+connectors:
+- name: netatmo_net
+  kind: rest
+  host: api.netatmo.net
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: addwebhook
+  name: addwebhook
+  description: Links a callback url to a user.
+  params:
+  - name: url
+    type: text
+    description: Your webhook callback url
+  - name: app_type
+    type: text
+    description: Webhooks are only available for Welcome, enter app_camera.
+  folder: Netatmo/welcome
+  connector: netatmo_net
+  kind: http
+  request:
+    method: get
+    path: /addwebhook
+    query:
+      app_type: "{{app_type}}"
+      url: "{{url}}"
+- key: devicelist
+  name: devicelist
+  description: >-
+    The method devicelist returns the list of devices owned by the user, and their
+    modules. A device is identified by its _id (which is its mac address) and each
+    device may have one, several or no modules, also identified by an _id.
+  params:
+  - name: app_type
+    type: choice
+    values:
+    - app_thermostat
+    - app_station
+    optional: true
+    description: >-
+      Defines which device type will be returned by devicelist. It could be
+      app_thermostat or app_station (by default if not provided)
+  - name: device_id
+    type: text
+    optional: true
+    description: Specify a device_id if you want to retrieve only this device informations.
+  - name: get_favorites
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When set to "true", the favorite devices of the user are returned. This flag is
+      available only if the devices requested are Weather Stations.
+  folder: Netatmo/deprecated
+  connector: netatmo_net
+  kind: http
+  request:
+    method: get
+    path: /devicelist
+    query:
+      app_type: "{{app_type}}"
+      device_id: "{{device_id}}"
+      get_favorites: "{{get_favorites}}"
+- key: dropwebhook
+  name: dropwebhook
+  description: Dissociates a webhook from a user.
+  params:
+  - name: app_type
+    type: text
+    description: For Welcome, use app_camera
+  folder: Netatmo/welcome
+  connector: netatmo_net
+  kind: http
+  request:
+    method: get
+    path: /dropwebhook
+    query:
+      app_type: "{{app_type}}"
+- key: getcamerapicture
+  name: getcamerapicture
+  description: Returns the snapshot associated to an event.
+  params:
+  - name: image_id
+    type: text
+    description: >-
+      id of the image (can be retrieved as 'id' in 'face' in Gethomedata, or as 'id'
+      in 'snapshot' in Getnextevents, Getlasteventof and Geteventsuntil)
+  - name: key
+    type: text
+    description: Security key to access snapshots.
+  folder: Netatmo/welcome
+  connector: netatmo_net
+  kind: http
+  request:
+    method: get
+    path: /getcamerapicture
+    query:
+      image_id: "{{image_id}}"
+      key: "{{key}}"
+- key: geteventsuntil
+  name: geteventsuntil
+  description: Returns the snapshot associated to an event.
+  params:
+  - name: home_id
+    type: text
+    description: ID of the Home you're interested in
+  - name: event_id
+    type: text
+    description: Your request will retrieve all the events until this one
+  folder: Netatmo/welcome
+  connector: netatmo_net
+  kind: http
+  request:
+    method: get
+    path: /geteventsuntil
+    query:
+      event_id: "{{event_id}}"
+      home_id: "{{home_id}}"
+- key: gethomecoachsdata
+  name: gethomecoachsdata
+  description: >-
+    The method gethomecoachsdata Returns data from a user Healthy Home Coach
+    Station (measures and device specific data).
+  params:
+  - name: device_id
+    type: text
+    optional: true
+    description: Id of the device you want to retrieve information of
+  folder: Netatmo/healthyhomecoach
+  connector: netatmo_net
+  kind: http
+  request:
+    method: get
+    path: /gethomecoachsdata
+    query:
+      device_id: "{{device_id}}"
+- key: gethomedata
+  name: gethomedata
+  description: Returns information about users homes and cameras.
+  params:
+  - name: home_id
+    type: text
+    optional: true
+    description: Specify if you're looking for the events of a specific Home.
+  - name: size
+    type: integer
+    optional: true
+    description: Number of events to retrieve. Default is `30`.
+  folder: Netatmo/welcome
+  connector: netatmo_net
+  kind: http
+  request:
+    method: get
+    path: /gethomedata
+    query:
+      home_id: "{{home_id}}"
+      size: "{{size}}"
+- key: getlasteventof
+  name: getlasteventof
+  description: Returns most recent events.
+  params:
+  - name: home_id
+    type: text
+    description: ID of the Home you're interested in
+  - name: person_id
+    type: text
+    description: >-
+      Your request will retrieve all events of the given home until the most recent
+      event of the given person
+  - name: offset
+    type: integer
+    optional: true
+    description: Number of events to retrieve. Default is 30.
+  folder: Netatmo/welcome
+  connector: netatmo_net
+  kind: http
+  request:
+    method: get
+    path: /getlasteventof
+    query:
+      home_id: "{{home_id}}"
+      offset: "{{offset}}"
+      person_id: "{{person_id}}"
+- key: getmeasure
+  name: getmeasure
+  description: The method getmeasure returns the measurements of a device or a module.
+  params:
+  - name: device_id
+    type: text
+    description: >-
+      Id of the device whose module's measurements you want to retrieve. This _id can
+      be found in the user's devices field.
+  - name: scale
+    type: choice
+    values:
+    - max
+    - 30min
+    - 1hour
+    - 3hours
+    - 1day
+    - 1week
+    - 1month
+    description: "Defines the time interval between two measurements. Possible values : max -> every value stored will be returned 30min -> 1 value every 30 minutes 1hour -> 1 value every hour 3hours -> 1 value every 3 hours 1day -> 1 value per day 1week -> 1 value per week 1month -> 1 value per month"
+  - name: type
+    type: text
+    description: >-
+      Measures you are interested in. Data you can request depends on the scale.
+      **For Weather Station:** * max -> Temperature (°C), CO2 (ppm), Humidity (%), Pressure
+      (mbar), Noise (db), Rain (mm), WindStrength (km/h), WindAngle (angles),
+      Guststrength (km/h), GustAngle (angles) * 30min, 1hour, 3hours ->…
+  - name: module_id
+    type: text
+    optional: true
+    description: >-
+      If you don't specify any module_id you will retrieve the device's measurements.
+      If you specify a module_id you will retrieve the module's measurements.
+  - name: date_begin
+    type: integer
+    optional: true
+    description: >-
+      Starting timestamp (utc) of the requested measurements. Please note measurement
+      retrieving is limited to 1024 measurements.
+  - name: date_end
+    type: text
+    optional: true
+    description: >-
+      Ending timestamp (utc) of the request measurements. If you want only the last
+      measurement, do not provide date_begin, and set date_end to `last`.
+  - name: limit
+    type: integer
+    optional: true
+    description: Limits the number of measurements returned (default & max is 1024)
+  - name: optimize
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Allows you to choose the format of the answer. If you build a mobile app and bandwith usage is an issue, use `optimize = true`. Use `optimize = false`, for an easier parse. In this case, values are indexed by sorted timestamp. Example of un-optimized response : ```json {\"status\": \"ok\", \"body\": { \"1…"
+  - name: real_time
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      In scales higher than max, since the data is aggregated, the timestamps
+      returned are by default offset by +(scale/2). For instance, if you ask for measurements
+      at a daily scale, you will receive data timestamped at 12:00 if real_time is set
+      to `false` (default case), and timestamped at 00:00 if rea…
+  folder: Netatmo/station
+  connector: netatmo_net
+  kind: http
+  request:
+    method: get
+    path: /getmeasure
+    query:
+      date_begin: "{{date_begin}}"
+      date_end: "{{date_end}}"
+      device_id: "{{device_id}}"
+      limit: "{{limit}}"
+      module_id: "{{module_id}}"
+      optimize: "{{optimize}}"
+      real_time: "{{real_time}}"
+      scale: "{{scale}}"
+      type: "{{type}}"
+  records: /body
+- key: getnextevents
+  name: getnextevents
+  description: Returns previous events.
+  params:
+  - name: home_id
+    type: text
+    description: ID of the Home you're interested in
+  - name: event_id
+    type: text
+    description: Your request will retrieve events occured before this one
+  - name: size
+    type: integer
+    optional: true
+    description: Number of events to retrieve. Default is 30.
+  folder: Netatmo/welcome
+  connector: netatmo_net
+  kind: http
+  request:
+    method: get
+    path: /getnextevents
+    query:
+      event_id: "{{event_id}}"
+      home_id: "{{home_id}}"
+      size: "{{size}}"
+- key: getpublicdata
+  name: getpublicdata
+  description: >-
+    Retrieves publicly shared weather data from Outdoor Modules within a predefined
+    area.
+  params:
+  - name: lat_ne
+    type: integer
+    description: >-
+      Latitude of the north east corner of the requested area. -85 <= lat_ne <= 85
+      and lat_ne>lat_sw
+  - name: lon_ne
+    type: integer
+    description: >-
+      Longitude of the north east corner of the requested area. -180 <= lon_ne <= 180
+      and lon_ne>lon_sw
+  - name: lat_sw
+    type: integer
+    description: Latitude of the south west corner of the requested area. -85 <= lat_sw <= 85
+  - name: lon_sw
+    type: integer
+    description: Longitude of the south west corner of the requested area. -180 <= lon_sw <= 180
+  - name: required_data
+    type: text
+    optional: true
+    description: >-
+      To filter stations based on relevant measurements you want (e.g. rain will only
+      return stations with rain gauges). Default is no filter. You can find all
+      measurements available on the Thermostat page.
+  - name: filter
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: True to exclude stations with abnormal temperature measures. Default is false.
+  folder: Netatmo/public
+  connector: netatmo_net
+  kind: http
+  request:
+    method: get
+    path: /getpublicdata
+    query:
+      filter: "{{filter}}"
+      lat_ne: "{{lat_ne}}"
+      lat_sw: "{{lat_sw}}"
+      lon_ne: "{{lon_ne}}"
+      lon_sw: "{{lon_sw}}"
+      required_data: "{{required_data}}"
+  records: /body
+- key: getstationsdata
+  name: getstationsdata
+  description: >-
+    The method getstationsdata Returns data from a user's Weather Stations
+    (measures and device specific data).
+  params:
+  - name: device_id
+    type: text
+    optional: true
+    description: Id of the device you want to retrieve information of
+  - name: get_favorites
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include the user's favorite Weather Stations in addition to the
+      user's own Weather Stations
+  folder: Netatmo/station
+  connector: netatmo_net
+  kind: http
+  request:
+    method: get
+    path: /getstationsdata
+    query:
+      device_id: "{{device_id}}"
+      get_favorites: "{{get_favorites}}"
+- key: getthermostatsdata
+  name: getthermostatsdata
+  description: >-
+    The method getthermostatsdata returns information about user's thermostats such
+    as their last measurements.
+  params:
+  - name: device_id
+    type: text
+    optional: true
+    description: Id of the device you want to retrieve information of
+  folder: Netatmo/thermostat
+  connector: netatmo_net
+  kind: http
+  request:
+    method: get
+    path: /getthermostatsdata
+    query:
+      device_id: "{{device_id}}"
+- key: getthermstate
+  name: getthermstate
+  description: >-
+    The method getthermstate returns the last Thermostat measurements, its current
+    weekly schedule, and, if present, its current manual temperature setpoint.
+  params:
+  - name: device_id
+    type: text
+    description: The relay id
+  - name: module_id
+    type: text
+    description: The thermostat id
+  folder: Netatmo/deprecated
+  connector: netatmo_net
+  kind: http
+  request:
+    method: get
+    path: /getthermstate
+    query:
+      device_id: "{{device_id}}"
+      module_id: "{{module_id}}"
+- key: getuser
+  name: getuser
+  description: >-
+    The method getuser returns information about a user such as prefered language,
+    prefered units, and list of devices.
+  folder: Netatmo/deprecated
+  connector: netatmo_net
+  kind: http
+  request:
+    method: get
+    path: /getuser
+- key: partnerdevices
+  name: partnerdevices
+  description: >-
+    The method partnerdevices returns the list of device_id to which your partner
+    application has access to.
+  folder: Netatmo/partner
+  connector: netatmo_net
+  kind: http
+  request:
+    method: get
+    path: /partnerdevices
+  records: /body
+- key: setpersonsaway
+  name: setpersonsaway
+  description: >-
+    Sets a person as 'Away' or the Home as 'Empty'. The event will be added to the
+    user’s timeline.
+  params:
+  - name: home_id
+    type: text
+    description: ID of the Home you're interested in
+  - name: person_id
+    type: text
+    optional: true
+    description: >-
+      If a person_id is specified, that person will be set as 'Away'. If no person_id
+      is specified, the Home will be set as 'Empty'.
+  folder: Netatmo/welcome
+  connector: netatmo_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setpersonsaway
+    query:
+      home_id: "{{home_id}}"
+      person_id: "{{person_id}}"
+- key: setpersonshome
+  name: setpersonshome
+  description: Sets a person as 'At home'.
+  params:
+  - name: home_id
+    type: text
+    description: ID of the Home you're interested in
+  - name: person_ids
+    type: text
+    description: List of persons IDs
+  folder: Netatmo/welcome
+  connector: netatmo_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setpersonshome
+    query:
+      home_id: "{{home_id}}"
+      person_ids: "{{person_ids}}"
+- key: setthermpoint
+  name: setthermpoint
+  description: The method setthermpoint changes the Thermostat manual temperature setpoint.
+  params:
+  - name: device_id
+    type: text
+    description: The relay id
+  - name: module_id
+    type: text
+    description: The thermostat id
+  - name: setpoint_mode
+    type: choice
+    values:
+    - program
+    - away
+    - hg
+    - manual
+    - max
+    description: Chosen setpoint_mode
+  - name: setpoint_endtime
+    type: integer
+    optional: true
+    description: >-
+      When using the manual or max setpoint_mode, this parameter defines when the
+      setpoint expires.
+  - name: setpoint_temp
+    type: number
+    optional: true
+    description: >-
+      When using the manual setpoint_mode, this parameter defines the temperature
+      setpoint (in Celcius) to use.
+  folder: Netatmo/thermostat
+  connector: netatmo_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setthermpoint
+    query:
+      device_id: "{{device_id}}"
+      module_id: "{{module_id}}"
+      setpoint_endtime: "{{setpoint_endtime}}"
+      setpoint_mode: "{{setpoint_mode}}"
+      setpoint_temp: "{{setpoint_temp}}"
+- key: switchschedule
+  name: switchschedule
+  description: >-
+    The method switchschedule switches the Thermostat's schedule to another
+    existing schedule.
+  params:
+  - name: device_id
+    type: text
+    description: The relay id
+  - name: module_id
+    type: text
+    description: The thermostat id
+  - name: schedule_id
+    type: text
+    description: >-
+      The schedule id. It can be found in the getthermstate response, under the keys
+      `therm_program_backup` and `therm_program`.
+  folder: Netatmo/thermostat
+  connector: netatmo_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /switchschedule
+    query:
+      device_id: "{{device_id}}"
+      module_id: "{{module_id}}"
+      schedule_id: "{{schedule_id}}"

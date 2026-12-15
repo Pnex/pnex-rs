@@ -1,0 +1,549 @@
+key: amazonaws_com_outposts
+name: amazonaws.com:outposts
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_outposts
+  kind: rest
+  host: outposts.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_catalog_item
+  name: GetCatalogItem
+  description: Gets information about the specified catalog item.
+  params:
+  - name: catalog_item_id
+    type: text
+    description: The ID of the catalog item.
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  request:
+    method: get
+    path: /catalog/item/{{catalog_item_id}}
+- key: list_catalog_items
+  name: ListCatalogItems
+  description: >-
+    <p>Lists the items in the catalog.</p> <p>Use filters to return specific
+    results. If you specify multiple filters, the results include only the resources that
+    match all of the specified filters. For a filter where you can specify multiple
+    values, the results include items that match any of the values that you specify for
+    the filter.</p>
+  params:
+  - name: next_token
+    type: text
+    optional: true
+  - name: max_results
+    type: integer
+    optional: true
+  - name: item_class_filter
+    type: text
+    optional: true
+    description: Filters the results by item class.
+  - name: supported_storage_filter
+    type: text
+    optional: true
+    description: Filters the results by storage option.
+  - name: ec2_family_filter
+    type: text
+    optional: true
+    description: Filters the results by EC2 family (for example, M5).
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  request:
+    method: get
+    path: /catalog/items
+    query:
+      EC2FamilyFilter: "{{ec2_family_filter}}"
+      ItemClassFilter: "{{item_class_filter}}"
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+      SupportedStorageFilter: "{{supported_storage_filter}}"
+- key: start_connection
+  name: StartConnection
+  description: >-
+    <note> <p> Amazon Web Services uses this action to install Outpost servers.</p>
+    </note> <p> Starts the connection required for Outpost server installation. </p>
+    <p> Use CloudTrail to monitor this action or Amazon Web Services managed policy
+    for Amazon Web Services Outposts to secure it. For more information, see <a
+    href="https://docs.aws.amazon.com/outposts/latest/userguide/security-iam-awsmanpol.html"> Amazon Web Services managed policies for Amazon Web Services Outposts</a> and <a href="https…
+  params:
+  - name: asset_id
+    type: text
+    description: The ID of the Outpost server.
+  - name: client_public_key
+    type: text
+    description: The public key of the client.
+  - name: device_serial_number
+    type: text
+    description: The serial number of the dongle.
+  - name: network_interface_device_index
+    type: integer
+    description: The device index of the network interface on the Outpost server.
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /connections
+    body:
+      AssetId: "{{asset_id}}"
+      ClientPublicKey: "{{client_public_key}}"
+      DeviceSerialNumber: "{{device_serial_number}}"
+      NetworkInterfaceDeviceIndex: "{{network_interface_device_index}}"
+- key: get_connection
+  name: GetConnection
+  description: >-
+    <note> <p> Amazon Web Services uses this action to install Outpost servers.</p>
+    </note> <p> Gets information about the specified connection. </p> <p> Use
+    CloudTrail to monitor this action or Amazon Web Services managed policy for Amazon Web
+    Services Outposts to secure it. For more information, see <a
+    href="https://docs.aws.amazon.com/outposts/latest/userguide/security-iam-awsmanpol.html"> Amazon Web
+    Services managed policies for Amazon Web Services Outposts</a> and <a
+    href="https://docs.aws.ama…
+  params:
+  - name: connection_id
+    type: text
+    description: The ID of the connection.
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  request:
+    method: get
+    path: /connections/{{connection_id}}
+- key: list_orders
+  name: ListOrders
+  description: Lists the Outpost orders for your Amazon Web Services account.
+  params:
+  - name: outpost_identifier_filter
+    type: text
+    optional: true
+    description: The ID or the Amazon Resource Name (ARN) of the Outpost.
+  - name: next_token
+    type: text
+    optional: true
+  - name: max_results
+    type: integer
+    optional: true
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  request:
+    method: get
+    path: /list-orders
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+      OutpostIdentifierFilter: "{{outpost_identifier_filter}}"
+- key: create_order
+  name: CreateOrder
+  description: Creates an order for an Outpost.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: LineItems, OutpostIdentifier, PaymentOption. Optional: PaymentTerm."
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders
+    body: "{{body}}"
+- key: get_order
+  name: GetOrder
+  description: Gets information about the specified order.
+  params:
+  - name: order_id
+    type: text
+    description: The ID of the order.
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  request:
+    method: get
+    path: /orders/{{order_id}}
+- key: cancel_order
+  name: CancelOrder
+  description: Cancels the specified order for an Outpost.
+  params:
+  - name: order_id
+    type: text
+    description: The ID of the order.
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders/{{order_id}}/cancel
+- key: list_outposts
+  name: ListOutposts
+  description: >-
+    <p>Lists the Outposts for your Amazon Web Services account.</p> <p>Use filters
+    to return specific results. If you specify multiple filters, the results include
+    only the resources that match all of the specified filters. For a filter where
+    you can specify multiple values, the results include items that match any of the
+    values that you specify for the filter.</p>
+  params:
+  - name: life_cycle_status_filter
+    type: text
+    optional: true
+    description: Filters the results by the lifecycle status.
+  - name: availability_zone_filter
+    type: text
+    optional: true
+    description: Filters the results by Availability Zone (for example, <code>us-east-1a</code>).
+  - name: availability_zone_id_filter
+    type: text
+    optional: true
+    description: Filters the results by AZ ID (for example, <code>use1-az1</code>).
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  request:
+    method: get
+    path: /outposts
+    query:
+      AvailabilityZoneFilter: "{{availability_zone_filter}}"
+      AvailabilityZoneIdFilter: "{{availability_zone_id_filter}}"
+      LifeCycleStatusFilter: "{{life_cycle_status_filter}}"
+  records: /Outposts
+  paging:
+    paging: cursor
+    size_param: MaxResults
+    page_size: "{{size}}"
+    cursor_pointer: /NextToken
+    cursor_param: NextToken
+    max_pages: "{{pages}}"
+- key: create_outpost
+  name: CreateOutpost
+  description: >-
+    <p>Creates an Outpost.</p> <p>You can specify either an Availability one or an
+    AZ ID.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Name, SiteId. Optional: AvailabilityZone, AvailabilityZoneId, Description, SupportedHardwareType, Tags."
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /outposts
+    body: "{{body}}"
+- key: get_outpost
+  name: GetOutpost
+  description: Gets information about the specified Outpost.
+  params:
+  - name: outpost_id
+    type: text
+    description: The ID or the Amazon Resource Name (ARN) of the Outpost.
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  request:
+    method: get
+    path: /outposts/{{outpost_id}}
+- key: update_outpost
+  name: UpdateOutpost
+  description: Updates an Outpost.
+  params:
+  - name: outpost_id
+    type: text
+    description: The ID or the Amazon Resource Name (ARN) of the Outpost.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, Name, SupportedHardwareType."
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /outposts/{{outpost_id}}
+    body: "{{body}}"
+- key: delete_outpost
+  name: DeleteOutpost
+  description: Deletes the specified Outpost.
+  params:
+  - name: outpost_id
+    type: text
+    description: The ID or the Amazon Resource Name (ARN) of the Outpost.
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /outposts/{{outpost_id}}
+- key: list_assets
+  name: ListAssets
+  description: >-
+    <p>Lists the hardware assets for the specified Outpost.</p> <p>Use filters to
+    return specific results. If you specify multiple filters, the results include only
+    the resources that match all of the specified filters. For a filter where you
+    can specify multiple values, the results include items that match any of the values
+    that you specify for the filter.</p>
+  params:
+  - name: outpost_id
+    type: text
+    description: The ID or the Amazon Resource Name (ARN) of the Outpost.
+  - name: host_id_filter
+    type: text
+    optional: true
+    description: Filters the results by the host ID of a Dedicated Host.
+  - name: max_results
+    type: integer
+    optional: true
+  - name: next_token
+    type: text
+    optional: true
+  - name: status_filter
+    type: text
+    optional: true
+    description: Filters the results by state.
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  request:
+    method: get
+    path: /outposts/{{outpost_id}}/assets
+    query:
+      HostIdFilter: "{{host_id_filter}}"
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+      StatusFilter: "{{status_filter}}"
+- key: get_outpost_instance_types
+  name: GetOutpostInstanceTypes
+  description: Gets the instance types for the specified Outpost.
+  params:
+  - name: outpost_id
+    type: text
+    description: The ID or the Amazon Resource Name (ARN) of the Outpost.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  request:
+    method: get
+    path: /outposts/{{outpost_id}}/instanceTypes
+  records: /InstanceTypes
+  paging:
+    paging: cursor
+    size_param: MaxResults
+    page_size: "{{size}}"
+    cursor_pointer: /NextToken
+    cursor_param: NextToken
+    max_pages: "{{pages}}"
+- key: list_sites
+  name: ListSites
+  description: >-
+    <p>Lists the Outpost sites for your Amazon Web Services account. Use filters to
+    return specific results.</p> <p>Use filters to return specific results. If you
+    specify multiple filters, the results include only the resources that match all of
+    the specified filters. For a filter where you can specify multiple values, the
+    results include items that match any of the values that you specify for the
+    filter.</p>
+  params:
+  - name: operating_address_country_code_filter
+    type: text
+    optional: true
+    description: Filters the results by country code.
+  - name: operating_address_state_or_region_filter
+    type: text
+    optional: true
+    description: Filters the results by state or region.
+  - name: operating_address_city_filter
+    type: text
+    optional: true
+    description: Filters the results by city.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  request:
+    method: get
+    path: /sites
+    query:
+      OperatingAddressCityFilter: "{{operating_address_city_filter}}"
+      OperatingAddressCountryCodeFilter: "{{operating_address_country_code_filter}}"
+      OperatingAddressStateOrRegionFilter: "{{operating_address_state_or_region_filter}}"
+  records: /Sites
+  paging:
+    paging: cursor
+    size_param: MaxResults
+    page_size: "{{size}}"
+    cursor_pointer: /NextToken
+    cursor_param: NextToken
+    max_pages: "{{pages}}"
+- key: create_site
+  name: CreateSite
+  description: Creates a site for an Outpost.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Name. Optional: Description, Notes, OperatingAddress, RackPhysicalProperties, ShippingAddress, Tags."
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites
+    body: "{{body}}"
+- key: get_site
+  name: GetSite
+  description: Gets information about the specified Outpost site.
+  params:
+  - name: site_id
+    type: text
+    description: The ID or the Amazon Resource Name (ARN) of the site.
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  request:
+    method: get
+    path: /sites/{{site_id}}
+- key: update_site
+  name: UpdateSite
+  description: Updates the specified site.
+  params:
+  - name: site_id
+    type: text
+    description: The ID or the Amazon Resource Name (ARN) of the site.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, Name, Notes."
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /sites/{{site_id}}
+    body: "{{body}}"
+- key: delete_site
+  name: DeleteSite
+  description: Deletes the specified site.
+  params:
+  - name: site_id
+    type: text
+    description: The ID or the Amazon Resource Name (ARN) of the site.
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sites/{{site_id}}
+- key: update_site_address
+  name: UpdateSiteAddress
+  description: >-
+    <p>Updates the address of the specified site.</p> <p>You can't update a site
+    address if there is an order in progress. You must wait for the order to complete
+    or cancel the order.</p> <p>You can update the operating address before you place
+    an order at the site, or after all Outposts that belong to the site have been
+    deactivated.</p>
+  params:
+  - name: site_id
+    type: text
+    description: The ID or the Amazon Resource Name (ARN) of the site.
+  - name: address
+    type: json
+    description: Information about an address.
+  - name: address_type
+    type: choice
+    values:
+    - SHIPPING_ADDRESS
+    - OPERATING_ADDRESS
+    description: The type of the address.
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sites/{{site_id}}/address
+    body:
+      Address: "{{address}}"
+      AddressType: "{{address_type}}"
+- key: update_site_rack_physical_properties
+  name: UpdateSiteRackPhysicalProperties
+  description: >-
+    <p>Update the physical and logistical details for a rack at a site. For more
+    information about hardware requirements for racks, see <a
+    href="https://docs.aws.amazon.com/outposts/latest/userguide/outposts-requirements.html#checklist">Network
+    readiness checklist</a> in the Amazon Web Services Outposts User Guide. </p>
+    <p>To update a rack at a site with an order of <code>IN_PROGRESS</code>, you must
+    wait for the order to complete or cancel the order.</p>
+  params:
+  - name: site_id
+    type: text
+    description: The ID or the Amazon Resource Name (ARN) of the site.
+  - name: body
+    type: json
+    description: "JSON body. Optional: FiberOpticCableType, MaximumSupportedWeightLbs, OpticalStandard, PowerConnector, PowerDrawKva, PowerFeedDrop, PowerPhase, UplinkCount, UplinkGbps."
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /sites/{{site_id}}/rackPhysicalProperties
+    body: "{{body}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Lists the tags for the specified resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource.
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: Adds tags to the specified resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource.
+  - name: tags
+    type: json
+    description: The tags to add to the resource.
+  folder: AWS Outposts
+  connector: amazonaws_com_outposts
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      Tags: "{{tags}}"

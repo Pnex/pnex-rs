@@ -1,0 +1,198 @@
+key: azure_com_marketplace_marketplace
+name: azure.com:marketplace-Marketplace
+version: "0.1.0"
+connectors:
+- name: azure_com_marketplace_marketplace
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available Microsoft.Marketplace REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Marketplace RP Service/Operations
+  connector: azure_com_marketplace_marketplace
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Marketplace/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: private_store_list
+  name: PrivateStore_List
+  description: Gets the list of available private stores
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Marketplace RP Service/PrivateStores
+  connector: azure_com_marketplace_marketplace
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Marketplace/privateStores
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: private_store_get
+  name: PrivateStore_Get
+  description: Get information about the private store
+  params:
+  - name: private_store_id
+    type: text
+    description: The store ID - must use the tenant ID
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Marketplace RP Service/PrivateStores
+  connector: azure_com_marketplace_marketplace
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Marketplace/privateStores/{{private_store_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: private_store_create_or_update
+  name: PrivateStore_CreateOrUpdate
+  description: Changes private store properties
+  params:
+  - name: private_store_id
+    type: text
+    description: The store ID - must use the tenant ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: availability, name."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Marketplace RP Service/PrivateStores
+  connector: azure_com_marketplace_marketplace
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /providers/Microsoft.Marketplace/privateStores/{{private_store_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: private_store_delete
+  name: PrivateStore_Delete
+  description: Deletes the private store. All that is not saved will be lost.
+  params:
+  - name: private_store_id
+    type: text
+    description: The store ID - must use the tenant ID
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Marketplace RP Service/PrivateStores
+  connector: azure_com_marketplace_marketplace
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /providers/Microsoft.Marketplace/privateStores/{{private_store_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: private_store_offers_list
+  name: PrivateStoreOffers_List
+  description: Get a list of all private offers in the given private store
+  params:
+  - name: private_store_id
+    type: text
+    description: The store ID - must use the tenant ID
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Marketplace RP Service/PrivateStores
+  connector: azure_com_marketplace_marketplace
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Marketplace/privateStores/{{private_store_id}}/offers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: private_store_offer_get
+  name: PrivateStoreOffer_Get
+  description: Gets information about a specific offer.
+  params:
+  - name: private_store_id
+    type: text
+    description: The store ID - must use the tenant ID
+  - name: offer_id
+    type: text
+    description: The offer ID to update or delete
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Marketplace RP Service/PrivateStores
+  connector: azure_com_marketplace_marketplace
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Marketplace/privateStores/{{private_store_id}}/offers/{{offer_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: private_store_offer_create_or_update
+  name: PrivateStoreOffer_CreateOrUpdate
+  description: Update or add an offer to the default collection of the private store.
+  params:
+  - name: private_store_id
+    type: text
+    description: The store ID - must use the tenant ID
+  - name: offer_id
+    type: text
+    description: The offer ID to update or delete
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, displayName, eTag, id, longSummary, plans, publisherDisplayName, summary."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Marketplace RP Service/PrivateStores
+  connector: azure_com_marketplace_marketplace
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /providers/Microsoft.Marketplace/privateStores/{{private_store_id}}/offers/{{offer_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: private_store_offer_delete
+  name: PrivateStoreOffer_Delete
+  description: Deletes an offer from the given private store.
+  params:
+  - name: private_store_id
+    type: text
+    description: The store ID - must use the tenant ID
+  - name: offer_id
+    type: text
+    description: The offer ID to update or delete
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Marketplace RP Service/PrivateStores
+  connector: azure_com_marketplace_marketplace
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /providers/Microsoft.Marketplace/privateStores/{{private_store_id}}/offers/{{offer_id}}
+    query:
+      api-version: "{{api_version}}"

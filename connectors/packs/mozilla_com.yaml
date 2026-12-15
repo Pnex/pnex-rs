@@ -1,0 +1,455 @@
+key: mozilla_com
+name: mozilla.com
+version: "0.1.0"
+connectors:
+- name: mozilla_com
+  kind: rest
+  host: firefox.settings.services.mozilla.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: server_info
+  name: server_info
+  folder: Remote Settings PROD/Utilities
+  connector: mozilla_com
+  kind: http
+  request:
+    method: get
+    path: /
+- key: get_openapi_spec
+  name: get_openapi_spec
+  folder: Remote Settings PROD/Utilities
+  connector: mozilla_com
+  kind: http
+  request:
+    method: get
+    path: /__api__
+- key: heartbeat
+  name: __heartbeat__
+  folder: Remote Settings PROD/Utilities
+  connector: mozilla_com
+  kind: http
+  request:
+    method: get
+    path: /__heartbeat__
+- key: lbheartbeat
+  name: __lbheartbeat__
+  folder: Remote Settings PROD/Utilities
+  connector: mozilla_com
+  kind: http
+  request:
+    method: get
+    path: /__lbheartbeat__
+- key: version
+  name: __version__
+  folder: Remote Settings PROD/Utilities
+  connector: mozilla_com
+  kind: http
+  request:
+    method: get
+    path: /__version__
+- key: batch
+  name: batch
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: requests. Optional: defaults."
+  folder: Remote Settings PROD/Batch
+  connector: mozilla_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /batch
+    body: "{{body}}"
+- key: get_buckets
+  name: get_buckets
+  params:
+  - name: limit
+    type: integer
+    optional: true
+  - name: sort
+    type: text
+    optional: true
+  - name: token
+    type: text
+    optional: true
+  - name: since
+    type: integer
+    optional: true
+  - name: to
+    type: integer
+    optional: true
+  - name: before
+    type: integer
+    optional: true
+  - name: id
+    type: text
+    optional: true
+  - name: last_modified
+    type: integer
+    optional: true
+  - name: fields
+    type: text
+    optional: true
+  folder: Remote Settings PROD/Buckets
+  connector: mozilla_com
+  kind: http
+  request:
+    method: get
+    path: /buckets
+    query:
+      _before: "{{before}}"
+      _fields: "{{fields}}"
+      _limit: "{{limit}}"
+      _since: "{{since}}"
+      _sort: "{{sort}}"
+      _to: "{{to}}"
+      _token: "{{token}}"
+      id: "{{id}}"
+      last_modified: "{{last_modified}}"
+  records: /data
+- key: get_changess
+  name: get_changess
+  params:
+  - name: limit
+    type: integer
+    optional: true
+  - name: sort
+    type: text
+    optional: true
+  - name: token
+    type: text
+    optional: true
+  - name: since
+    type: integer
+    optional: true
+  - name: to
+    type: integer
+    optional: true
+  - name: before
+    type: integer
+    optional: true
+  - name: id
+    type: text
+    optional: true
+  - name: last_modified
+    type: integer
+    optional: true
+  - name: fields
+    type: text
+    optional: true
+  folder: Remote Settings PROD/Changess
+  connector: mozilla_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/monitor/collections/changes/records
+    query:
+      _before: "{{before}}"
+      _fields: "{{fields}}"
+      _limit: "{{limit}}"
+      _since: "{{since}}"
+      _sort: "{{sort}}"
+      _to: "{{to}}"
+      _token: "{{token}}"
+      id: "{{id}}"
+      last_modified: "{{last_modified}}"
+  records: /data
+- key: get_collection_changeset
+  name: get_collection-changeset
+  params:
+  - name: bid
+    type: text
+  - name: cid
+    type: text
+  - name: expected
+    type: text
+  - name: since
+    type: text
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  - name: bucket
+    type: text
+    optional: true
+  - name: collection
+    type: text
+    optional: true
+  folder: Remote Settings PROD/Collection-changeset
+  connector: mozilla_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/{{bid}}/collections/{{cid}}/changeset
+    query:
+      _expected: "{{expected}}"
+      _limit: "{{limit}}"
+      _since: "{{since}}"
+      bucket: "{{bucket}}"
+      collection: "{{collection}}"
+- key: get_collections
+  name: get_collections
+  params:
+  - name: bucket_id
+    type: text
+  - name: limit
+    type: integer
+    optional: true
+  - name: sort
+    type: text
+    optional: true
+  - name: token
+    type: text
+    optional: true
+  - name: since
+    type: integer
+    optional: true
+  - name: to
+    type: integer
+    optional: true
+  - name: before
+    type: integer
+    optional: true
+  - name: id
+    type: text
+    optional: true
+  - name: last_modified
+    type: integer
+    optional: true
+  - name: fields
+    type: text
+    optional: true
+  folder: Remote Settings PROD/Collections
+  connector: mozilla_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/{{bucket_id}}/collections
+    query:
+      _before: "{{before}}"
+      _fields: "{{fields}}"
+      _limit: "{{limit}}"
+      _since: "{{since}}"
+      _sort: "{{sort}}"
+      _to: "{{to}}"
+      _token: "{{token}}"
+      id: "{{id}}"
+      last_modified: "{{last_modified}}"
+  records: /data
+- key: get_records
+  name: get_records
+  params:
+  - name: bucket_id
+    type: text
+  - name: collection_id
+    type: text
+  - name: limit
+    type: integer
+    optional: true
+  - name: sort
+    type: text
+    optional: true
+  - name: token
+    type: text
+    optional: true
+  - name: since
+    type: integer
+    optional: true
+  - name: to
+    type: integer
+    optional: true
+  - name: before
+    type: integer
+    optional: true
+  - name: id
+    type: text
+    optional: true
+  - name: last_modified
+    type: integer
+    optional: true
+  - name: fields
+    type: text
+    optional: true
+  folder: Remote Settings PROD/Records
+  connector: mozilla_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/{{bucket_id}}/collections/{{collection_id}}/records
+    query:
+      _before: "{{before}}"
+      _fields: "{{fields}}"
+      _limit: "{{limit}}"
+      _since: "{{since}}"
+      _sort: "{{sort}}"
+      _to: "{{to}}"
+      _token: "{{token}}"
+      id: "{{id}}"
+      last_modified: "{{last_modified}}"
+  records: /data
+- key: get_record
+  name: get_record
+  params:
+  - name: bucket_id
+    type: text
+  - name: collection_id
+    type: text
+  - name: id
+    type: text
+  - name: fields
+    type: text
+    optional: true
+  folder: Remote Settings PROD/Records
+  connector: mozilla_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/{{bucket_id}}/collections/{{collection_id}}/records/{{id}}
+    query:
+      _fields: "{{fields}}"
+- key: create_attachment
+  name: create_attachment
+  params:
+  - name: bucket_id
+    type: text
+  - name: collection_id
+    type: text
+  - name: id
+    type: text
+  folder: Remote Settings PROD/Attachment
+  connector: mozilla_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /buckets/{{bucket_id}}/collections/{{collection_id}}/records/{{id}}/attachment
+- key: delete_attachment
+  name: delete_attachment
+  params:
+  - name: bucket_id
+    type: text
+  - name: collection_id
+    type: text
+  - name: id
+    type: text
+  folder: Remote Settings PROD/Attachment
+  connector: mozilla_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /buckets/{{bucket_id}}/collections/{{collection_id}}/records/{{id}}/attachment
+- key: get_collection
+  name: get_collection
+  params:
+  - name: bucket_id
+    type: text
+  - name: id
+    type: text
+  - name: fields
+    type: text
+    optional: true
+  folder: Remote Settings PROD/Collections
+  connector: mozilla_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/{{bucket_id}}/collections/{{id}}
+    query:
+      _fields: "{{fields}}"
+- key: get_groups
+  name: get_groups
+  params:
+  - name: bucket_id
+    type: text
+  - name: limit
+    type: integer
+    optional: true
+  - name: sort
+    type: text
+    optional: true
+  - name: token
+    type: text
+    optional: true
+  - name: since
+    type: integer
+    optional: true
+  - name: to
+    type: integer
+    optional: true
+  - name: before
+    type: integer
+    optional: true
+  - name: id
+    type: text
+    optional: true
+  - name: last_modified
+    type: integer
+    optional: true
+  - name: fields
+    type: text
+    optional: true
+  folder: Remote Settings PROD/Groups
+  connector: mozilla_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/{{bucket_id}}/groups
+    query:
+      _before: "{{before}}"
+      _fields: "{{fields}}"
+      _limit: "{{limit}}"
+      _since: "{{since}}"
+      _sort: "{{sort}}"
+      _to: "{{to}}"
+      _token: "{{token}}"
+      id: "{{id}}"
+      last_modified: "{{last_modified}}"
+  records: /data
+- key: get_group
+  name: get_group
+  params:
+  - name: bucket_id
+    type: text
+  - name: id
+    type: text
+  - name: fields
+    type: text
+    optional: true
+  folder: Remote Settings PROD/Groups
+  connector: mozilla_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/{{bucket_id}}/groups/{{id}}
+    query:
+      _fields: "{{fields}}"
+- key: get_bucket
+  name: get_bucket
+  params:
+  - name: id
+    type: text
+  - name: fields
+    type: text
+    optional: true
+  folder: Remote Settings PROD/Buckets
+  connector: mozilla_com
+  kind: http
+  request:
+    method: get
+    path: /buckets/{{id}}
+    query:
+      _fields: "{{fields}}"
+- key: contribute
+  name: contribute
+  folder: Remote Settings PROD/Utilities
+  connector: mozilla_com
+  kind: http
+  request:
+    method: get
+    path: /contribute.json

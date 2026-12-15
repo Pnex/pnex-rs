@@ -1,0 +1,71 @@
+key: sportsdata_io_nba_v3_rotoballer_premium_news
+name: sportsdata.io:nba-v3-rotoballer-premium-news
+version: "0.1.0"
+connectors:
+- name: sportsdata_io_nba_v3_rotoballer_premium_news
+  kind: rest
+  host: azure-api.sportsdata.io
+  port: 80
+  tls: false
+  rest:
+    base_path: /v3/nba/news-rotoballer
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: premium_news
+  name: Premium News
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: NBA v3 RotoBaller Premium News
+  connector: sportsdata_io_nba_v3_rotoballer_premium_news
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/RotoBallerPremiumNews
+- key: premium_news_by_date
+  name: Premium News by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the news. <br>Examples: <code>2017-JUL-31</code>, <code>2017-SEP-01</code>."
+  folder: NBA v3 RotoBaller Premium News
+  connector: sportsdata_io_nba_v3_rotoballer_premium_news
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/RotoBallerPremiumNewsByDate/{{date}}
+- key: premium_news_by_player
+  name: Premium News by Player
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>10000507</code>.
+  folder: NBA v3 RotoBaller Premium News
+  connector: sportsdata_io_nba_v3_rotoballer_premium_news
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/RotoBallerPremiumNewsByPlayerID/{{playerid}}

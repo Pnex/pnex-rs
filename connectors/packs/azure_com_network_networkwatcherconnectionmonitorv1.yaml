@@ -1,0 +1,265 @@
+key: azure_com_network_networkwatcherconnectionmonitorv1
+name: azure.com:network-networkWatcherConnectionMonitorV1
+version: "0.1.0"
+connectors:
+- name: azure_com_network_networkwatcherconnectionmonitorv1
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: connection_monitors_list
+  name: ConnectionMonitors_List
+  description: Lists all connection monitors for the specified Network Watcher.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing Network Watcher.
+  - name: network_watcher_name
+    type: text
+    description: The name of the Network Watcher resource.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ConnectionMonitors
+  connector: azure_com_network_networkwatcherconnectionmonitorv1
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/connectionMonitors
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: connection_monitors_get
+  name: ConnectionMonitors_Get
+  description: Gets a connection monitor by name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing Network Watcher.
+  - name: network_watcher_name
+    type: text
+    description: The name of the Network Watcher resource.
+  - name: connection_monitor_name
+    type: text
+    description: The name of the connection monitor.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ConnectionMonitors
+  connector: azure_com_network_networkwatcherconnectionmonitorv1
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/connectionMonitors/{{connection_monitor_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: connection_monitors_create_or_update
+  name: ConnectionMonitors_CreateOrUpdate
+  description: Create or update a connection monitor.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing Network Watcher.
+  - name: network_watcher_name
+    type: text
+    description: The name of the Network Watcher resource.
+  - name: connection_monitor_name
+    type: text
+    description: The name of the connection monitor.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: location, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ConnectionMonitors
+  connector: azure_com_network_networkwatcherconnectionmonitorv1
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/connectionMonitors/{{connection_monitor_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: connection_monitors_update_tags
+  name: ConnectionMonitors_UpdateTags
+  description: Update tags of the specified connection monitor.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_watcher_name
+    type: text
+    description: The name of the network watcher.
+  - name: connection_monitor_name
+    type: text
+    description: The name of the connection monitor.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ConnectionMonitors
+  connector: azure_com_network_networkwatcherconnectionmonitorv1
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/connectionMonitors/{{connection_monitor_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: connection_monitors_delete
+  name: ConnectionMonitors_Delete
+  description: Deletes the specified connection monitor.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing Network Watcher.
+  - name: network_watcher_name
+    type: text
+    description: The name of the Network Watcher resource.
+  - name: connection_monitor_name
+    type: text
+    description: The name of the connection monitor.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ConnectionMonitors
+  connector: azure_com_network_networkwatcherconnectionmonitorv1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/connectionMonitors/{{connection_monitor_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: connection_monitors_query
+  name: ConnectionMonitors_Query
+  description: Query a snapshot of the most recent connection states.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing Network Watcher.
+  - name: network_watcher_name
+    type: text
+    description: The name of the Network Watcher resource.
+  - name: connection_monitor_name
+    type: text
+    description: The name given to the connection monitor.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ConnectionMonitors
+  connector: azure_com_network_networkwatcherconnectionmonitorv1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/connectionMonitors/{{connection_monitor_name}}/query
+    query:
+      api-version: "{{api_version}}"
+- key: connection_monitors_start
+  name: ConnectionMonitors_Start
+  description: Starts the specified connection monitor.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing Network Watcher.
+  - name: network_watcher_name
+    type: text
+    description: The name of the Network Watcher resource.
+  - name: connection_monitor_name
+    type: text
+    description: The name of the connection monitor.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ConnectionMonitors
+  connector: azure_com_network_networkwatcherconnectionmonitorv1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/connectionMonitors/{{connection_monitor_name}}/start
+    query:
+      api-version: "{{api_version}}"
+- key: connection_monitors_stop
+  name: ConnectionMonitors_Stop
+  description: Stops the specified connection monitor.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing Network Watcher.
+  - name: network_watcher_name
+    type: text
+    description: The name of the Network Watcher resource.
+  - name: connection_monitor_name
+    type: text
+    description: The name of the connection monitor.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ConnectionMonitors
+  connector: azure_com_network_networkwatcherconnectionmonitorv1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkWatchers/{{network_watcher_name}}/connectionMonitors/{{connection_monitor_name}}/stop
+    query:
+      api-version: "{{api_version}}"

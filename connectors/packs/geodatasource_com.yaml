@@ -1,0 +1,40 @@
+key: geodatasource_com
+name: geodatasource.com
+version: "0.1.0"
+connectors:
+- name: geodatasource_com
+  kind: rest
+  host: api.geodatasource.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_city
+  name: get_city
+  description: Get City name by using latitude and longitude
+  params:
+  - name: key
+    type: text
+  - name: lng
+    type: number
+  - name: lat
+    type: number
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+  folder: GeoDataSource Location Search
+  connector: geodatasource_com
+  kind: http
+  request:
+    method: get
+    path: /city
+    query:
+      format: "{{format}}"
+      key: "{{key}}"
+      lat: "{{lat}}"
+      lng: "{{lng}}"

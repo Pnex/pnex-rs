@@ -1,0 +1,131 @@
+key: azure_com_security_securitycontacts
+name: azure.com:security-securityContacts
+version: "0.1.0"
+connectors:
+- name: azure_com_security_securitycontacts
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: security_contacts_list
+  name: SecurityContacts_List
+  description: Security contact configurations for the subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Security Contacts
+  connector: azure_com_security_securitycontacts
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Security/securityContacts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: security_contacts_get
+  name: SecurityContacts_Get
+  description: Security contact configurations for the subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: security_contact_name
+    type: text
+    description: Name of the security contact object
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Security Contacts
+  connector: azure_com_security_securitycontacts
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/securityContacts/{{security_contact_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: security_contacts_create
+  name: SecurityContacts_Create
+  description: Security contact configurations for the subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: security_contact_name
+    type: text
+    description: Name of the security contact object
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Security Contacts
+  connector: azure_com_security_securitycontacts
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/securityContacts/{{security_contact_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: security_contacts_update
+  name: SecurityContacts_Update
+  description: Security contact configurations for the subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: security_contact_name
+    type: text
+    description: Name of the security contact object
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Security Contacts
+  connector: azure_com_security_securitycontacts
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/securityContacts/{{security_contact_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: security_contacts_delete
+  name: SecurityContacts_Delete
+  description: Security contact configurations for the subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: security_contact_name
+    type: text
+    description: Name of the security contact object
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Security Contacts
+  connector: azure_com_security_securitycontacts
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/securityContacts/{{security_contact_name}}
+    query:
+      api-version: "{{api_version}}"

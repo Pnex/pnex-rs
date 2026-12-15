@@ -1,0 +1,154 @@
+key: telematicssdk_com
+name: telematicssdk.com
+version: "0.1.0"
+connectors:
+- name: telematicssdk_com
+  kind: rest
+  host: api.telematicssdk.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: trips_trip_details
+  name: Trips - trip details
+  description: Trips - trip details
+  params:
+  - name: track_token
+    type: text
+    optional: true
+  folder: Quick start - Telematics SDK/2. For mobile app (Optional)
+  connector: telematicssdk_com
+  kind: http
+  request:
+    method: get
+    path: /mobilesdk/stage/track/get_track/v1
+    query:
+      trackToken: "{{track_token}}"
+- key: v1_scorings_consolidated_daily
+  name: /v1/Scorings/consolidated/daily
+  description: /v1/Scorings/consolidated/daily
+  params:
+  - name: device_token
+    type: text
+    optional: true
+  - name: start_date
+    type: text
+    optional: true
+  - name: end_date
+    type: text
+    optional: true
+  - name: tag
+    type: text
+    optional: true
+  - name: instance_id
+    type: text
+    optional: true
+  - name: app_id
+    type: text
+    optional: true
+  - name: company_id
+    type: text
+    optional: true
+  folder: Quick start - Telematics SDK/3. For back-end (Optional)
+  connector: telematicssdk_com
+  kind: http
+  request:
+    method: get
+    path: /statistics/v1/Scorings/consolidated/daily
+    query:
+      AppId: "{{app_id}}"
+      CompanyId: "{{company_id}}"
+      DeviceToken: "{{device_token}}"
+      EndDate: "{{end_date}}"
+      InstanceId: "{{instance_id}}"
+      StartDate: "{{start_date}}"
+      Tag: "{{tag}}"
+- key: user_safe_scoring_accumulated_value_v1_scorings_individual
+  name: User safe scoring - Accumulated value - v1/Scorings/individual
+  description: >-
+    Safe driving score API. This API is a part of Telematics API that we provide to
+    our clients.
+  params:
+  - name: start_date
+    type: text
+    optional: true
+  - name: end_date
+    type: text
+    optional: true
+  folder: Quick start - Telematics SDK/2. For mobile app (Optional)
+  connector: telematicssdk_com
+  kind: http
+  request:
+    method: get
+    path: /statistics/v1/Scorings/individual/
+    query:
+      endDate: "{{end_date}}"
+      startDate: "{{start_date}}"
+  records: /Errors
+- key: user_safe_scoring_daily_value_v1_scorings_individual_daily
+  name: User safe scoring - daily value - /v1/Scorings/individual/daily
+  description: User safe scoring - daily value - /v1/Scorings/individual/daily
+  params:
+  - name: tag
+    type: text
+    optional: true
+    description: Optional
+  - name: start_date
+    type: text
+    optional: true
+    description: (Required)
+  - name: end_date
+    type: text
+    optional: true
+    description: (Required)
+  folder: Quick start - Telematics SDK/2. For mobile app (Optional)
+  connector: telematicssdk_com
+  kind: http
+  request:
+    method: get
+    path: /statistics/v1/Scorings/individual/daily
+    query:
+      EndDate: "{{end_date}}"
+      StartDate: "{{start_date}}"
+      Tag: "{{tag}}"
+- key: user_statistics_accumulated_value_v1_statistics_individual
+  name: User statistics - Accumulated value - /v1/Statistics/individual
+  description: User statistics - Accumulated value - /v1/Statistics/individual
+  params:
+  - name: start_date
+    type: text
+    optional: true
+  - name: end_date
+    type: text
+    optional: true
+  folder: Quick start - Telematics SDK/2. For mobile app (Optional)
+  connector: telematicssdk_com
+  kind: http
+  request:
+    method: get
+    path: /statistics/v1/Statistics/individual/
+    query:
+      endDate: "{{end_date}}"
+      startDate: "{{start_date}}"
+  records: /Errors
+- key: user_statistice_daily_value_v1_statistics_individual_daily
+  name: User statistice - Daily value - v1/Statistics/individual/daily
+  description: User statistice - Daily value - v1/Statistics/individual/daily
+  params:
+  - name: start_date
+    type: text
+    optional: true
+  - name: end_date
+    type: text
+    optional: true
+  folder: Quick start - Telematics SDK/2. For mobile app (Optional)
+  connector: telematicssdk_com
+  kind: http
+  request:
+    method: get
+    path: /statistics/v1/Statistics/individual/daily/
+    query:
+      endDate: "{{end_date}}"
+      startDate: "{{start_date}}"

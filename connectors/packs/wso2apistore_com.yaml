@@ -1,0 +1,27 @@
+key: wso2apistore_com
+name: wso2apistore.com
+version: "0.1.0"
+connectors:
+- name: wso2apistore_com
+  kind: rest
+  host: gateway.wso2apistore.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /transform/1.0.0
+    auth: none
+queries:
+- key: post_jsontoxml
+  name: post_jsontoxml
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Transform
+  connector: wso2apistore_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /jsontoxml
+    body: "{{body}}"

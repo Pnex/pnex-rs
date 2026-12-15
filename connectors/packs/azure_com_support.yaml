@@ -1,0 +1,379 @@
+key: azure_com_support
+name: azure.com:support
+version: "0.1.0"
+connectors:
+- name: azure_com_support
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: This lists all the available Microsoft Support REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: Api version
+  folder: Microsoft.Support/Operations
+  connector: azure_com_support
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Support/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_list
+  name: Services_List
+  description: "Lists all the Azure services available for support ticket creation. Here are the Service Ids for **Billing**, **Subscription Management**, and **Service and subscription limits (Quotas)** issues: <br/><table><tr><td><u>Issue type</u></td><td><u>Service Id</u></td></tr><tr><td>Billing</td><td>'/providers/Microsoft.Support/services/517f2da6-78fd-0498-4e22-ad26996b1dfc'</td></tr><tr><td>Subscription Management</td><td>'/providers/Microsoft.Support/services/f3dc5421-79ef-1efa-41a5-42bf3cbb52c6'</td…"
+  params:
+  - name: api_version
+    type: text
+    description: Api version
+  folder: Microsoft.Support/Services
+  connector: azure_com_support
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Support/services
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_get
+  name: Services_Get
+  description: Gets a specific Azure service for support ticket creation.
+  params:
+  - name: service_name
+    type: text
+    description: Name of Azure service
+  - name: api_version
+    type: text
+    description: Api version
+  folder: Microsoft.Support/Services
+  connector: azure_com_support
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Support/services/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: problem_classifications_list
+  name: ProblemClassifications_List
+  description: >-
+    Lists all the problem classifications (categories) available for a specific
+    Azure service.<br/><br/> Always use the service and problem classifications obtained
+    programmatically. This practice ensures that you always have the most recent set
+    of service and problem classification Ids.
+  params:
+  - name: service_name
+    type: text
+    description: >-
+      Name of Azure service for which the problem classifications need to be
+      retrieved.
+  - name: api_version
+    type: text
+    description: Api version
+  folder: Microsoft.Support/ProblemClassifications
+  connector: azure_com_support
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Support/services/{{service_name}}/problemClassifications
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: problem_classifications_get
+  name: ProblemClassifications_Get
+  description: >-
+    Gets the details of a specific problem classification for a specific Azure
+    service.
+  params:
+  - name: service_name
+    type: text
+    description: Name of Azure service available for support.
+  - name: problem_classification_name
+    type: text
+    description: Name of problem classification.
+  - name: api_version
+    type: text
+    description: Api version
+  folder: Microsoft.Support/ProblemClassifications
+  connector: azure_com_support
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Support/services/{{service_name}}/problemClassifications/{{problem_classification_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: support_tickets_check_name_availability
+  name: SupportTickets_CheckNameAvailability
+  description: >-
+    Check the availability of a resource name. This API should to be used to check
+    the uniqueness of the name for support ticket creation for the selected
+    subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription id
+  - name: name
+    type: text
+    description: The resource name to validate
+  - name: type
+    type: choice
+    values:
+    - Microsoft.Support/supportTickets
+    - Microsoft.Support/communications
+    description: The type of resource
+  - name: api_version
+    type: text
+    description: Api version
+  folder: Microsoft.Support/SupportTickets
+  connector: azure_com_support
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Support/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: support_tickets_list
+  name: SupportTickets_List
+  description: >-
+    Lists all the support tickets for an Azure subscription. <br/><br/>You can also
+    filter the support tickets by <i>Status</i> or <i>CreatedDate</i> using the
+    $filter parameter. Output will be a paged result with <i>nextLink</i>, using which
+    you can retrieve the next set of support tickets. <br/><br/>Support ticket data is
+    available for 12 months after ticket creation. If a ticket was created more than
+    12 months ago, a request for data might cause an error.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription id
+  - name: api_version
+    type: text
+    description: Api version
+  folder: Microsoft.Support/SupportTickets
+  connector: azure_com_support
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Support/supportTickets
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: support_tickets_get
+  name: SupportTickets_Get
+  description: >-
+    Gets details for a specific support ticket in an Azure subscription.
+    <br/><br/>Support ticket data is available for 12 months after ticket creation. If a ticket
+    was created more than 12 months ago, a request for data might cause an error.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription id
+  - name: support_ticket_name
+    type: text
+    description: Support ticket name
+  - name: api_version
+    type: text
+    description: Api version
+  folder: Microsoft.Support/SupportTickets
+  connector: azure_com_support
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Support/supportTickets/{{support_ticket_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: support_tickets_create
+  name: SupportTickets_Create
+  description: "Creates a new support ticket for Quota increase, Technical, Billing, and Subscription Management issues for the specified subscription. <br/><br/>A paid technical support plan is required to create a support ticket using this API. <a href='https://aka.ms/supportticketAPI'>Learn more</a> <br/><br/> Use the Services API to map the right Service Id to the issue type. For example: For billing tickets set *serviceId* to *'/providers/Microsoft.Support/services/517f2da6-78fd-0498-4e22-ad26996b1dfc'*.…"
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription id
+  - name: support_ticket_name
+    type: text
+    description: Support ticket name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Api version
+  folder: Microsoft.Support/SupportTickets
+  connector: azure_com_support
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Support/supportTickets/{{support_ticket_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: support_tickets_update
+  name: SupportTickets_Update
+  description: "This API allows you to update the severity level or your contact information in the support ticket. <br/><br/> Note: The severity levels cannot be changed if a support ticket is actively being worked upon by an Azure support engineer. In such a case, contact your support engineer to request severity update by adding a new communication using the Communications API."
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription id
+  - name: support_ticket_name
+    type: text
+    description: Support ticket name
+  - name: body
+    type: json
+    description: "JSON body. Optional: contactDetails, severity."
+  - name: api_version
+    type: text
+    description: Api version
+  folder: Microsoft.Support/SupportTickets
+  connector: azure_com_support
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Support/supportTickets/{{support_ticket_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: communications_check_name_availability
+  name: Communications_CheckNameAvailability
+  description: >-
+    Check the availability of a resource name. This API should to be used to check
+    the uniqueness of the name for adding a new communication to the support ticket.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription id
+  - name: support_ticket_name
+    type: text
+    description: Support ticket name
+  - name: name
+    type: text
+    description: The resource name to validate
+  - name: type
+    type: choice
+    values:
+    - Microsoft.Support/supportTickets
+    - Microsoft.Support/communications
+    description: The type of resource
+  - name: api_version
+    type: text
+    description: Api version
+  folder: Microsoft.Support/Communications
+  connector: azure_com_support
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Support/supportTickets/{{support_ticket_name}}/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: communications_list
+  name: Communications_List
+  description: >-
+    Lists all communications (attachments not included) for a support ticket.
+    <br/></br> You can also filter support ticket communications by <i>CreatedDate</i>�or
+    <i>CommunicationType</i> using the $filter parameter. The only type of
+    communication supported today is <i>Web</i>. Output will be a paged result with
+    <i>nextLink</i>, using which you can retrieve the next set of Communication results.
+    <br/><br/> Support ticket data is available for 12 months after ticket creation. If a
+    ticket was create…
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription id
+  - name: support_ticket_name
+    type: text
+    description: Support ticket name
+  - name: api_version
+    type: text
+    description: Api version
+  folder: Microsoft.Support/Communications
+  connector: azure_com_support
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Support/supportTickets/{{support_ticket_name}}/communications
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: communications_get
+  name: Communications_Get
+  description: Returns details of a specific communication in a support ticket.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription id
+  - name: support_ticket_name
+    type: text
+    description: Support ticket name
+  - name: communication_name
+    type: text
+    description: Communication name
+  - name: api_version
+    type: text
+    description: Api version
+  folder: Microsoft.Support/Communications
+  connector: azure_com_support
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Support/supportTickets/{{support_ticket_name}}/communications/{{communication_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: communications_create
+  name: Communications_Create
+  description: >-
+    Adds a new customer communication to an Azure support ticket. Adding
+    attachments are not currently supported via the API. <br/>To add a file to a support
+    ticket, visit the <a target='_blank'
+    href='https://portal.azure.com/#blade/Microsoft_Azure_Support/HelpAndSupportBlade/managesupportrequest'>Manage support ticket</a>
+    page in the Azure portal, select the support ticket, and use the file upload
+    control to add a new file.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription id
+  - name: support_ticket_name
+    type: text
+    description: Support ticket name
+  - name: communication_name
+    type: text
+    description: Communication name
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Api version
+  folder: Microsoft.Support/Communications
+  connector: azure_com_support
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Support/supportTickets/{{support_ticket_name}}/communications/{{communication_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

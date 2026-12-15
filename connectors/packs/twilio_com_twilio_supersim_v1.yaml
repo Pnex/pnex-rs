@@ -1,0 +1,829 @@
+key: twilio_com_twilio_supersim_v1
+name: twilio.com:twilio_supersim_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_supersim_v1
+  kind: rest
+  host: supersim.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_esim_profile
+  name: ListEsimProfile
+  description: Retrieve a list of eSIM Profiles.
+  params:
+  - name: eid
+    type: text
+    optional: true
+    description: List the eSIM Profiles that have been associated with an EId.
+  - name: sim_sid
+    type: text
+    optional: true
+    description: >-
+      Find the eSIM Profile resource related to a
+      [Sim](https://www.twilio.com/docs/wireless/api/sim-resource) resource by providing the SIM SID. Will always return
+      an array with either 1 or 0 records.
+  - name: status
+    type: choice
+    values:
+    - new
+    - reserving
+    - available
+    - downloaded
+    - installed
+    - failed
+    optional: true
+    description: List the eSIM Profiles that are in a given status.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/ESimProfiles
+    query:
+      Eid: "{{eid}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      SimSid: "{{sim_sid}}"
+      Status: "{{status}}"
+  records: /esim_profiles
+- key: create_esim_profile
+  name: CreateEsimProfile
+  description: Order an eSIM Profile.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/ESimProfiles
+- key: fetch_esim_profile
+  name: FetchEsimProfile
+  description: Fetch an eSIM Profile.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the eSIM Profile resource to fetch.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/ESimProfiles/{{sid}}
+- key: list_fleet
+  name: ListFleet
+  description: Retrieve a list of Fleets from your account.
+  params:
+  - name: network_access_profile
+    type: text
+    optional: true
+    description: >-
+      The SID or unique name of the Network Access Profile that controls which
+      cellular networks the Fleet's SIMs can connect to.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Fleets
+    query:
+      NetworkAccessProfile: "{{network_access_profile}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /fleets
+- key: create_fleet
+  name: CreateFleet
+  description: Create a Fleet
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Fleets
+- key: fetch_fleet
+  name: FetchFleet
+  description: Fetch a Fleet instance from your account.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Fleet resource to fetch.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Fleets/{{sid}}
+- key: update_fleet
+  name: UpdateFleet
+  description: Updates the given properties of a Super SIM Fleet instance from your account.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Fleet resource to update.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Fleets/{{sid}}
+- key: list_ip_command
+  name: ListIpCommand
+  description: Retrieve a list of IP Commands from your account.
+  params:
+  - name: sim
+    type: text
+    optional: true
+    description: The SID or unique name of the Sim resource that IP Command was sent to or from.
+  - name: sim_iccid
+    type: text
+    optional: true
+    description: The ICCID of the Sim resource that IP Command was sent to or from.
+  - name: status
+    type: choice
+    values:
+    - queued
+    - sent
+    - received
+    - failed
+    optional: true
+    description: "The status of the IP Command. Can be: `queued`, `sent`, `received` or `failed`. See the [IP Command Status Values](https://www.twilio.com/docs/wireless/api/ipcommand-resource#status-values) for a description of each."
+  - name: direction
+    type: choice
+    values:
+    - to_sim
+    - from_sim
+    optional: true
+    description: >-
+      The direction of the IP Command. Can be `to_sim` or `from_sim`. The value of
+      `to_sim` is synonymous with the term `mobile terminated`, and `from_sim` is
+      synonymous with the term `mobile originated`.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/IpCommands
+    query:
+      Direction: "{{direction}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Sim: "{{sim}}"
+      SimIccid: "{{sim_iccid}}"
+      Status: "{{status}}"
+  records: /ip_commands
+- key: create_ip_command
+  name: CreateIpCommand
+  description: Send an IP Command to a Super SIM.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/IpCommands
+- key: fetch_ip_command
+  name: FetchIpCommand
+  description: Fetch IP Command instance from your account.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the IP Command resource to fetch.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/IpCommands/{{sid}}
+- key: list_network_access_profile
+  name: ListNetworkAccessProfile
+  description: Retrieve a list of Network Access Profiles from your account.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/NetworkAccessProfiles
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /network_access_profiles
+- key: create_network_access_profile
+  name: CreateNetworkAccessProfile
+  description: Create a new Network Access Profile
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/NetworkAccessProfiles
+- key: list_network_access_profile_network
+  name: ListNetworkAccessProfileNetwork
+  description: Retrieve a list of Network Access Profile resource's Network resource.
+  params:
+  - name: network_access_profile_sid
+    type: text
+    description: The unique string that identifies the Network Access Profile resource.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/NetworkAccessProfiles/{{network_access_profile_sid}}/Networks
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /networks
+- key: create_network_access_profile_network
+  name: CreateNetworkAccessProfileNetwork
+  description: Add a Network resource to the Network Access Profile resource.
+  params:
+  - name: network_access_profile_sid
+    type: text
+    description: The unique string that identifies the Network Access Profile resource.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/NetworkAccessProfiles/{{network_access_profile_sid}}/Networks
+- key: fetch_network_access_profile_network
+  name: FetchNetworkAccessProfileNetwork
+  description: Fetch a Network Access Profile resource's Network resource.
+  params:
+  - name: network_access_profile_sid
+    type: text
+    description: The unique string that identifies the Network Access Profile resource.
+  - name: sid
+    type: text
+    description: The SID of the Network resource to fetch.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/NetworkAccessProfiles/{{network_access_profile_sid}}/Networks/{{sid}}
+- key: delete_network_access_profile_network
+  name: DeleteNetworkAccessProfileNetwork
+  description: Remove a Network resource from the Network Access Profile resource's.
+  params:
+  - name: network_access_profile_sid
+    type: text
+    description: The unique string that identifies the Network Access Profile resource.
+  - name: sid
+    type: text
+    description: >-
+      The SID of the Network resource to be removed from the Network Access Profile
+      resource.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/NetworkAccessProfiles/{{network_access_profile_sid}}/Networks/{{sid}}
+- key: fetch_network_access_profile
+  name: FetchNetworkAccessProfile
+  description: Fetch a Network Access Profile instance from your account.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Network Access Profile resource to fetch.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/NetworkAccessProfiles/{{sid}}
+- key: update_network_access_profile
+  name: UpdateNetworkAccessProfile
+  description: Updates the given properties of a Network Access Profile in your account.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Network Access Profile to update.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/NetworkAccessProfiles/{{sid}}
+- key: list_network
+  name: ListNetwork
+  description: Retrieve a list of Network resources.
+  params:
+  - name: iso_country
+    type: text
+    optional: true
+    description: >-
+      The [ISO country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) of the
+      Network resources to read.
+  - name: mcc
+    type: text
+    optional: true
+    description: >-
+      The 'mobile country code' of a country. Network resources with this `mcc` in
+      their `identifiers` will be read.
+  - name: mnc
+    type: text
+    optional: true
+    description: >-
+      The 'mobile network code' of a mobile operator network. Network resources with
+      this `mnc` in their `identifiers` will be read.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Networks
+    query:
+      IsoCountry: "{{iso_country}}"
+      Mcc: "{{mcc}}"
+      Mnc: "{{mnc}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /networks
+- key: fetch_network
+  name: FetchNetwork
+  description: Fetch a Network resource.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Network resource to fetch.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Networks/{{sid}}
+- key: list_settings_update
+  name: ListSettingsUpdate
+  description: Retrieve a list of Settings Updates.
+  params:
+  - name: sim
+    type: text
+    optional: true
+    description: Filter the Settings Updates by a Super SIM's SID or UniqueName.
+  - name: status
+    type: choice
+    values:
+    - scheduled
+    - in-progress
+    - successful
+    - failed
+    optional: true
+    description: >-
+      Filter the Settings Updates by status. Can be `scheduled`, `in-progress`,
+      `successful`, or `failed`.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/SettingsUpdates
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Sim: "{{sim}}"
+      Status: "{{status}}"
+  records: /settings_updates
+- key: list_sim
+  name: ListSim
+  description: Retrieve a list of Super SIMs from your account.
+  params:
+  - name: status
+    type: choice
+    values:
+    - new
+    - ready
+    - active
+    - inactive
+    - scheduled
+    optional: true
+    description: >-
+      The status of the Sim resources to read. Can be `new`, `ready`, `active`,
+      `inactive`, or `scheduled`.
+  - name: fleet
+    type: text
+    optional: true
+    description: The SID or unique name of the Fleet to which a list of Sims are assigned.
+  - name: iccid
+    type: text
+    optional: true
+    description: >-
+      The [ICCID](https://en.wikipedia.org/wiki/Subscriber_identity_module#ICCID)
+      associated with a Super SIM to filter the list by. Passing this parameter will
+      always return a list containing zero or one SIMs.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Sims
+    query:
+      Fleet: "{{fleet}}"
+      Iccid: "{{iccid}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Status: "{{status}}"
+  records: /sims
+- key: create_sim
+  name: CreateSim
+  description: Register a Super SIM to your Account
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Sims
+- key: fetch_sim
+  name: FetchSim
+  description: Fetch a Super SIM instance from your account.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Sim resource to fetch.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Sims/{{sid}}
+- key: update_sim
+  name: UpdateSim
+  description: Updates the given properties of a Super SIM instance from your account.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Sim resource to update.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Sims/{{sid}}
+- key: list_billing_period
+  name: ListBillingPeriod
+  description: Retrieve a list of Billing Periods for a Super SIM.
+  params:
+  - name: sim_sid
+    type: text
+    description: The SID of the Super SIM to list Billing Periods for.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Sims/{{sim_sid}}/BillingPeriods
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /billing_periods
+- key: list_sim_ip_address
+  name: ListSimIpAddress
+  description: Retrieve a list of IP Addresses for the given Super SIM.
+  params:
+  - name: sim_sid
+    type: text
+    description: The SID of the Super SIM to list IP Addresses for.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Sims/{{sim_sid}}/IpAddresses
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /ip_addresses
+- key: list_sms_command
+  name: ListSmsCommand
+  description: Retrieve a list of SMS Commands from your account.
+  params:
+  - name: sim
+    type: text
+    optional: true
+    description: The SID or unique name of the Sim resource that SMS Command was sent to or from.
+  - name: status
+    type: choice
+    values:
+    - queued
+    - sent
+    - delivered
+    - received
+    - failed
+    optional: true
+    description: "The status of the SMS Command. Can be: `queued`, `sent`, `delivered`, `received` or `failed`. See the [SMS Command Status Values](https://www.twilio.com/docs/iot/supersim/api/smscommand-resource#status-values) for a description of each."
+  - name: direction
+    type: choice
+    values:
+    - to_sim
+    - from_sim
+    optional: true
+    description: >-
+      The direction of the SMS Command. Can be `to_sim` or `from_sim`. The value of
+      `to_sim` is synonymous with the term `mobile terminated`, and `from_sim` is
+      synonymous with the term `mobile originated`.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/SmsCommands
+    query:
+      Direction: "{{direction}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Sim: "{{sim}}"
+      Status: "{{status}}"
+  records: /sms_commands
+- key: create_sms_command
+  name: CreateSmsCommand
+  description: Send SMS Command to a Sim.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/SmsCommands
+- key: fetch_sms_command
+  name: FetchSmsCommand
+  description: Fetch SMS Command instance from your account.
+  params:
+  - name: sid
+    type: text
+    description: The SID of the SMS Command resource to fetch.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/SmsCommands/{{sid}}
+- key: list_usage_record
+  name: ListUsageRecord
+  description: List UsageRecords
+  params:
+  - name: sim
+    type: text
+    optional: true
+    description: >-
+      SID or unique name of a Sim resource. Only show UsageRecords representing usage
+      incurred by this Super SIM.
+  - name: fleet
+    type: text
+    optional: true
+    description: >-
+      SID or unique name of a Fleet resource. Only show UsageRecords representing
+      usage for Super SIMs belonging to this Fleet resource at the time the usage occurred.
+  - name: network
+    type: text
+    optional: true
+    description: >-
+      SID of a Network resource. Only show UsageRecords representing usage on this
+      network.
+  - name: iso_country
+    type: text
+    optional: true
+    description: >-
+      Alpha-2 ISO Country Code. Only show UsageRecords representing usage in this
+      country.
+  - name: group
+    type: choice
+    values:
+    - sim
+    - fleet
+    - network
+    - isoCountry
+    optional: true
+    description: "Dimension over which to aggregate usage records. Can be: `sim`, `fleet`, `network`, `isoCountry`. Default is to not aggregate across any of these dimensions, UsageRecords will be aggregated into the time buckets described by the `Granularity` parameter."
+  - name: granularity
+    type: choice
+    values:
+    - hour
+    - day
+    - all
+    optional: true
+    description: "Time-based grouping that UsageRecords should be aggregated by. Can be: `hour`, `day`, or `all`. Default is `all`. `all` returns one UsageRecord that describes the usage for the entire period."
+  - name: start_time
+    type: timestamp
+    optional: true
+    description: >-
+      Only include usage that occurred at or after this time, specified in [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) format. Default is one month before the
+      `end_time`.
+  - name: end_time
+    type: timestamp
+    optional: true
+    description: >-
+      Only include usage that occurred before this time (exclusive), specified in
+      [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Default is the current
+      time.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Supersim
+  connector: twilio_com_twilio_supersim_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/UsageRecords
+    query:
+      EndTime: "{{end_time}}"
+      Fleet: "{{fleet}}"
+      Granularity: "{{granularity}}"
+      Group: "{{group}}"
+      IsoCountry: "{{iso_country}}"
+      Network: "{{network}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Sim: "{{sim}}"
+      StartTime: "{{start_time}}"
+  records: /usage_records

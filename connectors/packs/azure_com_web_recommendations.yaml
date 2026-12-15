@@ -1,0 +1,535 @@
+key: azure_com_web_recommendations
+name: azure.com:web-Recommendations
+version: "0.1.0"
+connectors:
+- name: azure_com_web_recommendations
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: recommendations_list
+  name: List all recommendations for a subscription.
+  description: List all recommendations for a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: api_version
+    type: text
+    description: API Version
+  - name: featured
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify <code>true</code> to return only the most critical recommendations. The
+      default is <code>false</code>, which returns all recommendations.
+  folder: Recommendations API Client/Recommendations
+  connector: azure_com_web_recommendations
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Web/recommendations
+    query:
+      api-version: "{{api_version}}"
+      featured: "{{featured}}"
+  records: /value
+- key: recommendations_reset_all_filters
+  name: Reset all recommendation opt-out settings for a subscription.
+  description: Reset all recommendation opt-out settings for a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Recommendations API Client/Recommendations
+  connector: azure_com_web_recommendations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Web/recommendations/reset
+    query:
+      api-version: "{{api_version}}"
+- key: recommendations_disable_recommendation_for_subscription
+  name: >-
+    Disables the specified rule so it will not apply to a subscription in the
+    future.
+  description: >-
+    Disables the specified rule so it will not apply to a subscription in the
+    future.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: name
+    type: text
+    description: Rule name
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Recommendations API Client/Recommendations
+  connector: azure_com_web_recommendations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Web/recommendations/{{name}}/disable
+    query:
+      api-version: "{{api_version}}"
+- key: recommendations_list_history_for_hosting_environment
+  name: Get past recommendations for an app, optionally specified by the time range.
+  description: Get past recommendations for an app, optionally specified by the time range.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: hosting_environment_name
+    type: text
+    description: Name of the hosting environment.
+  - name: api_version
+    type: text
+    description: API Version
+  - name: expired_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify <code>false</code> to return all recommendations. The default is
+      <code>true</code>, which returns only expired recommendations.
+  folder: Recommendations API Client/Recommendations
+  connector: azure_com_web_recommendations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{hosting_environment_name}}/recommendationHistory
+    query:
+      api-version: "{{api_version}}"
+      expiredOnly: "{{expired_only}}"
+  records: /value
+- key: recommendations_list_recommended_rules_for_hosting_environment
+  name: Get all recommendations for an app.
+  description: Get all recommendations for an app.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: hosting_environment_name
+    type: text
+    description: Name of the app.
+  - name: api_version
+    type: text
+    description: API Version
+  - name: featured
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify <code>true</code> to return only the most critical recommendations. The
+      default is <code>false</code>, which returns all recommendations.
+  folder: Recommendations API Client/Recommendations
+  connector: azure_com_web_recommendations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{hosting_environment_name}}/recommendations
+    query:
+      api-version: "{{api_version}}"
+      featured: "{{featured}}"
+  records: /value
+- key: recommendations_disable_all_for_hosting_environment
+  name: Disable all recommendations for an app.
+  description: Disable all recommendations for an app.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: hosting_environment_name
+    type: text
+  - name: environment_name
+    type: text
+    description: Name of the app.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Recommendations API Client/Recommendations
+  connector: azure_com_web_recommendations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{hosting_environment_name}}/recommendations/disable
+    query:
+      api-version: "{{api_version}}"
+      environmentName: "{{environment_name}}"
+- key: recommendations_reset_all_filters_for_hosting_environment
+  name: Reset all recommendation opt-out settings for an app.
+  description: Reset all recommendation opt-out settings for an app.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: hosting_environment_name
+    type: text
+  - name: environment_name
+    type: text
+    description: Name of the app.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Recommendations API Client/Recommendations
+  connector: azure_com_web_recommendations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{hosting_environment_name}}/recommendations/reset
+    query:
+      api-version: "{{api_version}}"
+      environmentName: "{{environment_name}}"
+- key: recommendations_get_rule_details_by_hosting_environment
+  name: Get a recommendation rule for an app.
+  description: Get a recommendation rule for an app.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: hosting_environment_name
+    type: text
+    description: Name of the hosting environment.
+  - name: name
+    type: text
+    description: Name of the recommendation.
+  - name: api_version
+    type: text
+    description: API Version
+  - name: update_seen
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify <code>true</code> to update the last-seen timestamp of the
+      recommendation object.
+  - name: recommendation_id
+    type: text
+    optional: true
+    description: >-
+      The GUID of the recommendation object if you query an expired one. You don't
+      need to specify it to query an active entry.
+  folder: Recommendations API Client/Recommendations
+  connector: azure_com_web_recommendations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{hosting_environment_name}}/recommendations/{{name}}
+    query:
+      api-version: "{{api_version}}"
+      recommendationId: "{{recommendation_id}}"
+      updateSeen: "{{update_seen}}"
+- key: recommendations_disable_recommendation_for_hosting_environment
+  name: Disables the specific rule for a web site permanently.
+  description: Disables the specific rule for a web site permanently.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: hosting_environment_name
+    type: text
+  - name: name
+    type: text
+    description: Rule name
+  - name: environment_name
+    type: text
+    description: Site name
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Recommendations API Client/Recommendations
+  connector: azure_com_web_recommendations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/hostingEnvironments/{{hosting_environment_name}}/recommendations/{{name}}/disable
+    query:
+      api-version: "{{api_version}}"
+      environmentName: "{{environment_name}}"
+- key: recommendations_list_history_for_web_app
+  name: >-
+    Get past recommendations for an app, optionally specified by the time range.
+    (recommendations_list_history_for_web_app)
+  description: Get past recommendations for an app, optionally specified by the time range.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Name of the app.
+  - name: api_version
+    type: text
+    description: API Version
+  - name: expired_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify <code>false</code> to return all recommendations. The default is
+      <code>true</code>, which returns only expired recommendations.
+  folder: Recommendations API Client/Recommendations
+  connector: azure_com_web_recommendations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/recommendationHistory
+    query:
+      api-version: "{{api_version}}"
+      expiredOnly: "{{expired_only}}"
+  records: /value
+- key: recommendations_list_recommended_rules_for_web_app
+  name: >-
+    Get all recommendations for an app.
+    (recommendations_list_recommended_rules_for_web_app)
+  description: Get all recommendations for an app.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Name of the app.
+  - name: api_version
+    type: text
+    description: API Version
+  - name: featured
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify <code>true</code> to return only the most critical recommendations. The
+      default is <code>false</code>, which returns all recommendations.
+  folder: Recommendations API Client/Recommendations
+  connector: azure_com_web_recommendations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/recommendations
+    query:
+      api-version: "{{api_version}}"
+      featured: "{{featured}}"
+  records: /value
+- key: recommendations_disable_all_for_web_app
+  name: >-
+    Disable all recommendations for an app.
+    (recommendations_disable_all_for_web_app)
+  description: Disable all recommendations for an app.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Name of the app.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Recommendations API Client/Recommendations
+  connector: azure_com_web_recommendations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/recommendations/disable
+    query:
+      api-version: "{{api_version}}"
+- key: recommendations_reset_all_filters_for_web_app
+  name: >-
+    Reset all recommendation opt-out settings for an app.
+    (recommendations_reset_all_filters_for_web_app)
+  description: Reset all recommendation opt-out settings for an app.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Name of the app.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Recommendations API Client/Recommendations
+  connector: azure_com_web_recommendations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/recommendations/reset
+    query:
+      api-version: "{{api_version}}"
+- key: recommendations_get_rule_details_by_web_app
+  name: >-
+    Get a recommendation rule for an app.
+    (recommendations_get_rule_details_by_web_app)
+  description: Get a recommendation rule for an app.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Name of the app.
+  - name: name
+    type: text
+    description: Name of the recommendation.
+  - name: api_version
+    type: text
+    description: API Version
+  - name: update_seen
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify <code>true</code> to update the last-seen timestamp of the
+      recommendation object.
+  - name: recommendation_id
+    type: text
+    optional: true
+    description: >-
+      The GUID of the recommendation object if you query an expired one. You don't
+      need to specify it to query an active entry.
+  folder: Recommendations API Client/Recommendations
+  connector: azure_com_web_recommendations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/recommendations/{{name}}
+    query:
+      api-version: "{{api_version}}"
+      recommendationId: "{{recommendation_id}}"
+      updateSeen: "{{update_seen}}"
+- key: recommendations_disable_recommendation_for_site
+  name: >-
+    Disables the specific rule for a web site permanently.
+    (recommendations_disable_recommendation_for_site)
+  description: Disables the specific rule for a web site permanently.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: site_name
+    type: text
+    description: Site name
+  - name: name
+    type: text
+    description: Rule name
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Recommendations API Client/Recommendations
+  connector: azure_com_web_recommendations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{site_name}}/recommendations/{{name}}/disable
+    query:
+      api-version: "{{api_version}}"

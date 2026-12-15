@@ -1,0 +1,66 @@
+key: amazonaws_com_kinesis_video_signaling
+name: amazonaws.com:kinesis-video-signaling
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_kinesis_video_signaling
+  kind: rest
+  host: kinesisvideo.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_ice_server_config
+  name: GetIceServerConfig
+  description: >-
+    <p>Gets the Interactive Connectivity Establishment (ICE) server configuration
+    information, including URIs, username, and password which can be used to configure
+    the WebRTC connection. The ICE component uses this configuration information to
+    setup the WebRTC connection, including authenticating with the Traversal Using
+    Relays around NAT (TURN) relay server. </p> <p>TURN is a protocol that is used to
+    improve the connectivity of peer-to-peer applications. By providing a cloud-based
+    relay service,…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ChannelARN. Optional: ClientId, Service, Username."
+  folder: Amazon Kinesis Video Signaling Channels
+  connector: amazonaws_com_kinesis_video_signaling
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/get-ice-server-config
+    body: "{{body}}"
+- key: send_alexa_offer_to_master
+  name: SendAlexaOfferToMaster
+  description: >-
+    This API allows you to connect WebRTC-enabled devices with Alexa display
+    devices. When invoked, it sends the Alexa Session Description Protocol (SDP) offer to
+    the master peer. The offer is delivered as soon as the master is connected to the
+    specified signaling channel. This API returns the SDP answer from the connected
+    master. If the master is not connected to the signaling channel, redelivery
+    requests are made until the message expires.
+  params:
+  - name: channel_arn
+    type: text
+    description: The ARN of the signaling channel by which Alexa and the master peer communicate.
+  - name: message_payload
+    type: text
+    description: The base64-encoded SDP offer content.
+  - name: sender_client_id
+    type: text
+    description: The unique identifier for the sender client.
+  folder: Amazon Kinesis Video Signaling Channels
+  connector: amazonaws_com_kinesis_video_signaling
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/send-alexa-offer-to-master
+    body:
+      ChannelARN: "{{channel_arn}}"
+      MessagePayload: "{{message_payload}}"
+      SenderClientId: "{{sender_client_id}}"

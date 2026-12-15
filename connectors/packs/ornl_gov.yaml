@@ -1,0 +1,105 @@
+key: ornl_gov
+name: ornl.gov
+version: "0.1.0"
+connectors:
+- name: ornl_gov
+  kind: rest
+  host: daymet.ornl.gov
+  port: 443
+  tls: true
+  rest:
+    base_path: /single-pixel
+    auth: none
+queries:
+- key: get_api_data
+  name: Download Daymet Data
+  description: Returns a csv or json of the requested data to local machine
+  params:
+  - name: lat
+    type: number
+    description: Latitude component of location.
+  - name: lon
+    type: number
+    description: Longitude component of location.
+  - name: format
+    type: choice
+    values:
+    - csv
+    - json
+    description: Specify a format for data retrieval.
+  - name: vars
+    type: text
+    optional: true
+    description: Daymet Daily weather estimates.
+  - name: years
+    type: text
+    optional: true
+    description: Subset on years [1980..2019].
+  - name: start
+    type: date
+    optional: true
+    description: Subset on dates (start date).
+  - name: end
+    type: date
+    optional: true
+    description: Subset on dates (end date).
+  folder: Daymet Single Pixel Extraction Tool API
+  connector: ornl_gov
+  kind: http
+  request:
+    method: get
+    path: /api/data
+    query:
+      end: "{{end}}"
+      format: "{{format}}"
+      lat: "{{lat}}"
+      lon: "{{lon}}"
+      start: "{{start}}"
+      vars: "{{vars}}"
+      years: "{{years}}"
+- key: get_send_save_data
+  name: Download Daymet Data (get_send_save_data)
+  description: Returns a csv or json of the requested data to local machine
+  params:
+  - name: lat
+    type: number
+    description: Latitude component of location.
+  - name: lon
+    type: number
+    description: Longitude component of location.
+  - name: format
+    type: choice
+    values:
+    - csv
+    - json
+    description: Specify a format for data retrieval.
+  - name: vars
+    type: text
+    optional: true
+    description: Daymet Daily weather estimates.
+  - name: years
+    type: text
+    optional: true
+    description: Subset on years [1980..2019].
+  - name: start
+    type: date
+    optional: true
+    description: Subset on dates (start date).
+  - name: end
+    type: date
+    optional: true
+    description: Subset on dates (end date).
+  folder: Daymet Single Pixel Extraction Tool API
+  connector: ornl_gov
+  kind: http
+  request:
+    method: get
+    path: /send/saveData
+    query:
+      end: "{{end}}"
+      format: "{{format}}"
+      lat: "{{lat}}"
+      lon: "{{lon}}"
+      start: "{{start}}"
+      vars: "{{vars}}"
+      years: "{{years}}"

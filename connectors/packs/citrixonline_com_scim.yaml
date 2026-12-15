@@ -1,0 +1,308 @@
+key: citrixonline_com_scim
+name: citrixonline.com:scim
+version: "0.1.0"
+connectors:
+- name: citrixonline_com_scim
+  kind: rest
+  host: api.citrixonline.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /identity/v1
+    auth: none
+queries:
+- key: get_groups
+  name: Get Groups
+  description: >-
+    Queries multiple group identities in the organization domain. Filtering,
+    sorting and pagination are available. This call requires the role ROLE_ORG_READ.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      Without a filter, all groups are returned. The filter parameter must be a
+      properly formed SCIM filter using the operator "eq" (equals), "sw" (starts with), or
+      "co" (contains). The filter works for the displayName attribute. Sorting and
+      pagination are supported. For example, GET /Groups?filter=displ…
+  folder: SCIM/Groups
+  connector: citrixonline_com_scim
+  kind: http
+  request:
+    method: get
+    path: /Groups
+    query:
+      filter: "{{filter}}"
+  records: /resources
+- key: create_group
+  name: Create Group
+  description: >-
+    Creates a new organization group and adds it to the user domain. Member groups
+    and member users must be in the organization. This call requires the role
+    ROLE_ORG_WRITE.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: displayName. Optional: members."
+  folder: SCIM/Groups
+  connector: citrixonline_com_scim
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Groups
+    body: "{{body}}"
+- key: get_group
+  name: Get Group
+  description: >-
+    Queries group details in the organization domain. This call requires the role
+    ROLE_ORG_READ.
+  params:
+  - name: group_key
+    type: integer
+    description: The key of the group to query. The group must be in the organization domain
+  folder: SCIM/Groups
+  connector: citrixonline_com_scim
+  kind: http
+  request:
+    method: get
+    path: /Groups/{{group_key}}
+- key: replace_group
+  name: Replace Group
+  description: >-
+    Updates an existing group. The request must include the full group definition.
+    To modify one or more values without sending the full definition, see "Update
+    Group". Member groups and member users must be in the organization. This call
+    requires the role ROLE_ORG_WRITE.
+  params:
+  - name: group_key
+    type: integer
+    description: The key of the group to query. The group must be in the organization domain
+  - name: body
+    type: json
+    description: "JSON body. Required: displayName. Optional: members."
+  folder: SCIM/Groups
+  connector: citrixonline_com_scim
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /Groups/{{group_key}}
+    body: "{{body}}"
+- key: update_group
+  name: Update Group
+  description: >-
+    Updates one or more values of an existing group without sending the full
+    definition. Member groups and member users must be in the organization. This call
+    requires the role ROLE_ORG_WRITE.
+  params:
+  - name: group_key
+    type: integer
+    description: The key of the group to query. The group must be in the organization domain
+  - name: body
+    type: json
+    description: "JSON body. Required: displayName. Optional: members."
+  folder: SCIM/Groups
+  connector: citrixonline_com_scim
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /Groups/{{group_key}}
+    body: "{{body}}"
+- key: delete_group
+  name: Delete Group
+  description: >-
+    Deletes a group from the organization (but not from the account). The group
+    must be in the organization. This call requires the role ROLE_ORG_WRITE.
+  params:
+  - name: group_key
+    type: integer
+    description: The key of the group to query. The group must be in the organization domain
+  folder: SCIM/Groups
+  connector: citrixonline_com_scim
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /Groups/{{group_key}}
+- key: get_user_schema
+  name: Get User Schema
+  description: >-
+    Queries the user schema. The user schema is defined in SCIM Core Schema
+    (http://www.simplecloud.info/specs/draft-scim-core-schema-01.html#resource-schema).
+  folder: SCIM/Schemas
+  connector: citrixonline_com_scim
+  kind: http
+  request:
+    method: get
+    path: /Schemas/Users
+  records: /attributes
+- key: get_service_provider_configs
+  name: Get Service Provider Configurations
+  description: >-
+    Queries service provider configurations. The service provider configurations
+    are defined in SCIM Core Schema
+    (http://www.simplecloud.info/specs/draft-scim-core-schema-01.html#anchor6). This call returns a description, a documentationURL,
+    name, and specURL.
+  folder: SCIM/Schemas
+  connector: citrixonline_com_scim
+  kind: http
+  request:
+    method: get
+    path: /ServiceProviderConfigs
+- key: get_users
+  name: Get Users
+  description: >-
+    Queries multiple user identities in the organization domain. Filtering is
+    available.
+  params:
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      Without a filter, all users in a user domain are returned. The filter parameter
+      must be a properly formed SCIM filter using either the operator eq (equals) or
+      the operator sw (starts with). The filter works for userName, displayName,
+      name.givenName, and name.familyName attributes. For example, /Use…
+  folder: SCIM/Users
+  connector: citrixonline_com_scim
+  kind: http
+  request:
+    method: get
+    path: /Users
+    query:
+      filter: "{{filter}}"
+  records: /resources
+- key: create_users
+  name: Create User
+  description: >-
+    Creates a new organization user and adds them to the user domain. The user
+    email domain must match an existing organization email domain.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: displayName, locale, name, password, timezone, userName."
+  folder: SCIM/Users
+  connector: citrixonline_com_scim
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /Users
+    body: "{{body}}"
+- key: get_me
+  name: Get Current User
+  description: Queries the identity of the current authenticated user.
+  folder: SCIM/Users
+  connector: citrixonline_com_scim
+  kind: http
+  request:
+    method: get
+    path: /Users/me
+- key: replace_me
+  name: Replace Current User
+  description: >-
+    Changes the current authenticated user's displayName, locale, timezone,
+    username and password. The request must include the full user definition (to modify one
+    or more values without sending the full definition, see Update User). The
+    replaced user email domain must be an existing organization email domain.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: displayName, locale, name, password, timezone, userName."
+  folder: SCIM/Users
+  connector: citrixonline_com_scim
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /Users/me
+    body: "{{body}}"
+- key: update_me
+  name: Update Current User
+  description: >-
+    Changes a limited set (or all if you choose) of the current authenticated
+    user's data. The updated user email domain must be an existing organization email
+    domain.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: displayName, locale, name, password, timezone, userName."
+  folder: SCIM/Users
+  connector: citrixonline_com_scim
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /Users/me
+    body: "{{body}}"
+- key: get_user
+  name: Get User
+  description: Queries user identity in the organization domain.
+  params:
+  - name: user_key
+    type: integer
+    description: The key of the user to query. The user must be in the organization domain
+  folder: SCIM/Users
+  connector: citrixonline_com_scim
+  kind: http
+  request:
+    method: get
+    path: /Users/{{user_key}}
+- key: replace_user
+  name: Replace User
+  description: >-
+    Changes an existing user's displayName, locale, timezone, username and
+    password. The request must include the full user definition (to modify one or more values
+    without sending the full definition, see Update User). The replaced user email
+    domain must be an existing organization email domain.
+  params:
+  - name: user_key
+    type: integer
+    description: The key of the user to query. The user must be in the organization domain
+  - name: body
+    type: json
+    description: "JSON body. Optional: displayName, locale, name, password, timezone, userName."
+  folder: SCIM/Users
+  connector: citrixonline_com_scim
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /Users/{{user_key}}
+    body: "{{body}}"
+- key: update_user
+  name: Update User
+  description: >-
+    Changes a limited set (or all if you choose) of the user's data. The updated
+    user email domain must be an existing organization email domain.
+  params:
+  - name: user_key
+    type: integer
+    description: The key of the user to query. The user must be in the organization domain
+  - name: body
+    type: json
+    description: "JSON body. Optional: displayName, locale, name, password, timezone, userName."
+  folder: SCIM/Users
+  connector: citrixonline_com_scim
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /Users/{{user_key}}
+    body: "{{body}}"
+- key: delete_user
+  name: Delete User
+  description: Deletes a user from the organization (but not from the account).
+  params:
+  - name: user_key
+    type: integer
+    description: The key of the user to query. The user must be in the organization domain
+  folder: SCIM/Users
+  connector: citrixonline_com_scim
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /Users/{{user_key}}

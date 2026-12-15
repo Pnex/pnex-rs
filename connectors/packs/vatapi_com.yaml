@@ -1,0 +1,189 @@
+key: vatapi_com
+name: vatapi.com
+version: "0.1.0"
+connectors:
+- name: vatapi_com
+  kind: rest
+  host: vatapi.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: header
+    header_name: apikey
+queries:
+- key: country_code_check
+  name: Retrieve a countries VAT rates by its 2 digit country code
+  params:
+  - name: code
+    type: text
+    description: The 2 digit country code
+  folder: VAT API/api
+  connector: vatapi_com
+  kind: http
+  request:
+    method: get
+    path: /country-code-check
+    query:
+      code: "{{code}}"
+- key: currency_conversion
+  name: Convert a currency
+  params:
+  - name: currency_from
+    type: text
+    description: The currency code you are converting from
+  - name: currency_to
+    type: text
+    description: The currency code you are converting to
+  - name: amount
+    type: integer
+    optional: true
+    description: >-
+      Optional, an amount you are wanting to convert. Leave blank to just get the
+      current rate
+  folder: VAT API/api
+  connector: vatapi_com
+  kind: http
+  request:
+    method: get
+    path: /currency-conversion
+    query:
+      amount: "{{amount}}"
+      currency_from: "{{currency_from}}"
+      currency_to: "{{currency_to}}"
+- key: create_invoice
+  name: Create a VAT invoice
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: business_address, business_name, currency_code, items, type, vat_number. Optional: conversion_rate, currency_code_conversion, customer_address, customer_name, customer_vat_number, date, discount_rate, notes, price_type, tax_point, zero_rated."
+  folder: VAT API/api
+  connector: vatapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invoice
+    body: "{{body}}"
+- key: get_invoice
+  name: Retrieve an invoice
+  params:
+  - name: id
+    type: integer
+    description: Enter the invoice id
+  folder: VAT API/api
+  connector: vatapi_com
+  kind: http
+  request:
+    method: get
+    path: /invoice/{{id}}
+- key: invoice_update
+  name: Update an existing invoice
+  params:
+  - name: id
+    type: integer
+    description: Enter an invoice id
+  - name: body
+    type: json
+    description: "JSON body. Required: business_address, business_name, currency_code, customervat_number, items, type. Optional: conversion_rate, currency_code_conversion, customer_address, customer_name, date, discount_rate, logo_url, notes, tax_point, vat_number."
+  folder: VAT API/api
+  connector: vatapi_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /invoice/{{id}}
+    body: "{{body}}"
+- key: invoice_delete
+  name: Delete an invoice
+  params:
+  - name: id
+    type: integer
+    description: Enter an invoice id
+  folder: VAT API/api
+  connector: vatapi_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /invoice/{{id}}
+- key: ip_check
+  name: Retrieve a countries VAT rates from an IP address
+  params:
+  - name: address
+    type: text
+    description: The IP address to search against
+  folder: VAT API/api
+  connector: vatapi_com
+  kind: http
+  request:
+    method: get
+    path: /ip-check
+    query:
+      address: "{{address}}"
+- key: api_usage
+  name: Check api requests remaining on current subscription plan
+  folder: VAT API/api
+  connector: vatapi_com
+  kind: http
+  request:
+    method: get
+    path: /usage-check
+- key: vat_number_validate
+  name: Validate a VAT number
+  description: >-
+    <p>We highly recommend if you are able, to check a VAT number on your end first
+    to save wasted API lookups. It maybe that your customer has simply entered the
+    wrong format. <a href='http://www.braemoor.co.uk/software/vat.shtml'
+    target='_blank'>Heres a client side way to check the format using Javascript</a></p>
+  params:
+  - name: vatid
+    type: text
+    description: The VAT number to validate
+  folder: VAT API/api
+  connector: vatapi_com
+  kind: http
+  request:
+    method: get
+    path: /vat-number-check
+    query:
+      vatid: "{{vatid}}"
+- key: convert_price
+  name: Convert a price to or from VAT price.
+  params:
+  - name: code
+    type: text
+    description: The 2 digit country code
+  - name: price
+    type: integer
+    description: The price you want converting
+  - name: country_rate
+    type: text
+    optional: true
+    description: "The VAT rate to get the price for. Default: standard"
+  - name: type
+    type: text
+    optional: true
+    description: >-
+      Optional, if the price is including VAT set the type to 'incl'. Otherwise the
+      default is assumed as excluding VAT already, 'excl'
+  folder: VAT API/api
+  connector: vatapi_com
+  kind: http
+  request:
+    method: get
+    path: /vat-price
+    query:
+      code: "{{code}}"
+      country_rate: "{{country_rate}}"
+      price: "{{price}}"
+      type: "{{type}}"
+- key: vat_rates
+  name: Retrieve all current EU VAT rates
+  folder: VAT API/api
+  connector: vatapi_com
+  kind: http
+  request:
+    method: get
+    path: /vat-rates
+  records: /countries

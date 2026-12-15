@@ -1,0 +1,43 @@
+key: icons8_com
+name: icons8.com
+version: "0.1.0"
+connectors:
+- name: icons8_com
+  kind: rest
+  host: api.icons8.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: from_a_collection
+  name: From a Collection
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: auth, task."
+  folder: "Use a [New Version](https: icons8.github.io icons8-docs ) I…"
+  connector: icons8_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/task/web-font/collection
+    body: "{{body}}"
+- key: from_separate_icons
+  name: From Separate Icons
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: auth, task."
+  folder: "Use a [New Version](https: icons8.github.io icons8-docs ) I…"
+  connector: icons8_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/task/web-font/icons
+    body: "{{body}}"

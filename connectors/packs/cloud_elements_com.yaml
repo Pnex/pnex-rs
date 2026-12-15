@@ -1,0 +1,895 @@
+key: cloud_elements_com
+name: cloud-elements.com
+version: "0.1.0"
+connectors:
+- name: cloud_elements_com
+  kind: rest
+  host: api.cloud-elements.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /elements/api-v2
+    auth: none
+queries:
+- key: create_bulk_download
+  name: Create a new bulk download job (asynchronous)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: format, objectName. Optional: apiLimit, continueFromJobId, docsHubDetails, filterDateField, filterNulls, from, limit, notificationUrl, pageSize, query, selectFields, to, where."
+  folder: ecwid/bulk
+  connector: cloud_elements_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bulk/download
+    body: "{{body}}"
+- key: get_bulk_jobs
+  name: Fetch all the bulk jobs for an instance
+  params:
+  - name: where
+    type: text
+    optional: true
+    description: >-
+      The CEQL search expression, or the where clause, without the WHERE keyword, in
+      a typical SQL query. For example to get all upload jobs the expression would be
+      where=job_direction='UPLOAD'. The following fields are valid search fields
+      'object_name', 'job_status', 'job_direction', 'record_count'
+  - name: next_page
+    type: text
+    optional: true
+    description: "The next page cursor, taken from the response header: `elements-next-page-token`"
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size for pagination, which defaults to 200 if not supplied
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The fields to return on the response. Can be a single field or a
+      comma-separated list of fields
+  folder: ecwid/bulk
+  connector: cloud_elements_com
+  kind: http
+  request:
+    method: get
+    path: /bulk/jobs
+    query:
+      fields: "{{fields}}"
+      nextPage: "{{next_page}}"
+      pageSize: "{{page_size}}"
+      where: "{{where}}"
+- key: replace_bulk_cancel
+  name: Cancel an asynchronous bulk query job.
+  params:
+  - name: id
+    type: text
+    description: The ID of the bulk job to cancel.
+  folder: ecwid/bulk
+  connector: cloud_elements_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /bulk/{{id}}/cancel
+- key: get_bulk_errors
+  name: Retrieve the errors of a bulk job.
+  params:
+  - name: id
+    type: text
+    description: The ID of the bulk job to retrieve its errors.
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size for pagination, which defaults to 200 if not supplied
+  - name: next_page
+    type: text
+    optional: true
+    description: "The next page cursor, taken from the response header: `elements-next-page-token`"
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The fields to return on the response. Can be a single field or a
+      comma-separated list of fields
+  folder: ecwid/bulk
+  connector: cloud_elements_com
+  kind: http
+  request:
+    method: get
+    path: /bulk/{{id}}/errors
+    query:
+      fields: "{{fields}}"
+      nextPage: "{{next_page}}"
+      pageSize: "{{page_size}}"
+- key: get_bulk_status
+  name: Retrieve the status of a bulk job.
+  params:
+  - name: id
+    type: text
+    description: The ID of the bulk job to retrieve its status.
+  folder: ecwid/bulk
+  connector: cloud_elements_com
+  kind: http
+  request:
+    method: get
+    path: /bulk/{{id}}/status
+- key: get_bulk_by_object_name
+  name: Retrieve the results of an asynchronous bulk query.
+  params:
+  - name: id
+    type: text
+    description: The ID of the bulk job
+  - name: object_name
+    type: text
+    description: The name of the object
+  folder: ecwid/bulk
+  connector: cloud_elements_com
+  kind: http
+  request:
+    method: get
+    path: /bulk/{{id}}/{{object_name}}
+- key: get_customers
+  name: >-
+    Find customers in the eCommerce system, using the provided CEQL search
+    expression. If no search expression is provided, all records will be retrieved
+  params:
+  - name: where
+    type: text
+    optional: true
+    description: "The CEQL search expression, or the where clause, without the WHERE keyword, in a typical SQL query (i.e. field='value'). <p>Supported search terms: customer_id and customer_email. All other search criteria are ignored. NOTE: When searching by customer_id, do not quote the value (ex: customer_id=156…"
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      The number of results to fetch in a given page. When this parameter is omitted,
+      a maximum of 200 results are returned
+  - name: next_page
+    type: text
+    optional: true
+    description: "The next page cursor, taken from the response header: `elements-next-page-token`"
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The fields to return on the response. Can be a single field or a
+      comma-separated list of fields
+  folder: ecwid/customers
+  connector: cloud_elements_com
+  kind: http
+  request:
+    method: get
+    path: /customers
+    query:
+      fields: "{{fields}}"
+      nextPage: "{{next_page}}"
+      pageSize: "{{page_size}}"
+      where: "{{where}}"
+- key: create_customer
+  name: >-
+    Create a new customer in eCommerce system.With the exception of the 'id' field,
+    the required fields indicated in the 'Customer' model are those requi…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: email. Optional: billingPerson, customerGroupId, password, shippingAddresses, taxExempt, taxId, taxIdValid."
+  folder: ecwid/customers
+  connector: cloud_elements_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /customers
+    body: "{{body}}"
+- key: get_customer_by_id
+  name: >-
+    Retrieve a customer associated with a given ID from the eCommerce system.
+    Specifying a customer with an ID that does not exist will result in an erro…
+  params:
+  - name: id
+    type: text
+    description: The ID of the customer to retrieve from the eCommerce system
+  folder: ecwid/customers
+  connector: cloud_elements_com
+  kind: http
+  request:
+    method: get
+    path: /customers/{{id}}
+- key: update_customer_by_id
+  name: >-
+    Update an customer associated with a given ID in the eCommerce system.The
+    update API uses the PATCH HTTP verb, so only those fields provided in the c…
+  params:
+  - name: id
+    type: text
+    description: The ID of the customer to update in the eCommerce system
+  - name: body
+    type: json
+    description: "JSON body. Optional: billingPerson, customerGroupId, email, password, shippingAddresses, taxExempt, taxId, taxIdValid."
+  folder: ecwid/customers
+  connector: cloud_elements_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /customers/{{id}}
+    body: "{{body}}"
+- key: delete_customer_by_id
+  name: >-
+    Delete a customer associated with a given ID from your eCommerce system.
+    Specifying a customer associated with a given ID that does not exist will re…
+  params:
+  - name: id
+    type: text
+    description: The ID of the customer to delete from the eCommerce system
+  folder: ecwid/customers
+  connector: cloud_elements_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /customers/{{id}}
+- key: get_customers_orders
+  name: >-
+    Find orders in the customer associated with a given ID. If the customer does
+    not exist, an error response will be returned. If no orders are found in…
+  params:
+  - name: id
+    type: text
+    description: The ID of the customer to get orders form in the eCommerce system
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      The number of results to fetch in a given page. When this parameter is omitted,
+      a maximum of 200 results are returned
+  - name: next_page
+    type: text
+    optional: true
+    description: "The next page cursor, taken from the response header: `elements-next-page-token`"
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The fields to return on the response. Can be a single field or a
+      comma-separated list of fields
+  folder: ecwid/customers
+  connector: cloud_elements_com
+  kind: http
+  request:
+    method: get
+    path: /customers/{{id}}/orders
+    query:
+      fields: "{{fields}}"
+      nextPage: "{{next_page}}"
+      pageSize: "{{page_size}}"
+- key: get_objects
+  name: Get a list of all the available objects.
+  folder: ecwid/objects
+  connector: cloud_elements_com
+  kind: http
+  request:
+    method: get
+    path: /objects
+- key: get_objects_object_name_docs
+  name: Get swagger docs for an object.
+  params:
+  - name: object_name
+    type: text
+    description: The name of the object
+  - name: discovery
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include discovery metadata in definitions
+  - name: resolve_references
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally resolve swagger references for an inline object definition
+  - name: basic
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include only OpenAPI / Swagger properties in definitions
+  - name: version
+    type: text
+    optional: true
+    description: >-
+      The element swagger version to get the corresponding element swagger, Passing
+      in "-1" gives latest element swagger
+  folder: ecwid/objects
+  connector: cloud_elements_com
+  kind: http
+  request:
+    method: get
+    path: /objects/{{object_name}}/docs
+    query:
+      basic: "{{basic}}"
+      discovery: "{{discovery}}"
+      resolveReferences: "{{resolve_references}}"
+      version: "{{version}}"
+- key: get_objects_object_name_metadata
+  name: Get a list of all the field for an object.
+  params:
+  - name: object_name
+    type: text
+    description: The name of the object
+  folder: ecwid/objects
+  connector: cloud_elements_com
+  kind: http
+  request:
+    method: get
+    path: /objects/{{object_name}}/metadata
+  records: /fields
+- key: get_orders
+  name: >-
+    Find orders in the eCommerce system, using the provided CEQL search expression.
+    If no search expression is provided, all records will be retrieved
+  params:
+  - name: where
+    type: text
+    optional: true
+    description: "The CEQL search expression, or the where clause, without the WHERE keyword, in a typical SQL query (i.e. field='value'). <p>Supported search terms: date, from_date, to_date, from_update_date, to_update_date, order, from_order, to_order, customer_id, customer_email and statuses. All other search cri…"
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      The number of results to fetch in a given page. When this parameter is omitted,
+      a maximum of 200 results are returned
+  - name: next_page
+    type: text
+    optional: true
+    description: "The next page cursor, taken from the response header: `elements-next-page-token`"
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The fields to return on the response. Can be a single field or a
+      comma-separated list of fields
+  folder: ecwid/orders
+  connector: cloud_elements_com
+  kind: http
+  request:
+    method: get
+    path: /orders
+    query:
+      fields: "{{fields}}"
+      nextPage: "{{next_page}}"
+      pageSize: "{{page_size}}"
+      where: "{{where}}"
+- key: create_order
+  name: >-
+    Create an order in the eCommerce system.With the exception of the 'id' field,
+    the required fields indicated in the 'Order' model are those required t…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: fulfillmentStatus, paymentStatus. Optional: billingPerson, couponDiscount, customerId, customerTaxExempt, customerTaxId, customerTaxIdValid, discount, email, globalReferer, hidden, items, membershipBasedDiscount, orderComments, paymentMethod, paymentModule, privateAdminNotes, refererUrl, reversedTaxApplied, sample, shippingMethod, shippingOption, shippingPerson, subtotal, tax, total, totalAndMembershipBasedDiscount, volumeDiscount."
+  folder: ecwid/orders
+  connector: cloud_elements_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders
+    body: "{{body}}"
+- key: get_order_by_id
+  name: >-
+    Retrieve an order associated with a given ID from the eCommerce system.
+    Specifying an order with an ID that does not exist will result in an error re…
+  params:
+  - name: id
+    type: text
+    description: The ID of the order to retrieve from the eCommerce system
+  folder: ecwid/orders
+  connector: cloud_elements_com
+  kind: http
+  request:
+    method: get
+    path: /orders/{{id}}
+  records: /items
+- key: update_order_by_id
+  name: >-
+    Update an order associated with a given ID in the eCommerce system. The update
+    API uses the PATCH HTTP verb, so only those fields provided in the ord…
+  params:
+  - name: id
+    type: text
+    description: The ID of the order to update in the eCommerce system
+  - name: body
+    type: json
+    description: "JSON body. Optional: billingPerson, couponDiscount, customerId, customerTaxExempt, customerTaxId, customerTaxIdValid, discount, email, fulfillmentStatus, globalReferer, hidden, items, membershipBasedDiscount, orderComments, paymentModule, paymentStatus, privateAdminNotes, refererUrl, reversedTaxApplied, sample, shippingMethod, shippingOption, shippingPerson, subtotal, tax, taxesOnShipping, total, totalAndMembershipBasedDiscount, volumeDiscount."
+  - name: action
+    type: text
+    optional: true
+    description: "An action to perform on the order: cancel, reopen or close. If left blank then the order is updated but no action is taken"
+  folder: ecwid/orders
+  connector: cloud_elements_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /orders/{{id}}
+    query:
+      action: "{{action}}"
+    body: "{{body}}"
+- key: delete_order_by_id
+  name: >-
+    Delete an order associated with a given ID from your eCommerce system.
+    Specifying an order associated with a given ID that does not exist will result…
+  params:
+  - name: id
+    type: text
+    description: The ID of the order to delete from the eCommerce system
+  folder: ecwid/orders
+  connector: cloud_elements_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /orders/{{id}}
+- key: get_orders_payments
+  name: Retrieve the payments in the eCommerce system for the specified order
+  params:
+  - name: order_id
+    type: text
+    description: The ID of the order to retrieve payments from in the eCommerce system
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      The number of results to fetch in a given page. When this parameter is omitted,
+      a maximum of 200 results are returned
+  - name: next_page
+    type: text
+    optional: true
+    description: "The next page cursor, taken from the response header: `elements-next-page-token`"
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The fields to return on the response. Can be a single field or a
+      comma-separated list of fields
+  folder: ecwid/orders
+  connector: cloud_elements_com
+  kind: http
+  request:
+    method: get
+    path: /orders/{{order_id}}/payments
+    query:
+      fields: "{{fields}}"
+      nextPage: "{{next_page}}"
+      pageSize: "{{page_size}}"
+- key: get_orders_refunds
+  name: Retrieve the refunds in the eCommerce system for the specified order
+  params:
+  - name: order_id
+    type: text
+    description: The ID of the order to retrieve refunds from in the eCommerce system
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      The number of results to fetch in a given page. When this parameter is omitted,
+      a maximum of 200 results are returned
+  - name: next_page
+    type: text
+    optional: true
+    description: "The next page cursor, taken from the response header: `elements-next-page-token`"
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The fields to return on the response. Can be a single field or a
+      comma-separated list of fields
+  folder: ecwid/orders
+  connector: cloud_elements_com
+  kind: http
+  request:
+    method: get
+    path: /orders/{{order_id}}/refunds
+    query:
+      fields: "{{fields}}"
+      nextPage: "{{next_page}}"
+      pageSize: "{{page_size}}"
+- key: get_ping
+  name: >-
+    Ping the Element to confirm that the Hub Element has a heartbeat. If the
+    Element does not have a heartbeat, an error message will be returned.
+  folder: ecwid/ping
+  connector: cloud_elements_com
+  kind: http
+  request:
+    method: get
+    path: /ping
+- key: get_products
+  name: >-
+    Find products in the eCommerce system, using the provided CEQL search
+    expression. The search expression in CEQL is the WHERE clause in a typical SQL…
+  params:
+  - name: where
+    type: text
+    optional: true
+    description: "The CEQL search expression, or the where clause, without the WHERE keyword, in a typical SQL query (i.e. field='value'). <p>Supported search terms: category, hidden_products. All other search criteria are ignored"
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      The number of results to fetch in a given page. When this parameter is omitted,
+      a maximum of 200 results are returned
+  - name: next_page
+    type: text
+    optional: true
+    description: "The next page cursor, taken from the response header: `elements-next-page-token`"
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The fields to return on the response. Can be a single field or a
+      comma-separated list of fields
+  folder: ecwid/products
+  connector: cloud_elements_com
+  kind: http
+  request:
+    method: get
+    path: /products
+    query:
+      fields: "{{fields}}"
+      nextPage: "{{next_page}}"
+      pageSize: "{{page_size}}"
+      where: "{{where}}"
+- key: create_product
+  name: >-
+    Create a new product in eCommerce system.With the exception of the 'id' field,
+    the required fields indicated in the 'Product' model are those require…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, categoryIds, compareAtPrice, compareToPrice, created, defaultCategoryId, description, dimensions, enabled, favorites, fixedShippingRate, fixedShippingRateOnly, galleryImages, googleItemCondition, isShippingRequired, name, options, price, productClassId, quantity, relatedProducts, seoDescription, seoTitle, shipping, showOnFrontpage, sku, tax, taxes, warningLimit, weight, wholesalePrices."
+  folder: ecwid/products
+  connector: cloud_elements_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /products
+    body: "{{body}}"
+- key: get_product_by_id
+  name: >-
+    Retrieve a product associated with a given ID from the eCommerce system.
+    Specifying a product with an ID that does not exist will result in an error…
+  params:
+  - name: id
+    type: text
+    description: The ID of the product to retrieve from the eCommerce system
+  folder: ecwid/products
+  connector: cloud_elements_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}
+- key: update_product_by_id
+  name: >-
+    Update a product associated with a given ID in the eCommerce system. The update
+    API uses the PATCH HTTP verb, so only those fields provided in the pr…
+  params:
+  - name: id
+    type: text
+    description: The ID of the product to update in the eCommerce system
+  - name: body
+    type: json
+    description: "JSON body. Optional: attributes, categoryIds, compareAtPrice, compareToPrice, defaultCategoryId, description, dimensions, enabled, fixedShippingRate, fixedShippingRateOnly, galleryImages, googleItemCondition, isShippingRequired, name, options, price, productClassId, quantity, relatedProducts, seoDescription, seoTitle, shipping, showOnFrontpage, sku, tax, taxes, warningLimit, weight, wholesalePrices."
+  folder: ecwid/products
+  connector: cloud_elements_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /products/{{id}}
+    body: "{{body}}"
+- key: delete_product_by_id
+  name: >-
+    Delete a product associated with a given ID from your eCommerce system.
+    Specifying a product associated with a given ID that does not exist will resu…
+  params:
+  - name: id
+    type: text
+    description: The ID of the product to delete from the eCommerce system
+  folder: ecwid/products
+  connector: cloud_elements_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /products/{{id}}
+- key: get_by_object_name
+  name: Search for {objectName}
+  params:
+  - name: object_name
+    type: text
+    description: The name of the object
+  - name: where
+    type: text
+    optional: true
+    description: The CEQL search expression.
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size. Defaults to 200 if not provided. Maximum of 5000.
+  - name: next_page
+    type: text
+    optional: true
+    description: "The next page cursor, taken from the response header: `elements-next-page-token`"
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The fields to return on the response. Can be a single field or a
+      comma-separated list of fields
+  folder: ecwid/objectName
+  connector: cloud_elements_com
+  kind: http
+  request:
+    method: get
+    path: /{{object_name}}
+    query:
+      fields: "{{fields}}"
+      nextPage: "{{next_page}}"
+      pageSize: "{{page_size}}"
+      where: "{{where}}"
+- key: create_by_object_name
+  name: Create an {objectName}
+  params:
+  - name: object_name
+    type: text
+    description: The name of the object
+  - name: body
+    type: json
+    description: "JSON body. Optional: objectField."
+  folder: ecwid/objectName
+  connector: cloud_elements_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{object_name}}
+    body: "{{body}}"
+- key: get_object_name_by_object_id
+  name: Retrieve an {objectName}
+  params:
+  - name: object_name
+    type: text
+    description: The name of the object
+  - name: object_id
+    type: text
+    description: The {objectName} ID
+  folder: ecwid/objectName
+  connector: cloud_elements_com
+  kind: http
+  request:
+    method: get
+    path: /{{object_name}}/{{object_id}}
+- key: replace_object_name_by_object_id
+  name: Update an {objectName}
+  params:
+  - name: object_name
+    type: text
+    description: The name of the object
+  - name: object_id
+    type: text
+    description: The {objectName} ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: objectField."
+  folder: ecwid/objectName
+  connector: cloud_elements_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{object_name}}/{{object_id}}
+    body: "{{body}}"
+- key: update_object_name_by_object_id
+  name: Update an {objectName} (update_object_name_by_object_id)
+  params:
+  - name: object_name
+    type: text
+    description: The name of the object
+  - name: object_id
+    type: text
+    description: The {objectName} ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: objectField."
+  folder: ecwid/objectName
+  connector: cloud_elements_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{object_name}}/{{object_id}}
+    body: "{{body}}"
+- key: delete_object_name_by_object_id
+  name: Delete an {objectName}
+  params:
+  - name: object_name
+    type: text
+    description: The name of the object
+  - name: object_id
+    type: text
+    description: The {objectName} ID
+  folder: ecwid/objectName
+  connector: cloud_elements_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{object_name}}/{{object_id}}
+- key: get_object_name_by_child_object_name
+  name: Search for {childObjectName}
+  params:
+  - name: object_name
+    type: text
+    description: The name of the object
+  - name: object_id
+    type: text
+    description: The {objectName} ID
+  - name: child_object_name
+    type: text
+    description: The name of the childObjectName
+  - name: where
+    type: text
+    optional: true
+    description: The CEQL search expression.
+  - name: page_size
+    type: integer
+    optional: true
+    description: The page size. Defaults to 200 if not provided. Maximum of 5000.
+  - name: next_page
+    type: text
+    optional: true
+    description: "The next page cursor, taken from the response header: `elements-next-page-token`"
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      The fields to return on the response. Can be a single field or a
+      comma-separated list of fields
+  folder: ecwid/objectName
+  connector: cloud_elements_com
+  kind: http
+  request:
+    method: get
+    path: /{{object_name}}/{{object_id}}/{{child_object_name}}
+    query:
+      fields: "{{fields}}"
+      nextPage: "{{next_page}}"
+      pageSize: "{{page_size}}"
+      where: "{{where}}"
+- key: create_object_name_by_child_object_name
+  name: Create an {objectName} (create_object_name_by_child_object_name)
+  params:
+  - name: object_name
+    type: text
+    description: The name of the object
+  - name: object_id
+    type: text
+    description: The {objectName} ID
+  - name: child_object_name
+    type: text
+    description: The name of the object
+  - name: body
+    type: json
+    description: "JSON body. Optional: objectField."
+  folder: ecwid/objectName
+  connector: cloud_elements_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{object_name}}/{{object_id}}/{{child_object_name}}
+    body: "{{body}}"
+- key: get_object_name_by_child_object_id
+  name: Retrieve an {childObjectName}
+  params:
+  - name: object_name
+    type: text
+    description: The name of the object
+  - name: object_id
+    type: text
+    description: The {objectName} ID
+  - name: child_object_name
+    type: text
+    description: The name of the childObjectName
+  - name: child_object_id
+    type: text
+    description: The {childObjectName} ID
+  folder: ecwid/objectName
+  connector: cloud_elements_com
+  kind: http
+  request:
+    method: get
+    path: /{{object_name}}/{{object_id}}/{{child_object_name}}/{{child_object_id}}
+- key: replace_object_name_by_child_object_id
+  name: Update an {childObjectName}
+  params:
+  - name: object_name
+    type: text
+    description: The name of the object
+  - name: object_id
+    type: text
+    description: The {objectName} ID
+  - name: child_object_name
+    type: text
+    description: The name of the childObjectName
+  - name: child_object_id
+    type: text
+    description: The {childObjectName} ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: objectField."
+  folder: ecwid/objectName
+  connector: cloud_elements_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{object_name}}/{{object_id}}/{{child_object_name}}/{{child_object_id}}
+    body: "{{body}}"
+- key: update_object_name_by_child_object_id
+  name: Update an {childObjectName} (update_object_name_by_child_object_id)
+  params:
+  - name: object_name
+    type: text
+    description: The name of the object
+  - name: object_id
+    type: text
+    description: The {objectName} ID
+  - name: child_object_name
+    type: text
+    description: The name of the childObjectName
+  - name: child_object_id
+    type: text
+    description: The {childObjectName} ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: objectField."
+  folder: ecwid/objectName
+  connector: cloud_elements_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{object_name}}/{{object_id}}/{{child_object_name}}/{{child_object_id}}
+    body: "{{body}}"
+- key: delete_object_name_by_child_object_id
+  name: Delete an {childObjectName}
+  params:
+  - name: object_name
+    type: text
+    description: The name of the object
+  - name: object_id
+    type: text
+    description: The {objectName} ID
+  - name: child_object_name
+    type: text
+    description: The name of the childObjectName
+  - name: child_object_id
+    type: text
+    description: The {childObjectName} ID
+  folder: ecwid/objectName
+  connector: cloud_elements_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{object_name}}/{{object_id}}/{{child_object_name}}/{{child_object_id}}

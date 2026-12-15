@@ -1,0 +1,140 @@
+key: azure_com_visualstudio_projects
+name: azure.com:visualstudio-Projects
+version: "0.1.0"
+connectors:
+- name: azure_com_visualstudio_projects
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: projects_list_by_account_resource
+  name: Projects_ListByAccountResource
+  description: >-
+    Gets all Visual Studio Team Services project resources created in the specified
+    Team Services account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: root_resource_name
+    type: text
+    description: Name of the Team Services account.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Visual Studio Projects Resource Provider Client/Projects
+  connector: azure_com_visualstudio_projects
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.visualstudio/account/{{root_resource_name}}/project
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: projects_get
+  name: Projects_Get
+  description: Gets the details of a Team Services project resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: root_resource_name
+    type: text
+    description: Name of the Team Services account.
+  - name: resource_name
+    type: text
+    description: Name of the Team Services project.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Visual Studio Projects Resource Provider Client/Projects
+  connector: azure_com_visualstudio_projects
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.visualstudio/account/{{root_resource_name}}/project/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: projects_create_or_update
+  name: Projects_CreateOrUpdate
+  description: "Creates or updates a Team Services project in the collection with the specified name. 'VersionControlOption' and 'ProcessTemplateId' must be specified in the resource properties. Valid values for VersionControlOption: Git, Tfvc. Valid values for ProcessTemplateId: 6B724908-EF14-45CF-84F8-768B5384DA45, ADCC42AB-9882-485E-A3ED-7678F01F66BC, 27450541-8E31-4150-9947-DC59F998FC01 (these IDs correspond to Scrum, Agile, and CMMI process templates)."
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: root_resource_name
+    type: text
+    description: Name of the Team Services account.
+  - name: resource_name
+    type: text
+    description: Name of the Team Services project.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: API Version
+  - name: validating
+    type: text
+    optional: true
+    description: This parameter is ignored and should be set to an empty string.
+  folder: Visual Studio Projects Resource Provider Client/Projects
+  connector: azure_com_visualstudio_projects
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.visualstudio/account/{{root_resource_name}}/project/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+      validating: "{{validating}}"
+    body: "{{body}}"
+- key: projects_update
+  name: Projects_Update
+  description: Updates the tags of the specified Team Services project.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: root_resource_name
+    type: text
+    description: Name of the Team Services account.
+  - name: resource_name
+    type: text
+    description: Name of the Team Services project.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: Visual Studio Projects Resource Provider Client/Projects
+  connector: azure_com_visualstudio_projects
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/microsoft.visualstudio/account/{{root_resource_name}}/project/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

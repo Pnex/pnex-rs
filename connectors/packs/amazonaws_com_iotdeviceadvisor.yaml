@@ -1,0 +1,299 @@
+key: amazonaws_com_iotdeviceadvisor
+name: amazonaws.com:iotdeviceadvisor
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_iotdeviceadvisor
+  kind: rest
+  host: api.iotdeviceadvisor.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_endpoint
+  name: GetEndpoint
+  description: Gets information about an Device Advisor endpoint.
+  params:
+  - name: thing_arn
+    type: text
+    optional: true
+    description: The thing ARN of the device. This is an optional parameter.
+  - name: certificate_arn
+    type: text
+    optional: true
+    description: The certificate ARN of the device. This is an optional parameter.
+  folder: AWS IoT Core Device Advisor
+  connector: amazonaws_com_iotdeviceadvisor
+  kind: http
+  request:
+    method: get
+    path: /endpoint
+    query:
+      certificateArn: "{{certificate_arn}}"
+      thingArn: "{{thing_arn}}"
+- key: list_suite_definitions
+  name: ListSuiteDefinitions
+  description: >-
+    <p>Lists the Device Advisor test suites you have created.</p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListSuiteDefinitions</a> action.</p>
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return at once.
+  - name: next_token
+    type: text
+    optional: true
+    description: A token used to get the next set of results.
+  folder: AWS IoT Core Device Advisor
+  connector: amazonaws_com_iotdeviceadvisor
+  kind: http
+  request:
+    method: get
+    path: /suiteDefinitions
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_suite_definition
+  name: CreateSuiteDefinition
+  description: >-
+    <p>Creates a Device Advisor test suite.</p> <p>Requires permission to access
+    the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">CreateSuiteDefinition</a> action.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: suiteDefinitionConfiguration. Optional: tags."
+  folder: AWS IoT Core Device Advisor
+  connector: amazonaws_com_iotdeviceadvisor
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /suiteDefinitions
+    body: "{{body}}"
+- key: get_suite_definition
+  name: GetSuiteDefinition
+  description: >-
+    <p>Gets information about a Device Advisor test suite.</p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">GetSuiteDefinition</a> action.</p>
+  params:
+  - name: suite_definition_id
+    type: text
+    description: Suite definition ID of the test suite to get.
+  - name: suite_definition_version
+    type: text
+    optional: true
+    description: Suite definition version of the test suite to get.
+  folder: AWS IoT Core Device Advisor
+  connector: amazonaws_com_iotdeviceadvisor
+  kind: http
+  request:
+    method: get
+    path: /suiteDefinitions/{{suite_definition_id}}
+    query:
+      suiteDefinitionVersion: "{{suite_definition_version}}"
+- key: update_suite_definition
+  name: UpdateSuiteDefinition
+  description: >-
+    <p>Updates a Device Advisor test suite.</p> <p>Requires permission to access
+    the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">UpdateSuiteDefinition</a> action.</p>
+  params:
+  - name: suite_definition_id
+    type: text
+    description: Suite definition ID of the test suite to be updated.
+  - name: suite_definition_configuration
+    type: json
+    description: Gets the suite definition configuration.
+  folder: AWS IoT Core Device Advisor
+  connector: amazonaws_com_iotdeviceadvisor
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /suiteDefinitions/{{suite_definition_id}}
+    body:
+      suiteDefinitionConfiguration: "{{suite_definition_configuration}}"
+- key: delete_suite_definition
+  name: DeleteSuiteDefinition
+  description: >-
+    <p>Deletes a Device Advisor test suite.</p> <p>Requires permission to access
+    the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">DeleteSuiteDefinition</a> action.</p>
+  params:
+  - name: suite_definition_id
+    type: text
+    description: Suite definition ID of the test suite to be deleted.
+  folder: AWS IoT Core Device Advisor
+  connector: amazonaws_com_iotdeviceadvisor
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /suiteDefinitions/{{suite_definition_id}}
+- key: start_suite_run
+  name: StartSuiteRun
+  description: >-
+    <p>Starts a Device Advisor test suite run.</p> <p>Requires permission to access
+    the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">StartSuiteRun</a> action.</p>
+  params:
+  - name: suite_definition_id
+    type: text
+    description: Suite definition ID of the test suite.
+  - name: body
+    type: json
+    description: "JSON body. Required: suiteRunConfiguration. Optional: suiteDefinitionVersion, tags."
+  folder: AWS IoT Core Device Advisor
+  connector: amazonaws_com_iotdeviceadvisor
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /suiteDefinitions/{{suite_definition_id}}/suiteRuns
+    body: "{{body}}"
+- key: get_suite_run
+  name: GetSuiteRun
+  description: >-
+    <p>Gets information about a Device Advisor test suite run.</p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">GetSuiteRun</a>
+    action.</p>
+  params:
+  - name: suite_definition_id
+    type: text
+    description: Suite definition ID for the test suite run.
+  - name: suite_run_id
+    type: text
+    description: Suite run ID for the test suite run.
+  folder: AWS IoT Core Device Advisor
+  connector: amazonaws_com_iotdeviceadvisor
+  kind: http
+  request:
+    method: get
+    path: /suiteDefinitions/{{suite_definition_id}}/suiteRuns/{{suite_run_id}}
+- key: get_suite_run_report
+  name: GetSuiteRunReport
+  description: >-
+    <p>Gets a report download link for a successful Device Advisor qualifying test
+    suite run.</p> <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">GetSuiteRunReport</a> action.</p>
+  params:
+  - name: suite_definition_id
+    type: text
+    description: Suite definition ID of the test suite.
+  - name: suite_run_id
+    type: text
+    description: Suite run ID of the test suite run.
+  folder: AWS IoT Core Device Advisor
+  connector: amazonaws_com_iotdeviceadvisor
+  kind: http
+  request:
+    method: get
+    path: /suiteDefinitions/{{suite_definition_id}}/suiteRuns/{{suite_run_id}}/report
+- key: stop_suite_run
+  name: StopSuiteRun
+  description: >-
+    <p>Stops a Device Advisor test suite run that is currently running.</p>
+    <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">StopSuiteRun</a> action.</p>
+  params:
+  - name: suite_definition_id
+    type: text
+    description: Suite definition ID of the test suite run to be stopped.
+  - name: suite_run_id
+    type: text
+    description: Suite run ID of the test suite run to be stopped.
+  folder: AWS IoT Core Device Advisor
+  connector: amazonaws_com_iotdeviceadvisor
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /suiteDefinitions/{{suite_definition_id}}/suiteRuns/{{suite_run_id}}/stop
+- key: list_suite_runs
+  name: ListSuiteRuns
+  description: >-
+    <p>Lists runs of the specified Device Advisor test suite. You can list all runs
+    of the test suite, or the runs of a specific version of the test suite.</p>
+    <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListSuiteRuns</a> action.</p>
+  params:
+  - name: suite_definition_id
+    type: text
+    optional: true
+    description: >-
+      Lists the test suite runs of the specified test suite based on suite definition
+      ID.
+  - name: suite_definition_version
+    type: text
+    optional: true
+    description: >-
+      Must be passed along with <code>suiteDefinitionId</code>. Lists the test suite
+      runs of the specified test suite based on suite definition version.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return at once.
+  - name: next_token
+    type: text
+    optional: true
+    description: A token to retrieve the next set of results.
+  folder: AWS IoT Core Device Advisor
+  connector: amazonaws_com_iotdeviceadvisor
+  kind: http
+  request:
+    method: get
+    path: /suiteRuns
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      suiteDefinitionId: "{{suite_definition_id}}"
+      suiteDefinitionVersion: "{{suite_definition_version}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: >-
+    <p>Lists the tags attached to an IoT Device Advisor resource.</p> <p>Requires
+    permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">ListTagsForResource</a> action.</p>
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The resource ARN of the IoT Device Advisor resource. This can be
+      SuiteDefinition ARN or SuiteRun ARN.
+  folder: AWS IoT Core Device Advisor
+  connector: amazonaws_com_iotdeviceadvisor
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    <p>Adds to and modifies existing tags of an IoT Device Advisor resource.</p>
+    <p>Requires permission to access the <a
+    href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiot.html#awsiot-actions-as-permissions">TagResource</a> action.</p>
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      The resource ARN of an IoT Device Advisor resource. This can be SuiteDefinition
+      ARN or SuiteRun ARN.
+  - name: tags
+    type: json
+    description: The tags to be attached to the IoT Device Advisor resource.
+  folder: AWS IoT Core Device Advisor
+  connector: amazonaws_com_iotdeviceadvisor
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"

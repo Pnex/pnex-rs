@@ -1,0 +1,221 @@
+key: azure_com_resourcehealth
+name: azure.com:resourcehealth
+version: "0.1.0"
+connectors:
+- name: azure_com_resourcehealth
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: emerging_issues_list
+  name: EmergingIssues_List
+  description: Lists Azure services' emerging issues.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Microsoft.ResourceHealth/EmergingIssues
+  connector: azure_com_resourcehealth
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ResourceHealth/emergingIssues
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: emerging_issues_get
+  name: EmergingIssues_Get
+  description: Gets Azure services' emerging issues.
+  params:
+  - name: issue_name
+    type: choice
+    values:
+    - default
+    description: The name of the emerging issue.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Microsoft.ResourceHealth/EmergingIssues
+  connector: azure_com_resourcehealth
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ResourceHealth/emergingIssues/{{issue_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: operations_list
+  name: Operations_List
+  description: Lists available operations for the resourcehealth resource provider
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Microsoft.ResourceHealth/Operations
+  connector: azure_com_resourcehealth
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ResourceHealth/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: availability_statuses_list_by_subscription_id
+  name: AvailabilityStatuses_ListBySubscriptionId
+  description: >-
+    Lists the current availability status for all the resources in the
+    subscription. Use the nextLink property in the response to get the next page of availability
+    statuses.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Microsoft.ResourceHealth/AvailabilityStatuses
+  connector: azure_com_resourcehealth
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.ResourceHealth/availabilityStatuses
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: availability_statuses_list_by_resource_group
+  name: AvailabilityStatuses_ListByResourceGroup
+  description: >-
+    Lists the current availability status for all the resources in the resource
+    group. Use the nextLink property in the response to get the next page of
+    availability statuses.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Microsoft.ResourceHealth/AvailabilityStatuses
+  connector: azure_com_resourcehealth
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ResourceHealth/availabilityStatuses
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: availability_statuses_list
+  name: AvailabilityStatuses_List
+  description: >-
+    Lists all historical availability transitions and impacting events for a single
+    resource. Use the nextLink property in the response to get the next page of
+    availability status
+  params:
+  - name: resource_uri
+    type: text
+    description: "The fully qualified ID of the resource, including the resource name and resource type. Currently the API support not nested and one nesting level resource types : /subscriptions/{subscriptionId}/resourceGroups/{resource-group-name}/providers/{resource-provider-name}/{resource-type}/{resource-name}…"
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Microsoft.ResourceHealth/AvailabilityStatuses
+  connector: azure_com_resourcehealth
+  kind: http
+  request:
+    method: get
+    path: /{{resource_uri}}/providers/Microsoft.ResourceHealth/availabilityStatuses
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: availability_statuses_get_by_resource
+  name: AvailabilityStatuses_GetByResource
+  description: Gets current availability status for a single resource
+  params:
+  - name: resource_uri
+    type: text
+    description: "The fully qualified ID of the resource, including the resource name and resource type. Currently the API support not nested and one nesting level resource types : /subscriptions/{subscriptionId}/resourceGroups/{resource-group-name}/providers/{resource-provider-name}/{resource-type}/{resource-name}…"
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Microsoft.ResourceHealth/AvailabilityStatuses
+  connector: azure_com_resourcehealth
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{resource_uri}}/providers/Microsoft.ResourceHealth/availabilityStatuses/current
+    query:
+      api-version: "{{api_version}}"
+- key: child_availability_statuses_list
+  name: ChildAvailabilityStatuses_List
+  description: >-
+    Lists the historical availability statuses for a single child resource. Use the
+    nextLink property in the response to get the next page of availability status
+  params:
+  - name: resource_uri
+    type: text
+    description: "The fully qualified ID of the resource, including the resource name and resource type. Currently the API only support one nesting level resource types : /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resource-provider-name}/{parentResourceType}/{parentResourceName}/{r…"
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Microsoft.ResourceHealth/ChildAvailabilityStatuses
+  connector: azure_com_resourcehealth
+  kind: http
+  request:
+    method: get
+    path: /{{resource_uri}}/providers/Microsoft.ResourceHealth/childAvailabilityStatuses
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: child_availability_statuses_get_by_resource
+  name: ChildAvailabilityStatuses_GetByResource
+  description: Gets current availability status for a single resource
+  params:
+  - name: resource_uri
+    type: text
+    description: "The fully qualified ID of the resource, including the resource name and resource type. Currently the API only support one nesting level resource types : /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resource-provider-name}/{parentResourceType}/{parentResourceName}/{r…"
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Microsoft.ResourceHealth/ChildAvailabilityStatuses
+  connector: azure_com_resourcehealth
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{resource_uri}}/providers/Microsoft.ResourceHealth/childAvailabilityStatuses/current
+    query:
+      api-version: "{{api_version}}"
+- key: child_resources_list
+  name: ChildResources_List
+  description: >-
+    Lists the all the children and its current health status for a parent resource.
+    Use the nextLink property in the response to get the next page of children
+    current health
+  params:
+  - name: resource_uri
+    type: text
+    description: "The fully qualified ID of the resource, including the resource name and resource type. Currently the API only support not nested parent resource type: /subscriptions/{subscriptionId}/resourceGroups/{resource-group-name}/providers/{resource-provider-name}/{resource-type}/{resource-name}"
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Microsoft.ResourceHealth/ChildResources
+  connector: azure_com_resourcehealth
+  kind: http
+  request:
+    method: get
+    path: /{{resource_uri}}/providers/Microsoft.ResourceHealth/childResources
+    query:
+      api-version: "{{api_version}}"
+  records: /value

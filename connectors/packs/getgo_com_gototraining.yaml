@@ -1,0 +1,468 @@
+key: getgo_com_gototraining
+name: getgo.com:gototraining
+version: "0.1.0"
+connectors:
+- name: getgo_com_gototraining
+  kind: rest
+  host: api.getgo.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /G2T/rest
+    auth: none
+queries:
+- key: get_all_organisers
+  name: "DEPRECATED: Get Organizers"
+  description: "DEPRECATED: Please use the Admin API call 'Get all users' instead. For details see https://goto-developer.logmein.com/get-all-users."
+  params:
+  - name: account_key
+    type: integer
+    description: The key of the multi-user account
+  folder: GoToTraining/Organizers
+  connector: getgo_com_gototraining
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_key}}/organizers
+- key: get_all_trainings
+  name: Get Trainings
+  description: >-
+    This call retrieves information on all scheduled trainings for a given
+    organizer. The trainings are returned in the order in which they were created. Completed
+    trainings are not included; ongoing trainings with past sessions are included
+    along with the past sessions. If the organizer does not have any scheduled
+    trainings, the response will be empty.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the training organizer
+  folder: GoToTraining/Trainings
+  connector: getgo_com_gototraining
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/trainings
+- key: schedule_training
+  name: Create Training
+  description: >-
+    Schedules a training of one or more sessions. The call requires a training's
+    name, at least one start and end time, and optionally may include additional
+    sessions, a description, additional organizers (presenters), and registration settings.
+    You can only add organizers to a training if you have a multi-user account. Once
+    a training has been created with this method, you can accept registrations to
+    the training. Registration is for the entire training - all sessions. (The
+    GoToTraining admin site…
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the training organizer
+  - name: body
+    type: json
+    description: "JSON body. Required: name, timeZone, times. Optional: description, organizers, registrationSettings."
+  folder: GoToTraining/Trainings
+  connector: getgo_com_gototraining
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizers/{{organizer_key}}/trainings
+    body: "{{body}}"
+- key: get_training
+  name: Get Training
+  description: >-
+    Uses the organizer key and training key to retrieve information on a scheduled
+    training.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the training organizer
+  - name: training_key
+    type: integer
+    description: The key of the training
+  folder: GoToTraining/Trainings
+  connector: getgo_com_gototraining
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/trainings/{{training_key}}
+- key: cancel_training
+  name: Delete Training
+  description: "Deletes a scheduled or completed training. For scheduled trainings, it deletes all scheduled sessions of the training. For completed trainings, the sessions remain in the database. No email is sent to organizers or registrants, but when participants attempt to start or join the training, they are directed to a page that states: Training Not Found: The training you are trying to join is no longer available."
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the training organizer
+  - name: training_key
+    type: integer
+    description: The key of the training
+  folder: GoToTraining/Trainings
+  connector: getgo_com_gototraining
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organizers/{{organizer_key}}/trainings/{{training_key}}
+- key: get_manage_training_url
+  name: Get Management URL for Training
+  description: >-
+    A request for a direct URL to the admin portal for a specific training. The
+    request identifies the organizer and the training; the response provides a link the
+    organizer can use to manage or launch the training in the admin portal. The
+    training organizer will be required to log in. You can schedule and manage the
+    training (e.g., add tests, polls and training materials) from the URL provided in the
+    response.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the training organizer
+  - name: training_key
+    type: integer
+    description: The key of the training
+  folder: GoToTraining/Trainings
+  connector: getgo_com_gototraining
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/trainings/{{training_key}}/manageUrl
+- key: update_training_name_description
+  name: Update Training Name and Description
+  description: Request to update a scheduled training name and description.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the training organizer
+  - name: training_key
+    type: integer
+    description: The key of the training
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: description."
+  folder: GoToTraining/Trainings
+  connector: getgo_com_gototraining
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organizers/{{organizer_key}}/trainings/{{training_key}}/nameDescription
+    body: "{{body}}"
+- key: get_organisers_for_training
+  name: Get Training Organizers
+  description: >-
+    Retrieves organizer details for a specific training. This is only applicable to
+    multi-user accounts with sharing enabled (co-organizers).
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the training organizer
+  - name: training_key
+    type: integer
+    description: The key of the training
+  folder: GoToTraining/Trainings
+  connector: getgo_com_gototraining
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/trainings/{{training_key}}/organizers
+- key: update_organisers_for_training
+  name: Update Training Organizers
+  description: >-
+    Replaces the co-organizers for a specific training. The scheduling organizer
+    cannot be unassigned. Organizers will be notified via email if the notifyOrganizers
+    parameter is set to true. Replaced organizers are not notified. This method is
+    only applicable to multi-user accounts with sharing enabled (co-organizers).
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the training organizer
+  - name: training_key
+    type: integer
+    description: The key of the training
+  - name: body
+    type: json
+    description: "JSON body. Required: organizers. Optional: notifyOrganizers."
+  folder: GoToTraining/Trainings
+  connector: getgo_com_gototraining
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organizers/{{organizer_key}}/trainings/{{training_key}}/organizers
+    body: "{{body}}"
+- key: get_registrants
+  name: Get Training Registrants
+  description: "Retrieves details on all registrants for a specific training. Registrants can be:<br>WAITING - registrant registered and is awaiting approval (where organizer has required approval)<br>APPROVED - registrant registered and is approved<br>DENIED - registrant registered and was not approved.<br><br>IMPORTANT: The registrant data caches are typically updated immediately and the data will be returned in the response. However, the update can take as long as two hours."
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the training organizer
+  - name: training_key
+    type: integer
+    description: The key of the training
+  folder: GoToTraining/Registrations
+  connector: getgo_com_gototraining
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/trainings/{{training_key}}/registrants
+- key: register_for_training
+  name: Register for Training
+  description: "Registers one person, identified by a unique email address, for a training. Approval is automatic unless payment or approval is required. The response contains the Confirmation page URL and Join URL for the registrant. NOTE: If some registrants do not receive a confirmation email, the emails could be getting blocked by their email server due to spam filtering or a grey-listing setting."
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the training organizer
+  - name: training_key
+    type: integer
+    description: The key of the training
+  - name: email
+    type: text
+    description: The registrant's email address
+  - name: given_name
+    type: text
+    description: The registrant's first name
+  - name: surname
+    type: text
+    description: The registrant's surname
+  folder: GoToTraining/Registrations
+  connector: getgo_com_gototraining
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizers/{{organizer_key}}/trainings/{{training_key}}/registrants
+    body:
+      email: "{{email}}"
+      givenName: "{{given_name}}"
+      surname: "{{surname}}"
+- key: get_registrant
+  name: Get Registrant
+  description: "Retrieves details for specific registrant in a specific training. Registrants can be:<br>WAITING - registrant registered and is awaiting approval (where organizer has required approval)<br>APPROVED - registrant registered and is approved<br>DENIED - registrant registered and was not approved.<br><br>IMPORTANT: The registrant data caches are typically updated immediately and the data will be returned in the response. However, the update can take as long as two hours."
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the training organizer
+  - name: training_key
+    type: integer
+    description: The key of the training
+  - name: registrant_key
+    type: integer
+    description: The key of the registrant
+  folder: GoToTraining/Registrations
+  connector: getgo_com_gototraining
+  kind: http
+  request:
+    method: get
+    path: >-
+      /organizers/{{organizer_key}}/trainings/{{training_key}}/registrants/{{registrant_key}}
+- key: cancel_registration
+  name: Cancel Registration
+  description: >-
+    This call cancels a registration in a scheduled training for a specific
+    registrant. If the registrant has paid for the training, a cancellation cannot be
+    completed with this method; it must be completed on the external admin site. No
+    notification is sent to the registrant or the organizer by default. The registrant can
+    re-register if needed.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the training organizer
+  - name: training_key
+    type: integer
+    description: The key of the training
+  - name: registrant_key
+    type: integer
+    description: The key of the registrant
+  folder: GoToTraining/Registrations
+  connector: getgo_com_gototraining
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /organizers/{{organizer_key}}/trainings/{{training_key}}/registrants/{{registrant_key}}
+- key: update_registration_settings_for_training
+  name: Update Training Registration Settings
+  description: >-
+    An API request to automatically enable or disable web registrations and
+    confirmation emails to registrants.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the training organizer
+  - name: training_key
+    type: integer
+    description: The key of the training
+  - name: disable_confirmation_email
+    type: json
+    description: Indicates whether confirmation emails to the training registrants are disabled
+  - name: disable_web_registration
+    type: json
+    description: Indicates whether the web registration for the training is disabled
+  folder: GoToTraining/Trainings
+  connector: getgo_com_gototraining
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organizers/{{organizer_key}}/trainings/{{training_key}}/registrationSettings
+    body:
+      disableConfirmationEmail: "{{disable_confirmation_email}}"
+      disableWebRegistration: "{{disable_web_registration}}"
+- key: get_start_url
+  name: Get Start Url
+  description: >-
+    Returns a URL that can be used to start a training. When this URL is opened in
+    a web browser, the GoToTraining client will be downloaded and launched and the
+    training will start after the organizer logs in with its credentials.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the training organizer
+  - name: training_key
+    type: integer
+    description: The key of the training
+  folder: GoToTraining/Trainings
+  connector: getgo_com_gototraining
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/trainings/{{training_key}}/startUrl
+- key: update_training_times
+  name: Update Training Times
+  description: >-
+    A request to update a scheduled training's start and end times. If the request
+    contains 'notifyTrainers = true' and 'notifyRegistrants = true', both organizers
+    and registrants are notified. The response provides the number of notified
+    trainers and registrants.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the training organizer
+  - name: training_key
+    type: integer
+    description: The key of the training
+  - name: body
+    type: json
+    description: "JSON body. Required: timeZone, times. Optional: notifyRegistrants, notifyTrainers."
+  folder: GoToTraining/Trainings
+  connector: getgo_com_gototraining
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organizers/{{organizer_key}}/trainings/{{training_key}}/times
+    body: "{{body}}"
+- key: get_session_details_for_date_range
+  name: Get Sessions by Date Range
+  description: >-
+    This call returns all session details over a given date range for a given
+    organizer. A session is a completed training event.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the training organizer
+  - name: end_date
+    type: timestamp
+    description: The ending time of an interval
+  - name: start_date
+    type: timestamp
+    description: The starting time of an interval
+  folder: GoToTraining/Reports
+  connector: getgo_com_gototraining
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reports/organizers/{{organizer_key}}/sessions
+    body:
+      endDate: "{{end_date}}"
+      startDate: "{{start_date}}"
+- key: get_attendance_details
+  name: Get Attendance Details
+  description: >-
+    This call retrieves a list of registrants from a specific completed training
+    session. The response includes the registrants' email addresses, and if they
+    attended, it includes the duration of each period of their attendance in minutes, and
+    the times at which they joined and left. If a registrant does not attend, they
+    appear at the bottom of the listing with timeInSession = 0.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the training organizer
+  - name: session_key
+    type: integer
+    description: The key of the training session
+  folder: GoToTraining/Reports
+  connector: getgo_com_gototraining
+  kind: http
+  request:
+    method: get
+    path: /reports/organizers/{{organizer_key}}/sessions/{{session_key}}/attendees
+- key: get_session_details_for_training
+  name: Get Sessions By Training
+  description: >-
+    This call returns session details for a given training. A session is a
+    completed training event. Each training may contain one or more sessions.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the training organizer
+  - name: training_key
+    type: integer
+    description: The key of the training
+  folder: GoToTraining/Reports
+  connector: getgo_com_gototraining
+  kind: http
+  request:
+    method: get
+    path: /reports/organizers/{{organizer_key}}/trainings/{{training_key}}
+- key: get_recordings_for_training
+  name: Get Online Recordings for Training
+  description: >-
+    This call retrieves information on all online recordings for a given training.
+    If there are none, it returns an empty list.
+  params:
+  - name: training_key
+    type: integer
+    description: The key of the training
+  folder: GoToTraining/Recordings
+  connector: getgo_com_gototraining
+  kind: http
+  request:
+    method: get
+    path: /trainings/{{training_key}}/recordings
+  records: /recordingList
+- key: get_recording_download_by_id
+  name: Get Download for Online Recordings
+  description: >-
+    This call provides the download for the given recording by returning a 302
+    redirect to the original file.
+  params:
+  - name: training_key
+    type: integer
+    description: The key of the training
+  - name: recording_id
+    type: integer
+    description: the unique id of the recording
+  folder: GoToTraining/Recordings
+  connector: getgo_com_gototraining
+  kind: http
+  request:
+    method: get
+    path: /trainings/{{training_key}}/recordings/{{recording_id}}
+- key: start_training
+  name: Start Training
+  description: >-
+    Returns a URL that can be used to start a training. When this URL is opened in
+    a web browser, the GoToTraining client will be downloaded and launched and the
+    training will start. A login of the organizer is not required.
+  params:
+  - name: training_key
+    type: integer
+    description: The key of the training
+  folder: GoToTraining/Trainings
+  connector: getgo_com_gototraining
+  kind: http
+  request:
+    method: get
+    path: /trainings/{{training_key}}/start

@@ -1,0 +1,5189 @@
+key: googleapis_com_container
+name: googleapis.com:container
+version: "0.1.0"
+connectors:
+- name: googleapis_com_container
+  kind: rest
+  host: container.googleapis.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: container_projects_zones_clusters_list
+  name: container.projects.zones.clusters.list
+  description: Lists all clusters owned by a project in either the specified zone or all zones.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the parent field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides, or "-"
+      for all zones. This field has been deprecated and replaced by the parent field.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  request:
+    method: get
+    path: /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /clusters
+- key: container_projects_zones_clusters_create
+  name: container.projects.zones.clusters.create
+  description: >-
+    Creates a cluster, consisting of the specified number and type of Google
+    Compute Engine instances. By default, the cluster is created in the project's [default
+    network](https://cloud.google.com/compute/docs/networks-and-firewalls#networks).
+    One firewall is added for the cluster. After cluster creation, the Kubelet
+    creates routes for each node to allow the containers on that node to communicate with
+    all other instances in the cluster. Finally, an entry is added to the project's
+    global metadata i…
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the parent field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the parent field.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: cluster, parent, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: container_projects_zones_clusters_get
+  name: container.projects.zones.clusters.get
+  description: Gets the details for a specific cluster.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the name field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster to retrieve. This field has been
+      deprecated and replaced by the name field.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  request:
+    method: get
+    path: /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: container_projects_zones_clusters_update
+  name: container.projects.zones.clusters.update
+  description: Updates the settings for a specific cluster.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the name field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster to upgrade. This field has been
+      deprecated and replaced by the name field.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, name, projectId, update, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: container_projects_zones_clusters_delete
+  name: container.projects.zones.clusters.delete
+  description: >-
+    Deletes the cluster, including the Kubernetes endpoint and all worker nodes.
+    Firewalls and routes that were configured during cluster creation are also deleted.
+    Other Google Compute Engine resources that might be in use by the cluster, such
+    as load balancer resources, are not deleted if they weren't present when the
+    cluster was initially created.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the name field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster to delete. This field has been
+      deprecated and replaced by the name field.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: container_projects_zones_clusters_addons
+  name: container.projects.zones.clusters.addons
+  description: Sets the addons for a specific cluster.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the name field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster to upgrade. This field has been
+      deprecated and replaced by the name field.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: addonsConfig, clusterId, name, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}/addons
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: container_projects_zones_clusters_legacy_abac
+  name: container.projects.zones.clusters.legacyAbac
+  description: Enables or disables the ABAC authorization mechanism on a cluster.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the name field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster to update. This field has been
+      deprecated and replaced by the name field.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, enabled, name, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}/legacyAbac
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: container_projects_zones_clusters_locations
+  name: container.projects.zones.clusters.locations
+  description: >-
+    Sets the locations for a specific cluster. Deprecated. Use
+    [projects.locations.clusters.update](https://cloud.google.com/kubernetes-engine/docs/reference/rest/v1beta1/projects.locations.clusters/update) instead.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the name field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster to upgrade. This field has been
+      deprecated and replaced by the name field.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, locations, name, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}/locations
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: container_projects_zones_clusters_logging
+  name: container.projects.zones.clusters.logging
+  description: Sets the logging service for a specific cluster.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the name field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster to upgrade. This field has been
+      deprecated and replaced by the name field.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, loggingService, name, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}/logging
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: container_projects_zones_clusters_master
+  name: container.projects.zones.clusters.master
+  description: Updates the master for a specific cluster.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the name field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster to upgrade. This field has been
+      deprecated and replaced by the name field.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, masterVersion, name, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}/master
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: container_projects_zones_clusters_monitoring
+  name: container.projects.zones.clusters.monitoring
+  description: Sets the monitoring service for a specific cluster.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the name field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster to upgrade. This field has been
+      deprecated and replaced by the name field.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, monitoringService, name, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}/monitoring
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: container_projects_zones_clusters_node_pools_list
+  name: container.projects.zones.clusters.nodePools.list
+  description: Lists the node pools for a cluster.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the parent field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the parent field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster. This field has been deprecated
+      and replaced by the parent field.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}/nodePools
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /nodePools
+- key: container_projects_zones_clusters_node_pools_create
+  name: container.projects.zones.clusters.nodePools.create
+  description: Creates a node pool for a cluster.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the parent field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the parent field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster. This field has been deprecated
+      and replaced by the parent field.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, nodePool, parent, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}/nodePools
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: container_projects_zones_clusters_node_pools_get
+  name: container.projects.zones.clusters.nodePools.get
+  description: Retrieves the requested node pool.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the name field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster. This field has been deprecated
+      and replaced by the name field.
+  - name: node_pool_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the node pool. This field has been deprecated
+      and replaced by the name field.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}/nodePools/{{node_pool_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+- key: container_projects_zones_clusters_node_pools_delete
+  name: container.projects.zones.clusters.nodePools.delete
+  description: Deletes a node pool from a cluster.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the name field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster. This field has been deprecated
+      and replaced by the name field.
+  - name: node_pool_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the node pool to delete. This field has been
+      deprecated and replaced by the name field.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}/nodePools/{{node_pool_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+- key: container_projects_zones_clusters_node_pools_autoscaling
+  name: container.projects.zones.clusters.nodePools.autoscaling
+  description: Sets the autoscaling settings of a specific node pool.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the name field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster to upgrade. This field has been
+      deprecated and replaced by the name field.
+  - name: node_pool_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the node pool to upgrade. This field has been
+      deprecated and replaced by the name field.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: autoscaling, clusterId, name, nodePoolId, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}/nodePools/{{node_pool_id}}/autoscaling
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+    body: "{{body}}"
+- key: container_projects_zones_clusters_node_pools_set_management
+  name: container.projects.zones.clusters.nodePools.setManagement
+  description: Sets the NodeManagement options for a node pool.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the name field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster to update. This field has been
+      deprecated and replaced by the name field.
+  - name: node_pool_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the node pool to update. This field has been
+      deprecated and replaced by the name field.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, management, name, nodePoolId, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}/nodePools/{{node_pool_id}}/setManagement
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+    body: "{{body}}"
+- key: container_projects_zones_clusters_node_pools_set_size
+  name: container.projects.zones.clusters.nodePools.setSize
+  description: >-
+    SetNodePoolSizeRequest sets the size of a node pool. The new size will be used
+    for all replicas, including future replicas created by modifying
+    NodePool.locations.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the name field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster to update. This field has been
+      deprecated and replaced by the name field.
+  - name: node_pool_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the node pool to update. This field has been
+      deprecated and replaced by the name field.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, name, nodeCount, nodePoolId, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}/nodePools/{{node_pool_id}}/setSize
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+    body: "{{body}}"
+- key: container_projects_zones_clusters_node_pools_update
+  name: container.projects.zones.clusters.nodePools.update
+  description: Updates the version and/or image type of a specific node pool.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the name field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster to upgrade. This field has been
+      deprecated and replaced by the name field.
+  - name: node_pool_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the node pool to upgrade. This field has been
+      deprecated and replaced by the name field.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, confidentialNodes, etag, fastSocket, gcfsConfig, gvnic, imageType, kubeletConfig, labels, linuxNodeConfig, locations, loggingConfig, name, nodeNetworkConfig, nodePoolId, nodeVersion, projectId, resourceLabels, tags, taints, upgradeSettings, windowsNodeConfig, workloadMetadataConfig, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}/nodePools/{{node_pool_id}}/update
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+    body: "{{body}}"
+- key: container_projects_zones_clusters_node_pools_rollback
+  name: container.projects.zones.clusters.nodePools.rollback
+  description: >-
+    Rolls back a previously Aborted or Failed NodePool upgrade. This makes no
+    changes if the last upgrade successfully completed.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the name field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster to rollback. This field has been
+      deprecated and replaced by the name field.
+  - name: node_pool_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the node pool to rollback. This field has
+      been deprecated and replaced by the name field.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, name, nodePoolId, projectId, respectPdb, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}/nodePools/{{node_pool_id}}:rollback
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+    body: "{{body}}"
+- key: container_projects_zones_clusters_resource_labels
+  name: container.projects.zones.clusters.resourceLabels
+  description: Sets labels on a cluster.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the name field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster. This field has been deprecated
+      and replaced by the name field.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, labelFingerprint, name, projectId, resourceLabels, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}/resourceLabels
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: container_projects_zones_clusters_complete_ip_rotation
+  name: container.projects.zones.clusters.completeIpRotation
+  description: Completes master IP rotation.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the name field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster. This field has been deprecated
+      and replaced by the name field.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, name, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}:completeIpRotation
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: container_projects_zones_clusters_set_maintenance_policy
+  name: container.projects.zones.clusters.setMaintenancePolicy
+  description: Sets the maintenance policy for a cluster.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+  - name: zone
+    type: text
+    description: >-
+      Required. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides.
+  - name: cluster_id
+    type: text
+    description: Required. The name of the cluster to update.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, maintenancePolicy, name, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}:setMaintenancePolicy
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: container_projects_zones_clusters_set_master_auth
+  name: container.projects.zones.clusters.setMasterAuth
+  description: >-
+    Sets master auth materials. Currently supports changing the admin password or a
+    specific cluster, either via password generation or explicitly setting the
+    password.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the name field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster to upgrade. This field has been
+      deprecated and replaced by the name field.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: action, clusterId, name, projectId, update, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}:setMasterAuth
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: container_projects_zones_clusters_set_network_policy
+  name: container.projects.zones.clusters.setNetworkPolicy
+  description: Enables or disables Network Policy for a cluster.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the name field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster. This field has been deprecated
+      and replaced by the name field.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, name, networkPolicy, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}:setNetworkPolicy
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: container_projects_zones_clusters_start_ip_rotation
+  name: container.projects.zones.clusters.startIpRotation
+  description: Starts master IP rotation.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the name field.
+  - name: cluster_id
+    type: text
+    description: >-
+      Required. Deprecated. The name of the cluster. This field has been deprecated
+      and replaced by the name field.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, name, projectId, rotateCredentials, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1beta1/projects/{{project_id}}/zones/{{zone}}/clusters/{{cluster_id}}:startIpRotation
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: container_projects_zones_operations_list
+  name: container.projects.zones.operations.list
+  description: Lists all operations in a project in the specified zone or all zones.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the parent field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) to return operations for, or `-` for
+      all zones. This field has been deprecated and replaced by the parent field.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  request:
+    method: get
+    path: /v1beta1/projects/{{project_id}}/zones/{{zone}}/operations
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /operations
+- key: container_projects_zones_operations_get
+  name: container.projects.zones.operations.get
+  description: Gets the specified operation.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the cluster resides. This
+      field has been deprecated and replaced by the name field.
+  - name: operation_id
+    type: text
+    description: >-
+      Required. Deprecated. The server-assigned `name` of the operation. This field
+      has been deprecated and replaced by the name field.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  request:
+    method: get
+    path: /v1beta1/projects/{{project_id}}/zones/{{zone}}/operations/{{operation_id}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: container_projects_zones_operations_cancel
+  name: container.projects.zones.operations.cancel
+  description: Cancels the specified operation.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) in which the operation resides. This
+      field has been deprecated and replaced by the name field.
+  - name: operation_id
+    type: text
+    description: >-
+      Required. Deprecated. The server-assigned `name` of the operation. This field
+      has been deprecated and replaced by the name field.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, operationId, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1beta1/projects/{{project_id}}/zones/{{zone}}/operations/{{operation_id}}:cancel
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+    body: "{{body}}"
+- key: container_projects_zones_get_serverconfig
+  name: container.projects.zones.getServerconfig
+  description: Returns configuration info about the Google Kubernetes Engine service.
+  params:
+  - name: project_id
+    type: text
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  - name: zone
+    type: text
+    description: >-
+      Required. Deprecated. The name of the Google Compute Engine
+      [zone](https://cloud.google.com/compute/docs/zones#available) to return operations for. This field
+      has been deprecated and replaced by the name field.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  request:
+    method: get
+    path: /v1beta1/projects/{{project_id}}/zones/{{zone}}/serverconfig
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: container_projects_locations_operations_get
+  name: container.projects.locations.operations.get
+  description: Gets the specified operation.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name (project, location, operation id) of the operation to get. Specified
+      in the format `projects/*/locations/*/operations/*`.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: operation_id
+    type: text
+    optional: true
+    description: >-
+      Required. Deprecated. The server-assigned `name` of the operation. This field
+      has been deprecated and replaced by the name field.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  request:
+    method: get
+    path: /v1beta1/{{name}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      operationId: "{{operation_id}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: container_projects_locations_clusters_node_pools_update
+  name: container.projects.locations.clusters.nodePools.update
+  description: Updates the version and/or image type of a specific node pool.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name (project, location, cluster, node pool) of the node pool to update.
+      Specified in the format `projects/*/locations/*/clusters/*/nodePools/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, confidentialNodes, etag, fastSocket, gcfsConfig, gvnic, imageType, kubeletConfig, labels, linuxNodeConfig, locations, loggingConfig, name, nodeNetworkConfig, nodePoolId, nodeVersion, projectId, resourceLabels, tags, taints, upgradeSettings, windowsNodeConfig, workloadMetadataConfig, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1beta1/{{name}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: container_projects_locations_clusters_node_pools_delete
+  name: container.projects.locations.clusters.nodePools.delete
+  description: Deletes a node pool from a cluster.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name (project, location, cluster, node pool id) of the node pool to delete.
+      Specified in the format `projects/*/locations/*/clusters/*/nodePools/*`.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: cluster_id
+    type: text
+    optional: true
+    description: >-
+      Required. Deprecated. The name of the cluster. This field has been deprecated
+      and replaced by the name field.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1beta1/{{name}}
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      clusterId: "{{cluster_id}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: container_projects_locations_get_server_config
+  name: container.projects.locations.getServerConfig
+  description: Returns configuration info about the Google Kubernetes Engine service.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name (project and location) of the server config to get, specified in the
+      format `projects/*/locations/*`.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the name field.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  request:
+    method: get
+    path: /v1beta1/{{name}}/serverConfig
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      projectId: "{{project_id}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: container_projects_locations_operations_cancel
+  name: container.projects.locations.operations.cancel
+  description: Cancels the specified operation.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name (project, location, operation id) of the operation to cancel.
+      Specified in the format `projects/*/locations/*/operations/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, operationId, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{name}}:cancel
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: container_projects_locations_clusters_complete_ip_rotation
+  name: container.projects.locations.clusters.completeIpRotation
+  description: Completes master IP rotation.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name (project, location, cluster name) of the cluster to complete IP
+      rotation. Specified in the format `projects/*/locations/*/clusters/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, name, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{name}}:completeIpRotation
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: container_projects_locations_clusters_node_pools_complete_upgrad
+  name: container.projects.locations.clusters.nodePools.completeUpgrade
+  description: CompleteNodePoolUpgrade will signal an on-going node pool upgrade to complete.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name (project, location, cluster, node pool id) of the node pool to
+      complete upgrade. Specified in the format
+      `projects/*/locations/*/clusters/*/nodePools/*`.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{name}}:completeUpgrade
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: container_projects_locations_clusters_node_pools_rollback
+  name: container.projects.locations.clusters.nodePools.rollback
+  description: >-
+    Rolls back a previously Aborted or Failed NodePool upgrade. This makes no
+    changes if the last upgrade successfully completed.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name (project, location, cluster, node pool id) of the node poll to
+      rollback upgrade. Specified in the format
+      `projects/*/locations/*/clusters/*/nodePools/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, name, nodePoolId, projectId, respectPdb, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{name}}:rollback
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: container_projects_locations_clusters_set_addons
+  name: container.projects.locations.clusters.setAddons
+  description: Sets the addons for a specific cluster.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name (project, location, cluster) of the cluster to set addons. Specified
+      in the format `projects/*/locations/*/clusters/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: addonsConfig, clusterId, name, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{name}}:setAddons
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: container_projects_locations_clusters_node_pools_set_autoscaling
+  name: container.projects.locations.clusters.nodePools.setAutoscaling
+  description: Sets the autoscaling settings of a specific node pool.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name (project, location, cluster, node pool) of the node pool to set
+      autoscaler settings. Specified in the format
+      `projects/*/locations/*/clusters/*/nodePools/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: autoscaling, clusterId, name, nodePoolId, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{name}}:setAutoscaling
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: container_projects_locations_clusters_set_legacy_abac
+  name: container.projects.locations.clusters.setLegacyAbac
+  description: Enables or disables the ABAC authorization mechanism on a cluster.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name (project, location, cluster name) of the cluster to set legacy abac.
+      Specified in the format `projects/*/locations/*/clusters/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, enabled, name, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{name}}:setLegacyAbac
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: container_projects_locations_clusters_set_locations
+  name: container.projects.locations.clusters.setLocations
+  description: >-
+    Sets the locations for a specific cluster. Deprecated. Use
+    [projects.locations.clusters.update](https://cloud.google.com/kubernetes-engine/docs/reference/rest/v1beta1/projects.locations.clusters/update) instead.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name (project, location, cluster) of the cluster to set locations.
+      Specified in the format `projects/*/locations/*/clusters/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, locations, name, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{name}}:setLocations
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: container_projects_locations_clusters_set_logging
+  name: container.projects.locations.clusters.setLogging
+  description: Sets the logging service for a specific cluster.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name (project, location, cluster) of the cluster to set logging. Specified
+      in the format `projects/*/locations/*/clusters/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, loggingService, name, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{name}}:setLogging
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: container_projects_locations_clusters_set_maintenance_policy
+  name: container.projects.locations.clusters.setMaintenancePolicy
+  description: Sets the maintenance policy for a cluster.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name (project, location, cluster name) of the cluster to set maintenance
+      policy. Specified in the format `projects/*/locations/*/clusters/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, maintenancePolicy, name, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{name}}:setMaintenancePolicy
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: container_projects_locations_clusters_node_pools_set_management
+  name: container.projects.locations.clusters.nodePools.setManagement
+  description: Sets the NodeManagement options for a node pool.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name (project, location, cluster, node pool id) of the node pool to set
+      management properties. Specified in the format
+      `projects/*/locations/*/clusters/*/nodePools/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, management, name, nodePoolId, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{name}}:setManagement
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: container_projects_locations_clusters_set_master_auth
+  name: container.projects.locations.clusters.setMasterAuth
+  description: >-
+    Sets master auth materials. Currently supports changing the admin password or a
+    specific cluster, either via password generation or explicitly setting the
+    password.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name (project, location, cluster) of the cluster to set auth. Specified in
+      the format `projects/*/locations/*/clusters/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: action, clusterId, name, projectId, update, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{name}}:setMasterAuth
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: container_projects_locations_clusters_set_monitoring
+  name: container.projects.locations.clusters.setMonitoring
+  description: Sets the monitoring service for a specific cluster.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name (project, location, cluster) of the cluster to set monitoring.
+      Specified in the format `projects/*/locations/*/clusters/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, monitoringService, name, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{name}}:setMonitoring
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: container_projects_locations_clusters_set_network_policy
+  name: container.projects.locations.clusters.setNetworkPolicy
+  description: Enables or disables Network Policy for a cluster.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name (project, location, cluster name) of the cluster to set networking
+      policy. Specified in the format `projects/*/locations/*/clusters/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, name, networkPolicy, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{name}}:setNetworkPolicy
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: container_projects_locations_clusters_set_resource_labels
+  name: container.projects.locations.clusters.setResourceLabels
+  description: Sets labels on a cluster.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name (project, location, cluster name) of the cluster to set labels.
+      Specified in the format `projects/*/locations/*/clusters/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, labelFingerprint, name, projectId, resourceLabels, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{name}}:setResourceLabels
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: container_projects_locations_clusters_node_pools_set_size
+  name: container.projects.locations.clusters.nodePools.setSize
+  description: >-
+    SetNodePoolSizeRequest sets the size of a node pool. The new size will be used
+    for all replicas, including future replicas created by modifying
+    NodePool.locations.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name (project, location, cluster, node pool id) of the node pool to set
+      size. Specified in the format `projects/*/locations/*/clusters/*/nodePools/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, name, nodeCount, nodePoolId, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{name}}:setSize
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: container_projects_locations_clusters_start_ip_rotation
+  name: container.projects.locations.clusters.startIpRotation
+  description: Starts master IP rotation.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name (project, location, cluster name) of the cluster to start IP rotation.
+      Specified in the format `projects/*/locations/*/clusters/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, name, projectId, rotateCredentials, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{name}}:startIpRotation
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: container_projects_locations_clusters_update_master
+  name: container.projects.locations.clusters.updateMaster
+  description: Updates the master for a specific cluster.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name (project, location, cluster) of the cluster to update. Specified in
+      the format `projects/*/locations/*/clusters/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, masterVersion, name, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{name}}:updateMaster
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: container_projects_locations_clusters_well_known_get_openid_conf
+  name: container.projects.locations.clusters.well-known.getOpenid-configuration
+  description: >-
+    Gets the OIDC discovery document for the cluster. See the [OpenID Connect
+    Discovery 1.0
+    specification](https://openid.net/specs/openid-connect-discovery-1_0.html) for details. This API is not yet intended for general use, and is not
+    available for all clusters.
+  params:
+  - name: parent
+    type: text
+    description: >-
+      The cluster (project, location, cluster name) to get the discovery document
+      for. Specified in the format `projects/*/locations/*/clusters/*`.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  request:
+    method: get
+    path: /v1beta1/{{parent}}/.well-known/openid-configuration
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+- key: container_projects_aggregated_usable_subnetworks_list
+  name: container.projects.aggregated.usableSubnetworks.list
+  description: Lists subnetworks that can be used for creating clusters in a project.
+  params:
+  - name: parent
+    type: text
+    description: >-
+      Required. The parent project where subnetworks are usable. Specified in the
+      format `projects/*`.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  request:
+    method: get
+    path: /v1beta1/{{parent}}/aggregated/usableSubnetworks
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /subnetworks
+  paging:
+    paging: cursor
+    size_param: pageSize
+    page_size: "{{size}}"
+    cursor_pointer: /nextPageToken
+    cursor_param: pageToken
+    max_pages: "{{pages}}"
+- key: container_projects_locations_clusters_list
+  name: container.projects.locations.clusters.list
+  description: Lists all clusters owned by a project in either the specified zone or all zones.
+  params:
+  - name: parent
+    type: text
+    description: >-
+      The parent (project and location) where the clusters will be listed. Specified
+      in the format `projects/*/locations/*`. Location "-" matches all zones and all
+      regions.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the parent field.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  request:
+    method: get
+    path: /v1beta1/{{parent}}/clusters
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      projectId: "{{project_id}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /clusters
+- key: container_projects_locations_clusters_create
+  name: container.projects.locations.clusters.create
+  description: >-
+    Creates a cluster, consisting of the specified number and type of Google
+    Compute Engine instances. By default, the cluster is created in the project's [default
+    network](https://cloud.google.com/compute/docs/networks-and-firewalls#networks).
+    One firewall is added for the cluster. After cluster creation, the Kubelet
+    creates routes for each node to allow the containers on that node to communicate with
+    all other instances in the cluster. Finally, an entry is added to the project's
+    global metadata i…
+  params:
+  - name: parent
+    type: text
+    description: >-
+      The parent (project and location) where the cluster will be created. Specified
+      in the format `projects/*/locations/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: cluster, parent, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{parent}}/clusters
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: container_projects_locations_clusters_get_jwks
+  name: container.projects.locations.clusters.getJwks
+  description: >-
+    Gets the public component of the cluster signing keys in JSON Web Key format.
+    This API is not yet intended for general use, and is not available for all
+    clusters.
+  params:
+  - name: parent
+    type: text
+    description: >-
+      The cluster (project, location, cluster name) to get keys for. Specified in the
+      format `projects/*/locations/*/clusters/*`.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  request:
+    method: get
+    path: /v1beta1/{{parent}}/jwks
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /keys
+- key: container_projects_locations_list
+  name: container.projects.locations.list
+  description: Fetches locations that offer Google Kubernetes Engine.
+  params:
+  - name: parent
+    type: text
+    description: >-
+      Required. Contains the name of the resource requested. Specified in the format
+      `projects/*`.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  request:
+    method: get
+    path: /v1beta1/{{parent}}/locations
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /locations
+- key: container_projects_locations_clusters_node_pools_list
+  name: container.projects.locations.clusters.nodePools.list
+  description: Lists the node pools for a cluster.
+  params:
+  - name: parent
+    type: text
+    description: >-
+      The parent (project, location, cluster name) where the node pools will be
+      listed. Specified in the format `projects/*/locations/*/clusters/*`.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: cluster_id
+    type: text
+    optional: true
+    description: >-
+      Required. Deprecated. The name of the cluster. This field has been deprecated
+      and replaced by the parent field.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  request:
+    method: get
+    path: /v1beta1/{{parent}}/nodePools
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      clusterId: "{{cluster_id}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /nodePools
+- key: container_projects_locations_clusters_node_pools_create
+  name: container.projects.locations.clusters.nodePools.create
+  description: Creates a node pool for a cluster.
+  params:
+  - name: parent
+    type: text
+    description: >-
+      The parent (project, location, cluster name) where the node pool will be
+      created. Specified in the format `projects/*/locations/*/clusters/*`.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clusterId, nodePool, parent, projectId, zone."
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1beta1/{{parent}}/nodePools
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+    body: "{{body}}"
+- key: container_projects_locations_operations_list
+  name: container.projects.locations.operations.list
+  description: Lists all operations in a project in the specified zone or all zones.
+  params:
+  - name: parent
+    type: text
+    description: >-
+      The parent (project and location) where the operations will be listed.
+      Specified in the format `projects/*/locations/*`. Location "-" matches all zones and all
+      regions.
+  - name: access_token
+    type: text
+    optional: true
+    description: OAuth access token.
+  - name: alt
+    type: choice
+    values:
+    - json
+    - media
+    - proto
+    optional: true
+    description: Data format for response.
+  - name: callback
+    type: text
+    optional: true
+    description: JSONP
+  - name: fields
+    type: text
+    optional: true
+    description: Selector specifying which fields to include in a partial response.
+  - name: key
+    type: text
+    optional: true
+    description: >-
+      API key. Your API key identifies your project and provides you with API access,
+      quota, and reports. Required unless you provide an OAuth 2.0 token.
+  - name: oauth_token
+    type: text
+    optional: true
+    description: OAuth 2.0 token for the current user.
+  - name: pretty_print
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns response with indentations and line breaks.
+  - name: quota_user
+    type: text
+    optional: true
+    description: >-
+      Available to use for quota purposes for server-side applications. Can be any
+      arbitrary string assigned to a user, but should not exceed 40 characters.
+  - name: upload_protocol
+    type: text
+    optional: true
+    description: Upload protocol for media (e.g. "raw", "multipart").
+  - name: upload_type
+    type: text
+    optional: true
+    description: Legacy upload protocol for media (e.g. "media", "multipart").
+  - name: project_id
+    type: text
+    optional: true
+    description: >-
+      Required. Deprecated. The Google Developers Console [project ID or project
+      number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
+      This field has been deprecated and replaced by the parent field.
+  folder: Kubernetes Engine API/projects
+  connector: googleapis_com_container
+  kind: http
+  request:
+    method: get
+    path: /v1beta1/{{parent}}/operations
+    query:
+      access_token: "{{access_token}}"
+      alt: "{{alt}}"
+      callback: "{{callback}}"
+      fields: "{{fields}}"
+      key: "{{key}}"
+      oauth_token: "{{oauth_token}}"
+      prettyPrint: "{{pretty_print}}"
+      projectId: "{{project_id}}"
+      quotaUser: "{{quota_user}}"
+      uploadType: "{{upload_type}}"
+      upload_protocol: "{{upload_protocol}}"
+  records: /operations

@@ -1,0 +1,96 @@
+key: fungenerators_com_shakespeare
+name: fungenerators.com:shakespeare
+version: "0.1.0"
+connectors:
+- name: fungenerators_com_shakespeare
+  kind: rest
+  host: api.fungenerators.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-Fungenerators-Api-Secret
+queries:
+- key: get_shakespeare_generate_insult
+  name: get_shakespeare_generate_insult
+  description: Generate random Shakespeare style insults.
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: No of insults to generate
+  folder: Shakespeare API/Generation
+  connector: fungenerators_com_shakespeare
+  kind: http
+  request:
+    method: get
+    path: /shakespeare/generate/insult
+    query:
+      limit: "{{limit}}"
+- key: get_shakespeare_generate_lorem_ipsum
+  name: get_shakespeare_generate_lorem_ipsum
+  description: Generate Shakespeare lorem ipsum.
+  params:
+  - name: type
+    type: text
+    optional: true
+    description: Type of element to generate `paragraphs/sentences/words`.
+  - name: limit
+    type: integer
+    optional: true
+    description: No of elements to generate
+  folder: Shakespeare API/Generation
+  connector: fungenerators_com_shakespeare
+  kind: http
+  request:
+    method: get
+    path: /shakespeare/generate/lorem-ipsum
+    query:
+      limit: "{{limit}}"
+      type: "{{type}}"
+- key: get_shakespeare_generate_name
+  name: get_shakespeare_generate_name
+  description: Generate random Shakespearen names.
+  params:
+  - name: variation
+    type: text
+    optional: true
+    description: Variation to generate `male/female`.
+  - name: limit
+    type: integer
+    optional: true
+    description: No of names to generate
+  folder: Shakespeare API/Generation
+  connector: fungenerators_com_shakespeare
+  kind: http
+  request:
+    method: get
+    path: /shakespeare/generate/name
+    query:
+      limit: "{{limit}}"
+      variation: "{{variation}}"
+- key: get_shakespeare_quote
+  name: get_shakespeare_quote
+  description: Get a random Shakespeare quote.
+  folder: Shakespeare API/Works
+  connector: fungenerators_com_shakespeare
+  kind: http
+  request:
+    method: get
+    path: /shakespeare/quote
+- key: get_shakespeare_translate
+  name: get_shakespeare_translate
+  description: Translate from English to Shakespeare English.
+  params:
+  - name: text
+    type: text
+    description: Text to translate to Shakespeare English.
+  folder: Shakespeare API/Translation
+  connector: fungenerators_com_shakespeare
+  kind: http
+  request:
+    method: get
+    path: /shakespeare/translate
+    query:
+      text: "{{text}}"

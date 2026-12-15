@@ -1,0 +1,1163 @@
+key: amazonaws_com_es
+name: amazonaws.com:es
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_es
+  kind: rest
+  host: es.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_domain_names
+  name: ListDomainNames
+  description: >-
+    Returns the name of all Elasticsearch domains owned by the current user's
+    account.
+  params:
+  - name: engine_type
+    type: choice
+    values:
+    - OpenSearch
+    - Elasticsearch
+    optional: true
+    description: >-
+      Optional parameter to filter the output by domain engine type. Acceptable
+      values are 'Elasticsearch' and 'OpenSearch'.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  request:
+    method: get
+    path: /2015-01-01/domain
+    query:
+      engineType: "{{engine_type}}"
+- key: list_packages_for_domain
+  name: ListPackagesForDomain
+  description: Lists all packages associated with the Amazon ES domain.
+  params:
+  - name: domain_name
+    type: text
+    description: The name of the domain for which you want to list associated packages.
+  - name: max_results
+    type: integer
+    optional: true
+    description: Limits results to a maximum number of packages.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      Used for pagination. Only necessary if a previous API call includes a non-null
+      NextToken value. If provided, returns results for the next page.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  request:
+    method: get
+    path: /2015-01-01/domain/{{domain_name}}/packages
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: describe_inbound_cross_cluster_search_connections
+  name: DescribeInboundCrossClusterSearchConnections
+  description: Lists all the inbound cross-cluster search connections for a destination domain.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Filters, MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-01-01/es/ccs/inboundConnection/search
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: delete_inbound_cross_cluster_search_connection
+  name: DeleteInboundCrossClusterSearchConnection
+  description: >-
+    Allows the destination domain owner to delete an existing inbound cross-cluster
+    search connection.
+  params:
+  - name: connection_id
+    type: text
+    description: The id of the inbound connection that you want to permanently delete.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2015-01-01/es/ccs/inboundConnection/{{connection_id}}
+- key: accept_inbound_cross_cluster_search_connection
+  name: AcceptInboundCrossClusterSearchConnection
+  description: >-
+    Allows the destination domain owner to accept an inbound cross-cluster search
+    connection request.
+  params:
+  - name: connection_id
+    type: text
+    description: The id of the inbound connection that you want to accept.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /2015-01-01/es/ccs/inboundConnection/{{connection_id}}/accept
+- key: reject_inbound_cross_cluster_search_connection
+  name: RejectInboundCrossClusterSearchConnection
+  description: >-
+    Allows the destination domain owner to reject an inbound cross-cluster search
+    connection request.
+  params:
+  - name: connection_id
+    type: text
+    description: The id of the inbound connection that you want to reject.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /2015-01-01/es/ccs/inboundConnection/{{connection_id}}/reject
+- key: create_outbound_cross_cluster_search_connection
+  name: CreateOutboundCrossClusterSearchConnection
+  description: >-
+    Creates a new cross-cluster search connection from a source domain to a
+    destination domain.
+  params:
+  - name: connection_alias
+    type: text
+    description: >-
+      Specifies the connection alias that will be used by the customer for this
+      connection.
+  - name: destination_domain_info
+    type: json
+    description: >-
+      Specifies the <code><a>DomainInformation</a></code> for the destination
+      Elasticsearch domain.
+  - name: source_domain_info
+    type: json
+    description: >-
+      Specifies the <code><a>DomainInformation</a></code> for the source
+      Elasticsearch domain.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-01-01/es/ccs/outboundConnection
+    body:
+      ConnectionAlias: "{{connection_alias}}"
+      DestinationDomainInfo: "{{destination_domain_info}}"
+      SourceDomainInfo: "{{source_domain_info}}"
+- key: describe_outbound_cross_cluster_search_connections
+  name: DescribeOutboundCrossClusterSearchConnections
+  description: Lists all the outbound cross-cluster search connections for a source domain.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Filters, MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-01-01/es/ccs/outboundConnection/search
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: delete_outbound_cross_cluster_search_connection
+  name: DeleteOutboundCrossClusterSearchConnection
+  description: >-
+    Allows the source domain owner to delete an existing outbound cross-cluster
+    search connection.
+  params:
+  - name: connection_id
+    type: text
+    description: The id of the outbound connection that you want to permanently delete.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2015-01-01/es/ccs/outboundConnection/{{connection_id}}
+- key: get_compatible_elasticsearch_versions
+  name: GetCompatibleElasticsearchVersions
+  description: >-
+    Returns a list of upgrade compatible Elastisearch versions. You can optionally
+    pass a <code> <a>DomainName</a> </code> to get all upgrade compatible
+    Elasticsearch versions for that specific domain.
+  params:
+  - name: domain_name
+    type: text
+    optional: true
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  request:
+    method: get
+    path: /2015-01-01/es/compatibleVersions
+    query:
+      domainName: "{{domain_name}}"
+- key: create_elasticsearch_domain
+  name: CreateElasticsearchDomain
+  description: >-
+    Creates a new Elasticsearch domain. For more information, see <a
+    href="http://docs.aws.amazon.com/elasticsearch-service/latest/developerguide/es-createupdatedomains.html#es-createdomains" target="_blank">Creating Elasticsearch Domains</a> in the <i>Amazon Elasticsearch Service Developer Guide</i>.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DomainName. Optional: AccessPolicies, AdvancedOptions, AdvancedSecurityOptions, AutoTuneOptions, CognitoOptions, DomainEndpointOptions, EBSOptions, ElasticsearchClusterConfig, ElasticsearchVersion, EncryptionAtRestOptions, LogPublishingOptions, NodeToNodeEncryptionOptions, SnapshotOptions, TagList, VPCOptions."
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-01-01/es/domain
+    body: "{{body}}"
+- key: describe_elasticsearch_domains
+  name: DescribeElasticsearchDomains
+  description: >-
+    Returns domain configuration information about the specified Elasticsearch
+    domains, including the domain ID, domain endpoint, and domain ARN.
+  params:
+  - name: domain_names
+    type: json
+    description: A list of Elasticsearch domain names.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-01-01/es/domain-info
+    body:
+      DomainNames: "{{domain_names}}"
+- key: describe_elasticsearch_domain
+  name: DescribeElasticsearchDomain
+  description: >-
+    Returns domain configuration information about the specified Elasticsearch
+    domain, including the domain ID, domain endpoint, and domain ARN.
+  params:
+  - name: domain_name
+    type: text
+    description: The name of the Elasticsearch domain for which you want information.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  request:
+    method: get
+    path: /2015-01-01/es/domain/{{domain_name}}
+- key: delete_elasticsearch_domain
+  name: DeleteElasticsearchDomain
+  description: >-
+    Permanently deletes the specified Elasticsearch domain and all of its data.
+    Once a domain is deleted, it cannot be recovered.
+  params:
+  - name: domain_name
+    type: text
+    description: The name of the Elasticsearch domain that you want to permanently delete.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2015-01-01/es/domain/{{domain_name}}
+- key: authorize_vpc_endpoint_access
+  name: AuthorizeVpcEndpointAccess
+  description: >-
+    Provides access to an Amazon OpenSearch Service domain through the use of an
+    interface VPC endpoint.
+  params:
+  - name: domain_name
+    type: text
+    description: The name of the OpenSearch Service domain to provide access to.
+  - name: account
+    type: text
+    description: The account ID to grant access to.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-01-01/es/domain/{{domain_name}}/authorizeVpcEndpointAccess
+    body:
+      Account: "{{account}}"
+- key: describe_elasticsearch_domain_config
+  name: DescribeElasticsearchDomainConfig
+  description: >-
+    Provides cluster configuration information about the specified Elasticsearch
+    domain, such as the state, creation date, update version, and update date for
+    cluster options.
+  params:
+  - name: domain_name
+    type: text
+    description: The Elasticsearch domain that you want to get information about.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  request:
+    method: get
+    path: /2015-01-01/es/domain/{{domain_name}}/config
+- key: update_elasticsearch_domain_config
+  name: UpdateElasticsearchDomainConfig
+  description: >-
+    Modifies the cluster configuration of the specified Elasticsearch domain,
+    setting as setting the instance type and the number of instances.
+  params:
+  - name: domain_name
+    type: text
+    description: The name of the Elasticsearch domain that you are updating.
+  - name: body
+    type: json
+    description: "JSON body. Optional: AccessPolicies, AdvancedOptions, AdvancedSecurityOptions, AutoTuneOptions, CognitoOptions, DomainEndpointOptions, DryRun, EBSOptions, ElasticsearchClusterConfig, EncryptionAtRestOptions, LogPublishingOptions, NodeToNodeEncryptionOptions, SnapshotOptions, VPCOptions."
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-01-01/es/domain/{{domain_name}}/config
+    body: "{{body}}"
+- key: list_vpc_endpoint_access
+  name: ListVpcEndpointAccess
+  description: >-
+    Retrieves information about each principal that is allowed to access a given
+    Amazon OpenSearch Service domain through the use of an interface VPC endpoint.
+  params:
+  - name: domain_name
+    type: text
+    description: The name of the OpenSearch Service domain to retrieve access information for.
+  - name: next_token
+    type: text
+    optional: true
+    description: Provides an identifier to allow retrieval of paginated results.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  request:
+    method: get
+    path: /2015-01-01/es/domain/{{domain_name}}/listVpcEndpointAccess
+    query:
+      nextToken: "{{next_token}}"
+- key: describe_domain_change_progress
+  name: DescribeDomainChangeProgress
+  description: >-
+    Returns information about the current blue/green deployment happening on a
+    domain, including a change ID, status, and progress stages.
+  params:
+  - name: domain_name
+    type: text
+    description: The domain you want to get the progress information about.
+  - name: changeid
+    type: text
+    optional: true
+    description: >-
+      The specific change ID for which you want to get progress information. This is
+      an optional parameter. If omitted, the service returns information about the most
+      recent configuration change.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  request:
+    method: get
+    path: /2015-01-01/es/domain/{{domain_name}}/progress
+    query:
+      changeid: "{{changeid}}"
+- key: revoke_vpc_endpoint_access
+  name: RevokeVpcEndpointAccess
+  description: >-
+    Revokes access to an Amazon OpenSearch Service domain that was provided through
+    an interface VPC endpoint.
+  params:
+  - name: domain_name
+    type: text
+    description: The name of the OpenSearch Service domain.
+  - name: account
+    type: text
+    description: The account ID to revoke access from.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-01-01/es/domain/{{domain_name}}/revokeVpcEndpointAccess
+    body:
+      Account: "{{account}}"
+- key: list_vpc_endpoints_for_domain
+  name: ListVpcEndpointsForDomain
+  description: >-
+    Retrieves all Amazon OpenSearch Service-managed VPC endpoints associated with a
+    particular domain.
+  params:
+  - name: domain_name
+    type: text
+    description: Name of the ElasticSearch domain whose VPC endpoints are to be listed.
+  - name: next_token
+    type: text
+    optional: true
+    description: Provides an identifier to allow retrieval of paginated results.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  request:
+    method: get
+    path: /2015-01-01/es/domain/{{domain_name}}/vpcEndpoints
+    query:
+      nextToken: "{{next_token}}"
+- key: describe_elasticsearch_instance_type_limits
+  name: DescribeElasticsearchInstanceTypeLimits
+  description: >-
+    Describe Elasticsearch Limits for a given InstanceType and
+    ElasticsearchVersion. When modifying existing Domain, specify the <code> <a>DomainName</a> </code> to
+    know what Limits are supported for modifying.
+  params:
+  - name: elasticsearch_version
+    type: text
+    description: Version of Elasticsearch for which <code> <a>Limits</a> </code> are needed.
+  - name: instance_type
+    type: choice
+    values:
+    - m3.medium.elasticsearch
+    - m3.large.elasticsearch
+    - m3.xlarge.elasticsearch
+    - m3.2xlarge.elasticsearch
+    - m4.large.elasticsearch
+    - m4.xlarge.elasticsearch
+    - m4.2xlarge.elasticsearch
+    - m4.4xlarge.elasticsearch
+    - m4.10xlarge.elasticsearch
+    - m5.large.elasticsearch
+    - m5.xlarge.elasticsearch
+    - m5.2xlarge.elasticsearch
+    - m5.4xlarge.elasticsearch
+    - m5.12xlarge.elasticsearch
+    - r5.large.elasticsearch
+    - r5.xlarge.elasticsearch
+    - r5.2xlarge.elasticsearch
+    - r5.4xlarge.elasticsearch
+    - r5.12xlarge.elasticsearch
+    - c5.large.elasticsearch
+    - c5.xlarge.elasticsearch
+    - c5.2xlarge.elasticsearch
+    - c5.4xlarge.elasticsearch
+    - c5.9xlarge.elasticsearch
+    - c5.18xlarge.elasticsearch
+    - ultrawarm1.medium.elasticsearch
+    - ultrawarm1.large.elasticsearch
+    - t2.micro.elasticsearch
+    - t2.small.elasticsearch
+    - t2.medium.elasticsearch
+    - r3.large.elasticsearch
+    - r3.xlarge.elasticsearch
+    - r3.2xlarge.elasticsearch
+    - r3.4xlarge.elasticsearch
+    - r3.8xlarge.elasticsearch
+    - i2.xlarge.elasticsearch
+    - i2.2xlarge.elasticsearch
+    - d2.xlarge.elasticsearch
+    - d2.2xlarge.elasticsearch
+    - d2.4xlarge.elasticsearch
+    - d2.8xlarge.elasticsearch
+    - c4.large.elasticsearch
+    - c4.xlarge.elasticsearch
+    - c4.2xlarge.elasticsearch
+    - c4.4xlarge.elasticsearch
+    - c4.8xlarge.elasticsearch
+    - r4.large.elasticsearch
+    - r4.xlarge.elasticsearch
+    - r4.2xlarge.elasticsearch
+    - r4.4xlarge.elasticsearch
+    - r4.8xlarge.elasticsearch
+    - r4.16xlarge.elasticsearch
+    - i3.large.elasticsearch
+    - i3.xlarge.elasticsearch
+    - i3.2xlarge.elasticsearch
+    - i3.4xlarge.elasticsearch
+    - i3.8xlarge.elasticsearch
+    - i3.16xlarge.elasticsearch
+    description: >-
+      The instance type for an Elasticsearch cluster for which Elasticsearch <code>
+      <a>Limits</a> </code> are needed.
+  - name: domain_name
+    type: text
+    optional: true
+    description: >-
+      DomainName represents the name of the Domain that we are trying to modify. This
+      should be present only if we are querying for Elasticsearch <code> <a>Limits</a>
+      </code> for existing domain.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  request:
+    method: get
+    path: /2015-01-01/es/instanceTypeLimits/{{elasticsearch_version}}/{{instance_type}}
+    query:
+      domainName: "{{domain_name}}"
+- key: list_elasticsearch_instance_types
+  name: ListElasticsearchInstanceTypes
+  description: >-
+    List all Elasticsearch instance types that are supported for given
+    ElasticsearchVersion
+  params:
+  - name: elasticsearch_version
+    type: text
+    description: >-
+      Version of Elasticsearch for which list of supported elasticsearch instance
+      types are needed.
+  - name: domain_name
+    type: text
+    optional: true
+    description: >-
+      DomainName represents the name of the Domain that we are trying to modify. This
+      should be present only if we are querying for list of available Elasticsearch
+      instance types when modifying existing domain.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      Set this value to limit the number of results returned. Value provided must be
+      greater than 30 else it wont be honored.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      NextToken should be sent in case if earlier API call produced result containing
+      NextToken. It is used for pagination.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  request:
+    method: get
+    path: /2015-01-01/es/instanceTypes/{{elasticsearch_version}}
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      domainName: "{{domain_name}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: purchase_reserved_elasticsearch_instance_offering
+  name: PurchaseReservedElasticsearchInstanceOffering
+  description: Allows you to purchase reserved Elasticsearch instances.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ReservationName, ReservedElasticsearchInstanceOfferingId. Optional: InstanceCount."
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-01-01/es/purchaseReservedInstanceOffering
+    body: "{{body}}"
+- key: describe_reserved_elasticsearch_instance_offerings
+  name: DescribeReservedElasticsearchInstanceOfferings
+  description: Lists available reserved Elasticsearch instance offerings.
+  params:
+  - name: offering_id
+    type: text
+    optional: true
+    description: >-
+      The offering identifier filter value. Use this parameter to show only the
+      available offering that matches the specified reservation identifier.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      Set this value to limit the number of results returned. If not specified,
+      defaults to 100.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      NextToken should be sent in case if earlier API call produced result containing
+      NextToken. It is used for pagination.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  request:
+    method: get
+    path: /2015-01-01/es/reservedInstanceOfferings
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      offeringId: "{{offering_id}}"
+- key: describe_reserved_elasticsearch_instances
+  name: DescribeReservedElasticsearchInstances
+  description: Returns information about reserved Elasticsearch instances for this account.
+  params:
+  - name: reservation_id
+    type: text
+    optional: true
+    description: >-
+      The reserved instance identifier filter value. Use this parameter to show only
+      the reservation that matches the specified reserved Elasticsearch instance ID.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      Set this value to limit the number of results returned. If not specified,
+      defaults to 100.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      NextToken should be sent in case if earlier API call produced result containing
+      NextToken. It is used for pagination.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  request:
+    method: get
+    path: /2015-01-01/es/reservedInstances
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      reservationId: "{{reservation_id}}"
+- key: delete_elasticsearch_service_role
+  name: DeleteElasticsearchServiceRole
+  description: >-
+    Deletes the service-linked role that Elasticsearch Service uses to manage and
+    maintain VPC domains. Role deletion will fail if any existing VPC domains use the
+    role. You must delete any such Elasticsearch domains before deleting the role.
+    See <a
+    href="http://docs.aws.amazon.com/elasticsearch-service/latest/developerguide/es-vpc.html#es-enabling-slr" target="_blank">Deleting Elasticsearch Service
+    Role</a> in <i>VPC Endpoints for Amazon Elasticsearch Service Domains</i>.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2015-01-01/es/role
+- key: cancel_elasticsearch_service_software_update
+  name: CancelElasticsearchServiceSoftwareUpdate
+  description: >-
+    Cancels a scheduled service software update for an Amazon ES domain. You can
+    only perform this operation before the <code>AutomatedUpdateDate</code> and when
+    the <code>UpdateStatus</code> is in the <code>PENDING_UPDATE</code> state.
+  params:
+  - name: domain_name
+    type: text
+    description: "The name of an Elasticsearch domain. Domain names are unique across the domains owned by an account within an AWS region. Domain names start with a letter or number and can contain the following characters: a-z (lowercase), 0-9, and - (hyphen)."
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-01-01/es/serviceSoftwareUpdate/cancel
+    body:
+      DomainName: "{{domain_name}}"
+- key: start_elasticsearch_service_software_update
+  name: StartElasticsearchServiceSoftwareUpdate
+  description: Schedules a service software update for an Amazon ES domain.
+  params:
+  - name: domain_name
+    type: text
+    description: "The name of an Elasticsearch domain. Domain names are unique across the domains owned by an account within an AWS region. Domain names start with a letter or number and can contain the following characters: a-z (lowercase), 0-9, and - (hyphen)."
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-01-01/es/serviceSoftwareUpdate/start
+    body:
+      DomainName: "{{domain_name}}"
+- key: upgrade_elasticsearch_domain
+  name: UpgradeElasticsearchDomain
+  description: >-
+    Allows you to either upgrade your domain or perform an Upgrade eligibility
+    check to a compatible Elasticsearch version.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DomainName, TargetVersion. Optional: PerformCheckOnly."
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-01-01/es/upgradeDomain
+    body: "{{body}}"
+- key: get_upgrade_history
+  name: GetUpgradeHistory
+  description: >-
+    Retrieves the complete history of the last 10 upgrades that were performed on
+    the domain.
+  params:
+  - name: domain_name
+    type: text
+  - name: max_results
+    type: integer
+    optional: true
+  - name: next_token
+    type: text
+    optional: true
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  request:
+    method: get
+    path: /2015-01-01/es/upgradeDomain/{{domain_name}}/history
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: get_upgrade_status
+  name: GetUpgradeStatus
+  description: >-
+    Retrieves the latest status of the last upgrade or upgrade eligibility check
+    that was performed on the domain.
+  params:
+  - name: domain_name
+    type: text
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  request:
+    method: get
+    path: /2015-01-01/es/upgradeDomain/{{domain_name}}/status
+- key: list_elasticsearch_versions
+  name: ListElasticsearchVersions
+  description: List all supported Elasticsearch versions
+  params:
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  request:
+    method: get
+    path: /2015-01-01/es/versions
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+  records: /ElasticsearchVersions
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /NextToken
+    cursor_param: nextToken
+    max_pages: "{{pages}}"
+- key: list_vpc_endpoints
+  name: ListVpcEndpoints
+  description: >-
+    Retrieves all Amazon OpenSearch Service-managed VPC endpoints in the current
+    account and Region.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: Identifier to allow retrieval of paginated results.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  request:
+    method: get
+    path: /2015-01-01/es/vpcEndpoints
+    query:
+      nextToken: "{{next_token}}"
+- key: create_vpc_endpoint
+  name: CreateVpcEndpoint
+  description: Creates an Amazon OpenSearch Service-managed VPC endpoint.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DomainArn, VpcOptions. Optional: ClientToken."
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-01-01/es/vpcEndpoints
+    body: "{{body}}"
+- key: describe_vpc_endpoints
+  name: DescribeVpcEndpoints
+  description: Describes one or more Amazon OpenSearch Service-managed VPC endpoints.
+  params:
+  - name: vpc_endpoint_ids
+    type: json
+    description: The unique identifiers of the endpoints to get information about.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-01-01/es/vpcEndpoints/describe
+    body:
+      VpcEndpointIds: "{{vpc_endpoint_ids}}"
+- key: update_vpc_endpoint
+  name: UpdateVpcEndpoint
+  description: Modifies an Amazon OpenSearch Service-managed interface VPC endpoint.
+  params:
+  - name: vpc_endpoint_id
+    type: text
+    description: Unique identifier of the VPC endpoint to be updated.
+  - name: vpc_options
+    type: json
+    description: >-
+      Options to specify the subnets and security groups for VPC endpoint. For more
+      information, see <a
+      href="http://docs.aws.amazon.com/elasticsearch-service/latest/developerguide/es-vpc.html" target="_blank"> VPC Endpoints for Amazon
+      Elasticsearch Service Domains</a>.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-01-01/es/vpcEndpoints/update
+    body:
+      VpcEndpointId: "{{vpc_endpoint_id}}"
+      VpcOptions: "{{vpc_options}}"
+- key: delete_vpc_endpoint
+  name: DeleteVpcEndpoint
+  description: Deletes an Amazon OpenSearch Service-managed interface VPC endpoint.
+  params:
+  - name: vpc_endpoint_id
+    type: text
+    description: The unique identifier of the endpoint to be deleted.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2015-01-01/es/vpcEndpoints/{{vpc_endpoint_id}}
+- key: create_package
+  name: CreatePackage
+  description: Create a package for use with Amazon ES domains.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: PackageName, PackageSource, PackageType. Optional: PackageDescription."
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-01-01/packages
+    body: "{{body}}"
+- key: associate_package
+  name: AssociatePackage
+  description: Associates a package with an Amazon ES domain.
+  params:
+  - name: package_id
+    type: text
+    description: >-
+      Internal ID of the package that you want to associate with a domain. Use
+      <code>DescribePackages</code> to find this value.
+  - name: domain_name
+    type: text
+    description: Name of the domain that you want to associate the package with.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-01-01/packages/associate/{{package_id}}/{{domain_name}}
+- key: describe_packages
+  name: DescribePackages
+  description: >-
+    Describes all packages available to Amazon ES. Includes options for filtering,
+    limiting the number of results, and pagination.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Filters, MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-01-01/packages/describe
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: dissociate_package
+  name: DissociatePackage
+  description: Dissociates a package from the Amazon ES domain.
+  params:
+  - name: package_id
+    type: text
+    description: >-
+      Internal ID of the package that you want to associate with a domain. Use
+      <code>DescribePackages</code> to find this value.
+  - name: domain_name
+    type: text
+    description: Name of the domain that you want to associate the package with.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-01-01/packages/dissociate/{{package_id}}/{{domain_name}}
+- key: update_package
+  name: UpdatePackage
+  description: Updates a package for use with Amazon ES domains.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: PackageID, PackageSource. Optional: CommitMessage, PackageDescription."
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-01-01/packages/update
+    body: "{{body}}"
+- key: delete_package
+  name: DeletePackage
+  description: Delete the package.
+  params:
+  - name: package_id
+    type: text
+    description: >-
+      Internal ID of the package that you want to delete. Use
+      <code>DescribePackages</code> to find this value.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2015-01-01/packages/{{package_id}}
+- key: list_domains_for_package
+  name: ListDomainsForPackage
+  description: Lists all Amazon ES domains associated with the package.
+  params:
+  - name: package_id
+    type: text
+    description: The package for which to list domains.
+  - name: max_results
+    type: integer
+    optional: true
+    description: Limits results to a maximum number of domains.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      Used for pagination. Only necessary if a previous API call includes a non-null
+      NextToken value. If provided, returns results for the next page.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  request:
+    method: get
+    path: /2015-01-01/packages/{{package_id}}/domains
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: get_package_version_history
+  name: GetPackageVersionHistory
+  description: >-
+    Returns a list of versions of the package, along with their creation time and
+    commit message.
+  params:
+  - name: package_id
+    type: text
+    description: Returns an audit history of versions of the package.
+  - name: max_results
+    type: integer
+    optional: true
+    description: Limits results to a maximum number of versions.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      Used for pagination. Only necessary if a previous API call includes a non-null
+      NextToken value. If provided, returns results for the next page.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  request:
+    method: get
+    path: /2015-01-01/packages/{{package_id}}/history
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: add_tags
+  name: AddTags
+  description: >-
+    Attaches tags to an existing Elasticsearch domain. Tags are a set of
+    case-sensitive key value pairs. An Elasticsearch domain may have up to 10 tags. See <a
+    href="http://docs.aws.amazon.com/elasticsearch-service/latest/developerguide/es-managedomains.html#es-managedomains-awsresorcetagging" target="_blank"> Tagging Amazon Elasticsearch Service Domains for more information.</a>
+  params:
+  - name: arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the Elasticsearch domain. See <a
+      href="http://docs.aws.amazon.com/IAM/latest/UserGuide/index.html?Using_Identifiers.html"
+      target="_blank">Identifiers for IAM Entities</a> in <i>Using AWS Identity and Access
+      Management</i> for more information.
+  - name: tag_list
+    type: json
+    description: A list of <code>Tag</code>
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-01-01/tags
+    body:
+      ARN: "{{arn}}"
+      TagList: "{{tag_list}}"
+- key: remove_tags
+  name: RemoveTags
+  description: Removes the specified set of tags from the specified Elasticsearch domain.
+  params:
+  - name: arn
+    type: text
+    description: >-
+      The Amazon Resource Name (ARN) of the Elasticsearch domain. See <a
+      href="http://docs.aws.amazon.com/IAM/latest/UserGuide/index.html?Using_Identifiers.html"
+      target="_blank">Identifiers for IAM Entities</a> in <i>Using AWS Identity and Access
+      Management</i> for more information.
+  - name: tag_keys
+    type: json
+    description: >-
+      Specifies the <code>TagKey</code> list which you want to remove from the
+      Elasticsearch domain.
+  folder: Amazon Elasticsearch Service
+  connector: amazonaws_com_es
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2015-01-01/tags-removal
+    body:
+      ARN: "{{arn}}"
+      TagKeys: "{{tag_keys}}"

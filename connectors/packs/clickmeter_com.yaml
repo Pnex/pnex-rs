@@ -1,0 +1,3490 @@
+key: clickmeter_com
+name: clickmeter.com
+version: "0.1.0"
+connectors:
+- name: clickmeter_com
+  kind: rest
+  host: apiv2.clickmeter.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-Clickmeter-AuthKey
+queries:
+- key: account_get
+  name: Retrieve current account data
+  folder: ClickMeter API/Account
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /account
+- key: account_post
+  name: Update current account data
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: boGoVal, bonusClicks, companyName, companyRole, email, firstName, lastName, phone, redirectOnly, registrationDate, timeframeMinDate, timezone, timezonename."
+  folder: ClickMeter API/Account
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account
+    body: "{{body}}"
+- key: account_get_domain_whitelist
+  name: Retrieve list of a domains allowed to redirect in DDU mode
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ClickMeter API/Account
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /account/domainwhitelist
+  records: /entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: account_put_domain_whitelist
+  name: Create an domain entry
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name."
+  folder: ClickMeter API/Account
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/domainwhitelist
+    body: "{{body}}"
+- key: account_delete_domain_whitelist
+  name: Delete an domain entry
+  params:
+  - name: whitelist_id
+    type: text
+    description: The id of the domain to delete
+  folder: ClickMeter API/Account
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/domainwhitelist/{{whitelist_id}}
+- key: account_get_guests
+  name: Retrieve list of a guest
+  params:
+  - name: sort_by
+    type: text
+    optional: true
+    description: Field to sort by
+  - name: sort_direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Direction of sort "asc" or "desc"
+  - name: text_search
+    type: text
+    optional: true
+    description: Filter fields by this pattern
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ClickMeter API/Account
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /account/guests
+    query:
+      sortBy: "{{sort_by}}"
+      sortDirection: "{{sort_direction}}"
+      textSearch: "{{text_search}}"
+  records: /entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: account_put_guest
+  name: Create a guest
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: apiKey, conversionOptions, creationDate, currentGrant, dateFormat, decimalSeparator, email, extendedGrants, groupGrants, hitOptions, id, key, language, loginCount, name, notes, numberGroupSeparator, password, timeFormat, timeZone, timeframeMinDate, timezonename, tlGrants, tpGrants, userName."
+  folder: ClickMeter API/Account
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/guests
+    body: "{{body}}"
+- key: account_get_guests_count
+  name: Retrieve count of guests
+  params:
+  - name: text_search
+    type: text
+    optional: true
+    description: Filter fields by this pattern
+  folder: ClickMeter API/Account
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /account/guests/count
+    query:
+      textSearch: "{{text_search}}"
+- key: account_get_guest
+  name: Retrieve a guest
+  params:
+  - name: guest_id
+    type: integer
+    description: Id of the guest
+  folder: ClickMeter API/Account
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /account/guests/{{guest_id}}
+- key: account_post_guest
+  name: Update a guest
+  params:
+  - name: guest_id
+    type: integer
+    description: Id of the guest
+  - name: body
+    type: json
+    description: "JSON body. Optional: apiKey, conversionOptions, creationDate, currentGrant, dateFormat, decimalSeparator, email, extendedGrants, groupGrants, hitOptions, id, key, language, loginCount, name, notes, numberGroupSeparator, password, timeFormat, timeZone, timeframeMinDate, timezonename, tlGrants, tpGrants, userName."
+  folder: ClickMeter API/Account
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/guests/{{guest_id}}
+    body: "{{body}}"
+- key: account_delete_guest
+  name: Delete a guest
+  params:
+  - name: guest_id
+    type: integer
+    description: Id of the guest
+  folder: ClickMeter API/Account
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/guests/{{guest_id}}
+- key: account_get_permissions
+  name: Retrieve permissions for a guest
+  params:
+  - name: guest_id
+    type: integer
+    description: Id of the guest
+  - name: entity_type
+    type: choice
+    values:
+    - datapoint
+    - group
+    optional: true
+    description: Can be "datapoint" or "group"
+  - name: type
+    type: choice
+    values:
+    - r
+    - w
+    optional: true
+    description: Can be "w" or "r"
+  - name: entity_id
+    type: integer
+    optional: true
+    description: Optional id of the datapoint/group entity to filter by
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ClickMeter API/Account
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /account/guests/{{guest_id}}/permissions
+    query:
+      entityId: "{{entity_id}}"
+      entityType: "{{entity_type}}"
+      type: "{{type}}"
+  records: /entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: account_get_permissions_count
+  name: Retrieve count of the permissions for a guest
+  params:
+  - name: guest_id
+    type: integer
+    description: Id of the guest
+  - name: entity_type
+    type: choice
+    values:
+    - datapoint
+    - group
+    optional: true
+    description: Can be "datapoint" or "group"
+  - name: type
+    type: choice
+    values:
+    - r
+    - w
+    optional: true
+    description: Can be "w" or "r"
+  - name: entity_id
+    type: integer
+    optional: true
+    description: Optional id of the datapoint/group entity to filter by
+  folder: ClickMeter API/Account
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /account/guests/{{guest_id}}/permissions/count
+    query:
+      entityId: "{{entity_id}}"
+      entityType: "{{entity_type}}"
+      type: "{{type}}"
+- key: post_account_guests_guest_id_type_permissions_patch
+  name: Change the permission on a shared object
+  params:
+  - name: guest_id
+    type: integer
+    description: Id of the guest
+  - name: type
+    type: choice
+    values:
+    - datapoint
+    - group
+    description: Can be "datapoint" or "group"
+  - name: body
+    type: json
+    description: "JSON body. Optional: Action, Id, Verb."
+  folder: ClickMeter API/Account
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/guests/{{guest_id}}/{{type}}/permissions/patch
+    body: "{{body}}"
+- key: account_patch_permissions
+  name: Change the permission on a shared object (account_patch_permissions)
+  params:
+  - name: guest_id
+    type: integer
+    description: Id of the guest
+  - name: type
+    type: choice
+    values:
+    - datapoint
+    - group
+    description: Can be "datapoint" or "group"
+  - name: body
+    type: json
+    description: "JSON body. Optional: Action, Id, Verb."
+  folder: ClickMeter API/Account
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/guests/{{guest_id}}/{{type}}/permissions/patch
+    body: "{{body}}"
+- key: account_get_ip_blacklist
+  name: Retrieve list of a ip to exclude from event tracking
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ClickMeter API/Account
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /account/ipblacklist
+  records: /entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: account_put_ip_blacklist
+  name: Create an ip blacklist entry
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, ip."
+  folder: ClickMeter API/Account
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/ipblacklist
+    body: "{{body}}"
+- key: account_delete_ip_blacklist
+  name: Delete an ip blacklist entry
+  params:
+  - name: blacklist_id
+    type: text
+    description: The id of the ip to delete
+  folder: ClickMeter API/Account
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/ipblacklist/{{blacklist_id}}
+- key: account_get_plan
+  name: Retrieve current account plan
+  folder: ClickMeter API/Account
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /account/plan
+- key: aggregated_get_statistics_single
+  name: Retrieve statistics about this customer for a timeframe
+  params:
+  - name: time_frame
+    type: choice
+    values:
+    - today
+    - yesterday
+    - last7
+    - last30
+    - lastmonth
+    - currentmonth
+    - previousmonth
+    - last90
+    - last120
+    - last180
+    - last12months
+    - lastyear
+    - currentyear
+    - beginning
+    - custom
+    description: Timeframe of the request. See list at $timeframeList
+  - name: from_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the starting day (YYYYMMDD)
+  - name: to_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the ending day (YYYYMMDD)
+  - name: hourly
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If using "yesterday" or "today" timeframe you can ask for the hourly detail
+  - name: only_favorites
+    type: text
+    optional: true
+  folder: ClickMeter API/Aggregated
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /aggregated
+    query:
+      fromDay: "{{from_day}}"
+      hourly: "{{hourly}}"
+      onlyFavorites: "{{only_favorites}}"
+      timeFrame: "{{time_frame}}"
+      toDay: "{{to_day}}"
+- key: aggregated_get_statistics_list
+  name: >-
+    Retrieve statistics about this customer for a timeframe grouped by some
+    temporal entity (day/week/month)
+  params:
+  - name: time_frame
+    type: choice
+    values:
+    - today
+    - yesterday
+    - last7
+    - last30
+    - lastmonth
+    - currentmonth
+    - previousmonth
+    - last90
+    - last120
+    - last180
+    - last12months
+    - lastyear
+    - currentyear
+    - beginning
+    - custom
+    description: Timeframe of the request. See list at $timeframeList
+  - name: from_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the starting day (YYYYMMDD)
+  - name: to_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the ending day (YYYYMMDD)
+  - name: group_by
+    type: choice
+    values:
+    - week
+    - month
+    optional: true
+    description: >-
+      The temporal entity you want to group by ("week"/"month"). If unspecified is
+      "day".
+  folder: ClickMeter API/Aggregated
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /aggregated/list
+    query:
+      fromDay: "{{from_day}}"
+      groupBy: "{{group_by}}"
+      timeFrame: "{{time_frame}}"
+      toDay: "{{to_day}}"
+  records: /entities
+- key: aggregated_get_conversions_summary
+  name: >-
+    Retrieve statistics about a subset of conversions for a timeframe with
+    conversions data
+  params:
+  - name: time_frame
+    type: choice
+    values:
+    - today
+    - yesterday
+    - last7
+    - last30
+    - lastmonth
+    - currentmonth
+    - previousmonth
+    - last90
+    - last120
+    - last180
+    - last12months
+    - lastyear
+    - currentyear
+    - beginning
+    - custom
+    description: Timeframe of the request. See list at $timeframeList
+  - name: from_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the starting day (YYYYMMDD)
+  - name: to_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the ending day (YYYYMMDD)
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    optional: true
+    description: Status of conversion ("deleted"/"active")
+  - name: sort_by
+    type: text
+    optional: true
+    description: Field to sort by
+  - name: sort_direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Direction of sort "asc" or "desc"
+  - name: text_search
+    type: text
+    optional: true
+    description: Filter fields by this pattern
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ClickMeter API/Aggregated
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /aggregated/summary/conversions
+    query:
+      fromDay: "{{from_day}}"
+      sortBy: "{{sort_by}}"
+      sortDirection: "{{sort_direction}}"
+      status: "{{status}}"
+      textSearch: "{{text_search}}"
+      timeFrame: "{{time_frame}}"
+      toDay: "{{to_day}}"
+  records: /result
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: aggregated_get_datapoints_summary
+  name: >-
+    Retrieve statistics about a subset of datapoints for a timeframe with
+    datapoints data
+  params:
+  - name: time_frame
+    type: choice
+    values:
+    - today
+    - yesterday
+    - last7
+    - last30
+    - lastmonth
+    - currentmonth
+    - previousmonth
+    - last90
+    - last120
+    - last180
+    - last12months
+    - lastyear
+    - currentyear
+    - beginning
+    - custom
+    description: Timeframe of the request. See list at $timeframeList
+  - name: type
+    type: choice
+    values:
+    - tp
+    - tl
+    description: Type of datapoint ("tl"/"tp")
+  - name: from_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the starting day (YYYYMMDD)
+  - name: to_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the ending day (YYYYMMDD)
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    - paused
+    - spam
+    optional: true
+    description: Status of datapoint ("deleted"/"active"/"paused"/"spam")
+  - name: tag
+    type: text
+    optional: true
+    description: A comma separated list of tags you want to filter with.
+  - name: favourite
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Is the datapoint marked as favourite
+  - name: sort_by
+    type: text
+    optional: true
+    description: Field to sort by
+  - name: sort_direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Direction of sort "asc" or "desc"
+  - name: group_id
+    type: integer
+    optional: true
+    description: Filter by this group id
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ClickMeter API/Aggregated
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /aggregated/summary/datapoints
+    query:
+      favourite: "{{favourite}}"
+      fromDay: "{{from_day}}"
+      groupId: "{{group_id}}"
+      sortBy: "{{sort_by}}"
+      sortDirection: "{{sort_direction}}"
+      status: "{{status}}"
+      tag: "{{tag}}"
+      timeFrame: "{{time_frame}}"
+      toDay: "{{to_day}}"
+      type: "{{type}}"
+  records: /result
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: aggregated_get_groups_summary
+  name: Retrieve statistics about a subset of groups for a timeframe with groups data
+  params:
+  - name: time_frame
+    type: choice
+    values:
+    - today
+    - yesterday
+    - last7
+    - last30
+    - lastmonth
+    - currentmonth
+    - previousmonth
+    - last90
+    - last120
+    - last180
+    - last12months
+    - lastyear
+    - currentyear
+    - beginning
+    - custom
+    description: Timeframe of the request. See list at $timeframeList
+  - name: from_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the starting day (YYYYMMDD)
+  - name: to_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the ending day (YYYYMMDD)
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    optional: true
+    description: Status of group ("deleted"/"active")
+  - name: tag
+    type: text
+    optional: true
+    description: A comma separated list of tags you want to filter with.
+  - name: favourite
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Is the group marked as favourite
+  - name: sort_by
+    type: text
+    optional: true
+    description: Field to sort by
+  - name: sort_direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Direction of sort "asc" or "desc"
+  - name: text_search
+    type: text
+    optional: true
+    description: Filter fields by this pattern
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ClickMeter API/Aggregated
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /aggregated/summary/groups
+    query:
+      favourite: "{{favourite}}"
+      fromDay: "{{from_day}}"
+      sortBy: "{{sort_by}}"
+      sortDirection: "{{sort_direction}}"
+      status: "{{status}}"
+      tag: "{{tag}}"
+      textSearch: "{{text_search}}"
+      timeFrame: "{{time_frame}}"
+      toDay: "{{to_day}}"
+  records: /result
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: click_stream_get
+  name: Retrieve the latest list of events of this account. Limited to last 100.
+  params:
+  - name: group
+    type: integer
+    optional: true
+    description: Filter by this group id (mutually exclusive with "datapoint" and "conversion")
+  - name: datapoint
+    type: integer
+    optional: true
+    description: Filter by this datapoint id (mutually exclusive with "group" and "conversion")
+  - name: conversion
+    type: integer
+    optional: true
+    description: Filter by this conversion id (mutually exclusive with "datapoint" and "group")
+  - name: page_size
+    type: integer
+    optional: true
+    description: Limit results to this number
+  - name: filter
+    type: choice
+    values:
+    - spiders
+    - uniques
+    - nonuniques
+    - conversions
+    optional: true
+    description: Filter event type ("spiders"/"uniques"/"nonuniques"/"conversions")
+  folder: ClickMeter API/ClickStream
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /clickstream
+    query:
+      conversion: "{{conversion}}"
+      datapoint: "{{datapoint}}"
+      filter: "{{filter}}"
+      group: "{{group}}"
+      pageSize: "{{page_size}}"
+  records: /entities
+- key: conversions_get
+  name: Retrieve a list of conversions
+  params:
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    optional: true
+    description: Status of conversion ("deleted"/"active")
+  - name: text_search
+    type: text
+    optional: true
+    description: Filter fields by this pattern
+  - name: created_after
+    type: text
+    optional: true
+    description: Exclude conversions created before this date (YYYYMMDD)
+  - name: created_before
+    type: text
+    optional: true
+    description: Exclude conversions created after this date (YYYYMMDD)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ClickMeter API/Conversions
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /conversions
+    query:
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      status: "{{status}}"
+      textSearch: "{{text_search}}"
+  records: /entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: conversions_put
+  name: Create a conversion
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: code, creationDate, deleted, description, id, name, protocol, value."
+  folder: ClickMeter API/Conversions
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /conversions
+    body: "{{body}}"
+- key: conversions_get_statistics_all_list
+  name: >-
+    Retrieve statistics about this customer for a timeframe related to a subset of
+    conversions grouped by some temporal entity (day/week/month)
+  params:
+  - name: time_frame
+    type: choice
+    values:
+    - today
+    - yesterday
+    - last7
+    - last30
+    - lastmonth
+    - currentmonth
+    - previousmonth
+    - last90
+    - last120
+    - last180
+    - last12months
+    - lastyear
+    - currentyear
+    - beginning
+    - custom
+    description: Timeframe of the request. See list at $timeframeList
+  - name: from_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the starting day (YYYYMMDD)
+  - name: to_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the ending day (YYYYMMDD)
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    optional: true
+    description: Status of conversion ("deleted"/"active")
+  - name: group_by
+    type: choice
+    values:
+    - week
+    - month
+    optional: true
+    description: >-
+      The temporal entity you want to group by ("week"/"month"). If unspecified is
+      "day".
+  folder: ClickMeter API/Conversions
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /conversions/aggregated/list
+    query:
+      fromDay: "{{from_day}}"
+      groupBy: "{{group_by}}"
+      status: "{{status}}"
+      timeFrame: "{{time_frame}}"
+      toDay: "{{to_day}}"
+  records: /entities
+- key: conversions_count
+  name: Retrieve a count of conversions
+  params:
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    optional: true
+    description: Status of conversion ("deleted"/"active")
+  - name: text_search
+    type: text
+    optional: true
+    description: Filter fields by this pattern
+  - name: created_after
+    type: text
+    optional: true
+    description: Exclude conversions created before this date (YYYYMMDD)
+  - name: created_before
+    type: text
+    optional: true
+    description: Exclude conversions created after this date (YYYYMMDD)
+  folder: ClickMeter API/Conversions
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /conversions/count
+    query:
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      status: "{{status}}"
+      textSearch: "{{text_search}}"
+- key: get_conversions_conversion_id
+  name: Retrieve conversion specified by id
+  params:
+  - name: conversion_id
+    type: integer
+    description: Id of the conversion
+  folder: ClickMeter API/Conversions
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /conversions/{{conversion_id}}
+- key: conversions_post
+  name: Update conversion specified by id
+  params:
+  - name: conversion_id
+    type: integer
+    description: Id of the conversion
+  - name: body
+    type: json
+    description: "JSON body. Optional: code, creationDate, deleted, description, id, name, protocol, value."
+  folder: ClickMeter API/Conversions
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /conversions/{{conversion_id}}
+    body: "{{body}}"
+- key: conversions_delete
+  name: Delete conversion specified by id
+  params:
+  - name: conversion_id
+    type: integer
+    description: Id of the conversion
+  folder: ClickMeter API/Conversions
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /conversions/{{conversion_id}}
+- key: conversions_get_statistics_single
+  name: Retrieve statistics about this conversion for a timeframe
+  params:
+  - name: conversion_id
+    type: integer
+    description: Id of the conversion
+  - name: time_frame
+    type: choice
+    values:
+    - today
+    - yesterday
+    - last7
+    - last30
+    - lastmonth
+    - currentmonth
+    - previousmonth
+    - last90
+    - last120
+    - last180
+    - last12months
+    - lastyear
+    - currentyear
+    - beginning
+    - custom
+    description: Timeframe of the request. See list at $timeframeList
+  - name: from_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the starting day (YYYYMMDD)
+  - name: to_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the ending day (YYYYMMDD)
+  - name: tag
+    type: text
+    optional: true
+    description: Filter by this tag name
+  - name: favourite
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Is the datapoint marked as favourite
+  - name: hourly
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If using "yesterday" or "today" timeframe you can ask for the hourly detail
+  folder: ClickMeter API/Conversions
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /conversions/{{conversion_id}}/aggregated
+    query:
+      favourite: "{{favourite}}"
+      fromDay: "{{from_day}}"
+      hourly: "{{hourly}}"
+      tag: "{{tag}}"
+      timeFrame: "{{time_frame}}"
+      toDay: "{{to_day}}"
+- key: conversions_get_statistics_list
+  name: >-
+    Retrieve statistics about this conversion for a timeframe grouped by some
+    temporal entity (day/week/month)
+  params:
+  - name: conversion_id
+    type: integer
+    description: Id of the conversion
+  - name: time_frame
+    type: choice
+    values:
+    - today
+    - yesterday
+    - last7
+    - last30
+    - lastmonth
+    - currentmonth
+    - previousmonth
+    - last90
+    - last120
+    - last180
+    - last12months
+    - lastyear
+    - currentyear
+    - beginning
+    - custom
+    description: Timeframe of the request. See list at $timeframeList
+  - name: from_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the starting day (YYYYMMDD)
+  - name: to_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the ending day (YYYYMMDD)
+  - name: group_by
+    type: choice
+    values:
+    - week
+    - month
+    optional: true
+    description: >-
+      The temporal entity you want to group by ("week"/"month"). If unspecified is
+      "day".
+  folder: ClickMeter API/Conversions
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /conversions/{{conversion_id}}/aggregated/list
+    query:
+      fromDay: "{{from_day}}"
+      groupBy: "{{group_by}}"
+      timeFrame: "{{time_frame}}"
+      toDay: "{{to_day}}"
+  records: /entities
+- key: conversions_get_datapoints
+  name: Retrieve a list of datapoints connected to this conversion
+  params:
+  - name: conversion_id
+    type: integer
+    description: Id of the conversion
+  - name: type
+    type: choice
+    values:
+    - tp
+    - tl
+    optional: true
+    description: Type of datapoint ("tl"/"tp")
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    - paused
+    - spam
+    optional: true
+    description: Status of datapoint ("deleted"/"active"/"paused"/"spam")
+  - name: tags
+    type: text
+    optional: true
+    description: Filter by this tag name
+  - name: text_search
+    type: text
+    optional: true
+    description: Filter fields by this pattern
+  - name: created_after
+    type: text
+    optional: true
+    description: Exclude datapoints created before this date (YYYYMMDD)
+  - name: created_before
+    type: text
+    optional: true
+    description: Exclude datapoints created after this date (YYYYMMDD)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ClickMeter API/Conversions
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /conversions/{{conversion_id}}/datapoints
+    query:
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      status: "{{status}}"
+      tags: "{{tags}}"
+      textSearch: "{{text_search}}"
+      type: "{{type}}"
+  records: /entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: put_conversions_conversion_id_datapoints_batch_patch
+  name: Modify the association between a conversion and multiple datapoints
+  params:
+  - name: conversion_id
+    type: integer
+    description: Id of the conversion
+  - name: body
+    type: json
+    description: "JSON body. Optional: PatchRequests."
+  folder: ClickMeter API/Conversions
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /conversions/{{conversion_id}}/datapoints/batch/patch
+    body: "{{body}}"
+- key: conversions_get_datapoints_count
+  name: Retrieve a count of datapoints connected to this conversion
+  params:
+  - name: conversion_id
+    type: integer
+    description: Id of the conversion
+  - name: type
+    type: text
+    optional: true
+    description: Type of datapoint ("tl"/"tp")
+  - name: status
+    type: text
+    optional: true
+    description: Status of datapoint ("deleted"/"active"/"paused"/"spam")
+  - name: tags
+    type: text
+    optional: true
+    description: Filter by this tag name
+  - name: text_search
+    type: text
+    optional: true
+    description: Filter fields by this pattern
+  - name: created_after
+    type: text
+    optional: true
+    description: Exclude datapoints created before this date (YYYYMMDD)
+  - name: created_before
+    type: text
+    optional: true
+    description: Exclude datapoints created after this date (YYYYMMDD)
+  folder: ClickMeter API/Conversions
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /conversions/{{conversion_id}}/datapoints/count
+    query:
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      status: "{{status}}"
+      tags: "{{tags}}"
+      textSearch: "{{text_search}}"
+      type: "{{type}}"
+- key: conversions_patch
+  name: Modify the association between a conversion and a datapoint
+  params:
+  - name: conversion_id
+    type: integer
+    description: Id of the conversion
+  - name: body
+    type: json
+    description: "JSON body. Optional: Action, Id, ReplaceId."
+  folder: ClickMeter API/Conversions
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /conversions/{{conversion_id}}/datapoints/patch
+    body: "{{body}}"
+- key: conversions_get_hits
+  name: Retrieve the list of events related to this conversion.
+  params:
+  - name: conversion_id
+    type: integer
+    description: Id of the conversion
+  - name: timeframe
+    type: choice
+    values:
+    - yesterday
+    - last7
+    - last30
+    - lastmonth
+    - currentmonth
+    - previousmonth
+    - last90
+    - last120
+    - last180
+    - custom
+    description: Timeframe of the request. See list at $timeframeList
+  - name: limit
+    type: integer
+    optional: true
+    description: Limit results to this number
+  - name: offset
+    type: text
+    optional: true
+    description: Offset where to start from (it's the lastKey field in the response object)
+  - name: from_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the starting day (YYYYMMDD)
+  - name: to_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the ending day (YYYYMMDD)
+  - name: filter
+    type: choice
+    values:
+    - spiders
+    - uniques
+    - nonuniques
+    - conversions
+    optional: true
+    description: Filter event type ("spiders"/"uniques"/"nonuniques"/"conversions")
+  folder: ClickMeter API/Conversions
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /conversions/{{conversion_id}}/hits
+    query:
+      filter: "{{filter}}"
+      fromDay: "{{from_day}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      timeframe: "{{timeframe}}"
+      toDay: "{{to_day}}"
+  records: /hits
+- key: conversions_patch_notes
+  name: Fast patch the "notes" field of a conversion
+  params:
+  - name: conversion_id
+    type: integer
+    description: Id of the conversion
+  - name: body
+    type: json
+    description: "JSON body. Optional: Text."
+  folder: ClickMeter API/Conversions
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /conversions/{{conversion_id}}/notes
+    body: "{{body}}"
+- key: data_points_get
+  name: List of all the datapoints associated to the user
+  params:
+  - name: type
+    type: choice
+    values:
+    - tp
+    - tl
+    optional: true
+    description: Type of the datapoint ("tp"/"tl")
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    - paused
+    - spam
+    optional: true
+    description: Status of the datapoint
+  - name: tags
+    type: text
+    optional: true
+    description: A comma separated list of tags you want to filter with.
+  - name: text_search
+    type: text
+    optional: true
+    description: Filter fields by this pattern
+  - name: only_favorites
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter fields by favourite status
+  - name: sort_by
+    type: text
+    optional: true
+    description: Field to sort by
+  - name: sort_direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Direction of sort "asc" or "desc"
+  - name: created_after
+    type: text
+    optional: true
+    description: Exclude datapoints created before this date (YYYYMMDD)
+  - name: created_before
+    type: text
+    optional: true
+    description: Exclude datapoints created after this date (YYYYMMDD)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ClickMeter API/DataPoints
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /datapoints
+    query:
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      onlyFavorites: "{{only_favorites}}"
+      sortBy: "{{sort_by}}"
+      sortDirection: "{{sort_direction}}"
+      status: "{{status}}"
+      tags: "{{tags}}"
+      textSearch: "{{text_search}}"
+      type: "{{type}}"
+  records: /entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: data_points_put
+  name: Create a datapoint
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: creationDate, encodeIp, fifthConversionId, fifthConversionName, firstConversionId, firstConversionName, fourthConversionId, fourthConversionName, groupId, groupName, id, isPublic, isSecured, lightTracking, name, notes, preferred, redirectOnly, secondConversionId, secondConversionName, status, tags, thirdConversionId, thirdConversionName, title, trackingCode, type, typeTL, typeTP, writePermited."
+  folder: ClickMeter API/DataPoints
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datapoints
+    body: "{{body}}"
+- key: data_points_get_statistics_aggregated_single
+  name: Retrieve statistics about this customer for a timeframe by groups
+  params:
+  - name: time_frame
+    type: choice
+    values:
+    - today
+    - yesterday
+    - last7
+    - last30
+    - lastmonth
+    - currentmonth
+    - previousmonth
+    - last90
+    - last120
+    - last180
+    - last12months
+    - lastyear
+    - currentyear
+    - beginning
+    - custom
+    description: Timeframe of the request. See list at $timeframeList
+  - name: type
+    type: choice
+    values:
+    - tp
+    - tl
+    optional: true
+    description: Type of datapoint ("tl"/"tp")
+  - name: from_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the starting day (YYYYMMDD)
+  - name: to_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the ending day (YYYYMMDD)
+  - name: hourly
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If using "yesterday" or "today" timeframe you can ask for the hourly detail
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    - paused
+    - spam
+    optional: true
+    description: Status of datapoint ("deleted"/"active"/"paused"/"spam")
+  - name: tag
+    type: text
+    optional: true
+    description: A comma separated list of tags you want to filter with.
+  - name: favourite
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Is the datapoint is marked as favourite
+  folder: ClickMeter API/DataPoints
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /datapoints/aggregated
+    query:
+      favourite: "{{favourite}}"
+      fromDay: "{{from_day}}"
+      hourly: "{{hourly}}"
+      status: "{{status}}"
+      tag: "{{tag}}"
+      timeFrame: "{{time_frame}}"
+      toDay: "{{to_day}}"
+      type: "{{type}}"
+- key: data_points_get_statistics_all_list
+  name: >-
+    Retrieve statistics about all datapoints of this customer for a timeframe
+    grouped by some temporal entity (day/week/month)
+  params:
+  - name: type
+    type: choice
+    values:
+    - tp
+    - tl
+    description: Type of datapoint ("tl"/"tp")
+  - name: time_frame
+    type: choice
+    values:
+    - today
+    - yesterday
+    - last7
+    - last30
+    - lastmonth
+    - currentmonth
+    - previousmonth
+    - last90
+    - last120
+    - last180
+    - last12months
+    - lastyear
+    - currentyear
+    - beginning
+    - custom
+    description: Timeframe of the request. See list at $timeframeList
+  - name: from_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the starting day (YYYYMMDD)
+  - name: to_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the ending day (YYYYMMDD)
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    - paused
+    - spam
+    optional: true
+    description: Status of datapoint ("deleted"/"active"/"paused"/"spam")
+  - name: tag
+    type: text
+    optional: true
+    description: A comma separated list of tags you want to filter with.
+  - name: favourite
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Is the datapoint is marked as favourite
+  - name: group_by
+    type: choice
+    values:
+    - week
+    - month
+    optional: true
+    description: >-
+      The temporal entity you want to group by ("week"/"month"). If unspecified is
+      "day".
+  folder: ClickMeter API/DataPoints
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /datapoints/aggregated/list
+    query:
+      favourite: "{{favourite}}"
+      fromDay: "{{from_day}}"
+      groupBy: "{{group_by}}"
+      status: "{{status}}"
+      tag: "{{tag}}"
+      timeFrame: "{{time_frame}}"
+      toDay: "{{to_day}}"
+      type: "{{type}}"
+  records: /entities
+- key: data_points_batch_post
+  name: Update multiple datapoints
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: List."
+  folder: ClickMeter API/DataPoints
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datapoints/batch
+    body: "{{body}}"
+- key: data_points_batch_put
+  name: Create multiple datapoints
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: List."
+  folder: ClickMeter API/DataPoints
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /datapoints/batch
+    body: "{{body}}"
+- key: data_points_batch_delete
+  name: Delete multiple datapoints
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Entities."
+  folder: ClickMeter API/DataPoints
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /datapoints/batch
+    body: "{{body}}"
+- key: data_points_count
+  name: Count the datapoints associated to the user
+  params:
+  - name: type
+    type: choice
+    values:
+    - tp
+    - tl
+    optional: true
+    description: Type of the datapoint ("tp"/"tl")
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    - paused
+    - spam
+    optional: true
+    description: Status of the datapoint
+  - name: tags
+    type: text
+    optional: true
+    description: A comma separated list of tags you want to filter with.
+  - name: text_search
+    type: text
+    optional: true
+    description: Filter fields by this pattern
+  - name: only_favorites
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter fields by favourite status
+  - name: created_after
+    type: text
+    optional: true
+    description: Exclude datapoints created before this date (YYYYMMDD)
+  - name: created_before
+    type: text
+    optional: true
+    description: Exclude datapoints created after this date (YYYYMMDD)
+  folder: ClickMeter API/DataPoints
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /datapoints/count
+    query:
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      onlyFavorites: "{{only_favorites}}"
+      status: "{{status}}"
+      tags: "{{tags}}"
+      textSearch: "{{text_search}}"
+      type: "{{type}}"
+- key: get_datapoints_id
+  name: Get a datapoint
+  params:
+  - name: id
+    type: integer
+    description: The id of the datapoint
+  folder: ClickMeter API/DataPoints
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /datapoints/{{id}}
+- key: data_points_post
+  name: Update a datapoint
+  params:
+  - name: id
+    type: integer
+    description: The id of the datapoint
+  - name: body
+    type: json
+    description: "JSON body. Optional: creationDate, encodeIp, fifthConversionId, fifthConversionName, firstConversionId, firstConversionName, fourthConversionId, fourthConversionName, groupId, groupName, id, isPublic, isSecured, lightTracking, name, notes, preferred, redirectOnly, secondConversionId, secondConversionName, status, tags, thirdConversionId, thirdConversionName, title, trackingCode, type, typeTL, typeTP, writePermited."
+  folder: ClickMeter API/DataPoints
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datapoints/{{id}}
+    body: "{{body}}"
+- key: data_points_delete
+  name: Delete a datapoint
+  params:
+  - name: id
+    type: integer
+    description: The id of the datapoint
+  folder: ClickMeter API/DataPoints
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /datapoints/{{id}}
+- key: data_points_get_statistics_single
+  name: Retrieve statistics about this datapoint for a timeframe
+  params:
+  - name: id
+    type: integer
+    description: Id of the datapoint
+  - name: time_frame
+    type: choice
+    values:
+    - today
+    - yesterday
+    - last7
+    - last30
+    - lastmonth
+    - currentmonth
+    - previousmonth
+    - last90
+    - last120
+    - last180
+    - last12months
+    - lastyear
+    - currentyear
+    - beginning
+    - custom
+    description: Timeframe of the request. See list at $timeframeList
+  - name: from_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the starting day (YYYYMMDD)
+  - name: to_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the ending day (YYYYMMDD)
+  - name: hourly
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If using "yesterday" or "today" timeframe you can ask for the hourly detail
+  folder: ClickMeter API/DataPoints
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /datapoints/{{id}}/aggregated
+    query:
+      fromDay: "{{from_day}}"
+      hourly: "{{hourly}}"
+      timeFrame: "{{time_frame}}"
+      toDay: "{{to_day}}"
+- key: data_points_get_statistics_list
+  name: >-
+    Retrieve statistics about this datapoint for a timeframe grouped by some
+    temporal entity (day/week/month)
+  params:
+  - name: id
+    type: integer
+    description: Id of the datapoint
+  - name: time_frame
+    type: choice
+    values:
+    - today
+    - yesterday
+    - last7
+    - last30
+    - lastmonth
+    - currentmonth
+    - previousmonth
+    - last90
+    - last120
+    - last180
+    - last12months
+    - lastyear
+    - currentyear
+    - beginning
+    - custom
+    description: Timeframe of the request. See list at $timeframeList
+  - name: from_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the starting day (YYYYMMDD)
+  - name: to_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the ending day (YYYYMMDD)
+  - name: group_by
+    type: choice
+    values:
+    - week
+    - month
+    optional: true
+    description: >-
+      The temporal entity you want to group by ("week"/"month"). If unspecified is
+      "day".
+  folder: ClickMeter API/DataPoints
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /datapoints/{{id}}/aggregated/list
+    query:
+      fromDay: "{{from_day}}"
+      groupBy: "{{group_by}}"
+      timeFrame: "{{time_frame}}"
+      toDay: "{{to_day}}"
+  records: /entities
+- key: data_points_patch_favourite
+  name: Fast switch the "favourite" field of a datapoint
+  params:
+  - name: id
+    type: integer
+    description: Id of the datapoint
+  folder: ClickMeter API/DataPoints
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /datapoints/{{id}}/favourite
+- key: data_points_get_hits
+  name: Retrieve the list of events related to this datapoint.
+  params:
+  - name: id
+    type: integer
+    description: Id of the datapoint
+  - name: timeframe
+    type: choice
+    values:
+    - yesterday
+    - last7
+    - last30
+    - lastmonth
+    - currentmonth
+    - previousmonth
+    - last90
+    - last120
+    - last180
+    - custom
+    description: Timeframe of the request. See list at $timeframeList
+  - name: limit
+    type: integer
+    optional: true
+    description: Limit results to this number
+  - name: offset
+    type: text
+    optional: true
+    description: Offset where to start from (it's the lastKey field in the response object)
+  - name: from_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the starting day (YYYYMMDD)
+  - name: to_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the ending day (YYYYMMDD)
+  - name: filter
+    type: choice
+    values:
+    - spiders
+    - uniques
+    - nonuniques
+    - conversions
+    optional: true
+    description: Filter event type ("spiders"/"uniques"/"nonuniques"/"conversions")
+  folder: ClickMeter API/DataPoints
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /datapoints/{{id}}/hits
+    query:
+      filter: "{{filter}}"
+      fromDay: "{{from_day}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      timeframe: "{{timeframe}}"
+      toDay: "{{to_day}}"
+  records: /hits
+- key: data_points_patch_notes
+  name: Fast patch the "notes" field of a datapoint
+  params:
+  - name: id
+    type: integer
+    description: Id of the datapoint
+  - name: body
+    type: json
+    description: "JSON body. Optional: Text."
+  folder: ClickMeter API/DataPoints
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /datapoints/{{id}}/notes
+    body: "{{body}}"
+- key: domains_get
+  name: Retrieve a list of domains
+  params:
+  - name: type
+    type: choice
+    values:
+    - system
+    - go
+    - personal
+    - dedicated
+    optional: true
+    description: >-
+      Type of domain ("system"/"go"/"personal"/"dedicated"). If not specified default
+      is "system"
+  - name: name
+    type: text
+    optional: true
+    description: Filter domains with this anmen
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ClickMeter API/Domains
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /domains
+    query:
+      name: "{{name}}"
+      type: "{{type}}"
+  records: /entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: domains_put
+  name: Create a domain
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom404, customHomepage, id, name, type."
+  folder: ClickMeter API/Domains
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domains
+    body: "{{body}}"
+- key: domains_count
+  name: Retrieve count of domains
+  params:
+  - name: type
+    type: choice
+    values:
+    - system
+    - go
+    - personal
+    - dedicated
+    optional: true
+    description: >-
+      Type of domain ("system"/"go"/"personal"/"dedicated"). If not specified default
+      is "system"
+  - name: name
+    type: text
+    optional: true
+    description: Filter domains with this anmen
+  folder: ClickMeter API/Domains
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /domains/count
+    query:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: get_domains_id
+  name: Get a domain
+  params:
+  - name: id
+    type: integer
+    description: Id of domain
+  folder: ClickMeter API/Domains
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /domains/{{id}}
+- key: domains_update
+  name: Update a domain
+  params:
+  - name: id
+    type: integer
+    description: Id of domain
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom404, customHomepage, id, name, type."
+  folder: ClickMeter API/Domains
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domains/{{id}}
+    body: "{{body}}"
+- key: domains_delete
+  name: Delete a domain
+  params:
+  - name: id
+    type: integer
+    description: Id of domain
+  folder: ClickMeter API/Domains
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /domains/{{id}}
+- key: groups_get
+  name: List of all the groups associated to the user.
+  params:
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    optional: true
+    description: Status of the group
+  - name: tags
+    type: text
+    optional: true
+    description: A comma separated list of tags you want to filter with.
+  - name: text_search
+    type: text
+    optional: true
+    description: Filter fields by this pattern
+  - name: created_after
+    type: text
+    optional: true
+    description: Exclude groups created before this date (YYYYMMDD)
+  - name: created_before
+    type: text
+    optional: true
+    description: Exclude groups created after this date (YYYYMMDD)
+  - name: write
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Write permission
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ClickMeter API/Groups
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /groups
+    query:
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      status: "{{status}}"
+      tags: "{{tags}}"
+      textSearch: "{{text_search}}"
+      write: "{{write}}"
+  records: /entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: groups_put
+  name: Create a group
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: creationDate, deleted, id, isPublic, name, notes, preferred, redirectOnly, tags, writePermited."
+  folder: ClickMeter API/Groups
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups
+    body: "{{body}}"
+- key: groups_get_statistics_aggregated_single
+  name: >-
+    Retrieve statistics about this customer for a timeframe by groups
+    (groups_get_statistics_aggregated_single)
+  params:
+  - name: time_frame
+    type: choice
+    values:
+    - today
+    - yesterday
+    - last7
+    - last30
+    - lastmonth
+    - currentmonth
+    - previousmonth
+    - last90
+    - last120
+    - last180
+    - last12months
+    - lastyear
+    - currentyear
+    - beginning
+    - custom
+    description: Timeframe of the request. See list at $timeframeList
+  - name: from_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the starting day (YYYYMMDD)
+  - name: to_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the ending day (YYYYMMDD)
+  - name: hourly
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If using "yesterday" or "today" timeframe you can ask for the hourly detail
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    optional: true
+    description: Status of group ("deleted"/"active")
+  - name: tag
+    type: text
+    optional: true
+    description: A comma separated list of tags you want to filter with.
+  - name: favourite
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Is the group is marked as favourite
+  folder: ClickMeter API/Groups
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /groups/aggregated
+    query:
+      favourite: "{{favourite}}"
+      fromDay: "{{from_day}}"
+      hourly: "{{hourly}}"
+      status: "{{status}}"
+      tag: "{{tag}}"
+      timeFrame: "{{time_frame}}"
+      toDay: "{{to_day}}"
+- key: groups_get_statistics_all_list
+  name: >-
+    Retrieve statistics about all groups of this customer for a timeframe grouped
+    by some temporal entity (day/week/month)
+  params:
+  - name: time_frame
+    type: choice
+    values:
+    - today
+    - yesterday
+    - last7
+    - last30
+    - lastmonth
+    - currentmonth
+    - previousmonth
+    - last90
+    - last120
+    - last180
+    - last12months
+    - lastyear
+    - currentyear
+    - beginning
+    - custom
+    description: Timeframe of the request. See list at $timeframeList
+  - name: from_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the starting day (YYYYMMDD)
+  - name: to_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the ending day (YYYYMMDD)
+  - name: status
+    type: text
+    optional: true
+    description: Status of group ("deleted"/"active")
+  - name: tag
+    type: text
+    optional: true
+    description: A comma separated list of tags you want to filter with.
+  - name: favourite
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Is the group is marked as favourite
+  - name: group_by
+    type: choice
+    values:
+    - deleted
+    - active
+    optional: true
+    description: >-
+      The temporal entity you want to group by ("week"/"month"). If unspecified is
+      "day".
+  folder: ClickMeter API/Groups
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /groups/aggregated/list
+    query:
+      favourite: "{{favourite}}"
+      fromDay: "{{from_day}}"
+      groupBy: "{{group_by}}"
+      status: "{{status}}"
+      tag: "{{tag}}"
+      timeFrame: "{{time_frame}}"
+      toDay: "{{to_day}}"
+  records: /entities
+- key: groups_count
+  name: Count the groups associated to the user.
+  params:
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    optional: true
+    description: Status of the datapoint
+  - name: tags
+    type: text
+    optional: true
+    description: A comma separated list of tags you want to filter with.
+  - name: text_search
+    type: text
+    optional: true
+    description: Filter fields by this pattern
+  - name: created_after
+    type: text
+    optional: true
+    description: Exclude groups created before this date (YYYYMMDD)
+  - name: created_before
+    type: text
+    optional: true
+    description: Exclude groups created after this date (YYYYMMDD)
+  - name: write
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Write permission
+  folder: ClickMeter API/Groups
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /groups/count
+    query:
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      status: "{{status}}"
+      tags: "{{tags}}"
+      textSearch: "{{text_search}}"
+      write: "{{write}}"
+- key: get_groups_id
+  name: Get a group
+  params:
+  - name: id
+    type: integer
+    description: The id of the group
+  folder: ClickMeter API/Groups
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /groups/{{id}}
+- key: groups_post
+  name: Update a group
+  params:
+  - name: id
+    type: integer
+    description: The id of the group
+  - name: body
+    type: json
+    description: "JSON body. Optional: creationDate, deleted, id, isPublic, name, notes, preferred, redirectOnly, tags, writePermited."
+  folder: ClickMeter API/Groups
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/{{id}}
+    body: "{{body}}"
+- key: groups_delete
+  name: Delete group specified by id
+  params:
+  - name: id
+    type: integer
+    description: Id of the group
+  folder: ClickMeter API/Groups
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/{{id}}
+- key: groups_get_statistics_single
+  name: Retrieve statistics about this group for a timeframe
+  params:
+  - name: id
+    type: integer
+    description: Id of the group
+  - name: time_frame
+    type: choice
+    values:
+    - today
+    - yesterday
+    - last7
+    - last30
+    - lastmonth
+    - currentmonth
+    - previousmonth
+    - last90
+    - last120
+    - last180
+    - last12months
+    - lastyear
+    - currentyear
+    - beginning
+    - custom
+    description: Timeframe of the request. See list at $timeframeList
+  - name: from_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the starting day (YYYYMMDD)
+  - name: to_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the ending day (YYYYMMDD)
+  - name: hourly
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If using "yesterday" or "today" timeframe you can ask for the hourly detail
+  folder: ClickMeter API/Groups
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /groups/{{id}}/aggregated
+    query:
+      fromDay: "{{from_day}}"
+      hourly: "{{hourly}}"
+      timeFrame: "{{time_frame}}"
+      toDay: "{{to_day}}"
+- key: groups_get_statistics_list
+  name: >-
+    Retrieve statistics about this group for a timeframe grouped by some temporal
+    entity (day/week/month)
+  params:
+  - name: id
+    type: integer
+    description: Id of the group
+  - name: time_frame
+    type: choice
+    values:
+    - today
+    - yesterday
+    - last7
+    - last30
+    - lastmonth
+    - currentmonth
+    - previousmonth
+    - last90
+    - last120
+    - last180
+    - last12months
+    - lastyear
+    - currentyear
+    - beginning
+    - custom
+    description: Timeframe of the request. See list at $timeframeList
+  - name: from_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the starting day (YYYYMMDD)
+  - name: to_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the ending day (YYYYMMDD)
+  - name: group_by
+    type: choice
+    values:
+    - week
+    - month
+    optional: true
+    description: >-
+      The temporal entity you want to group by ("week"/"month"). If unspecified is
+      "day".
+  folder: ClickMeter API/Groups
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /groups/{{id}}/aggregated/list
+    query:
+      fromDay: "{{from_day}}"
+      groupBy: "{{group_by}}"
+      timeFrame: "{{time_frame}}"
+      toDay: "{{to_day}}"
+  records: /entities
+- key: groups_get_datapoints_summary
+  name: >-
+    Retrieve statistics about a subset of datapoints for a timeframe with
+    datapoints data (groups_get_datapoints_summary)
+  params:
+  - name: id
+    type: integer
+    description: Filter by this group id
+  - name: time_frame
+    type: choice
+    values:
+    - today
+    - yesterday
+    - last7
+    - last30
+    - lastmonth
+    - currentmonth
+    - previousmonth
+    - last90
+    - last120
+    - last180
+    - last12months
+    - lastyear
+    - currentyear
+    - beginning
+    - custom
+    description: Timeframe of the request. See list at $timeframeList
+  - name: type
+    type: choice
+    values:
+    - tp
+    - tl
+    optional: true
+    description: Type of datapoint ("tl"/"tp")
+  - name: from_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the starting day (YYYYMMDD)
+  - name: to_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the ending day (YYYYMMDD)
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    optional: true
+    description: Status of datapoint ("deleted"/"active"/"paused"/"spam")
+  - name: tag
+    type: text
+    optional: true
+    description: A comma separated list of tags you want to filter with.
+  - name: favourite
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Is the datapoint marked as favourite
+  - name: sort_by
+    type: text
+    optional: true
+    description: Field to sort by
+  - name: sort_direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Direction of sort "asc" or "desc"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ClickMeter API/Groups
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /groups/{{id}}/aggregated/summary
+    query:
+      favourite: "{{favourite}}"
+      fromDay: "{{from_day}}"
+      sortBy: "{{sort_by}}"
+      sortDirection: "{{sort_direction}}"
+      status: "{{status}}"
+      tag: "{{tag}}"
+      timeFrame: "{{time_frame}}"
+      toDay: "{{to_day}}"
+      type: "{{type}}"
+  records: /result
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: groups_get_datapoints
+  name: List of all the datapoints associated to the user in this group.
+  params:
+  - name: id
+    type: integer
+    description: Id of the group
+  - name: type
+    type: choice
+    values:
+    - tp
+    - tl
+    optional: true
+    description: Type of the datapoint ("tp"/"tl")
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    - paused
+    - spam
+    optional: true
+    description: Status of the datapoint
+  - name: tags
+    type: text
+    optional: true
+    description: A comma separated list of tags you want to filter with.
+  - name: text_search
+    type: text
+    optional: true
+    description: Filter fields by this pattern
+  - name: only_favorites
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter fields by favourite status
+  - name: sort_by
+    type: text
+    optional: true
+    description: Field to sort by
+  - name: sort_direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Direction of sort "asc" or "desc"
+  - name: created_after
+    type: text
+    optional: true
+    description: Exclude datapoints created before this date (YYYYMMDD)
+  - name: created_before
+    type: text
+    optional: true
+    description: Exclude datapoints created after this date (YYYYMMDD)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ClickMeter API/Groups
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /groups/{{id}}/datapoints
+    query:
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      onlyFavorites: "{{only_favorites}}"
+      sortBy: "{{sort_by}}"
+      sortDirection: "{{sort_direction}}"
+      status: "{{status}}"
+      tags: "{{tags}}"
+      textSearch: "{{text_search}}"
+      type: "{{type}}"
+  records: /entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: groups_put_datapoint
+  name: Create a datapoint in this group
+  params:
+  - name: id
+    type: integer
+    description: The id of the group
+  - name: body
+    type: json
+    description: "JSON body. Optional: creationDate, encodeIp, fifthConversionId, fifthConversionName, firstConversionId, firstConversionName, fourthConversionId, fourthConversionName, groupId, groupName, id, isPublic, isSecured, lightTracking, name, notes, preferred, redirectOnly, secondConversionId, secondConversionName, status, tags, thirdConversionId, thirdConversionName, title, trackingCode, type, typeTL, typeTP, writePermited."
+  folder: ClickMeter API/Groups
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/{{id}}/datapoints
+    body: "{{body}}"
+- key: groups_get_datapoints_count
+  name: Count the datapoints associated to the user in this group.
+  params:
+  - name: id
+    type: integer
+    description: Id of the group
+  - name: type
+    type: choice
+    values:
+    - tp
+    - tl
+    optional: true
+    description: Type of the datapoint ("tp"/"tl")
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    - paused
+    - spam
+    optional: true
+    description: Status of the datapoint
+  - name: tags
+    type: text
+    optional: true
+    description: A comma separated list of tags you want to filter with.
+  - name: text_search
+    type: text
+    optional: true
+    description: Filter fields by this pattern
+  - name: only_favorites
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter fields by favourite status
+  - name: created_after
+    type: text
+    optional: true
+    description: Exclude datapoints created before this date (YYYYMMDD)
+  - name: created_before
+    type: text
+    optional: true
+    description: Exclude datapoints created after this date (YYYYMMDD)
+  folder: ClickMeter API/Groups
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /groups/{{id}}/datapoints/count
+    query:
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      onlyFavorites: "{{only_favorites}}"
+      status: "{{status}}"
+      tags: "{{tags}}"
+      textSearch: "{{text_search}}"
+      type: "{{type}}"
+- key: groups_patch_favourite
+  name: Fast switch the "favourite" field of a group
+  params:
+  - name: id
+    type: integer
+    description: Id of the group
+  folder: ClickMeter API/Groups
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /groups/{{id}}/favourite
+- key: groups_get_hits
+  name: Retrieve the list of events related to this group.
+  params:
+  - name: id
+    type: integer
+    description: Id of the group
+  - name: timeframe
+    type: choice
+    values:
+    - yesterday
+    - last7
+    - last30
+    - lastmonth
+    - currentmonth
+    - previousmonth
+    - last90
+    - last120
+    - last180
+    - custom
+    description: Timeframe of the request. See list at $timeframeList
+  - name: limit
+    type: integer
+    optional: true
+    description: Limit results to this number
+  - name: offset
+    type: text
+    optional: true
+    description: Offset where to start from (it's the lastKey field in the response object)
+  - name: from_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the starting day (YYYYMMDD)
+  - name: to_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the ending day (YYYYMMDD)
+  - name: filter
+    type: choice
+    values:
+    - spiders
+    - uniques
+    - nonuniques
+    - conversions
+    optional: true
+    description: Filter event type ("spiders"/"uniques"/"nonuniques"/"conversions")
+  folder: ClickMeter API/Groups
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /groups/{{id}}/hits
+    query:
+      filter: "{{filter}}"
+      fromDay: "{{from_day}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      timeframe: "{{timeframe}}"
+      toDay: "{{to_day}}"
+  records: /hits
+- key: groups_patch_notes
+  name: Fast patch the "notes" field of a group
+  params:
+  - name: id
+    type: integer
+    description: Id of the group
+  - name: body
+    type: json
+    description: "JSON body. Optional: Text."
+  folder: ClickMeter API/Groups
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /groups/{{id}}/notes
+    body: "{{body}}"
+- key: hits_get_hits
+  name: Retrieve the list of events related to this account.
+  params:
+  - name: timeframe
+    type: choice
+    values:
+    - yesterday
+    - last7
+    - last30
+    - lastmonth
+    - currentmonth
+    - previousmonth
+    - last90
+    - last120
+    - last180
+    - custom
+    description: Timeframe of the request. See list at $timeframeList
+  - name: limit
+    type: integer
+    optional: true
+    description: Limit results to this number
+  - name: offset
+    type: text
+    optional: true
+    description: Offset where to start from (it's the lastKey field in the response object)
+  - name: from_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the starting day (YYYYMMDD)
+  - name: to_day
+    type: text
+    optional: true
+    description: If using a "custom" timeFrame you can specify the ending day (YYYYMMDD)
+  - name: filter
+    type: choice
+    values:
+    - spiders
+    - uniques
+    - nonuniques
+    - conversions
+    optional: true
+    description: Filter event type ("spiders"/"uniques"/"nonuniques"/"conversions")
+  folder: ClickMeter API/Hits
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /hits
+    query:
+      filter: "{{filter}}"
+      fromDay: "{{from_day}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      timeframe: "{{timeframe}}"
+      toDay: "{{to_day}}"
+  records: /hits
+- key: me_get_me
+  name: Retrieve current account data (me_get_me)
+  folder: ClickMeter API/Me
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /me
+- key: me_get_me_plan
+  name: Retrieve current account plan (me_get_me_plan)
+  folder: ClickMeter API/Me
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /me/plan
+- key: retargeting_get
+  name: List of all the retargeting scripts associated to the user
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ClickMeter API/Retargeting
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /retargeting
+  records: /entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: retargeting_put
+  name: Creates a retargeting script
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, script."
+  folder: ClickMeter API/Retargeting
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /retargeting
+    body: "{{body}}"
+- key: retargeting_count
+  name: Retrieve count of retargeting scripts
+  folder: ClickMeter API/Retargeting
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /retargeting/count
+- key: get_retargeting_id
+  name: Get a retargeting script object
+  params:
+  - name: id
+    type: integer
+    description: The id of the retargeting script
+  folder: ClickMeter API/Retargeting
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /retargeting/{{id}}
+- key: retargeting_post
+  name: Updates a retargeting script
+  params:
+  - name: id
+    type: integer
+    description: The id of the retargeting script
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, script."
+  folder: ClickMeter API/Retargeting
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /retargeting/{{id}}
+    body: "{{body}}"
+- key: retargeting_delete
+  name: Deletes a retargeting script (and remove associations)
+  params:
+  - name: id
+    type: integer
+    description: The id of the retargeting script
+  folder: ClickMeter API/Retargeting
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /retargeting/{{id}}
+- key: retargeting_get_datapoints
+  name: List of all the datapoints associated to the retargeting script.
+  params:
+  - name: id
+    type: integer
+    description: Id of the retargeting script
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    - paused
+    - spam
+    optional: true
+    description: Status of the datapoint
+  - name: tags
+    type: text
+    optional: true
+    description: A comma separated list of tags you want to filter with.
+  - name: text_search
+    type: text
+    optional: true
+    description: Filter fields by this pattern
+  - name: only_favorites
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter fields by favourite status
+  - name: sort_by
+    type: text
+    optional: true
+    description: Field to sort by
+  - name: sort_direction
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Direction of sort "asc" or "desc"
+  - name: created_after
+    type: text
+    optional: true
+    description: Exclude datapoints created before this date (YYYYMMDD)
+  - name: created_before
+    type: text
+    optional: true
+    description: Exclude datapoints created after this date (YYYYMMDD)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ClickMeter API/Retargeting
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /retargeting/{{id}}/datapoints
+    query:
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      onlyFavorites: "{{only_favorites}}"
+      sortBy: "{{sort_by}}"
+      sortDirection: "{{sort_direction}}"
+      status: "{{status}}"
+      tags: "{{tags}}"
+      textSearch: "{{text_search}}"
+  records: /entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: retargeting_get_datapoints_count
+  name: Count the datapoints associated to the retargeting script.
+  params:
+  - name: id
+    type: integer
+    description: Id of the group
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    - paused
+    - spam
+    optional: true
+    description: Status of the datapoint
+  - name: tags
+    type: text
+    optional: true
+    description: A comma separated list of tags you want to filter with.
+  - name: text_search
+    type: text
+    optional: true
+    description: Filter fields by this pattern
+  - name: only_favorites
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter fields by favourite status
+  - name: created_after
+    type: text
+    optional: true
+    description: Exclude datapoints created before this date (YYYYMMDD)
+  - name: created_before
+    type: text
+    optional: true
+    description: Exclude datapoints created after this date (YYYYMMDD)
+  folder: ClickMeter API/Retargeting
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /retargeting/{{id}}/datapoints/count
+    query:
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      onlyFavorites: "{{only_favorites}}"
+      status: "{{status}}"
+      tags: "{{tags}}"
+      textSearch: "{{text_search}}"
+- key: tags_get
+  name: List of all the groups associated to the user filtered by this tag.
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Name of the tag
+  - name: datapoints
+    type: text
+    optional: true
+    description: Comma separated list of datapoints id to filter by
+  - name: groups
+    type: text
+    optional: true
+    description: Comma separated list of groups id to filter by
+  - name: type
+    type: choice
+    values:
+    - tp
+    - tl
+    - dp
+    - gr
+    optional: true
+    description: Type of entity related to the tag
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ClickMeter API/Tags
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /tags
+    query:
+      datapoints: "{{datapoints}}"
+      groups: "{{groups}}"
+      name: "{{name}}"
+      type: "{{type}}"
+  records: /entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: tags_put
+  name: Create a tag
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: datapoints, groups, id, name."
+  folder: ClickMeter API/Tags
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags
+    body: "{{body}}"
+- key: tags_count
+  name: List of all the groups associated to the user filtered by this tag. (tags_count)
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Name of the tag
+  - name: datapoints
+    type: text
+    optional: true
+    description: Comma separated list of datapoints id to filter by
+  - name: groups
+    type: text
+    optional: true
+    description: Comma separated list of groups id to filter by
+  - name: type
+    type: choice
+    values:
+    - tp
+    - tl
+    - dp
+    - gr
+    optional: true
+    description: Type of entity related to the tag
+  folder: ClickMeter API/Tags
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /tags/count
+    query:
+      datapoints: "{{datapoints}}"
+      groups: "{{groups}}"
+      name: "{{name}}"
+      type: "{{type}}"
+- key: get_tags_tag_id
+  name: Retrieve a tag
+  params:
+  - name: tag_id
+    type: integer
+    description: Id of the tag
+  folder: ClickMeter API/Tags
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /tags/{{tag_id}}
+- key: tags_delete
+  name: Delete a tag
+  params:
+  - name: tag_id
+    type: integer
+    description: Id of the tag
+  folder: ClickMeter API/Tags
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tags/{{tag_id}}
+- key: tags_get_datapoints
+  name: List of all the datapoints associated to the user filtered by this tag
+  params:
+  - name: tag_id
+    type: integer
+    description: Id of the tag.
+  - name: type
+    type: choice
+    values:
+    - tp
+    - tl
+    optional: true
+    description: Type of the datapoint ("tp"/"tl")
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    - paused
+    - spam
+    optional: true
+    description: Status of the datapoint
+  - name: text_search
+    type: text
+    optional: true
+    description: Filter fields by this pattern
+  - name: created_after
+    type: text
+    optional: true
+    description: Exclude datapoints created before this date (YYYYMMDD)
+  - name: created_before
+    type: text
+    optional: true
+    description: Exclude datapoints created after this date (YYYYMMDD)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ClickMeter API/Tags
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /tags/{{tag_id}}/datapoints
+    query:
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      status: "{{status}}"
+      textSearch: "{{text_search}}"
+      type: "{{type}}"
+  records: /entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: tags_delete_related_datapoints
+  name: Delete the association of this tag with all datapoints
+  params:
+  - name: tag_id
+    type: integer
+    description: Id of the tag
+  folder: ClickMeter API/Tags
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tags/{{tag_id}}/datapoints
+- key: tags_get_datapoints_count
+  name: Count the datapoints associated to the user filtered by this tag
+  params:
+  - name: tag_id
+    type: integer
+    description: Id of the tag.
+  - name: type
+    type: choice
+    values:
+    - tp
+    - tl
+    optional: true
+    description: Type of the datapoint ("tp"/"tl")
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    - paused
+    - spam
+    optional: true
+    description: Status of the datapoint
+  - name: text_search
+    type: text
+    optional: true
+    description: Filter fields by this pattern
+  - name: created_after
+    type: text
+    optional: true
+    description: Exclude datapoints created before this date (YYYYMMDD)
+  - name: created_before
+    type: text
+    optional: true
+    description: Exclude datapoints created after this date (YYYYMMDD)
+  folder: ClickMeter API/Tags
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /tags/{{tag_id}}/datapoints/count
+    query:
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      status: "{{status}}"
+      textSearch: "{{text_search}}"
+      type: "{{type}}"
+- key: tags_patch_data_point
+  name: Associate/Deassociate a tag with a datapoint
+  params:
+  - name: tag_id
+    type: integer
+    description: Id of the tag
+  - name: body
+    type: json
+    description: "JSON body. Optional: Action, Id."
+  folder: ClickMeter API/Tags
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tags/{{tag_id}}/datapoints/patch
+    body: "{{body}}"
+- key: tags_get_groups
+  name: >-
+    List of all the groups associated to the user filtered by this tag.
+    (tags_get_groups)
+  params:
+  - name: tag_id
+    type: integer
+    description: Id of the tag.
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    optional: true
+    description: Status of the datapoint
+  - name: text_search
+    type: text
+    optional: true
+    description: Filter fields by this pattern
+  - name: created_after
+    type: text
+    optional: true
+    description: Exclude groups created before this date (YYYYMMDD)
+  - name: created_before
+    type: text
+    optional: true
+    description: Exclude groups created after this date (YYYYMMDD)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ClickMeter API/Tags
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /tags/{{tag_id}}/groups
+    query:
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      status: "{{status}}"
+      textSearch: "{{text_search}}"
+  records: /entities
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: tags_delete_related_groups
+  name: Delete the association of this tag with all groups
+  params:
+  - name: tag_id
+    type: integer
+    description: Id of the tag
+  folder: ClickMeter API/Tags
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tags/{{tag_id}}/groups
+- key: tags_get_groups_count
+  name: Count the groups associated to the user filtered by this tag
+  params:
+  - name: tag_id
+    type: integer
+    description: Id of the tag.
+  - name: status
+    type: choice
+    values:
+    - deleted
+    - active
+    optional: true
+    description: Status of the datapoint
+  - name: text_search
+    type: text
+    optional: true
+    description: Filter fields by this pattern
+  - name: created_after
+    type: text
+    optional: true
+    description: Exclude groups created before this date (YYYYMMDD)
+  - name: created_before
+    type: text
+    optional: true
+    description: Exclude groups created after this date (YYYYMMDD)
+  folder: ClickMeter API/Tags
+  connector: clickmeter_com
+  kind: http
+  request:
+    method: get
+    path: /tags/{{tag_id}}/groups/count
+    query:
+      createdAfter: "{{created_after}}"
+      createdBefore: "{{created_before}}"
+      status: "{{status}}"
+      textSearch: "{{text_search}}"
+- key: tags_patch_group
+  name: Associate/Deassociate a tag with a group
+  params:
+  - name: tag_id
+    type: integer
+    description: Id of the tag
+  - name: body
+    type: json
+    description: "JSON body. Optional: Action, Id."
+  folder: ClickMeter API/Tags
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tags/{{tag_id}}/groups/patch
+    body: "{{body}}"
+- key: tags_patch_tag_name
+  name: Fast patch a tag name
+  params:
+  - name: tag_id
+    type: integer
+    description: Id of the tag
+  - name: body
+    type: json
+    description: "JSON body. Optional: Text."
+  folder: ClickMeter API/Tags
+  connector: clickmeter_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tags/{{tag_id}}/name
+    body: "{{body}}"

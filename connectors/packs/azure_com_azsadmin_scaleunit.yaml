@@ -1,0 +1,141 @@
+key: azure_com_azsadmin_scaleunit
+name: azure.com:azsadmin-ScaleUnit
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_scaleunit
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: scale_units_list
+  name: ScaleUnits_List
+  description: Returns a list of all scale units at a location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/ScaleUnits
+  connector: azure_com_azsadmin_scaleunit
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/scaleUnits
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: scale_units_get
+  name: ScaleUnits_Get
+  description: Returns the requested scale unit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: scale_unit
+    type: text
+    description: Name of the scale units.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/ScaleUnits
+  connector: azure_com_azsadmin_scaleunit
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/scaleUnits/{{scale_unit}}
+    query:
+      api-version: "{{api_version}}"
+- key: scale_units_create_from_json
+  name: ScaleUnits_CreateFromJson
+  description: Add a new scale unit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: scale_unit
+    type: text
+    description: Name of the scale units.
+  - name: body
+    type: json
+    description: "JSON body. Optional: clusterName, infrastructureNetwork, netQosPriority, physicalNodes, softwareBgpAsn, storageNetwork, torSwitchBgpAsn, torSwitchBgpPeerIp."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/ScaleUnits
+  connector: azure_com_azsadmin_scaleunit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/scaleUnits/{{scale_unit}}/createFromJson
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: scale_units_scale_out
+  name: ScaleUnits_ScaleOut
+  description: Scales out a scale unit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: scale_unit
+    type: text
+    description: Name of the scale units.
+  - name: body
+    type: json
+    description: "JSON body. Optional: awaitStorageConvergence, nodeList."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/ScaleUnits
+  connector: azure_com_azsadmin_scaleunit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/scaleUnits/{{scale_unit}}/scaleOut
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

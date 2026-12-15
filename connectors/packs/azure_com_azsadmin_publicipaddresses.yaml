@@ -1,0 +1,35 @@
+key: azure_com_azsadmin_publicipaddresses
+name: azure.com:azsadmin-PublicIpAddresses
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_publicipaddresses
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: public_ipaddresses_list
+  name: PublicIPAddresses_List
+  description: List of public ip addresses.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: NetworkAdminManagementClient/PublicIpAddresses
+  connector: azure_com_azsadmin_publicipaddresses
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network.Admin/adminPublicIpAddresses
+    query:
+      api-version: "{{api_version}}"
+  records: /value

@@ -1,0 +1,58 @@
+key: fungenerators_com_lottery
+name: fungenerators.com:lottery
+version: "0.1.0"
+connectors:
+- name: fungenerators_com_lottery
+  kind: rest
+  host: api.fungenerators.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-Fungenerators-Api-Secret
+queries:
+- key: get_lottery_countries
+  name: get_lottery_countries
+  description: Get the complete list of countries supported in the number generation API.
+  folder: Random Lottery Number generator API/Lottery
+  connector: fungenerators_com_lottery
+  kind: http
+  request:
+    method: get
+    path: /lottery/countries
+- key: get_lottery_draw
+  name: get_lottery_draw
+  description: Generate random draw for a given lottery game.
+  params:
+  - name: game
+    type: text
+    description: Lottery Game Name
+  - name: count
+    type: integer
+    optional: true
+    description: Number of draws (max 5 per request)
+  folder: Random Lottery Number generator API/Lottery
+  connector: fungenerators_com_lottery
+  kind: http
+  request:
+    method: get
+    path: /lottery/draw
+    query:
+      count: "{{count}}"
+      game: "{{game}}"
+- key: get_lottery_supported
+  name: get_lottery_supported
+  description: Get the list of supported lottery games supported in the given country.
+  params:
+  - name: country
+    type: text
+    description: Country Name
+  folder: Random Lottery Number generator API/Lottery
+  connector: fungenerators_com_lottery
+  kind: http
+  request:
+    method: get
+    path: /lottery/supported
+    query:
+      country: "{{country}}"

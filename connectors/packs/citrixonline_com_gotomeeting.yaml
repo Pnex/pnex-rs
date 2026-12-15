@@ -1,0 +1,642 @@
+key: citrixonline_com_gotomeeting
+name: citrixonline.com:gotomeeting
+version: "0.1.0"
+connectors:
+- name: citrixonline_com_gotomeeting
+  kind: rest
+  host: api.citrixonline.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /G2M/rest
+    auth: none
+queries:
+- key: get_groups
+  name: Get groups
+  description: >-
+    List all groups for an account. This API call is only available to users with
+    the admin role.
+  folder: GoToMeeting/Groups
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  request:
+    method: get
+    path: /groups
+- key: get_groups_group_key_attendees
+  name: Get attendees by group
+  description: >-
+    Returns all attendees for all meetings within specified date range held by
+    organizers within the specified group. This API call is only available to users with
+    the admin role. This API call can be used only for groups with maximum 50
+    organizers.
+  params:
+  - name: group_key
+    type: integer
+    description: The key of the group
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: Start of date range, in ISO8601 UTC format, e.g. 2015-07-01T22:00:00Z
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: End of date range, in ISO8601 UTC format, e.g. 2015-07-01T23:00:00Z
+  folder: GoToMeeting/Groups
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_key}}/attendees
+    query:
+      endDate: "{{end_date}}"
+      startDate: "{{start_date}}"
+- key: get_groups_group_key_historical_meetings
+  name: Get historical meetings by group
+  description: "Get historical meetings for the specified group that started within the specified date/time range. This API call is only available to users with the admin role. This API call is restricted to groups with a maximum of 50 organizers. Remark: Meetings which are still ongoing at the time of the request are NOT contained in the result array."
+  params:
+  - name: group_key
+    type: integer
+    description: The key of the group
+  - name: start_date
+    type: timestamp
+    description: Required start of date range, in ISO8601 UTC format, e.g. 2015-07-01T22:00:00Z
+  - name: end_date
+    type: timestamp
+    description: Required end of date range, in ISO8601 UTC format, e.g. 2015-07-01T23:00:00Z
+  folder: GoToMeeting/Groups
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_key}}/historicalMeetings
+    query:
+      endDate: "{{end_date}}"
+      startDate: "{{start_date}}"
+- key: get_groups_group_key_meetings
+  name: "DEPRECATED: Get historical meetings by group"
+  description: "DEPRECATED: Please use the new API calls 'Get historical meetings by group' and 'Get upcoming meetings by group'. Get meetings for a specified group. Additional filters can be used to view only meetings within a specified date range. This API call is only available to users with the admin role."
+  params:
+  - name: group_key
+    type: integer
+    description: The key of the group
+  - name: history
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: When 'true', returns all past meetings within date range
+  - name: start_date
+    type: timestamp
+    description: >-
+      If history=true, required start of date range, in ISO8601 UTC format, e.g.
+      2015-07-01T22:00:00Z
+  - name: end_date
+    type: timestamp
+    description: >-
+      If history=true, required end of date range, in ISO8601 UTC format, e.g.
+      2015-07-01T23:00:00Z
+  folder: GoToMeeting/Groups
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_key}}/meetings
+    query:
+      endDate: "{{end_date}}"
+      history: "{{history}}"
+      startDate: "{{start_date}}"
+- key: get_groups_group_key_organizers
+  name: Get organizers by group
+  description: >-
+    Returns all the organizers within a specific group. This API call is only
+    available to users with the admin role.
+  params:
+  - name: group_key
+    type: integer
+    description: The key of the group
+  folder: GoToMeeting/Groups
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_key}}/organizers
+- key: post_groups_group_key_organizers
+  name: Create organizer in group
+  description: >-
+    Creates a new organizer and sends an email to the email address defined in
+    request. This API call is only available to users with the admin role. You may also
+    pass 'G2W' or 'G2T' or 'OPENVOICE' as productType variables, creating organizers
+    for those products. A G2W or G2T organizer will also have access to G2M.
+  params:
+  - name: group_key
+    type: integer
+    description: The key of the group
+  - name: first_name
+    type: text
+    description: The first name of the organizer
+  - name: last_name
+    type: text
+    description: The surname of the organizer
+  - name: organizer_email
+    type: text
+    description: The email address of the organizer
+  - name: product_type
+    type: choice
+    values:
+    - G2M
+    - G2T
+    - G2W
+    - OPENVOICE
+    description: >-
+      The products the organizer has access to, can be 'G2M', 'G2W', 'G2T' or
+      'OPENVOICE'
+  folder: GoToMeeting/Groups
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/{{group_key}}/organizers
+    body:
+      firstName: "{{first_name}}"
+      lastName: "{{last_name}}"
+      organizerEmail: "{{organizer_email}}"
+      productType: "{{product_type}}"
+- key: get_groups_group_key_upcoming_meetings
+  name: Get upcoming meetings by group
+  description: >-
+    Get upcoming meetings for a specified group. This API call is only available to
+    users with the admin role. This API call can be used only for groups with
+    maximum 50 organizers.
+  params:
+  - name: group_key
+    type: integer
+    description: The key of the group
+  folder: GoToMeeting/Groups
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_key}}/upcomingMeetings
+- key: get_historical_meetings
+  name: Get historical meetings
+  description: "Get historical meetings for the currently authenticated organizer that started within the specified date/time range. Remark: Meetings which are still ongoing at the time of the request are NOT contained in the result array."
+  params:
+  - name: start_date
+    type: timestamp
+    description: Required start of date range, in ISO8601 UTC format, e.g. 2015-07-01T22:00:00Z
+  - name: end_date
+    type: timestamp
+    description: Required end of date range, in ISO8601 UTC format, e.g. 2015-07-01T23:00:00Z
+  folder: GoToMeeting/Meetings
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  request:
+    method: get
+    path: /historicalMeetings
+    query:
+      endDate: "{{end_date}}"
+      startDate: "{{start_date}}"
+- key: get_meetings
+  name: "DEPRECATED: Get historical meetings"
+  description: "DEPRECATED: Please use the new API calls 'Get historical meetings' and 'Get upcoming meetings'. Gets historical meetings for the current authenticated organizer. Requires date range for filtering results to only meetings within specified dates. History searches will contain the parameter 'meetingInstanceKey' which is used in conjunction with the call 'Get Attendees by Meeting' to get attendee information for a past meeting."
+  params:
+  - name: history
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: When 'true', returns all past meetings within date range
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: >-
+      If history=true, required start of date range, in ISO8601 UTC format, e.g.
+      2015-07-01T22:00:00Z
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: >-
+      If history=true, required end of date range, in ISO8601 UTC format, e.g.
+      2015-07-01T23:00:00Z
+  folder: GoToMeeting/Meetings
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  request:
+    method: get
+    path: /meetings
+    query:
+      endDate: "{{end_date}}"
+      history: "{{history}}"
+      startDate: "{{start_date}}"
+- key: post_meetings
+  name: Create meeting
+  description: Create a new meeting based on the parameters specified.
+  params:
+  - name: conferencecallinfo
+    type: text
+    description: "A required string. Can be one of the following options: <br>PSTN (PSTN only), <br>Free (PSTN and VoIP), <br>Hybrid, (PSTN and VoIP), <br>Private (you provide numbers and access code), or <br>VoIP (VoIP only). <br>You may also enter plain text for numbers and access codes with a limit of 255 charact…"
+  - name: endtime
+    type: timestamp
+    description: >-
+      The ending time of the meeting. Required ISO8601 UTC string, e.g.
+      2015-07-01T23:00:00Z
+  - name: meetingtype
+    type: choice
+    values:
+    - immediate
+    - recurring
+    - scheduled
+    description: The meeting type
+  - name: passwordrequired
+    type: json
+    description: Indicates whether a password is required to join the meeting. Required parameter
+  - name: starttime
+    type: timestamp
+    description: >-
+      The starting time of the meeting. Required ISO8601 UTC string, e.g.
+      2015-07-01T22:00:00Z
+  - name: subject
+    type: text
+    description: >-
+      The subject of the meeting. 100 characters maximum. The characters '&gt;' and
+      '&lt;' have to be replaced with the corresponding html character code (&amp;gt;
+      for &#39;&gt;&#39; and &amp;lt; for &#39;&lt;&#39;)
+  - name: timezonekey
+    type: text
+    description: DEPRECATED. Must be provided and set to empty string ''
+  folder: GoToMeeting/Meetings
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /meetings
+    body:
+      conferencecallinfo: "{{conferencecallinfo}}"
+      endtime: "{{endtime}}"
+      meetingtype: "{{meetingtype}}"
+      passwordrequired: "{{passwordrequired}}"
+      starttime: "{{starttime}}"
+      subject: "{{subject}}"
+      timezonekey: "{{timezonekey}}"
+- key: get_meetings_meeting_id
+  name: Get meeting
+  description: Returns the meeting details for the specified meeting.
+  params:
+  - name: meeting_id
+    type: integer
+    description: The meeting ID
+  folder: GoToMeeting/Meetings
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  request:
+    method: get
+    path: /meetings/{{meeting_id}}
+- key: put_meetings_meeting_id
+  name: Update meeting
+  description: Updates an existing meeting specified by meetingId.
+  params:
+  - name: meeting_id
+    type: integer
+    description: The meeting ID
+  - name: conferencecallinfo
+    type: text
+    description: "A required string. Can be one of the following options: <br>PSTN (PSTN only), <br>Free (PSTN and VoIP), <br>Hybrid, (PSTN and VoIP), <br>Private (you provide numbers and access code), or <br>VoIP (VoIP only). <br>You may also enter plain text for numbers and access codes with a limit of 255 charact…"
+  - name: endtime
+    type: timestamp
+    description: >-
+      The ending time of the meeting. A required ISO8601 UTC string, e.g.
+      2015-07-01T22:00:00Z
+  - name: meetingtype
+    type: choice
+    values:
+    - immediate
+    - recurring
+    - scheduled
+    description: The meeting type
+  - name: passwordrequired
+    type: json
+    description: Indicates whether a password is required to join the meeting. Required parameter
+  - name: starttime
+    type: timestamp
+    description: >-
+      The starting time of the meeting. A required ISO8601 UTC string, e.g.
+      2015-07-01T22:00:00Z
+  - name: subject
+    type: text
+    description: >-
+      A description of the meeting. 100 characters maximum. The characters '&gt;' and
+      '&lt;' have to be replaced with the corresponding html character code (&amp;gt;
+      for &#39;&gt;&#39; and &amp;lt; for &#39;&lt;&#39;)
+  - name: timezonekey
+    type: text
+    description: DEPRECATED. Must be provided and set to empty string ''
+  folder: GoToMeeting/Meetings
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /meetings/{{meeting_id}}
+    body:
+      conferencecallinfo: "{{conferencecallinfo}}"
+      endtime: "{{endtime}}"
+      meetingtype: "{{meetingtype}}"
+      passwordrequired: "{{passwordrequired}}"
+      starttime: "{{starttime}}"
+      subject: "{{subject}}"
+      timezonekey: "{{timezonekey}}"
+- key: delete_meetings_meeting_id
+  name: Delete meeting
+  description: Deletes the meeting identified by the meetingId.
+  params:
+  - name: meeting_id
+    type: integer
+    description: The meeting ID
+  folder: GoToMeeting/Meetings
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /meetings/{{meeting_id}}
+- key: get_meetings_meeting_id_attendees
+  name: Get attendees by meeting
+  description: >-
+    List all attendees for specified meetingId of historical meeting. The
+    historical meetings can be fetched using 'Get historical meetings', 'Get historical
+    meetings by organizer', and 'Get historical meetings by group'. For users with the
+    admin role this call returns attendees for any meeting. For any other user the call
+    will return attendees for meetings on which the user is a valid organizer.
+  params:
+  - name: meeting_id
+    type: integer
+    description: The meeting ID
+  folder: GoToMeeting/Meetings
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  request:
+    method: get
+    path: /meetings/{{meeting_id}}/attendees
+- key: get_meetings_meeting_id_start
+  name: Start meeting
+  description: >-
+    Returns a host URL that can be used to start a meeting. When this URL is opened
+    in a web browser, the GoToMeeting client will be downloaded and launched and the
+    meeting will start. The end user is not required to login to a client.
+  params:
+  - name: meeting_id
+    type: integer
+    description: The meeting ID
+  folder: GoToMeeting/Meetings
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  request:
+    method: get
+    path: /meetings/{{meeting_id}}/start
+- key: get_organizers
+  name: Get organizer by email / Get all organizers
+  description: >-
+    Gets the individual organizer specified by the organizer's email address. If an
+    email address is not specified, all organizers are returned. This API call is
+    only available to users with the admin role.
+  params:
+  - name: email
+    type: text
+    optional: true
+    description: The email address of the organizer
+  folder: GoToMeeting/Organizers
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  request:
+    method: get
+    path: /organizers
+    query:
+      email: "{{email}}"
+- key: post_organizers
+  name: Create organizer
+  description: >-
+    Creates a new organizer and sends an email to the email address defined in the
+    request. This API call is only available to users with the admin role. You may
+    also pass 'G2W' or 'G2T' or 'OPENVOICE' as productType variables, creating
+    organizers for those products. A G2W or G2T organizer will also have access to G2M.
+  params:
+  - name: first_name
+    type: text
+    description: The first name of the organizer
+  - name: last_name
+    type: text
+    description: The surname of the organizer
+  - name: organizer_email
+    type: text
+    description: The email address of the organizer
+  - name: product_type
+    type: choice
+    values:
+    - G2M
+    - G2T
+    - G2W
+    - OPENVOICE
+    description: >-
+      The products the organizer has access to, can be 'G2M', 'G2W', 'G2T' or
+      'OPENVOICE'
+  folder: GoToMeeting/Organizers
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /organizers
+    body:
+      firstName: "{{first_name}}"
+      lastName: "{{last_name}}"
+      organizerEmail: "{{organizer_email}}"
+      productType: "{{product_type}}"
+- key: delete_organizers
+  name: Delete organizer by email
+  description: >-
+    Deletes the individual organizer specified by the email address. This API call
+    is only available to users with the admin role.
+  params:
+  - name: email
+    type: text
+    description: The email address of the organizer
+  folder: GoToMeeting/Organizers
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organizers
+    query:
+      email: "{{email}}"
+- key: get_organizers_organizer_key
+  name: Get organizer
+  description: >-
+    Returns the individual organizer specified by the key. This API call is only
+    available to users with the admin role. Non-admin users can only make this call for
+    their own organizerKey.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  folder: GoToMeeting/Organizers
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}
+- key: put_organizers_organizer_key
+  name: Update organizer
+  description: >-
+    Updates the products of the specified organizer. To add a product (G2M, G2W,
+    G2T, OPENVOICE) for the organizer, the call must be sent once for each product you
+    want to add. To remove all products for the organizer, set status to 'suspended'.
+    The call is limited to users with the admin role.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: body
+    type: json
+    description: "JSON body. Optional: productType, status."
+  folder: GoToMeeting/Organizers
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /organizers/{{organizer_key}}
+    body: "{{body}}"
+- key: delete_organizers_organizer_key
+  name: Delete organizer
+  description: >-
+    Deletes the individual organizer specified by the organizer key. This API call
+    is only available to users with the admin role.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  folder: GoToMeeting/Organizers
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /organizers/{{organizer_key}}
+- key: get_organizers_organizer_key_attendees
+  name: Get attendees by organizer
+  description: >-
+    Lists all attendees for all meetings within a specified date range for a
+    specified organizer. This API call is only available to users with the admin role.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: start_date
+    type: timestamp
+    description: A required start of date range in ISO8601 UTC format, e.g. 2015-07-01T22:00:00Z
+  - name: end_date
+    type: timestamp
+    description: A required end of date range in ISO8601 UTC format, e.g. 2015-07-01T23:00:00Z
+  folder: GoToMeeting/Organizers
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/attendees
+    query:
+      endDate: "{{end_date}}"
+      startDate: "{{start_date}}"
+- key: get_organizers_organizer_key_historical_meetings
+  name: Get historical meetings by organizer
+  description: "Get historical meetings for the specified organizer that started within the specified date/time range. Remark: Meetings which are still ongoing at the time of the request are NOT contained in the result array."
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: start_date
+    type: timestamp
+    description: Required start of date range, in ISO8601 UTC format, e.g. 2015-07-01T22:00:00Z
+  - name: end_date
+    type: timestamp
+    description: Required end of date range, in ISO8601 UTC format, e.g. 2015-07-01T23:00:00Z
+  folder: GoToMeeting/Organizers
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/historicalMeetings
+    query:
+      endDate: "{{end_date}}"
+      startDate: "{{start_date}}"
+- key: get_organizers_organizer_key_meetings
+  name: "DEPRECATED: Get meetings by organizer"
+  description: "DEPRECATED: Please use the new API calls 'Get historical meetings by organizer' and 'Get upcoming meetings by organizer'. Gets future (scheduled) or past (history) meetings for a specified organizer. Include 'history=true' and the past start and end dates in the URL to retrieve past meetings. Enter 'scheduled=true' (without dates) to get scheduled meetings."
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  - name: scheduled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: When 'true', returns all future meetings. Date range not supported.
+  - name: history
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: When 'true', returns all past meetings within date range
+  - name: start_date
+    type: timestamp
+    optional: true
+    description: >-
+      If history is 'true', required start of date range, in ISO8601 UTC format, e.g.
+      2015-07-01T22:00:00Z
+  - name: end_date
+    type: timestamp
+    optional: true
+    description: >-
+      If history is 'true', required end of date range, in ISO8601 UTC format, e.g.
+      2015-07-01T23:00:00Z
+  folder: GoToMeeting/Organizers
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/meetings
+    query:
+      endDate: "{{end_date}}"
+      history: "{{history}}"
+      scheduled: "{{scheduled}}"
+      startDate: "{{start_date}}"
+- key: get_organizers_organizer_key_upcoming_meetings
+  name: Get upcoming meetings by organizer
+  description: >-
+    Get upcoming meetings for a specified organizer. This API call is only
+    available to users with the admin role.
+  params:
+  - name: organizer_key
+    type: integer
+    description: The key of the organizer
+  folder: GoToMeeting/Organizers
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  request:
+    method: get
+    path: /organizers/{{organizer_key}}/upcomingMeetings
+- key: get_upcoming_meetings
+  name: Get upcoming meetings
+  description: Gets upcoming meetings for the current authenticated organizer.
+  folder: GoToMeeting/Meetings
+  connector: citrixonline_com_gotomeeting
+  kind: http
+  request:
+    method: get
+    path: /upcomingMeetings

@@ -1,0 +1,364 @@
+key: azure_com_signalr
+name: azure.com:signalr
+version: "0.1.0"
+connectors:
+- name: azure_com_signalr
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: >-
+    Lists all of the available REST API operations of the Microsoft.SignalRService
+    provider.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SignalRManagementClient/SignalR
+  connector: azure_com_signalr
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.SignalRService/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: signal_r_list_by_subscription
+  name: SignalR_ListBySubscription
+  description: Handles requests to list all resources in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription Id which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SignalRManagementClient/SignalR
+  connector: azure_com_signalr
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.SignalRService/SignalR
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: signal_r_check_name_availability
+  name: SignalR_CheckNameAvailability
+  description: Checks that the SignalR name is valid and is not already in use.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription Id which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: the region
+  - name: name
+    type: text
+    description: The SignalR service name to validate. e.g."my-signalR-name-here"
+  - name: type
+    type: text
+    description: The resource type. Should be always "Microsoft.SignalRService/SignalR".
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SignalRManagementClient/SignalR
+  connector: azure_com_signalr
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.SignalRService/locations/{{location}}/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: usages_list
+  name: Usages_List
+  description: List usage quotas for Azure SignalR service by location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription Id which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: the location like "eastus"
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SignalRManagementClient/SignalR
+  connector: azure_com_signalr
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.SignalRService/locations/{{location}}/usages
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: signal_r_list_by_resource_group
+  name: SignalR_ListByResourceGroup
+  description: Handles requests to list all resources in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription Id which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SignalRManagementClient/SignalR
+  connector: azure_com_signalr
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SignalRService/SignalR
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: signal_r_list_keys
+  name: SignalR_ListKeys
+  description: Get the access keys of the SignalR resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription Id which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: resource_name
+    type: text
+    description: The name of the SignalR resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SignalRManagementClient/SignalR
+  connector: azure_com_signalr
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SignalRService/SignalR/{{resource_name}}/listKeys
+    query:
+      api-version: "{{api_version}}"
+- key: signal_r_regenerate_key
+  name: SignalR_RegenerateKey
+  description: >-
+    Regenerate SignalR service access key. PrimaryKey and SecondaryKey cannot be
+    regenerated at the same time.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription Id which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: resource_name
+    type: text
+    description: The name of the SignalR resource.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: keyType."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SignalRManagementClient/SignalR
+  connector: azure_com_signalr
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SignalRService/SignalR/{{resource_name}}/regenerateKey
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: signal_r_get
+  name: SignalR_Get
+  description: Get the SignalR service and its properties.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription Id which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: resource_name
+    type: text
+    description: The name of the SignalR resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SignalRManagementClient/SignalR
+  connector: azure_com_signalr
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SignalRService/signalR/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: signal_r_create_or_update
+  name: SignalR_CreateOrUpdate
+  description: Create a new SignalR service and update an exiting SignalR service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription Id which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: resource_name
+    type: text
+    description: The name of the SignalR resource.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: location. Optional: properties, sku, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SignalRManagementClient/SignalR
+  connector: azure_com_signalr
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SignalRService/signalR/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: signal_r_update
+  name: SignalR_Update
+  description: Operation to update an exiting SignalR service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription Id which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: resource_name
+    type: text
+    description: The name of the SignalR resource.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: properties, sku, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SignalRManagementClient/SignalR
+  connector: azure_com_signalr
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SignalRService/signalR/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: signal_r_delete
+  name: SignalR_Delete
+  description: Operation to delete a SignalR service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription Id which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: resource_name
+    type: text
+    description: The name of the SignalR resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SignalRManagementClient/SignalR
+  connector: azure_com_signalr
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SignalRService/signalR/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: signal_r_restart
+  name: SignalR_Restart
+  description: Operation to restart a SignalR service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription Id which uniquely identify the Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: resource_name
+    type: text
+    description: The name of the SignalR resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SignalRManagementClient/SignalR
+  connector: azure_com_signalr
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SignalRService/signalR/{{resource_name}}/restart
+    query:
+      api-version: "{{api_version}}"

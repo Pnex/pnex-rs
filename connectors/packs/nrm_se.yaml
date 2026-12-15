@@ -1,0 +1,131 @@
+key: nrm_se
+name: nrm.se
+version: "0.1.0"
+connectors:
+- name: nrm_se
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: auto_complete
+  name: Search
+  description: Return search results in json
+  params:
+  - name: text
+    type: text
+    optional: true
+  - name: sources
+    type: text
+    optional: true
+  - name: layers
+    type: text
+    optional: true
+  - name: country_code
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    optional: true
+  folder: Georg API/georg
+  connector: nrm_se
+  kind: http
+  request:
+    method: get
+    path: /autocomplete
+    query:
+      countryCode: "{{country_code}}"
+      layers: "{{layers}}"
+      size: "{{size}}"
+      sources: "{{sources}}"
+      text: "{{text}}"
+- key: search_coordinates
+  name: Search coordinates in different formate
+  description: Return search results in json
+  params:
+  - name: coordinates
+    type: text
+    optional: true
+  folder: Georg API/georg
+  connector: nrm_se
+  kind: http
+  request:
+    method: get
+    path: /coordinates
+    query:
+      coordinates: "{{coordinates}}"
+- key: get_reverse_geo_code
+  name: Get reverse geocoding
+  description: Return search results in json
+  params:
+  - name: lat
+    type: number
+    optional: true
+  - name: lng
+    type: number
+    optional: true
+  folder: Georg API/georg
+  connector: nrm_se
+  kind: http
+  request:
+    method: get
+    path: /reverse
+    query:
+      lat: "{{lat}}"
+      lng: "{{lng}}"
+- key: search
+  name: Get geocoding
+  description: Return search results in json
+  params:
+  - name: text
+    type: text
+    optional: true
+  - name: sources
+    type: text
+    optional: true
+  - name: layers
+    type: text
+    optional: true
+  - name: country_code
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    optional: true
+  folder: Georg API/georg
+  connector: nrm_se
+  kind: http
+  request:
+    method: get
+    path: /search
+    query:
+      countryCode: "{{country_code}}"
+      layers: "{{layers}}"
+      size: "{{size}}"
+      sources: "{{sources}}"
+      text: "{{text}}"
+- key: upload_file
+  name: Batch upload
+  description: >-
+    Upload csv file with minimum two columns (Id, SourceLocality). Return search
+    results in json
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: formData, formDataMap, parts, preamble."
+  - name: type
+    type: text
+    optional: true
+  folder: Georg API/georg
+  connector: nrm_se
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /upload
+    query:
+      type: "{{type}}"
+    body: "{{body}}"

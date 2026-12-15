@@ -1,0 +1,282 @@
+key: climatekuul_com
+name: climatekuul.com
+version: "0.1.0"
+connectors:
+- name: climatekuul_com
+  kind: rest
+  host: api.climatekuul.com
+  port: 8000
+  tls: false
+  rest:
+    base_path: /footprint
+    auth: none
+queries:
+- key: airtravel_coordinates
+  name: airtravelCoordinates
+  folder: climateKuul live/AirtravelCoordinates
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /airtravelCoordinates
+- key: confirm_carbon_offset4
+  name: confirmCarbonOffset
+  folder: climateKuul live/AirtravelCoordinates
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /airtravelCoordinates/confirmCarbonOffset
+- key: confirm_payment4
+  name: confirmPayment
+  folder: climateKuul live/AirtravelCoordinates
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /airtravelCoordinates/confirmPayment
+- key: confirms_planting4
+  name: confirmPlanting
+  folder: climateKuul live/AirtravelCoordinates
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /airtravelCoordinates/confirmPlanting
+- key: confirm_payment_of_transaction4
+  name: confirmTransaction
+  folder: climateKuul live/AirtravelCoordinates
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /airtravelCoordinates/confirmTransaction
+- key: airtravel_multileg
+  name: airtravelMultileg
+  params:
+  - name: api_key_l1
+    type: text
+  - name: api_key_l2
+    type: text
+  - name: contact_email
+    type: text
+  - name: contact_first_name
+    type: text
+  - name: contact_last_name
+    type: text
+  - name: leg1
+    type: json
+  - name: leg2
+    type: json
+  - name: leg3
+    type: json
+  - name: legs_count
+    type: text
+  - name: number_of_passengers
+    type: text
+  - name: travel_mode
+    type: text
+  folder: climateKuul live/airtravelMultileg
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /airtravelMultileg
+    body:
+      apiKey_l1: "{{api_key_l1}}"
+      apiKey_l2: "{{api_key_l2}}"
+      contactEmail: "{{contact_email}}"
+      contactFirstName: "{{contact_first_name}}"
+      contactLastName: "{{contact_last_name}}"
+      leg1: "{{leg1}}"
+      leg2: "{{leg2}}"
+      leg3: "{{leg3}}"
+      legs_count: "{{legs_count}}"
+      number_of_passengers: "{{number_of_passengers}}"
+      travel_mode: "{{travel_mode}}"
+- key: confirm_carbon_offset3
+  name: confirmCarbonOffset (confirm_carbon_offset3)
+  folder: climateKuul live/airtravelMultileg
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /airtravelMultileg/confirmCarbonOffset
+- key: confirm_payment3
+  name: confirmPayment (confirm_payment3)
+  folder: climateKuul live/airtravelMultileg
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /airtravelMultileg/confirmPayment
+- key: confirms_planting3
+  name: confirmPlanting (confirms_planting3)
+  folder: climateKuul live/airtravelMultileg
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /airtravelMultileg/confirmPlanting
+- key: confirm_payment_of_transaction3
+  name: confirmTransaction (confirm_payment_of_transaction3)
+  folder: climateKuul live/airtravelMultileg
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /airtravelMultileg/confirmTransaction
+- key: ecommerce_delivery
+  name: ecommerceDelivery
+  folder: climateKuul live/EcommerceDelivery
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ecommerceDelivery
+- key: confirm_carbon_offset1
+  name: confirmCarbonOffset (confirm_carbon_offset1)
+  folder: climateKuul live/EcommerceDelivery
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /ecommerceDelivery/confirmCarbonOffset
+- key: confirm_payment1
+  name: confirmPayment (confirm_payment1)
+  folder: climateKuul live/EcommerceDelivery
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /ecommerceDelivery/confirmPayment
+- key: confirms_planting2
+  name: confirmPlanting (confirms_planting2)
+  folder: climateKuul live/EcommerceDelivery
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /ecommerceDelivery/confirmPlanting
+- key: confirm_payment_of_transaction1
+  name: confirmTransaction (confirm_payment_of_transaction1)
+  folder: climateKuul live/EcommerceDelivery
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /ecommerceDelivery/confirmTransaction
+- key: request_api_key
+  name: requestApiKey
+  folder: climateKuul live/Request Api Key
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /requestApiKey
+- key: road_distance
+  name: RoadDistance
+  folder: climateKuul live/RoadDistance
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /roadDistance
+- key: confirm_carbon_offset5
+  name: confirmCarbonOffset (confirm_carbon_offset5)
+  folder: climateKuul live/RoadDistance
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /roadDistance/confirmCarbonOffset
+- key: confirm_payment5
+  name: confirmPayment (confirm_payment5)
+  folder: climateKuul live/RoadDistance
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /roadDistance/confirmPayment
+- key: confirms_planting5
+  name: confirmPlanting (confirms_planting5)
+  folder: climateKuul live/RoadDistance
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /roadDistance/confirmPlanting
+- key: confirm_payment_of_transaction5
+  name: confirmTransaction (confirm_payment_of_transaction5)
+  folder: climateKuul live/RoadDistance
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /roadDistance/confirmTransaction
+- key: urban_delivery
+  name: urbanDelivery
+  folder: climateKuul live/UrbanDelivery
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /urbanDelivery
+- key: confirm_carbon_offset
+  name: confirmCarbonOffset (confirm_carbon_offset)
+  folder: climateKuul live/UrbanDelivery
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /urbanDelivery/confirmCarbonOffset
+- key: confirm_payment
+  name: confirmPayment (confirm_payment)
+  folder: climateKuul live/UrbanDelivery
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /urbanDelivery/confirmPayment
+- key: confirms_planting
+  name: confirmPlanting (confirms_planting)
+  folder: climateKuul live/UrbanDelivery
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /urbanDelivery/confirmPlanting
+- key: confirm_payment_of_transaction
+  name: confirmTransaction (confirm_payment_of_transaction)
+  folder: climateKuul live/UrbanDelivery
+  connector: climatekuul_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /urbanDelivery/confirmTransaction

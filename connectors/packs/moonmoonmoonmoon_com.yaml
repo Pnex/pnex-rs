@@ -1,0 +1,83 @@
+key: moonmoonmoonmoon_com
+name: moonmoonmoonmoon.com
+version: "0.1.0"
+connectors:
+- name: moonmoonmoonmoon_com
+  kind: rest
+  host: moonmoonmoonmoon.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: marks_hashtags
+  name: Fetches popular hashtags or marks tagged with specified hashtag
+  description: >-
+    Search for specified tag (no pound sign necessary). If <b>tag</b> is empty, the
+    50 most popular hashtags will be returned.
+  params:
+  - name: tag
+    type: text
+    optional: true
+    description: Hashtag to search for
+  folder: Moon by Ai Weiwei & Olafur Eliasson/marks
+  connector: moonmoonmoonmoon_com
+  kind: http
+  request:
+    method: get
+    path: /api/hashtags
+    query:
+      tag: "{{tag}}"
+- key: marks_index
+  name: Fetches marks
+  description: "The main method for querying the marks database. You may use the following options: <ol style='list-style-type: lower-roman;'> <li>No parameters to retrieve all marks in descending chronological order (use <b>before</b> for pagination)</li> <li><b>popular</b> (and optionally <b>last_popular_id</b>) to retrieve all popular marks</li> <li><b>featured</b> to retrieve all featured marks</li> <li><b>x & y</b> to retrieve mark at specific coordinate</li> <li><b>user</b> to retrieve all marks created…"
+  params:
+  - name: before
+    type: text
+    optional: true
+    description: Before ID (pagination purposes)
+  - name: popular
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Popular marks
+  - name: last_popular_id
+    type: text
+    optional: true
+    description: Last popular ID (for pagination purposes)
+  - name: featured
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Featured marks
+  - name: x
+    type: integer
+    optional: true
+    description: X coordinate
+  - name: user
+    type: text
+    optional: true
+    description: Created by user ID
+  - name: collection
+    type: text
+    optional: true
+    description: Collection ID
+  folder: Moon by Ai Weiwei & Olafur Eliasson/marks
+  connector: moonmoonmoonmoon_com
+  kind: http
+  request:
+    method: get
+    path: /api/marks
+    query:
+      before: "{{before}}"
+      collection: "{{collection}}"
+      featured: "{{featured}}"
+      last_popular_id: "{{last_popular_id}}"
+      popular: "{{popular}}"
+      user: "{{user}}"
+      x: "{{x}}"

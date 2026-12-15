@@ -1,0 +1,46 @@
+key: apisetu_gov_in_iocl
+name: apisetu.gov.in:iocl
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_iocl
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /iocl/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: lpgsv
+  name: LPG Subscription Voucher
+  description: API to verify LPG Subscription Voucher.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Ministry of Petroleum and Natural Gas (IOCL)/APIs
+  connector: apisetu_gov_in_iocl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lpgsv/certificate
+    body: "{{body}}"
+- key: lpgtv
+  name: Termination Voucher
+  description: API to verify Termination Voucher.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Ministry of Petroleum and Natural Gas (IOCL)/APIs
+  connector: apisetu_gov_in_iocl
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lpgtv/certificate
+    body: "{{body}}"

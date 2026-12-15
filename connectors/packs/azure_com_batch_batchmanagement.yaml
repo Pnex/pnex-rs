@@ -1,0 +1,1158 @@
+key: azure_com_batch_batchmanagement
+name: azure.com:batch-BatchManagement
+version: "0.1.0"
+connectors:
+- name: azure_com_batch_batchmanagement
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists available operations for the Microsoft.Batch provider
+  params:
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/Operations
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Batch/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: batch_account_list
+  name: BatchAccount_List
+  description: Gets information about the Batch accounts associated with the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/BatchAccount
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Batch/batchAccounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: location_check_name_availability
+  name: Location_CheckNameAvailability
+  description: Checks whether the Batch account name is available in the specified region.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: location_name
+    type: text
+    description: The desired region for the name check.
+  - name: name
+    type: text
+    description: The name to check for availability
+  - name: type
+    type: choice
+    values:
+    - Microsoft.Batch/batchAccounts
+    description: The resource type. Must be set to Microsoft.Batch/batchAccounts
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Batch/locations/{{location_name}}/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: location_get_quotas
+  name: Location_GetQuotas
+  description: >-
+    Gets the Batch service quotas for the specified subscription at the given
+    location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: location_name
+    type: text
+    description: The region for which to retrieve Batch service quotas.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/Location
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Batch/locations/{{location_name}}/quotas
+    query:
+      api-version: "{{api_version}}"
+- key: batch_account_list_by_resource_group
+  name: BatchAccount_ListByResourceGroup
+  description: >-
+    Gets information about the Batch accounts associated with the specified
+    resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/BatchAccount
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: batch_account_get
+  name: BatchAccount_Get
+  description: Gets information about the specified Batch account.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/BatchAccount
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: batch_account_create
+  name: BatchAccount_Create
+  description: >-
+    Creates a new Batch account with the specified parameters. Existing accounts
+    cannot be updated with this API and should instead be updated with the Update Batch
+    Account API.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: >-
+      A name for the Batch account which must be unique within the region. Batch
+      account names must be between 3 and 24 characters in length and must use only numbers
+      and lowercase letters. This name is used as part of the DNS name that is used to
+      access the Batch service in the region in which the accou…
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/BatchAccount
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: batch_account_update
+  name: BatchAccount_Update
+  description: Updates the properties of an existing Batch account.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/BatchAccount
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: batch_account_delete
+  name: BatchAccount_Delete
+  description: Deletes the specified Batch account.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/BatchAccount
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: application_list
+  name: Application_List
+  description: Lists all of the applications in the specified account.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: The maximum number of items to return in the response.
+  folder: BatchManagement/Application
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/applications
+    query:
+      api-version: "{{api_version}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: application_get
+  name: Application_Get
+  description: Gets information about the specified application.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: application_name
+    type: text
+    description: The name of the application. This must be unique within the account.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/Application
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/applications/{{application_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: application_create
+  name: Application_Create
+  description: Adds an application to the specified Batch account.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: application_name
+    type: text
+    description: The name of the application. This must be unique within the account.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/Application
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/applications/{{application_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: application_update
+  name: Application_Update
+  description: Updates settings for the specified application.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: application_name
+    type: text
+    description: The name of the application. This must be unique within the account.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/Application
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/applications/{{application_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: application_delete
+  name: Application_Delete
+  description: Deletes an application.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: application_name
+    type: text
+    description: The name of the application. This must be unique within the account.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/Application
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/applications/{{application_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: application_package_list
+  name: ApplicationPackage_List
+  description: Lists all of the application packages in the specified application.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: application_name
+    type: text
+    description: The name of the application. This must be unique within the account.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: The maximum number of items to return in the response.
+  folder: BatchManagement/ApplicationPackage
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/applications/{{application_name}}/versions
+    query:
+      api-version: "{{api_version}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: application_package_get
+  name: ApplicationPackage_Get
+  description: Gets information about the specified application package.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: application_name
+    type: text
+    description: The name of the application. This must be unique within the account.
+  - name: version_name
+    type: text
+    description: The version of the application.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/ApplicationPackage
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/applications/{{application_name}}/versions/{{version_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: application_package_create
+  name: ApplicationPackage_Create
+  description: >-
+    Creates an application package record. The record contains the SAS where the
+    package should be uploaded to. Once it is uploaded the `ApplicationPackage` needs
+    to be activated using `ApplicationPackageActive` before it can be used.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: application_name
+    type: text
+    description: The name of the application. This must be unique within the account.
+  - name: version_name
+    type: text
+    description: The version of the application.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/ApplicationPackage
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/applications/{{application_name}}/versions/{{version_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: application_package_delete
+  name: ApplicationPackage_Delete
+  description: Deletes an application package record and its associated binary file.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: application_name
+    type: text
+    description: The name of the application. This must be unique within the account.
+  - name: version_name
+    type: text
+    description: The version of the application.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/ApplicationPackage
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/applications/{{application_name}}/versions/{{version_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: application_package_activate
+  name: ApplicationPackage_Activate
+  description: >-
+    Activates the specified application package. This should be done after the
+    `ApplicationPackage` was created and uploaded. This needs to be done before an
+    `ApplicationPackage` can be used on Pools or Tasks
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: application_name
+    type: text
+    description: The name of the application. This must be unique within the account.
+  - name: version_name
+    type: text
+    description: The version of the application.
+  - name: format
+    type: text
+    description: The format of the application package binary file.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/ApplicationPackage
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/applications/{{application_name}}/versions/{{version_name}}/activate
+    query:
+      api-version: "{{api_version}}"
+    body:
+      format: "{{format}}"
+- key: certificate_list_by_batch_account
+  name: Certificate_ListByBatchAccount
+  description: Lists all of the certificates in the specified account.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: The maximum number of items to return in the response.
+  folder: BatchManagement/Certificate
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/certificates
+    query:
+      api-version: "{{api_version}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: certificate_get
+  name: Certificate_Get
+  description: Gets information about the specified certificate.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: certificate_name
+    type: text
+    description: >-
+      The identifier for the certificate. This must be made up of algorithm and
+      thumbprint separated by a dash, and must match the certificate data in the request.
+      For example SHA1-a3d1c5.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/Certificate
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/certificates/{{certificate_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: certificate_create
+  name: Certificate_Create
+  description: Creates a new certificate inside the specified account.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: certificate_name
+    type: text
+    description: >-
+      The identifier for the certificate. This must be made up of algorithm and
+      thumbprint separated by a dash, and must match the certificate data in the request.
+      For example SHA1-a3d1c5.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/Certificate
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/certificates/{{certificate_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: certificate_update
+  name: Certificate_Update
+  description: Updates the properties of an existing certificate.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: certificate_name
+    type: text
+    description: >-
+      The identifier for the certificate. This must be made up of algorithm and
+      thumbprint separated by a dash, and must match the certificate data in the request.
+      For example SHA1-a3d1c5.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/Certificate
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/certificates/{{certificate_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: certificate_delete
+  name: Certificate_Delete
+  description: Deletes the specified certificate.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: certificate_name
+    type: text
+    description: >-
+      The identifier for the certificate. This must be made up of algorithm and
+      thumbprint separated by a dash, and must match the certificate data in the request.
+      For example SHA1-a3d1c5.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/Certificate
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/certificates/{{certificate_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: certificate_cancel_deletion
+  name: Cancels a failed deletion of a certificate from the specified account.
+  description: >-
+    If you try to delete a certificate that is being used by a pool or compute
+    node, the status of the certificate changes to deleteFailed. If you decide that you
+    want to continue using the certificate, you can use this operation to set the
+    status of the certificate back to active. If you intend to delete the certificate,
+    you do not need to run this operation after the deletion failed. You must make sure
+    that the certificate is not being used by any resources, and then you can try
+    again to delete t…
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: certificate_name
+    type: text
+    description: >-
+      The identifier for the certificate. This must be made up of algorithm and
+      thumbprint separated by a dash, and must match the certificate data in the request.
+      For example SHA1-a3d1c5.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/Certificate
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/certificates/{{certificate_name}}/cancelDelete
+    query:
+      api-version: "{{api_version}}"
+- key: batch_account_get_keys
+  name: Gets the account keys for the specified Batch account.
+  description: >-
+    This operation applies only to Batch accounts created with a poolAllocationMode
+    of 'BatchService'. If the Batch account was created with a poolAllocationMode of
+    'UserSubscription', clients cannot use access to keys to authenticate, and must
+    use Azure Active Directory instead. In this case, getting the keys will fail.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/BatchAccount
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/listKeys
+    query:
+      api-version: "{{api_version}}"
+- key: pool_list_by_batch_account
+  name: Pool_ListByBatchAccount
+  description: Lists all of the pools in the specified account.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  - name: maxresults
+    type: integer
+    optional: true
+    description: The maximum number of items to return in the response.
+  folder: BatchManagement/Pool
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/pools
+    query:
+      api-version: "{{api_version}}"
+      maxresults: "{{maxresults}}"
+  records: /value
+- key: pool_get
+  name: Pool_Get
+  description: Gets information about the specified pool.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: pool_name
+    type: text
+    description: The pool name. This must be unique within the account.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/Pool
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/pools/{{pool_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: pool_create
+  name: Pool_Create
+  description: Creates a new pool inside the specified account.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: pool_name
+    type: text
+    description: The pool name. This must be unique within the account.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/Pool
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/pools/{{pool_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: pool_update
+  name: Pool_Update
+  description: Updates the properties of an existing pool.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: pool_name
+    type: text
+    description: The pool name. This must be unique within the account.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/Pool
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/pools/{{pool_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: pool_delete
+  name: Pool_Delete
+  description: Deletes the specified pool.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: pool_name
+    type: text
+    description: The pool name. This must be unique within the account.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/Pool
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/pools/{{pool_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: pool_disable_auto_scale
+  name: Pool_DisableAutoScale
+  description: Disables automatic scaling for a pool.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: pool_name
+    type: text
+    description: The pool name. This must be unique within the account.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/Pool
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/pools/{{pool_name}}/disableAutoScale
+    query:
+      api-version: "{{api_version}}"
+- key: pool_stop_resize
+  name: Stops an ongoing resize operation on the pool.
+  description: "This does not restore the pool to its previous state before the resize operation: it only stops any further changes being made, and the pool maintains its current state. After stopping, the pool stabilizes at the number of nodes it was at when the stop operation was done. During the stop operation, the pool allocation state changes first to stopping and then to steady. A resize operation need not be an explicit resize pool request; this API can also be used to halt the initial sizing of the poo…"
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: pool_name
+    type: text
+    description: The pool name. This must be unique within the account.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/Pool
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/pools/{{pool_name}}/stopResize
+    query:
+      api-version: "{{api_version}}"
+- key: batch_account_regenerate_key
+  name: BatchAccount_RegenerateKey
+  description: Regenerates the specified account key for the Batch account.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: key_name
+    type: choice
+    values:
+    - Primary
+    - Secondary
+    description: The type of account key to regenerate.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/BatchAccount
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/regenerateKeys
+    query:
+      api-version: "{{api_version}}"
+    body:
+      keyName: "{{key_name}}"
+- key: batch_account_synchronize_auto_storage_keys
+  name: BatchAccount_SynchronizeAutoStorageKeys
+  description: >-
+    Synchronizes access keys for the auto-storage account configured for the
+    specified Batch account.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000)
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the Batch account.
+  - name: account_name
+    type: text
+    description: The name of the Batch account.
+  - name: api_version
+    type: text
+    description: The API version to be used with the HTTP request.
+  folder: BatchManagement/BatchAccount
+  connector: azure_com_batch_batchmanagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Batch/batchAccounts/{{account_name}}/syncAutoStorageKeys
+    query:
+      api-version: "{{api_version}}"

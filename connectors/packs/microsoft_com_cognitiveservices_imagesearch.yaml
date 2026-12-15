@@ -1,0 +1,304 @@
+key: microsoft_com_cognitiveservices_imagesearch
+name: microsoft.com:cognitiveservices-ImageSearch
+version: "0.1.0"
+connectors:
+- name: microsoft_com_cognitiveservices_imagesearch
+  kind: rest
+  host: api.cognitive.microsoft.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /bing/v7.0
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: images_details
+  name: >-
+    The Image Detail Search API lets you search on Bing and get back insights about
+    an image, such as webpages that include the image. This section provi…
+  params:
+  - name: q
+    type: text
+    description: >-
+      The user's search query term. The term cannot be empty. The term may contain
+      [Bing Advanced Operators](http://msdn.microsoft.com/library/ff795620.aspx). For
+      example, to limit images to a specific domain, use the
+      [site:](http://msdn.microsoft.com/library/ff795613.aspx) operator. To help improve rele…
+  - name: cab
+    type: number
+    optional: true
+    description: >-
+      The bottom coordinate of the region to crop. The coordinate is a fractional
+      value of the original image's height and is measured from the top, left corner of
+      the image. Specify the coordinate as a value from 0.0 through 1.0. Use this
+      parameter only with the Insights API. Do not specify this paramet…
+  - name: cal
+    type: number
+    optional: true
+    description: >-
+      The left coordinate of the region to crop. The coordinate is a fractional value
+      of the original image's height and is measured from the top, left corner of the
+      image. Specify the coordinate as a value from 0.0 through 1.0. Use this parameter
+      only with the Insights API. Do not specify this parameter…
+  - name: car
+    type: number
+    optional: true
+    description: >-
+      The right coordinate of the region to crop. The coordinate is a fractional
+      value of the original image's height and is measured from the top, left corner of the
+      image. Specify the coordinate as a value from 0.0 through 1.0. Use this
+      parameter only with the Insights API. Do not specify this paramete…
+  - name: cat
+    type: number
+    optional: true
+    description: >-
+      The top coordinate of the region to crop. The coordinate is a fractional value
+      of the original image's height and is measured from the top, left corner of the
+      image. Specify the coordinate as a value from 0.0 through 1.0. Use this parameter
+      only with the Insights API. Do not specify this parameter…
+  - name: ct
+    type: choice
+    values:
+    - Rectangular
+    optional: true
+    description: "The crop type to use when cropping the image based on the coordinates specified in the cal, cat, car, and cab parameters. The following are the possible values. 0: Rectangular (default). Use this parameter only with the Insights API. Do not specify this parameter when calling the Images, Trending I…"
+  - name: cc
+    type: text
+    optional: true
+    description: >-
+      A 2-character country code of the country where the results come from. For a
+      list of possible values, see [Market
+      Codes](https://docs.microsoft.com/en-us/rest/api/cognitiveservices/bing-images-api-v7-reference#market-codes). If you set this
+      parameter, you must also specify the [Accept-Language](htt…
+  - name: id
+    type: text
+    optional: true
+    description: >-
+      An ID that uniquely identifies an image. Use this parameter to ensure that the
+      specified image is the first image in the list of images that Bing returns. The
+      [Image](https://docs.microsoft.com/en-us/rest/api/cognitiveservices/bing-images-api-v7-reference#image) object's imageId field contains the…
+  - name: img_url
+    type: text
+    optional: true
+    description: >-
+      The URL of an image that you want to get insights of. Use this parameter as an
+      alternative to using the insightsToken parameter to specify the image. You may
+      also specify the image by placing the binary of the image in the body of a POST
+      request. If you use the binary option, see the [Content-Type]…
+  - name: insights_token
+    type: text
+    optional: true
+    description: >-
+      An image token. The
+      [Image](https://docs.microsoft.com/en-us/rest/api/cognitiveservices/bing-images-api-v7-reference#image) object's
+      [imageInsightsToken](https://docs.microsoft.com/en-us/rest/api/cognitiveservices/bing-images-api-v7-reference#image-imageinsightstoken) contains the token. Specify th…
+  - name: modules
+    type: text
+    optional: true
+    description: "A comma-delimited list of insights to request. The following are the possible case-insensitive values. All: Return all insights, if available, except RecognizedEntities. BRQ: Best representative query. The query term that best describes the image. Caption: A caption that provides information about…"
+  - name: mkt
+    type: text
+    optional: true
+    description: >-
+      The market where the results come from. Typically, mkt is the country where the
+      user is making the request from. However, it could be a different country if the
+      user is not located in a country where Bing delivers results. The market must be
+      in the form <language code>-<country code>. For example,…
+  folder: Image Search Client/ImageDetailSearch
+  connector: microsoft_com_cognitiveservices_imagesearch
+  kind: http
+  request:
+    method: get
+    path: /images/details
+    query:
+      cab: "{{cab}}"
+      cal: "{{cal}}"
+      car: "{{car}}"
+      cat: "{{cat}}"
+      cc: "{{cc}}"
+      ct: "{{ct}}"
+      id: "{{id}}"
+      imgUrl: "{{img_url}}"
+      insightsToken: "{{insights_token}}"
+      mkt: "{{mkt}}"
+      modules: "{{modules}}"
+      q: "{{q}}"
+    headers:
+      X-BingApis-SDK: "true"
+- key: images_search
+  name: >-
+    The Image Search API lets you send a search query to Bing and get back a list
+    of relevant images. This section provides technical details about the q…
+  params:
+  - name: q
+    type: text
+    description: >-
+      The user's search query term. The term cannot be empty. The term may contain
+      [Bing Advanced Operators](http://msdn.microsoft.com/library/ff795620.aspx). For
+      example, to limit images to a specific domain, use the
+      [site:](http://msdn.microsoft.com/library/ff795613.aspx) operator. To help improve rele…
+  - name: aspect
+    type: choice
+    values:
+    - All
+    - Square
+    - Wide
+    - Tall
+    optional: true
+    description: "Filter images by the following aspect ratios. All: Do not filter by aspect.Specifying this value is the same as not specifying the aspect parameter. Square: Return images with standard aspect ratio. Wide: Return images with wide screen aspect ratio. Tall: Return images with tall aspect ratio."
+  - name: color
+    type: choice
+    values:
+    - ColorOnly
+    - Monochrome
+    - Black
+    - Blue
+    - Brown
+    - Gray
+    - Green
+    - Orange
+    - Pink
+    - Purple
+    - Red
+    - Teal
+    - White
+    - Yellow
+    optional: true
+    description: "Filter images by the following color options. ColorOnly: Return color images. Monochrome: Return black and white images. Return images with one of the following dominant colors: Black, Blue, Brown, Gray, Green, Orange, Pink, Purple, Red, Teal, White, Yellow"
+  - name: cc
+    type: text
+    optional: true
+    description: >-
+      A 2-character country code of the country where the results come from. For a
+      list of possible values, see [Market
+      Codes](https://docs.microsoft.com/en-us/rest/api/cognitiveservices/bing-images-api-v7-reference#market-codes). If you set this
+      parameter, you must also specify the [Accept-Language](htt…
+  - name: count
+    type: integer
+    optional: true
+    description: >-
+      The number of images to return in the response. The actual number delivered may
+      be less than requested. The default is 35. The maximum value is 150. You use
+      this parameter along with the offset parameter to page results.For example, if your
+      user interface displays 20 images per page, set count to 2…
+  - name: freshness
+    type: choice
+    values:
+    - Day
+    - Week
+    - Month
+    optional: true
+    description: "Filter images by the following discovery options. Day: Return images discovered by Bing within the last 24 hours. Week: Return images discovered by Bing within the last 7 days. Month: Return images discovered by Bing within the last 30 days."
+  - name: height
+    type: integer
+    optional: true
+    description: >-
+      Filter images that have the specified height, in pixels. You may use this
+      filter with the size filter to return small images that have a height of 150 pixels.
+  - name: id
+    type: text
+    optional: true
+    description: >-
+      An ID that uniquely identifies an image. Use this parameter to ensure that the
+      specified image is the first image in the list of images that Bing returns. The
+      [Image](https://docs.microsoft.com/en-us/rest/api/cognitiveservices/bing-images-api-v7-reference#image) object's imageId field contains the…
+  - name: image_content
+    type: choice
+    values:
+    - Face
+    - Portrait
+    optional: true
+    description: "Filter images by the following content types. Face: Return images that show only a person's face. Portrait: Return images that show only a person's head and shoulders."
+  - name: image_type
+    type: choice
+    values:
+    - AnimatedGif
+    - Clipart
+    - Line
+    - Photo
+    - Shopping
+    - Transparent
+    optional: true
+    description: "Filter images by the following image types. AnimatedGif: Return only animated GIFs. Clipart: Return only clip art images. Line: Return only line drawings. Photo: Return only photographs(excluding line drawings, animated Gifs, and clip art). Shopping: Return only images that contain items where Bing…"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Image Search Client/ImageSearch
+  connector: microsoft_com_cognitiveservices_imagesearch
+  kind: http
+  request:
+    method: get
+    path: /images/search
+    query:
+      aspect: "{{aspect}}"
+      cc: "{{cc}}"
+      color: "{{color}}"
+      count: "{{count}}"
+      freshness: "{{freshness}}"
+      height: "{{height}}"
+      id: "{{id}}"
+      imageContent: "{{image_content}}"
+      imageType: "{{image_type}}"
+      q: "{{q}}"
+    headers:
+      X-BingApis-SDK: "true"
+  records: /value
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: images_trending
+  name: >-
+    The Image Trending Search API lets you search on Bing and get back a list of
+    images that are trending based on search requests made by others. The im…
+  params:
+  - name: cc
+    type: text
+    optional: true
+    description: >-
+      A 2-character country code of the country where the results come from. This API
+      supports only the United States, Canada, Australia, and China markets. If you
+      specify this query parameter, it must be set to us, ca, au, or cn. If you set this
+      parameter, you must also specify the Accept-Language heade…
+  - name: mkt
+    type: text
+    optional: true
+    description: >-
+      The market where the results come from. Typically, mkt is the country where the
+      user is making the request from. However, it could be a different country if the
+      user is not located in a country where Bing delivers results. The market must be
+      in the form <language code>-<country code>. For example,…
+  - name: safe_search
+    type: choice
+    values:
+    - Moderate
+    - Strict
+    optional: true
+    description: "Filter images for adult content. The following are the possible filter values. Off: May return images with adult content. If the request is through the Image Search API, the response includes thumbnail images that are clear (non-fuzzy). However, if the request is through the Web Search API, the res…"
+  - name: set_lang
+    type: text
+    optional: true
+    description: >-
+      The language to use for user interface strings. Specify the language using the
+      ISO 639-1 2-letter language code. For example, the language code for English is
+      EN. The default is EN (English). Although optional, you should always specify the
+      language. Typically, you set setLang to the same language…
+  folder: Image Search Client/ImageTrendingSearch
+  connector: microsoft_com_cognitiveservices_imagesearch
+  kind: http
+  request:
+    method: get
+    path: /images/trending
+    query:
+      cc: "{{cc}}"
+      mkt: "{{mkt}}"
+      safeSearch: "{{safe_search}}"
+      setLang: "{{set_lang}}"
+    headers:
+      X-BingApis-SDK: "true"
+  records: /categories

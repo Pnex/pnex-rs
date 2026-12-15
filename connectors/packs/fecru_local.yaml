@@ -1,0 +1,1699 @@
+key: fecru_local
+name: fecru.local
+version: "0.1.0"
+connectors:
+- name: fecru_local
+  kind: rest
+  host: fecru.local
+  port: 80
+  tls: false
+  rest:
+    base_path: /context
+    auth: none
+queries:
+- key: get_rest_service_fecru_admin_groups
+  name: get_rest_service_fecru_admin_groups
+  description: Retrieve a page of groups.
+  params:
+  - name: prefix
+    type: text
+    optional: true
+    description: filter groups by name prefix
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/groups/
+    query:
+      prefix: "{{prefix}}"
+- key: post_rest_service_fecru_admin_groups
+  name: post_rest_service_fecru_admin_groups
+  description: Creates a new user group.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fecru/admin/groups/
+- key: get_rest_service_fecru_admin_groups_name
+  name: get_rest_service_fecru_admin_groups_name
+  description: Retrieve a group by name.
+  params:
+  - name: name
+    type: text
+    description: group name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/groups/{{name}}
+- key: put_rest_service_fecru_admin_groups_name
+  name: put_rest_service_fecru_admin_groups_name
+  description: Updates an existing group.
+  params:
+  - name: name
+    type: text
+    description: group name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/groups/{{name}}
+- key: delete_rest_service_fecru_admin_groups_name
+  name: delete_rest_service_fecru_admin_groups_name
+  description: Deletes a group by name
+  params:
+  - name: name
+    type: text
+    description: group name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service-fecru/admin/groups/{{name}}
+- key: list_group_users
+  name: listGroupUsers
+  description: Lists group's user names
+  params:
+  - name: name
+    type: text
+    description: group name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/groups/{{name}}/users
+- key: put_rest_service_fecru_admin_groups_name_users
+  name: put_rest_service_fecru_admin_groups_name_users
+  description: Adds user to group
+  params:
+  - name: name
+    type: text
+    description: group name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/groups/{{name}}/users
+- key: delete_rest_service_fecru_admin_groups_name_users
+  name: delete_rest_service_fecru_admin_groups_name_users
+  description: Removes user from group
+  params:
+  - name: name
+    type: text
+    description: group name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service-fecru/admin/groups/{{name}}/users
+- key: get_rest_service_fecru_admin_permission_schemes
+  name: get_rest_service_fecru_admin_permission_schemes
+  description: Retrieve a page of permission schemes.
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: permission scheme name part filter, case insensitive, optional
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/permission-schemes
+    query:
+      name: "{{name}}"
+- key: post_rest_service_fecru_admin_permission_schemes
+  name: post_rest_service_fecru_admin_permission_schemes
+  description: >-
+    Creates a new permission scheme. The new permission scheme is blank or can be
+    created from another existing permission scheme.
+  params:
+  - name: copy_from
+    type: text
+    optional: true
+    description: if set, the new permission scheme will be a copy of permissionSchemeName
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fecru/admin/permission-schemes
+    query:
+      copyFrom: "{{copy_from}}"
+- key: get_rest_service_fecru_admin_permission_schemes_name
+  name: get_rest_service_fecru_admin_permission_schemes_name
+  description: Retrieve a permission scheme by name
+  params:
+  - name: name
+    type: text
+    description: permission scheme name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/permission-schemes/{{name}}
+- key: put_rest_service_fecru_admin_permission_schemes_name
+  name: put_rest_service_fecru_admin_permission_schemes_name
+  description: Updates an existing permission scheme.
+  params:
+  - name: name
+    type: text
+    description: permission scheme name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/permission-schemes/{{name}}
+- key: delete_rest_service_fecru_admin_permission_schemes_name
+  name: delete_rest_service_fecru_admin_permission_schemes_name
+  description: Deletes a permission scheme by name
+  params:
+  - name: name
+    type: text
+    description: permission scheme name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service-fecru/admin/permission-schemes/{{name}}
+- key: list_anonymous_users_principal_association
+  name: listAnonymousUsersPrincipalAssociation
+  description: >-
+    Retrieve a page of anonymous users permissions [action name] for given
+    permission scheme.
+  params:
+  - name: name
+    type: text
+    description: permission scheme name
+  - name: action
+    type: text
+    optional: true
+    description: action name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/permission-schemes/{{name}}/anonymous-users
+    query:
+      action: "{{action}}"
+- key: add_permission_scheme_anonymous_users
+  name: addPermissionSchemeAnonymousUsers
+  description: "Add anonymous-user permission [action name] to given permission scheme List of available action names:"
+  params:
+  - name: name
+    type: text
+    description: permission scheme name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/permission-schemes/{{name}}/anonymous-users
+- key: delete_permission_scheme_anonymous_users
+  name: deletePermissionSchemeAnonymousUsers
+  description: Removes anonymous-user permission [action name] from given permission scheme
+  params:
+  - name: name
+    type: text
+    description: permission scheme name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service-fecru/admin/permission-schemes/{{name}}/anonymous-users
+- key: list_group_principal_association
+  name: listGroupPrincipalAssociation
+  description: >-
+    Retrieve a page of group permissions [group name, action name] for given
+    permission scheme.
+  params:
+  - name: name
+    type: text
+    description: permission scheme name
+  - name: name_2
+    type: text
+    optional: true
+    description: group name
+  - name: action
+    type: text
+    optional: true
+    description: action name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/permission-schemes/{{name}}/groups
+    query:
+      action: "{{action}}"
+      name: "{{name_2}}"
+- key: add_permission_scheme_group
+  name: addPermissionSchemeGroup
+  description: "Add group permission [group name, action name] to given permission scheme List of available action names:"
+  params:
+  - name: name
+    type: text
+    description: permission scheme name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/permission-schemes/{{name}}/groups
+- key: delete_permission_scheme_group
+  name: deletePermissionSchemeGroup
+  description: Removes group permission [group name, action name] from given permission scheme
+  params:
+  - name: name
+    type: text
+    description: permission scheme name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service-fecru/admin/permission-schemes/{{name}}/groups
+- key: list_logged_users_principal_association
+  name: listLoggedUsersPrincipalAssociation
+  description: >-
+    Retrieve a page of logged in users permissions [action name] for given
+    permission scheme.
+  params:
+  - name: name
+    type: text
+    description: permission scheme name
+  - name: action
+    type: text
+    optional: true
+    description: action name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/permission-schemes/{{name}}/logged-in-users
+    query:
+      action: "{{action}}"
+- key: add_permission_scheme_logged_users
+  name: addPermissionSchemeLoggedUsers
+  description: "Add logged-in-users permission [action name] to given permission scheme List of available action names:"
+  params:
+  - name: name
+    type: text
+    description: permission scheme name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/permission-schemes/{{name}}/logged-in-users
+- key: delete_permission_scheme_logged_users
+  name: deletePermissionSchemeLoggedUsers
+  description: Removes logged-in-users permission [action name] from given permission scheme
+  params:
+  - name: name
+    type: text
+    description: permission scheme name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service-fecru/admin/permission-schemes/{{name}}/logged-in-users
+- key: list_projects
+  name: listProjects
+  description: Retrieve a page of projects for given permission scheme.
+  params:
+  - name: name
+    type: text
+    description: permission scheme name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/permission-schemes/{{name}}/projects
+- key: list_roles_principal_association
+  name: listRolesPrincipalAssociation
+  description: >-
+    Retrieve a page of review-roles permissions [role name, action name] for given
+    permission scheme.
+  params:
+  - name: name
+    type: text
+    description: permission scheme name
+  - name: name_2
+    type: text
+    optional: true
+    description: role name
+  - name: action
+    type: text
+    optional: true
+    description: action name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/permission-schemes/{{name}}/review-roles
+    query:
+      action: "{{action}}"
+      name: "{{name_2}}"
+- key: add_permission_scheme_review_role
+  name: addPermissionSchemeReviewRole
+  description: "Add review-role permission [role name, action name] to given permission scheme List of available action names:"
+  params:
+  - name: name
+    type: text
+    description: permission scheme name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/permission-schemes/{{name}}/review-roles
+- key: delete_permission_scheme_role
+  name: deletePermissionSchemeRole
+  description: >-
+    Removes review-role permission [role name, action name] from given permission
+    scheme
+  params:
+  - name: name
+    type: text
+    description: permission scheme name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service-fecru/admin/permission-schemes/{{name}}/review-roles
+- key: list_user_principal_association
+  name: listUserPrincipalAssociation
+  description: >-
+    Retrieve a page of user permissions [username, action name] for given
+    permission scheme.
+  params:
+  - name: name
+    type: text
+    description: permission scheme name
+  - name: name_2
+    type: text
+    optional: true
+    description: permission scheme name
+  - name: action
+    type: text
+    optional: true
+    description: action name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/permission-schemes/{{name}}/users
+    query:
+      action: "{{action}}"
+      name: "{{name_2}}"
+- key: add_permission_scheme_user
+  name: addPermissionSchemeUser
+  description: "Add user permission [username, action name] to given permission scheme List of available action names:"
+  params:
+  - name: name
+    type: text
+    description: permission scheme name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/permission-schemes/{{name}}/users
+- key: delete_permission_scheme_user
+  name: deletePermissionSchemeUser
+  description: Removes user permission [username, action name] from given permission scheme
+  params:
+  - name: name
+    type: text
+    description: permission scheme name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service-fecru/admin/permission-schemes/{{name}}/users
+- key: get_rest_service_fecru_admin_projects
+  name: get_rest_service_fecru_admin_projects
+  description: Retrieve a page of projects.
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: project's name part filter, optional
+  - name: key
+    type: text
+    optional: true
+    description: project's key part filter, optional
+  - name: default_repository_name
+    type: text
+    optional: true
+    description: project's default repository key part filter, optional
+  - name: permission_scheme_name
+    type: text
+    optional: true
+    description: project's permission scheme pare name filter, optional
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/projects
+    query:
+      defaultRepositoryName: "{{default_repository_name}}"
+      key: "{{key}}"
+      name: "{{name}}"
+      permissionSchemeName: "{{permission_scheme_name}}"
+- key: post_rest_service_fecru_admin_projects
+  name: post_rest_service_fecru_admin_projects
+  description: Creates a new project.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fecru/admin/projects
+- key: get_rest_service_fecru_admin_projects_key
+  name: get_rest_service_fecru_admin_projects_key
+  description: Retrieve a project by key.
+  params:
+  - name: key
+    type: text
+    description: project key
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/projects/{{key}}
+- key: put_rest_service_fecru_admin_projects_key
+  name: put_rest_service_fecru_admin_projects_key
+  description: Updates an existing project.
+  params:
+  - name: key
+    type: text
+    description: project key
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/projects/{{key}}
+- key: delete_rest_service_fecru_admin_projects_key
+  name: delete_rest_service_fecru_admin_projects_key
+  description: >-
+    Deletes a project by key (including all reviews in this project). Use to move
+    reviews to another project.
+  params:
+  - name: key
+    type: text
+    description: project key
+  - name: delete_project_reviews
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: if true deletes reviews in project
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service-fecru/admin/projects/{{key}}
+    query:
+      deleteProjectReviews: "{{delete_project_reviews}}"
+- key: allowed_reviewer_groups
+  name: allowedReviewerGroups
+  description: Retrieves project's allowed reviewer groups
+  params:
+  - name: key
+    type: text
+    description: project key
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/projects/{{key}}/allowed-reviewer-groups
+- key: add_allowed_reviewer_group
+  name: addAllowedReviewerGroup
+  description: Add group to project's allowed reviewer group list
+  params:
+  - name: key
+    type: text
+    description: project key
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/projects/{{key}}/allowed-reviewer-groups
+- key: delete_allowed_reviewer_group
+  name: deleteAllowedReviewerGroup
+  description: Delete group from project's allowed reviewer group list
+  params:
+  - name: key
+    type: text
+    description: project key
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service-fecru/admin/projects/{{key}}/allowed-reviewer-groups
+- key: allowed_reviewer_users
+  name: allowedReviewerUsers
+  description: Retrieves project's allowed reviewer users
+  params:
+  - name: key
+    type: text
+    description: project key
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/projects/{{key}}/allowed-reviewer-users
+- key: add_allowed_reviewer_user
+  name: addAllowedReviewerUser
+  description: Add user to project's allowed reviewer users list
+  params:
+  - name: key
+    type: text
+    description: project key
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/projects/{{key}}/allowed-reviewer-users
+- key: delete_allowed_reviewer_user
+  name: deleteAllowedReviewerUser
+  description: Remove user from project's allowed reviewer users list
+  params:
+  - name: key
+    type: text
+    description: project key
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service-fecru/admin/projects/{{key}}/allowed-reviewer-users
+- key: default_reviewer_groups
+  name: defaultReviewerGroups
+  description: Retrieves project's default reviewer groups
+  params:
+  - name: key
+    type: text
+    description: project key
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/projects/{{key}}/default-reviewer-groups
+- key: add_default_reviewer_group
+  name: addDefaultReviewerGroup
+  description: Add group to project's default reviewer group list
+  params:
+  - name: key
+    type: text
+    description: project key
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/projects/{{key}}/default-reviewer-groups
+- key: delete_default_reviewer_group
+  name: deleteDefaultReviewerGroup
+  description: Delete group from project's default reviewer group list
+  params:
+  - name: key
+    type: text
+    description: project key
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service-fecru/admin/projects/{{key}}/default-reviewer-groups
+- key: list_default_reviewer_users
+  name: listDefaultReviewerUsers
+  description: Retrieves project's default reviewer users
+  params:
+  - name: key
+    type: text
+    description: project key
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/projects/{{key}}/default-reviewer-users
+- key: add_default_reviewer_user
+  name: addDefaultReviewerUser
+  description: Add user to project's default reviewer users list
+  params:
+  - name: key
+    type: text
+    description: project key
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/projects/{{key}}/default-reviewer-users
+- key: delete_default_reviewer_user
+  name: deleteDefaultReviewerUser
+  description: Remove user from project's default reviewer users list
+  params:
+  - name: key
+    type: text
+    description: project key
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service-fecru/admin/projects/{{key}}/default-reviewer-users
+- key: move_all_reviews
+  name: moveAllReviews
+  description: Move reviews and snippets from source project to destination project
+  params:
+  - name: source_project_key
+    type: text
+    description: project key of reviews and snippets source project
+  - name: destination_project_key
+    type: text
+    description: project key of reviews and snippets destination project
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /rest-service-fecru/admin/projects/{{source_project_key}}/move-reviews/{{destination_project_key}}
+- key: get_rest_service_fecru_admin_repositories
+  name: get_rest_service_fecru_admin_repositories
+  description: >-
+    Retrieve a page of repositories. Repository properties with default values may
+    not be returned.
+  params:
+  - name: type
+    type: text
+    optional: true
+    description: "filter repositories by repository type: svn, git, hg, cvs, p4, ..."
+  - name: enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: filter repositories by enabled flag
+  - name: started
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: filter repositories by started flag
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/repositories
+    query:
+      enabled: "{{enabled}}"
+      started: "{{started}}"
+      type: "{{type}}"
+- key: post_rest_service_fecru_admin_repositories
+  name: post_rest_service_fecru_admin_repositories
+  description: Creates a repository.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fecru/admin/repositories
+- key: add_repository
+  name: addRepository
+  description: Adds repository
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fecru/admin/repositories-v1
+- key: get_rest_service_fecru_admin_repositories_v1_repository
+  name: get_rest_service_fecru_admin_repositories_v1_repository
+  description: >-
+    Returns information about the status of the repository and the current indexing
+    status
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/repositories-v1/{{repository}}
+- key: delete_repository
+  name: deleteRepository
+  description: "Deletes repository. Warning: you can not undo this operation"
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to delete
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service-fecru/admin/repositories-v1/{{repository}}/
+- key: disable_repository
+  name: disableRepository
+  description: Disables repository.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to disable
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fecru/admin/repositories-v1/{{repository}}/disable
+- key: enable_repository
+  name: enableRepository
+  description: Enables repository.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to enable
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fecru/admin/repositories-v1/{{repository}}/enable
+- key: reindex_changeset_comments
+  name: reindexChangesetComments
+  description: >-
+    Rebuilds the changeset discussion index for the specified repository. The index
+    is used to display changeset discussions in activity streams.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to perform the operation for
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fecru/admin/repositories-v1/{{repository}}/reindex-discussions
+- key: post_rest_service_fecru_admin_repositories_v1_repository_reindex
+  name: post_rest_service_fecru_admin_repositories_v1_repository_reindex
+  description: >-
+    Re-indexes the linecount data used to generate the LOC graphs. The linecount
+    data will be recalculated in daily buckets based on the server timezone.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to re-index
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fecru/admin/repositories-v1/{{repository}}/reindex-linecount
+- key: do_review_revision_reindex
+  name: doReviewRevisionReindex
+  description: Re-indexes all the Crucible revision data (which revisions have been reviewed)
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to reindex
+  - name: synchronous
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: if true will wait for the indexing to finish before returning
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fecru/admin/repositories-v1/{{repository}}/reindex-reviews
+    query:
+      synchronous: "{{synchronous}}"
+- key: rebuild_search_index
+  name: rebuildSearchIndex
+  description: >-
+    Rebuilds the search index data for the given repository. This will rebuild the
+    data used to search by path, commit message and comitter, also used for activity
+    streams and JIRA integration.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to re-index.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fecru/admin/repositories-v1/{{repository}}/reindex-search
+- key: post_rest_service_fecru_admin_repositories_v1_repository_reind_2
+  name: post_rest_service_fecru_admin_repositories_v1_repository_reind_2
+  description: >-
+    Deletes the existing cache and re-indexes the repository from scratch. For
+    large or slow repositories this may take some time, during which some functionality
+    will be unavailable. This action will also restart the repository.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to reindex
+  - name: clone
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      if true and the repository is a dvcs repository (git or mercurial) it will
+      re-clone the repository before re-indexing
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fecru/admin/repositories-v1/{{repository}}/reindex-source
+    query:
+      clone: "{{clone}}"
+- key: post_rest_service_fecru_admin_repositories_v1_repository_rescan_
+  name: post_rest_service_fecru_admin_repositories_v1_repository_rescan_
+  description: >-
+    Re-scans the repository metadata for SVN and Perforce repositories. Only valid
+    for Perforce and SVN repositories.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to re-scan
+  - name: from
+    type: integer
+    optional: true
+    description: the revision number to start at
+  - name: to
+    type: integer
+    optional: true
+    description: the revision number to end at
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fecru/admin/repositories-v1/{{repository}}/rescan-metadata
+    query:
+      from: "{{from}}"
+      to: "{{to}}"
+- key: scan
+  name: scan
+  description: >-
+    Runs an incremental repository index now. This is the same operation as
+    triggered by scheduled indexing. Can be called using the REST Api Token to authorize.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to run scan for
+  - name: synchronous
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: if true will wait for the indexing to finish before returning
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fecru/admin/repositories-v1/{{repository}}/scan
+    query:
+      synchronous: "{{synchronous}}"
+- key: scan_cvs
+  name: scanCvs
+  description: >-
+    Scans the whole CVS repository for any changes since the last scan. Only valid
+    for CVS repositories.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to scan
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fecru/admin/repositories-v1/{{repository}}/scan-cvs
+- key: start_repository
+  name: startRepository
+  description: Starts the repository.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to start
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fecru/admin/repositories-v1/{{repository}}/start
+- key: stop_repository
+  name: stopRepository
+  description: Stops the repository. Does not wait for the repository to stop before returning.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to stop
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fecru/admin/repositories-v1/{{repository}}/stop
+- key: get_rest_service_fecru_admin_repositories_repository
+  name: get_rest_service_fecru_admin_repositories_repository
+  description: >-
+    Retrieve a repository by key. Repository properties with default values may not
+    be returned.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/repositories/{{repository}}
+- key: put_rest_service_fecru_admin_repositories_repository
+  name: put_rest_service_fecru_admin_repositories_repository
+  description: Updates an existing repository.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/repositories/{{repository}}
+- key: delete_rest_service_fecru_admin_repositories_repository
+  name: delete_rest_service_fecru_admin_repositories_repository
+  description: Deletes a repository by key
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service-fecru/admin/repositories/{{repository}}
+- key: full_incremental_index
+  name: fullIncrementalIndex
+  description: "Runs an full incremental repository index. For CVS: scans the whole CVS repository for any changes since the last scan. For other repository types will trigger an incremental index."
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to scan
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/repositories/{{repository}}/full-incremental-index
+- key: incremental_index
+  name: incrementalIndex
+  description: >-
+    Runs an incremental repository index. This is the same operation as triggered
+    by scheduled indexing. Can be called using the REST API Token to authorize.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to stop
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: if true will wait for the indexing to finish before returning
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/repositories/{{repository}}/incremental-index
+    query:
+      wait: "{{wait}}"
+- key: permissions
+  name: permissions
+  description: Retrieve repository permissions properties.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/repositories/{{repository}}/permissions
+- key: update_permissions
+  name: updatePermissions
+  description: Updates repository permissions properties.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/repositories/{{repository}}/permissions
+- key: permissions_groups
+  name: permissionsGroups
+  description: "Note: use /rest-service-fecru/admin/repository-permissions/ endpoint for full repository permission administration functionality Lists groups allowed to access repository."
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/repositories/{{repository}}/permissions/groups
+- key: add_group_to_permissions
+  name: addGroupToPermissions
+  description: "Note: use /rest-service-fecru/admin/repository-permissions/ endpoint for full repository permission administration functionality Adds group to repository allowed groups"
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/repositories/{{repository}}/permissions/groups
+- key: remove_group_to_permissions
+  name: removeGroupToPermissions
+  description: Delete group from repository allowed groups
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service-fecru/admin/repositories/{{repository}}/permissions/groups
+- key: reindex_changeset_discussion
+  name: reindexChangesetDiscussion
+  description: >-
+    Rebuilds the changeset discussion index for the specified repository. The index
+    is used to display changeset discussions in activity streams.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to perform the operation for
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /rest-service-fecru/admin/repositories/{{repository}}/reindex-changeset-discussion
+- key: put_rest_service_fecru_admin_repositories_repository_reindex_lin
+  name: put_rest_service_fecru_admin_repositories_repository_reindex_lin
+  description: >-
+    Re-indexes the linecount data used to generate the LOC graphs. The linecount
+    data will be recalculated in daily buckets based on the server timezone.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to re-index
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/repositories/{{repository}}/reindex-linecount
+- key: reindex_reviews
+  name: reindexReviews
+  description: Re-indexes all the Crucible revision data (which revisions have been reviewed)
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to reindex
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/repositories/{{repository}}/reindex-reviews
+- key: reindex_search
+  name: reindexSearch
+  description: >-
+    Rebuilds the search index data for the given repository. This will rebuild the
+    data used to search by path, commit message and committer, also used for activity
+    streams and JIRA integration.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to re-index.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/repositories/{{repository}}/reindex-search
+- key: put_rest_service_fecru_admin_repositories_repository_reindex_sou
+  name: put_rest_service_fecru_admin_repositories_repository_reindex_sou
+  description: >-
+    Deletes the existing cache and re-indexes the repository from scratch. For
+    large or slow repositories this may take some time, during which some functionality
+    will be unavailable. This action will also restart the repository.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to reindex
+  - name: clone
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      if true and the repository is a dvcs repository (git or mercurial) it will
+      re-clone the repository before re-indexing
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/repositories/{{repository}}/reindex-source
+    query:
+      clone: "{{clone}}"
+- key: put_rest_service_fecru_admin_repositories_repository_rescan_meta
+  name: put_rest_service_fecru_admin_repositories_repository_rescan_meta
+  description: Re-scans the repository metadata. Only valid for Perforce and SVN repositories.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to re-scan
+  - name: from
+    type: text
+    optional: true
+    description: the revision number to start at
+  - name: to
+    type: text
+    optional: true
+    description: the revision number to end at
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/repositories/{{repository}}/rescan-metadata
+    query:
+      from: "{{from}}"
+      to: "{{to}}"
+- key: start
+  name: start
+  description: Starts repository. Does not wait for the repository to start before returning.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to start
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/repositories/{{repository}}/start
+- key: stop
+  name: stop
+  description: Stops repository. Does not wait for the repository to stop before returning.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to stop
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/repositories/{{repository}}/stop
+- key: repository_updates
+  name: repositoryUpdates
+  description: Retrieves repository updates properties.
+  params:
+  - name: repository
+    type: text
+    description: repository key
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/repositories/{{repository}}/updates
+- key: update_repository_updates
+  name: updateRepositoryUpdates
+  params:
+  - name: repository
+    type: text
+    description: repository key
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/repositories/{{repository}}/updates
+- key: default_permissions
+  name: defaultPermissions
+  description: Retrieve default repository permissions properties.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/repositories/~defaults/permissions
+- key: update_default_permissions
+  name: updateDefaultPermissions
+  description: Updates default repository permissions properties.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/repositories/~defaults/permissions
+- key: get_rest_service_fecru_admin_users
+  name: get_rest_service_fecru_admin_users
+  description: Retrieve a page of users.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/users/
+- key: post_rest_service_fecru_admin_users
+  name: post_rest_service_fecru_admin_users
+  description: >-
+    Creates a new user. Tries to add the user to fisheye-users and crucible-users
+    groups if those exist.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fecru/admin/users/
+- key: get_rest_service_fecru_admin_users_name
+  name: get_rest_service_fecru_admin_users_name
+  description: Retrieve a user by name.
+  params:
+  - name: name
+    type: text
+    description: user name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/users/{{name}}
+- key: put_rest_service_fecru_admin_users_name
+  name: put_rest_service_fecru_admin_users_name
+  description: Updates an existing user.
+  params:
+  - name: name
+    type: text
+    description: user name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/users/{{name}}
+- key: delete_rest_service_fecru_admin_users_name
+  name: delete_rest_service_fecru_admin_users_name
+  description: Deletes a user by name
+  params:
+  - name: name
+    type: text
+    description: user name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service-fecru/admin/users/{{name}}
+- key: list_user_groups
+  name: listUserGroups
+  description: Lists user's group names
+  params:
+  - name: name
+    type: text
+    description: user name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/admin/users/{{name}}/groups
+- key: put_rest_service_fecru_admin_users_name_groups
+  name: put_rest_service_fecru_admin_users_name_groups
+  description: Adds user to group
+  params:
+  - name: name
+    type: text
+    description: user name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rest-service-fecru/admin/users/{{name}}/groups
+- key: delete_rest_service_fecru_admin_users_name_groups
+  name: delete_rest_service_fecru_admin_users_name_groups
+  description: Removes user from group
+  params:
+  - name: name
+    type: text
+    description: user name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rest-service-fecru/admin/users/{{name}}/groups
+- key: login
+  name: login
+  description: Get the user authentication token.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fecru/auth/login
+- key: get_rest_service_fecru_indexing_status_v1_status_repository
+  name: get_rest_service_fecru_indexing_status_v1_status_repository
+  description: Returns indexing status of given repository.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to get status of
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/indexing-status-v1/status/{{repository}}
+- key: get_recent
+  name: getRecent
+  description: Get a list of recently visited items for the currently logged in user.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/recently-visited-v1
+- key: get_recent_detailed
+  name: getRecentDetailed
+  description: >-
+    Get a list of recently visisted items for the currently logged in user,
+    including the detailed entities.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/recently-visited-v1/detailed
+- key: get_recent_projects
+  name: getRecentProjects
+  description: Get a list of recently visited projects for the currently logged in user.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/recently-visited-v1/projects
+- key: get_recent_projects_detailed
+  name: getRecentProjectsDetailed
+  description: >-
+    Get a list of recently visited projects for the currently logged in Project,
+    including the detailed entities.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/recently-visited-v1/projects/detailed
+- key: get_recent_repositories
+  name: getRecentRepositories
+  description: Get a list of recently visited repositories for the currently logged in user.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/recently-visited-v1/repositories
+- key: get_recent_repositories_detailed
+  name: getRecentRepositoriesDetailed
+  description: >-
+    Get a list of recently visisted repositories for the currently logged in user,
+    including the detailed entities.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/recently-visited-v1/repositories/detailed
+- key: get_recent_reviews
+  name: getRecentReviews
+  description: Get a list of recently visited reviews for the currently logged in user.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/recently-visited-v1/reviews
+- key: get_recent_reviews_detailed
+  name: getRecentReviewsDetailed
+  description: >-
+    Get a list of recently visited reviews for the currently logged in user,
+    including the detailed entities.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/recently-visited-v1/reviews/detailed
+- key: get_recent_snippets
+  name: getRecentSnippets
+  description: Get a list of recently visited snippets for the currently logged in user.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/recently-visited-v1/snippets
+- key: get_recent_snippets_detailed
+  name: getRecentSnippetsDetailed
+  description: >-
+    Get a list of recently visited snippets for the currently logged in user,
+    including the detailed entities.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/recently-visited-v1/snippets/detailed
+- key: get_recent_users
+  name: getRecentUsers
+  description: Get a list of recently visited users for the currently logged in user.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/recently-visited-v1/users
+- key: get_recent_users_detailed
+  name: getRecentUsersDetailed
+  description: >-
+    Get a list of recently visited users for the currently logged in user,
+    including the detailed entities.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/recently-visited-v1/users/detailed
+- key: get_info
+  name: getInfo
+  description: Provides general information about the server's configuration.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/server-v1
+- key: do_share_content
+  name: doShareContent
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fecru/share-content-v1/share
+- key: set_pref
+  name: setPref
+  description: >-
+    Using POST method to set a user preference. If repo is not set, the preference
+    will be recognised as a global preference.
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fecru/user-prefs-v1
+- key: get_global_pref
+  name: getGlobalPref
+  description: Getting user's global preference
+  params:
+  - name: property
+    type: text
+    description: the property(preference) name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/user-prefs-v1/{{property}}
+- key: get_repo_pref
+  name: getRepoPref
+  description: Getting user's preference related to a certain repository
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository
+  - name: property
+    type: text
+    description: the property(preference) name
+  folder: Fisheye Crucible
+  connector: fecru_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fecru/user-prefs-v1/{{repository}}/{{property}}

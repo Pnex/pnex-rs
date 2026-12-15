@@ -1,0 +1,1695 @@
+key: combell_com
+name: combell.com
+version: "0.1.0"
+connectors:
+- name: combell_com
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: none
+queries:
+- key: get_accounts
+  name: Overview of accounts
+  params:
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of items to skip in the resultset.
+  - name: take
+    type: integer
+    optional: true
+    description: >-
+      The number of items to return in the resultset. The returned count can be equal
+      or less than this number.
+  - name: asset_type
+    type: choice
+    values:
+    - domain
+    - linux_hosting
+    - mysql
+    - dns
+    - mailbox
+    - windows_hosting
+    optional: true
+    description: Filters the list, returning only accounts containing the specified asset type.
+  - name: identifier
+    type: text
+    optional: true
+    description: Return only accounts, matching the specified identifier.
+  folder: Public Api/Accounts
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /accounts
+    query:
+      asset_type: "{{asset_type}}"
+      identifier: "{{identifier}}"
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: create_account
+  name: Create a new account
+  description: >-
+    The creation of an account requires some background processing. There is no
+    instant feedback of the creation status.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ftp_password, identifier, servicepack_id."
+  folder: Public Api/Accounts
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /accounts
+    body: "{{body}}"
+- key: get_account
+  name: Get a specific account
+  params:
+  - name: account_id
+    type: text
+    description: Automatically added
+  - name: account_id_2
+    type: integer
+    description: The id of the account.
+  folder: Public Api/Accounts
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /accounts/{{account_id}}
+    query:
+      account_id: "{{account_id_2}}"
+- key: get_dns_domain_name_records
+  name: Get records
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: domain_name_2
+    type: text
+    description: The domain name.
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of items to skip in the resultset.
+  - name: take
+    type: integer
+    optional: true
+    description: >-
+      The number of items to return in the resultset. The returned count can be equal
+      or less than this number.
+  - name: type
+    type: text
+    optional: true
+    description: >-
+      Filters records matching the type. Most other filters only apply when this
+      filter is specified.
+  - name: record_name
+    type: text
+    optional: true
+    description: >-
+      Filters records matching the record name. This filter only applies to lookups
+      of A, CNAME, TXT, CAA, ALIAS and TLSA records.
+  - name: service
+    type: text
+    optional: true
+    description: >-
+      Filters records for the service. This filter only applies to lookups of SRV
+      records.
+  folder: Public Api/DNS records
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /dns/{{domain_name}}/records
+    query:
+      domain_name: "{{domain_name_2}}"
+      record_name: "{{record_name}}"
+      service: "{{service}}"
+      skip: "{{skip}}"
+      take: "{{take}}"
+      type: "{{type}}"
+- key: post_dns_domain_name_records
+  name: Create a record
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: content, id, port, priority, protocol, record_name, service, target, ttl, type, weight."
+  - name: domain_name_2
+    type: text
+    description: The domain name.
+  folder: Public Api/DNS records
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dns/{{domain_name}}/records
+    query:
+      domain_name: "{{domain_name_2}}"
+    body: "{{body}}"
+- key: get_dns_domain_name_records_record_id
+  name: Get specific record
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: record_id
+    type: text
+    description: Automatically added
+  - name: domain_name_2
+    type: text
+    description: The domain name.
+  - name: record_id_2
+    type: text
+    description: The id of the record.
+  folder: Public Api/DNS records
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /dns/{{domain_name}}/records/{{record_id}}
+    query:
+      domain_name: "{{domain_name_2}}"
+      record_id: "{{record_id_2}}"
+- key: put_dns_domain_name_records_record_id
+  name: Edit a record
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: record_id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: content, id, port, priority, protocol, record_name, service, target, ttl, type, weight."
+  - name: domain_name_2
+    type: text
+    description: The domain name.
+  - name: record_id_2
+    type: text
+    description: The id of the record.
+  folder: Public Api/DNS records
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /dns/{{domain_name}}/records/{{record_id}}
+    query:
+      domain_name: "{{domain_name_2}}"
+      record_id: "{{record_id_2}}"
+    body: "{{body}}"
+- key: delete_dns_domain_name_records_record_id
+  name: Delete a record
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: record_id
+    type: text
+    description: Automatically added
+  - name: domain_name_2
+    type: text
+    description: The domain name.
+  - name: record_id_2
+    type: text
+    description: The id of the record.
+  folder: Public Api/DNS records
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /dns/{{domain_name}}/records/{{record_id}}
+    query:
+      domain_name: "{{domain_name_2}}"
+      record_id: "{{record_id_2}}"
+- key: get_domains
+  name: Overviews of domains
+  params:
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of items to skip in the resultset.
+  - name: take
+    type: integer
+    optional: true
+    description: >-
+      The number of items to return in the resultset. The returned count can be equal
+      or less than this number.
+  folder: Public Api/Domains
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /domains
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: register
+  name: Register a domain
+  description: >-
+    Registers an available domain.<br />Domain names with extension '.ca' are only
+    available for registrants with country code 'CA'.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: domain_name, name_servers, registrant."
+  folder: Public Api/Domains
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domains/registrations
+    body: "{{body}}"
+- key: transfer
+  name: Transfer a domain
+  description: >-
+    Transfers a domain with a transfer authorization code.<br />Domain names with
+    extension '.ca' are only available for registrants with country code 'CA'.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: auth_code, domain_name, name_servers, registrant."
+  folder: Public Api/Domains
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domains/transfers
+    body: "{{body}}"
+- key: get_domain
+  name: Details of a domain
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: domain_name_2
+    type: text
+    description: The domain name
+  folder: Public Api/Domains
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /domains/{{domain_name}}
+    query:
+      domain_name: "{{domain_name_2}}"
+- key: edit_name_servers
+  name: Edit domain name servers
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: domain_name, name_servers."
+  - name: domain_name_2
+    type: text
+    description: The domain name
+  folder: Public Api/Domains
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /domains/{{domain_name}}/nameservers
+    query:
+      domain_name: "{{domain_name_2}}"
+    body: "{{body}}"
+- key: configure_domain
+  name: Edit domain name renew state
+  description: >-
+    Allowed if can_toggle_renew is true on the domain detail:<br /><ul><li>If there
+    are no unpaid invoices for the domain name anymore.</li><li>If the renewal won't
+    start within 1 month.</li></ul> Allowed if the requesting user has the finance
+    role.
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: will_renew."
+  - name: domain_name_2
+    type: text
+    description: The domain name
+  folder: Public Api/Domains
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /domains/{{domain_name}}/renew
+    query:
+      domain_name: "{{domain_name_2}}"
+    body: "{{body}}"
+- key: get_linux_hostings
+  name: Overview of linux hostings
+  params:
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of items to skip in the resultset.
+  - name: take
+    type: integer
+    optional: true
+    description: >-
+      The number of items to return in the resultset. The returned count can be equal
+      or less than this number.
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /linuxhostings
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: get_linux_hosting
+  name: Linux hosting detail
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: domain_name_2
+    type: text
+    description: The Linux hosting domain name.
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /linuxhostings/{{domain_name}}
+    query:
+      domain_name: "{{domain_name_2}}"
+- key: configure_ftp
+  name: Configure FTP
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: enabled."
+  - name: domain_name_2
+    type: text
+    description: Linux hosting domain name.
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /linuxhostings/{{domain_name}}/ftp/configuration
+    query:
+      domain_name: "{{domain_name_2}}"
+    body: "{{body}}"
+- key: change_apcu
+  name: Configure PHP APCu setting
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: apcu_size, enabled."
+  - name: domain_name_2
+    type: text
+    description: Linux hosting domain name
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /linuxhostings/{{domain_name}}/phpsettings/apcu
+    query:
+      domain_name: "{{domain_name_2}}"
+    body: "{{body}}"
+- key: get_available_php_versions
+  name: Get the available PHP versions.
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: domain_name_2
+    type: text
+    description: Linux hosting domain name.
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /linuxhostings/{{domain_name}}/phpsettings/availableversions
+    query:
+      domain_name: "{{domain_name_2}}"
+- key: change_php_memory_limit
+  name: Configure PHP memory limit
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: memory_limit."
+  - name: domain_name_2
+    type: text
+    description: Linux hosting domain name.
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /linuxhostings/{{domain_name}}/phpsettings/memorylimit
+    query:
+      domain_name: "{{domain_name_2}}"
+    body: "{{body}}"
+- key: change_php_version
+  name: Change the Linux hosting PHP version.
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: version."
+  - name: domain_name_2
+    type: text
+    description: Linux hosting domain name.
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /linuxhostings/{{domain_name}}/phpsettings/version
+    query:
+      domain_name: "{{domain_name_2}}"
+    body: "{{body}}"
+- key: get_scheduled_tasks
+  name: Overview of scheduled tasks
+  description: Manage scheduled tasks which are also manageable via the control panel.
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: domain_name_2
+    type: text
+    description: Linux hosting domain name.
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /linuxhostings/{{domain_name}}/scheduledtasks
+    query:
+      domain_name: "{{domain_name_2}}"
+- key: add_scheduled_tasks
+  name: Add a scheduled task
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: cron_expression, enabled, id, script_location."
+  - name: domain_name_2
+    type: text
+    description: Linux hosting domain name.
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linuxhostings/{{domain_name}}/scheduledtasks
+    query:
+      domain_name: "{{domain_name_2}}"
+    body: "{{body}}"
+- key: get_scheduled_task
+  name: Get scheduled task detail
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: scheduled_task_id
+    type: text
+    description: Automatically added
+  - name: domain_name_2
+    type: text
+    description: Linux hosting domain name.
+  - name: scheduled_task_id_2
+    type: text
+    description: Id of the scheduled task.
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /linuxhostings/{{domain_name}}/scheduledtasks/{{scheduled_task_id}}
+    query:
+      domain_name: "{{domain_name_2}}"
+      scheduled_task_id: "{{scheduled_task_id_2}}"
+- key: configure_scheduled_task
+  name: Configure a scheduled task
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: scheduled_task_id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: cron_expression, enabled, id, script_location."
+  - name: domain_name_2
+    type: text
+    description: Linux hosting domain name.
+  - name: scheduled_task_id_2
+    type: text
+    description: Id of the scheduled task.
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /linuxhostings/{{domain_name}}/scheduledtasks/{{scheduled_task_id}}
+    query:
+      domain_name: "{{domain_name_2}}"
+      scheduled_task_id: "{{scheduled_task_id_2}}"
+    body: "{{body}}"
+- key: delete_scheduled_task
+  name: Delete a scheduled task
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: scheduled_task_id
+    type: text
+    description: Automatically added
+  - name: domain_name_2
+    type: text
+    description: Linux hosting domain name.
+  - name: scheduled_task_id_2
+    type: text
+    description: Id of the scheduled task.
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /linuxhostings/{{domain_name}}/scheduledtasks/{{scheduled_task_id}}
+    query:
+      domain_name: "{{domain_name_2}}"
+      scheduled_task_id: "{{scheduled_task_id_2}}"
+- key: change_gzip_compression
+  name: Enable/disable GZIP compression
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: enabled."
+  - name: domain_name_2
+    type: text
+    description: Linux hosting domain name
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /linuxhostings/{{domain_name}}/settings/gzipcompression
+    query:
+      domain_name: "{{domain_name_2}}"
+    body: "{{body}}"
+- key: create_host_header
+  name: Create a host header
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: site_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: domain_name."
+  - name: domain_name_2
+    type: text
+    description: Linux hosting domain name.
+  - name: site_name_2
+    type: text
+    description: Name of the site on the linux hosting.
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linuxhostings/{{domain_name}}/sites/{{site_name}}/hostheaders
+    query:
+      domain_name: "{{domain_name_2}}"
+      site_name: "{{site_name_2}}"
+    body: "{{body}}"
+- key: configure_http2
+  name: Configure HTTP/2
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: site_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: enabled."
+  - name: domain_name_2
+    type: text
+    description: Linux hosting domain name.
+  - name: site_name_2
+    type: text
+    description: >-
+      Site name where HTTP/2 should be configured.<br /> For HTTP/2 to work
+      correctly, the site must have ssl enabled.
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /linuxhostings/{{domain_name}}/sites/{{site_name}}/http2/configuration
+    query:
+      domain_name: "{{domain_name_2}}"
+      site_name: "{{site_name_2}}"
+    body: "{{body}}"
+- key: configure_ssh
+  name: Configure SSH
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: enabled."
+  - name: domain_name_2
+    type: text
+    description: Linux hosting domain name.
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /linuxhostings/{{domain_name}}/ssh/configuration
+    query:
+      domain_name: "{{domain_name_2}}"
+    body: "{{body}}"
+- key: get_ssh_keys
+  name: Overview of SSH keys
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: domain_name_2
+    type: text
+    description: Linux hosting domain name.
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /linuxhostings/{{domain_name}}/ssh/keys
+    query:
+      domain_name: "{{domain_name_2}}"
+- key: add_ssh_key
+  name: Add a SSH key
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: public_key."
+  - name: domain_name_2
+    type: text
+    description: Linux hosting domain name.
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linuxhostings/{{domain_name}}/ssh/keys
+    query:
+      domain_name: "{{domain_name_2}}"
+    body: "{{body}}"
+- key: delete_ssh_key
+  name: Delete a SSH key
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: fingerprint
+    type: text
+    description: Fingerprint of public key.
+  - name: domain_name_2
+    type: text
+    description: Linux hosting domain name.
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /linuxhostings/{{domain_name}}/ssh/keys/{{fingerprint}}
+    query:
+      domain_name: "{{domain_name_2}}"
+- key: change_auto_redirect
+  name: Configure auto redirect
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: hostname
+    type: text
+    description: Specific hostname.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: enabled."
+  - name: domain_name_2
+    type: text
+    description: Linux hosting domain name.
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /linuxhostings/{{domain_name}}/sslsettings/{{hostname}}/autoredirect
+    query:
+      domain_name: "{{domain_name_2}}"
+    body: "{{body}}"
+- key: change_lets_encrypt
+  name: Configure let's encrypt
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: hostname
+    type: text
+    description: Specific hostname.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: enabled."
+  - name: domain_name_2
+    type: text
+    description: Linux hosting domain name.
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /linuxhostings/{{domain_name}}/sslsettings/{{hostname}}/letsencrypt
+    query:
+      domain_name: "{{domain_name_2}}"
+    body: "{{body}}"
+- key: create_subsite
+  name: Create a subsite
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: domain_name, path."
+  - name: domain_name_2
+    type: text
+    description: Linux hosting domain name.
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /linuxhostings/{{domain_name}}/subsites
+    query:
+      domain_name: "{{domain_name_2}}"
+    body: "{{body}}"
+- key: delete_subsite
+  name: Delete a subsite
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: site_name
+    type: text
+    description: Automatically added
+  - name: domain_name_2
+    type: text
+    description: Linux hosting domain name.
+  - name: site_name_2
+    type: text
+    description: Name of the site on the linux hosting.
+  folder: Public Api/Linux hostings
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /linuxhostings/{{domain_name}}/subsites/{{site_name}}
+    query:
+      domain_name: "{{domain_name_2}}"
+      site_name: "{{site_name_2}}"
+- key: get_mailboxes
+  name: Gets your mailboxes.
+  description: Currently only supports getting the mailboxes filtered by domain name.
+  params:
+  - name: domain_name
+    type: text
+    optional: true
+    description: Obligated domain name for getting mailboxes.
+  folder: Public Api/Mailboxes
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /mailboxes
+    query:
+      domain_name: "{{domain_name}}"
+- key: create_mailbox
+  name: Create a new mailbox.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: account_id, email_address, password."
+  folder: Public Api/Mailboxes
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mailboxes
+    body: "{{body}}"
+- key: get_mailbox
+  name: Get a specific mailbox
+  params:
+  - name: mailbox_name
+    type: text
+    description: Automatically added
+  - name: mailbox_name_2
+    type: text
+    description: Mailbox name.
+  folder: Public Api/Mailboxes
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /mailboxes/{{mailbox_name}}
+    query:
+      mailbox_name: "{{mailbox_name_2}}"
+- key: delete_mailbox
+  name: Delete a mailbox
+  params:
+  - name: mailbox_name
+    type: text
+    description: Automatically added
+  - name: mailbox_name_2
+    type: text
+    description: Mailbox name.
+  folder: Public Api/Mailboxes
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mailboxes/{{mailbox_name}}
+    query:
+      mailbox_name: "{{mailbox_name_2}}"
+- key: configure_mailbox_auto_forward
+  name: Configure auto-forward for mailbox
+  params:
+  - name: mailbox_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: copy_to_myself, email_addresses, enabled."
+  - name: mailbox_name_2
+    type: text
+    description: Mailbox name.
+  folder: Public Api/Mailboxes
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mailboxes/{{mailbox_name}}/autoforward
+    query:
+      mailbox_name: "{{mailbox_name_2}}"
+    body: "{{body}}"
+- key: configure_mailbox_auto_reply
+  name: Configure auto-reply for mailbox
+  params:
+  - name: mailbox_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: enabled, message, subject."
+  - name: mailbox_name_2
+    type: text
+    description: Mailbox name.
+  folder: Public Api/Mailboxes
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mailboxes/{{mailbox_name}}/autoreply
+    query:
+      mailbox_name: "{{mailbox_name_2}}"
+    body: "{{body}}"
+- key: change_mailbox_password
+  name: Change password for mailbox
+  params:
+  - name: mailbox_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: password."
+  - name: mailbox_name_2
+    type: text
+    description: Mailbox name.
+  folder: Public Api/Mailboxes
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mailboxes/{{mailbox_name}}/password
+    query:
+      mailbox_name: "{{mailbox_name_2}}"
+    body: "{{body}}"
+- key: get_mail_zone
+  name: Get the mail zone.
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: domain_name_2
+    type: text
+    description: Mail zone domain name.
+  folder: Public Api/Mail zones
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /mailzones/{{domain_name}}
+    query:
+      domain_name: "{{domain_name_2}}"
+- key: create_alias
+  name: Create a new alias
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: destinations, email_address."
+  - name: domain_name_2
+    type: text
+    description: Mail zone domain name.
+  folder: Public Api/Mail zones
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mailzones/{{domain_name}}/aliases
+    query:
+      domain_name: "{{domain_name_2}}"
+    body: "{{body}}"
+- key: configure_alias
+  name: Configure a alias
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: email_address
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: destinations."
+  - name: domain_name_2
+    type: text
+    description: Mail zone domain name.
+  - name: email_address_2
+    type: text
+    description: Alias e-mail address.
+  folder: Public Api/Mail zones
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mailzones/{{domain_name}}/aliases/{{email_address}}
+    query:
+      domain_name: "{{domain_name_2}}"
+      email_address: "{{email_address_2}}"
+    body: "{{body}}"
+- key: delete_alias
+  name: Delete a alias
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: email_address
+    type: text
+    description: Automatically added
+  - name: domain_name_2
+    type: text
+    description: Mail zone domain name.
+  - name: email_address_2
+    type: text
+    description: Alias e-mail address.
+  folder: Public Api/Mail zones
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mailzones/{{domain_name}}/aliases/{{email_address}}
+    query:
+      domain_name: "{{domain_name_2}}"
+      email_address: "{{email_address_2}}"
+- key: configure_anti_spam
+  name: Configure anti-spam for mail zone
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: type."
+  - name: domain_name_2
+    type: text
+    description: Mail zone domain name.
+  folder: Public Api/Mail zones
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mailzones/{{domain_name}}/antispam
+    query:
+      domain_name: "{{domain_name_2}}"
+    body: "{{body}}"
+- key: create_catch_all
+  name: Create a catch-all on the mail zone
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: email_address."
+  - name: domain_name_2
+    type: text
+    description: Mail zone domain name.
+  folder: Public Api/Mail zones
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mailzones/{{domain_name}}/catchall
+    query:
+      domain_name: "{{domain_name_2}}"
+    body: "{{body}}"
+- key: delete_catch_all
+  name: Delete a catch-all on the mail zone
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: email_address
+    type: text
+    description: Automatically added
+  - name: domain_name_2
+    type: text
+    description: Mail zone domain name.
+  - name: email_address_2
+    type: text
+    description: E-mail address to which all e-mails are sent to inexistent mailboxes or aliases.
+  folder: Public Api/Mail zones
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mailzones/{{domain_name}}/catchall/{{email_address}}
+    query:
+      domain_name: "{{domain_name_2}}"
+      email_address: "{{email_address_2}}"
+- key: create_smtp_domain
+  name: Create an extra smtp domain
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: hostname."
+  - name: domain_name_2
+    type: text
+    description: Mail zone domain name.
+  folder: Public Api/Mail zones
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mailzones/{{domain_name}}/smtpdomains
+    query:
+      domain_name: "{{domain_name_2}}"
+    body: "{{body}}"
+- key: configure_smtp_domain
+  name: Configure an extra smtp domain
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: hostname
+    type: text
+    description: Smtp domain name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: enabled."
+  - name: domain_name_2
+    type: text
+    description: Mail zone domain name.
+  folder: Public Api/Mail zones
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mailzones/{{domain_name}}/smtpdomains/{{hostname}}
+    query:
+      domain_name: "{{domain_name_2}}"
+    body: "{{body}}"
+- key: delete_smtp_domain
+  name: Delete an extra smtp domain
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: hostname
+    type: text
+    description: Smtp domain name.
+  - name: domain_name_2
+    type: text
+    description: Mail zone domain name.
+  folder: Public Api/Mail zones
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mailzones/{{domain_name}}/smtpdomains/{{hostname}}
+    query:
+      domain_name: "{{domain_name_2}}"
+- key: get_my_sql_databases
+  name: Overview of mysql databases
+  params:
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of items to skip in the resultset.
+  - name: take
+    type: integer
+    optional: true
+    description: >-
+      The number of items to return in the resultset. The returned count can be equal
+      or less than this number.
+  folder: Public Api/MySql databases
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /mysqldatabases
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: create_my_sql_database
+  name: Create a new mysql database
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: account_id, database_name, password."
+  folder: Public Api/MySql databases
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mysqldatabases
+    body: "{{body}}"
+- key: get_my_sql_database
+  name: Get a specific database
+  params:
+  - name: database_name
+    type: text
+    description: Automatically added
+  - name: database_name_2
+    type: text
+  folder: Public Api/MySql databases
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /mysqldatabases/{{database_name}}
+    query:
+      database_name: "{{database_name_2}}"
+- key: delete_database
+  name: Delete a mysql database
+  params:
+  - name: database_name
+    type: text
+    description: Automatically added
+  - name: database_name_2
+    type: text
+    description: Name of the database.
+  folder: Public Api/MySql databases
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mysqldatabases/{{database_name}}
+    query:
+      database_name: "{{database_name_2}}"
+- key: get_database_users
+  name: Overview of mysql users
+  params:
+  - name: database_name
+    type: text
+    description: Automatically added
+  - name: database_name_2
+    type: text
+    description: Name of the database.
+  folder: Public Api/MySql databases
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /mysqldatabases/{{database_name}}/users
+    query:
+      database_name: "{{database_name_2}}"
+- key: create_my_sql_user
+  name: Create a new mysql user
+  description: The creation of a new mysql user will result in a user with read_only rights.
+  params:
+  - name: database_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, password."
+  - name: database_name_2
+    type: text
+    description: Name of the database.
+  folder: Public Api/MySql databases
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mysqldatabases/{{database_name}}/users
+    query:
+      database_name: "{{database_name_2}}"
+    body: "{{body}}"
+- key: delete_database_user
+  name: Delete a mysql user
+  description: The deletion of a mysql user is allowed for users with read_only rights.
+  params:
+  - name: database_name
+    type: text
+    description: Automatically added
+  - name: user_name
+    type: text
+    description: Automatically added
+  - name: database_name_2
+    type: text
+    description: Name of the database.
+  - name: user_name_2
+    type: text
+    description: Name of the user.
+  folder: Public Api/MySql databases
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /mysqldatabases/{{database_name}}/users/{{user_name}}
+    query:
+      database_name: "{{database_name_2}}"
+      user_name: "{{user_name_2}}"
+- key: change_database_user_password
+  name: Change password for mysql user
+  params:
+  - name: database_name
+    type: text
+    description: Automatically added
+  - name: user_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: password."
+  - name: database_name_2
+    type: text
+    description: Name of the database.
+  - name: user_name_2
+    type: text
+    description: Name of the user.
+  folder: Public Api/MySql databases
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mysqldatabases/{{database_name}}/users/{{user_name}}/password
+    query:
+      database_name: "{{database_name_2}}"
+      user_name: "{{user_name_2}}"
+    body: "{{body}}"
+- key: change_database_user_status
+  name: Enable/disable mysql user
+  params:
+  - name: database_name
+    type: text
+    description: Automatically added
+  - name: user_name
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: enabled."
+  - name: database_name_2
+    type: text
+    description: Name of the database.
+  - name: user_name_2
+    type: text
+    description: Name of the user.
+  folder: Public Api/MySql databases
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /mysqldatabases/{{database_name}}/users/{{user_name}}/status
+    query:
+      database_name: "{{database_name_2}}"
+      user_name: "{{user_name_2}}"
+    body: "{{body}}"
+- key: get_provisioningjobs_job_id
+  name: Detail of a provisioning job
+  description: >-
+    Provisioning failures may occur. Contact support in the event of a failure or
+    wait for error resolution.<br /> Do NOT retry provisioning until the job reports
+    finished or cancelled.
+  params:
+  - name: job_id
+    type: text
+    description: Automatically added
+  - name: job_id_2
+    type: uuid
+  folder: Public Api/Provisioning jobs
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /provisioningjobs/{{job_id}}
+    query:
+      job_id: "{{job_id_2}}"
+- key: servicepacks
+  name: Overview of service packs
+  folder: Public Api/Servicepacks
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /servicepacks
+- key: get_all_ssh_keys
+  name: Overview of SSH keys (get_all_ssh_keys)
+  params:
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of items to skip in the resultset.
+  - name: take
+    type: integer
+    optional: true
+    description: >-
+      The number of items to return in the resultset. The returned count can be equal
+      or less than this number.
+  folder: Public Api/SSH
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /ssh
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: get_ssl_certificate_requests
+  name: Overview of SSL certificate requests
+  params:
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of items to skip in the resultset.
+  - name: take
+    type: integer
+    optional: true
+    description: >-
+      The number of items to return in the resultset. The returned count can be equal
+      or less than this number.
+  folder: Public Api/SSL certificate requests
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /sslcertificaterequests
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: add_ssl_certificate_request
+  name: Add a SSL certificate request
+  description: >-
+    Executing this method causes the purchase of a paying product.<br /> Log on to
+    our website to see your current (renewal) prices or contact our Sales
+    department.<br /> Please note that promotional pricing does not apply for purchases made
+    through our API.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: additional_validation_attributes, certificate_type, csr, validation_level."
+  folder: Public Api/SSL certificate requests
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sslcertificaterequests
+    body: "{{body}}"
+- key: get_ssl_certificate_request
+  name: Detail of a SSL certificate request
+  params:
+  - name: id
+    type: integer
+    description: The id of the certificate request.
+  folder: Public Api/SSL certificate requests
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /sslcertificaterequests/{{id}}
+- key: verify_ssl_certificate_request_domain_validations
+  name: Verify the SSL certificate request domain validations
+  params:
+  - name: id
+    type: integer
+    description: The id of the certificate request.
+  folder: Public Api/SSL certificate requests
+  connector: combell_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sslcertificaterequests/{{id}}
+- key: get_ssl_certificates
+  name: Overview of SSL certificates
+  params:
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of items to skip in the resultset.
+  - name: take
+    type: integer
+    optional: true
+    description: >-
+      The number of items to return in the resultset. The returned count can be equal
+      or less than this number.
+  folder: Public Api/SSL certificates
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /sslcertificates
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: get_ssl_certificate
+  name: Detail of a SSL certificate
+  params:
+  - name: sha1_fingerprint
+    type: text
+    description: Automatically added
+  - name: sha1_fingerprint_2
+    type: text
+    description: The SHA-1 fingerprint of the certificate.
+  folder: Public Api/SSL certificates
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /sslcertificates/{{sha1_fingerprint}}
+    query:
+      sha1_fingerprint: "{{sha1_fingerprint_2}}"
+- key: download_certificate
+  name: Download a SSL certificate
+  description: >-
+    Returns the certifcate as binary data with the content-type and the filename
+    information in the response headers.
+  params:
+  - name: sha1_fingerprint
+    type: text
+    description: Automatically added
+  - name: sha1_fingerprint_2
+    type: text
+    description: The SHA-1 fingerprint of the certificate.
+  - name: file_format
+    type: choice
+    values:
+    - pfx
+    description: "The file format of the returned file stream: <ul><li>PFX: Also known as PKCS #12, is a single, password protected certificate archive that contains the entire certificate chain plus the matching private key.</li></ul>"
+  - name: password
+    type: text
+    description: The password used to protect the certificate file.<br />
+  folder: Public Api/SSL certificates
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /sslcertificates/{{sha1_fingerprint}}/download
+    query:
+      file_format: "{{file_format}}"
+      password: "{{password}}"
+      sha1_fingerprint: "{{sha1_fingerprint_2}}"
+- key: get_windows_hostings
+  name: Overview of windows hostings
+  params:
+  - name: skip
+    type: integer
+    optional: true
+    description: The number of items to skip in the resultset.
+  - name: take
+    type: integer
+    optional: true
+    description: >-
+      The number of items to return in the resultset. The returned count can be equal
+      or less than this number.
+  folder: Public Api/Windows hostings
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /windowshostings
+    query:
+      skip: "{{skip}}"
+      take: "{{take}}"
+- key: get_windows_hosting
+  name: Windows hosting detail
+  params:
+  - name: domain_name
+    type: text
+    description: Automatically added
+  - name: domain_name_2
+    type: text
+    description: The Windows hosting domain name.
+  folder: Public Api/Windows hostings
+  connector: combell_com
+  kind: http
+  request:
+    method: get
+    path: /windowshostings/{{domain_name}}
+    query:
+      domain_name: "{{domain_name_2}}"

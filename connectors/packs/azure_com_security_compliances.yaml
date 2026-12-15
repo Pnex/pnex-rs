@@ -1,0 +1,59 @@
+key: azure_com_security_compliances
+name: azure.com:security-compliances
+version: "0.1.0"
+connectors:
+- name: azure_com_security_compliances
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: compliances_list
+  name: Compliances_List
+  description: The Compliance scores of the specific management group.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      Scope of the query, can be subscription
+      (/subscriptions/0b06d9ea-afe6-4779-bd59-30e5c2d9d13f) or management group
+      (/providers/Microsoft.Management/managementGroups/mgName).
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Compliances
+  connector: azure_com_security_compliances
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Security/compliances
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: compliances_get
+  name: Compliances_Get
+  description: Details of a specific Compliance.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      Scope of the query, can be subscription
+      (/subscriptions/0b06d9ea-afe6-4779-bd59-30e5c2d9d13f) or management group
+      (/providers/Microsoft.Management/managementGroups/mgName).
+  - name: compliance_name
+    type: text
+    description: name of the Compliance
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Compliances
+  connector: azure_com_security_compliances
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Security/compliances/{{compliance_name}}
+    query:
+      api-version: "{{api_version}}"

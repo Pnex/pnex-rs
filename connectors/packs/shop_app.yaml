@@ -1,0 +1,64 @@
+key: shop_app
+name: shop.app
+version: "0.1.0"
+connectors:
+- name: shop_app
+  kind: rest
+  host: server.shop.app
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: details
+  name: Return more details about a list of products.
+  params:
+  - name: ids
+    type: text
+    description: Comma separated list of product ids
+  folder: Shop
+  connector: shop_app
+  kind: http
+  request:
+    method: get
+    path: /openai/details
+    query:
+      ids: "{{ids}}"
+  records: /results
+- key: search
+  name: Search for products
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: Query string to search for items.
+  - name: price_min
+    type: number
+    optional: true
+    description: The minimum price to filter by.
+  - name: price_max
+    type: number
+    optional: true
+    description: The maximum price to filter by.
+  - name: similar_to_id
+    type: text
+    optional: true
+    description: A product id that you want to find similar products for. (Only include one)
+  - name: num_results
+    type: text
+    optional: true
+    description: How many results to return. Defaults to 5. It can be a number between 1 and 10.
+  folder: Shop
+  connector: shop_app
+  kind: http
+  request:
+    method: get
+    path: /openai/search
+    query:
+      num_results: "{{num_results}}"
+      price_max: "{{price_max}}"
+      price_min: "{{price_min}}"
+      query: "{{query}}"
+      similar_to_id: "{{similar_to_id}}"
+  records: /results

@@ -1,0 +1,46 @@
+key: bethmardutho_org
+name: bethmardutho.org
+version: "0.1.0"
+connectors:
+- name: bethmardutho_org
+  kind: rest
+  host: sedra.bethmardutho.org
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: get_lexeme_id
+  name: Get Syriac lexeme.
+  description: Returns linguistic information for a Syriac lexeme.
+  params:
+  - name: id
+    type: text
+    description: The Id of a lexeme from the Sedra database.
+  folder: SEDRA IV API/API
+  connector: bethmardutho_org
+  kind: http
+  request:
+    method: get
+    path: /lexeme/{{id}}
+- key: get_word_id
+  name: Get Syriac word.
+  description: >-
+    Returns an array of linguistic information for every word that matches the
+    Syriac word. Adjustment is made if the Syriac word is consonantal, partially, or
+    fully vocalized.
+  params:
+  - name: id
+    type: text
+    description: >-
+      The id parameters must contain either the Id of a word from the Sedra database
+      or a Syriac word in the unicode character set. When the id parameter is a Syriac
+      word it may be consonantal, partially vocalized, or fully vocalized. Fully
+      vocalized Syriac words will have less false positive results tha…
+  folder: SEDRA IV API/API
+  connector: bethmardutho_org
+  kind: http
+  request:
+    method: get
+    path: /word/{{id}}

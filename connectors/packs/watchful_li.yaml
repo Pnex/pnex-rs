@@ -1,0 +1,1261 @@
+key: watchful_li
+name: watchful.li
+version: "0.1.0"
+connectors:
+- name: watchful_li
+  kind: rest
+  host: watchful.li
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: none
+queries:
+- key: get_audits
+  name: Get a list of audits
+  description: Returns a list of audits
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of object to return (max 100, default 25)
+  - name: limitstart
+    type: integer
+    optional: true
+    description: Start of the return (default 0)
+  - name: order
+    type: text
+    optional: true
+    description: "ORDER by this field separete by comas. Add + / - after field for set ASC / DESC: type+,name-"
+  folder: watchful.li/audits
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /audits
+    query:
+      limit: "{{limit}}"
+      limitstart: "{{limitstart}}"
+      order: "{{order}}"
+- key: get_fields_audits
+  name: Get the list of fields
+  description: Returns a list of fields
+  folder: watchful.li/audits
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /audits/metadata
+- key: get_audit_by_id
+  name: Find audit by ID
+  description: Returns a audit based on ID
+  params:
+  - name: id
+    type: integer
+    description: ID of audit that needs to be fetched
+  - name: fields
+    type: text
+    optional: true
+    description: "Fields to return separate by comas: name,id"
+  folder: watchful.li/audits
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /audits/{{id}}
+    query:
+      fields: "{{fields}}"
+- key: delete_audit_by_id
+  name: Delete a specific audit
+  description: Delete a specific audit
+  params:
+  - name: id
+    type: integer
+    description: ID of audit that needs to be deleted
+  folder: watchful.li/audits
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /audits/{{id}}
+- key: get_extensions
+  name: Get a list Extensions
+  description: Returns a list Extensions
+  params:
+  - name: ext_name
+    type: text
+    optional: true
+    description: Do a 'LIKE' search, you can also use '%'
+  - name: siteids
+    type: text
+    optional: true
+    description: List of sites id separated by comma
+  - name: ext_prefix
+    type: text
+    optional: true
+    description: >-
+      Do a 'LIKE' search, you can also use '%'. technical name of the extension
+      com_xxxx
+  - name: version
+    type: text
+    optional: true
+    description: Do a 'LIKE' search, you can also use '%'
+  - name: v_update
+    type: choice
+    values:
+    - "1"
+    - "0"
+    optional: true
+    description: update available for this extension
+  - name: fields
+    type: text
+    optional: true
+    description: "Fields to return separate by comas: name,id"
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of object to return (max 100, default 25)
+  - name: limitstart
+    type: integer
+    optional: true
+    description: Start of the return (default 0)
+  - name: order
+    type: text
+    optional: true
+    description: "ORDER by this field separete by comas. Add + / - after field for set ASC / DESC: type+,name-"
+  folder: watchful.li/extensions
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /extensions
+    query:
+      ext_name: "{{ext_name}}"
+      ext_prefix: "{{ext_prefix}}"
+      fields: "{{fields}}"
+      limit: "{{limit}}"
+      limitstart: "{{limitstart}}"
+      order: "{{order}}"
+      siteids: "{{siteids}}"
+      vUpdate: "{{v_update}}"
+      version: "{{version}}"
+- key: get_fields_extensions
+  name: Get the list of fields (get_fields_extensions)
+  description: Returns a list of fields
+  folder: watchful.li/extensions
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /extensions/metadata
+- key: ignore_extension_update
+  name: Set 'ignore updates' for a given extension / site_id
+  description: Set 'ignore updates' for a given extension / site_id
+  params:
+  - name: id
+    type: integer
+    description: ID of the extension
+  folder: watchful.li/extensions
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /extensions/{{id}}/ignore
+- key: unignore_extension_update
+  name: Remove 'ignore updates' for a given extension
+  description: Remove 'ignore updates' for a given extension
+  params:
+  - name: id
+    type: integer
+    description: ID of the extension
+  folder: watchful.li/extensions
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /extensions/{{id}}/unignore
+- key: update_extension
+  name: Update the extension on the remote site
+  description: Update the extension on the remote site
+  params:
+  - name: id
+    type: integer
+    description: ID of the extension
+  folder: watchful.li/extensions
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /extensions/{{id}}/update
+- key: get_feedbacks
+  name: Get feedbacks
+  description: Returns a list of feedbacks
+  params:
+  - name: fields
+    type: text
+    optional: true
+    description: Fields to return separate by comas (es. name,id)
+  folder: watchful.li/feedbacks
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /feedbacks
+    query:
+      fields: "{{fields}}"
+- key: create_feedbacks
+  name: Create a feedback
+  description: Create a feedback
+  params:
+  - name: id
+    type: integer
+    description: Unique identifier for the feedback
+  folder: watchful.li/feedbacks
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /feedbacks
+    body:
+      id: "{{id}}"
+- key: get_fields_feedbacks
+  name: Get the list of fields (get_fields_feedbacks)
+  description: Returns a list of fields
+  folder: watchful.li/feedbacks
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /feedbacks/metadata
+- key: get_logs
+  name: Get a list of logs
+  description: Returns a list of logs
+  params:
+  - name: log_type
+    type: choice
+    values:
+    - plugin_sends_error
+    - curlerror
+    - modified_file
+    - word_not_in_homepage
+    - file_not_exists
+    - update_available
+    - new_extension
+    - deleted_extension
+    - extension_not_saved
+    - modified_value_files
+    - custom
+    optional: true
+    description: Type of the log
+  - name: log_entry
+    type: text
+    optional: true
+    description: Do a 'LIKE' search, you can also use '%'
+  - name: from
+    type: text
+    optional: true
+    description: Logs after this date, format YYYY-MM-DD HH:MM:SS
+  - name: to
+    type: text
+    optional: true
+    description: Logs before this date, format YYYY-MM-DD HH:MM:SS
+  - name: fields
+    type: text
+    optional: true
+    description: "Fields to return separate by comas: name,id"
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of object to return (max 100, default 25)
+  - name: limitstart
+    type: integer
+    optional: true
+    description: Start of the return (default 0)
+  - name: order
+    type: text
+    optional: true
+    description: "ORDER by this field separete by comas. Add + / - after field for set ASC / DESC: type+,name-"
+  folder: watchful.li/logs
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /logs
+    query:
+      fields: "{{fields}}"
+      from: "{{from}}"
+      limit: "{{limit}}"
+      limitstart: "{{limitstart}}"
+      log_entry: "{{log_entry}}"
+      log_type: "{{log_type}}"
+      order: "{{order}}"
+      to: "{{to}}"
+- key: get_export_logs
+  name: Get a CSV or PDF file contain the list of logs
+  description: Returns a file contain the list of logs
+  params:
+  - name: format
+    type: choice
+    values:
+    - csv
+    - pdf
+    description: Format of exported file (PDF or CSV)
+  - name: site
+    type: integer
+    optional: true
+    description: Site id of the log
+  - name: filter_type
+    type: choice
+    values:
+    - plugin_sends_error
+    - curlerror
+    - modified_file
+    - word_not_in_homepage
+    - file_not_exists
+    - update_available
+    - new_extension
+    - deleted_extension
+    - extension_not_saved
+    - modified_value_files
+    - custom
+    optional: true
+    description: Type of the log
+  - name: search
+    type: text
+    optional: true
+    description: Do a 'LIKE' search, you can also use '%'
+  - name: startdate
+    type: text
+    optional: true
+    description: Logs after this date, format YYYY-MM-DD HH:MM:SS
+  - name: enddate
+    type: text
+    optional: true
+    description: Logs before this date, format YYYY-MM-DD HH:MM:SS
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of object to return (max 100, default 25)
+  - name: startid
+    type: integer
+    optional: true
+    description: Start of the return (default 0)
+  folder: watchful.li/logs
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /logs/export
+    query:
+      enddate: "{{enddate}}"
+      filter_type: "{{filter_type}}"
+      format: "{{format}}"
+      limit: "{{limit}}"
+      search: "{{search}}"
+      site: "{{site}}"
+      startdate: "{{startdate}}"
+      startid: "{{startid}}"
+- key: get_fields_logs
+  name: Get the list of fields (get_fields_logs)
+  description: Returns a list of fields
+  folder: watchful.li/logs
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /logs/metadata
+- key: get_types_logs
+  name: Get the list of log types
+  description: Returns a list of log types
+  folder: watchful.li/logs
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /logs/types
+- key: delete_log_by_id
+  name: Delete a specific log
+  description: Delete a specific log
+  params:
+  - name: id
+    type: integer
+    description: ID of log that needs to be deleted
+  folder: watchful.li/logs
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /logs/{{id}}
+- key: post_packages
+  name: post_packages
+  folder: watchful.li
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /packages
+- key: get_sites
+  name: Get a list of Sites
+  description: Returns a list of Sites
+  params:
+  - name: siteids
+    type: text
+    optional: true
+    description: List of sites id separated by comma
+  - name: name
+    type: text
+    optional: true
+    description: Site name. Do a 'LIKE' search, you can also use '%'
+  - name: access_url
+    type: text
+    optional: true
+    description: Access URL. Do a 'LIKE' search, you can also use '%'
+  - name: j_version
+    type: text
+    optional: true
+    description: Joomla version. Do a 'LIKE' search, you can also use '%'
+  - name: ip
+    type: text
+    optional: true
+    description: Ip address. Do a 'LIKE' search, you can also use '%'
+  - name: j_update
+    type: choice
+    values:
+    - "1"
+    - "0"
+    optional: true
+    description: "Joomla core update status (1: update required, 0: update not required)"
+  - name: can_update
+    type: choice
+    values:
+    - "1"
+    - "0"
+    optional: true
+    description: canUpdate
+  - name: published
+    type: choice
+    values:
+    - "1"
+    - "0"
+    optional: true
+    description: Is published
+  - name: error
+    type: text
+    optional: true
+    description: Has errors
+  - name: nb_updates
+    type: text
+    optional: true
+  - name: up
+    type: choice
+    values:
+    - "1"
+    - "0"
+    optional: true
+    description: Is online
+  - name: fields
+    type: text
+    optional: true
+    description: Fields to return separated by commas (e.g. name,id)
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /sites
+    query:
+      access_url: "{{access_url}}"
+      canUpdate: "{{can_update}}"
+      error: "{{error}}"
+      fields: "{{fields}}"
+      ip: "{{ip}}"
+      jUpdate: "{{j_update}}"
+      j_version: "{{j_version}}"
+      name: "{{name}}"
+      nbUpdates: "{{nb_updates}}"
+      published: "{{published}}"
+      siteids: "{{siteids}}"
+      up: "{{up}}"
+- key: create_site
+  name: Create a site
+  description: Create a site
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: access_url. Optional: admin_url, akeebaProfile, backupSchedule, dateBackup, name, notes, published, secret_word, tags, word_akeeba, word_check."
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites
+    body: "{{body}}"
+- key: get_sites_metadata
+  name: Get the list of fields (get_sites_metadata)
+  description: Returns a list of fields
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /sites/metadata
+- key: get_site_by_id
+  name: Find sites by ID
+  description: Return a site based on ID
+  params:
+  - name: id
+    type: integer
+    description: ID that needs to be fetched
+  - name: fields
+    type: text
+    optional: true
+    description: "Fields to return separate by comas: name,id"
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /sites/{{id}}
+    query:
+      fields: "{{fields}}"
+- key: put_sites_id
+  name: Update a site
+  description: Update a site
+  params:
+  - name: id
+    type: integer
+    description: ID of the website that needs to be update
+  - name: body
+    type: json
+    description: "JSON body. Required: access_url. Optional: admin_url, akeebaProfile, backupSchedule, dateBackup, name, notes, published, secret_word, tags, word_akeeba, word_check."
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /sites/{{id}}
+    body: "{{body}}"
+- key: delete_sites_id
+  name: Delete a specific Site
+  description: Delete a specific Site
+  params:
+  - name: id
+    type: integer
+    description: ID of Site that needs to be deleted
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sites/{{id}}
+- key: get_site_audits
+  name: Return audits for a specific website
+  description: Return audits for a specific website
+  params:
+  - name: id
+    type: integer
+    description: ID of the website
+  - name: fields
+    type: text
+    optional: true
+    description: "Fields to return separate by comas: name,id"
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of object to return (max 100, default 25)
+  - name: limitstart
+    type: integer
+    optional: true
+    description: Start of the return (default 0)
+  - name: order
+    type: text
+    optional: true
+    description: ORDER by this field
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /sites/{{id}}/audits
+    query:
+      fields: "{{fields}}"
+      limit: "{{limit}}"
+      limitstart: "{{limitstart}}"
+      order: "{{order}}"
+- key: create_audits
+  name: Create an audit for the site
+  description: Create an audit for the site
+  params:
+  - name: id
+    type: integer
+    description: ID of the website
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites/{{id}}/audits
+- key: add_site_to_backup_queue
+  name: Add the site to the backup queue
+  description: Add the site to the backup queue
+  params:
+  - name: id
+    type: integer
+    description: ID of the website
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites/{{id}}/backupnow
+- key: get_backup_profiles
+  name: Return backup profile
+  description: Return backup profile
+  params:
+  - name: id
+    type: integer
+    description: ID of the website
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /sites/{{id}}/backupprofiles
+- key: get_list_backups
+  name: List of latest backups
+  description: List of latest backups
+  params:
+  - name: id
+    type: integer
+    description: ID of the website
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /sites/{{id}}/backups
+- key: start_site_backup
+  name: Start a remote backup for the site
+  description: Start a remote backup for the site
+  params:
+  - name: id
+    type: integer
+    description: ID of the website
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites/{{id}}/backupstart
+- key: step_site_backup
+  name: Step (continue) a remote backup for the site
+  description: Step (continue) a remote backup for the site
+  params:
+  - name: id
+    type: integer
+    description: ID of the website
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites/{{id}}/backupstep
+- key: get_sites_id_extensions
+  name: Get extensions for a site
+  description: Get extensions for a site
+  params:
+  - name: id
+    type: integer
+    description: ID of the website
+  - name: fields
+    type: text
+    optional: true
+    description: "Fields to return separate by comas: name,id"
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of object to return (max 100, default 25)
+  - name: limitstart
+    type: integer
+    optional: true
+    description: Start of the return (default 0)
+  - name: order
+    type: text
+    optional: true
+    description: ORDER by this field
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /sites/{{id}}/extensions
+    query:
+      fields: "{{fields}}"
+      limit: "{{limit}}"
+      limitstart: "{{limitstart}}"
+      order: "{{order}}"
+- key: install_extension
+  name: Install extension
+  params:
+  - name: id
+    type: integer
+    description: ID of the website
+  - name: url
+    type: text
+    description: URL to install the extension from
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites/{{id}}/extensions
+    query:
+      url: "{{url}}"
+- key: get_sites_id_logs
+  name: Return logs for a specific website
+  description: Return logs for a specific website
+  params:
+  - name: id
+    type: integer
+    description: ID of the website
+  - name: log_entry
+    type: text
+    optional: true
+    description: Do a 'LIKE' search, you can also use '%'
+  - name: log_type
+    type: choice
+    values:
+    - plugin_sends_error
+    - curlerror
+    - modified_file
+    - word_not_in_homepage
+    - file_not_exists
+    - update_available
+    - new_extension
+    - deleted_extension
+    - extension_not_saved
+    - modified_value_files
+    optional: true
+    description: Type of the log
+  - name: from
+    type: text
+    optional: true
+    description: Logs after this date, format YYYY-MM-DD HH:MM:SS
+  - name: to
+    type: text
+    optional: true
+    description: Logs before this date, format YYYY-MM-DD HH:MM:SS
+  - name: fields
+    type: text
+    optional: true
+    description: "Fields to return separate by comas: name,id"
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of object to return (max 100, default 25)
+  - name: limitstart
+    type: integer
+    optional: true
+    description: Start of the return (default 0)
+  - name: order
+    type: text
+    optional: true
+    description: "ORDER by this field separete by comas. Add + / - after field for set ASC / DESC: type+,name-"
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /sites/{{id}}/logs
+    query:
+      fields: "{{fields}}"
+      from: "{{from}}"
+      limit: "{{limit}}"
+      limitstart: "{{limitstart}}"
+      log_entry: "{{log_entry}}"
+      log_type: "{{log_type}}"
+      order: "{{order}}"
+      to: "{{to}}"
+- key: create_log
+  name: Create a custom log for a specific website
+  description: Create a custom log for a specific website
+  params:
+  - name: id
+    type: integer
+    description: ID of the website
+  - name: body
+    type: json
+    description: "JSON body. Required: log_entry, log_level. Optional: log_date."
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites/{{id}}/logs
+    body: "{{body}}"
+- key: post_monitor
+  name: Post uptime monitor
+  description: Return boolean
+  params:
+  - name: id
+    type: integer
+    description: ID of the website
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites/{{id}}/monitor
+- key: delete_monitor
+  name: Delete uptime monitor
+  description: Return boolean
+  params:
+  - name: id
+    type: integer
+    description: ID of the website
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sites/{{id}}/monitor
+- key: scanner
+  name: Scan the site for malware
+  description: Scan the site for malware
+  params:
+  - name: id
+    type: integer
+    description: ID of the website
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /sites/{{id}}/scanner
+- key: seo_analyze
+  name: SEO analyze for a page
+  description: SEO analyze for a page
+  params:
+  - name: id
+    type: integer
+    description: ID of the website
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /sites/{{id}}/seo
+- key: get_sites_id_tags
+  name: Return tags for a specific website
+  description: Return tags for a specific website
+  params:
+  - name: id
+    type: integer
+    description: ID of the website
+  - name: name
+    type: text
+    optional: true
+    description: Do a 'LIKE' search, you can also use '%'
+  - name: type
+    type: choice
+    values:
+    - default
+    - success
+    - warning
+    - important
+    - info
+    - inverse
+    optional: true
+    description: Bootstrap color of the tag
+  - name: fields
+    type: text
+    optional: true
+    description: "Fields to return separate by comas: name,id"
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of object to return (max 100, default 25)
+  - name: limitstart
+    type: integer
+    optional: true
+    description: Start of the return (default 0)
+  - name: order
+    type: text
+    optional: true
+    description: ORDER by this field
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /sites/{{id}}/tags
+    query:
+      fields: "{{fields}}"
+      limit: "{{limit}}"
+      limitstart: "{{limitstart}}"
+      name: "{{name}}"
+      order: "{{order}}"
+      type: "{{type}}"
+- key: post_tags
+  name: Add tags for a specific website
+  description: Add tags for a specific website
+  params:
+  - name: id
+    type: integer
+    description: ID of the website
+  - name: body
+    type: json
+    description: "JSON body. Required: id, name. Optional: nbSites, type."
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites/{{id}}/tags
+    body: "{{body}}"
+- key: update_joomla
+  name: Update Joomla core on the remote site
+  description: Update Joomla core on the remote site
+  params:
+  - name: id
+    type: integer
+    description: ID of the website
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sites/{{id}}/updatejoomla
+- key: get_uptime
+  name: Return uptime data
+  description: Return uptime data
+  params:
+  - name: id
+    type: integer
+    description: ID of the website
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /sites/{{id}}/uptime
+- key: validate_site
+  name: validate the site, return the new logs
+  description: validate the site
+  params:
+  - name: id
+    type: integer
+    description: ID of the website
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /sites/{{id}}/validate
+- key: validate_debug_site
+  name: validate the site, return the debug information
+  params:
+  - name: id
+    type: integer
+    description: ID of the website
+  folder: watchful.li/sites
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /sites/{{id}}/validatedebug
+- key: get_sso_users
+  name: Get a list of SSO Users
+  description: Returns a list of SSO Users
+  folder: watchful.li/ssousers
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /ssousers
+- key: create_sso_users
+  name: Create a SSO User
+  description: Create a SSO User
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: email, groupid, id, name, password, userid, username. Optional: lastLoginDate, lastLoginSite."
+  folder: watchful.li/ssousers
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ssousers
+    body: "{{body}}"
+- key: get_sso_users_by_id
+  name: Find SSO User by ID
+  description: Returns a SSO User based on ID
+  params:
+  - name: id
+    type: integer
+    description: ID of SSO User that needs to be fetched
+  - name: fields
+    type: text
+    optional: true
+    description: "Fields to return separate by comas: name,id"
+  folder: watchful.li/ssousers
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /ssousers/{{id}}
+    query:
+      fields: "{{fields}}"
+- key: update_sso_users
+  name: Update a SSO User
+  description: Update a SSO User
+  params:
+  - name: id
+    type: integer
+    description: ID of SSO User that needs to be updated
+  - name: body
+    type: json
+    description: "JSON body. Required: email, groupid, id, name, password, userid, username. Optional: lastLoginDate, lastLoginSite."
+  folder: watchful.li/ssousers
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ssousers/{{id}}
+    body: "{{body}}"
+- key: delete_sso_user_by_id
+  name: Delete a specific SSO User
+  description: Delete a specific SSO User
+  params:
+  - name: id
+    type: integer
+    description: ID of SSO User that needs to be deleted
+  folder: watchful.li/ssousers
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /ssousers/{{id}}
+- key: get_tags
+  name: Get a list of tags
+  description: Returns a list of tags
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Do a 'LIKE' search, you can also use '%'
+  - name: type
+    type: choice
+    values:
+    - default
+    - success
+    - warning
+    - important
+    - info
+    - inverse
+    optional: true
+    description: Bootstrap color of the tag
+  - name: fields
+    type: text
+    optional: true
+    description: "Fields to return separate by comas: name,id"
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of object to return (max 100, default 25)
+  - name: limitstart
+    type: integer
+    optional: true
+    description: Start of the return (default 0)
+  - name: order
+    type: text
+    optional: true
+    description: "ORDER by this field separete by comas. Add + / - after field for set ASC / DESC: type+,name-"
+  folder: watchful.li/tags
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /tags
+    query:
+      fields: "{{fields}}"
+      limit: "{{limit}}"
+      limitstart: "{{limitstart}}"
+      name: "{{name}}"
+      order: "{{order}}"
+      type: "{{type}}"
+- key: create_tags
+  name: Create a tag
+  description: Create a tag
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: id, name. Optional: nbSites, type."
+  folder: watchful.li/tags
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags
+    body: "{{body}}"
+- key: get_tags_metadata
+  name: Get the list of fields (get_tags_metadata)
+  description: Returns a list of fields
+  folder: watchful.li/tags
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /tags/metadata
+- key: get_tag_by_id
+  name: Find tag by ID
+  description: Returns a tag based on ID
+  params:
+  - name: id
+    type: integer
+    description: ID of tag that needs to be fetched
+  - name: fields
+    type: text
+    optional: true
+    description: "Fields to return separate by comas: name,id"
+  folder: watchful.li/tags
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /tags/{{id}}
+    query:
+      fields: "{{fields}}"
+- key: update_tag
+  name: Update a tag
+  description: Update a tag
+  params:
+  - name: id
+    type: integer
+    description: ID of tag
+  - name: body
+    type: json
+    description: "JSON body. Required: id, name. Optional: nbSites, type."
+  folder: watchful.li/tags
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /tags/{{id}}
+    body: "{{body}}"
+- key: delete_tags_id
+  name: Delete a specific tag
+  description: Delete a specific tag
+  params:
+  - name: id
+    type: integer
+    description: ID of tag that needs to be deleted
+  folder: watchful.li/tags
+  connector: watchful_li
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tags/{{id}}
+- key: get_sites_by_tags
+  name: Find sites by tag ID
+  description: Returns a list of sites based with a specific tag id
+  params:
+  - name: id
+    type: integer
+    description: ID of tag that needs to be fetched
+  - name: name
+    type: text
+    optional: true
+    description: Do a 'LIKE' search, you can also use '%'
+  - name: access_url
+    type: text
+    optional: true
+    description: Do a 'LIKE' search, you can also use '%'
+  - name: j_version
+    type: text
+    optional: true
+    description: Do a 'LIKE' search, you can also use '%'
+  - name: ip
+    type: text
+    optional: true
+    description: Do a 'LIKE' search, you can also use '%'
+  - name: j_update
+    type: choice
+    values:
+    - "1"
+    - "0"
+    optional: true
+    description: Joomla core update
+  - name: published
+    type: choice
+    values:
+    - "1"
+    - "0"
+    optional: true
+    description: is published
+  - name: error
+    type: text
+    optional: true
+    description: have errors
+  - name: nb_updates
+    type: text
+    optional: true
+  - name: up
+    type: choice
+    values:
+    - "1"
+    - "0"
+    optional: true
+    description: is the website online
+  - name: fields
+    type: text
+    optional: true
+    description: "Fields to return separate by comas: name,id"
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of object to return (max 100, default 25)
+  folder: watchful.li/tags
+  connector: watchful_li
+  kind: http
+  request:
+    method: get
+    path: /tags/{{id}}/sites
+    query:
+      access_url: "{{access_url}}"
+      error: "{{error}}"
+      fields: "{{fields}}"
+      ip: "{{ip}}"
+      jUpdate: "{{j_update}}"
+      j_version: "{{j_version}}"
+      limit: "{{limit}}"
+      name: "{{name}}"
+      nbUpdates: "{{nb_updates}}"
+      published: "{{published}}"
+      up: "{{up}}"

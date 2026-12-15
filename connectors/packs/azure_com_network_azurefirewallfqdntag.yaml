@@ -1,0 +1,35 @@
+key: azure_com_network_azurefirewallfqdntag
+name: azure.com:network-azureFirewallFqdnTag
+version: "0.1.0"
+connectors:
+- name: azure_com_network_azurefirewallfqdntag
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: azure_firewall_fqdn_tags_list_all
+  name: AzureFirewallFqdnTags_ListAll
+  description: Gets all the Azure Firewall FQDN Tags in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/AzureFirewallFqdnTags
+  connector: azure_com_network_azurefirewallfqdntag
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/azureFirewallFqdnTags
+    query:
+      api-version: "{{api_version}}"
+  records: /value

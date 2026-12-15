@@ -1,0 +1,435 @@
+key: vtex_local_subscriptions_api_v3
+name: vtex.local:Subscriptions-API-(v3)
+version: "0.1.0"
+connectors:
+- name: vtex_local_subscriptions_api_v3
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-VTEX-API-AppKey
+queries:
+- key: get_api_rns_pub_cycles
+  name: List cycles
+  description: List cycles filtering by some arguments.
+  params:
+  - name: begin_date
+    type: text
+    optional: true
+    description: Lower limit for the date of creation of the cycle
+  - name: end_date
+    type: text
+    optional: true
+    description: Upper limit for the date of creation of the cycle
+  - name: subscription_id
+    type: text
+    optional: true
+    description: Id from the subscription that generated the cycle
+  - name: customer_email
+    type: text
+    optional: true
+    description: Customer that owns the subscription. Defaults to the current logged user
+  - name: status
+    type: text
+    optional: true
+    description: Current cycle status
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Subscriptions API (v3)/Cycles
+  connector: vtex_local_subscriptions_api_v3
+  kind: http
+  request:
+    method: get
+    path: /api/rns/pub/cycles
+    query:
+      beginDate: "{{begin_date}}"
+      customerEmail: "{{customer_email}}"
+      endDate: "{{end_date}}"
+      status: "{{status}}"
+      subscriptionId: "{{subscription_id}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_rns_pub_cycles_cycle_id
+  name: Get cycle details
+  description: Retrieve a specific cycle by its ID.
+  params:
+  - name: cycle_id
+    type: text
+    description: ID from the desired cycle.
+  folder: Subscriptions API (v3)/Cycles
+  connector: vtex_local_subscriptions_api_v3
+  kind: http
+  request:
+    method: get
+    path: /api/rns/pub/cycles/{{cycle_id}}
+- key: post_api_rns_pub_cycles_cycle_id_retry
+  name: Retry cycle
+  description: >-
+    Every subscription order has an execution count called cycle, which determines
+    the position of an order counting from when the shopper subscribed. This endpoint
+    reruns a cycle that is currently in error state.
+  params:
+  - name: cycle_id
+    type: text
+    description: Id from the cycle that will be retried
+  folder: Subscriptions API (v3)/Cycles
+  connector: vtex_local_subscriptions_api_v3
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rns/pub/cycles/{{cycle_id}}/retry
+- key: get_api_rns_pub_subscriptions
+  name: List subscriptions
+  description: List subscriptions filtering by some arguments.
+  params:
+  - name: customer_email
+    type: text
+    optional: true
+    description: Customer that owns the subscription. Defaults to the current logged user.
+  - name: status
+    type: text
+    optional: true
+    description: Current subscription status
+  - name: address_id
+    type: text
+    optional: true
+    description: Id from the address used as shipping address
+  - name: payment_id
+    type: text
+    optional: true
+    description: Id from the payment used as payment method
+  - name: plan_id
+    type: text
+    optional: true
+    description: Id from the plan that the subscription belongs to
+  - name: next_purchase_date
+    type: text
+    optional: true
+    description: Date for the next cycle
+  - name: original_order_id
+    type: text
+    optional: true
+    description: Id from the order that generated the subscription
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Subscriptions API (v3)/Subscriptions
+  connector: vtex_local_subscriptions_api_v3
+  kind: http
+  request:
+    method: get
+    path: /api/rns/pub/subscriptions
+    query:
+      addressId: "{{address_id}}"
+      customerEmail: "{{customer_email}}"
+      nextPurchaseDate: "{{next_purchase_date}}"
+      originalOrderId: "{{original_order_id}}"
+      paymentId: "{{payment_id}}"
+      planId: "{{plan_id}}"
+      status: "{{status}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_api_rns_pub_subscriptions
+  name: Create subscription
+  description: Create a new subscription.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: customerEmail, items, plan, purchaseSettings, shippingAddress. Optional: catalogAttachment, nextPurchaseDate, status, title."
+  folder: Subscriptions API (v3)/Subscriptions
+  connector: vtex_local_subscriptions_api_v3
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rns/pub/subscriptions
+    body: "{{body}}"
+- key: post_api_rns_pub_subscriptions_simulate
+  name: Calculate the current prices for the provided subscription template
+  description: >-
+    Simulates an order made by subscriptions on checkout and retrieves the current
+    price for items and shipping.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: customerEmail, items, plan, purchaseSettings, shippingAddress. Optional: catalogAttachment, nextPurchaseDate, status, title."
+  folder: Subscriptions API (v3)/Subscriptions
+  connector: vtex_local_subscriptions_api_v3
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rns/pub/subscriptions/simulate
+    body: "{{body}}"
+- key: get_api_rns_pub_subscriptions_id
+  name: Get subscription details
+  description: Retrieve a specific subscription by its ID.
+  params:
+  - name: id
+    type: text
+    description: ID from the target subscription.
+  folder: Subscriptions API (v3)/Subscriptions
+  connector: vtex_local_subscriptions_api_v3
+  kind: http
+  request:
+    method: get
+    path: /api/rns/pub/subscriptions/{{id}}
+  records: /items
+- key: patch_api_rns_pub_subscriptions_id
+  name: Update subscription
+  description: Update a specific subscription.
+  params:
+  - name: id
+    type: text
+    description: ID from the given subscription.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: isSkipped, plan, purchaseSettings, shippingAddress, status, title."
+  folder: Subscriptions API (v3)/Subscriptions
+  connector: vtex_local_subscriptions_api_v3
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rns/pub/subscriptions/{{id}}
+    body: "{{body}}"
+- key: post_api_rns_pub_subscriptions_id_items
+  name: Add item to subscription
+  description: Add a new item to a given subscription.
+  params:
+  - name: id
+    type: text
+    description: ID from the target subscription
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: manualPrice, quantity, skuId."
+  folder: Subscriptions API (v3)/Subscriptions
+  connector: vtex_local_subscriptions_api_v3
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rns/pub/subscriptions/{{id}}/items
+    body: "{{body}}"
+- key: patch_api_rns_pub_subscriptions_id_items_item_id
+  name: Edit items on a subscription.
+  description: Edit a given item on a specific subscription
+  params:
+  - name: id
+    type: text
+    description: Id from the target subscription
+  - name: item_id
+    type: text
+    description: Id from the target item
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: isSkipped, manualPrice, quantity, status."
+  folder: Subscriptions API (v3)/Subscriptions
+  connector: vtex_local_subscriptions_api_v3
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/rns/pub/subscriptions/{{id}}/items/{{item_id}}
+    body: "{{body}}"
+- key: delete_api_rns_pub_subscriptions_id_items_item_id
+  name: Remove items from a subscription.
+  description: Removes a specific item from a given subscription
+  params:
+  - name: id
+    type: text
+    description: Id from the target subscription
+  - name: item_id
+    type: text
+    description: Id from the subscription item that will be removed
+  folder: Subscriptions API (v3)/Subscriptions
+  connector: vtex_local_subscriptions_api_v3
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/rns/pub/subscriptions/{{id}}/items/{{item_id}}
+- key: post_api_rns_pub_subscriptions_id_simulate
+  name: Calculate the current prices for a specific subscription
+  description: >-
+    Simulates an order made by the specific subscription on checkout and retrieves
+    the current price for items and shipping.
+  params:
+  - name: id
+    type: text
+    description: Id from the target subscription
+  folder: Subscriptions API (v3)/Subscriptions
+  connector: vtex_local_subscriptions_api_v3
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rns/pub/subscriptions/{{id}}/simulate
+- key: get_api_rns_pub_subscriptions_subscription_id_conversation_messa
+  name: Get conversation messages
+  description: >-
+    Retrieve all conversation messages sent to a customer regarding a given
+    subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: ID of the subscription.
+  folder: Subscriptions API (v3)/Subscriptions
+  connector: vtex_local_subscriptions_api_v3
+  kind: http
+  request:
+    method: get
+    path: /api/rns/pub/subscriptions/{{subscription_id}}/conversation-message
+- key: get_api_rns_pvt_plans
+  name: List plans
+  description: List plans filtering by some arguments.
+  params:
+  - name: periodicity
+    type: text
+    optional: true
+    description: Filter plans by available periodicity
+  - name: interval
+    type: text
+    optional: true
+    description: Filter plans by available interval
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Subscriptions API (v3)/Plans
+  connector: vtex_local_subscriptions_api_v3
+  kind: http
+  request:
+    method: get
+    path: /api/rns/pvt/plans
+    query:
+      interval: "{{interval}}"
+      periodicity: "{{periodicity}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_api_rns_pvt_plans_id
+  name: Get plan details
+  description: This endpoint retrieves a specific plan by its ID.
+  params:
+  - name: id
+    type: text
+    description: Id from the desired plan
+  folder: Subscriptions API (v3)/Plans
+  connector: vtex_local_subscriptions_api_v3
+  kind: http
+  request:
+    method: get
+    path: /api/rns/pvt/plans/{{id}}
+- key: get_api_rns_pvt_reports
+  name: List report templates
+  description: List all report templates available.
+  folder: Subscriptions API (v3)/Reports
+  connector: vtex_local_subscriptions_api_v3
+  kind: http
+  request:
+    method: get
+    path: /api/rns/pvt/reports
+- key: post_api_rns_pvt_reports_report_name_documents
+  name: Generate report
+  description: "This endpoint creates a new report in the format of a CSV file and sends it via email. You can generate one of the following reports:"
+  params:
+  - name: report_name
+    type: text
+    description: "Name of the type of report in wish to generate. The following values are accepted:"
+  - name: email
+    type: text
+    optional: true
+    description: The report is sent to the email in this field.
+  - name: begin_date
+    type: text
+    optional: true
+    description: >-
+      Start date of the report with the format `yyyy-mm-dd`. This field is required
+      for any type of report.
+  - name: end_date
+    type: text
+    optional: true
+    description: >-
+      End date of the report with the format `yyyy-mm-dd`. This field is required for
+      any type of report.
+  folder: Subscriptions API (v3)/Reports
+  connector: vtex_local_subscriptions_api_v3
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rns/pvt/reports/{{report_name}}/documents
+    query:
+      beginDate: "{{begin_date}}"
+      email: "{{email}}"
+      endDate: "{{end_date}}"
+- key: get_api_rns_pvt_reports_report_name_documents_document_id
+  name: Get report document details
+  description: Retrieve a specific report document by its Id.
+  params:
+  - name: report_name
+    type: text
+    description: Name of the report
+  - name: document_id
+    type: text
+    description: Id from the desired report document
+  folder: Subscriptions API (v3)/Reports
+  connector: vtex_local_subscriptions_api_v3
+  kind: http
+  request:
+    method: get
+    path: /api/rns/pvt/reports/{{report_name}}/documents/{{document_id}}
+- key: get_settings
+  name: Get Subscription Settings
+  description: List the details of the settings of a given subscription.
+  folder: Subscriptions API (v3)/Settings
+  connector: vtex_local_subscriptions_api_v3
+  kind: http
+  request:
+    method: get
+    path: /api/rns/settings
+- key: edit_settings
+  name: Edit Subscriptions settings
+  description: Edits Subscriptions settings in your store.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: defaultSla, deliveryChannels, executionHourInUtc, isMultipleInstallmentsEnabledOnCreation, isMultipleInstallmentsEnabledOnUpdate, isUsingV3, manualPriceAllowed, onMigrationProcess, orderCustomDataAppId, postponeExpiration, randomIdGeneration, slaOption, useItemPriceFromOriginalOrder, workflowVersion."
+  folder: Subscriptions API (v3)/Settings
+  connector: vtex_local_subscriptions_api_v3
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/rns/settings
+    body: "{{body}}"

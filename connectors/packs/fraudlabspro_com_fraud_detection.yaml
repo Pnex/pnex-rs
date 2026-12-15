@@ -1,0 +1,110 @@
+key: fraudlabspro_com_fraud_detection
+name: fraudlabspro.com:fraud-detection
+version: "0.1.0"
+connectors:
+- name: fraudlabspro_com_fraud_detection
+  kind: rest
+  host: api.fraudlabspro.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: post_v1_order_feedback
+  name: post_v1_order_feedback
+  description: Feedback the status of an order transaction.
+  params:
+  - name: id
+    type: text
+  - name: key
+    type: text
+  - name: action
+    type: choice
+    values:
+    - APPROVE
+    - REJECT
+    - REJECT_BLACKLIST
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+  - name: notes
+    type: text
+    optional: true
+  folder: FraudLabs Pro Fraud Detection
+  connector: fraudlabspro_com_fraud_detection
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/order/feedback
+    query:
+      action: "{{action}}"
+      format: "{{format}}"
+      id: "{{id}}"
+      key: "{{key}}"
+      notes: "{{notes}}"
+- key: post_v1_order_screen
+  name: post_v1_order_screen
+  description: Screen order for payment fraud.
+  params:
+  - name: ip
+    type: text
+  - name: key
+    type: text
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+  - name: last_name
+    type: text
+    optional: true
+  - name: first_name
+    type: text
+    optional: true
+  - name: bill_addr
+    type: text
+    optional: true
+  - name: bill_city
+    type: text
+    optional: true
+  - name: bill_state
+    type: text
+    optional: true
+  - name: bill_country
+    type: text
+    optional: true
+  - name: bill_zip_code
+    type: text
+    optional: true
+  - name: ship_addr
+    type: text
+    optional: true
+  - name: ship_city
+    type: text
+    optional: true
+  folder: FraudLabs Pro Fraud Detection
+  connector: fraudlabspro_com_fraud_detection
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/order/screen
+    query:
+      bill_addr: "{{bill_addr}}"
+      bill_city: "{{bill_city}}"
+      bill_country: "{{bill_country}}"
+      bill_state: "{{bill_state}}"
+      bill_zip_code: "{{bill_zip_code}}"
+      first_name: "{{first_name}}"
+      format: "{{format}}"
+      ip: "{{ip}}"
+      key: "{{key}}"
+      last_name: "{{last_name}}"
+      ship_addr: "{{ship_addr}}"
+      ship_city: "{{ship_city}}"

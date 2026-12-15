@@ -1,0 +1,36 @@
+key: wheretocredit_com
+name: wheretocredit.com
+version: "0.1.0"
+connectors:
+- name: wheretocredit_com
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization-Token
+queries:
+- key: post_api_1_0_calculate
+  name: Calculates the number of miles earned for every frequent flyer program.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Where to Credit API/Calculate
+  connector: wheretocredit_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/1.0/calculate
+    body: "{{body}}"
+- key: get_api_1_0_programs
+  name: Lists all supported frequent flyer programs.
+  folder: Where to Credit API/Programs
+  connector: wheretocredit_com
+  kind: http
+  request:
+    method: get
+    path: /api/1.0/programs

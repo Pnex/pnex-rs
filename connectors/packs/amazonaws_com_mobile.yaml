@@ -1,0 +1,174 @@
+key: amazonaws_com_mobile
+name: amazonaws.com:mobile
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_mobile
+  kind: rest
+  host: mobile.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_bundles
+  name: ListBundles
+  description: List all available bundles.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: Maximum number of records to list in a single response.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      Pagination token. Set to null to start listing bundles from start. If non-null
+      pagination token is returned in a result, then pass its value in here in another
+      request to list more bundles.
+  folder: AWS Mobile
+  connector: amazonaws_com_mobile
+  kind: http
+  request:
+    method: get
+    path: /bundles
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: describe_bundle
+  name: DescribeBundle
+  description: Get the bundle details for the requested bundle id.
+  params:
+  - name: bundle_id
+    type: text
+    description: Unique bundle identifier.
+  folder: AWS Mobile
+  connector: amazonaws_com_mobile
+  kind: http
+  request:
+    method: get
+    path: /bundles/{{bundle_id}}
+- key: export_bundle
+  name: ExportBundle
+  description: >-
+    Generates customized software development kit (SDK) and or tool packages used
+    to integrate mobile web or mobile app clients with backend AWS resources.
+  params:
+  - name: bundle_id
+    type: text
+    description: Unique bundle identifier.
+  - name: project_id
+    type: text
+    optional: true
+    description: Unique project identifier.
+  - name: platform
+    type: choice
+    values:
+    - OSX
+    - WINDOWS
+    - LINUX
+    - OBJC
+    - SWIFT
+    - ANDROID
+    - JAVASCRIPT
+    optional: true
+    description: Developer desktop or target application platform.
+  folder: AWS Mobile
+  connector: amazonaws_com_mobile
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bundles/{{bundle_id}}
+    query:
+      platform: "{{platform}}"
+      projectId: "{{project_id}}"
+- key: export_project
+  name: ExportProject
+  description: >-
+    Exports project configuration to a snapshot which can be downloaded and shared.
+    Note that mobile app push credentials are encrypted in exported projects, so
+    they can only be shared successfully within the same AWS account.
+  params:
+  - name: project_id
+    type: text
+    description: Unique project identifier.
+  folder: AWS Mobile
+  connector: amazonaws_com_mobile
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /exports/{{project_id}}
+- key: list_projects
+  name: ListProjects
+  description: Lists projects in AWS Mobile Hub.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: AWS Mobile
+  connector: amazonaws_com_mobile
+  kind: http
+  request:
+    method: get
+    path: /projects
+  records: /projects
+  paging:
+    paging: cursor
+    size_param: maxResults
+    page_size: "{{size}}"
+    cursor_pointer: /nextToken
+    cursor_param: nextToken
+    max_pages: "{{pages}}"
+- key: create_project
+  name: CreateProject
+  description: Creates an AWS Mobile Hub project.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: contents."
+  - name: name
+    type: text
+    optional: true
+    description: Name of the project.
+  - name: region
+    type: text
+    optional: true
+    description: Default region where project resources should be created.
+  - name: snapshot_id
+    type: text
+    optional: true
+    description: >-
+      Unique identifier for an exported snapshot of project configuration. This
+      snapshot identifier is included in the share URL when a project is exported.
+  folder: AWS Mobile
+  connector: amazonaws_com_mobile
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects
+    query:
+      name: "{{name}}"
+      region: "{{region}}"
+      snapshotId: "{{snapshot_id}}"
+    body: "{{body}}"
+- key: delete_project
+  name: DeleteProject
+  description: Delets a project in AWS Mobile Hub.
+  params:
+  - name: project_id
+    type: text
+    description: Unique project identifier.
+  folder: AWS Mobile
+  connector: amazonaws_com_mobile
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}

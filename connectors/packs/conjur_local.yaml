@@ -1,0 +1,614 @@
+key: conjur_local
+name: conjur.local
+version: "0.1.0"
+connectors:
+- name: conjur_local
+  kind: rest
+  host: conjur.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_authenticators
+  name: Details about which authenticators are on the Conjur Server
+  description: "Response contains three members: installed, configured, and enabled."
+  folder: Conjur/status
+  connector: conjur_local
+  kind: http
+  request:
+    method: get
+    path: /authenticators
+- key: get_gcpauthenticator_status
+  name: Details whether an authentication service has been configured properly
+  description: >-
+    Once the status webservice has been properly configured and the relevant user
+    groups have been given permissions to access the status webservice, the users in
+    those groups can check the status of the authenticator.
+  params:
+  - name: account
+    type: text
+    description: The organization account name
+  folder: Conjur/status
+  connector: conjur_local
+  kind: http
+  request:
+    method: get
+    path: /authn-gcp/{{account}}/status
+- key: get_access_token_via_kubernetes
+  name: Gets a short-lived access token for applications running in Kubernetes.
+  description: >-
+    The access token is used to communicate to the REST API that the bearer of the
+    token has been authorized to access the API and perform specific actions
+    specified by the scope that was granted during authorization.
+  params:
+  - name: service_id
+    type: text
+    description: URL-Encoded authenticator service ID
+  - name: account
+    type: text
+    description: Organization account name
+  - name: login
+    type: text
+    description: >-
+      URL-encoded login name. For users, it’s the user ID. For hosts, the login name
+      is `host/<host-id>`
+  folder: Conjur/authentication
+  connector: conjur_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authn-k8s/{{service_id}}/{{account}}/{{login}}/authenticate
+- key: get_apikey_via_ldap
+  name: >-
+    Gets the Conjur API key of a user given the LDAP username and password via HTTP
+    Basic Authentication.
+  description: >-
+    Exchange your LDAP credentials for a Conjur API key. Once the API key is
+    obtained, it may be used to inexpensively obtain access tokens by calling the
+    Authenticate method. An access token is required to use most other parts of the Conjur API.
+  params:
+  - name: service_id
+    type: text
+    description: URL-Encoded authenticator service ID
+  - name: account
+    type: text
+    description: Organization account name
+  folder: Conjur/authentication
+  connector: conjur_local
+  kind: http
+  request:
+    method: get
+    path: /authn-ldap/{{service_id}}/{{account}}/login
+- key: get_access_token_via_ldap
+  name: >-
+    Gets a short-lived access token for users and hosts using their LDAP identity
+    to access the Conjur API.
+  description: >-
+    The access token is used to communicate to the REST API that the bearer of the
+    token has been authorized to access the API and perform specific actions
+    specified by the scope that was granted during authorization.
+  params:
+  - name: service_id
+    type: text
+    description: URL-Encoded authenticator service ID
+  - name: account
+    type: text
+    description: Organization account name
+  - name: login
+    type: text
+    description: >-
+      URL-encoded login name. For users, it’s the user ID. For hosts, the login name
+      is `host/<host-id>`
+  folder: Conjur/authentication
+  connector: conjur_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authn-ldap/{{service_id}}/{{account}}/{{login}}/authenticate
+- key: rotate_api_key
+  name: Rotates a role's API key.
+  description: >-
+    Any role can rotate its own API key. The name and password (for users) or
+    current API key (for hosts and users) of the role must be provided via HTTP Basic
+    Authorization.
+  params:
+  - name: account
+    type: text
+    description: Organization account name
+  - name: role
+    type: text
+    optional: true
+    description: (**Optional**) role specifier in `{kind}:{identifier}` format
+  folder: Conjur/authentication
+  connector: conjur_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /authn/{{account}}/api_key
+    query:
+      role: "{{role}}"
+- key: health
+  name: Health info about conjur
+  description: >-
+    You can request health checks against any cluster node using the Conjur API.
+    These routes do not require authentication.
+  folder: Conjur/status
+  connector: conjur_local
+  kind: http
+  request:
+    method: get
+    path: /health
+- key: revoke_token
+  name: Revokes a token, immediately disabling it.
+  description: Revokes a token, immediately disabling it.
+  params:
+  - name: token
+    type: text
+    description: The host factory token to revoke
+  folder: Conjur/host factory
+  connector: conjur_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /host_factory_tokens/{{token}}
+- key: info
+  name: Basic information about the Conjur Enterprise server
+  description: Information about the Conjur Enterprise node which was queried against.
+  folder: Conjur/status
+  connector: conjur_local
+  kind: http
+  request:
+    method: get
+    path: /info
+- key: remote_health
+  name: Health info about a given Conjur Enterprise server
+  description: >-
+    Use the remote_health route to check the health of any Conjur Enterprise Server
+    from any other Conjur Enterprise Server. With this route, you can check master
+    health relative to a follower, or follower health relative to a standby, and so on.
+  params:
+  - name: remote
+    type: text
+    description: The hostname of the remote to check
+  folder: Conjur/status
+  connector: conjur_local
+  kind: http
+  request:
+    method: get
+    path: /remote_health/{{remote}}
+- key: show_resources_for_all_accounts
+  name: Lists resources within an organization account.
+  description: Lists resources within an organization account.
+  params:
+  - name: account
+    type: text
+    optional: true
+    description: Organization account name
+  - name: kind
+    type: text
+    optional: true
+    description: Type of resource
+  - name: search
+    type: text
+    optional: true
+    description: Filter resources based on this value by name
+  - name: count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: When listing resources, if `true`, return only the count of the results.
+  - name: role
+    type: text
+    optional: true
+    description: >-
+      Retrieves the resources list for a different role if the authenticated role has
+      access
+  - name: acting_as
+    type: text
+    optional: true
+    description: >-
+      Retrieves the resources list for a different role if the authenticated role has
+      access
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Conjur/resources
+  connector: conjur_local
+  kind: http
+  request:
+    method: get
+    path: /resources
+    query:
+      account: "{{account}}"
+      acting_as: "{{acting_as}}"
+      count: "{{count}}"
+      kind: "{{kind}}"
+      role: "{{role}}"
+      search: "{{search}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: show_resources_for_account
+  name: Lists resources within an organization account. (show_resources_for_account)
+  description: Lists resources within an organization account.
+  params:
+  - name: account
+    type: text
+    description: Organization account name
+  - name: kind
+    type: text
+    optional: true
+    description: Type of resource
+  - name: search
+    type: text
+    optional: true
+    description: Filter resources based on this value by name
+  - name: count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: When listing resources, if `true`, return only the count of the results.
+  - name: role
+    type: text
+    optional: true
+    description: >-
+      Retrieves the resources list for a different role if the authenticated role has
+      access
+  - name: acting_as
+    type: text
+    optional: true
+    description: >-
+      Retrieves the resources list for a different role if the authenticated role has
+      access
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Conjur/resources
+  connector: conjur_local
+  kind: http
+  request:
+    method: get
+    path: /resources/{{account}}
+    query:
+      acting_as: "{{acting_as}}"
+      count: "{{count}}"
+      kind: "{{kind}}"
+      role: "{{role}}"
+      search: "{{search}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: show_resources_for_kind
+  name: Lists resources of the same kind within an organization account.
+  description: Lists resources of the same kind within an organization account.
+  params:
+  - name: account
+    type: text
+    description: Organization account name
+  - name: kind
+    type: text
+    description: Type of resource
+  - name: search
+    type: text
+    optional: true
+    description: Filter resources based on this value by name
+  - name: count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: When listing resources, if `true`, return only the count of the results.
+  - name: role
+    type: text
+    optional: true
+    description: >-
+      Retrieves the resources list for a different role if the authenticated role has
+      access
+  - name: acting_as
+    type: text
+    optional: true
+    description: >-
+      Retrieves the resources list for a different role if the authenticated role has
+      access
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Conjur/resources
+  connector: conjur_local
+  kind: http
+  request:
+    method: get
+    path: /resources/{{account}}/{{kind}}
+    query:
+      acting_as: "{{acting_as}}"
+      count: "{{count}}"
+      role: "{{role}}"
+      search: "{{search}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: show_resource
+  name: Shows a description of a single resource.
+  description: Details about a single resource.
+  params:
+  - name: account
+    type: text
+    description: Organization account name
+  - name: kind
+    type: text
+    description: Type of resource
+  - name: identifier
+    type: text
+    description: ID of the resource for which to get the information about
+  - name: permitted_roles
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Lists the roles which have the named privilege on a resource.
+  - name: privilege
+    type: text
+    optional: true
+    description: >-
+      Level of privilege to filter on. Can only be used in combination with
+      `permitted_roles` or `check` parameter.
+  - name: check
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Check whether a role has a privilege on a resource.
+  - name: role
+    type: text
+    optional: true
+    description: >-
+      Role to check privilege on. Can only be used in combination with `check`
+      parameter.
+  folder: Conjur/resources
+  connector: conjur_local
+  kind: http
+  request:
+    method: get
+    path: /resources/{{account}}/{{kind}}/{{identifier}}
+    query:
+      check: "{{check}}"
+      permitted_roles: "{{permitted_roles}}"
+      privilege: "{{privilege}}"
+      role: "{{role}}"
+- key: show_role
+  name: Get role information
+  description: Gets detailed information about a specific role, including the role members.
+  params:
+  - name: account
+    type: text
+    description: Organization account name
+  - name: kind
+    type: text
+    description: Type of resource
+  - name: identifier
+    type: text
+    description: ID of the role for which to get the information about
+  - name: all
+    type: text
+    optional: true
+    description: >-
+      Returns an array of Role IDs representing all role memberships, expanded
+      recursively.
+  - name: memberships
+    type: text
+    optional: true
+    description: Returns all direct role memberships (members not expanded recursively).
+  - name: members
+    type: text
+    optional: true
+    description: Returns a list of the Role's members.
+  - name: offset
+    type: integer
+    optional: true
+    description: When listing members, start at this item number.
+  - name: limit
+    type: integer
+    optional: true
+    description: When listing members, return up to this many results.
+  - name: count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: When listing members, if `true`, return only the count of members.
+  - name: search
+    type: text
+    optional: true
+    description: >-
+      When listing members, the results will be narrowed to only those matching the
+      provided string
+  - name: graph
+    type: text
+    optional: true
+    description: If included in the query returns a graph view of the role
+  folder: Conjur/roles
+  connector: conjur_local
+  kind: http
+  request:
+    method: get
+    path: /roles/{{account}}/{{kind}}/{{identifier}}
+    query:
+      all: "{{all}}"
+      count: "{{count}}"
+      graph: "{{graph}}"
+      limit: "{{limit}}"
+      members: "{{members}}"
+      memberships: "{{memberships}}"
+      offset: "{{offset}}"
+      search: "{{search}}"
+- key: add_member_to_role
+  name: Update or modify an existing role membership
+  description: Updates or modifies an existing role membership.
+  params:
+  - name: account
+    type: text
+    description: Organization account name
+  - name: kind
+    type: text
+    description: Type of resource
+  - name: identifier
+    type: text
+    description: ID of the role for which to get the information about
+  - name: members
+    type: text
+    description: Returns a list of the Role's members.
+  - name: member
+    type: text
+    description: The identifier of the Role to be added as a member.
+  folder: Conjur/roles
+  connector: conjur_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /roles/{{account}}/{{kind}}/{{identifier}}
+    query:
+      member: "{{member}}"
+      members: "{{members}}"
+- key: remove_member_from_role
+  name: Deletes an existing role membership
+  description: Deletes an existing role membership.
+  params:
+  - name: account
+    type: text
+    description: Organization account name
+  - name: kind
+    type: text
+    description: Type of resource
+  - name: identifier
+    type: text
+    description: ID of the role for which to get the information about
+  - name: members
+    type: text
+    description: Returns a list of the Role's members.
+  - name: member
+    type: text
+    description: The identifier of the Role to be added as a member.
+  folder: Conjur/roles
+  connector: conjur_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /roles/{{account}}/{{kind}}/{{identifier}}
+    query:
+      member: "{{member}}"
+      members: "{{members}}"
+- key: get_secrets
+  name: Fetch multiple secrets
+  description: >-
+    Fetches multiple secret values in one invocation. It’s faster to fetch secrets
+    in batches than to fetch them one at a time.
+  params:
+  - name: variable_ids
+    type: text
+    description: Comma-delimited, URL-encoded resource IDs of the variables.
+  folder: Conjur/secrets
+  connector: conjur_local
+  kind: http
+  request:
+    method: get
+    path: /secrets
+    query:
+      variable_ids: "{{variable_ids}}"
+- key: create_secret
+  name: Creates a secret value within the specified variable.
+  description: Creates a secret value within the specified Secret.
+  params:
+  - name: account
+    type: text
+    description: Organization account name
+  - name: kind
+    type: text
+    description: Type of resource - in almost all cases this should be `variable`
+  - name: identifier
+    type: text
+    description: URL-encoded variable ID
+  - name: expirations
+    type: text
+    optional: true
+    description: Tells the server to reset the variables expiration date
+  folder: Conjur/secrets
+  connector: conjur_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /secrets/{{account}}/{{kind}}/{{identifier}}
+    query:
+      expirations: "{{expirations}}"
+- key: who_am_i
+  name: Provides information about the client making an API request.
+  description: >-
+    WhoAmI provides information about the client making an API request. It can be
+    used to help troubleshoot configuration by verifying authentication and the client
+    IP address for audit and network access restrictions. For more information, see
+    Host Attributes.
+  folder: Conjur/status
+  connector: conjur_local
+  kind: http
+  request:
+    method: get
+    path: /whoami
+- key: get_service_authenticator_status
+  name: >-
+    Details whether an authentication service has been configured properly
+    (get_service_authenticator_status)
+  description: >-
+    Once the status webservice has been properly configured and the relevant user
+    groups have been given permissions to access the status webservice, the users in
+    those groups can check the status of the authenticator.
+  params:
+  - name: authenticator
+    type: text
+    description: The type of authenticator
+  - name: service_id
+    type: text
+    description: URL-Encoded authenticator service ID
+  - name: account
+    type: text
+    description: The organization account name
+  folder: Conjur/status
+  connector: conjur_local
+  kind: http
+  request:
+    method: get
+    path: /{{authenticator}}/{{service_id}}/{{account}}/status

@@ -1,0 +1,133 @@
+key: amadeus_com
+name: amadeus.com
+version: "0.1.0"
+connectors:
+- name: amadeus_com
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: none
+queries:
+- key: get_flight_offers
+  name: Return list of Flight Offers based on searching criteria.
+  params:
+  - name: origin_location_code
+    type: text
+    description: >-
+      city/airport [IATA
+      code](http://www.iata.org/publications/Pages/code-search.aspx) from which the traveler will depart, e.g. BOS for Boston
+  - name: destination_location_code
+    type: text
+    description: >-
+      city/airport [IATA
+      code](http://www.iata.org/publications/Pages/code-search.aspx) to which the traveler is going, e.g. PAR for Paris
+  - name: departure_date
+    type: date
+    description: >-
+      the date on which the traveler will depart from the origin to go to the
+      destination. Dates are specified in the [ISO
+      8601](https://en.wikipedia.org/wiki/ISO_8601) YYYY-MM-DD format, e.g. 2017-12-25
+  - name: adults
+    type: integer
+    description: the number of adult travelers (age 12 or older on date of departure).
+  - name: return_date
+    type: date
+    optional: true
+    description: >-
+      the date on which the traveler will depart from the destination to return to
+      the origin. If this parameter is not specified, only one-way itineraries are found.
+      If this parameter is specified, only round-trip itineraries are found. Dates are
+      specified in the [ISO 8601](https://en.wikipedia.org/wiki…
+  - name: children
+    type: integer
+    optional: true
+    description: >-
+      the number of child travelers (older than age 2 and younger than age 12 on date
+      of departure) who will each have their own separate seat. If specified, this
+      number should be greater than or equal to 0
+  - name: infants
+    type: integer
+    optional: true
+    description: >-
+      the number of infant travelers (whose age is less or equal to 2 on date of
+      departure). Infants travel on the lap of an adult traveler, and thus the number of
+      infants must not exceed the number of adults. If specified, this number should be
+      greater than or equal to 0
+  - name: travel_class
+    type: choice
+    values:
+    - ECONOMY
+    - PREMIUM_ECONOMY
+    - BUSINESS
+    - FIRST
+    optional: true
+    description: >-
+      most of the flight time should be spent in a cabin of this quality or higher.
+      The accepted travel class is economy, premium economy, business or first class. If
+      no travel class is specified, the search considers any travel class
+  - name: included_airline_codes
+    type: text
+    optional: true
+    description: >-
+      This option ensures that the system will only consider these airlines. This can
+      not be cumulated with parameter excludedAirlineCodes.
+  - name: excluded_airline_codes
+    type: text
+    optional: true
+    description: >-
+      This option ensures that the system will ignore these airlines. This can not be
+      cumulated with parameter includedAirlineCodes.
+  - name: non_stop
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      if set to true, the search will find only flights going from the origin to the
+      destination with no stop in between
+  - name: currency_code
+    type: text
+    optional: true
+    description: >-
+      the preferred currency for the flight offers. Currency is specified in the [ISO
+      4217](https://en.wikipedia.org/wiki/ISO_4217) format, e.g. EUR for Euro
+  folder: Flight Offers Search/Shopping
+  connector: amadeus_com
+  kind: http
+  request:
+    method: get
+    path: /shopping/flight-offers
+    query:
+      adults: "{{adults}}"
+      children: "{{children}}"
+      currencyCode: "{{currency_code}}"
+      departureDate: "{{departure_date}}"
+      destinationLocationCode: "{{destination_location_code}}"
+      excludedAirlineCodes: "{{excluded_airline_codes}}"
+      includedAirlineCodes: "{{included_airline_codes}}"
+      infants: "{{infants}}"
+      nonStop: "{{non_stop}}"
+      originLocationCode: "{{origin_location_code}}"
+      returnDate: "{{return_date}}"
+      travelClass: "{{travel_class}}"
+  records: /data
+- key: search_flight_offers
+  name: Return list of Flight Offers based on posted searching criteria.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: originDestinations, sources, travelers. Optional: currencyCode, searchCriteria."
+  folder: Flight Offers Search/Shopping
+  connector: amadeus_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shopping/flight-offers
+    headers:
+      X-HTTP-Method-Override: GET
+    body: "{{body}}"

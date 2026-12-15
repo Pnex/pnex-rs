@@ -1,0 +1,436 @@
+key: wiremock_org
+name: wiremock.org
+version: "0.1.0"
+connectors:
+- name: wiremock_org
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_admin_mappings
+  name: Get all stub mappings
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: WireMock/Stub Mappings
+  connector: wiremock_org
+  kind: http
+  request:
+    method: get
+    path: /__admin/mappings
+  records: /mappings
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_admin_mappings
+  name: Create a new stub mapping
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, metadata, name, newScenarioState, persistent, postServeActions, priority, request, requiredScenarioState, response, scenarioName, uuid."
+  folder: WireMock/Stub Mappings
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /__admin/mappings
+    body: "{{body}}"
+- key: delete_admin_mappings
+  name: Delete all stub mappings
+  folder: WireMock/Stub Mappings
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /__admin/mappings
+- key: post_admin_mappings_find_by_metadata
+  name: post_admin_mappings_find_by_metadata
+  description: Find stubs by matching on their metadata
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: WireMock/Stub Mappings
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /__admin/mappings/find-by-metadata
+    body: "{{body}}"
+- key: post_admin_mappings_import
+  name: Import stub mappings
+  description: Import given stub mappings to the backing store
+  folder: WireMock/Stub Mappings
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /__admin/mappings/import
+- key: post_admin_mappings_remove_by_metadata
+  name: Delete stub mappings matching metadata
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: WireMock/Stub Mappings
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /__admin/mappings/remove-by-metadata
+    body: "{{body}}"
+- key: post_admin_mappings_reset
+  name: Reset stub mappings
+  description: Restores stub mappings to the defaults defined back in the backing store
+  folder: WireMock/Stub Mappings
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /__admin/mappings/reset
+- key: post_admin_mappings_save
+  name: Persist stub mappings
+  description: Save all persistent stub mappings to the backing store
+  folder: WireMock/Stub Mappings
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /__admin/mappings/save
+- key: get_admin_mappings_stub_mapping_id
+  name: Get stub mapping by ID
+  params:
+  - name: stub_mapping_id
+    type: text
+    description: The UUID of stub mapping
+  folder: WireMock/Stub Mappings
+  connector: wiremock_org
+  kind: http
+  request:
+    method: get
+    path: /__admin/mappings/{{stub_mapping_id}}
+- key: put_admin_mappings_stub_mapping_id
+  name: Update a stub mapping
+  params:
+  - name: stub_mapping_id
+    type: text
+    description: The UUID of stub mapping
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: id, metadata, name, newScenarioState, persistent, postServeActions, priority, request, requiredScenarioState, response, scenarioName, uuid."
+  folder: WireMock/Stub Mappings
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /__admin/mappings/{{stub_mapping_id}}
+    body: "{{body}}"
+- key: delete_admin_mappings_stub_mapping_id
+  name: Delete a stub mapping
+  params:
+  - name: stub_mapping_id
+    type: text
+    description: The UUID of stub mapping
+  folder: WireMock/Stub Mappings
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /__admin/mappings/{{stub_mapping_id}}
+- key: post_admin_near_misses_request
+  name: Find near misses matching specific request
+  description: Find at most 3 near misses for closest stub mappings to the specified request
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: absoluteUrl, body, cookies, headers, method, url."
+  folder: WireMock/Near Misses
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /__admin/near-misses/request
+    body: "{{body}}"
+- key: post_admin_near_misses_request_pattern
+  name: Find near misses matching request pattern
+  description: >-
+    Find at most 3 near misses for closest logged requests to the specified request
+    pattern
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: basicAuthCredentials, bodyPatterns, cookies, headers, method, queryParameters, url, urlPath, urlPathPattern, urlPattern."
+  folder: WireMock/Near Misses
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /__admin/near-misses/request-pattern
+    body: "{{body}}"
+- key: post_admin_recordings_snapshot
+  name: Take a snapshot recording
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: captureHeaders, extractBodyCriteria, filters, persist, repeatsAsScenarios, requestBodyPattern, transformerParameters, transformers."
+  folder: WireMock/Recordings
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /__admin/recordings/snapshot
+    body: "{{body}}"
+- key: post_admin_recordings_start
+  name: Start recording
+  description: Begin recording stub mappings
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: captureHeaders, extractBodyCriteria, filters, persist, repeatsAsScenarios, requestBodyPattern, targetBaseUrl, transformerParameters, transformers."
+  folder: WireMock/Recordings
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /__admin/recordings/start
+    body: "{{body}}"
+- key: get_admin_recordings_status
+  name: Get recording status
+  folder: WireMock/Recordings
+  connector: wiremock_org
+  kind: http
+  request:
+    method: get
+    path: /__admin/recordings/status
+- key: post_admin_recordings_stop
+  name: Stop recording
+  description: End recording of stub mappings
+  folder: WireMock/Recordings
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /__admin/recordings/stop
+- key: get_admin_requests
+  name: Get all requests in journal
+  params:
+  - name: limit
+    type: text
+    optional: true
+    description: The maximum number of results to return
+  - name: since
+    type: text
+    optional: true
+    description: Only return logged requests after this date
+  folder: WireMock/Requests
+  connector: wiremock_org
+  kind: http
+  request:
+    method: get
+    path: /__admin/requests
+    query:
+      limit: "{{limit}}"
+      since: "{{since}}"
+- key: delete_admin_requests
+  name: Delete all requests in journal
+  folder: WireMock/Requests
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /__admin/requests
+- key: post_admin_requests_count
+  name: Count requests by criteria
+  description: Count requests logged in the journal matching the specified criteria
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: basicAuthCredentials, bodyPatterns, cookies, headers, method, queryParameters, url, urlPath, urlPathPattern, urlPattern."
+  folder: WireMock/Requests
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /__admin/requests/count
+    body: "{{body}}"
+- key: post_admin_requests_find
+  name: Find requests by criteria
+  description: >-
+    Retrieve details of requests logged in the journal matching the specified
+    criteria
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: basicAuthCredentials, bodyPatterns, cookies, headers, method, queryParameters, url, urlPath, urlPathPattern, urlPattern."
+  folder: WireMock/Requests
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /__admin/requests/find
+    body: "{{body}}"
+- key: post_admin_requests_remove
+  name: Remove requests by criteria
+  description: Removed requests logged in the journal matching the specified criteria
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: basicAuthCredentials, bodyPatterns, cookies, headers, method, queryParameters, url, urlPath, urlPathPattern, urlPattern."
+  folder: WireMock/Requests
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /__admin/requests/remove
+    body: "{{body}}"
+- key: post_admin_requests_remove_by_metadata
+  name: Delete requests mappings matching metadata
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: WireMock/Requests
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /__admin/requests/remove-by-metadata
+    body: "{{body}}"
+- key: post_admin_requests_reset
+  name: Empty the request journal
+  folder: WireMock/Requests
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /__admin/requests/reset
+- key: get_admin_requests_unmatched
+  name: Find unmatched requests
+  description: Get details of logged requests that weren't matched by any stub mapping
+  folder: WireMock/Requests
+  connector: wiremock_org
+  kind: http
+  request:
+    method: get
+    path: /__admin/requests/unmatched
+- key: get_admin_requests_unmatched_near_misses
+  name: get_admin_requests_unmatched_near_misses
+  description: Retrieve near-misses for all unmatched requests
+  folder: WireMock/Near Misses
+  connector: wiremock_org
+  kind: http
+  request:
+    method: get
+    path: /__admin/requests/unmatched/near-misses
+  records: /nearMisses
+- key: get_admin_requests_request_id
+  name: Get request by ID
+  params:
+  - name: request_id
+    type: text
+    description: The UUID of the logged request
+  folder: WireMock/Requests
+  connector: wiremock_org
+  kind: http
+  request:
+    method: get
+    path: /__admin/requests/{{request_id}}
+- key: delete_admin_requests_request_id
+  name: Delete request by ID
+  params:
+  - name: request_id
+    type: text
+    description: The UUID of the logged request
+  folder: WireMock/Requests
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /__admin/requests/{{request_id}}
+- key: post_admin_reset
+  name: Reset mappings and request journal
+  description: Reset mappings to the default state and reset the request journal
+  folder: WireMock/System
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /__admin/reset
+- key: get_admin_scenarios
+  name: Get all scenarios
+  folder: WireMock/Scenarios
+  connector: wiremock_org
+  kind: http
+  request:
+    method: get
+    path: /__admin/scenarios
+  records: /scenarios
+- key: post_admin_scenarios_reset
+  name: Reset the state of all scenarios
+  folder: WireMock/Scenarios
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /__admin/scenarios/reset
+- key: post_admin_settings
+  name: Update global settings
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: fixedDelay."
+  folder: WireMock/System
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /__admin/settings
+    body: "{{body}}"
+- key: post_admin_shutdown
+  name: post_admin_shutdown
+  description: Shutdown the WireMock server
+  folder: WireMock/System
+  connector: wiremock_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /__admin/shutdown

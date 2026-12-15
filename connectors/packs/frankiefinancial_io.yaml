@@ -1,0 +1,56 @@
+key: frankiefinancial_io
+name: frankiefinancial.io
+version: "0.1.0"
+connectors:
+- name: frankiefinancial_io
+  kind: rest
+  host: api.demo.frankiefinancial.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /compliance/v1.2
+    auth: header
+    header_name: api_key
+queries:
+- key: status_check
+  name: Service Status
+  description: Simple check to see if the service is running smoothly.
+  params:
+  - name: asking_nicely
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If set to true, the request is being made politely.
+  folder: Frankie Financial API/Status
+  connector: frankiefinancial_io
+  kind: http
+  request:
+    method: get
+    path: /ruok
+    query:
+      askingNicely: "{{asking_nicely}}"
+- key: notify_result
+  name: Push Notification Payload
+  description: >-
+    Whenever you request that a transaction be put into the background, there needs
+    to be a mechanism for notifying you that the request has been completed. This
+    notification will push you the high-level details of the result, and you can then
+    query the results at your leisiure.
+  params:
+  - name: request_id
+    type: text
+    description: This will be the same RequestId that was sent in the 202 acceptance response.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: checkId, documentId, entityCustomerReference, entityId, function, functionResult, linkReference, message, notificationType, requestId, username."
+  folder: Frankie Financial API/Push Notification
+  connector: frankiefinancial_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /your/configured/path/{{request_id}}
+    body: "{{body}}"

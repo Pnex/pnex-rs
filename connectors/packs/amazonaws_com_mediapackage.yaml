@@ -1,0 +1,377 @@
+key: amazonaws_com_mediapackage
+name: amazonaws.com:mediapackage
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_mediapackage
+  kind: rest
+  host: mediapackage.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_channels
+  name: ListChannels
+  description: Returns a collection of Channels.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: Upper bound on number of records to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: A token used to resume pagination from the end of a previous request.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Elemental MediaPackage
+  connector: amazonaws_com_mediapackage
+  kind: http
+  request:
+    method: get
+    path: /channels
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_channel
+  name: CreateChannel
+  description: Creates a new Channel.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: id. Optional: description, tags."
+  folder: AWS Elemental MediaPackage
+  connector: amazonaws_com_mediapackage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels
+    body: "{{body}}"
+- key: describe_channel
+  name: DescribeChannel
+  description: Gets details about a Channel.
+  params:
+  - name: id
+    type: text
+    description: The ID of a Channel.
+  folder: AWS Elemental MediaPackage
+  connector: amazonaws_com_mediapackage
+  kind: http
+  request:
+    method: get
+    path: /channels/{{id}}
+- key: update_channel
+  name: UpdateChannel
+  description: Updates an existing Channel.
+  params:
+  - name: id
+    type: text
+    description: The ID of the Channel to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description."
+  folder: AWS Elemental MediaPackage
+  connector: amazonaws_com_mediapackage
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /channels/{{id}}
+    body: "{{body}}"
+- key: delete_channel
+  name: DeleteChannel
+  description: Deletes an existing Channel.
+  params:
+  - name: id
+    type: text
+    description: The ID of the Channel to delete.
+  folder: AWS Elemental MediaPackage
+  connector: amazonaws_com_mediapackage
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /channels/{{id}}
+- key: configure_logs
+  name: ConfigureLogs
+  description: Changes the Channel's properities to configure log subscription
+  params:
+  - name: id
+    type: text
+    description: The ID of the channel to log subscription.
+  - name: body
+    type: json
+    description: "JSON body. Optional: egressAccessLogs, ingressAccessLogs."
+  folder: AWS Elemental MediaPackage
+  connector: amazonaws_com_mediapackage
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /channels/{{id}}/configure_logs
+    body: "{{body}}"
+- key: rotate_channel_credentials
+  name: RotateChannelCredentials
+  description: >-
+    Changes the Channel's first IngestEndpoint's username and password. WARNING -
+    This API is deprecated. Please use RotateIngestEndpointCredentials instead
+  params:
+  - name: id
+    type: text
+    description: The ID of the channel to update.
+  folder: AWS Elemental MediaPackage
+  connector: amazonaws_com_mediapackage
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /channels/{{id}}/credentials
+- key: rotate_ingest_endpoint_credentials
+  name: RotateIngestEndpointCredentials
+  description: >-
+    Rotate the IngestEndpoint's username and password, as specified by the
+    IngestEndpoint's id.
+  params:
+  - name: id
+    type: text
+    description: The ID of the channel the IngestEndpoint is on.
+  - name: ingest_endpoint_id
+    type: text
+    description: The id of the IngestEndpoint whose credentials should be rotated
+  folder: AWS Elemental MediaPackage
+  connector: amazonaws_com_mediapackage
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /channels/{{id}}/ingest_endpoints/{{ingest_endpoint_id}}/credentials
+- key: list_harvest_jobs
+  name: ListHarvestJobs
+  description: Returns a collection of HarvestJob records.
+  params:
+  - name: include_channel_id
+    type: text
+    optional: true
+    description: >-
+      When specified, the request will return only HarvestJobs associated with the
+      given Channel ID.
+  - name: include_status
+    type: text
+    optional: true
+    description: When specified, the request will return only HarvestJobs in the given status.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The upper bound on the number of records to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: A token used to resume pagination from the end of a previous request.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Elemental MediaPackage
+  connector: amazonaws_com_mediapackage
+  kind: http
+  request:
+    method: get
+    path: /harvest_jobs
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      includeChannelId: "{{include_channel_id}}"
+      includeStatus: "{{include_status}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_harvest_job
+  name: CreateHarvestJob
+  description: Creates a new HarvestJob record.
+  params:
+  - name: end_time
+    type: text
+    description: The end of the time-window which will be harvested
+  - name: id
+    type: text
+    description: >-
+      The ID of the HarvestJob. The ID must be unique within the region and it cannot
+      be changed after the HarvestJob is submitted
+  - name: origin_endpoint_id
+    type: text
+    description: >-
+      The ID of the OriginEndpoint that the HarvestJob will harvest from. This cannot
+      be changed after the HarvestJob is submitted.
+  - name: s3_destination
+    type: json
+    description: >-
+      Configuration parameters for where in an S3 bucket to place the harvested
+      content
+  - name: start_time
+    type: text
+    description: The start of the time-window which will be harvested
+  folder: AWS Elemental MediaPackage
+  connector: amazonaws_com_mediapackage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /harvest_jobs
+    body:
+      endTime: "{{end_time}}"
+      id: "{{id}}"
+      originEndpointId: "{{origin_endpoint_id}}"
+      s3Destination: "{{s3_destination}}"
+      startTime: "{{start_time}}"
+- key: describe_harvest_job
+  name: DescribeHarvestJob
+  description: Gets details about an existing HarvestJob.
+  params:
+  - name: id
+    type: text
+    description: The ID of the HarvestJob.
+  folder: AWS Elemental MediaPackage
+  connector: amazonaws_com_mediapackage
+  kind: http
+  request:
+    method: get
+    path: /harvest_jobs/{{id}}
+- key: list_origin_endpoints
+  name: ListOriginEndpoints
+  description: Returns a collection of OriginEndpoint records.
+  params:
+  - name: channel_id
+    type: text
+    optional: true
+    description: >-
+      When specified, the request will return only OriginEndpoints associated with
+      the given Channel ID.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The upper bound on the number of records to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: A token used to resume pagination from the end of a previous request.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Elemental MediaPackage
+  connector: amazonaws_com_mediapackage
+  kind: http
+  request:
+    method: get
+    path: /origin_endpoints
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      channelId: "{{channel_id}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_origin_endpoint
+  name: CreateOriginEndpoint
+  description: Creates a new OriginEndpoint record.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: channelId, id. Optional: authorization, cmafPackage, dashPackage, description, hlsPackage, manifestName, mssPackage, origination, startoverWindowSeconds, tags, timeDelaySeconds, whitelist."
+  folder: AWS Elemental MediaPackage
+  connector: amazonaws_com_mediapackage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /origin_endpoints
+    body: "{{body}}"
+- key: describe_origin_endpoint
+  name: DescribeOriginEndpoint
+  description: Gets details about an existing OriginEndpoint.
+  params:
+  - name: id
+    type: text
+    description: The ID of the OriginEndpoint.
+  folder: AWS Elemental MediaPackage
+  connector: amazonaws_com_mediapackage
+  kind: http
+  request:
+    method: get
+    path: /origin_endpoints/{{id}}
+- key: update_origin_endpoint
+  name: UpdateOriginEndpoint
+  description: Updates an existing OriginEndpoint.
+  params:
+  - name: id
+    type: text
+    description: The ID of the OriginEndpoint to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: authorization, cmafPackage, dashPackage, description, hlsPackage, manifestName, mssPackage, origination, startoverWindowSeconds, timeDelaySeconds, whitelist."
+  folder: AWS Elemental MediaPackage
+  connector: amazonaws_com_mediapackage
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /origin_endpoints/{{id}}
+    body: "{{body}}"
+- key: delete_origin_endpoint
+  name: DeleteOriginEndpoint
+  description: Deletes an existing OriginEndpoint.
+  params:
+  - name: id
+    type: text
+    description: The ID of the OriginEndpoint to delete.
+  folder: AWS Elemental MediaPackage
+  connector: amazonaws_com_mediapackage
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /origin_endpoints/{{id}}
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  params:
+  - name: resource_arn
+    type: text
+  folder: AWS Elemental MediaPackage
+  connector: amazonaws_com_mediapackage
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  params:
+  - name: resource_arn
+    type: text
+  - name: tags
+    type: json
+  folder: AWS Elemental MediaPackage
+  connector: amazonaws_com_mediapackage
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"

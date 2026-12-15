@@ -1,0 +1,690 @@
+key: amazonaws_com_ram
+name: amazonaws.com:ram
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_ram
+  kind: rest
+  host: ram.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: accept_resource_share_invitation
+  name: AcceptResourceShareInvitation
+  description: >-
+    Accepts an invitation to a resource share from another Amazon Web Services
+    account. After you accept the invitation, the resources included in the resource
+    share are available to interact with in the relevant Amazon Web Services Management
+    Consoles and tools.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: resourceShareInvitationArn. Optional: clientToken."
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /acceptresourceshareinvitation
+    body: "{{body}}"
+- key: associate_resource_share
+  name: AssociateResourceShare
+  description: >-
+    Adds the specified list of principals and list of resources to a resource
+    share. Principals that already have access to this resource share immediately receive
+    access to the added resources. Newly added principals immediately receive access
+    to the resources shared in this resource share.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: resourceShareArn. Optional: clientToken, principals, resourceArns."
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /associateresourceshare
+    body: "{{body}}"
+- key: associate_resource_share_permission
+  name: AssociateResourceSharePermission
+  description: >-
+    Adds or replaces the RAM permission for a resource type included in a resource
+    share. You can have exactly one permission associated with each resource type in
+    the resource share. You can add a new RAM permission only if there are currently
+    no resources of that resource type currently in the resource share.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: permissionArn, resourceShareArn. Optional: clientToken, permissionVersion, replace."
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /associateresourcesharepermission
+    body: "{{body}}"
+- key: create_permission
+  name: CreatePermission
+  description: >-
+    Creates a customer managed permission for a specified resource type that you
+    can attach to resource shares. It is created in the Amazon Web Services Region in
+    which you call the operation.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, policyTemplate, resourceType. Optional: clientToken, tags."
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createpermission
+    body: "{{body}}"
+- key: create_permission_version
+  name: CreatePermissionVersion
+  description: >-
+    <p>Creates a new version of the specified customer managed permission. The new
+    version is automatically set as the default version of the customer managed
+    permission. New resource shares automatically use the default permission. Existing
+    resource shares continue to use their original permission versions, but you can use
+    <a>ReplacePermissionAssociations</a> to update them.</p> <p>If the specified
+    customer managed permission already has the maximum of 5 versions, then you must
+    delete one of the e…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: permissionArn, policyTemplate. Optional: clientToken."
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createpermissionversion
+    body: "{{body}}"
+- key: create_resource_share
+  name: CreateResourceShare
+  description: >-
+    <p>Creates a resource share. You can provide a list of the <a
+    href="https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html">Amazon Resource
+    Names (ARNs)</a> for the resources that you want to share, a list of principals
+    you want to share the resources with, and the permissions to grant those
+    principals.</p> <note> <p>Sharing a resource makes it available for use by principals
+    outside of the Amazon Web Services account that created the resource. Sharing doesn't
+    change any per…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: allowExternalPrincipals, clientToken, permissionArns, principals, resourceArns, tags."
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createresourceshare
+    body: "{{body}}"
+- key: disassociate_resource_share
+  name: DisassociateResourceShare
+  description: >-
+    Removes the specified principals or resources from participating in the
+    specified resource share.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: resourceShareArn. Optional: clientToken, principals, resourceArns."
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /disassociateresourceshare
+    body: "{{body}}"
+- key: disassociate_resource_share_permission
+  name: DisassociateResourceSharePermission
+  description: >-
+    Removes a managed permission from a resource share. Permission changes take
+    effect immediately. You can remove a managed permission from a resource share only
+    if there are currently no resources of the relevant resource type currently
+    attached to the resource share.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: permissionArn, resourceShareArn. Optional: clientToken."
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /disassociateresourcesharepermission
+    body: "{{body}}"
+- key: enable_sharing_with_aws_organization
+  name: EnableSharingWithAwsOrganization
+  description: >-
+    <p>Enables resource sharing within your organization in Organizations. This
+    operation creates a service-linked role called
+    <code>AWSServiceRoleForResourceAccessManager</code> that has the IAM managed policy named
+    AWSResourceAccessManagerServiceRolePolicy attached. This role permits RAM to retrieve information about the
+    organization and its structure. This lets you share resources with all of the
+    accounts in the calling account's organization by specifying the organization ID, or
+    all of the acco…
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /enablesharingwithawsorganization
+- key: get_permission
+  name: GetPermission
+  description: Retrieves the contents of a managed permission in JSON format.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: permissionArn. Optional: permissionVersion."
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getpermission
+    body: "{{body}}"
+- key: get_resource_policies
+  name: GetResourcePolicies
+  description: >-
+    Retrieves the resource policies for the specified resources that you own and
+    have shared.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: resourceArns. Optional: maxResults, nextToken, principal."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getresourcepolicies
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: get_resource_share_associations
+  name: GetResourceShareAssociations
+  description: >-
+    Retrieves the lists of resources and principals that associated for resource
+    shares that you own.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: associationType. Optional: associationStatus, maxResults, nextToken, principal, resourceArn, resourceShareArns."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getresourceshareassociations
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: get_resource_share_invitations
+  name: GetResourceShareInvitations
+  description: Retrieves details about invitations that you have received for resource shares.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxResults, nextToken, resourceShareArns, resourceShareInvitationArns."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getresourceshareinvitations
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: get_resource_shares
+  name: GetResourceShares
+  description: >-
+    Retrieves details about the resource shares that you own or that are shared
+    with you.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: resourceOwner. Optional: maxResults, name, nextToken, permissionArn, permissionVersion, resourceShareArns, resourceShareStatus, tagFilters."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getresourceshares
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_pending_invitation_resources
+  name: ListPendingInvitationResources
+  description: >-
+    Lists the resources in a resource share that is shared with you but for which
+    the invitation is still <code>PENDING</code>. That means that you haven't accepted
+    or rejected the invitation and the invitation hasn't expired.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: resourceShareInvitationArn. Optional: maxResults, nextToken, resourceRegionScope."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listpendinginvitationresources
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_permission_associations
+  name: ListPermissionAssociations
+  description: >-
+    Lists information about the managed permission and its associations to any
+    resource shares that use this managed permission. This lets you see which resource
+    shares use which versions of the specified managed permission.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: associationStatus, defaultVersion, featureSet, maxResults, nextToken, permissionArn, permissionVersion, resourceType."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listpermissionassociations
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_permissions
+  name: ListPermissions
+  description: >-
+    Retrieves a list of available RAM permissions that you can use for the
+    supported resource types.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxResults, nextToken, permissionType, resourceType."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listpermissions
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_permission_versions
+  name: ListPermissionVersions
+  description: Lists the available versions of the specified RAM permission.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: permissionArn. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listpermissionversions
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_principals
+  name: ListPrincipals
+  description: >-
+    Lists the principals that you are sharing resources with or that are sharing
+    resources with you.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: resourceOwner. Optional: maxResults, nextToken, principals, resourceArn, resourceShareArns, resourceType."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listprincipals
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_replace_permission_associations_work
+  name: ListReplacePermissionAssociationsWork
+  description: >-
+    Retrieves the current status of the asynchronous tasks performed by RAM when
+    you perform the <a>ReplacePermissionAssociationsWork</a> operation.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxResults, nextToken, status, workIds."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listreplacepermissionassociationswork
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_resources
+  name: ListResources
+  description: >-
+    Lists the resources that you added to a resource share or the resources that
+    are shared with you.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: resourceOwner. Optional: maxResults, nextToken, principal, resourceArns, resourceRegionScope, resourceShareArns, resourceType."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listresources
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_resource_share_permissions
+  name: ListResourceSharePermissions
+  description: Lists the RAM permissions that are associated with a resource share.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: resourceShareArn. Optional: maxResults, nextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listresourcesharepermissions
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_resource_types
+  name: ListResourceTypes
+  description: Lists the resource types that can be shared by RAM.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxResults, nextToken, resourceRegionScope."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listresourcetypes
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: promote_permission_created_from_policy
+  name: PromotePermissionCreatedFromPolicy
+  description: >-
+    <p>When you attach a resource-based policy to a resource, RAM automatically
+    creates a resource share of <code>featureSet</code>=<code>CREATED_FROM_POLICY</code>
+    with a managed permission that has the same IAM permissions as the original
+    resource-based policy. However, this type of managed permission is visible to only
+    the resource share owner, and the associated resource share can't be modified by
+    using RAM.</p> <p>This operation creates a separate, fully manageable customer
+    managed permission…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, permissionArn. Optional: clientToken."
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /promotepermissioncreatedfrompolicy
+    body: "{{body}}"
+- key: reject_resource_share_invitation
+  name: RejectResourceShareInvitation
+  description: >-
+    Rejects an invitation to a resource share from another Amazon Web Services
+    account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: resourceShareInvitationArn. Optional: clientToken."
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rejectresourceshareinvitation
+    body: "{{body}}"
+- key: replace_permission_associations
+  name: ReplacePermissionAssociations
+  description: >-
+    <p>Updates all resource shares that use a managed permission to a different
+    managed permission. This operation always applies the default version of the target
+    managed permission. You can optionally specify that the update applies to only
+    resource shares that currently use a specified version. This enables you to update
+    to the latest version, without changing the which managed permission is used.</p>
+    <p>You can use this operation to update all of your resource shares to use the
+    current default…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: fromPermissionArn, toPermissionArn. Optional: clientToken, fromPermissionVersion."
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /replacepermissionassociations
+    body: "{{body}}"
+- key: set_default_permission_version
+  name: SetDefaultPermissionVersion
+  description: >-
+    Designates the specified version number as the default version for the
+    specified customer managed permission. New resource shares automatically use this new
+    default permission. Existing resource shares continue to use their original
+    permission version, but you can use <a>ReplacePermissionAssociations</a> to update them.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: permissionArn, permissionVersion. Optional: clientToken."
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setdefaultpermissionversion
+    body: "{{body}}"
+- key: tag_resource
+  name: TagResource
+  description: >-
+    <p>Adds the specified tag keys and values to a resource share or managed
+    permission. If you choose a resource share, the tags are attached to only the resource
+    share, not to the resources that are in the resource share.</p> <p>The tags on a
+    managed permission are the same for all versions of the managed permission.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: tags. Optional: resourceArn, resourceShareArn."
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tagresource
+    body: "{{body}}"
+- key: untag_resource
+  name: UntagResource
+  description: >-
+    Removes the specified tag key and value pairs from the specified resource share
+    or managed permission.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: tagKeys. Optional: resourceArn, resourceShareArn."
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /untagresource
+    body: "{{body}}"
+- key: update_resource_share
+  name: UpdateResourceShare
+  description: Modifies some of the properties of the specified resource share.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: resourceShareArn. Optional: allowExternalPrincipals, clientToken, name."
+  folder: AWS Resource Access Manager
+  connector: amazonaws_com_ram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updateresourceshare
+    body: "{{body}}"

@@ -1,0 +1,797 @@
+key: azure_com_deploymentmanager
+name: azure.com:deploymentmanager
+version: "0.1.0"
+connectors:
+- name: azure_com_deploymentmanager
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Lists the supported operations.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/Operations
+  connector: azure_com_deploymentmanager
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.DeploymentManager/operations
+    query:
+      api-version: "{{api_version}}"
+- key: artifact_sources_list
+  name: Lists the artifact sources in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/ArtifactSources
+  connector: azure_com_deploymentmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/artifactSources
+    query:
+      api-version: "{{api_version}}"
+- key: artifact_sources_get
+  name: Gets an artifact source.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: artifact_source_name
+    type: text
+    description: The name of the artifact source.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/ArtifactSources
+  connector: azure_com_deploymentmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/artifactSources/{{artifact_source_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: artifact_sources_create_or_update
+  name: Creates or updates an artifact source.
+  description: >-
+    Synchronously creates a new artifact source or updates an existing artifact
+    source.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: artifact_source_name
+    type: text
+    description: The name of the artifact source.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/ArtifactSources
+  connector: azure_com_deploymentmanager
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/artifactSources/{{artifact_source_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: artifact_sources_delete
+  name: Deletes an artifact source.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: artifact_source_name
+    type: text
+    description: The name of the artifact source.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/ArtifactSources
+  connector: azure_com_deploymentmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/artifactSources/{{artifact_source_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: rollouts_list
+  name: Lists the rollouts in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/Rollouts
+  connector: azure_com_deploymentmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/rollouts
+    query:
+      api-version: "{{api_version}}"
+- key: rollouts_get
+  name: Gets detailed information of a rollout.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: rollout_name
+    type: text
+    description: The rollout name.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  - name: retry_attempt
+    type: integer
+    optional: true
+    description: >-
+      Rollout retry attempt ordinal to get the result of. If not specified, result of
+      the latest attempt will be returned.
+  folder: AzureDeploymentManager/Rollouts
+  connector: azure_com_deploymentmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/rollouts/{{rollout_name}}
+    query:
+      api-version: "{{api_version}}"
+      retryAttempt: "{{retry_attempt}}"
+- key: rollouts_create_or_update
+  name: Creates or updates a rollout.
+  description: >-
+    This is an asynchronous operation and can be polled to completion using the
+    location header returned by this operation.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: rollout_name
+    type: text
+    description: The rollout name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: identity, location, properties. Optional: id, name, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/Rollouts
+  connector: azure_com_deploymentmanager
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/rollouts/{{rollout_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: rollouts_delete
+  name: Deletes a rollout resource.
+  description: Only rollouts in terminal state can be deleted.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: rollout_name
+    type: text
+    description: The rollout name.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/Rollouts
+  connector: azure_com_deploymentmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/rollouts/{{rollout_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: rollouts_cancel
+  name: Stops a running rollout.
+  description: Only running rollouts can be canceled.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: rollout_name
+    type: text
+    description: The rollout name.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/Rollouts
+  connector: azure_com_deploymentmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/rollouts/{{rollout_name}}/cancel
+    query:
+      api-version: "{{api_version}}"
+- key: rollouts_restart
+  name: Restarts a failed rollout and optionally skips all succeeded steps.
+  description: Only failed rollouts can be restarted.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: rollout_name
+    type: text
+    description: The rollout name.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  - name: skip_succeeded
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, will skip all succeeded steps so far in the rollout. If false, will
+      execute the entire rollout again regardless of the current state of individual
+      resources. Defaults to false if not specified.
+  folder: AzureDeploymentManager/Rollouts
+  connector: azure_com_deploymentmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/rollouts/{{rollout_name}}/restart
+    query:
+      api-version: "{{api_version}}"
+      skipSucceeded: "{{skip_succeeded}}"
+- key: service_topologies_list
+  name: Lists the service topologies in the resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/ServiceTopologies
+  connector: azure_com_deploymentmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/serviceTopologies
+    query:
+      api-version: "{{api_version}}"
+- key: service_topologies_get
+  name: Gets the service topology.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: service_topology_name
+    type: text
+    description: The name of the service topology .
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/ServiceTopologies
+  connector: azure_com_deploymentmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/serviceTopologies/{{service_topology_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: service_topologies_create_or_update
+  name: Creates or updates a service topology.
+  description: >-
+    Synchronously creates a new service topology or updates an existing service
+    topology.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: service_topology_name
+    type: text
+    description: The name of the service topology .
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties. Optional: id, name, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/ServiceTopologies
+  connector: azure_com_deploymentmanager
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/serviceTopologies/{{service_topology_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: service_topologies_delete
+  name: Deletes the service topology.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: service_topology_name
+    type: text
+    description: The name of the service topology .
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/ServiceTopologies
+  connector: azure_com_deploymentmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/serviceTopologies/{{service_topology_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: services_list
+  name: Lists the services in the service topology.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: service_topology_name
+    type: text
+    description: The name of the service topology .
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/Services
+  connector: azure_com_deploymentmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/serviceTopologies/{{service_topology_name}}/services
+    query:
+      api-version: "{{api_version}}"
+- key: services_get
+  name: Gets the service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: service_topology_name
+    type: text
+    description: The name of the service topology .
+  - name: service_name
+    type: text
+    description: The name of the service resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/Services
+  connector: azure_com_deploymentmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/serviceTopologies/{{service_topology_name}}/services/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: services_create_or_update
+  name: Creates or updates a service in the service topology.
+  description: Synchronously creates a new service or updates an existing service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: service_topology_name
+    type: text
+    description: The name of the service topology .
+  - name: service_name
+    type: text
+    description: The name of the service resource.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties. Optional: id, name, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/Services
+  connector: azure_com_deploymentmanager
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/serviceTopologies/{{service_topology_name}}/services/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: services_delete
+  name: Deletes the service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: service_topology_name
+    type: text
+    description: The name of the service topology .
+  - name: service_name
+    type: text
+    description: The name of the service resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/Services
+  connector: azure_com_deploymentmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/serviceTopologies/{{service_topology_name}}/services/{{service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: service_units_list
+  name: Lists the service units under a service in the service topology.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: service_topology_name
+    type: text
+    description: The name of the service topology .
+  - name: service_name
+    type: text
+    description: The name of the service resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/ServiceUnits
+  connector: azure_com_deploymentmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/serviceTopologies/{{service_topology_name}}/services/{{service_name}}/serviceUnits
+    query:
+      api-version: "{{api_version}}"
+- key: service_units_get
+  name: Gets the service unit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: service_topology_name
+    type: text
+    description: The name of the service topology .
+  - name: service_name
+    type: text
+    description: The name of the service resource.
+  - name: service_unit_name
+    type: text
+    description: The name of the service unit resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/ServiceUnits
+  connector: azure_com_deploymentmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/serviceTopologies/{{service_topology_name}}/services/{{service_name}}/serviceUnits/{{service_unit_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: service_units_create_or_update
+  name: Creates or updates a service unit under the service in the service topology.
+  description: >-
+    This is an asynchronous operation and can be polled to completion using the
+    operation resource returned by this operation.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: service_topology_name
+    type: text
+    description: The name of the service topology .
+  - name: service_name
+    type: text
+    description: The name of the service resource.
+  - name: service_unit_name
+    type: text
+    description: The name of the service unit resource.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties. Optional: id, name, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/ServiceUnits
+  connector: azure_com_deploymentmanager
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/serviceTopologies/{{service_topology_name}}/services/{{service_name}}/serviceUnits/{{service_unit_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: service_units_delete
+  name: Deletes the service unit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: service_topology_name
+    type: text
+    description: The name of the service topology .
+  - name: service_name
+    type: text
+    description: The name of the service resource.
+  - name: service_unit_name
+    type: text
+    description: The name of the service unit resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/ServiceUnits
+  connector: azure_com_deploymentmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/serviceTopologies/{{service_topology_name}}/services/{{service_name}}/serviceUnits/{{service_unit_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: steps_list
+  name: Lists the steps in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/Steps
+  connector: azure_com_deploymentmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/steps
+    query:
+      api-version: "{{api_version}}"
+- key: steps_get
+  name: Gets the step.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: step_name
+    type: text
+    description: The name of the deployment step.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/Steps
+  connector: azure_com_deploymentmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/steps/{{step_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: steps_create_or_update
+  name: Creates or updates a rollout step with the given step properties.
+  description: Synchronously creates a new step or updates an existing step.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: step_name
+    type: text
+    description: The name of the deployment step.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: location, properties. Optional: id, name, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/Steps
+  connector: azure_com_deploymentmanager
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/steps/{{step_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: steps_delete
+  name: Deletes the step.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: step_name
+    type: text
+    description: The name of the deployment step.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AzureDeploymentManager/Steps
+  connector: azure_com_deploymentmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DeploymentManager/steps/{{step_name}}
+    query:
+      api-version: "{{api_version}}"

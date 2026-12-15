@@ -1,0 +1,57 @@
+key: libretranslate_local
+name: libretranslate.local
+version: "0.1.0"
+connectors:
+- name: libretranslate_local
+  kind: rest
+  host: libretranslate.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: post_detect
+  name: Detect the language of a single text
+  folder: LibreTranslate/translate
+  connector: libretranslate_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detect
+- key: get_frontend_settings
+  name: Retrieve frontend specific settings
+  folder: LibreTranslate/frontend
+  connector: libretranslate_local
+  kind: http
+  request:
+    method: get
+    path: /frontend/settings
+  records: /supportedFilesFormat
+- key: get_languages
+  name: Retrieve list of supported languages
+  folder: LibreTranslate/translate
+  connector: libretranslate_local
+  kind: http
+  request:
+    method: get
+    path: /languages
+- key: post_suggest
+  name: Submit a suggestion to improve a translation
+  folder: LibreTranslate/feedback
+  connector: libretranslate_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /suggest
+- key: post_translate
+  name: Translate text from a language to another
+  folder: LibreTranslate/translate
+  connector: libretranslate_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /translate

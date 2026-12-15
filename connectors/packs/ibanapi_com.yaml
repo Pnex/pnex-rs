@@ -1,0 +1,54 @@
+key: ibanapi_com
+name: ibanapi.com
+version: "0.1.0"
+connectors:
+- name: ibanapi_com
+  kind: rest
+  host: api.ibanapi.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_balance
+  name: Get Account Balance
+  description: Returns the account balance and expiry
+  folder: IBANAPI OpenApi Documentation/IBANAPI
+  connector: ibanapi_com
+  kind: http
+  request:
+    method: get
+    path: /balance
+- key: validate_iban
+  name: Validate IBAN
+  description: Returns the validation results
+  params:
+  - name: iban
+    type: text
+    description: The IBAN
+  folder: IBANAPI OpenApi Documentation/IBANAPI
+  connector: ibanapi_com
+  kind: http
+  request:
+    method: get
+    path: /validate
+    query:
+      iban: "{{iban}}"
+  records: /validations
+- key: validate_ibanbasic
+  name: Validate IBAN Basic
+  description: Returns the basic validation results
+  params:
+  - name: iban
+    type: text
+    description: The IBAN
+  folder: IBANAPI OpenApi Documentation/IBANAPI
+  connector: ibanapi_com
+  kind: http
+  request:
+    method: get
+    path: /validate-basic
+    query:
+      iban: "{{iban}}"
+  records: /validations

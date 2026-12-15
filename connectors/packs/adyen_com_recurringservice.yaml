@@ -1,0 +1,140 @@
+key: adyen_com_recurringservice
+name: adyen.com:RecurringService
+version: "0.1.0"
+connectors:
+- name: adyen_com_recurringservice
+  kind: rest
+  host: pal-test.adyen.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /pal/servlet/Recurring/v68
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: post_create_permit
+  name: Create new permits linked to a recurring contract.
+  description: >-
+    Create permits for a recurring contract, including support for defining
+    restrictions.
+  params:
+  - name: merchant_account
+    type: text
+    description: The merchant account identifier, with which you want to process the transaction.
+  - name: permits
+    type: json
+    description: The permits to create for this recurring contract.
+  - name: recurring_detail_reference
+    type: text
+    description: The recurring contract the new permits will use.
+  - name: shopper_reference
+    type: text
+    description: >-
+      The shopper's reference to uniquely identify this shopper (e.g. user ID or
+      account ID).
+  folder: Adyen Recurring API/General
+  connector: adyen_com_recurringservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createPermit
+    body:
+      merchantAccount: "{{merchant_account}}"
+      permits: "{{permits}}"
+      recurringDetailReference: "{{recurring_detail_reference}}"
+      shopperReference: "{{shopper_reference}}"
+- key: post_disable
+  name: Disable stored payment details
+  description: >-
+    Disables stored payment details to stop charging a shopper with this particular
+    recurring detail ID.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: merchantAccount, shopperReference. Optional: contract, recurringDetailReference."
+  folder: Adyen Recurring API/General
+  connector: adyen_com_recurringservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /disable
+    body: "{{body}}"
+- key: post_disable_permit
+  name: Disable an existing permit.
+  description: Disable a permit that was previously linked to a recurringDetailReference.
+  params:
+  - name: merchant_account
+    type: text
+    description: The merchant account identifier, with which you want to process the transaction.
+  - name: token
+    type: text
+    description: The permit token to disable.
+  folder: Adyen Recurring API/General
+  connector: adyen_com_recurringservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /disablePermit
+    body:
+      merchantAccount: "{{merchant_account}}"
+      token: "{{token}}"
+- key: post_list_recurring_details
+  name: Get stored payment details
+  description: >-
+    Lists the stored payment details for a shopper, if there are any available. The
+    recurring detail ID can be used with a regular authorisation request to charge
+    the shopper. A summary of the payment detail is returned for presentation to the
+    shopper.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: merchantAccount, shopperReference. Optional: recurring."
+  folder: Adyen Recurring API/General
+  connector: adyen_com_recurringservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listRecurringDetails
+    body: "{{body}}"
+- key: post_notify_shopper
+  name: Ask issuer to notify the shopper
+  description: >-
+    Sends a request to the issuer so they can inform the shopper about the upcoming
+    recurring payment. This endpoint is used only for local acquiring in India. For
+    more information, refer to [Recurring card payments in
+    India](https://docs.adyen.com/payment-methods/cards/cards-recurring-india).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: amount, merchantAccount, reference, shopperReference. Optional: billingDate, billingSequenceNumber, displayedReference, recurringDetailReference, storedPaymentMethodId."
+  folder: Adyen Recurring API/General
+  connector: adyen_com_recurringservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /notifyShopper
+    body: "{{body}}"
+- key: post_schedule_account_updater
+  name: Schedule running the Account Updater
+  description: "When making the API call, you can submit either the credit card information, or the recurring detail reference and the shopper reference: * If the card information is provided, all the sub-fields for `card` are mandatory. * If the recurring detail reference is provided, the fields for `shopperReference` and `selectedRecurringDetailReference` are mandatory."
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: merchantAccount, reference. Optional: additionalData, card, selectedRecurringDetailReference, shopperReference."
+  folder: Adyen Recurring API/General
+  connector: adyen_com_recurringservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scheduleAccountUpdater
+    body: "{{body}}"

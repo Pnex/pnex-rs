@@ -1,0 +1,476 @@
+key: azure_com_appconfiguration
+name: azure.com:appconfiguration
+version: "0.1.0"
+connectors:
+- name: azure_com_appconfiguration
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists the operations available from this provider.
+  params:
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AppConfigurationManagementClient/Operations
+  connector: azure_com_appconfiguration
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.AppConfiguration/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: operations_check_name_availability
+  name: Operations_CheckNameAvailability
+  description: Checks whether the configuration store name is available for use.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: name
+    type: text
+    description: The name to check for availability.
+  - name: type
+    type: choice
+    values:
+    - Microsoft.AppConfiguration/configurationStores
+    description: The resource type to check for name availability.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AppConfigurationManagementClient/Operations
+  connector: azure_com_appconfiguration
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.AppConfiguration/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: configuration_stores_list
+  name: ConfigurationStores_List
+  description: Lists the configuration stores for a given subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AppConfigurationManagementClient/ConfigurationStores
+  connector: azure_com_appconfiguration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.AppConfiguration/configurationStores
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: configuration_stores_list_by_resource_group
+  name: ConfigurationStores_ListByResourceGroup
+  description: Lists the configuration stores for a given resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AppConfigurationManagementClient/ConfigurationStores
+  connector: azure_com_appconfiguration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppConfiguration/configurationStores
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: configuration_stores_get
+  name: ConfigurationStores_Get
+  description: Gets the properties of the specified configuration store.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: config_store_name
+    type: text
+    description: The name of the configuration store.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AppConfigurationManagementClient/ConfigurationStores
+  connector: azure_com_appconfiguration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppConfiguration/configurationStores/{{config_store_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: configuration_stores_create
+  name: ConfigurationStores_Create
+  description: Creates a configuration store with the specified parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: config_store_name
+    type: text
+    description: The name of the configuration store.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, sku. Optional: id, identity, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AppConfigurationManagementClient/ConfigurationStores
+  connector: azure_com_appconfiguration
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppConfiguration/configurationStores/{{config_store_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: configuration_stores_update
+  name: ConfigurationStores_Update
+  description: Updates a configuration store with the specified parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: config_store_name
+    type: text
+    description: The name of the configuration store.
+  - name: body
+    type: json
+    description: "JSON body. Optional: identity, properties, sku, tags."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AppConfigurationManagementClient/ConfigurationStores
+  connector: azure_com_appconfiguration
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppConfiguration/configurationStores/{{config_store_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: configuration_stores_delete
+  name: ConfigurationStores_Delete
+  description: Deletes a configuration store.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: config_store_name
+    type: text
+    description: The name of the configuration store.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AppConfigurationManagementClient/ConfigurationStores
+  connector: azure_com_appconfiguration
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppConfiguration/configurationStores/{{config_store_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: configuration_stores_list_keys
+  name: ConfigurationStores_ListKeys
+  description: Lists the access key for the specified configuration store.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: config_store_name
+    type: text
+    description: The name of the configuration store.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AppConfigurationManagementClient/ConfigurationStores
+  connector: azure_com_appconfiguration
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppConfiguration/configurationStores/{{config_store_name}}/ListKeys
+    query:
+      api-version: "{{api_version}}"
+- key: configuration_stores_regenerate_key
+  name: ConfigurationStores_RegenerateKey
+  description: Regenerates an access key for the specified configuration store.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: config_store_name
+    type: text
+    description: The name of the configuration store.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AppConfigurationManagementClient/ConfigurationStores
+  connector: azure_com_appconfiguration
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppConfiguration/configurationStores/{{config_store_name}}/RegenerateKey
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: configuration_stores_list_key_value
+  name: ConfigurationStores_ListKeyValue
+  description: Lists a configuration store key-value.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: config_store_name
+    type: text
+    description: The name of the configuration store.
+  - name: body
+    type: json
+    description: "JSON body. Required: key. Optional: label."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AppConfigurationManagementClient/ConfigurationStores
+  connector: azure_com_appconfiguration
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppConfiguration/configurationStores/{{config_store_name}}/listKeyValue
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: private_endpoint_connections_list_by_configuration_store
+  name: PrivateEndpointConnections_ListByConfigurationStore
+  description: Lists all private endpoint connections for a configuration store.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: config_store_name
+    type: text
+    description: The name of the configuration store.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AppConfigurationManagementClient/PrivateEndpointConnections
+  connector: azure_com_appconfiguration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppConfiguration/configurationStores/{{config_store_name}}/privateEndpointConnections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: private_endpoint_connections_get
+  name: PrivateEndpointConnections_Get
+  description: >-
+    Gets the specified private endpoint connection associated with the
+    configuration store.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: config_store_name
+    type: text
+    description: The name of the configuration store.
+  - name: private_endpoint_connection_name
+    type: text
+    description: Private endpoint connection name
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AppConfigurationManagementClient/PrivateEndpointConnections
+  connector: azure_com_appconfiguration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppConfiguration/configurationStores/{{config_store_name}}/privateEndpointConnections/{{private_endpoint_connection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: private_endpoint_connections_create_or_update
+  name: PrivateEndpointConnections_CreateOrUpdate
+  description: >-
+    Update the state of the specified private endpoint connection associated with
+    the configuration store.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: config_store_name
+    type: text
+    description: The name of the configuration store.
+  - name: private_endpoint_connection_name
+    type: text
+    description: Private endpoint connection name
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AppConfigurationManagementClient/PrivateEndpointConnections
+  connector: azure_com_appconfiguration
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppConfiguration/configurationStores/{{config_store_name}}/privateEndpointConnections/{{private_endpoint_connection_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: private_endpoint_connections_delete
+  name: PrivateEndpointConnections_Delete
+  description: Deletes a private endpoint connection.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: config_store_name
+    type: text
+    description: The name of the configuration store.
+  - name: private_endpoint_connection_name
+    type: text
+    description: Private endpoint connection name
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AppConfigurationManagementClient/PrivateEndpointConnections
+  connector: azure_com_appconfiguration
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppConfiguration/configurationStores/{{config_store_name}}/privateEndpointConnections/{{private_endpoint_connection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: private_link_resources_list_by_configuration_store
+  name: PrivateLinkResources_ListByConfigurationStore
+  description: >-
+    Gets the private link resources that need to be created for a configuration
+    store.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: config_store_name
+    type: text
+    description: The name of the configuration store.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AppConfigurationManagementClient/PrivateLinkResources
+  connector: azure_com_appconfiguration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppConfiguration/configurationStores/{{config_store_name}}/privateLinkResources
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: private_link_resources_get
+  name: PrivateLinkResources_Get
+  description: Gets a private link resource that need to be created for a configuration store.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: config_store_name
+    type: text
+    description: The name of the configuration store.
+  - name: group_name
+    type: text
+    description: The name of the private link resource group.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: AppConfigurationManagementClient/PrivateLinkResources
+  connector: azure_com_appconfiguration
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.AppConfiguration/configurationStores/{{config_store_name}}/privateLinkResources/{{group_name}}
+    query:
+      api-version: "{{api_version}}"

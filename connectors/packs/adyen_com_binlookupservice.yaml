@@ -1,0 +1,48 @@
+key: adyen_com_binlookupservice
+name: adyen.com:BinLookupService
+version: "0.1.0"
+connectors:
+- name: adyen_com_binlookupservice
+  kind: rest
+  host: pal-test.adyen.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /pal/servlet/BinLookup/v54
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: post_get3ds_availability
+  name: Check if 3D Secure is available
+  description: >-
+    Verifies whether 3D Secure is available for the specified BIN or card brand.
+    For 3D Secure 2, this endpoint also returns device fingerprinting keys.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: merchantAccount. Optional: additionalData, brands, cardNumber, recurringDetailReference, shopperReference."
+  folder: Adyen BinLookup API/General
+  connector: adyen_com_binlookupservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /get3dsAvailability
+    body: "{{body}}"
+- key: post_get_cost_estimate
+  name: Get a fees cost estimate
+  description: ">This API is available only for merchants operating in Australia, the EU, and the UK."
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: amount, merchantAccount. Optional: assumptions, cardNumber, encryptedCardNumber, merchantDetails, recurring, selectedRecurringDetailReference, shopperInteraction, shopperReference."
+  folder: Adyen BinLookup API/General
+  connector: adyen_com_binlookupservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getCostEstimate
+    body: "{{body}}"

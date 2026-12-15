@@ -1,0 +1,784 @@
+key: azure_com_intune
+name: azure.com:intune
+version: "0.1.0"
+connectors:
+- name: azure_com_intune
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_locations
+  name: GetLocations
+  description: Returns location for user tenant.
+  params:
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Intune/locations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: get_location_by_host_name
+  name: GetLocationByHostName
+  description: Returns location for given tenant.
+  params:
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Intune/locations/hostName
+    query:
+      api-version: "{{api_version}}"
+- key: android_get_app_for_mampolicy
+  name: Android_GetAppForMAMPolicy
+  description: Get apps for an AndroidMAMPolicy.
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: policy_name
+    type: text
+    description: Unique name for the policy
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Intune/locations/{{host_name}}/AndroidPolicies/{{policy_name}}/apps
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: android_get_mampolicies
+  name: Android_GetMAMPolicies
+  description: Returns Intune Android policies.
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Intune/locations/{{host_name}}/androidPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: android_get_mampolicy_by_name
+  name: Android_GetMAMPolicyByName
+  description: Returns AndroidMAMPolicy with given name.
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: policy_name
+    type: text
+    description: Unique name for the policy
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Intune/locations/{{host_name}}/androidPolicies/{{policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: android_create_or_update_mampolicy
+  name: Android_CreateOrUpdateMAMPolicy
+  description: Creates or updates AndroidMAMPolicy.
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: policy_name
+    type: text
+    description: Unique name for the policy
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /providers/Microsoft.Intune/locations/{{host_name}}/androidPolicies/{{policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: android_patch_mampolicy
+  name: Android_PatchMAMPolicy
+  description: Patch AndroidMAMPolicy.
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: policy_name
+    type: text
+    description: Unique name for the policy
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /providers/Microsoft.Intune/locations/{{host_name}}/androidPolicies/{{policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: android_delete_mampolicy
+  name: Android_DeleteMAMPolicy
+  description: Delete Android Policy
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: policy_name
+    type: text
+    description: Unique name for the policy
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /providers/Microsoft.Intune/locations/{{host_name}}/androidPolicies/{{policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: android_add_app_for_mampolicy
+  name: Android_AddAppForMAMPolicy
+  description: Add app to an AndroidMAMPolicy.
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: policy_name
+    type: text
+    description: Unique name for the policy
+  - name: app_name
+    type: text
+    description: application unique Name
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /providers/Microsoft.Intune/locations/{{host_name}}/androidPolicies/{{policy_name}}/apps/{{app_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: android_delete_app_for_mampolicy
+  name: Android_DeleteAppForMAMPolicy
+  description: Delete App for Android Policy
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: policy_name
+    type: text
+    description: Unique name for the policy
+  - name: app_name
+    type: text
+    description: application unique Name
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /providers/Microsoft.Intune/locations/{{host_name}}/androidPolicies/{{policy_name}}/apps/{{app_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: android_get_groups_for_mampolicy
+  name: Android_GetGroupsForMAMPolicy
+  description: Returns groups for a given AndroidMAMPolicy.
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: policy_name
+    type: text
+    description: policy name for the tenant
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Intune/locations/{{host_name}}/androidPolicies/{{policy_name}}/groups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: android_add_group_for_mampolicy
+  name: Android_AddGroupForMAMPolicy
+  description: Add group to an AndroidMAMPolicy.
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: policy_name
+    type: text
+    description: Unique name for the policy
+  - name: group_id
+    type: text
+    description: group Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /providers/Microsoft.Intune/locations/{{host_name}}/androidPolicies/{{policy_name}}/groups/{{group_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: android_delete_group_for_mampolicy
+  name: Android_DeleteGroupForMAMPolicy
+  description: Delete Group for Android Policy
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: policy_name
+    type: text
+    description: Unique name for the policy
+  - name: group_id
+    type: text
+    description: application unique Name
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /providers/Microsoft.Intune/locations/{{host_name}}/androidPolicies/{{policy_name}}/groups/{{group_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: get_apps
+  name: GetApps
+  description: Returns Intune Manageable apps.
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Intune/locations/{{host_name}}/apps
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: get_mamflagged_users
+  name: GetMAMFlaggedUsers
+  description: Returns Intune flagged user collection
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Intune/locations/{{host_name}}/flaggedUsers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: get_mamflagged_user_by_name
+  name: GetMAMFlaggedUserByName
+  description: Returns Intune flagged user details
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: user_name
+    type: text
+    description: Flagged userName
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Intune/locations/{{host_name}}/flaggedUsers/{{user_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: get_mamuser_flagged_enrolled_apps
+  name: GetMAMUserFlaggedEnrolledApps
+  description: Returns Intune flagged enrolled app collection for the User
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: user_name
+    type: text
+    description: User name for the tenant
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Intune/locations/{{host_name}}/flaggedUsers/{{user_name}}/flaggedEnrolledApps
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: ios_get_mampolicies
+  name: Ios_GetMAMPolicies
+  description: Returns Intune iOSPolicies.
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Intune/locations/{{host_name}}/iosPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: ios_get_mampolicy_by_name
+  name: Ios_GetMAMPolicyByName
+  description: Returns Intune iOS policies.
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: policy_name
+    type: text
+    description: Unique name for the policy
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Intune/locations/{{host_name}}/iosPolicies/{{policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: ios_create_or_update_mampolicy
+  name: Ios_CreateOrUpdateMAMPolicy
+  description: Creates or updates iOSMAMPolicy.
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: policy_name
+    type: text
+    description: Unique name for the policy
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /providers/Microsoft.Intune/locations/{{host_name}}/iosPolicies/{{policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: ios_patch_mampolicy
+  name: Ios_PatchMAMPolicy
+  description: patch an iOSMAMPolicy.
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: policy_name
+    type: text
+    description: Unique name for the policy
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /providers/Microsoft.Intune/locations/{{host_name}}/iosPolicies/{{policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: ios_delete_mampolicy
+  name: Ios_DeleteMAMPolicy
+  description: Delete Ios Policy
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: policy_name
+    type: text
+    description: Unique name for the policy
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /providers/Microsoft.Intune/locations/{{host_name}}/iosPolicies/{{policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: ios_get_app_for_mampolicy
+  name: Ios_GetAppForMAMPolicy
+  description: Get apps for an iOSMAMPolicy.
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: policy_name
+    type: text
+    description: Unique name for the policy
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Intune/locations/{{host_name}}/iosPolicies/{{policy_name}}/apps
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: ios_add_app_for_mampolicy
+  name: Ios_AddAppForMAMPolicy
+  description: Add app to an iOSMAMPolicy.
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: policy_name
+    type: text
+    description: Unique name for the policy
+  - name: app_name
+    type: text
+    description: application unique Name
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /providers/Microsoft.Intune/locations/{{host_name}}/iosPolicies/{{policy_name}}/apps/{{app_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: ios_delete_app_for_mampolicy
+  name: Ios_DeleteAppForMAMPolicy
+  description: Delete App for Ios Policy
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: policy_name
+    type: text
+    description: Unique name for the policy
+  - name: app_name
+    type: text
+    description: application unique Name
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /providers/Microsoft.Intune/locations/{{host_name}}/iosPolicies/{{policy_name}}/apps/{{app_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: ios_get_groups_for_mampolicy
+  name: Ios_GetGroupsForMAMPolicy
+  description: Returns groups for a given iOSMAMPolicy.
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: policy_name
+    type: text
+    description: policy name for the tenant
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Intune/locations/{{host_name}}/iosPolicies/{{policy_name}}/groups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: ios_add_group_for_mampolicy
+  name: Ios_AddGroupForMAMPolicy
+  description: Add group to an iOSMAMPolicy.
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: policy_name
+    type: text
+    description: Unique name for the policy
+  - name: group_id
+    type: text
+    description: group Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /providers/Microsoft.Intune/locations/{{host_name}}/iosPolicies/{{policy_name}}/groups/{{group_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: ios_delete_group_for_mampolicy
+  name: Ios_DeleteGroupForMAMPolicy
+  description: Delete Group for iOS Policy
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: policy_name
+    type: text
+    description: Unique name for the policy
+  - name: group_id
+    type: text
+    description: application unique Name
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /providers/Microsoft.Intune/locations/{{host_name}}/iosPolicies/{{policy_name}}/groups/{{group_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: get_operation_results
+  name: GetOperationResults
+  description: Returns operationResults.
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Intune/locations/{{host_name}}/operationResults
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: get_mamstatuses
+  name: GetMAMStatuses
+  description: Returns Intune Tenant level statuses.
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Intune/locations/{{host_name}}/statuses/default
+    query:
+      api-version: "{{api_version}}"
+- key: get_mamuser_devices
+  name: GetMAMUserDevices
+  description: Get devices for a user.
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: user_name
+    type: text
+    description: user unique Name
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Intune/locations/{{host_name}}/users/{{user_name}}/devices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: get_mamuser_device_by_device_name
+  name: GetMAMUserDeviceByDeviceName
+  description: Get a unique device for a user.
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: user_name
+    type: text
+    description: unique user name
+  - name: device_name
+    type: text
+    description: device name
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Intune/locations/{{host_name}}/users/{{user_name}}/devices/{{device_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: wipe_mamuser_device
+  name: WipeMAMUserDevice
+  description: Wipe a device for a user.
+  params:
+  - name: host_name
+    type: text
+    description: Location hostName for the tenant
+  - name: user_name
+    type: text
+    description: unique user name
+  - name: device_name
+    type: text
+    description: device name
+  - name: api_version
+    type: text
+    description: Service Api Version.
+  folder: IntuneResourceManagementClient
+  connector: azure_com_intune
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.Intune/locations/{{host_name}}/users/{{user_name}}/devices/{{device_name}}/wipe
+    query:
+      api-version: "{{api_version}}"

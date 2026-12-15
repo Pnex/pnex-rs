@@ -1,0 +1,344 @@
+key: solarvps_com
+name: solarvps.com
+version: "0.1.0"
+connectors:
+- name: solarvps_com
+  kind: rest
+  host: api.ss.solarvps.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_contacts
+  name: View all contacts under your account
+  description: Shows all contacts under the client account.
+  folder: Solar VPS/contacts
+  connector: solarvps_com
+  kind: http
+  request:
+    method: get
+    path: /contacts
+- key: get_dns_domain
+  name: View all your records for a given domain
+  description: Shows all your records for a specific domain. You can try example.com below.
+  params:
+  - name: domain
+    type: text
+    description: Domain name you want to get records for
+  folder: Solar VPS/dns
+  connector: solarvps_com
+  kind: http
+  request:
+    method: get
+    path: /dns/{{domain}}
+- key: post_dns_domain_add
+  name: Add dns record for given domain
+  description: "You can try example.com below. Types allowed are: A CNAME NS TXT MX SRV SPF"
+  params:
+  - name: domain
+    type: text
+    description: Domain you want to add records for
+  - name: name
+    type: text
+    description: Fully qualified DNS name
+  - name: type
+    type: text
+    description: Type of DNS record
+  - name: content
+    type: text
+    description: Content for DNS record
+  - name: ttl
+    type: text
+    description: Time To Live for DNS record
+  - name: prio
+    type: text
+    description: Priority of DNS record
+  folder: Solar VPS/dns
+  connector: solarvps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dns/{{domain}}/add
+    query:
+      content: "{{content}}"
+      name: "{{name}}"
+      prio: "{{prio}}"
+      ttl: "{{ttl}}"
+      type: "{{type}}"
+- key: post_dns_domain_delete
+  name: Delete dns record for a given domain
+  description: Shows all your records for a specific domain. You can try example.com below.
+  params:
+  - name: domain
+    type: text
+    description: Domain name you want to get records for
+  - name: id
+    type: text
+    description: Id of the DNS Record
+  folder: Solar VPS/dns
+  connector: solarvps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dns/{{domain}}/delete
+    query:
+      id: "{{id}}"
+- key: post_dns_domain_update
+  name: Update dns record for a given domain
+  description: You can try example.com below.
+  params:
+  - name: domain
+    type: text
+    description: Domain name to add record under
+  - name: id
+    type: text
+    description: Id of DNS record
+  - name: name
+    type: text
+    optional: true
+    description: Fully qualified name for the DNS record
+  - name: type
+    type: text
+    optional: true
+    description: Type for DNS record
+  - name: content
+    type: text
+    optional: true
+    description: Content for the DNS Record
+  - name: ttl
+    type: text
+    optional: true
+    description: Time To Live for DNS record
+  - name: prio
+    type: text
+    optional: true
+    description: Priority of the DNS record
+  folder: Solar VPS/dns
+  connector: solarvps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dns/{{domain}}/update
+    query:
+      content: "{{content}}"
+      id: "{{id}}"
+      name: "{{name}}"
+      prio: "{{prio}}"
+      ttl: "{{ttl}}"
+      type: "{{type}}"
+- key: get_domains
+  name: View all your domains managed by SolarVPS Distributed DNS
+  description: Shows all your domains
+  folder: Solar VPS/domains
+  connector: solarvps_com
+  kind: http
+  request:
+    method: get
+    path: /domains
+- key: post_domains_add
+  name: Add domain to be managed by SolarVPS Distributed DNS
+  description: Adds domain to SolarVPS Distributed DNS
+  params:
+  - name: domain
+    type: text
+    description: Domain to add to SolarVPS Distributed DNS
+  folder: Solar VPS/domains
+  connector: solarvps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domains/add
+    query:
+      domain: "{{domain}}"
+- key: post_domains_delete
+  name: Delete domain from SolarVPS Distributed DNS
+  description: Deletes domain from SolarVPS Distributed DNS
+  params:
+  - name: domain
+    type: text
+    description: Domain to delete from SolarVPS Distributed DNS
+  folder: Solar VPS/domains
+  connector: solarvps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domains/delete
+    query:
+      domain: "{{domain}}"
+- key: get_key_generate
+  name: Generate API Key
+  description: API Key is regenerated if it already exists
+  params:
+  - name: username
+    type: text
+    description: Email address used to login to SolarSystem
+  - name: password
+    type: text
+    description: Password used to login to SolarSystem
+  folder: Solar VPS/key
+  connector: solarvps_com
+  kind: http
+  request:
+    method: get
+    path: /key/generate
+    query:
+      password: "{{password}}"
+      username: "{{username}}"
+- key: get_key_get
+  name: Get API Key
+  description: Gets the API Key for user
+  params:
+  - name: username
+    type: text
+    description: Email address used to login to SolarSystem
+  - name: password
+    type: text
+    description: Password used to login to SolarSystem
+  folder: Solar VPS/key
+  connector: solarvps_com
+  kind: http
+  request:
+    method: get
+    path: /key/get
+    query:
+      password: "{{password}}"
+      username: "{{username}}"
+- key: get_pods
+  name: View all your pods
+  description: Shows all your pods
+  folder: Solar VPS/pods
+  connector: solarvps_com
+  kind: http
+  request:
+    method: get
+    path: /pods
+- key: get_pods_pod_id
+  name: View information on a specific pod
+  description: Shows details of a specific pod. Enter 1 below to see an example
+  params:
+  - name: pod_id
+    type: number
+    description: Id of the pod you want to perform actions on
+  folder: Solar VPS/pods
+  connector: solarvps_com
+  kind: http
+  request:
+    method: get
+    path: /pods/{{pod_id}}
+- key: get_pods_pod_id_ping
+  name: Ping your specified pod
+  description: Returns the ping response from your server.
+  params:
+  - name: pod_id
+    type: number
+    description: Id of the pod you want to ping check
+  folder: Solar VPS/pods
+  connector: solarvps_com
+  kind: http
+  request:
+    method: get
+    path: /pods/{{pod_id}}/ping
+- key: get_pods_pod_id_action
+  name: Perform action on a specific pod
+  description: Allowed actions are reboot, shutdown, boot
+  params:
+  - name: pod_id
+    type: number
+    description: Id of the pod you want to perform actions on
+  - name: action
+    type: text
+    description: Action to perform on selected pod
+  folder: Solar VPS/pods
+  connector: solarvps_com
+  kind: http
+  request:
+    method: get
+    path: /pods/{{pod_id}}/{{action}}
+- key: get_solarray
+  name: View all your monitors
+  description: Shows all your monitors
+  folder: Solar VPS/solarray
+  connector: solarvps_com
+  kind: http
+  request:
+    method: get
+    path: /solarray
+- key: get_solarray_critical
+  name: View all your critical notifications
+  description: Shows all your critical notifications
+  folder: Solar VPS/solarray
+  connector: solarvps_com
+  kind: http
+  request:
+    method: get
+    path: /solarray/critical
+- key: get_tickets
+  name: View all your tickets
+  description: Shows all your tickets
+  folder: Solar VPS/tickets
+  connector: solarvps_com
+  kind: http
+  request:
+    method: get
+    path: /tickets
+- key: post_tickets_department_add
+  name: Open ticket with desired department
+  description: Available departments are support, billing, sales
+  params:
+  - name: department
+    type: text
+    description: Department you want to open a ticket with
+  - name: subject
+    type: text
+    description: Subject of the ticket you are opening
+  - name: contents
+    type: text
+    description: Message reply being sent
+  folder: Solar VPS/tickets
+  connector: solarvps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tickets/{{department}}/add
+    query:
+      contents: "{{contents}}"
+      subject: "{{subject}}"
+- key: get_tickets_ticket_id
+  name: View details on a specific ticket
+  description: Shows all information of a specific ticketId
+  params:
+  - name: ticket_id
+    type: number
+    description: TicketId you want to see
+  folder: Solar VPS/tickets
+  connector: solarvps_com
+  kind: http
+  request:
+    method: get
+    path: /tickets/{{ticket_id}}
+- key: post_tickets_ticketid_update
+  name: Post a reply to a ticket
+  params:
+  - name: ticketid
+    type: number
+    description: TicketId of the ticket you want to post an update to
+  - name: contents
+    type: text
+    description: Message reply being sent
+  folder: Solar VPS/tickets
+  connector: solarvps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tickets/{{ticketid}}/update
+    query:
+      contents: "{{contents}}"

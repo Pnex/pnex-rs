@@ -1,0 +1,119 @@
+key: azure_com_managementpartner_managementpartner
+name: azure.com:managementpartner-ManagementPartner
+version: "0.1.0"
+connectors:
+- name: azure_com_managementpartner_managementpartner
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operation_list
+  name: Get operations.
+  description: List all the operations.
+  params:
+  - name: api_version
+    type: text
+    description: Supported version.
+  folder: ACE Provisioning ManagementPartner/Operation
+  connector: azure_com_managementpartner_managementpartner
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ManagementPartner/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: partners_get
+  name: Get a specific `Partner`.
+  description: Get the management partner using the objectId and tenantId.
+  params:
+  - name: api_version
+    type: text
+    description: Supported version.
+  folder: ACE Provisioning ManagementPartner/Partners
+  connector: azure_com_managementpartner_managementpartner
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ManagementPartner/partners
+    query:
+      api-version: "{{api_version}}"
+- key: partner_get
+  name: Get a specific `Partner`. (partner_get)
+  description: Get the management partner using the partnerId, objectId and tenantId.
+  params:
+  - name: partner_id
+    type: text
+    description: Id of the Partner
+  - name: api_version
+    type: text
+    description: Supported version.
+  folder: ACE Provisioning ManagementPartner/Partner
+  connector: azure_com_managementpartner_managementpartner
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.ManagementPartner/partners/{{partner_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: partner_create
+  name: Create a specific `Partner`.
+  description: Create a management partner for the objectId and tenantId.
+  params:
+  - name: partner_id
+    type: text
+    description: Id of the Partner
+  - name: api_version
+    type: text
+    description: Supported version.
+  folder: ACE Provisioning ManagementPartner/Partner
+  connector: azure_com_managementpartner_managementpartner
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /providers/Microsoft.ManagementPartner/partners/{{partner_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: partner_update
+  name: Update a specific `Partner`.
+  description: Update the management partner for the objectId and tenantId.
+  params:
+  - name: partner_id
+    type: text
+    description: Id of the Partner
+  - name: api_version
+    type: text
+    description: Supported version.
+  folder: ACE Provisioning ManagementPartner/Partner
+  connector: azure_com_managementpartner_managementpartner
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /providers/Microsoft.ManagementPartner/partners/{{partner_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: partner_delete
+  name: Delete a specific `Partner`.
+  description: Delete the management partner for the objectId and tenantId.
+  params:
+  - name: partner_id
+    type: text
+    description: Id of the Partner
+  - name: api_version
+    type: text
+    description: Supported version.
+  folder: ACE Provisioning ManagementPartner/Partner
+  connector: azure_com_managementpartner_managementpartner
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /providers/Microsoft.ManagementPartner/partners/{{partner_id}}
+    query:
+      api-version: "{{api_version}}"

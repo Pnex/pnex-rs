@@ -1,0 +1,30 @@
+key: apisetu_gov_in_mppmc
+name: apisetu.gov.in:mppmc
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_mppmc
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /mppmc/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: socer
+  name: Educational/ Exam Registration Certificate
+  description: API to verify Educational/ Exam Registration Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Paramedical Council, Madhya Pradesh/APIs
+  connector: apisetu_gov_in_mppmc
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /socer/certificate
+    body: "{{body}}"

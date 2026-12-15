@@ -1,0 +1,75 @@
+key: azure_com_sql_metrics
+name: azure.com:sql-metrics
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_metrics
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: databases_list_metric_definitions
+  name: Databases_ListMetricDefinitions
+  description: Returns database metric definitions.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/Databases
+  connector: azure_com_sql_metrics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/metricDefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: elastic_pools_list_metric_definitions
+  name: ElasticPools_ListMetricDefinitions
+  description: Returns elastic pool metric definitions.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: elastic_pool_name
+    type: text
+    description: The name of the elastic pool.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/ElasticPools
+  connector: azure_com_sql_metrics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/elasticPools/{{elastic_pool_name}}/metricDefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value

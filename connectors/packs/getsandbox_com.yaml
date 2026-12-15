@@ -1,0 +1,159 @@
+key: getsandbox_com
+name: getsandbox.com
+version: "0.1.0"
+connectors:
+- name: getsandbox_com
+  kind: rest
+  host: getsandbox.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: header
+    header_name: API_Key
+queries:
+- key: get_sandboxes_activity
+  name: searchActivity
+  params:
+  - name: from_timestamp
+    type: integer
+    optional: true
+    description: Timestamp to start search from, epoch time in milliseconds.
+  - name: source_sandboxes
+    type: text
+    optional: true
+    description: Comma-separated list of Sandbox names to search.
+  - name: keyword
+    type: text
+    optional: true
+    description: A keyword to search activities by, will match any part of the ActivityMessage.
+  - name: all_types
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Flag to return all types of activity, defaults to just Requests
+  - name: max_results
+    type: integer
+    optional: true
+    description: Maximum number of results to return
+  folder: Sandbox API/Activity
+  connector: getsandbox_com
+  kind: http
+  request:
+    method: get
+    path: /1/activity/search
+    query:
+      allTypes: "{{all_types}}"
+      fromTimestamp: "{{from_timestamp}}"
+      keyword: "{{keyword}}"
+      maxResults: "{{max_results}}"
+      sourceSandboxes: "{{source_sandboxes}}"
+- key: get_sandboxes
+  name: getSandboxes
+  params:
+  - name: filter_type
+    type: text
+    optional: true
+  folder: Sandbox API/Sandbox
+  connector: getsandbox_com
+  kind: http
+  request:
+    method: get
+    path: /1/sandboxes
+    query:
+      filterType: "{{filter_type}}"
+- key: create_sandbox
+  name: createSandbox
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: commitBaseTemplate, description, name, ownerOrganisationName, parentSandboxName, transportType."
+  folder: Sandbox API/Sandbox
+  connector: getsandbox_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /1/sandboxes
+    body: "{{body}}"
+- key: get_sandbox
+  name: getSandbox
+  params:
+  - name: sandbox_name
+    type: text
+    description: Name of the Sandbox
+  folder: Sandbox API/Sandbox
+  connector: getsandbox_com
+  kind: http
+  request:
+    method: get
+    path: /1/sandboxes/{{sandbox_name}}
+- key: update_sandbox
+  name: updateSandbox
+  params:
+  - name: sandbox_name
+    type: text
+    description: Name of the Sandbox
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: apiDefinition, childSandboxes, configuredRoutes, description, gitAccessToken, gitUrl, hasRepository, id, ipWhitelist, parentSandbox, properties, proxyStatus, runtimeVersion, sandboxUrl, stackType, transportType."
+  folder: Sandbox API/Sandbox
+  connector: getsandbox_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /1/sandboxes/{{sandbox_name}}
+    body: "{{body}}"
+- key: delete_sandbox
+  name: deleteSandbox
+  params:
+  - name: sandbox_name
+    type: text
+    description: Name of the Sandbox
+  folder: Sandbox API/Sandbox
+  connector: getsandbox_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /1/sandboxes/{{sandbox_name}}
+- key: fork_sandbox
+  name: forkSandbox
+  params:
+  - name: sandbox_name
+    type: text
+    description: Name of the Sandbox
+  folder: Sandbox API/Sandbox
+  connector: getsandbox_com
+  kind: http
+  request:
+    method: get
+    path: /1/sandboxes/{{sandbox_name}}/fork
+- key: get_sandbox_state
+  name: getSandboxState
+  params:
+  - name: sandbox_name
+    type: text
+    description: Name of the Sandbox
+  folder: Sandbox API/Sandbox
+  connector: getsandbox_com
+  kind: http
+  request:
+    method: get
+    path: /1/sandboxes/{{sandbox_name}}/state
+- key: delete_sandbox_state
+  name: deleteSandboxState
+  params:
+  - name: sandbox_name
+    type: text
+    description: Name of the Sandbox
+  folder: Sandbox API/Sandbox
+  connector: getsandbox_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /1/sandboxes/{{sandbox_name}}/state

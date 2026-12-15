@@ -1,0 +1,3689 @@
+key: apache_airflow
+name: Apache Airflow
+version: "0.1.0"
+connectors:
+- name: apache_airflow
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: get_assets
+  name: Get Assets
+  description: Get assets.
+  params:
+  - name: name_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-insensitive substring match (SQL `ILIKE`). Slower than
+      `name_prefix_pattern` on large tables — see "Filtering with pattern parameters".
+  - name: name_prefix_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-sensitive, index-friendly prefix match. See "Filtering with pattern
+      parameters".
+  - name: uri
+    type: text
+    optional: true
+    description: >-
+      Exact-match filter on the full asset URI. Compiles to an indexed equality
+      comparison (``uri = ...``). Repeat the parameter (``?uri=a&uri=b``) to match multiple
+      assets.
+  - name: uri_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-insensitive substring match (SQL `ILIKE`). Slower than
+      `uri_prefix_pattern` on large tables — see "Filtering with pattern parameters".
+  - name: uri_prefix_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-sensitive, index-friendly prefix match. See "Filtering with pattern
+      parameters".
+  - name: dag_ids
+    type: text
+    optional: true
+  - name: trigger_id
+    type: text
+    optional: true
+    description: Return only the assets this trigger's watchers watch.
+  - name: only_active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: order_by
+    type: text
+    optional: true
+    description: "Attributes to order by, multi criteria sort is supported. Prefix with `-` for descending order. Supported attributes: `id, name, uri, created_at, updated_at`"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/Asset
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/assets
+    query:
+      dag_ids: "{{dag_ids}}"
+      name_pattern: "{{name_pattern}}"
+      name_prefix_pattern: "{{name_prefix_pattern}}"
+      only_active: "{{only_active}}"
+      order_by: "{{order_by}}"
+      trigger_id: "{{trigger_id}}"
+      uri: "{{uri}}"
+      uri_pattern: "{{uri_pattern}}"
+      uri_prefix_pattern: "{{uri_prefix_pattern}}"
+  records: /assets
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_asset_aliases
+  name: Get Asset Aliases
+  description: Get asset aliases.
+  params:
+  - name: name_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-insensitive substring match (SQL `ILIKE`). Slower than
+      `name_prefix_pattern` on large tables — see "Filtering with pattern parameters".
+  - name: name_prefix_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-sensitive, index-friendly prefix match. See "Filtering with pattern
+      parameters".
+  - name: order_by
+    type: text
+    optional: true
+    description: "Attributes to order by, multi criteria sort is supported. Prefix with `-` for descending order. Supported attributes: `id, name`"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/Asset
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/assets/aliases
+    query:
+      name_pattern: "{{name_pattern}}"
+      name_prefix_pattern: "{{name_prefix_pattern}}"
+      order_by: "{{order_by}}"
+  records: /asset_aliases
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_asset_alias
+  name: Get Asset Alias
+  description: Get an asset alias.
+  params:
+  - name: asset_alias_id
+    type: integer
+  folder: Airflow API/Asset
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/assets/aliases/{{asset_alias_id}}
+- key: get_asset_events
+  name: Get Asset Events
+  description: Get asset events.
+  params:
+  - name: order_by
+    type: text
+    optional: true
+    description: "Attributes to order by, multi criteria sort is supported. Prefix with `-` for descending order. Supported attributes: `source_task_id, source_dag_id, source_run_id, source_map_index, timestamp`"
+  - name: asset_id
+    type: text
+    optional: true
+  - name: trigger_id
+    type: text
+    optional: true
+    description: Return only the events of the assets this trigger's watchers watch.
+  - name: source_dag_id
+    type: text
+    optional: true
+  - name: source_task_id
+    type: text
+    optional: true
+  - name: source_task_instance_id
+    type: text
+    optional: true
+  - name: source_run_id
+    type: text
+    optional: true
+  - name: source_map_index
+    type: text
+    optional: true
+  - name: partition_key
+    type: text
+    optional: true
+  - name: partition_key_regexp_pattern
+    type: text
+    optional: true
+    description: Filter results by matching this regular expression against the field value.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/Asset
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/assets/events
+    query:
+      asset_id: "{{asset_id}}"
+      order_by: "{{order_by}}"
+      partition_key: "{{partition_key}}"
+      partition_key_regexp_pattern: "{{partition_key_regexp_pattern}}"
+      source_dag_id: "{{source_dag_id}}"
+      source_map_index: "{{source_map_index}}"
+      source_run_id: "{{source_run_id}}"
+      source_task_id: "{{source_task_id}}"
+      source_task_instance_id: "{{source_task_instance_id}}"
+      trigger_id: "{{trigger_id}}"
+  records: /asset_events
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_asset_event
+  name: Create Asset Event
+  description: Create asset events.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: asset_id. Optional: access_control, extra, partition_key."
+  folder: Airflow API/Asset
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/assets/events
+    body: "{{body}}"
+- key: get_asset
+  name: Get Asset
+  description: Get an asset.
+  params:
+  - name: asset_id
+    type: integer
+  folder: Airflow API/Asset
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/assets/{{asset_id}}
+- key: materialize_asset
+  name: Materialize Asset
+  description: Materialize an asset by triggering a Dag run that produces it.
+  params:
+  - name: asset_id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: bundle_version, conf, dag_run_id, data_interval_end, data_interval_start, drain_dag, logical_date, note, partition_key, run_after."
+  folder: Airflow API/Asset
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/assets/{{asset_id}}/materialize
+    body: "{{body}}"
+- key: get_asset_queued_events
+  name: Get Asset Queued Events
+  description: Get queued asset events for an asset.
+  params:
+  - name: asset_id
+    type: integer
+  - name: before
+    type: text
+    optional: true
+  folder: Airflow API/Asset
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/assets/{{asset_id}}/queuedEvents
+    query:
+      before: "{{before}}"
+  records: /queued_events
+- key: delete_asset_queued_events
+  name: Delete Asset Queued Events
+  description: Delete queued asset events for an asset.
+  params:
+  - name: asset_id
+    type: integer
+  - name: before
+    type: text
+    optional: true
+  - name: partition_key
+    type: text
+    optional: true
+    description: >-
+      Delete queued events of partitioned assets emitted for this partition key whose
+      Dag run has not been created yet, instead of queued events of non-partitioned
+      assets. The key is matched against the partition key the asset event was emitted
+      for, not against the partition keys of the Dag runs the even…
+  folder: Airflow API/Asset
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/assets/{{asset_id}}/queuedEvents
+    query:
+      before: "{{before}}"
+      partition_key: "{{partition_key}}"
+- key: list_asset_state_store
+  name: List Asset State Store
+  description: List all state store entries for an asset.
+  params:
+  - name: asset_id
+    type: integer
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/Asset State Store
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/assets/{{asset_id}}/state-store
+  records: /asset_state_store
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: clear_asset_state_store
+  name: Clear Asset State Store
+  description: Delete all state store keys for an asset.
+  params:
+  - name: asset_id
+    type: integer
+  folder: Airflow API/Asset State Store
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/assets/{{asset_id}}/state-store
+- key: get_asset_state_store
+  name: Get Asset State Store
+  description: Get a single asset state store entry.
+  params:
+  - name: asset_id
+    type: integer
+  - name: key
+    type: text
+  folder: Airflow API/Asset State Store
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/assets/{{asset_id}}/state-store/{{key}}
+- key: set_asset_state_store
+  name: Set Asset State Store
+  description: Set an asset state store value. Creates or overwrites the key.
+  params:
+  - name: asset_id
+    type: integer
+  - name: key
+    type: text
+  - name: value
+    type: json
+  folder: Airflow API/Asset State Store
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/assets/{{asset_id}}/state-store/{{key}}
+    body:
+      value: "{{value}}"
+- key: delete_asset_state_store
+  name: Delete Asset State Store
+  description: Delete a single asset state store key. No-op if the key does not exist.
+  params:
+  - name: asset_id
+    type: integer
+  - name: key
+    type: text
+  folder: Airflow API/Asset State Store
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/assets/{{asset_id}}/state-store/{{key}}
+- key: get_cli_login_metadata
+  name: Get Cli Login Metadata
+  description: >-
+    Return the login methods the AuthManager configured offers to command-line
+    clients.
+  folder: Airflow API/Login
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/auth/cli/metadata
+- key: login
+  name: Login
+  description: Redirect to the login URL depending on the AuthManager configured.
+  params:
+  - name: next
+    type: text
+    optional: true
+  folder: Airflow API/Login
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/auth/login
+    query:
+      next: "{{next}}"
+- key: logout
+  name: Logout
+  description: Logout the user.
+  folder: Airflow API/Login
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/auth/logout
+- key: list_backfills
+  name: List Backfills
+  description: List backfills.
+  params:
+  - name: dag_id
+    type: text
+    optional: true
+  - name: order_by
+    type: text
+    optional: true
+    description: "Attributes to order by, multi criteria sort is supported. Prefix with `-` for descending order. Supported attributes: `id`"
+  - name: from_date_gte
+    type: text
+    optional: true
+  - name: from_date_gt
+    type: text
+    optional: true
+  - name: from_date_lte
+    type: text
+    optional: true
+  - name: from_date_lt
+    type: text
+    optional: true
+  - name: to_date_gte
+    type: text
+    optional: true
+  - name: to_date_gt
+    type: text
+    optional: true
+  - name: to_date_lte
+    type: text
+    optional: true
+  - name: to_date_lt
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/Backfill
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/backfills
+    query:
+      dag_id: "{{dag_id}}"
+      from_date_gt: "{{from_date_gt}}"
+      from_date_gte: "{{from_date_gte}}"
+      from_date_lt: "{{from_date_lt}}"
+      from_date_lte: "{{from_date_lte}}"
+      order_by: "{{order_by}}"
+      to_date_gt: "{{to_date_gt}}"
+      to_date_gte: "{{to_date_gte}}"
+      to_date_lt: "{{to_date_lt}}"
+      to_date_lte: "{{to_date_lte}}"
+  records: /backfills
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_backfill
+  name: Create Backfill
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: dag_id, from_date, to_date. Optional: dag_run_conf, drain_dag, max_active_runs, reprocess_behavior, run_backwards, run_on_latest_version."
+  folder: Airflow API/Backfill
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/backfills
+    body: "{{body}}"
+- key: create_backfill_dry_run
+  name: Create Backfill Dry Run
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: dag_id, from_date, to_date. Optional: dag_run_conf, drain_dag, max_active_runs, reprocess_behavior, run_backwards, run_on_latest_version."
+  folder: Airflow API/Backfill
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/backfills/dry_run
+    body: "{{body}}"
+- key: get_backfill
+  name: Get Backfill
+  params:
+  - name: backfill_id
+    type: integer
+  folder: Airflow API/Backfill
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/backfills/{{backfill_id}}
+- key: cancel_backfill
+  name: Cancel Backfill
+  params:
+  - name: backfill_id
+    type: integer
+  folder: Airflow API/Backfill
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/backfills/{{backfill_id}}/cancel
+- key: list_backfill_dag_runs
+  name: List Backfill Dag Runs
+  description: List Dag runs associated with a backfill, including skipped slots.
+  params:
+  - name: backfill_id
+    type: integer
+  - name: order_by
+    type: text
+    optional: true
+    description: "Attributes to order by, multi criteria sort is supported. Prefix with `-` for descending order. Supported attributes: `id, sort_ordinal`"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/Backfill
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/backfills/{{backfill_id}}/dag_runs
+    query:
+      order_by: "{{order_by}}"
+  records: /backfill_dag_runs
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: pause_backfill
+  name: Pause Backfill
+  params:
+  - name: backfill_id
+    type: integer
+  folder: Airflow API/Backfill
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/backfills/{{backfill_id}}/pause
+- key: unpause_backfill
+  name: Unpause Backfill
+  params:
+  - name: backfill_id
+    type: integer
+  folder: Airflow API/Backfill
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/backfills/{{backfill_id}}/unpause
+- key: get_config
+  name: Get Config
+  params:
+  - name: section
+    type: text
+    optional: true
+  folder: Airflow API/Config
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/config
+    query:
+      section: "{{section}}"
+  records: /sections
+- key: get_config_value
+  name: Get Config Value
+  params:
+  - name: section
+    type: text
+  - name: option
+    type: text
+  folder: Airflow API/Config
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/config/section/{{section}}/option/{{option}}
+- key: get_connections
+  name: Get Connections
+  description: Get all connection entries.
+  params:
+  - name: order_by
+    type: text
+    optional: true
+    description: "Attributes to order by, multi criteria sort is supported. Prefix with `-` for descending order. Supported attributes: `conn_id, conn_type, description, host, port, id, team_name, connection_id`"
+  - name: connection_id_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-insensitive substring match (SQL `ILIKE`). Slower than
+      `connection_id_prefix_pattern` on large tables — see "Filtering with pattern parameters".
+  - name: connection_id_prefix_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-sensitive, index-friendly prefix match. See "Filtering with pattern
+      parameters".
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/Connection
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/connections
+    query:
+      connection_id_pattern: "{{connection_id_pattern}}"
+      connection_id_prefix_pattern: "{{connection_id_prefix_pattern}}"
+      order_by: "{{order_by}}"
+  records: /connections
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_connection
+  name: Post Connection
+  description: Create connection entry.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: conn_type, connection_id. Optional: description, extra, host, login, password, port, schema, team_name."
+  folder: Airflow API/Connection
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/connections
+    body: "{{body}}"
+- key: bulk_connections
+  name: Bulk Connections
+  description: Bulk create, update, and delete connections.
+  params:
+  - name: actions
+    type: json
+  folder: Airflow API/Connection
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v2/connections
+    body:
+      actions: "{{actions}}"
+- key: create_default_connections
+  name: Create Default Connections
+  description: Create default connections.
+  folder: Airflow API/Connection
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/connections/defaults
+- key: enqueue_connection_test
+  name: Enqueue Connection Test
+  description: >-
+    Enqueue a connection test for deferred execution on a worker; returns a polling
+    token.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: conn_type, connection_id. Optional: commit_on_success, description, executor, extra, host, login, password, port, queue, schema, team_name."
+  folder: Airflow API/Connection
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/connections/enqueue-test
+    body: "{{body}}"
+- key: test_connection
+  name: Test Connection
+  description: Test an API connection.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: connection_id. Optional: conn_type, description, extra, host, login, password, port, schema, team_name."
+  folder: Airflow API/Connection
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/connections/test
+    body: "{{body}}"
+- key: get_connection
+  name: Get Connection
+  description: Get a connection entry.
+  params:
+  - name: connection_id
+    type: text
+  folder: Airflow API/Connection
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/connections/{{connection_id}}
+- key: patch_connection
+  name: Patch Connection
+  description: Update a connection entry.
+  params:
+  - name: connection_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: conn_type, connection_id. Optional: description, extra, host, login, password, port, schema, team_name."
+  - name: update_mask
+    type: text
+    optional: true
+  folder: Airflow API/Connection
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v2/connections/{{connection_id}}
+    query:
+      update_mask: "{{update_mask}}"
+    body: "{{body}}"
+- key: delete_connection
+  name: Delete Connection
+  description: Delete a connection entry.
+  params:
+  - name: connection_id
+    type: text
+  folder: Airflow API/Connection
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/connections/{{connection_id}}
+- key: get_dag_bundles
+  name: Get Dag Bundles
+  description: List the Dag bundles Airflow knows about.
+  params:
+  - name: order_by
+    type: text
+    optional: true
+    description: "Attributes to order by, multi criteria sort is supported. Prefix with `-` for descending order. Supported attributes: `name, version, last_refreshed, active`"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/Dag Bundle
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dagBundles
+    query:
+      order_by: "{{order_by}}"
+  records: /dag_bundles
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_dag_bundle
+  name: Get Dag Bundle
+  description: Get a Dag bundle.
+  params:
+  - name: bundle_name
+    type: text
+  folder: Airflow API/Dag Bundle
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dagBundles/{{bundle_name}}
+- key: get_dag_bundle_files
+  name: Get Dag Bundle Files
+  description: List the files in a Dag bundle, ordered by path.
+  params:
+  - name: bundle_name
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/Dag Bundle
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dagBundles/{{bundle_name}}/files
+  records: /dag_bundle_files
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_dag_source
+  name: Get Dag Source
+  description: Get source code using file token.
+  params:
+  - name: dag_id
+    type: text
+  - name: version_number
+    type: text
+    optional: true
+  folder: Airflow API/DagSource
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dagSources/{{dag_id}}
+    query:
+      version_number: "{{version_number}}"
+- key: get_dag_stats
+  name: Get Dag Stats
+  description: Get Dag statistics.
+  params:
+  - name: dag_ids
+    type: text
+    optional: true
+  folder: Airflow API/DagStats
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dagStats
+    query:
+      dag_ids: "{{dag_ids}}"
+  records: /dags
+- key: get_dag_tags
+  name: Get Dag Tags
+  description: Get all Dag tags.
+  params:
+  - name: order_by
+    type: text
+    optional: true
+    description: "Attributes to order by, multi criteria sort is supported. Prefix with `-` for descending order. Supported attributes: `name`"
+  - name: tag_name_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-insensitive substring match (SQL `ILIKE`). Slower than
+      `tag_name_prefix_pattern` on large tables — see "Filtering with pattern parameters".
+  - name: tag_name_prefix_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-sensitive, index-friendly prefix match. See "Filtering with pattern
+      parameters".
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/DAG
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dagTags
+    query:
+      order_by: "{{order_by}}"
+      tag_name_pattern: "{{tag_name_pattern}}"
+      tag_name_prefix_pattern: "{{tag_name_prefix_pattern}}"
+  records: /tags
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: list_dag_warnings
+  name: List Dag Warnings
+  description: Get a list of Dag warnings.
+  params:
+  - name: dag_id
+    type: text
+    optional: true
+  - name: warning_type
+    type: text
+    optional: true
+  - name: order_by
+    type: text
+    optional: true
+    description: "Attributes to order by, multi criteria sort is supported. Prefix with `-` for descending order. Supported attributes: `dag_id, warning_type, message, timestamp`"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/DagWarning
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dagWarnings
+    query:
+      dag_id: "{{dag_id}}"
+      order_by: "{{order_by}}"
+      warning_type: "{{warning_type}}"
+  records: /dag_warnings
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_dags
+  name: Get Dags
+  description: Get all Dags.
+  params:
+  - name: is_scheduled
+    type: text
+    optional: true
+    description: Filter Dags by whether their timetable can create scheduled runs.
+  - name: tags
+    type: text
+    optional: true
+  - name: tags_match_mode
+    type: text
+    optional: true
+  - name: owners
+    type: text
+    optional: true
+  - name: dag_id_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-insensitive substring match (SQL `ILIKE`). Slower than
+      `dag_id_prefix_pattern` on large tables — see "Filtering with pattern parameters".
+  - name: dag_id_prefix_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-sensitive, index-friendly prefix match. See "Filtering with pattern
+      parameters".
+  - name: dag_display_name_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-insensitive substring match (SQL `ILIKE`). Slower than
+      `dag_display_name_prefix_pattern` on large tables — see "Filtering with pattern parameters".
+  - name: dag_display_name_prefix_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-sensitive, index-friendly prefix match. See "Filtering with pattern
+      parameters".
+  - name: exclude_stale
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: paused
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/DAG
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dags
+    query:
+      dag_display_name_pattern: "{{dag_display_name_pattern}}"
+      dag_display_name_prefix_pattern: "{{dag_display_name_prefix_pattern}}"
+      dag_id_pattern: "{{dag_id_pattern}}"
+      dag_id_prefix_pattern: "{{dag_id_prefix_pattern}}"
+      exclude_stale: "{{exclude_stale}}"
+      is_scheduled: "{{is_scheduled}}"
+      owners: "{{owners}}"
+      paused: "{{paused}}"
+      tags: "{{tags}}"
+      tags_match_mode: "{{tags_match_mode}}"
+  records: /dags
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: patch_dags
+  name: Patch Dags
+  description: Patch multiple Dags.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: is_paused, scheduling_state."
+  - name: update_mask
+    type: text
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  - name: offset
+    type: integer
+    optional: true
+  - name: tags
+    type: text
+    optional: true
+  - name: tags_match_mode
+    type: text
+    optional: true
+  - name: owners
+    type: text
+    optional: true
+  - name: dag_id_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-insensitive substring match (SQL `ILIKE`). Slower than
+      `dag_id_prefix_pattern` on large tables — see "Filtering with pattern parameters".
+  - name: dag_id_prefix_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-sensitive, index-friendly prefix match. See "Filtering with pattern
+      parameters".
+  - name: exclude_stale
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: paused
+    type: text
+    optional: true
+  folder: Airflow API/DAG
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v2/dags
+    query:
+      dag_id_pattern: "{{dag_id_pattern}}"
+      dag_id_prefix_pattern: "{{dag_id_prefix_pattern}}"
+      exclude_stale: "{{exclude_stale}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      owners: "{{owners}}"
+      paused: "{{paused}}"
+      tags: "{{tags}}"
+      tags_match_mode: "{{tags_match_mode}}"
+      update_mask: "{{update_mask}}"
+    body: "{{body}}"
+- key: bulk_dags
+  name: Bulk Dags
+  description: Bulk pause, resume, or drain Dags by id.
+  params:
+  - name: actions
+    type: json
+  folder: Airflow API/DAG
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v2/dags/bulk
+    body:
+      actions: "{{actions}}"
+- key: get_dag
+  name: Get Dag
+  description: Get basic information about a Dag.
+  params:
+  - name: dag_id
+    type: text
+  folder: Airflow API/DAG
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dags/{{dag_id}}
+- key: patch_dag
+  name: Patch Dag
+  description: Patch the specific Dag.
+  params:
+  - name: dag_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: is_paused, scheduling_state."
+  - name: update_mask
+    type: text
+    optional: true
+  folder: Airflow API/DAG
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v2/dags/{{dag_id}}
+    query:
+      update_mask: "{{update_mask}}"
+    body: "{{body}}"
+- key: delete_dag
+  name: Delete Dag
+  description: Delete the specific Dag.
+  params:
+  - name: dag_id
+    type: text
+  folder: Airflow API/DAG
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/dags/{{dag_id}}
+- key: get_dag_asset_queued_events
+  name: Get Dag Asset Queued Events
+  description: Get queued asset events for a Dag.
+  params:
+  - name: dag_id
+    type: text
+  - name: before
+    type: text
+    optional: true
+  folder: Airflow API/Asset
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dags/{{dag_id}}/assets/queuedEvents
+    query:
+      before: "{{before}}"
+  records: /queued_events
+- key: delete_dag_asset_queued_events
+  name: Delete Dag Asset Queued Events
+  params:
+  - name: dag_id
+    type: text
+  - name: before
+    type: text
+    optional: true
+  - name: partition_key
+    type: text
+    optional: true
+    description: >-
+      Delete queued events of partitioned assets emitted for this partition key whose
+      Dag run has not been created yet, instead of queued events of non-partitioned
+      assets. The key is matched against the partition key the asset event was emitted
+      for, not against the partition keys of the Dag runs the even…
+  folder: Airflow API/Asset
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/dags/{{dag_id}}/assets/queuedEvents
+    query:
+      before: "{{before}}"
+      partition_key: "{{partition_key}}"
+- key: get_dag_asset_queued_event
+  name: Get Dag Asset Queued Event
+  description: Get a queued asset event for a Dag.
+  params:
+  - name: dag_id
+    type: text
+  - name: asset_id
+    type: integer
+  - name: before
+    type: text
+    optional: true
+  folder: Airflow API/Asset
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dags/{{dag_id}}/assets/{{asset_id}}/queuedEvents
+    query:
+      before: "{{before}}"
+- key: delete_dag_asset_queued_event
+  name: Delete Dag Asset Queued Event
+  description: Delete a queued asset event for a Dag.
+  params:
+  - name: dag_id
+    type: text
+  - name: asset_id
+    type: integer
+  - name: before
+    type: text
+    optional: true
+  - name: partition_key
+    type: text
+    optional: true
+    description: >-
+      Delete queued events of partitioned assets emitted for this partition key whose
+      Dag run has not been created yet, instead of queued events of non-partitioned
+      assets. The key is matched against the partition key the asset event was emitted
+      for, not against the partition keys of the Dag runs the even…
+  folder: Airflow API/Asset
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/dags/{{dag_id}}/assets/{{asset_id}}/queuedEvents
+    query:
+      before: "{{before}}"
+      partition_key: "{{partition_key}}"
+- key: clear_dag_runs
+  name: Clear Dag Runs
+  description: Clear multiple Dag Runs in a single request.
+  params:
+  - name: dag_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: dag_runs, dry_run, keep_task_state, note, only_failed, only_new, partition_date_end, partition_date_start, partition_key, run_on_latest_version."
+  folder: Airflow API/DagRun
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/dags/{{dag_id}}/clearDagRuns
+    body: "{{body}}"
+- key: clear_dag_run_partitions
+  name: Clear Dag Run Partitions
+  description: Reset partition_key and partition_date fields on matching Dag Runs.
+  params:
+  - name: dag_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: clear_task_instances, dry_run, partition_date_end, partition_date_start, partition_key, run_id."
+  folder: Airflow API/DagRun
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/dags/{{dag_id}}/clearPartitions
+    body: "{{body}}"
+- key: post_clear_task_instances
+  name: Post Clear Task Instances
+  description: Clear task instances.
+  params:
+  - name: dag_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: dag_run_id, dry_run, end_date, include_dependent_dags, include_downstream, include_future, include_later_loop_iterations, include_past, include_upstream, keep_task_state, note, only_failed, only_running, prevent_running_task, reset_dag_runs, run_on_latest_version, start_date, task_group_id, task_ids, task_instance_ids, whole_expansion_ids."
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/dags/{{dag_id}}/clearTaskInstances
+    body: "{{body}}"
+- key: get_dag_runs
+  name: Get Dag Runs
+  description: Get all Dag Runs.
+  params:
+  - name: dag_id
+    type: text
+  - name: partition_date_gte
+    type: text
+    optional: true
+    description: >-
+      Inclusive lower bound of the partition_date window, interpreted as a local
+      calendar day in the Dag's timetable timezone. Runs from the start of this day onwards
+      match.
+  - name: partition_date_lte
+    type: text
+    optional: true
+    description: "Inclusive upper bound of the partition_date window, interpreted as a local calendar day in the Dag's timetable timezone. The whole day is included: runs up to the end of this day match."
+  - name: offset
+    type: integer
+    optional: true
+  - name: run_after_gte
+    type: text
+    optional: true
+  - name: run_after_gt
+    type: text
+    optional: true
+  - name: run_after_lte
+    type: text
+    optional: true
+  - name: run_after_lt
+    type: text
+    optional: true
+  - name: logical_date_gte
+    type: text
+    optional: true
+  - name: logical_date_gt
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/DagRun
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dags/{{dag_id}}/dagRuns
+    query:
+      logical_date_gt: "{{logical_date_gt}}"
+      logical_date_gte: "{{logical_date_gte}}"
+      offset: "{{offset}}"
+      partition_date_gte: "{{partition_date_gte}}"
+      partition_date_lte: "{{partition_date_lte}}"
+      run_after_gt: "{{run_after_gt}}"
+      run_after_gte: "{{run_after_gte}}"
+      run_after_lt: "{{run_after_lt}}"
+      run_after_lte: "{{run_after_lte}}"
+  records: /dag_runs
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: trigger_dag_run
+  name: Trigger Dag Run
+  description: Trigger a Dag.
+  params:
+  - name: dag_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: logical_date. Optional: bundle_version, conf, dag_run_id, data_interval_end, data_interval_start, drain_dag, note, partition_key, run_after."
+  folder: Airflow API/DagRun
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/dags/{{dag_id}}/dagRuns
+    body: "{{body}}"
+- key: bulk_dag_runs
+  name: Bulk Dag Runs
+  description: Bulk update or delete Dag Runs.
+  params:
+  - name: dag_id
+    type: text
+  - name: actions
+    type: json
+  folder: Airflow API/DagRun
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v2/dags/{{dag_id}}/dagRuns
+    body:
+      actions: "{{actions}}"
+- key: get_list_dag_runs_batch
+  name: Get List Dag Runs Batch
+  description: Get a list of Dag Runs.
+  params:
+  - name: dag_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: conf_contains, dag_ids, duration_gt, duration_gte, duration_lt, duration_lte, end_date_gt, end_date_gte, end_date_lt, end_date_lte, logical_date_gt, logical_date_gte, logical_date_lt, logical_date_lte, order_by, page_limit, page_offset, run_after_gt, run_after_gte, run_after_lt, run_after_lte, start_date_gt, start_date_gte, start_date_lt, start_date_lte, states."
+  folder: Airflow API/DagRun
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/dags/{{dag_id}}/dagRuns/list
+    body: "{{body}}"
+- key: get_dag_run
+  name: Get Dag Run
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  folder: Airflow API/DagRun
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}
+- key: patch_dag_run
+  name: Patch Dag Run
+  description: Modify a Dag Run.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: note, state."
+  - name: update_mask
+    type: text
+    optional: true
+  folder: Airflow API/DagRun
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}
+    query:
+      update_mask: "{{update_mask}}"
+    body: "{{body}}"
+- key: delete_dag_run
+  name: Delete Dag Run
+  description: Delete a Dag Run entry.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  folder: Airflow API/DagRun
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}
+- key: clear_dag_run
+  name: Clear Dag Run
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: dry_run, keep_task_state, note, only_failed, only_new, run_on_latest_version."
+  folder: Airflow API/DagRun
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/clear
+    body: "{{body}}"
+- key: get_hitl_details
+  name: Get Hitl Details
+  description: Get Human-in-the-loop details.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  - name: order_by
+    type: text
+    optional: true
+    description: "Attributes to order by, multi criteria sort is supported. Prefix with `-` for descending order. Supported attributes: `ti_id, subject, responded_at, created_at, responded_by_user_id, responded_by_user_name, dag_id, run_id, task_display_name, run_after, rendered_map_index, task_instance_operator, ta…"
+  - name: dag_id_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-insensitive substring match (SQL `ILIKE`). Slower than
+      `dag_id_prefix_pattern` on large tables — see "Filtering with pattern parameters".
+  - name: dag_id_prefix_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-sensitive, index-friendly prefix match. See "Filtering with pattern
+      parameters".
+  - name: task_id
+    type: text
+    optional: true
+  - name: task_id_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-insensitive substring match (SQL `ILIKE`). Slower than
+      `task_id_prefix_pattern` on large tables — see "Filtering with pattern parameters".
+  - name: task_id_prefix_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-sensitive, index-friendly prefix match. See "Filtering with pattern
+      parameters".
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/hitlDetails
+    query:
+      dag_id_pattern: "{{dag_id_pattern}}"
+      dag_id_prefix_pattern: "{{dag_id_prefix_pattern}}"
+      order_by: "{{order_by}}"
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+      task_id: "{{task_id}}"
+      task_id_pattern: "{{task_id_pattern}}"
+      task_id_prefix_pattern: "{{task_id_prefix_pattern}}"
+  records: /hitl_details
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: patch_task_group_instances
+  name: Patch Task Group Instances
+  description: Update the state of all task instances in a task group.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: group_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: include_downstream, include_future, include_past, include_upstream, new_state, note, region_id, region_index."
+  - name: update_mask
+    type: text
+    optional: true
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskGroupInstances/{{group_id}}
+    query:
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+      update_mask: "{{update_mask}}"
+    body: "{{body}}"
+- key: patch_task_group_instances_dry_run
+  name: Patch Task Group Instances Dry Run
+  description: Dry-run of updating the state of all task instances in a task group.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: group_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: include_downstream, include_future, include_past, include_upstream, new_state, note, region_id, region_index."
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskGroupInstances/{{group_id}}/dry_run
+    query:
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+    body: "{{body}}"
+- key: get_task_instances
+  name: Get Task Instances
+  description: Get list of task instances.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  - name: loop_id
+    type: text
+    optional: true
+    description: Task group id of a loop; matches every instance it produced.
+  - name: iteration
+    type: text
+    optional: true
+    description: Narrow ``loop_id`` to a single pass of that loop. Iterations count from one.
+  - name: task_id
+    type: text
+    optional: true
+  - name: run_after_gte
+    type: text
+    optional: true
+  - name: run_after_gt
+    type: text
+    optional: true
+  - name: run_after_lte
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances
+    query:
+      iteration: "{{iteration}}"
+      loop_id: "{{loop_id}}"
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+      run_after_gt: "{{run_after_gt}}"
+      run_after_gte: "{{run_after_gte}}"
+      run_after_lte: "{{run_after_lte}}"
+      task_id: "{{task_id}}"
+  records: /task_instances
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: bulk_task_instances
+  name: Bulk Task Instances
+  description: Bulk update, and delete task instances.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: actions
+    type: json
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances
+    body:
+      actions: "{{actions}}"
+- key: get_task_instances_batch
+  name: Get Task Instances Batch
+  description: Get list of task instances.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: dag_ids, dag_run_ids, duration_gt, duration_gte, duration_lt, duration_lte, end_date_gt, end_date_gte, end_date_lt, end_date_lte, executor, logical_date_gt, logical_date_gte, logical_date_lt, logical_date_lte, order_by, page_limit, page_offset, pool, queue, run_after_gt, run_after_gte, run_after_lt, run_after_lte, start_date_gt, start_date_gte, start_date_lt, start_date_lte, state, task_ids."
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/list
+    body: "{{body}}"
+- key: get_task_instance
+  name: Get Task Instance
+  description: Get task instance.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}
+    query:
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+- key: patch_task_instance
+  name: Patch Task Instance
+  description: Update a task instance.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: include_downstream, include_future, include_past, include_upstream, new_state, note, region_id, region_index."
+  - name: map_index
+    type: text
+    optional: true
+  - name: update_mask
+    type: text
+    optional: true
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}
+    query:
+      map_index: "{{map_index}}"
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+      update_mask: "{{update_mask}}"
+    body: "{{body}}"
+- key: delete_task_instance
+  name: Delete Task Instance
+  description: Delete a task instance.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: map_index
+    type: integer
+    optional: true
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}
+    query:
+      map_index: "{{map_index}}"
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+- key: get_task_instance_dependencies
+  name: Get Task Instance Dependencies
+  description: Get dependencies blocking task from getting scheduled.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: map_index
+    type: integer
+    optional: true
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/dependencies
+    query:
+      map_index: "{{map_index}}"
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+  records: /dependencies
+- key: patch_task_instance_dry_run
+  name: Patch Task Instance Dry Run
+  description: Update a task instance dry_run mode.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: include_downstream, include_future, include_past, include_upstream, new_state, note, region_id, region_index."
+  - name: map_index
+    type: text
+    optional: true
+  - name: update_mask
+    type: text
+    optional: true
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/dry_run
+    query:
+      map_index: "{{map_index}}"
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+      update_mask: "{{update_mask}}"
+    body: "{{body}}"
+- key: get_external_log_url
+  name: Get External Log Url
+  description: Get external log URL for a specific task instance.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: try_number
+    type: integer
+  - name: map_index
+    type: integer
+    optional: true
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/externalLogUrl/{{try_number}}
+    query:
+      map_index: "{{map_index}}"
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+- key: get_extra_links
+  name: Get Extra Links
+  description: Get extra links for task instance.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: map_index
+    type: integer
+    optional: true
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  - name: try_number
+    type: text
+    optional: true
+  folder: Airflow API/Extra Links
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/links
+    query:
+      map_index: "{{map_index}}"
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+      try_number: "{{try_number}}"
+- key: get_mapped_task_instances
+  name: Get Mapped Task Instances
+  description: Get list of mapped task instances.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  - name: run_after_gte
+    type: text
+    optional: true
+  - name: run_after_gt
+    type: text
+    optional: true
+  - name: run_after_lte
+    type: text
+    optional: true
+  - name: run_after_lt
+    type: text
+    optional: true
+  - name: logical_date_gte
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/listMapped
+    query:
+      logical_date_gte: "{{logical_date_gte}}"
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+      run_after_gt: "{{run_after_gt}}"
+      run_after_gte: "{{run_after_gte}}"
+      run_after_lt: "{{run_after_lt}}"
+      run_after_lte: "{{run_after_lte}}"
+  records: /task_instances
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_log
+  name: Get Log
+  description: Get logs for a specific task instance.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: try_number
+    type: integer
+  - name: full_content
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: token
+    type: text
+    optional: true
+  - name: map_index
+    type: integer
+    optional: true
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/logs/{{try_number}}
+    query:
+      full_content: "{{full_content}}"
+      map_index: "{{map_index}}"
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+      token: "{{token}}"
+- key: list_task_state_store
+  name: List Task State Store
+  description: List all task state store entries for a task instance.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: map_index
+    type: integer
+    optional: true
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  - name: include_reserved
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include keys starting with ``__airflow_``, which Airflow writes.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/Task State Store
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/state-store
+    query:
+      include_reserved: "{{include_reserved}}"
+      map_index: "{{map_index}}"
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+  records: /task_state_store
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: clear_task_state_store
+  name: Clear Task State Store
+  description: Delete all task state store keys for a task instance.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: map_index
+    type: integer
+    optional: true
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  - name: all_map_indices
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Airflow API/Task State Store
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/state-store
+    query:
+      all_map_indices: "{{all_map_indices}}"
+      map_index: "{{map_index}}"
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+- key: get_task_state_store
+  name: Get Task State Store
+  description: Get a single task state store entry.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: key
+    type: text
+  - name: map_index
+    type: integer
+    optional: true
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task State Store
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/state-store/{{key}}
+    query:
+      map_index: "{{map_index}}"
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+- key: set_task_state_store
+  name: Set Task State Store
+  description: Set a task state store value. Creates or overwrites the key.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: key
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: value. Optional: expires_at."
+  - name: map_index
+    type: integer
+    optional: true
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task State Store
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/state-store/{{key}}
+    query:
+      map_index: "{{map_index}}"
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+    body: "{{body}}"
+- key: patch_task_state_store
+  name: Patch Task State Store
+  description: Update the value of an existing task state store key.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: key
+    type: text
+  - name: value
+    type: json
+  - name: map_index
+    type: integer
+    optional: true
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task State Store
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/state-store/{{key}}
+    query:
+      map_index: "{{map_index}}"
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+    body:
+      value: "{{value}}"
+- key: delete_task_state_store
+  name: Delete Task State Store
+  description: Delete a single task state store key. No-op if the key does not exist.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: key
+    type: text
+  - name: map_index
+    type: integer
+    optional: true
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task State Store
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/state-store/{{key}}
+    query:
+      map_index: "{{map_index}}"
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+- key: get_task_instance_tries
+  name: Get Task Instance Tries
+  description: Get list of task instances history.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: map_index
+    type: integer
+    optional: true
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/tries
+    query:
+      map_index: "{{map_index}}"
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+  records: /task_instances
+- key: get_task_instance_try_details
+  name: Get Task Instance Try Details
+  description: Get task instance details by try number.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: task_try_number
+    type: integer
+  - name: map_index
+    type: integer
+    optional: true
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/tries/{{task_try_number}}
+    query:
+      map_index: "{{map_index}}"
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+- key: get_xcom_entries
+  name: Get Xcom Entries
+  description: Get all XCom entries.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: xcom_key
+    type: text
+    optional: true
+  - name: map_index
+    type: text
+    optional: true
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  - name: exclude_internal_keys
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Leave out XComs whose keys Airflow reserves for itself, such as loop decision
+      reasons and cross-Dag clear targets.
+  - name: xcom_key_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-insensitive substring match (SQL `ILIKE`). Slower than
+      `xcom_key_prefix_pattern` on large tables — see "Filtering with pattern parameters".
+  - name: xcom_key_prefix_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-sensitive, index-friendly prefix match. See "Filtering with pattern
+      parameters".
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/XCom
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/xcomEntries
+    query:
+      exclude_internal_keys: "{{exclude_internal_keys}}"
+      map_index: "{{map_index}}"
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+      xcom_key: "{{xcom_key}}"
+      xcom_key_pattern: "{{xcom_key_pattern}}"
+      xcom_key_prefix_pattern: "{{xcom_key_prefix_pattern}}"
+  records: /xcom_entries
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_xcom_entry
+  name: Create Xcom Entry
+  description: Create an XCom entry.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: key, value. Optional: map_index, region_id, region_index."
+  folder: Airflow API/XCom
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/xcomEntries
+    body: "{{body}}"
+- key: get_xcom_entry
+  name: Get Xcom Entry
+  description: Get an XCom entry.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: xcom_key
+    type: text
+  - name: map_index
+    type: integer
+    optional: true
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  - name: deserialize
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: stringify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Airflow API/XCom
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/xcomEntries/{{xcom_key}}
+    query:
+      deserialize: "{{deserialize}}"
+      map_index: "{{map_index}}"
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+      stringify: "{{stringify}}"
+- key: update_xcom_entry
+  name: Update Xcom Entry
+  description: Update an existing XCom entry.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: xcom_key
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: value. Optional: map_index, region_id, region_index."
+  folder: Airflow API/XCom
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/xcomEntries/{{xcom_key}}
+    body: "{{body}}"
+- key: delete_xcom_entry
+  name: Delete Xcom Entry
+  description: Delete an XCom entry.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: xcom_key
+    type: text
+  - name: map_index
+    type: integer
+    optional: true
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/XCom
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/xcomEntries/{{xcom_key}}
+    query:
+      map_index: "{{map_index}}"
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+- key: get_mapped_task_instance
+  name: Get Mapped Task Instance
+  description: Get task instance.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: map_index
+    type: integer
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/{{map_index}}
+    query:
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+- key: patch_task_instance_by_map_index
+  name: Patch Task Instance (patch_task_instance_by_map_index)
+  description: Update a task instance.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: map_index
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: include_downstream, include_future, include_past, include_upstream, new_state, note, region_id, region_index."
+  - name: update_mask
+    type: text
+    optional: true
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/{{map_index}}
+    query:
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+      update_mask: "{{update_mask}}"
+    body: "{{body}}"
+- key: get_task_instance_dependencies_by_map_index
+  name: Get Task Instance Dependencies (get_task_instance_dependencies_by_map_index)
+  description: Get dependencies blocking task from getting scheduled.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: map_index
+    type: integer
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/{{map_index}}/dependencies
+    query:
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+  records: /dependencies
+- key: patch_task_instance_dry_run_by_map_index
+  name: Patch Task Instance Dry Run (patch_task_instance_dry_run_by_map_index)
+  description: Update a task instance dry_run mode.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: map_index
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: include_downstream, include_future, include_past, include_upstream, new_state, note, region_id, region_index."
+  - name: update_mask
+    type: text
+    optional: true
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/{{map_index}}/dry_run
+    query:
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+      update_mask: "{{update_mask}}"
+    body: "{{body}}"
+- key: get_hitl_detail
+  name: Get Hitl Detail
+  description: Get a Human-in-the-loop detail of a specific task instance.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: map_index
+    type: integer
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/{{map_index}}/hitlDetails
+    query:
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+- key: update_hitl_detail
+  name: Update Hitl Detail
+  description: Update a Human-in-the-loop detail.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: map_index
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Required: chosen_options. Optional: params_input, request_created_at."
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/{{map_index}}/hitlDetails
+    query:
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+    body: "{{body}}"
+- key: get_hitl_detail_try_detail
+  name: Get Hitl Detail Try Detail
+  description: Get a Human-in-the-loop detail of a specific task instance.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: map_index
+    type: integer
+  - name: try_number
+    type: text
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/{{map_index}}/hitlDetails/tries/{{try_number}}
+    query:
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+- key: get_mapped_task_instance_tries
+  name: Get Mapped Task Instance Tries
+  description: Get list of task instances history for a mapped task instance.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: map_index
+    type: integer
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/{{map_index}}/tries
+    query:
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+  records: /task_instances
+- key: get_mapped_task_instance_try_details
+  name: Get Mapped Task Instance Try Details
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: task_id
+    type: text
+  - name: map_index
+    type: integer
+  - name: task_try_number
+    type: integer
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  folder: Airflow API/Task Instance
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/{{map_index}}/tries/{{task_try_number}}
+    query:
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+- key: get_upstream_asset_events
+  name: Get Upstream Asset Events
+  description: If dag run is asset-triggered, return the asset events that triggered it.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  folder: Airflow API/DagRun
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/upstreamAssetEvents
+  records: /asset_events
+- key: wait_dag_run_until_finished
+  name: "Experimental: Wait for a dag run to complete, and return task results if requested."
+  description: >-
+    🚧 This is an experimental endpoint and may change or be removed without
+    notice.Successful response are streamed as newline-delimited JSON (NDJSON). Each line is
+    a JSON object representing the Dag run state.
+  params:
+  - name: dag_id
+    type: text
+  - name: dag_run_id
+    type: text
+  - name: interval
+    type: number
+    description: Seconds to wait between dag run state checks
+  - name: result
+    type: text
+    optional: true
+    description: >-
+      Collect result XCom from task. Can be set multiple times. If unset, return
+      value of the return task as specified in the dag (in present) is returned by default.
+  folder: Airflow API/DagRun
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dags/{{dag_id}}/dagRuns/{{dag_run_id}}/wait
+    query:
+      interval: "{{interval}}"
+      result: "{{result}}"
+- key: get_dag_versions
+  name: Get Dag Versions
+  description: Get all Dag Versions.
+  params:
+  - name: dag_id
+    type: text
+  - name: version_number
+    type: integer
+    optional: true
+  - name: bundle_name
+    type: text
+    optional: true
+  - name: bundle_version
+    type: text
+    optional: true
+  - name: order_by
+    type: text
+    optional: true
+    description: "Attributes to order by, multi criteria sort is supported. Prefix with `-` for descending order. Supported attributes: `id, version_number, bundle_name, bundle_version`"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/DagVersion
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dags/{{dag_id}}/dagVersions
+    query:
+      bundle_name: "{{bundle_name}}"
+      bundle_version: "{{bundle_version}}"
+      order_by: "{{order_by}}"
+      version_number: "{{version_number}}"
+  records: /dag_versions
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_dag_version_diff
+  name: "Experimental: Compare what two stored versions of a Dag currently hold."
+  description: 🚧 This is an experimental endpoint and may change or be removed without notice.
+  params:
+  - name: dag_id
+    type: text
+  - name: base_version_number
+    type: integer
+    description: Version to compare from.
+  - name: target_version_number
+    type: integer
+    description: Version to compare to.
+  - name: max_changes
+    type: integer
+    optional: true
+    description: >-
+      Largest number of records `changes` may hold. A repeat of a path already
+      recorded does not count towards it, and `truncated` says whether the bound dropped
+      anything.
+  folder: Airflow API/DagVersion
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dags/{{dag_id}}/dagVersions/diff
+    query:
+      base_version_number: "{{base_version_number}}"
+      max_changes: "{{max_changes}}"
+      target_version_number: "{{target_version_number}}"
+- key: get_dag_version
+  name: Get Dag Version
+  description: Get one Dag Version.
+  params:
+  - name: dag_id
+    type: text
+  - name: version_number
+    type: integer
+  folder: Airflow API/DagVersion
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dags/{{dag_id}}/dagVersions/{{version_number}}
+- key: get_dag_details
+  name: Get Dag Details
+  description: Get details of Dag.
+  params:
+  - name: dag_id
+    type: text
+  folder: Airflow API/DAG
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dags/{{dag_id}}/details
+- key: favorite_dag
+  name: Favorite Dag
+  description: Mark the Dag as favorite.
+  params:
+  - name: dag_id
+    type: text
+  folder: Airflow API/DAG
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/dags/{{dag_id}}/favorite
+- key: get_tasks
+  name: Get Tasks
+  description: Get tasks for Dag.
+  params:
+  - name: dag_id
+    type: text
+  - name: order_by
+    type: text
+    optional: true
+  folder: Airflow API/Task
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dags/{{dag_id}}/tasks
+    query:
+      order_by: "{{order_by}}"
+  records: /tasks
+- key: get_task
+  name: Get Task
+  description: Get simplified representation of a task.
+  params:
+  - name: dag_id
+    type: text
+  - name: task_id
+    type: text
+  - name: version_number
+    type: text
+    optional: true
+  folder: Airflow API/Task
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/dags/{{dag_id}}/tasks/{{task_id}}
+    query:
+      version_number: "{{version_number}}"
+- key: unfavorite_dag
+  name: Unfavorite Dag
+  description: Unmark the Dag as favorite.
+  params:
+  - name: dag_id
+    type: text
+  folder: Airflow API/DAG
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/dags/{{dag_id}}/unfavorite
+- key: get_event_logs
+  name: Get Event Logs
+  description: Get all Event Logs.
+  params:
+  - name: region_id
+    type: text
+    optional: true
+  - name: region_index
+    type: text
+    optional: true
+  - name: offset
+    type: integer
+    optional: true
+  - name: order_by
+    type: text
+    optional: true
+    description: "Attributes to order by, multi criteria sort is supported. Prefix with `-` for descending order. Supported attributes: `id, dttm, dag_id, task_id, run_id, event, logical_date, owner, owner_display_name, extra, when, event_log_id`"
+  - name: dag_id
+    type: text
+    optional: true
+  - name: task_id
+    type: text
+    optional: true
+  - name: task_instance_id
+    type: text
+    optional: true
+  - name: run_id
+    type: text
+    optional: true
+  - name: map_index
+    type: text
+    optional: true
+  - name: try_number
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/Event Log
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/eventLogs
+    query:
+      dag_id: "{{dag_id}}"
+      map_index: "{{map_index}}"
+      offset: "{{offset}}"
+      order_by: "{{order_by}}"
+      region_id: "{{region_id}}"
+      region_index: "{{region_index}}"
+      run_id: "{{run_id}}"
+      task_id: "{{task_id}}"
+      task_instance_id: "{{task_instance_id}}"
+      try_number: "{{try_number}}"
+  records: /event_logs
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_cursor
+    cursor_param: cursor
+    max_pages: "{{pages}}"
+- key: get_event_log
+  name: Get Event Log
+  params:
+  - name: event_log_id
+    type: integer
+  folder: Airflow API/Event Log
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/eventLogs/{{event_log_id}}
+- key: get_import_errors
+  name: Get Import Errors
+  description: Get all import errors.
+  params:
+  - name: order_by
+    type: text
+    optional: true
+    description: "Attributes to order by, multi criteria sort is supported. Prefix with `-` for descending order. Supported attributes: `id, timestamp, filename, source_reference, bundle_name, stacktrace, import_error_id`"
+  - name: filename_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-insensitive substring match (SQL `ILIKE`). Slower than
+      `filename_prefix_pattern` on large tables — see "Filtering with pattern parameters".
+  - name: filename_prefix_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-sensitive, index-friendly prefix match. See "Filtering with pattern
+      parameters".
+  - name: filename
+    type: text
+    optional: true
+    description: Exact filename match. Returns only the import error for this specific file path.
+  - name: bundle_name
+    type: text
+    optional: true
+    description: Exact bundle name match. Returns only import errors from this specific bundle.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/Import Error
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/importErrors
+    query:
+      bundle_name: "{{bundle_name}}"
+      filename: "{{filename}}"
+      filename_pattern: "{{filename_pattern}}"
+      filename_prefix_pattern: "{{filename_prefix_pattern}}"
+      order_by: "{{order_by}}"
+  records: /import_errors
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_import_error
+  name: Get Import Error
+  description: Get an import error.
+  params:
+  - name: import_error_id
+    type: integer
+  folder: Airflow API/Import Error
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/importErrors/{{import_error_id}}
+- key: get_jobs
+  name: Get Jobs
+  description: Get all jobs.
+  params:
+  - name: start_date_gte
+    type: text
+    optional: true
+  - name: start_date_gt
+    type: text
+    optional: true
+  - name: start_date_lte
+    type: text
+    optional: true
+  - name: start_date_lt
+    type: text
+    optional: true
+  - name: end_date_gte
+    type: text
+    optional: true
+  - name: end_date_gt
+    type: text
+    optional: true
+  - name: end_date_lte
+    type: text
+    optional: true
+  - name: end_date_lt
+    type: text
+    optional: true
+  - name: order_by
+    type: text
+    optional: true
+    description: "Attributes to order by, multi criteria sort is supported. Prefix with `-` for descending order. Supported attributes: `id, dag_id, state, job_type, start_date, end_date, latest_heartbeat, executor_class, hostname, unixname`"
+  - name: job_state
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/Job
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/jobs
+    query:
+      end_date_gt: "{{end_date_gt}}"
+      end_date_gte: "{{end_date_gte}}"
+      end_date_lt: "{{end_date_lt}}"
+      end_date_lte: "{{end_date_lte}}"
+      job_state: "{{job_state}}"
+      order_by: "{{order_by}}"
+      start_date_gt: "{{start_date_gt}}"
+      start_date_gte: "{{start_date_gte}}"
+      start_date_lt: "{{start_date_lt}}"
+      start_date_lte: "{{start_date_lte}}"
+  records: /jobs
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_health
+  name: Get Health
+  folder: Airflow API/Monitor
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/monitor/health
+- key: reparse_dag_file
+  name: Reparse Dag File
+  description: Request re-parsing a Dag file.
+  params:
+  - name: file_token
+    type: text
+  folder: Airflow API/DAG Parsing
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v2/parseDagFile/{{file_token}}
+- key: get_plugins
+  name: Get Plugins
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/Plugin
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/plugins
+  records: /plugins
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: import_errors
+  name: Import Errors
+  folder: Airflow API/Plugin
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/plugins/importErrors
+  records: /import_errors
+- key: get_pools
+  name: Get Pools
+  description: Get all pools entries.
+  params:
+  - name: order_by
+    type: text
+    optional: true
+    description: "Attributes to order by, multi criteria sort is supported. Prefix with `-` for descending order. Supported attributes: `id, pool, name`"
+  - name: pool_name_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-insensitive substring match (SQL `ILIKE`). Slower than
+      `pool_name_prefix_pattern` on large tables — see "Filtering with pattern parameters".
+  - name: pool_name_prefix_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-sensitive, index-friendly prefix match. See "Filtering with pattern
+      parameters".
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/Pool
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/pools
+    query:
+      order_by: "{{order_by}}"
+      pool_name_pattern: "{{pool_name_pattern}}"
+      pool_name_prefix_pattern: "{{pool_name_prefix_pattern}}"
+  records: /pools
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_pool
+  name: Post Pool
+  description: Create a Pool.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, slots. Optional: description, include_deferred, team_name."
+  folder: Airflow API/Pool
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/pools
+    body: "{{body}}"
+- key: bulk_pools
+  name: Bulk Pools
+  description: Bulk create, update, and delete pools.
+  params:
+  - name: actions
+    type: json
+  folder: Airflow API/Pool
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v2/pools
+    body:
+      actions: "{{actions}}"
+- key: get_pool
+  name: Get Pool
+  description: Get a pool.
+  params:
+  - name: pool_name
+    type: text
+  folder: Airflow API/Pool
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/pools/{{pool_name}}
+- key: patch_pool
+  name: Patch Pool
+  description: Update a Pool.
+  params:
+  - name: pool_name
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, include_deferred, pool, slots, team_name."
+  - name: update_mask
+    type: text
+    optional: true
+  folder: Airflow API/Pool
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v2/pools/{{pool_name}}
+    query:
+      update_mask: "{{update_mask}}"
+    body: "{{body}}"
+- key: delete_pool
+  name: Delete Pool
+  description: Delete a pool entry.
+  params:
+  - name: pool_name
+    type: text
+  folder: Airflow API/Pool
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/pools/{{pool_name}}
+- key: get_providers
+  name: Get Providers
+  description: Get providers.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/Provider
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/providers
+  records: /providers
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_provider
+  name: Get Provider
+  description: Get detailed information about an installed provider.
+  params:
+  - name: provider_name
+    type: text
+  folder: Airflow API/Provider
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/providers/{{provider_name}}
+- key: get_triggers
+  name: Get Triggers
+  description: Get the triggers the caller can see, of every kind, and how each is doing.
+  params:
+  - name: order_by
+    type: text
+    optional: true
+    description: "Attributes to order by, multi criteria sort is supported. Prefix with `-` for descending order. Supported attributes: `id, created_date, consecutive_failures, last_failed_at, last_event_at`"
+  - name: kind
+    type: text
+    optional: true
+    description: Return only triggers of these kinds.
+  - name: status
+    type: text
+    optional: true
+    description: Return only triggers with one of these statuses.
+  - name: triggerer_hostname
+    type: text
+    optional: true
+    description: Return only the triggers assigned to the triggerer on this host.
+  - name: dag_id
+    type: text
+    optional: true
+    description: Return only the triggers of this Dag's task instances and callbacks.
+  - name: asset_id
+    type: text
+    optional: true
+    description: Return only the triggers of this asset's watchers.
+  - name: scheduled_dag_id
+    type: text
+    optional: true
+    description: >-
+      Return only the triggers of watchers on assets this Dag is scheduled on,
+      directly or by an asset name or URI reference.
+  - name: teams
+    type: text
+    optional: true
+    description: Return only the triggers of these teams.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/Trigger
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/triggers
+    query:
+      asset_id: "{{asset_id}}"
+      dag_id: "{{dag_id}}"
+      kind: "{{kind}}"
+      order_by: "{{order_by}}"
+      scheduled_dag_id: "{{scheduled_dag_id}}"
+      status: "{{status}}"
+      teams: "{{teams}}"
+      triggerer_hostname: "{{triggerer_hostname}}"
+  records: /triggers
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_trigger
+  name: Get Trigger
+  description: Get a trigger, who it runs for, and how it is doing.
+  params:
+  - name: trigger_id
+    type: integer
+  folder: Airflow API/Trigger
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/triggers/{{trigger_id}}
+- key: get_trigger_logs
+  name: Get Trigger Logs
+  description: Get the most recent lines a trigger logged, whatever its kind.
+  params:
+  - name: trigger_id
+    type: integer
+  - name: tail_lines
+    type: integer
+    optional: true
+    description: Number of most recent log lines to return.
+  - name: token
+    type: text
+    optional: true
+    description: >-
+      The continuation token of an earlier response, to get only the lines logged
+      since.
+  folder: Airflow API/Trigger
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/triggers/{{trigger_id}}/logs
+    query:
+      tail_lines: "{{tail_lines}}"
+      token: "{{token}}"
+- key: get_variables
+  name: Get Variables
+  description: Get all Variables entries.
+  params:
+  - name: order_by
+    type: text
+    optional: true
+    description: "Attributes to order by, multi criteria sort is supported. Prefix with `-` for descending order. Supported attributes: `key, id, _val, description, is_encrypted, team_name`"
+  - name: variable_key_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-insensitive substring match (SQL `ILIKE`). Slower than
+      `variable_key_prefix_pattern` on large tables — see "Filtering with pattern parameters".
+  - name: variable_key_prefix_pattern
+    type: text
+    optional: true
+    description: >-
+      Case-sensitive, index-friendly prefix match. See "Filtering with pattern
+      parameters".
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API/Variable
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/variables
+    query:
+      order_by: "{{order_by}}"
+      variable_key_pattern: "{{variable_key_pattern}}"
+      variable_key_prefix_pattern: "{{variable_key_prefix_pattern}}"
+  records: /variables
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_variable
+  name: Post Variable
+  description: Create a variable.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: key, value. Optional: description, team_name."
+  folder: Airflow API/Variable
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/variables
+    body: "{{body}}"
+- key: bulk_variables
+  name: Bulk Variables
+  description: Bulk create, update, and delete variables.
+  params:
+  - name: actions
+    type: json
+  folder: Airflow API/Variable
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v2/variables
+    body:
+      actions: "{{actions}}"
+- key: get_variable
+  name: Get Variable
+  description: Get a variable entry.
+  params:
+  - name: variable_key
+    type: text
+  folder: Airflow API/Variable
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/variables/{{variable_key}}
+- key: patch_variable
+  name: Patch Variable
+  description: Update a variable by key.
+  params:
+  - name: variable_key
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: key, value. Optional: description, team_name."
+  - name: update_mask
+    type: text
+    optional: true
+  folder: Airflow API/Variable
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/v2/variables/{{variable_key}}
+    query:
+      update_mask: "{{update_mask}}"
+    body: "{{body}}"
+- key: delete_variable
+  name: Delete Variable
+  description: Delete a variable entry.
+  params:
+  - name: variable_key
+    type: text
+  folder: Airflow API/Variable
+  connector: apache_airflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v2/variables/{{variable_key}}
+- key: get_version
+  name: Get Version
+  description: Get version information.
+  folder: Airflow API/Version
+  connector: apache_airflow
+  kind: http
+  request:
+    method: get
+    path: /api/v2/version

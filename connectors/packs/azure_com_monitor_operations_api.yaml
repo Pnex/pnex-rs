@@ -1,0 +1,29 @@
+key: azure_com_monitor_operations_api
+name: azure.com:monitor-operations_API
+version: "0.1.0"
+connectors:
+- name: azure_com_monitor_operations_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available operations from Microsoft.Insights provider.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: MonitorManagementClient/Operations
+  connector: azure_com_monitor_operations_api
+  kind: http
+  request:
+    method: get
+    path: /providers/microsoft.insights/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value

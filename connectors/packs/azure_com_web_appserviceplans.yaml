@@ -1,0 +1,932 @@
+key: azure_com_web_appserviceplans
+name: azure.com:web-AppServicePlans
+version: "0.1.0"
+connectors:
+- name: azure_com_web_appserviceplans
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: app_service_plans_list
+  name: Get all App Service plans for a subscription.
+  description: Get all App Service plans for a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: api_version
+    type: text
+    description: API Version
+  - name: detailed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify <code>true</code> to return all App Service plan properties. The
+      default is <code>false</code>, which returns a subset of the properties. Retrieval of
+      all properties may increase the API latency.
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Web/serverfarms
+    query:
+      api-version: "{{api_version}}"
+      detailed: "{{detailed}}"
+  records: /value
+- key: app_service_plans_list_by_resource_group
+  name: Get all App Service plans in a resource group.
+  description: Get all App Service plans in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_plans_get
+  name: Get an App Service plan.
+  description: Get an App Service plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_plans_create_or_update
+  name: Creates or updates an App Service Plan.
+  description: Creates or updates an App Service Plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, kind, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: app_service_plans_update
+  name: Creates or updates an App Service Plan. (app_service_plans_update)
+  description: Creates or updates an App Service Plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, name, properties, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: app_service_plans_delete
+  name: Delete an App Service plan.
+  description: Delete an App Service plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_plans_list_capabilities
+  name: List all capabilities of an App Service plan.
+  description: List all capabilities of an App Service plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/capabilities
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_plans_get_hybrid_connection
+  name: Retrieve a Hybrid Connection in use in an App Service plan.
+  description: Retrieve a Hybrid Connection in use in an App Service plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: namespace_name
+    type: text
+    description: Name of the Service Bus namespace.
+  - name: relay_name
+    type: text
+    description: Name of the Service Bus relay.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/hybridConnectionNamespaces/{{namespace_name}}/relays/{{relay_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_plans_delete_hybrid_connection
+  name: Delete a Hybrid Connection in use in an App Service plan.
+  description: Delete a Hybrid Connection in use in an App Service plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: namespace_name
+    type: text
+    description: Name of the Service Bus namespace.
+  - name: relay_name
+    type: text
+    description: Name of the Service Bus relay.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/hybridConnectionNamespaces/{{namespace_name}}/relays/{{relay_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_plans_list_hybrid_connection_keys
+  name: Get the send key name and value of a Hybrid Connection.
+  description: Get the send key name and value of a Hybrid Connection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: namespace_name
+    type: text
+    description: The name of the Service Bus namespace.
+  - name: relay_name
+    type: text
+    description: The name of the Service Bus relay.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/hybridConnectionNamespaces/{{namespace_name}}/relays/{{relay_name}}/listKeys
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_plans_list_web_apps_by_hybrid_connection
+  name: Get all apps that use a Hybrid Connection in an App Service Plan.
+  description: Get all apps that use a Hybrid Connection in an App Service Plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: namespace_name
+    type: text
+    description: Name of the Hybrid Connection namespace.
+  - name: relay_name
+    type: text
+    description: Name of the Hybrid Connection relay.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/hybridConnectionNamespaces/{{namespace_name}}/relays/{{relay_name}}/sites
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_plans_get_hybrid_connection_plan_limit
+  name: Get the maximum number of Hybrid Connections allowed in an App Service plan.
+  description: Get the maximum number of Hybrid Connections allowed in an App Service plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/hybridConnectionPlanLimits/limit
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_plans_list_hybrid_connections
+  name: Retrieve all Hybrid Connections in use in an App Service plan.
+  description: Retrieve all Hybrid Connections in use in an App Service plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/hybridConnectionRelays
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_plans_list_metric_defintions
+  name: Get metrics that can be queried for an App Service plan, and their definitions.
+  description: Get metrics that can be queried for an App Service plan, and their definitions.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/metricdefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_plans_list_metrics
+  name: Get metrics for an App Service plan.
+  description: Get metrics for an App Service plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: api_version
+    type: text
+    description: API Version
+  - name: details
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify <code>true</code> to include instance details. The default is
+      <code>false</code>.
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/metrics
+    query:
+      api-version: "{{api_version}}"
+      details: "{{details}}"
+  records: /value
+- key: app_service_plans_restart_web_apps
+  name: Restart all apps in an App Service plan.
+  description: Restart all apps in an App Service plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: api_version
+    type: text
+    description: API Version
+  - name: soft_restart
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify <code>true</code> to perform a soft restart, applies the configuration
+      settings and restarts the apps if necessary. The default is <code>false</code>,
+      which always restarts and reprovisions the apps
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/restartSites
+    query:
+      api-version: "{{api_version}}"
+      softRestart: "{{soft_restart}}"
+- key: app_service_plans_list_web_apps
+  name: Get all apps associated with an App Service plan.
+  description: Get all apps associated with an App Service plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/sites
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_plans_get_server_farm_skus
+  name: Gets all selectable SKUs for a given App Service Plan
+  description: Gets all selectable SKUs for a given App Service Plan
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of App Service Plan
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/skus
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_plans_list_usages
+  name: Gets server farm usage information
+  description: Gets server farm usage information
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of App Service Plan
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/usages
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_plans_list_vnets
+  name: Get all Virtual Networks associated with an App Service plan.
+  description: Get all Virtual Networks associated with an App Service plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/virtualNetworkConnections
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_plans_get_vnet_from_server_farm
+  name: Get a Virtual Network associated with an App Service plan.
+  description: Get a Virtual Network associated with an App Service plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: vnet_name
+    type: text
+    description: Name of the Virtual Network.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/virtualNetworkConnections/{{vnet_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_plans_get_vnet_gateway
+  name: Get a Virtual Network gateway.
+  description: Get a Virtual Network gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: vnet_name
+    type: text
+    description: Name of the Virtual Network.
+  - name: gateway_name
+    type: text
+    description: Name of the gateway. Only the 'primary' gateway is supported.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/virtualNetworkConnections/{{vnet_name}}/gateways/{{gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_plans_update_vnet_gateway
+  name: Update a Virtual Network gateway.
+  description: Update a Virtual Network gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: vnet_name
+    type: text
+    description: Name of the Virtual Network.
+  - name: gateway_name
+    type: text
+    description: Name of the gateway. Only the 'primary' gateway is supported.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, name, properties, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/virtualNetworkConnections/{{vnet_name}}/gateways/{{gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: app_service_plans_list_routes_for_vnet
+  name: >-
+    Get all routes that are associated with a Virtual Network in an App Service
+    plan.
+  description: >-
+    Get all routes that are associated with a Virtual Network in an App Service
+    plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: vnet_name
+    type: text
+    description: Name of the Virtual Network.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/virtualNetworkConnections/{{vnet_name}}/routes
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_plans_get_route_for_vnet
+  name: Get a Virtual Network route in an App Service plan.
+  description: Get a Virtual Network route in an App Service plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: vnet_name
+    type: text
+    description: Name of the Virtual Network.
+  - name: route_name
+    type: text
+    description: Name of the Virtual Network route.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/virtualNetworkConnections/{{vnet_name}}/routes/{{route_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_plans_create_or_update_vnet_route
+  name: Create or update a Virtual Network route in an App Service plan.
+  description: Create or update a Virtual Network route in an App Service plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: vnet_name
+    type: text
+    description: Name of the Virtual Network.
+  - name: route_name
+    type: text
+    description: Name of the Virtual Network route.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, name, properties, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/virtualNetworkConnections/{{vnet_name}}/routes/{{route_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: app_service_plans_update_vnet_route
+  name: >-
+    Create or update a Virtual Network route in an App Service plan.
+    (app_service_plans_update_vnet_route)
+  description: Create or update a Virtual Network route in an App Service plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: vnet_name
+    type: text
+    description: Name of the Virtual Network.
+  - name: route_name
+    type: text
+    description: Name of the Virtual Network route.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, name, properties, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/virtualNetworkConnections/{{vnet_name}}/routes/{{route_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: app_service_plans_delete_vnet_route
+  name: Delete a Virtual Network route in an App Service plan.
+  description: Delete a Virtual Network route in an App Service plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: vnet_name
+    type: text
+    description: Name of the Virtual Network.
+  - name: route_name
+    type: text
+    description: Name of the Virtual Network route.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/virtualNetworkConnections/{{vnet_name}}/routes/{{route_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_plans_reboot_worker
+  name: Reboot a worker machine in an App Service plan.
+  description: Reboot a worker machine in an App Service plan.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the App Service plan.
+  - name: worker_name
+    type: text
+    description: Name of worker machine, which typically starts with RD.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServicePlans API Client/AppServicePlans
+  connector: azure_com_web_appserviceplans
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/serverfarms/{{name}}/workers/{{worker_name}}/reboot
+    query:
+      api-version: "{{api_version}}"

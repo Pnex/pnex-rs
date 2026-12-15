@@ -1,0 +1,1431 @@
+key: wikimedia_org
+name: wikimedia.org
+version: "0.1.0"
+connectors:
+- name: wikimedia_org
+  kind: rest
+  host: wikimedia.org
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/rest_v1
+    auth: header
+    header_name: cookie
+queries:
+- key: get_feed_availability
+  name: Gets availability of featured feed content for the apps by wiki domain.
+  description: Gets availability of featured feed content for the apps by wiki domain.
+  folder: Wikimedia/Feed content availability
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: /feed/availability
+- key: get_media_math_formula_hash
+  name: Get a previously-stored formula
+  description: >-
+    Returns the previously-stored formula via `/media/math/check/{type}` for the
+    given hash.
+  params:
+  - name: hash
+    type: text
+    description: The hash string of the previous POST data
+  folder: Wikimedia/Math
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: /media/math/formula/{{hash}}
+- key: get_media_math_render_format_hash
+  name: Get rendered formula in the given format.
+  description: >-
+    Given a request hash, renders a TeX formula into its mathematic representation
+    in the given format. When a request is issued to the `/media/math/check/{format}`
+    POST endpoint, the response contains the `x-resource-location` header denoting
+    the hash ID of the POST data. Once obtained, this endpoint has to be used to
+    obtain the actual render.
+  params:
+  - name: format
+    type: choice
+    values:
+    - svg
+    - mml
+    - png
+    description: The output format; can be svg or mml
+  - name: hash
+    type: text
+    description: The hash string of the previous POST data
+  folder: Wikimedia/Math
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: /media/math/render/{{format}}/{{hash}}
+- key: get_metrics_bytes_difference_absolute_aggregate_project_editor_t
+  name: >-
+    Get the sum of absolute value of text bytes difference between current edit and
+    previous one.
+  description: >-
+    Given a Mediawiki project and a date range, returns a timeseries of absolute
+    bytes difference sums. You can filter by editors-type (all-editor-types, anonymous,
+    group-bot, name-bot, user) and page-type (all-page-types, content, non-content).
+    You can choose between daily and monthly granularity as well.
+  params:
+  - name: project
+    type: text
+    description: >-
+      The name of any Wikimedia project formatted like {language code}.{project
+      name}, for example en.wikipedia. You may pass en.wikipedia.org and the .org will be
+      stripped off. For projects like commons without language codes, use
+      commons.wikimedia. For projects like www.mediawiki.org, you can use that…
+  - name: editor_type
+    type: choice
+    values:
+    - all-editor-types
+    - anonymous
+    - group-bot
+    - name-bot
+    - user
+    description: >-
+      If you want to filter by editor-type, use one of anonymous, group-bot
+      (registered accounts belonging to the bot group), name-bot (registered accounts not
+      belonging to the bot group but having bot-like names) or user (registered account not
+      in bot group nor having bot-like name). If you are interest…
+  - name: page_type
+    type: choice
+    values:
+    - all-page-types
+    - content
+    - non-content
+    description: >-
+      If you want to filter by page-type, use one of content (edits on pages in
+      content namespaces) or non-content (edits on pages in non-content namespaces). If you
+      are interested in edits regardless of their page-type, use all-page-types.
+  - name: granularity
+    type: choice
+    values:
+    - daily
+    - monthly
+    description: >-
+      Time unit for the response data. As of today, supported values are daily and
+      monthly
+  - name: start
+    type: text
+    description: The date of the first day to include, in YYYYMMDD format
+  - name: end
+    type: text
+    description: The date of the last day to include, in YYYYMMDD format
+  folder: Wikimedia/Bytes difference data
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: >-
+      /metrics/bytes-difference/absolute/aggregate/{{project}}/{{editor_type}}/{{page_type}}/{{granularity}}/{{start}}/{{end}}
+  records: /items
+- key: get_metrics_bytes_difference_absolute_per_page_project_page_titl
+  name: Get the sum of absolute text bytes difference per page.
+  description: >-
+    Given a Mediawiki project, a page-title prefixed with canonical namespace (for
+    instance 'User:Jimbo_Wales') and a date range, returns a timeseries of bytes
+    difference absolute sums. You can filter by editors-type (all-editor-types,
+    anonymous, group-bot, name-bot, user). You can choose between daily and monthly
+    granularity as well.
+  params:
+  - name: project
+    type: text
+    description: >-
+      The name of any Wikimedia project formatted like {language code}.{project
+      name}, for example en.wikipedia. You may pass en.wikipedia.org and the .org will be
+      stripped off. For projects like commons without language codes, use
+      commons.wikimedia. For projects like www.mediawiki.org, you can use that…
+  - name: page_title
+    type: text
+    description: >-
+      The page-title to request absolute bytes-difference for. Should be prefixed
+      with the page canonical namespace.
+  - name: editor_type
+    type: choice
+    values:
+    - all-editor-types
+    - anonymous
+    - group-bot
+    - name-bot
+    - user
+    description: >-
+      If you want to filter by editor-type, use one of anonymous, group-bot
+      (registered accounts belonging to the bot group), name-bot (registered accounts not
+      belonging to the bot group but having bot-like names) or user (registered account not
+      in bot group nor having bot-like name). If you are interest…
+  - name: granularity
+    type: choice
+    values:
+    - daily
+    - monthly
+    description: >-
+      Time unit for the response data. As of today, supported values are daily and
+      monthly
+  - name: start
+    type: text
+    description: The date of the first day to include, in YYYYMMDD format
+  - name: end
+    type: text
+    description: The date of the last day to include, in YYYYMMDD format
+  folder: Wikimedia/Bytes difference data
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: >-
+      /metrics/bytes-difference/absolute/per-page/{{project}}/{{page_title}}/{{editor_type}}/{{granularity}}/{{start}}/{{end}}
+  records: /items
+- key: get_metrics_bytes_difference_net_aggregate_project_editor_type_p
+  name: Get the sum of net text bytes difference between current edit and previous one.
+  description: >-
+    Given a Mediawiki project and a date range, returns a timeseries of bytes
+    difference net sums. You can filter by editors-type (all-editor-types, anonymous,
+    group-bot, name-bot, user) and page-type (all-page-types, content or non-content).
+    You can choose between daily and monthly granularity as well.
+  params:
+  - name: project
+    type: text
+    description: >-
+      The name of any Wikimedia project formatted like {language code}.{project
+      name}, for example en.wikipedia. You may pass en.wikipedia.org and the .org will be
+      stripped off. For projects like commons without language codes, use
+      commons.wikimedia. For projects like www.mediawiki.org, you can use that…
+  - name: editor_type
+    type: choice
+    values:
+    - all-editor-types
+    - anonymous
+    - group-bot
+    - name-bot
+    - user
+    description: >-
+      If you want to filter by editor-type, use one of anonymous, group-bot
+      (registered accounts belonging to the bot group), name-bot (registered accounts not
+      belonging to the bot group but having bot-like names) or user (registered account not
+      in bot group nor having bot-like name). If you are interest…
+  - name: page_type
+    type: choice
+    values:
+    - all-page-types
+    - content
+    - non-content
+    description: >-
+      If you want to filter by page-type, use one of content (edits on pages in
+      content namespaces) or non-content (edits on pages in non-content namespaces). If you
+      are interested in edits regardless of their page-type, use all-page-types.
+  - name: granularity
+    type: choice
+    values:
+    - daily
+    - monthly
+    description: >-
+      Time unit for the response data. As of today, supported values are daily and
+      monthly
+  - name: start
+    type: text
+    description: The date of the first day to include, in YYYYMMDD format
+  - name: end
+    type: text
+    description: The date of the last day to include, in YYYYMMDD format
+  folder: Wikimedia/Bytes difference data
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: >-
+      /metrics/bytes-difference/net/aggregate/{{project}}/{{editor_type}}/{{page_type}}/{{granularity}}/{{start}}/{{end}}
+  records: /items
+- key: get_metrics_bytes_difference_net_per_page_project_page_title_edi
+  name: Get the sum of net text bytes difference per page.
+  description: >-
+    Given a Mediawiki project, a page-title prefixed with canonical namespace (for
+    instance 'User:Jimbo_Wales') and a date range, returns a timeseries of bytes
+    difference net sums. You can filter by editors-type (all-editor-types, anonymous,
+    group-bot, name-bot, user). You can choose between daily and monthly granularity as
+    well.
+  params:
+  - name: project
+    type: text
+    description: >-
+      The name of any Wikimedia project formatted like {language code}.{project
+      name}, for example en.wikipedia. You may pass en.wikipedia.org and the .org will be
+      stripped off. For projects like commons without language codes, use
+      commons.wikimedia. For projects like www.mediawiki.org, you can use that…
+  - name: page_title
+    type: text
+    description: >-
+      The page-title to request net bytes-difference for. Should be prefixed with the
+      page canonical namespace.
+  - name: editor_type
+    type: choice
+    values:
+    - all-editor-types
+    - anonymous
+    - group-bot
+    - name-bot
+    - user
+    description: >-
+      If you want to filter by editor-type, use one of anonymous, group-bot
+      (registered accounts belonging to the bot group), name-bot (registered accounts not
+      belonging to the bot group but having bot-like names) or user (registered account not
+      in bot group nor having bot-like name). If you are interest…
+  - name: granularity
+    type: choice
+    values:
+    - daily
+    - monthly
+    description: >-
+      Time unit for the response data. As of today, supported values are daily and
+      monthly
+  - name: start
+    type: text
+    description: The date of the first day to include, in YYYYMMDD format
+  - name: end
+    type: text
+    description: The date of the last day to include, in YYYYMMDD format
+  folder: Wikimedia/Bytes difference data
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: >-
+      /metrics/bytes-difference/net/per-page/{{project}}/{{page_title}}/{{editor_type}}/{{granularity}}/{{start}}/{{end}}
+  records: /items
+- key: get_metrics_edited_pages_aggregate_project_editor_type_page_type
+  name: Get edited-pages counts for a project.
+  description: >-
+    Given a Mediawiki project and a date range, returns a timeseries of its
+    edited-pages counts. You can filter by editor-type (all-editor-types, anonymous,
+    group-bot, name-bot, user), page-type (all-page-types, content or non-content) or
+    activity-level (1..4-edits, 5..24-edits, 25..99-edits, 100..-edits). You can choose
+    between daily and monthly granularity as well.
+  params:
+  - name: project
+    type: text
+    description: >-
+      The name of any Wikimedia project formatted like {language code}.{project
+      name}, for example en.wikipedia. You may pass en.wikipedia.org and the .org will be
+      stripped off. For projects like commons without language codes, use
+      commons.wikimedia. For projects like www.mediawiki.org, you can use that…
+  - name: editor_type
+    type: choice
+    values:
+    - all-editor-types
+    - anonymous
+    - group-bot
+    - name-bot
+    - user
+    description: >-
+      If you want to filter by editor-type, use one of anonymous, group-bot
+      (registered accounts belonging to the bot group), name-bot (registered accounts not
+      belonging to the bot group but having bot-like names) or user (registered account not
+      in bot group nor having bot-like name). If you are interest…
+  - name: page_type
+    type: choice
+    values:
+    - all-page-types
+    - content
+    - non-content
+    description: >-
+      If you want to filter by page-type, use one of content (edited-pages in content
+      namespaces) or non-content (edited-pages in non-content namespaces). If you are
+      interested in edited-pages regardless of their page-type, use all-page-types.
+  - name: activity_level
+    type: choice
+    values:
+    - all-activity-levels
+    - 1..4-edits
+    - 5..24-edits
+    - 25..99-edits
+    - 100..-edits
+    description: >-
+      If you want to filter by activity-level, use one of 1..4-edits, 5..24-edits,
+      25..99-edits or 100..-edits. If you are interested in edited-pages regardless of
+      their activity level, use all-activity-levels.
+  - name: granularity
+    type: choice
+    values:
+    - daily
+    - monthly
+    description: >-
+      The time unit for the response data. As of today, supported values are daily
+      and monthly.
+  - name: start
+    type: text
+    description: The date of the first day to include, in YYYYMMDD format
+  - name: end
+    type: text
+    description: The date of the last day to include, in YYYYMMDD format
+  folder: Wikimedia/Edited pages data
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: >-
+      /metrics/edited-pages/aggregate/{{project}}/{{editor_type}}/{{page_type}}/{{activity_level}}/{{granularity}}/{{start}}/{{end}}
+  records: /items
+- key: get_metrics_edited_pages_new_project_editor_type_page_type_granu
+  name: Get new pages counts for a project.
+  description: >-
+    Given a Mediawiki project and a date range, returns a timeseries of its new
+    pages counts. You can filter by editor type (all-editor-types, anonymous, group-bot,
+    name-bot, user) or page-type (all-page-types, content or non-content). You can
+    choose between daily and monthly granularity as well.
+  params:
+  - name: project
+    type: text
+    description: >-
+      The name of any Wikimedia project formatted like {language code}.{project
+      name}, for example en.wikipedia. You may pass en.wikipedia.org and the .org will be
+      stripped off. For projects like commons without language codes, use
+      commons.wikimedia. For projects like www.mediawiki.org, you can use that…
+  - name: editor_type
+    type: choice
+    values:
+    - all-editor-types
+    - anonymous
+    - group-bot
+    - name-bot
+    - user
+    description: >-
+      If you want to filter by editor-type, use one of anonymous, group-bot
+      (registered accounts belonging to the bot group), name-bot (registered accounts not
+      belonging to the bot group but having bot-like names) or user (registered account not
+      in bot group nor having bot-like name). If you are interest…
+  - name: page_type
+    type: choice
+    values:
+    - all-page-types
+    - content
+    - non-content
+    description: >-
+      If you want to filter by page-type, use one of content (new pages in content
+      namespaces) or non-content (new pages in non-content namespaces). If you are
+      interested in new-articles regardless of their page-type, use all-page-types.
+  - name: granularity
+    type: choice
+    values:
+    - daily
+    - monthly
+    description: >-
+      The time unit for the response data. As of today, supported values are daily
+      and monthly.
+  - name: start
+    type: text
+    description: The date of the first day to include, in YYYYMMDD format
+  - name: end
+    type: text
+    description: The date of the last day to include, in YYYYMMDD format
+  folder: Wikimedia/Edited pages data
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: >-
+      /metrics/edited-pages/new/{{project}}/{{editor_type}}/{{page_type}}/{{granularity}}/{{start}}/{{end}}
+  records: /items
+- key: get_metrics_edited_pages_top_by_absolute_bytes_difference_projec
+  name: Get top 100 edited-pages by absolute bytes-difference.
+  description: >-
+    Given a Mediawiki project and a date (day or month), returns a timeseries of
+    the top 100 edited-pages by absolute bytes-difference. You can filter by
+    editor-type (all-editor-types, anonymous, group-bot, name-bot, user) or page-type
+    (all-page-types, content or non-content).
+  params:
+  - name: project
+    type: text
+    description: >-
+      The name of any Wikimedia project formatted like {language code}.{project
+      name}, for example en.wikipedia. You may pass en.wikipedia.org and the .org will be
+      stripped off. For projects like commons without language codes, use
+      commons.wikimedia. For projects like www.mediawiki.org, you can use that…
+  - name: editor_type
+    type: choice
+    values:
+    - all-editor-types
+    - anonymous
+    - group-bot
+    - name-bot
+    - user
+    description: >-
+      If you want to filter by editor-type, use one of anonymous, group-bot
+      (registered accounts belonging to the bot group), name-bot (registered accounts not
+      belonging to the bot group but having bot-like names) or user (registered account not
+      in bot group nor having bot-like name). If you are interest…
+  - name: page_type
+    type: choice
+    values:
+    - all-page-types
+    - content
+    - non-content
+    description: >-
+      If you want to filter by page-type, use one of content (edits on pages in
+      content namespaces) or non-content (edits on pages in non-content namespaces). If you
+      are interested in edits regardless of their page-type, use all-page-types.
+  - name: year
+    type: text
+    description: The year of the date for which to retrieve top edited-pages, in YYYY format.
+  - name: month
+    type: text
+    description: >-
+      The month of the date for which to retrieve top edited-pages, in MM format. If
+      you want to get the top edited-pages of a whole month, the day parameter should
+      be all-days.
+  - name: day
+    type: text
+    description: >-
+      The day of the date for which to retrieve top edited-pages, in DD format, or
+      all-days for a monthly value.
+  folder: Wikimedia/Edited pages data
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: >-
+      /metrics/edited-pages/top-by-absolute-bytes-difference/{{project}}/{{editor_type}}/{{page_type}}/{{year}}/{{month}}/{{day}}
+  records: /items
+- key: get_metrics_edited_pages_top_by_edits_project_editor_type_page_t
+  name: Get top 100 edited-pages by edits count.
+  description: >-
+    Given a Mediawiki project and a date (day or month), returns a timeseries of
+    the top 100 edited-pages by edits count. You can filter by editor-type
+    (all-editor-types, anonymous, group-bot, name-bot, user) or page-type (all-page-types,
+    content or non-content).
+  params:
+  - name: project
+    type: text
+    description: >-
+      The name of any Wikimedia project formatted like {language code}.{project
+      name}, for example en.wikipedia. You may pass en.wikipedia.org and the .org will be
+      stripped off. For projects like commons without language codes, use
+      commons.wikimedia. For projects like www.mediawiki.org, you can use that…
+  - name: editor_type
+    type: choice
+    values:
+    - all-editor-types
+    - anonymous
+    - group-bot
+    - name-bot
+    - user
+    description: >-
+      If you want to filter by editor-type, use one of anonymous, group-bot
+      (registered accounts belonging to the bot group), name-bot (registered accounts not
+      belonging to the bot group but having bot-like names) or user (registered account not
+      in bot group nor having bot-like name). If you are interest…
+  - name: page_type
+    type: choice
+    values:
+    - all-page-types
+    - content
+    - non-content
+    description: >-
+      If you want to filter by page-type, use one of content (edits on pages in
+      content namespaces) or non-content (edits on pages in non-content namespaces). If you
+      are interested in edits regardless of their page-type, use all-page-types.
+  - name: year
+    type: text
+    description: The year of the date for which to retrieve top edited-pages, in YYYY format.
+  - name: month
+    type: text
+    description: >-
+      The month of the date for which to retrieve top edited-pages, in MM format. If
+      you want to get the top edited-pages of a whole month, the day parameter should
+      be all-days.
+  - name: day
+    type: text
+    description: >-
+      The day of the date for which to retrieve top edited-pages, in DD format, or
+      all-days for a monthly value.
+  folder: Wikimedia/Edited pages data
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: >-
+      /metrics/edited-pages/top-by-edits/{{project}}/{{editor_type}}/{{page_type}}/{{year}}/{{month}}/{{day}}
+  records: /items
+- key: get_metrics_edited_pages_top_by_net_bytes_difference_project_edi
+  name: Get top 100 edited-pages by net bytes-difference.
+  description: >-
+    Given a Mediawiki project and a date (day or month), returns a timeseries of
+    the top 100 edited-pages by net bytes-difference. You can filter by editor-type
+    (all-editor-types, anonymous, group-bot, name-bot, user) or page-type
+    (all-page-types, content or non-content).
+  params:
+  - name: project
+    type: text
+    description: >-
+      The name of any Wikimedia project formatted like {language code}.{project
+      name}, for example en.wikipedia. You may pass en.wikipedia.org and the .org will be
+      stripped off. For projects like commons without language codes, use
+      commons.wikimedia. For projects like www.mediawiki.org, you can use that…
+  - name: editor_type
+    type: choice
+    values:
+    - all-editor-types
+    - anonymous
+    - group-bot
+    - name-bot
+    - user
+    description: >-
+      If you want to filter by editor-type, use one of anonymous, group-bot
+      (registered accounts belonging to the bot group), name-bot (registered accounts not
+      belonging to the bot group but having bot-like names) or user (registered account not
+      in bot group nor having bot-like name). If you are interest…
+  - name: page_type
+    type: choice
+    values:
+    - all-page-types
+    - content
+    - non-content
+    description: >-
+      If you want to filter by page-type, use one of content (edits on pages in
+      content namespaces) or non-content (edits on pages in non-content namespaces). If you
+      are interested in edits regardless of their page-type, use all-page-types.
+  - name: year
+    type: text
+    description: The year of the date for which to retrieve top edited-pages, in YYYY format.
+  - name: month
+    type: text
+    description: >-
+      The month of the date for which to retrieve top edited-pages, in MM format. If
+      you want to get the top edited-pages of a whole month, the day parameter should
+      be all-days.
+  - name: day
+    type: text
+    description: >-
+      The day of the date for which to retrieve top edited-pages, in DD format, or
+      all-days for a monthly value.
+  folder: Wikimedia/Edited pages data
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: >-
+      /metrics/edited-pages/top-by-net-bytes-difference/{{project}}/{{editor_type}}/{{page_type}}/{{year}}/{{month}}/{{day}}
+  records: /items
+- key: get_metrics_editors_aggregate_project_editor_type_page_type_acti
+  name: Get editors counts for a project.
+  description: >-
+    Given a Mediawiki project and a date range, returns a timeseries of its editors
+    counts. You can filter by editory-type (all-editor-types, anonymous, group-bot,
+    name-bot, user), page-type (all-page-types, content or non-content) or
+    activity-level (1..4-edits, 5..24-edits, 25..99-edits or 100..-edits). You can choose
+    between daily and monthly granularity as well.
+  params:
+  - name: project
+    type: text
+    description: >-
+      The name of any Wikimedia project formatted like {language code}.{project
+      name}, for example en.wikipedia. You may pass en.wikipedia.org and the .org will be
+      stripped off. For projects like commons without language codes, use
+      commons.wikimedia. For projects like www.mediawiki.org, you can use that…
+  - name: editor_type
+    type: choice
+    values:
+    - all-editor-types
+    - anonymous
+    - group-bot
+    - name-bot
+    - user
+    description: >-
+      If you want to filter by editor-type, use one of anonymous, group-bot
+      (registered accounts belonging to the bot group), name-bot (registered accounts not
+      belonging to the bot group but having bot-like names) or user (registered account not
+      in bot group nor having bot-like name). If you are interest…
+  - name: page_type
+    type: choice
+    values:
+    - all-page-types
+    - content
+    - non-content
+    description: >-
+      If you want to filter by page-type, use one of content (edits made in content
+      namespaces) or non-content (edits made in non-content namespaces). If you are
+      interested in editors regardless of their page-type, use all-page-types.
+  - name: activity_level
+    type: choice
+    values:
+    - all-activity-levels
+    - 1..4-edits
+    - 5..24-edits
+    - 25..99-edits
+    - 100..-edits
+    description: >-
+      If you want to filter by activity-level, use one of 1..4-edits, 5..24-edits,
+      25..99-edits or 100..-edits. If you are interested in editors regardless of their
+      activity-level, use all-activity-levels.
+  - name: granularity
+    type: choice
+    values:
+    - daily
+    - monthly
+    description: >-
+      The time unit for the response data. As of today, supported values are daily
+      and monthly.
+  - name: start
+    type: text
+    description: The date of the first day to include, in YYYYMMDD format
+  - name: end
+    type: text
+    description: The date of the last day to include, in YYYYMMDD format
+  folder: Wikimedia/Editors data
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: >-
+      /metrics/editors/aggregate/{{project}}/{{editor_type}}/{{page_type}}/{{activity_level}}/{{granularity}}/{{start}}/{{end}}
+  records: /items
+- key: get_metrics_editors_top_by_absolute_bytes_difference_project_edi
+  name: Get top 100 editors by absolute bytes-difference.
+  description: >-
+    Given a Mediawiki project and a date (day or month), returns a timeseries of
+    the top 100 editors by absolute bytes-difference. You can filter by editor-type
+    (all-editor-types, anonymous, group-bot, name-bot, user) or page-type
+    (all-page-types, content or non-content). The user_text returned is either the mediawiki
+    user_text if the user is registered, or null if user is anonymous.
+  params:
+  - name: project
+    type: text
+    description: >-
+      The name of any Wikimedia project formatted like {language code}.{project
+      name}, for example en.wikipedia. You may pass en.wikipedia.org and the .org will be
+      stripped off. For projects like commons without language codes, use
+      commons.wikimedia. For projects like www.mediawiki.org, you can use that…
+  - name: editor_type
+    type: choice
+    values:
+    - all-editor-types
+    - anonymous
+    - group-bot
+    - name-bot
+    - user
+    description: >-
+      If you want to filter by editor-type, use one of anonymous, group-bot
+      (registered accounts belonging to the bot group), name-bot (registered accounts not
+      belonging to the bot group but having bot-like names) or user (registered account not
+      in bot group nor having bot-like name). If you are interest…
+  - name: page_type
+    type: choice
+    values:
+    - all-page-types
+    - content
+    - non-content
+    description: >-
+      If you want to filter by page-type, use one of content (edits on pages in
+      content namespaces) or non-content (edits on pages in non-content namespaces). If you
+      are interested in edits regardless of their page-type, use all-page-types.
+  - name: year
+    type: text
+    description: The year of the date for which to retrieve top editors, in YYYY format.
+  - name: month
+    type: text
+    description: >-
+      The month of the date for which to retrieve top editors, in MM format. If you
+      want to get the top editors of a whole month, the day parameter should be all-days.
+  - name: day
+    type: text
+    description: >-
+      The day of the date for which to retrieve top editors, in DD format, or
+      all-days for a monthly value.
+  folder: Wikimedia/Editors data
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: >-
+      /metrics/editors/top-by-absolute-bytes-difference/{{project}}/{{editor_type}}/{{page_type}}/{{year}}/{{month}}/{{day}}
+  records: /items
+- key: get_metrics_editors_top_by_edits_project_editor_type_page_type_y
+  name: Get top 100 editors by edits count.
+  description: >-
+    Given a Mediawiki project and a date (day or month), returns a timeseries of
+    the top 100 editors by edits count. You can filter by editor-type
+    (all-editor-types, anonymous, group-bot, name-bot, user) or page-type (all-page-types, content or
+    non-content). The user_text returned is either the mediawiki user_text if the
+    user is registered, or null if user is anonymous.
+  params:
+  - name: project
+    type: text
+    description: >-
+      The name of any Wikimedia project formatted like {language code}.{project
+      name}, for example en.wikipedia. You may pass en.wikipedia.org and the .org will be
+      stripped off. For projects like commons without language codes, use
+      commons.wikimedia. For projects like www.mediawiki.org, you can use that…
+  - name: editor_type
+    type: choice
+    values:
+    - all-editor-types
+    - anonymous
+    - group-bot
+    - name-bot
+    - user
+    description: >-
+      If you want to filter by editor-type, use one of anonymous, group-bot
+      (registered accounts belonging to the bot group), name-bot (registered accounts not
+      belonging to the bot group but having bot-like names) or user (registered account not
+      in bot group nor having bot-like name). If you are interest…
+  - name: page_type
+    type: choice
+    values:
+    - all-page-types
+    - content
+    - non-content
+    description: >-
+      If you want to filter by page-type, use one of content (edits on pages in
+      content namespaces) or non-content (edits on pages in non-content namespaces). If you
+      are interested in edits regardless of their page-type, use all-page-types.
+  - name: year
+    type: text
+    description: The year of the date for which to retrieve top editors, in YYYY format.
+  - name: month
+    type: text
+    description: >-
+      The month of the date for which to retrieve top editors, in MM format. If you
+      want to get the top editors of a whole month, the day parameter should be all-days.
+  - name: day
+    type: text
+    description: >-
+      The day of the date for which to retrieve top editors, in DD format, or
+      all-days for a monthly value.
+  folder: Wikimedia/Editors data
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: >-
+      /metrics/editors/top-by-edits/{{project}}/{{editor_type}}/{{page_type}}/{{year}}/{{month}}/{{day}}
+  records: /items
+- key: get_metrics_editors_top_by_net_bytes_difference_project_editor_t
+  name: Get top 100 editors by net bytes-difference.
+  description: >-
+    Given a Mediawiki project and a date (day or month), returns a timeseries of
+    the top 100 editors by net bytes-difference. You can filter by editor-type
+    (all-editor-types, anonymous, group-bot, name-bot, user) or page-type (all-page-types,
+    content or non-content). The user_text returned is either the mediawiki user_text
+    if the user is registered, or "Anonymous Editor" if user is anonymous.
+  params:
+  - name: project
+    type: text
+    description: >-
+      The name of any Wikimedia project formatted like {language code}.{project
+      name}, for example en.wikipedia. You may pass en.wikipedia.org and the .org will be
+      stripped off. For projects like commons without language codes, use
+      commons.wikimedia. For projects like www.mediawiki.org, you can use that…
+  - name: editor_type
+    type: choice
+    values:
+    - all-editor-types
+    - anonymous
+    - group-bot
+    - name-bot
+    - user
+    description: >-
+      If you want to filter by editor-type, use one of anonymous, group-bot
+      (registered accounts belonging to the bot group), name-bot (registered accounts not
+      belonging to the bot group but having bot-like names) or user (registered account not
+      in bot group nor having bot-like name). If you are interest…
+  - name: page_type
+    type: choice
+    values:
+    - all-page-types
+    - content
+    - non-content
+    description: >-
+      If you want to filter by page-type, use one of content (edits on pages in
+      content namespaces) or non-content (edits on pages in non-content namespaces). If you
+      are interested in edits regardless of their page-type, use all-page-types.
+  - name: year
+    type: text
+    description: The year of the date for which to retrieve top editors, in YYYY format.
+  - name: month
+    type: text
+    description: >-
+      The month of the date for which to retrieve top editors, in MM format. If you
+      want to get the top editors of a whole month, the day parameter should be all-days.
+  - name: day
+    type: text
+    description: >-
+      The day of the date for which to retrieve top editors, in DD format, or
+      all-days for a monthly value.
+  folder: Wikimedia/Editors data
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: >-
+      /metrics/editors/top-by-net-bytes-difference/{{project}}/{{editor_type}}/{{page_type}}/{{year}}/{{month}}/{{day}}
+  records: /items
+- key: get_metrics_edits_aggregate_project_editor_type_page_type_granul
+  name: Get edits counts for a project.
+  description: >-
+    Given a Mediawiki project and a date range, returns a timeseries of edits
+    counts. You can filter by editors-type (all-editor-types, anonymous, bot, registered)
+    and page-type (all-page-types, content or non-content). You can choose between
+    daily and monthly granularity as well.
+  params:
+  - name: project
+    type: text
+    description: >-
+      The name of any Wikimedia project formatted like {language code}.{project
+      name}, for example en.wikipedia. You may pass en.wikipedia.org and the .org will be
+      stripped off. For projects like commons without language codes, use
+      commons.wikimedia. For projects like www.mediawiki.org, you can use that…
+  - name: editor_type
+    type: choice
+    values:
+    - all-editor-types
+    - anonymous
+    - group-bot
+    - name-bot
+    - user
+    description: >-
+      If you want to filter by editor-type, use one of anonymous, group-bot
+      (registered accounts belonging to the bot group), name-bot (registered accounts not
+      belonging to the bot group but having bot-like names) or user (registered account not
+      in bot group nor having bot-like name). If you are interest…
+  - name: page_type
+    type: choice
+    values:
+    - all-page-types
+    - content
+    - non-content
+    description: >-
+      If you want to filter by page-type, use one of content (edits on pages in
+      content namespaces) or non-content (edits on pages in non-content namespaces). If you
+      are interested in edits regardless of their page-type, use all-page-types.
+  - name: granularity
+    type: choice
+    values:
+    - daily
+    - monthly
+    description: >-
+      The time unit for the response data. As of today, supported values are daily
+      and monthly.
+  - name: start
+    type: text
+    description: The date of the first day to include, in YYYYMMDD format
+  - name: end
+    type: text
+    description: The date of the last day to include, in YYYYMMDD format
+  folder: Wikimedia/Edits data
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: >-
+      /metrics/edits/aggregate/{{project}}/{{editor_type}}/{{page_type}}/{{granularity}}/{{start}}/{{end}}
+  records: /items
+- key: get_metrics_edits_per_page_project_page_title_editor_type_granul
+  name: Get edit counts for a page in a project.
+  description: >-
+    Given a Mediawiki project, a page-title prefixed with its canonical namespace
+    (for instance 'User:Jimbo_Wales') and a date range, returns a timeseries of edit
+    counts. You can filter by editors-type (all-editor-types, anonymous, group-bot,
+    name-bot, user). You can choose between daily and monthly granularity as well.
+  params:
+  - name: project
+    type: text
+    description: >-
+      The name of any Wikimedia project formatted like {language code}.{project
+      name}, for example en.wikipedia. You may pass en.wikipedia.org and the .org will be
+      stripped off. For projects like commons without language codes, use
+      commons.wikimedia. For projects like www.mediawiki.org, you can use that…
+  - name: page_title
+    type: text
+    description: >-
+      The page-title to request edits for. It should be prefixed with canonical
+      namespace. Spaces will be converted to underscores.
+  - name: editor_type
+    type: choice
+    values:
+    - all-editor-types
+    - anonymous
+    - group-bot
+    - name-bot
+    - user
+    description: >-
+      If you want to filter by editor-type, use one of anonymous, group-bot
+      (registered accounts belonging to the bot group), name-bot (registered accounts not
+      belonging to the bot group but having bot-like names) or user (registered account not
+      in bot group nor having bot-like name). If you are interest…
+  - name: granularity
+    type: choice
+    values:
+    - daily
+    - monthly
+    description: >-
+      Time unit for the response data. As of today, supported values are daily and
+      monthly
+  - name: start
+    type: text
+    description: The date of the first day to include, in YYYYMMDD format
+  - name: end
+    type: text
+    description: The date of the last day to include, in YYYYMMDD format
+  folder: Wikimedia/Edits data
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: >-
+      /metrics/edits/per-page/{{project}}/{{page_title}}/{{editor_type}}/{{granularity}}/{{start}}/{{end}}
+  records: /items
+- key: get_metrics_legacy_pagecounts_aggregate_project_access_site_gran
+  name: get_metrics_legacy_pagecounts_aggregate_project_access_site_gran
+  description: >-
+    Given a project and a date range, returns a timeseries of pagecounts. You can
+    filter by access site (mobile or desktop) and you can choose between monthly,
+    daily and hourly granularity as well.
+  params:
+  - name: project
+    type: text
+    description: >-
+      The name of any Wikimedia project formatted like {language code}.{project
+      name}, for example en.wikipedia. You may pass en.wikipedia.org and the .org will be
+      stripped off. For projects like commons without language codes, use
+      commons.wikimedia.
+  - name: access_site
+    type: choice
+    values:
+    - all-sites
+    - desktop-site
+    - mobile-site
+    description: >-
+      If you want to filter by access site, use one of desktop-site or mobile-site.
+      If you are interested in pagecounts regardless of access site use all-sites.
+  - name: granularity
+    type: choice
+    values:
+    - hourly
+    - daily
+    - monthly
+    description: >-
+      The time unit for the response data. As of today, the supported granularities
+      for this endpoint are hourly, daily and monthly.
+  - name: start
+    type: text
+    description: The timestamp of the first hour/day/month to include, in YYYYMMDDHH format.
+  - name: end
+    type: text
+    description: >-
+      The timestamp of the last hour/day/month to include, in YYYYMMDDHH format. In
+      hourly and daily granularities this value is inclusive, in the monthly granularity
+      this value is exclusive.
+  folder: Wikimedia/Legacy data
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: >-
+      /metrics/legacy/pagecounts/aggregate/{{project}}/{{access_site}}/{{granularity}}/{{start}}/{{end}}
+  records: /items
+- key: get_metrics_pageviews_aggregate_project_access_agent_granularity
+  name: Get pageview counts for a project.
+  description: >-
+    Given a date range, returns a timeseries of pageview counts. You can filter by
+    project, access method and/or agent type. You can choose between daily and hourly
+    granularity as well.
+  params:
+  - name: project
+    type: text
+    description: >-
+      If you want to filter by project, use the domain of any Wikimedia project, for
+      example 'en.wikipedia.org', 'www.mediawiki.org' or 'commons.wikimedia.org'. If
+      you are interested in all pageviews regardless of project, use all-projects.
+  - name: access
+    type: choice
+    values:
+    - all-access
+    - desktop
+    - mobile-app
+    - mobile-web
+    description: >-
+      If you want to filter by access method, use one of desktop, mobile-app or
+      mobile-web. If you are interested in pageviews regardless of access method, use
+      all-access.
+  - name: agent
+    type: choice
+    values:
+    - all-agents
+    - user
+    - spider
+    description: >-
+      If you want to filter by agent type, use one of user or spider. If you are
+      interested in pageviews regardless of agent type, use all-agents.
+  - name: granularity
+    type: choice
+    values:
+    - hourly
+    - daily
+    - monthly
+    description: >-
+      The time unit for the response data. As of today, the supported granularities
+      for this endpoint are hourly, daily, and monthly.
+  - name: start
+    type: text
+    description: The timestamp of the first hour/day/month to include, in YYYYMMDDHH format
+  - name: end
+    type: text
+    description: The timestamp of the last hour/day/month to include, in YYYYMMDDHH format
+  folder: Wikimedia/Pageviews data
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: >-
+      /metrics/pageviews/aggregate/{{project}}/{{access}}/{{agent}}/{{granularity}}/{{start}}/{{end}}
+  records: /items
+- key: get_metrics_pageviews_per_article_project_access_agent_article_g
+  name: Get pageview counts for a page.
+  description: >-
+    Given a Mediawiki article and a date range, returns a daily timeseries of its
+    pageview counts. You can also filter by access method and/or agent type.
+  params:
+  - name: project
+    type: text
+    description: >-
+      If you want to filter by project, use the domain of any Wikimedia project, for
+      example 'en.wikipedia.org', 'www.mediawiki.org' or 'commons.wikimedia.org'.
+  - name: access
+    type: choice
+    values:
+    - all-access
+    - desktop
+    - mobile-app
+    - mobile-web
+    description: >-
+      If you want to filter by access method, use one of desktop, mobile-app or
+      mobile-web. If you are interested in pageviews regardless of access method, use
+      all-access.
+  - name: agent
+    type: choice
+    values:
+    - all-agents
+    - user
+    - spider
+    - bot
+    description: >-
+      If you want to filter by agent type, use one of user, bot or spider. If you are
+      interested in pageviews regardless of agent type, use all-agents.
+  - name: article
+    type: text
+    description: "'The title of any article in the specified project. Any spaces should be replaced with underscores. It also should be URI-encoded, so that non-URI-safe characters like %, / or ? are accepted. Example: Are_You_the_One%3F'."
+  - name: granularity
+    type: choice
+    values:
+    - daily
+    - monthly
+    description: >-
+      The time unit for the response data. As of today, the only supported
+      granularity for this endpoint is daily and monthly.
+  - name: start
+    type: text
+    description: The date of the first day to include, in YYYYMMDD or YYYYMMDDHH format
+  - name: end
+    type: text
+    description: The date of the last day to include, in YYYYMMDD or YYYYMMDDHH format
+  folder: Wikimedia/Pageviews data
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: >-
+      /metrics/pageviews/per-article/{{project}}/{{access}}/{{agent}}/{{article}}/{{granularity}}/{{start}}/{{end}}
+  records: /items
+- key: get_metrics_pageviews_top_by_country_project_access_year_month
+  name: Get pageviews by country and access method.
+  description: "Lists the pageviews to this project, split by country of origin for a given month. Because of privacy reasons, pageviews are given in a bucketed format, and countries with less than 100 views do not get reported. Stability: [experimental](https://www.mediawiki.org/wiki/API_versioning#Experimental) - Rate limit: 100 req/s - License: Data accessible via this endpoint is available under the [CC0 1.0 license](https://creativecommons.org/publicdomain/zero/1.0/)."
+  params:
+  - name: project
+    type: text
+    description: >-
+      If you want to filter by project, use the domain of any Wikimedia project, for
+      example 'en.wikipedia.org', 'www.mediawiki.org' or 'commons.wikimedia.org'.
+  - name: access
+    type: choice
+    values:
+    - all-access
+    - desktop
+    - mobile-app
+    - mobile-web
+    description: >-
+      If you want to filter by access method, use one of desktop, mobile-app or
+      mobile-web. If you are interested in pageviews regardless of access method, use
+      all-access.
+  - name: year
+    type: text
+    description: The year of the date for which to retrieve top countries, in YYYY format.
+  - name: month
+    type: text
+    description: The month of the date for which to retrieve top countries, in MM format.
+  folder: Wikimedia/Pageviews data
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: /metrics/pageviews/top-by-country/{{project}}/{{access}}/{{year}}/{{month}}
+  records: /items
+- key: get_metrics_pageviews_top_project_access_year_month_day
+  name: Get the most viewed articles for a project.
+  description: >-
+    Lists the 1000 most viewed articles for a given project and timespan (month or
+    day). You can filter by access method.
+  params:
+  - name: project
+    type: text
+    description: >-
+      If you want to filter by project, use the domain of any Wikimedia project, for
+      example 'en.wikipedia.org', 'www.mediawiki.org' or 'commons.wikimedia.org'.
+  - name: access
+    type: choice
+    values:
+    - all-access
+    - desktop
+    - mobile-app
+    - mobile-web
+    description: >-
+      If you want to filter by access method, use one of desktop, mobile-app or
+      mobile-web. If you are interested in pageviews regardless of access method, use
+      all-access.
+  - name: year
+    type: text
+    description: The year of the date for which to retrieve top articles, in YYYY format.
+  - name: month
+    type: text
+    description: >-
+      The month of the date for which to retrieve top articles, in MM format. If you
+      want to get the top articles of a whole month, the day parameter should be
+      all-days.
+  - name: day
+    type: text
+    description: The day of the date for which to retrieve top articles, in DD format.
+  folder: Wikimedia/Pageviews data
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: /metrics/pageviews/top/{{project}}/{{access}}/{{year}}/{{month}}/{{day}}
+  records: /items
+- key: get_metrics_registered_users_new_project_granularity_start_end
+  name: Get newly registered users counts for a project.
+  description: >-
+    Given a Mediawiki project and a date range, returns a timeseries of its newly
+    registered users counts. You can choose between daily and monthly granularity. The
+    newly registered users value is computed with self-created users only, not
+    auto-login created ones.
+  params:
+  - name: project
+    type: text
+    description: >-
+      The name of any Wikimedia project formatted like {language code}.{project
+      name}, for example en.wikipedia. You may pass en.wikipedia.org and the .org will be
+      stripped off. For projects like commons without language codes, use
+      commons.wikimedia. For projects like www.mediawiki.org, you can use that…
+  - name: granularity
+    type: choice
+    values:
+    - daily
+    - monthly
+    description: >-
+      The time unit for the response data. As of today, supported values are daily
+      and monthly.
+  - name: start
+    type: text
+    description: The date of the first day to include, in YYYYMMDD format
+  - name: end
+    type: text
+    description: The date of the last day to include, in YYYYMMDD format
+  folder: Wikimedia/Registered users data
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: /metrics/registered-users/new/{{project}}/{{granularity}}/{{start}}/{{end}}
+  records: /items
+- key: get_metrics_unique_devices_project_access_site_granularity_start
+  name: Get unique devices count per project
+  description: >-
+    Given a project and a date range, returns a timeseries of unique devices
+    counts. You need to specify a project, and can filter by accessed site (mobile or
+    desktop). You can choose between daily and hourly granularity as well.
+  params:
+  - name: project
+    type: text
+    description: >-
+      If you want to filter by project, use the domain of any Wikimedia project, for
+      example 'en.wikipedia.org', 'www.mediawiki.org' or 'commons.wikimedia.org'.
+  - name: access_site
+    type: choice
+    values:
+    - all-sites
+    - desktop-site
+    - mobile-site
+    description: >-
+      If you want to filter by accessed site, use one of desktop-site or mobile-site.
+      If you are interested in unique devices regardless of accessed site, use or
+      all-sites.
+  - name: granularity
+    type: choice
+    values:
+    - daily
+    - monthly
+    description: >-
+      The time unit for the response data. As of today, the supported granularities
+      for this endpoint are daily and monthly.
+  - name: start
+    type: text
+    description: The timestamp of the first day/month to include, in YYYYMMDD format
+  - name: end
+    type: text
+    description: The timestamp of the last day/month to include, in YYYYMMDD format
+  folder: Wikimedia/Unique devices data
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: >-
+      /metrics/unique-devices/{{project}}/{{access_site}}/{{granularity}}/{{start}}/{{end}}
+  records: /items
+- key: get_transform_list_languagepairs
+  name: Lists the language pairs supported by the back-end
+  description: Fetches the list of language pairs the back-end service can translate
+  folder: Wikimedia/Transform
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: /transform/list/languagepairs/
+- key: get_transform_list_pair_from_to
+  name: Lists the tools available for a language pair
+  description: Fetches the list of tools that are available for the given pair of languages.
+  params:
+  - name: from
+    type: text
+    description: The source language code
+  - name: to
+    type: text
+    description: The target language code
+  folder: Wikimedia/Transform
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: /transform/list/pair/{{from}}/{{to}}/
+  records: /tools
+- key: get_transform_list_tool_tool
+  name: Lists the tools and language pairs available for the given tool category
+  description: Fetches the list of tools and all of the language pairs it can translate
+  params:
+  - name: tool
+    type: choice
+    values:
+    - mt
+    - dictionary
+    description: The tool category to list tools and language pairs for
+  folder: Wikimedia/Transform
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: /transform/list/tool/{{tool}}
+- key: get_transform_list_tool_tool_from
+  name: >-
+    Lists the tools and language pairs available for the given tool category
+    (get_transform_list_tool_tool_from)
+  description: Fetches the list of tools and all of the language pairs it can translate
+  params:
+  - name: tool
+    type: choice
+    values:
+    - mt
+    - dictionary
+    description: The tool category to list tools and language pairs for
+  - name: from
+    type: text
+    description: The source language code
+  folder: Wikimedia/Transform
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: /transform/list/tool/{{tool}}/{{from}}
+- key: get_transform_list_tool_tool_from_to
+  name: >-
+    Lists the tools and language pairs available for the given tool category
+    (get_transform_list_tool_tool_from_to)
+  description: Fetches the list of tools and all of the language pairs it can translate
+  params:
+  - name: tool
+    type: choice
+    values:
+    - mt
+    - dictionary
+    description: The tool category to list tools and language pairs for
+  - name: from
+    type: text
+    description: The source language code
+  - name: to
+    type: text
+    description: The target language code
+  folder: Wikimedia/Transform
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: /transform/list/tool/{{tool}}/{{from}}/{{to}}
+- key: get_transform_word_from_from_lang_to_to_lang_word
+  name: Fetch the dictionary meaning of a word
+  description: >-
+    Fetches the dictionary meaning of a word from a language and displays it in the
+    target language.
+  params:
+  - name: from_lang
+    type: text
+    description: The source language code
+  - name: to_lang
+    type: text
+    description: The target language code
+  - name: word
+    type: text
+    description: The word to lookup
+  folder: Wikimedia/Transform
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: /transform/word/from/{{from_lang}}/to/{{to_lang}}/{{word}}
+- key: get_transform_word_from_from_lang_to_to_lang_word_provider
+  name: >-
+    Fetch the dictionary meaning of a word
+    (get_transform_word_from_from_lang_to_to_lang_word_provider)
+  description: >-
+    Fetches the dictionary meaning of a word from a language and displays it in the
+    target language.
+  params:
+  - name: from_lang
+    type: text
+    description: The source language code
+  - name: to_lang
+    type: text
+    description: The target language code
+  - name: word
+    type: text
+    description: The word to lookup
+  - name: provider
+    type: choice
+    values:
+    - JsonDict
+    - Dictd
+    description: The dictionary provider id
+  folder: Wikimedia/Transform
+  connector: wikimedia_org
+  kind: http
+  request:
+    method: get
+    path: /transform/word/from/{{from_lang}}/to/{{to_lang}}/{{word}}/{{provider}}

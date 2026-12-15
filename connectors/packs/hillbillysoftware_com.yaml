@@ -1,0 +1,823 @@
+key: hillbillysoftware_com
+name: hillbillysoftware.com
+version: "0.1.0"
+connectors:
+- name: hillbillysoftware_com
+  kind: rest
+  host: api.hillbillysoftware.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: actor_get
+  name: Returns data on queried actor/actress. Result set limited to 5 records
+  params:
+  - name: accesstoken
+    type: text
+  - name: query
+    type: text
+  folder: shinobiapi/Cast & Crew (Cast & Crew in Movies & Television Shows)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Actors/Search/{{accesstoken}}/{{query}}
+- key: add_actor_post
+  name: Add new actor or actress to database
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AccessToken, Bio, BirthYear, DeathYear, Gender, Name, PopularityIndex, ProfileImage."
+  folder: shinobiapi/Cast & Crew (Cast & Crew in Movies & Television Shows)
+  connector: hillbillysoftware_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /AddActor
+    body: "{{body}}"
+- key: add_tvshow_post
+  name: Add new show to database
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AccessToken, EpisodeCount, EpisodeRuntime, Genres, ImdbID, PremierYear, Seasons, ShowImage, ShowStatus, Synopsis, Title."
+  folder: shinobiapi/Television (Shows, Episodes, & Statuses)
+  connector: hillbillysoftware_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /AddTVShow
+    body: "{{body}}"
+- key: aliases_by_id_get
+  name: Get known aliases for Movies or Television shows from passed imdbID
+  params:
+  - name: access_token
+    type: text
+  - name: imdb_id
+    type: text
+  folder: shinobiapi/Aliases (Movie & Television Show Aliases)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Aliases/ByID/{{access_token}}/{{imdb_id}}
+- key: aliases_get
+  name: Get known aliases for Movies or Television shows
+  params:
+  - name: access_token
+    type: text
+  - name: title
+    type: text
+    description: Title of movie or television show
+  folder: shinobiapi/Aliases (Movie & Television Show Aliases)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Aliases/ByName/{{access_token}}/{{title}}
+- key: awardsby_winner_get
+  name: Gets all awards by nominiee
+  params:
+  - name: access_token
+    type: text
+  - name: nominee
+    type: text
+  folder: shinobiapi/Awards (Television & Movies)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Awards/ByWinner/{{access_token}}/{{nominee}}
+- key: awards_get
+  name: Gets all awards for requested year
+  params:
+  - name: year
+    type: text
+  folder: shinobiapi/Awards (Television & Movies)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Awards/ByYear/{{year}}
+- key: schedule_by_date_get
+  name: Gets TV Schedule for selected data
+  params:
+  - name: access_token
+    type: text
+  - name: date
+    type: text
+    description: date format year-month-day
+  - name: country
+    type: text
+    description: US / CA / NL / BE / DE / GB or FR
+  folder: shinobiapi/Calendar (Television Show Schedules)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Calendar/ByDate/{{access_token}}/{{date}}/{{country}}
+- key: calendar_countries_get
+  name: Returns list of available countries in calendar database
+  params:
+  - name: access_token
+    type: text
+  folder: shinobiapi/Calendar (Television Show Schedules)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Calendar/Countries/{{access_token}}
+- key: calendar_networks_get
+  name: Gets a list of available networks
+  params:
+  - name: access_token
+    type: text
+  folder: shinobiapi/Calendar (Television Show Schedules)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Calendar/Networks/{{access_token}}
+- key: calendar_show_seasons_get
+  name: Returns list of seasons available in the calendar for show
+  params:
+  - name: access_token
+    type: text
+  - name: name
+    type: text
+  folder: shinobiapi/Calendar (Television Show Schedules)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Calendar/Seasons/{{access_token}}/{{name}}
+- key: calendarby_showname_season_get
+  name: Get Calendar by showname and season
+  params:
+  - name: access_token
+    type: text
+  - name: name
+    type: text
+  - name: season
+    type: text
+  folder: shinobiapi/Calendar (Television Show Schedules)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Calendar/Show/Season/{{access_token}}/{{name}}/{{season}}
+- key: calendar_by_show_name_get
+  name: Will return show schedule for queried showname and year
+  params:
+  - name: access_token
+    type: text
+  - name: name
+    type: text
+  - name: year
+    type: text
+  folder: shinobiapi/Calendar (Television Show Schedules)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Calendar/Show/{{access_token}}/{{name}}/{{year}}
+- key: calendar_today_get
+  name: Will return show schedule for today for all countries in database
+  params:
+  - name: access_token
+    type: text
+  folder: shinobiapi/Calendar (Television Show Schedules)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Calendar/Today/{{access_token}}
+- key: actor_in_shows_get
+  name: Returns all shows queried actor/actress is or has been in
+  params:
+  - name: access_token
+    type: text
+  - name: actor
+    type: text
+    description: Part of, or full name of actor
+  folder: shinobiapi/Cast & Crew (Cast & Crew in Movies & Television Shows)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Cast/ActorBySearch/{{access_token}}/{{actor}}
+- key: cast_by_actor_get
+  name: Returns list of show actor is appearing in
+  params:
+  - name: access_token
+    type: text
+  - name: actor
+    type: text
+    description: Full name of actor
+  folder: shinobiapi/Cast & Crew (Cast & Crew in Movies & Television Shows)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Cast/ByActor/{{access_token}}/{{actor}}
+- key: actors_in_tvshow_get
+  name: Returns all actors in queried tvshow
+  params:
+  - name: accesstoken
+    type: text
+  - name: show_name
+    type: text
+  folder: shinobiapi/Cast & Crew (Cast & Crew in Movies & Television Shows)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Cast/ByTVShow/{{accesstoken}}/{{show_name}}
+- key: crew_by_id_get
+  name: Get crew list by ID
+  params:
+  - name: access_token
+    type: text
+  - name: id
+    type: text
+    description: IMDBID, TVmazeID, or TVDBID
+  folder: shinobiapi/Cast & Crew (Cast & Crew in Movies & Television Shows)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Crew/ByID/{{access_token}}/{{id}}
+- key: crew_by_person_get
+  name: Gets list of productions searched person is/was involved in.
+  params:
+  - name: access_token
+    type: text
+  - name: person_name
+    type: text
+  folder: shinobiapi/Cast & Crew (Cast & Crew in Movies & Television Shows)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Crew/ByPerson/{{access_token}}/{{person_name}}
+- key: crewby_showname_get
+  name: Get crew list by showname
+  params:
+  - name: access_token
+    type: text
+  - name: show_name
+    type: text
+    description: Full exact showname
+  folder: shinobiapi/Cast & Crew (Cast & Crew in Movies & Television Shows)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Crew/ByShowName/{{access_token}}/{{show_name}}
+- key: crew_get
+  name: Returns crew for queried show.
+  params:
+  - name: access_token
+    type: text
+  - name: phrase
+    type: text
+    description: Part of, or full showname to search for
+  folder: shinobiapi/Cast & Crew (Cast & Crew in Movies & Television Shows)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Crew/Search/{{access_token}}/{{phrase}}
+- key: episodes_by_id_get
+  name: Gets all episodes for selected ID
+  params:
+  - name: access_token
+    type: text
+  - name: id
+    type: text
+    description: imdbID
+  folder: shinobiapi/Television (Shows, Episodes, & Statuses)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Episodes/ByID/{{access_token}}/{{id}}
+- key: episodes_by_season_get
+  name: Gets list of episodes for specified imdbID and Season number
+  params:
+  - name: access_token
+    type: text
+  - name: id
+    type: text
+    description: imdbID
+  - name: season
+    type: text
+    description: Season number
+  folder: shinobiapi/Television (Shows, Episodes, & Statuses)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Episodes/BySeason/{{access_token}}/{{id}}/{{season}}
+- key: episodes_get
+  name: Gets all episodes for selected show
+  params:
+  - name: access_token
+    type: text
+  - name: showname
+    type: text
+  folder: shinobiapi/Television (Shows, Episodes, & Statuses)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Episodes/ByShowName/{{access_token}}/{{showname}}
+- key: episodes_last_available_seasonby_name_get
+  name: Gets latest season number based on show name
+  params:
+  - name: access_token
+    type: text
+  - name: name
+    type: text
+  folder: shinobiapi/Television (Shows, Episodes, & Statuses)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Episodes/LatestSeason/Show/{{access_token}}/{{name}}
+- key: episodes_last_available_season_get
+  name: Returns last available season number in database, based on passed imdbID
+  params:
+  - name: access_token
+    type: text
+  - name: id
+    type: text
+    description: imdbID
+  folder: shinobiapi/Television (Shows, Episodes, & Statuses)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Episodes/LatestSeason/{{access_token}}/{{id}}
+- key: episodes_season_count_get
+  name: Returns number of available seasons and episodes
+  params:
+  - name: access_token
+    type: text
+  - name: id
+    type: text
+    description: imdbID
+  folder: shinobiapi/Television (Shows, Episodes, & Statuses)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Episodes/SeasonCount/{{access_token}}/{{id}}
+- key: get_imdbid_get_async
+  name: >-
+    Gets list of avaiable IMDB ids from Movies and TV Show databases, you can use
+    those to query other end points that need ID's
+  params:
+  - name: access_token
+    type: text
+  - name: query
+    type: text
+  folder: shinobiapi/Miscellaneous (Conversion & other Utilities)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /GetIMDBid/ByID/{{access_token}}/{{query}}
+- key: images_get
+  name: Get images available for movie/tv show with passed imdbID
+  params:
+  - name: access_token
+    type: text
+  - name: imdb_id
+    type: text
+  folder: shinobiapi/Images (Movie & Television Show Images)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Images/ByID/{{access_token}}/{{imdb_id}}
+- key: image_search_get
+  name: Get images available for movie/tv show with passed query
+  params:
+  - name: accesstoken
+    type: text
+  - name: query
+    type: text
+    description: Name or part of name from Movie or Show
+  - name: strictmatch
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: shinobiapi/Images (Movie & Television Show Images)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Images/Search/{{accesstoken}}/{{query}}
+    query:
+      Strictmatch: "{{strictmatch}}"
+- key: magnets_by_date_get_async
+  name: >-
+    Gets available magnet hashes on passed date (yyyy-mm-dd). Feature not available
+    on free plan, please donate to be able to use this feature.
+  params:
+  - name: access_token
+    type: text
+  - name: date
+    type: text
+  folder: shinobiapi/Magnets (Magnet hashes of Movies & Television Shows)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Magnets/ByDate/{{access_token}}/{{date}}
+- key: magnets_byimdb_id_get_async
+  name: >-
+    Returns list of magnet hashes for passed IMDBID. Feature not available on free
+    plan, please donate to be able to use this feature.
+  params:
+  - name: access_token
+    type: text
+  - name: imdb_id
+    type: text
+    description: ID with or without tt prefix
+  folder: shinobiapi/Magnets (Magnet hashes of Movies & Television Shows)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Magnets/ByIMDB/{{access_token}}/{{imdb_id}}
+- key: magnets_movie_by_id_get_async
+  name: >-
+    Try and find magnet links for queried movie. Feature not available on free
+    plan, please donate to be able to use this feature
+  params:
+  - name: access_token
+    type: text
+  - name: query
+    type: text
+    description: Name or part of name of movie or tv show
+  folder: shinobiapi/Magnets (Magnet hashes of Movies & Television Shows)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Magnets/Search/{{access_token}}/{{query}}
+- key: tvshowsearch_get
+  name: >-
+    Returns results based on query, Feature not available on free plan, please
+    donate to be able to use this feature.
+  params:
+  - name: access_token
+    type: text
+  - name: tvshow
+    type: text
+  folder: shinobiapi/Magnets (Magnet hashes of Movies & Television Shows)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Magnets/TVShow/{{access_token}}/{{tvshow}}
+- key: movie_id_get
+  name: MovieID_Get
+  params:
+  - name: accesstoken
+    type: text
+  - name: imdb_id
+    type: text
+  folder: shinobiapi/Movies (Movies, Documentaries, & made for Television Movies)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Movie/ByID/{{accesstoken}}/{{imdb_id}}
+- key: movie_search_get_async
+  name: Searches for movies, result set limited to 5 records
+  params:
+  - name: access_token
+    type: text
+  - name: query
+    type: text
+  folder: shinobiapi/Movies (Movies, Documentaries, & made for Television Movies)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Movie/Search/{{access_token}}/{{query}}
+- key: music_album_art_get
+  name: Returns Albumart for passed AlbumID
+  params:
+  - name: access_token
+    type: text
+  - name: album_id
+    type: text
+  folder: shinobiapi/Music (Artists ,Bands, Tracks, AlbumArt, CoverArt, & Videos)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Music/Albums/Art/{{access_token}}/{{album_id}}
+- key: music_cdcovers_get
+  name: Gets CD art for passed MusicBrainzID
+  params:
+  - name: access_token
+    type: text
+  - name: mbid
+    type: text
+    description: MusicBrainzID
+  folder: shinobiapi/Music (Artists ,Bands, Tracks, AlbumArt, CoverArt, & Videos)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Music/Albums/CoverArt/{{access_token}}/{{mbid}}
+- key: music_by_music_brainz_get
+  name: Get Artist / Band information on MusicBrainzID
+  params:
+  - name: access_token
+    type: text
+  - name: mbid
+    type: text
+    description: MusicBrainzID
+  folder: shinobiapi/Music (Artists ,Bands, Tracks, AlbumArt, CoverArt, & Videos)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Music/Albums/MusicBrainzID/{{access_token}}/{{mbid}}
+- key: music_albums_get
+  name: Get albums from passed ArtistID
+  params:
+  - name: access_token
+    type: text
+  - name: artist_id
+    type: text
+    description: ID of artist or band to retrieve albums from
+  folder: shinobiapi/Music (Artists ,Bands, Tracks, AlbumArt, CoverArt, & Videos)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Music/Albums/{{access_token}}/{{artist_id}}
+- key: music_cover_art_get
+  name: Retrieves artist / band Banner and logo based on ArtistID
+  params:
+  - name: access_token
+    type: text
+  - name: artist_id
+    type: text
+    description: ArtistID of artist or band
+  folder: shinobiapi/Music (Artists ,Bands, Tracks, AlbumArt, CoverArt, & Videos)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Music/Artist/Art/ID/{{access_token}}/{{artist_id}}
+- key: music_cover_art_by_name_get
+  name: Retrieves artist / band Banner and logo based on artist or bandname
+  params:
+  - name: access_token
+    type: text
+  - name: name
+    type: text
+    description: Name of artist or band
+  folder: shinobiapi/Music (Artists ,Bands, Tracks, AlbumArt, CoverArt, & Videos)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Music/Artist/Art/Name/{{access_token}}/{{name}}
+- key: music_artist_extended_get
+  name: >-
+    Provides extended information, which includes all known albums and music videos
+    of artist / band
+  params:
+  - name: access_token
+    type: text
+  - name: name
+    type: text
+  folder: shinobiapi/Music (Artists ,Bands, Tracks, AlbumArt, CoverArt, & Videos)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Music/Artist/Extended/{{access_token}}/{{name}}
+- key: music_get
+  name: Get information about passed band name or artist
+  params:
+  - name: access_token
+    type: text
+  - name: name
+    type: text
+    description: Name (or part) of band or artist name
+  folder: shinobiapi/Music (Artists ,Bands, Tracks, AlbumArt, CoverArt, & Videos)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Music/Artist/{{access_token}}/{{name}}
+- key: music_lyricsby_album_id_get
+  name: Returns all lyrics for requested AlbumID
+  params:
+  - name: access_token
+    type: text
+  - name: album_id
+    type: text
+  folder: shinobiapi/Music (Artists ,Bands, Tracks, AlbumArt, CoverArt, & Videos)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Music/Lyrics/AlbumID/{{access_token}}/{{album_id}}
+- key: music_lyrics_get
+  name: Get lyrics for band or artist (record set limited to 25)
+  params:
+  - name: access_token
+    type: text
+  - name: name
+    type: text
+    description: Name (or partial) of band or artist (record set limited to 25)
+  folder: shinobiapi/Music (Artists ,Bands, Tracks, AlbumArt, CoverArt, & Videos)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Music/Lyrics/ByName/{{access_token}}/{{name}}
+- key: music_lyrics_by_song_get
+  name: Get lyrics on song title
+  params:
+  - name: access_token
+    type: text
+  - name: song
+    type: text
+    description: Name or part of song name
+  folder: shinobiapi/Music (Artists ,Bands, Tracks, AlbumArt, CoverArt, & Videos)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Music/Lyrics/BySong/{{access_token}}/{{song}}
+- key: music_tracks_get
+  name: Get all tracks from requested album
+  params:
+  - name: access_token
+    type: text
+  - name: album_id
+    type: text
+    description: AlbumID (can be retrieved via album endpoint)
+  folder: shinobiapi/Music (Artists ,Bands, Tracks, AlbumArt, CoverArt, & Videos)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Music/Tracks/{{access_token}}/{{album_id}}
+- key: musi_videos_get
+  name: Lists all videos available for this Artist / Band
+  params:
+  - name: access_token
+    type: text
+  - name: artist_id
+    type: text
+  folder: shinobiapi/Music (Artists ,Bands, Tracks, AlbumArt, CoverArt, & Videos)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Music/Videos/{{access_token}}/{{artist_id}}
+- key: rating_get
+  name: >-
+    Returns ratings from various resources(IMDB,Rotten Tomatoes, metaCritics,
+    TVMaze etc) of passed IMDBid
+  params:
+  - name: access_token
+    type: text
+  - name: imdb_id
+    type: text
+  folder: shinobiapi/Ratings (Movie & Television Show Ratings)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Rating/ByID/{{access_token}}/{{imdb_id}}
+- key: rating_by_name_get
+  name: RatingByName_Get
+  params:
+  - name: access_token
+    type: text
+  - name: name
+    type: text
+  folder: shinobiapi/Ratings (Movie & Television Show Ratings)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Rating/ByName/{{access_token}}/{{name}}
+- key: show_status_get
+  name: Returns status of queried show (query can be IMDB, TVDB, or showname)
+  params:
+  - name: access_token
+    type: text
+  - name: query
+    type: text
+    description: Query can be IMDB, TVDB, or Show name
+  folder: shinobiapi/Television (Shows, Episodes, & Statuses)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Status/{{access_token}}/{{query}}
+- key: tvshow_id_get
+  name: Returns TVShow information based on IMDBid
+  params:
+  - name: accesstoken
+    type: text
+  - name: imdb_id
+    type: text
+  - name: id
+    type: text
+    description: imdbID of show you want info on
+  folder: shinobiapi/Television (Shows, Episodes, & Statuses)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /TV/ByID/{{accesstoken}}/{{imdb_id}}
+    query:
+      id: "{{id}}"
+- key: tvshow_by_name_get
+  name: Returns results based on query, result set limited to 5 records
+  params:
+  - name: access_token
+    type: text
+  - name: query
+    type: text
+  folder: shinobiapi/Television (Shows, Episodes, & Statuses)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /TV/ByName/{{access_token}}/{{query}}
+- key: trailersby_id_get
+  name: Get Trailers for passed imdbID
+  params:
+  - name: access_token
+    type: text
+  - name: imdb_id
+    type: text
+  folder: shinobiapi/Trailers (Movie & Television Show Trailers)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Trailers/ByID/{{access_token}}/{{imdb_id}}
+- key: trailer_count_by_id_get
+  name: Get trailer count for passed ID
+  params:
+  - name: access_token
+    type: text
+  - name: imdb_id
+    type: text
+  folder: shinobiapi/Trailers (Movie & Television Show Trailers)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Trailers/CountByID/{{access_token}}/{{imdb_id}}
+- key: trailer_count_by_name_get
+  name: Get trailer count for passed name (Movie title or TVShow name)
+  params:
+  - name: access_token
+    type: text
+  - name: name
+    type: text
+  folder: shinobiapi/Trailers (Movie & Television Show Trailers)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Trailers/CountByName/{{access_token}}/{{name}}
+- key: trailer_search_get
+  name: Gets trailers by search phrase (limited to 10 records)
+  params:
+  - name: access_token
+    type: text
+  - name: phrase
+    type: text
+    description: Trailer you like to search for
+  folder: shinobiapi/Trailers (Movie & Television Show Trailers)
+  connector: hillbillysoftware_com
+  kind: http
+  request:
+    method: get
+    path: /Trailers/Search/{{access_token}}/{{phrase}}

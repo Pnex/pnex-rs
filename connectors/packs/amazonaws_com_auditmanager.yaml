@@ -1,0 +1,1042 @@
+key: amazonaws_com_auditmanager
+name: amazonaws.com:auditmanager
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_auditmanager
+  kind: rest
+  host: auditmanager.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: deregister_account
+  name: DeregisterAccount
+  description: >-
+    <p> Deregisters an account in Audit Manager. </p> <note> <p>Before you
+    deregister, you can use the <a
+    href="https://docs.aws.amazon.com/audit-manager/latest/APIReference/API_UpdateSettings.html">UpdateSettings</a> API operation to set your
+    preferred data retention policy. By default, Audit Manager retains your data. If
+    you want to delete your data, you can use the <code>DeregistrationPolicy</code>
+    attribute to request the deletion of your data. </p> <p>For more information about
+    data retention,…
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/deregisterAccount
+- key: deregister_organization_admin_account
+  name: DeregisterOrganizationAdminAccount
+  description: >-
+    <p>Removes the specified Amazon Web Services account as a delegated
+    administrator for Audit Manager. </p> <p>When you remove a delegated administrator from your
+    Audit Manager settings, you continue to have access to the evidence that you
+    previously collected under that account. This is also the case when you deregister a
+    delegated administrator from Organizations. However, Audit Manager stops
+    collecting and attaching evidence to that delegated administrator account moving
+    forward.</p> <importan…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: adminAccountId."
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/deregisterOrganizationAdminAccount
+    body: "{{body}}"
+- key: get_organization_admin_account
+  name: GetOrganizationAdminAccount
+  description: >-
+    Returns the name of the delegated Amazon Web Services administrator account for
+    the organization.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  request:
+    method: get
+    path: /account/organizationAdminAccount
+- key: register_account
+  name: RegisterAccount
+  description: Enables Audit Manager for the specified Amazon Web Services account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: delegatedAdminAccount, kmsKey."
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/registerAccount
+    body: "{{body}}"
+- key: register_organization_admin_account
+  name: RegisterOrganizationAdminAccount
+  description: >-
+    Enables an Amazon Web Services account within the organization as the delegated
+    administrator for Audit Manager.
+  params:
+  - name: admin_account_id
+    type: text
+    description: The identifier for the delegated administrator account.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/registerOrganizationAdminAccount
+    body:
+      adminAccountId: "{{admin_account_id}}"
+- key: get_account_status
+  name: GetAccountStatus
+  description: Returns the registration status of an account in Audit Manager.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  request:
+    method: get
+    path: /account/status
+- key: update_assessment_framework_share
+  name: UpdateAssessmentFrameworkShare
+  description: Updates a share request for a custom framework in Audit Manager.
+  params:
+  - name: request_id
+    type: text
+    description: The unique identifier for the share request.
+  - name: action
+    type: choice
+    values:
+    - ACCEPT
+    - DECLINE
+    - REVOKE
+    description: Specifies the update action for the share request.
+  - name: request_type
+    type: choice
+    values:
+    - SENT
+    - RECEIVED
+    description: Specifies whether the share request is a sent request or a received request.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /assessmentFrameworkShareRequests/{{request_id}}
+    body:
+      action: "{{action}}"
+      requestType: "{{request_type}}"
+- key: create_assessment_framework
+  name: CreateAssessmentFramework
+  description: Creates a custom framework in Audit Manager.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: controlSets, name. Optional: complianceType, description, tags."
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assessmentFrameworks
+    body: "{{body}}"
+- key: get_assessment_framework
+  name: GetAssessmentFramework
+  description: Returns a framework from Audit Manager.
+  params:
+  - name: framework_id
+    type: text
+    description: The identifier for the framework.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  request:
+    method: get
+    path: /assessmentFrameworks/{{framework_id}}
+- key: update_assessment_framework
+  name: UpdateAssessmentFramework
+  description: Updates a custom framework in Audit Manager.
+  params:
+  - name: framework_id
+    type: text
+    description: The unique identifier for the framework.
+  - name: body
+    type: json
+    description: "JSON body. Required: controlSets, name. Optional: complianceType, description."
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /assessmentFrameworks/{{framework_id}}
+    body: "{{body}}"
+- key: delete_assessment_framework
+  name: DeleteAssessmentFramework
+  description: Deletes a custom framework in Audit Manager.
+  params:
+  - name: framework_id
+    type: text
+    description: The identifier for the custom framework.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /assessmentFrameworks/{{framework_id}}
+- key: start_assessment_framework_share
+  name: StartAssessmentFrameworkShare
+  description: >-
+    <p> Creates a share request for a custom framework in Audit Manager. </p>
+    <p>The share request specifies a recipient and notifies them that a custom framework
+    is available. Recipients have 120 days to accept or decline the request. If no
+    action is taken, the share request expires.</p> <p>When you create a share request,
+    Audit Manager stores a snapshot of your custom framework in the US East (N.
+    Virginia) Amazon Web Services Region. Audit Manager also stores a backup of the same
+    snapshot in the…
+  params:
+  - name: framework_id
+    type: text
+    description: The unique identifier for the custom framework to be shared.
+  - name: body
+    type: json
+    description: "JSON body. Required: destinationAccount, destinationRegion. Optional: comment."
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assessmentFrameworks/{{framework_id}}/shareRequests
+    body: "{{body}}"
+- key: list_assessment_reports
+  name: ListAssessmentReports
+  description: Returns a list of assessment reports created in Audit Manager.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: The pagination token that's used to fetch the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: Represents the maximum number of results on a page or for an API request call.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  request:
+    method: get
+    path: /assessmentReports
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: validate_assessment_report_integrity
+  name: ValidateAssessmentReportIntegrity
+  description: Validates the integrity of an assessment report in Audit Manager.
+  params:
+  - name: s3_relative_path
+    type: text
+    description: >-
+      The relative path of the Amazon S3 bucket that the assessment report is stored
+      in.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assessmentReports/integrity
+    body:
+      s3RelativePath: "{{s3_relative_path}}"
+- key: list_assessments
+  name: ListAssessments
+  description: Returns a list of current and past assessments from Audit Manager.
+  params:
+  - name: status
+    type: choice
+    values:
+    - ACTIVE
+    - INACTIVE
+    optional: true
+    description: The current status of the assessment.
+  - name: next_token
+    type: text
+    optional: true
+    description: The pagination token that's used to fetch the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: Represents the maximum number of results on a page or for an API request call.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  request:
+    method: get
+    path: /assessments
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      status: "{{status}}"
+- key: create_assessment
+  name: CreateAssessment
+  description: Creates an assessment in Audit Manager.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: assessmentReportsDestination, frameworkId, name, roles, scope. Optional: description, tags."
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assessments
+    body: "{{body}}"
+- key: get_assessment
+  name: GetAssessment
+  description: Returns an assessment from Audit Manager.
+  params:
+  - name: assessment_id
+    type: text
+    description: The unique identifier for the assessment.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  request:
+    method: get
+    path: /assessments/{{assessment_id}}
+- key: update_assessment
+  name: UpdateAssessment
+  description: Edits an Audit Manager assessment.
+  params:
+  - name: assessment_id
+    type: text
+    description: The unique identifier for the assessment.
+  - name: body
+    type: json
+    description: "JSON body. Required: scope. Optional: assessmentDescription, assessmentName, assessmentReportsDestination, roles."
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /assessments/{{assessment_id}}
+    body: "{{body}}"
+- key: delete_assessment
+  name: DeleteAssessment
+  description: Deletes an assessment in Audit Manager.
+  params:
+  - name: assessment_id
+    type: text
+    description: The identifier for the assessment.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /assessments/{{assessment_id}}
+- key: associate_assessment_report_evidence_folder
+  name: AssociateAssessmentReportEvidenceFolder
+  description: >-
+    Associates an evidence folder to an assessment report in an Audit Manager
+    assessment.
+  params:
+  - name: assessment_id
+    type: text
+    description: The identifier for the assessment.
+  - name: evidence_folder_id
+    type: text
+    description: The identifier for the folder that the evidence is stored in.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /assessments/{{assessment_id}}/associateToAssessmentReport
+    body:
+      evidenceFolderId: "{{evidence_folder_id}}"
+- key: batch_associate_assessment_report_evidence
+  name: BatchAssociateAssessmentReportEvidence
+  description: >-
+    Associates a list of evidence to an assessment report in an Audit Manager
+    assessment.
+  params:
+  - name: assessment_id
+    type: text
+    description: The identifier for the assessment.
+  - name: evidence_folder_id
+    type: text
+    description: The identifier for the folder that the evidence is stored in.
+  - name: evidence_ids
+    type: json
+    description: The list of evidence identifiers.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /assessments/{{assessment_id}}/batchAssociateToAssessmentReport
+    body:
+      evidenceFolderId: "{{evidence_folder_id}}"
+      evidenceIds: "{{evidence_ids}}"
+- key: batch_disassociate_assessment_report_evidence
+  name: BatchDisassociateAssessmentReportEvidence
+  description: Disassociates a list of evidence from an assessment report in Audit Manager.
+  params:
+  - name: assessment_id
+    type: text
+    description: The identifier for the assessment.
+  - name: evidence_folder_id
+    type: text
+    description: The identifier for the folder that the evidence is stored in.
+  - name: evidence_ids
+    type: json
+    description: The list of evidence identifiers.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /assessments/{{assessment_id}}/batchDisassociateFromAssessmentReport
+    body:
+      evidenceFolderId: "{{evidence_folder_id}}"
+      evidenceIds: "{{evidence_ids}}"
+- key: get_change_logs
+  name: GetChangeLogs
+  description: Returns a list of changelogs from Audit Manager.
+  params:
+  - name: assessment_id
+    type: text
+    description: The unique identifier for the assessment.
+  - name: control_set_id
+    type: text
+    optional: true
+    description: The unique identifier for the control set.
+  - name: control_id
+    type: text
+    optional: true
+    description: The unique identifier for the control.
+  - name: next_token
+    type: text
+    optional: true
+    description: The pagination token that's used to fetch the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: Represents the maximum number of results on a page or for an API request call.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  request:
+    method: get
+    path: /assessments/{{assessment_id}}/changelogs
+    query:
+      controlId: "{{control_id}}"
+      controlSetId: "{{control_set_id}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: update_assessment_control
+  name: UpdateAssessmentControl
+  description: Updates a control within an assessment in Audit Manager.
+  params:
+  - name: assessment_id
+    type: text
+    description: The unique identifier for the assessment.
+  - name: control_set_id
+    type: text
+    description: The unique identifier for the control set.
+  - name: control_id
+    type: text
+    description: The unique identifier for the control.
+  - name: body
+    type: json
+    description: "JSON body. Optional: commentBody, controlStatus."
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /assessments/{{assessment_id}}/controlSets/{{control_set_id}}/controls/{{control_id}}
+    body: "{{body}}"
+- key: batch_import_evidence_to_assessment_control
+  name: BatchImportEvidenceToAssessmentControl
+  description: >-
+    <p>Uploads one or more pieces of evidence to a control in an Audit Manager
+    assessment. You can upload manual evidence from any Amazon Simple Storage Service
+    (Amazon S3) bucket by specifying the S3 URI of the evidence. </p> <p>You must upload
+    manual evidence to your S3 bucket before you can upload it to your assessment.
+    For instructions, see <a
+    href="https://docs.aws.amazon.com/AmazonS3/latest/API/API_CreateBucket.html">CreateBucket</a> and <a
+    href="https://docs.aws.amazon.com/AmazonS3/latest/AP…
+  params:
+  - name: assessment_id
+    type: text
+    description: The identifier for the assessment.
+  - name: control_set_id
+    type: text
+    description: The identifier for the control set.
+  - name: control_id
+    type: text
+    description: The identifier for the control.
+  - name: manual_evidence
+    type: json
+    description: The list of manual evidence objects.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /assessments/{{assessment_id}}/controlSets/{{control_set_id}}/controls/{{control_id}}/evidence
+    body:
+      manualEvidence: "{{manual_evidence}}"
+- key: get_evidence_folder
+  name: GetEvidenceFolder
+  description: Returns an evidence folder from the specified assessment in Audit Manager.
+  params:
+  - name: assessment_id
+    type: text
+    description: The unique identifier for the assessment.
+  - name: control_set_id
+    type: text
+    description: The unique identifier for the control set.
+  - name: evidence_folder_id
+    type: text
+    description: The unique identifier for the folder that the evidence is stored in.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /assessments/{{assessment_id}}/controlSets/{{control_set_id}}/evidenceFolders/{{evidence_folder_id}}
+- key: get_evidence_by_evidence_folder
+  name: GetEvidenceByEvidenceFolder
+  description: Returns all evidence from a specified evidence folder in Audit Manager.
+  params:
+  - name: assessment_id
+    type: text
+    description: The identifier for the assessment.
+  - name: control_set_id
+    type: text
+    description: The identifier for the control set.
+  - name: evidence_folder_id
+    type: text
+    description: The unique identifier for the folder that the evidence is stored in.
+  - name: next_token
+    type: text
+    optional: true
+    description: The pagination token that's used to fetch the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: Represents the maximum number of results on a page or for an API request call.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /assessments/{{assessment_id}}/controlSets/{{control_set_id}}/evidenceFolders/{{evidence_folder_id}}/evidence
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: get_evidence
+  name: GetEvidence
+  description: Returns evidence from Audit Manager.
+  params:
+  - name: assessment_id
+    type: text
+    description: The unique identifier for the assessment.
+  - name: control_set_id
+    type: text
+    description: The unique identifier for the control set.
+  - name: evidence_folder_id
+    type: text
+    description: The unique identifier for the folder that the evidence is stored in.
+  - name: evidence_id
+    type: text
+    description: The unique identifier for the evidence.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /assessments/{{assessment_id}}/controlSets/{{control_set_id}}/evidenceFolders/{{evidence_folder_id}}/evidence/{{evidence_id}}
+- key: update_assessment_control_set_status
+  name: UpdateAssessmentControlSetStatus
+  description: Updates the status of a control set in an Audit Manager assessment.
+  params:
+  - name: assessment_id
+    type: text
+    description: The unique identifier for the assessment.
+  - name: control_set_id
+    type: text
+    description: The unique identifier for the control set.
+  - name: comment
+    type: text
+    description: The comment that's related to the status update.
+  - name: status
+    type: choice
+    values:
+    - ACTIVE
+    - UNDER_REVIEW
+    - REVIEWED
+    description: The status of the control set that's being updated.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /assessments/{{assessment_id}}/controlSets/{{control_set_id}}/status
+    body:
+      comment: "{{comment}}"
+      status: "{{status}}"
+- key: batch_create_delegation_by_assessment
+  name: BatchCreateDelegationByAssessment
+  description: Creates a batch of delegations for an assessment in Audit Manager.
+  params:
+  - name: assessment_id
+    type: text
+    description: The identifier for the assessment.
+  - name: create_delegation_requests
+    type: json
+    description: The API request to batch create delegations in Audit Manager.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assessments/{{assessment_id}}/delegations
+    body:
+      createDelegationRequests: "{{create_delegation_requests}}"
+- key: batch_delete_delegation_by_assessment
+  name: BatchDeleteDelegationByAssessment
+  description: Deletes a batch of delegations for an assessment in Audit Manager.
+  params:
+  - name: assessment_id
+    type: text
+    description: The identifier for the assessment.
+  - name: delegation_ids
+    type: json
+    description: The identifiers for the delegations.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /assessments/{{assessment_id}}/delegations
+    body:
+      delegationIds: "{{delegation_ids}}"
+- key: disassociate_assessment_report_evidence_folder
+  name: DisassociateAssessmentReportEvidenceFolder
+  description: >-
+    Disassociates an evidence folder from the specified assessment report in Audit
+    Manager.
+  params:
+  - name: assessment_id
+    type: text
+    description: The unique identifier for the assessment.
+  - name: evidence_folder_id
+    type: text
+    description: The unique identifier for the folder that the evidence is stored in.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /assessments/{{assessment_id}}/disassociateFromAssessmentReport
+    body:
+      evidenceFolderId: "{{evidence_folder_id}}"
+- key: get_evidence_folders_by_assessment
+  name: GetEvidenceFoldersByAssessment
+  description: Returns the evidence folders from a specified assessment in Audit Manager.
+  params:
+  - name: assessment_id
+    type: text
+    description: The unique identifier for the assessment.
+  - name: next_token
+    type: text
+    optional: true
+    description: The pagination token that's used to fetch the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: Represents the maximum number of results on a page or for an API request call.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  request:
+    method: get
+    path: /assessments/{{assessment_id}}/evidenceFolders
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: get_evidence_folders_by_assessment_control
+  name: GetEvidenceFoldersByAssessmentControl
+  description: >-
+    Returns a list of evidence folders that are associated with a specified control
+    in an Audit Manager assessment.
+  params:
+  - name: assessment_id
+    type: text
+    description: The identifier for the assessment.
+  - name: control_set_id
+    type: text
+    description: The identifier for the control set.
+  - name: control_id
+    type: text
+    description: The identifier for the control.
+  - name: next_token
+    type: text
+    optional: true
+    description: The pagination token that's used to fetch the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: Represents the maximum number of results on a page or for an API request call.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  request:
+    method: get
+    path: >-
+      /assessments/{{assessment_id}}/evidenceFolders-by-assessment-control/{{control_set_id}}/{{control_id}}
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_assessment_report
+  name: CreateAssessmentReport
+  description: Creates an assessment report for the specified assessment.
+  params:
+  - name: assessment_id
+    type: text
+    description: The identifier for the assessment.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: description, queryStatement."
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /assessments/{{assessment_id}}/reports
+    body: "{{body}}"
+- key: delete_assessment_report
+  name: DeleteAssessmentReport
+  description: >-
+    <p>Deletes an assessment report in Audit Manager. </p> <p>When you run the
+    <code>DeleteAssessmentReport</code> operation, Audit Manager attempts to delete the
+    following data:</p> <ol> <li> <p>The specified assessment report that’s stored in
+    your S3 bucket</p> </li> <li> <p>The associated metadata that’s stored in Audit
+    Manager</p> </li> </ol> <p>If Audit Manager can’t access the assessment report in
+    your S3 bucket, the report isn’t deleted. In this event, the
+    <code>DeleteAssessmentReport</code>…
+  params:
+  - name: assessment_id
+    type: text
+    description: The unique identifier for the assessment.
+  - name: assessment_report_id
+    type: text
+    description: The unique identifier for the assessment report.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /assessments/{{assessment_id}}/reports/{{assessment_report_id}}
+- key: get_assessment_report_url
+  name: GetAssessmentReportUrl
+  description: Returns the URL of an assessment report in Audit Manager.
+  params:
+  - name: assessment_id
+    type: text
+    description: The unique identifier for the assessment.
+  - name: assessment_report_id
+    type: text
+    description: The unique identifier for the assessment report.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  request:
+    method: get
+    path: /assessments/{{assessment_id}}/reports/{{assessment_report_id}}/url
+- key: update_assessment_status
+  name: UpdateAssessmentStatus
+  description: Updates the status of an assessment in Audit Manager.
+  params:
+  - name: assessment_id
+    type: text
+    description: The unique identifier for the assessment.
+  - name: status
+    type: choice
+    values:
+    - ACTIVE
+    - INACTIVE
+    description: The current status of the assessment.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /assessments/{{assessment_id}}/status
+    body:
+      status: "{{status}}"
+- key: create_control
+  name: CreateControl
+  description: Creates a new custom control in Audit Manager.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: controlMappingSources, name. Optional: actionPlanInstructions, actionPlanTitle, description, tags, testingInformation."
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /controls
+    body: "{{body}}"
+- key: get_control
+  name: GetControl
+  description: Returns a control from Audit Manager.
+  params:
+  - name: control_id
+    type: text
+    description: The identifier for the control.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  request:
+    method: get
+    path: /controls/{{control_id}}
+- key: update_control
+  name: UpdateControl
+  description: Updates a custom control in Audit Manager.
+  params:
+  - name: control_id
+    type: text
+    description: The identifier for the control.
+  - name: body
+    type: json
+    description: "JSON body. Required: controlMappingSources, name. Optional: actionPlanInstructions, actionPlanTitle, description, testingInformation."
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /controls/{{control_id}}
+    body: "{{body}}"
+- key: delete_control
+  name: DeleteControl
+  description: Deletes a custom control in Audit Manager.
+  params:
+  - name: control_id
+    type: text
+    description: The unique identifier for the control.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /controls/{{control_id}}
+- key: get_delegations
+  name: GetDelegations
+  description: Returns a list of delegations from an audit owner to a delegate.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: The pagination token that's used to fetch the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: Represents the maximum number of results on a page or for an API request call.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  request:
+    method: get
+    path: /delegations
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: get_insights
+  name: GetInsights
+  description: Gets the latest analytics data for all your current active assessments.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  request:
+    method: get
+    path: /insights
+- key: get_insights_by_assessment
+  name: GetInsightsByAssessment
+  description: Gets the latest analytics data for a specific active assessment.
+  params:
+  - name: assessment_id
+    type: text
+    description: The unique identifier for the assessment.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  request:
+    method: get
+    path: /insights/assessments/{{assessment_id}}
+- key: list_control_domain_insights
+  name: ListControlDomainInsights
+  description: >-
+    <p>Lists the latest analytics data for control domains across all of your
+    active assessments. </p> <note> <p>A control domain is listed only if at least one of
+    the controls within that domain collected evidence on the
+    <code>lastUpdated</code> date of <code>controlDomainInsights</code>. If this condition isn’t met, no
+    data is listed for that control domain.</p> </note>
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: The pagination token that's used to fetch the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: Represents the maximum number of results on a page or for an API request call.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  request:
+    method: get
+    path: /insights/control-domains
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: list_notifications
+  name: ListNotifications
+  description: Returns a list of all Audit Manager notifications.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: The pagination token that's used to fetch the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: Represents the maximum number of results on a page or for an API request call.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  request:
+    method: get
+    path: /notifications
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: get_services_in_scope
+  name: GetServicesInScope
+  description: >-
+    Returns a list of all of the Amazon Web Services that you can choose to include
+    in your assessment. When you <a
+    href="https://docs.aws.amazon.com/audit-manager/latest/APIReference/API_CreateAssessment.html">create an assessment</a>, specify
+    which of these services you want to include to narrow the assessment's <a
+    href="https://docs.aws.amazon.com/audit-manager/latest/APIReference/API_Scope.html">scope</a>.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  request:
+    method: get
+    path: /services
+- key: update_settings
+  name: UpdateSettings
+  description: Updates Audit Manager settings for the current account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: defaultAssessmentReportsDestination, defaultProcessOwners, deregistrationPolicy, evidenceFinderEnabled, kmsKey, snsTopic."
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /settings
+    body: "{{body}}"
+- key: get_settings
+  name: GetSettings
+  description: Returns the settings for the specified Amazon Web Services account.
+  params:
+  - name: attribute
+    type: choice
+    values:
+    - ALL
+    - IS_AWS_ORG_ENABLED
+    - SNS_TOPIC
+    - DEFAULT_ASSESSMENT_REPORTS_DESTINATION
+    - DEFAULT_PROCESS_OWNERS
+    - EVIDENCE_FINDER_ENABLEMENT
+    - DEREGISTRATION_POLICY
+    description: The list of setting attribute enum values.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  request:
+    method: get
+    path: /settings/{{attribute}}
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Returns a list of tags for the specified resource in Audit Manager.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: Tags the specified resource in Audit Manager.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource.
+  - name: tags
+    type: json
+    description: The tags that are associated with the resource.
+  folder: AWS Audit Manager
+  connector: amazonaws_com_auditmanager
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"

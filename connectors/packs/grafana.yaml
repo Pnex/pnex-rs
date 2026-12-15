@@ -1,0 +1,5212 @@
+key: grafana
+name: Grafana
+version: "0.1.0"
+connectors:
+- name: grafana
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_roles
+  name: Get all roles.
+  description: >-
+    Gets all existing roles. The response contains all global and organization
+    local roles, for the organization which user is signed in.
+  params:
+  - name: delegatable
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: include_hidden
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: target_org_id
+    type: integer
+    optional: true
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /access-control/roles
+    query:
+      delegatable: "{{delegatable}}"
+      includeHidden: "{{include_hidden}}"
+      targetOrgId: "{{target_org_id}}"
+- key: create_role
+  name: Create a new custom role.
+  description: >-
+    Creates a new custom role and maps given permissions to that role. Note that
+    roles with the same prefix as Fixed Roles can’t be created.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, displayName, global, group, hidden, name, permissions, uid."
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /access-control/roles
+    body: "{{body}}"
+- key: get_role
+  name: Get a role.
+  description: Get a role for the given UID.
+  params:
+  - name: role_uid
+    type: text
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /access-control/roles/{{role_uid}}
+- key: update_role
+  name: Update a custom role.
+  description: >-
+    You need to have a permission with action `roles:write` and scope
+    `permissions:type:delegate`. `permissions:type:delegate` scope ensures that users can only
+    update custom roles with permissions which the user has.
+  params:
+  - name: role_uid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: description, displayName, group. Optional: global, hidden, name, permissions."
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /access-control/roles/{{role_uid}}
+    body: "{{body}}"
+- key: delete_role
+  name: Delete a custom role.
+  description: >-
+    Delete a role with the given UID, and it’s permissions. If the role is assigned
+    to a built-in role, the deletion operation will fail, unless force query param
+    is set to true, and in that case all assignments will also be deleted.
+  params:
+  - name: role_uid
+    type: text
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: global
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /access-control/roles/{{role_uid}}
+    query:
+      force: "{{force}}"
+      global: "{{global}}"
+- key: get_role_assignments
+  name: Get role assignments.
+  description: >-
+    Get role assignments for the role with the given UID. Does not include role
+    assignments mapped through group attribute sync.
+  params:
+  - name: role_uid
+    type: text
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /access-control/roles/{{role_uid}}/assignments
+- key: set_role_assignments
+  name: Set role assignments.
+  description: Set role assignments for the role with the given UID.
+  params:
+  - name: role_uid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: service_accounts, teams, users."
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /access-control/roles/{{role_uid}}/assignments
+    body: "{{body}}"
+- key: get_access_control_status
+  name: Get status.
+  description: Returns an indicator to check if fine-grained access control is enabled or not.
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /access-control/status
+- key: list_teams_roles
+  name: List roles assigned to multiple teams.
+  description: Lists the roles that have been directly assigned to the given teams.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: includeHidden, orgId, teamIds, userIds."
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /access-control/teams/roles/search
+    body: "{{body}}"
+- key: list_team_roles
+  name: Get team roles.
+  description: >-
+    You need to have a permission with action `teams.roles:read` and scope
+    `teams:id:<team ID>`.
+  params:
+  - name: team_id
+    type: integer
+  - name: target_org_id
+    type: integer
+    optional: true
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /access-control/teams/{{team_id}}/roles
+    query:
+      targetOrgId: "{{target_org_id}}"
+- key: add_team_role
+  name: Add team role.
+  description: >-
+    You need to have a permission with action `teams.roles:add` and scope
+    `permissions:type:delegate`.
+  params:
+  - name: team_id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: roleUid."
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /access-control/teams/{{team_id}}/roles
+    body: "{{body}}"
+- key: set_team_roles
+  name: Update team role.
+  description: >-
+    You need to have a permission with action `teams.roles:add` and
+    `teams.roles:remove` and scope `permissions:type:delegate` for each. The delegate scope is
+    required for permissions on roles being added.
+  params:
+  - name: team_id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: includeHidden, roleUids."
+  - name: target_org_id
+    type: integer
+    optional: true
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /access-control/teams/{{team_id}}/roles
+    query:
+      targetOrgId: "{{target_org_id}}"
+    body: "{{body}}"
+- key: remove_team_role
+  name: Remove team role.
+  description: >-
+    You need to have a permission with action `teams.roles:remove` and scope
+    `permissions:type:delegate`.
+  params:
+  - name: team_id
+    type: integer
+  - name: role_uid
+    type: text
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /access-control/teams/{{team_id}}/roles/{{role_uid}}
+- key: list_users_roles
+  name: List roles assigned to multiple users.
+  description: >-
+    Lists the roles that have been directly assigned to the given users. The list
+    does not include built-in roles (Viewer, Editor, Admin or Grafana Admin), and it
+    does not include roles that have been inherited from a team.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: includeHidden, orgId, teamIds, userIds."
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /access-control/users/roles/search
+    body: "{{body}}"
+- key: list_user_roles
+  name: List roles assigned to a user.
+  description: >-
+    Lists the roles that have been directly assigned to a given user. The list does
+    not include built-in roles (Viewer, Editor, Admin or Grafana Admin), and it does
+    not include roles that have been inherited from a team.
+  params:
+  - name: user_id
+    type: integer
+  - name: include_hidden
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: target_org_id
+    type: integer
+    optional: true
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /access-control/users/{{user_id}}/roles
+    query:
+      includeHidden: "{{include_hidden}}"
+      targetOrgId: "{{target_org_id}}"
+- key: add_user_role
+  name: Add a user role assignment.
+  description: >-
+    Assign a role to a specific user. For bulk updates consider Set user role
+    assignments.
+  params:
+  - name: user_id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: global, roleUid."
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /access-control/users/{{user_id}}/roles
+    body: "{{body}}"
+- key: set_user_roles
+  name: Set user role assignments.
+  description: >-
+    Update the user’s role assignments to match the provided set of UIDs. This will
+    remove any assigned roles that aren’t in the request and add roles that are in
+    the set but are not already assigned to the user. Roles mapped through group
+    attribute sync are not impacted. If you want to add or remove a single role, consider
+    using Add a user role assignment or Remove a user role assignment instead.
+  params:
+  - name: user_id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: global, includeHidden, roleUids."
+  - name: target_org_id
+    type: integer
+    optional: true
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /access-control/users/{{user_id}}/roles
+    query:
+      targetOrgId: "{{target_org_id}}"
+    body: "{{body}}"
+- key: remove_user_role
+  name: Remove a user role assignment.
+  description: Revoke a role from a user. For bulk updates consider Set user role assignments.
+  params:
+  - name: user_id
+    type: integer
+  - name: role_uid
+    type: text
+  - name: global
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A flag indicating if the assignment is global or not. If set to false, the
+      default org ID of the authenticated user will be used from the request to remove
+      assignment.
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /access-control/users/{{user_id}}/roles/{{role_uid}}
+    query:
+      global: "{{global}}"
+- key: get_resource_description
+  name: Get a description of a resource's access control properties.
+  params:
+  - name: resource
+    type: text
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /access-control/{{resource}}/description
+  records: /permissions
+- key: get_resource_permissions
+  name: Get permissions for a resource.
+  params:
+  - name: resource
+    type: text
+  - name: resource_id
+    type: text
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /access-control/{{resource}}/{{resource_id}}
+- key: set_resource_permissions
+  name: Set resource permissions.
+  description: >-
+    Assigns permissions for a resource by a given type (`:resource`) and
+    `:resourceID` to one or many assignment types. Allowed resources are `datasources`,
+    `teams`, `dashboards`, `folders`, and `serviceaccounts`. Refer to the
+    `/access-control/{resource}/description` endpoint for allowed Permissions.
+  params:
+  - name: resource
+    type: text
+  - name: resource_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: permissions."
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /access-control/{{resource}}/{{resource_id}}
+    body: "{{body}}"
+- key: set_resource_permissions_for_built_in_role
+  name: Set resource permissions for a built-in role.
+  description: >-
+    Assigns permissions for a resource by a given type (`:resource`) and
+    `:resourceID` to a built-in role. Allowed resources are `datasources`, `teams`,
+    `dashboards`, `folders`, and `serviceaccounts`. Refer to the
+    `/access-control/{resource}/description` endpoint for allowed Permissions.
+  params:
+  - name: resource
+    type: text
+  - name: resource_id
+    type: text
+  - name: built_in_role
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: permission."
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /access-control/{{resource}}/{{resource_id}}/builtInRoles/{{built_in_role}}
+    body: "{{body}}"
+- key: set_resource_permissions_for_team
+  name: Set resource permissions for a team.
+  description: >-
+    Assigns permissions for a resource by a given type (`:resource`) and
+    `:resourceID` to a team. Allowed resources are `datasources`, `teams`, `dashboards`,
+    `folders`, and `serviceaccounts`. Refer to the `/access-control/{resource}/description`
+    endpoint for allowed Permissions.
+  params:
+  - name: resource
+    type: text
+  - name: resource_id
+    type: text
+  - name: team_id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: permission."
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /access-control/{{resource}}/{{resource_id}}/teams/{{team_id}}
+    body: "{{body}}"
+- key: set_resource_permissions_for_user
+  name: Set resource permissions for a user.
+  description: >-
+    Assigns permissions for a resource by a given type (`:resource`) and
+    `:resourceID` to a user or a service account. Allowed resources are `datasources`, `teams`,
+    `dashboards`, `folders`, and `serviceaccounts`. Refer to the
+    `/access-control/{resource}/description` endpoint for allowed Permissions.
+  params:
+  - name: resource
+    type: text
+  - name: resource_id
+    type: text
+  - name: user_id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: permission."
+  folder: Grafana HTTP API./access_control
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /access-control/{{resource}}/{{resource_id}}/users/{{user_id}}
+    body: "{{body}}"
+- key: get_sync_status
+  name: Returns the current state of the LDAP background sync integration.
+  description: You need to have a permission with action `ldap.status:read`.
+  folder: Grafana HTTP API./admin_ldap
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /admin/ldap-sync-status
+- key: reload_ldapcfg
+  name: Reloads the LDAP configuration.
+  description: >-
+    If you are running Grafana Enterprise and have Fine-grained access control
+    enabled, you need to have a permission with action `ldap.config:reload`.
+  folder: Grafana HTTP API./admin_ldap
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/ldap/reload
+- key: get_ldapstatus
+  name: >-
+    Attempts to connect to all the configured LDAP servers and returns information
+    on whenever they're available or not.
+  description: >-
+    If you are running Grafana Enterprise and have Fine-grained access control
+    enabled, you need to have a permission with action `ldap.status:read`.
+  folder: Grafana HTTP API./admin_ldap
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /admin/ldap/status
+- key: post_sync_user_with_ldap
+  name: Enables a single Grafana user to be synchronized against LDAP.
+  description: >-
+    If you are running Grafana Enterprise and have Fine-grained access control
+    enabled, you need to have a permission with action `ldap.user:sync`.
+  params:
+  - name: user_id
+    type: integer
+  folder: Grafana HTTP API./admin_ldap
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/ldap/sync/{{user_id}}
+- key: get_user_from_ldap
+  name: >-
+    Finds an user based on a username in LDAP. This helps illustrate how would the
+    particular user be mapped in Grafana when synced.
+  description: >-
+    If you are running Grafana Enterprise and have Fine-grained access control
+    enabled, you need to have a permission with action `ldap.user:read`.
+  params:
+  - name: user_name
+    type: text
+  folder: Grafana HTTP API./admin_ldap
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /admin/ldap/{{user_name}}
+- key: admin_provisioning_reload_access_control
+  name: >-
+    You need to have a permission with action `provisioning:reload` with scope
+    `provisioners:accesscontrol`.
+  folder: Grafana HTTP API./admin_provisioning
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/provisioning/access-control/reload
+- key: admin_provisioning_reload_dashboards
+  name: Reload dashboard provisioning configurations.
+  description: >-
+    Reloads the provisioning config files for dashboards again. It won’t return
+    until the new provisioned entities are already stored in the database. In case of
+    dashboards, it will stop polling for changes in dashboard files and then restart it
+    with new configurations after returning. If you are running Grafana Enterprise
+    and have Fine-grained access control enabled, you need to have a permission with
+    action `provisioning:reload` and scope `provisioners:dashboards`.
+  folder: Grafana HTTP API./admin_provisioning
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/provisioning/dashboards/reload
+- key: admin_provisioning_reload_datasources
+  name: Reload datasource provisioning configurations.
+  description: >-
+    Reloads the provisioning config files for datasources again. It won’t return
+    until the new provisioned entities are already stored in the database. In case of
+    dashboards, it will stop polling for changes in dashboard files and then restart
+    it with new configurations after returning. If you are running Grafana Enterprise
+    and have Fine-grained access control enabled, you need to have a permission with
+    action `provisioning:reload` and scope `provisioners:datasources`.
+  folder: Grafana HTTP API./admin_provisioning
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/provisioning/datasources/reload
+- key: admin_provisioning_reload_plugins
+  name: Reload plugin provisioning configurations.
+  description: >-
+    Reloads the provisioning config files for plugins again. It won’t return until
+    the new provisioned entities are already stored in the database. In case of
+    dashboards, it will stop polling for changes in dashboard files and then restart it
+    with new configurations after returning. If you are running Grafana Enterprise and
+    have Fine-grained access control enabled, you need to have a permission with
+    action `provisioning:reload` and scope `provisioners:plugin`.
+  folder: Grafana HTTP API./admin_provisioning
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/provisioning/plugins/reload
+- key: admin_get_settings
+  name: Fetch settings.
+  description: "If you are running Grafana Enterprise and have Fine-grained access control enabled, you need to have a permission with action `settings:read` and scopes: `settings:*`, `settings:auth.saml:` and `settings:auth.saml:enabled` (property level)."
+  folder: Grafana HTTP API./admin
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /admin/settings
+- key: admin_get_stats
+  name: Fetch Grafana Stats.
+  description: >-
+    Only works with Basic Authentication (username and password). See introduction
+    for an explanation. If you are running Grafana Enterprise and have Fine-grained
+    access control enabled, you need to have a permission with action
+    `server:stats:read`.
+  folder: Grafana HTTP API./admin
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /admin/stats
+- key: admin_create_user
+  name: Create new user.
+  description: >-
+    If you are running Grafana Enterprise and have Fine-grained access control
+    enabled, you need to have a permission with action `users:create`. Note that OrgId is
+    an optional parameter that can be used to assign a new user to a different
+    organization when `auto_assign_org` is set to `true`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, login, name, orgId, password."
+  folder: Grafana HTTP API./admin_users
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/users
+    body: "{{body}}"
+- key: admin_delete_user
+  name: Delete global User.
+  description: >-
+    If you are running Grafana Enterprise and have Fine-grained access control
+    enabled, you need to have a permission with action `users:delete` and scope
+    `global.users:*`.
+  params:
+  - name: user_id
+    type: text
+  folder: Grafana HTTP API./admin_users
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /admin/users/{{user_id}}
+- key: admin_get_user_auth_tokens
+  name: >-
+    Return a list of all auth tokens (devices) that the user currently have logged
+    in from.
+  description: >-
+    If you are running Grafana Enterprise and have Fine-grained access control
+    enabled, you need to have a permission with action `users.authtoken:list` and scope
+    `global.users:*`.
+  params:
+  - name: user_id
+    type: text
+  folder: Grafana HTTP API./admin_users
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /admin/users/{{user_id}}/auth-tokens
+- key: admin_disable_user
+  name: Disable user.
+  description: >-
+    If you are running Grafana Enterprise and have Fine-grained access control
+    enabled, you need to have a permission with action `users:disable` and scope
+    `global.users:1` (userIDScope).
+  params:
+  - name: user_id
+    type: text
+  folder: Grafana HTTP API./admin_users
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/users/{{user_id}}/disable
+- key: admin_enable_user
+  name: Enable user.
+  description: >-
+    If you are running Grafana Enterprise and have Fine-grained access control
+    enabled, you need to have a permission with action `users:enable` and scope
+    `global.users:1` (userIDScope).
+  params:
+  - name: user_id
+    type: text
+  folder: Grafana HTTP API./admin_users
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/users/{{user_id}}/enable
+- key: admin_logout_user
+  name: >-
+    Logout user revokes all auth tokens (devices) for the user. User of issued auth
+    tokens (devices) will no longer be logged in and will be required to…
+  description: >-
+    If you are running Grafana Enterprise and have Fine-grained access control
+    enabled, you need to have a permission with action `users.logout` and scope
+    `global.users:*`.
+  params:
+  - name: user_id
+    type: text
+  folder: Grafana HTTP API./admin_users
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/users/{{user_id}}/logout
+- key: admin_update_user_password
+  name: Set password for user.
+  description: >-
+    If you are running Grafana Enterprise and have Fine-grained access control
+    enabled, you need to have a permission with action `users.password:update` and scope
+    `global.users:*`.
+  params:
+  - name: user_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: password."
+  folder: Grafana HTTP API./admin_users
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /admin/users/{{user_id}}/password
+    body: "{{body}}"
+- key: admin_update_user_permissions
+  name: Set permissions for user.
+  description: >-
+    Only works with Basic Authentication (username and password). See introduction
+    for an explanation. If you are running Grafana Enterprise and have Fine-grained
+    access control enabled, you need to have a permission with action
+    `users.permissions:update` and scope `global.users:*`.
+  params:
+  - name: user_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: isGrafanaAdmin."
+  folder: Grafana HTTP API./admin_users
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /admin/users/{{user_id}}/permissions
+    body: "{{body}}"
+- key: get_user_quota
+  name: Fetch user quota.
+  description: >-
+    If you are running Grafana Enterprise and have Fine-grained access control
+    enabled, you need to have a permission with action `users.quotas:list` and scope
+    `global.users:1` (userIDScope).
+  params:
+  - name: user_id
+    type: integer
+  folder: Grafana HTTP API./quota
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /admin/users/{{user_id}}/quotas
+- key: update_user_quota
+  name: Update user quota.
+  description: >-
+    If you are running Grafana Enterprise and have Fine-grained access control
+    enabled, you need to have a permission with action `users.quotas:update` and scope
+    `global.users:1` (userIDScope).
+  params:
+  - name: user_id
+    type: integer
+  - name: quota_target
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: limit, target."
+  folder: Grafana HTTP API./quota
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /admin/users/{{user_id}}/quotas/{{quota_target}}
+    body: "{{body}}"
+- key: admin_revoke_user_auth_token
+  name: Revoke auth token for user.
+  description: >-
+    Revokes the given auth token (device) for the user. User of issued auth token
+    (device) will no longer be logged in and will be required to authenticate again
+    upon next activity. If you are running Grafana Enterprise and have Fine-grained
+    access control enabled, you need to have a permission with action
+    `users.authtoken:update` and scope `global.users:*`.
+  params:
+  - name: user_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: authTokenId."
+  folder: Grafana HTTP API./admin_users
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/users/{{user_id}}/revoke-auth-token
+    body: "{{body}}"
+- key: get_annotations
+  name: Find Annotations.
+  description: >-
+    Starting in Grafana v6.4 regions annotations are now returned in one entity
+    that now includes the timeEnd property.
+  params:
+  - name: from
+    type: integer
+    optional: true
+    description: Find annotations created after specific epoch datetime in milliseconds.
+  - name: to
+    type: integer
+    optional: true
+    description: Find annotations created before specific epoch datetime in milliseconds.
+  - name: user_id
+    type: integer
+    optional: true
+    description: Limit response to annotations created by specific user.
+  - name: user_uid
+    type: text
+    optional: true
+    description: Limit response to annotations created by a specific user, identified by UID.
+  - name: alert_uid
+    type: text
+    optional: true
+    description: Find annotations for a specified alert rule by its UID.
+  - name: dashboard_id
+    type: integer
+    optional: true
+    description: Find annotations that are scoped to a specific dashboard
+  - name: dashboard_uid
+    type: text
+    optional: true
+    description: Find annotations that are scoped to a specific dashboard
+  - name: panel_id
+    type: integer
+    optional: true
+    description: Find annotations that are scoped to a specific panel
+  - name: limit
+    type: integer
+    optional: true
+    description: Max limit for results returned.
+  - name: tags
+    type: text
+    optional: true
+    description: >-
+      Use this to filter organization annotations. Organization annotations are
+      annotations from an annotation data source that are not connected specifically to a
+      dashboard or panel. You can filter by multiple tags.
+  - name: type
+    type: choice
+    values:
+    - alert
+    - annotation
+    optional: true
+    description: "Return alerts or user created annotations Description: - `alert` - `annotation`"
+  - name: match_any
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Match any or all tags
+  folder: Grafana HTTP API./annotations
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /annotations
+    query:
+      alertUID: "{{alert_uid}}"
+      dashboardId: "{{dashboard_id}}"
+      dashboardUID: "{{dashboard_uid}}"
+      from: "{{from}}"
+      limit: "{{limit}}"
+      matchAny: "{{match_any}}"
+      panelId: "{{panel_id}}"
+      tags: "{{tags}}"
+      to: "{{to}}"
+      type: "{{type}}"
+      userId: "{{user_id}}"
+      userUID: "{{user_uid}}"
+- key: post_annotation
+  name: Create Annotation.
+  description: >-
+    Creates an annotation in the Grafana database. The dashboardId and panelId
+    fields are optional. If they are not specified then an organization annotation is
+    created and can be queried in any dashboard that adds the Grafana annotations data
+    source. When creating a region annotation include the timeEnd property. The format
+    for `time` and `timeEnd` should be epoch numbers in millisecond resolution. The
+    response for this HTTP request is slightly different in versions prior to v6.4.
+    In prior version…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: text. Optional: dashboardId, dashboardUID, data, panelId, tags, time, timeEnd."
+  folder: Grafana HTTP API./annotations
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /annotations
+    body: "{{body}}"
+- key: post_graphite_annotation
+  name: Create Annotation in Graphite format.
+  description: >-
+    Creates an annotation by using Graphite-compatible event format. The `when` and
+    `data` fields are optional. If `when` is not specified then the current time
+    will be used as annotation’s timestamp. The `tags` field can also be in prior to
+    Graphite `0.10.0` format (string with multiple tags being separated by a space).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: data, tags, what, when."
+  folder: Grafana HTTP API./annotations
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /annotations/graphite
+    body: "{{body}}"
+- key: mass_delete_annotations
+  name: Delete multiple annotations.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: annotationId, dashboardId, dashboardUID, panelId."
+  folder: Grafana HTTP API./annotations
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /annotations/mass-delete
+    body: "{{body}}"
+- key: get_annotation_tags
+  name: Find Annotations Tags.
+  description: Find all the event tags created in the annotations.
+  params:
+  - name: tag
+    type: text
+    optional: true
+    description: Tag is a string that you can use to filter tags.
+  - name: limit
+    type: text
+    optional: true
+    description: Max limit for results returned.
+  folder: Grafana HTTP API./annotations
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /annotations/tags
+    query:
+      limit: "{{limit}}"
+      tag: "{{tag}}"
+  records: /result/tags
+- key: get_annotation_by_id
+  name: Get Annotation by ID.
+  params:
+  - name: annotation_id
+    type: text
+  folder: Grafana HTTP API./annotations
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /annotations/{{annotation_id}}
+- key: update_annotation
+  name: Update Annotation.
+  description: >-
+    Updates all properties of an annotation that matches the specified id. To only
+    update certain property, consider using the Patch Annotation operation.
+  params:
+  - name: annotation_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: data, id, tags, text, time, timeEnd."
+  folder: Grafana HTTP API./annotations
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /annotations/{{annotation_id}}
+    body: "{{body}}"
+- key: patch_annotation
+  name: Patch Annotation.
+  description: >-
+    Updates one or more properties of an annotation that matches the specified ID.
+    This operation currently supports updating of the `text`, `tags`, `time` and
+    `timeEnd` properties. This is available in Grafana 6.0.0-beta2 and above.
+  params:
+  - name: annotation_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: data, id, tags, text, time, timeEnd."
+  folder: Grafana HTTP API./annotations
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /annotations/{{annotation_id}}
+    body: "{{body}}"
+- key: delete_annotation_by_id
+  name: Delete Annotation By ID.
+  description: Deletes the annotation that matches the specified ID.
+  params:
+  - name: annotation_id
+    type: text
+  folder: Grafana HTTP API./annotations
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /annotations/{{annotation_id}}
+- key: list_devices
+  name: Lists all devices within the last 30 days
+  folder: Grafana HTTP API./devices
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /anonymous/devices
+- key: search_devices
+  name: Lists all devices within the last 30 days (search_devices)
+  folder: Grafana HTTP API./devices
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /anonymous/search
+  records: /devices
+- key: get_session_list
+  name: Get a list of all cloud migration sessions that have been created.
+  folder: Grafana HTTP API./migrations
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /cloudmigration/migration
+  records: /sessions
+- key: create_session
+  name: Create a migration session.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: authToken."
+  folder: Grafana HTTP API./migrations
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cloudmigration/migration
+    body: "{{body}}"
+- key: get_session
+  name: Get a cloud migration session by its uid.
+  params:
+  - name: uid
+    type: text
+    description: UID of a migration session
+  folder: Grafana HTTP API./migrations
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /cloudmigration/migration/{{uid}}
+- key: delete_session
+  name: Delete a migration session by its uid.
+  params:
+  - name: uid
+    type: text
+    description: UID of a migration session
+  folder: Grafana HTTP API./migrations
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /cloudmigration/migration/{{uid}}
+- key: create_snapshot
+  name: >-
+    Trigger the creation of an instance snapshot associated with the provided
+    session.
+  description: If the snapshot initialization is successful, the snapshot uid is returned.
+  params:
+  - name: uid
+    type: text
+    description: UID of a session
+  - name: body
+    type: json
+    description: "JSON body. Optional: resourceTypes."
+  folder: Grafana HTTP API./migrations
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cloudmigration/migration/{{uid}}/snapshot
+    body: "{{body}}"
+- key: get_snapshot
+  name: >-
+    Get metadata about a snapshot, including where it is in its processing and
+    final results.
+  params:
+  - name: uid
+    type: text
+    description: Session UID of a session
+  - name: snapshot_uid
+    type: text
+    description: UID of a snapshot
+  - name: result_page
+    type: integer
+    optional: true
+    description: ResultPage is used for pagination with ResultLimit
+  - name: result_limit
+    type: integer
+    optional: true
+    description: Max limit for snapshot results returned.
+  - name: result_sort_column
+    type: text
+    optional: true
+    description: >-
+      ResultSortColumn can be used to override the default system sort. Valid values
+      are "name", "resource_type", and "status".
+  - name: result_sort_order
+    type: text
+    optional: true
+    description: ResultSortOrder is used with ResultSortColumn. Valid values are ASC and DESC.
+  - name: errors_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: ErrorsOnly is used to only return resources with error statuses
+  folder: Grafana HTTP API./migrations
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /cloudmigration/migration/{{uid}}/snapshot/{{snapshot_uid}}
+    query:
+      errorsOnly: "{{errors_only}}"
+      resultLimit: "{{result_limit}}"
+      resultPage: "{{result_page}}"
+      resultSortColumn: "{{result_sort_column}}"
+      resultSortOrder: "{{result_sort_order}}"
+  records: /results
+- key: cancel_snapshot
+  name: Cancel a snapshot, wherever it is in its processing chain.
+  description: "TODO: Implement"
+  params:
+  - name: uid
+    type: text
+    description: Session UID of a session
+  - name: snapshot_uid
+    type: text
+    description: UID of a snapshot
+  folder: Grafana HTTP API./migrations
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cloudmigration/migration/{{uid}}/snapshot/{{snapshot_uid}}/cancel
+- key: upload_snapshot
+  name: Upload a snapshot to the Grafana Migration Service for processing.
+  params:
+  - name: uid
+    type: text
+    description: Session UID of a session
+  - name: snapshot_uid
+    type: text
+    description: UID of a snapshot
+  folder: Grafana HTTP API./migrations
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cloudmigration/migration/{{uid}}/snapshot/{{snapshot_uid}}/upload
+- key: get_shapshot_list
+  name: Get a list of snapshots for a session.
+  params:
+  - name: uid
+    type: text
+    description: Session UID of a session
+  - name: sort
+    type: text
+    optional: true
+    description: Sort with value latest to return results sorted in descending order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Grafana HTTP API./migrations
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /cloudmigration/migration/{{uid}}/snapshots
+    query:
+      sort: "{{sort}}"
+  records: /snapshots
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_resource_dependencies
+  name: Get the resource dependencies graph for the current set of migratable resources.
+  folder: Grafana HTTP API./migrations
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /cloudmigration/resources/dependencies
+  records: /resourceDependencies
+- key: get_cloud_migration_token
+  name: Fetch the cloud migration token if it exists.
+  folder: Grafana HTTP API./migrations
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /cloudmigration/token
+- key: create_cloud_migration_token
+  name: Create gcom access token.
+  folder: Grafana HTTP API./migrations
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cloudmigration/token
+- key: delete_cloud_migration_token
+  name: Deletes a cloud migration token.
+  params:
+  - name: uid
+    type: text
+    description: UID of a cloud migration token
+  folder: Grafana HTTP API./migrations
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /cloudmigration/token/{{uid}}
+- key: route_convert_prometheus_cortex_post_rule_groups
+  name: Converts the submitted rule groups into Grafana-Managed Rules.
+  folder: Grafana HTTP API./convert_prometheus
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /convert/api/prom/rules
+- key: route_convert_prometheus_cortex_post_rule_group
+  name: >-
+    Converts a Prometheus rule group into a Grafana rule group and creates or
+    updates it within the specified namespace.
+  description: >-
+    If the group already exists and was not imported from a Prometheus-compatible
+    source initially, it will not be replaced and an error will be returned.
+  params:
+  - name: namespace_title
+    type: text
+  folder: Grafana HTTP API./convert_prometheus
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /convert/api/prom/rules/{{namespace_title}}
+- key: route_convert_prometheus_cortex_delete_namespace
+  name: >-
+    Deletes all rule groups that were imported from Prometheus-compatible sources
+    within the specified namespace.
+  params:
+  - name: namespace_title
+    type: text
+  folder: Grafana HTTP API./convert_prometheus
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /convert/api/prom/rules/{{namespace_title}}
+- key: route_convert_prometheus_cortex_delete_rule_group
+  name: >-
+    Deletes a specific rule group if it was imported from a Prometheus-compatible
+    source.
+  params:
+  - name: namespace_title
+    type: text
+  - name: group
+    type: text
+  folder: Grafana HTTP API./convert_prometheus
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /convert/api/prom/rules/{{namespace_title}}/{{group}}
+- key: route_convert_prometheus_post_rule_groups
+  name: >-
+    Converts the submitted rule groups into Grafana-Managed Rules.
+    (route_convert_prometheus_post_rule_groups)
+  folder: Grafana HTTP API./convert_prometheus
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /convert/prometheus/config/v1/rules
+- key: route_convert_prometheus_post_rule_group
+  name: >-
+    Converts a Prometheus rule group into a Grafana rule group and creates or
+    updates it within the specified namespace. (route_convert_prometheus_post_rule_group)
+  description: >-
+    If the group already exists and was not imported from a Prometheus-compatible
+    source initially, it will not be replaced and an error will be returned.
+  params:
+  - name: namespace_title
+    type: text
+  folder: Grafana HTTP API./convert_prometheus
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /convert/prometheus/config/v1/rules/{{namespace_title}}
+- key: route_convert_prometheus_delete_namespace
+  name: >-
+    Deletes all rule groups that were imported from Prometheus-compatible sources
+    within the specified namespace. (route_convert_prometheus_delete_namespace)
+  params:
+  - name: namespace_title
+    type: text
+  folder: Grafana HTTP API./convert_prometheus
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /convert/prometheus/config/v1/rules/{{namespace_title}}
+- key: route_convert_prometheus_delete_rule_group
+  name: >-
+    Deletes a specific rule group if it was imported from a Prometheus-compatible
+    source. (route_convert_prometheus_delete_rule_group)
+  params:
+  - name: namespace_title
+    type: text
+  - name: group
+    type: text
+  folder: Grafana HTTP API./convert_prometheus
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /convert/prometheus/config/v1/rules/{{namespace_title}}/{{group}}
+- key: search_dashboard_snapshots
+  name: List snapshots.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: Search Query
+  - name: limit
+    type: integer
+    optional: true
+    description: Limit the number of returned results
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /dashboard/snapshots
+    query:
+      limit: "{{limit}}"
+      query: "{{query}}"
+- key: post_dashboard
+  name: Create / Update dashboard
+  description: "Creates a new dashboard or updates an existing dashboard. Note: This endpoint is not intended for creating folders, use `POST /api/folders` for that."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: UpdatedAt, dashboard, folderId, folderUid, isFolder, message, overwrite, userId."
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dashboards/db
+    body: "{{body}}"
+- key: get_home_dashboard
+  name: getHomeDashboard
+  description: "NOTE: the home dashboard is configured in preferences. This API will be removed in G13"
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /dashboards/home
+- key: import_dashboard
+  name: Import dashboard.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: dashboard, folderId, folderUid, inputs, overwrite, path, pluginId."
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dashboards/import
+    body: "{{body}}"
+- key: interpolate_dashboard
+  name: >-
+    Interpolate dashboard. This is an experimental endpoint under dashboardLibrary
+    or suggestedDashboards feature flags and is subject to change.
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dashboards/interpolate
+- key: list_public_dashboards
+  name: listPublicDashboards
+  description: Get list of public dashboards
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /dashboards/public-dashboards
+  records: /publicDashboards
+- key: get_dashboard_tags
+  name: Get all dashboards tags of an organization.
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /dashboards/tags
+- key: get_public_dashboard
+  name: getPublicDashboard
+  description: Get public dashboard by dashboardUid
+  params:
+  - name: dashboard_uid
+    type: text
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /dashboards/uid/{{dashboard_uid}}/public-dashboards
+- key: create_public_dashboard
+  name: createPublicDashboard
+  description: Create public dashboard for a dashboard
+  params:
+  - name: dashboard_uid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: accessToken, annotationsEnabled, isEnabled, share, timeSelectionEnabled, uid."
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dashboards/uid/{{dashboard_uid}}/public-dashboards
+    body: "{{body}}"
+- key: update_public_dashboard
+  name: updatePublicDashboard
+  description: Update public dashboard for a dashboard
+  params:
+  - name: dashboard_uid
+    type: text
+  - name: uid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: accessToken, annotationsEnabled, isEnabled, share, timeSelectionEnabled, uid."
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /dashboards/uid/{{dashboard_uid}}/public-dashboards/{{uid}}
+    body: "{{body}}"
+- key: delete_public_dashboard
+  name: deletePublicDashboard
+  description: Delete public dashboard for a dashboard
+  params:
+  - name: dashboard_uid
+    type: text
+  - name: uid
+    type: text
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /dashboards/uid/{{dashboard_uid}}/public-dashboards/{{uid}}
+- key: get_dashboard_by_uid
+  name: Get dashboard by uid.
+  description: >-
+    Optional query parameter `apiVersion` selects the Kubernetes API version used
+    to load the dashboard first (for example `v1beta1`). If that request fails, the
+    default version is used instead. When omitted, only the default is used.
+  params:
+  - name: uid
+    type: text
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /dashboards/uid/{{uid}}
+- key: delete_dashboard_by_uid
+  name: Delete dashboard by uid.
+  description: Will delete the dashboard given the specified unique identifier (uid).
+  params:
+  - name: uid
+    type: text
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /dashboards/uid/{{uid}}
+- key: get_dashboard_permissions_list_by_uid
+  name: Gets all existing permissions for the given dashboard.
+  description: "Use: /apis/dashboard.grafana.app/v1/namespaces/{ns}/dashboards/{uid}/access"
+  params:
+  - name: uid
+    type: text
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /dashboards/uid/{{uid}}/permissions
+- key: update_dashboard_permissions_by_uid
+  name: Updates permissions for a dashboard.
+  description: >-
+    This operation will remove existing permissions if they’re not included in the
+    request.
+  params:
+  - name: uid
+    type: text
+    description: The dashboard UID
+  - name: body
+    type: json
+    description: "JSON body. Optional: items."
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dashboards/uid/{{uid}}/permissions
+    body: "{{body}}"
+- key: restore_dashboard_version_by_uid
+  name: Restore a dashboard to a given dashboard version using UID.
+  description: >-
+    This API will be removed when /apis/dashboard.grafana.app/v1 is released. You
+    can restore a dashboard by reading it from history, then creating it again.
+  params:
+  - name: uid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: version."
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dashboards/uid/{{uid}}/restore
+    body: "{{body}}"
+- key: get_dashboard_versions_by_uid
+  name: Gets all existing versions for the dashboard using UID.
+  params:
+  - name: uid
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /dashboards/uid/{{uid}}/versions
+  records: /versions
+  paging:
+    paging: offset
+    page_param: start
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_dashboard_version_by_uid
+  name: Get a specific dashboard version using UID.
+  params:
+  - name: uid
+    type: text
+  - name: dashboard_version_id
+    type: integer
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /dashboards/uid/{{uid}}/versions/{{dashboard_version_id}}
+- key: promote_shared_variable_cluster
+  name: >-
+    Turns a cluster into a shared Variable and removes the matching local copies
+    from its dashboards.
+  description: "Creates the Variable if it does not exist yet, then removes the local variable from each dashboard and opts the dashboard in to the shared one. Provisioned dashboards and ones this tool cannot convert are skipped and reported in `results`. A cluster with more than 200 dashboards is promoted in batches: pass up to 200 `dashboardUIDs` per call and repeat until `remaining` is 0."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: clusterId, dashboardUIDs, folderUID, scope."
+  folder: Grafana HTTP API./dashboard_variables
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dashboards/variables/promote
+    body: "{{body}}"
+- key: get_shared_variable_clusters
+  name: >-
+    Returns the dashboard variables that are defined identically in several
+    dashboards, from the org's latest background scan.
+  description: >-
+    The scan runs in the background, so this returns immediately. While a scan
+    runs, `status` is `scanning` and `clusters` holds the previous result. At most 50
+    clusters are returned, largest first; `truncated` is set when there are more.
+    Opening this endpoint marks the org as active, which keeps its scheduled scans running.
+  folder: Grafana HTTP API./dashboard_variables
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /dashboards/variables/shared-clusters
+- key: get_shared_variable_cluster_occurrences
+  name: >-
+    Returns the dashboards in one cluster from the org's latest scan, and whether
+    this tool can update each one.
+  description: Requires the same permissions as `GET /dashboards/variables/shared-clusters`.
+  params:
+  - name: id
+    type: text
+    description: The cluster's id, from `GET /dashboards/variables/shared-clusters`.
+  folder: Grafana HTTP API./dashboard_variables
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /dashboards/variables/shared-clusters/occurrences
+    query:
+      id: "{{id}}"
+  records: /occurrences
+- key: rescan_shared_variable_clusters
+  name: >-
+    Starts a background scan of the org's dashboards. Poll `GET
+    /dashboards/variables/shared-clusters` for progress. If a scan is already running, this d…
+  description: Requires the same permissions as `GET /dashboards/variables/shared-clusters`.
+  folder: Grafana HTTP API./dashboard_variables
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dashboards/variables/shared-clusters/rescan
+- key: get_data_sources
+  name: Get all data sources.
+  description: "If you are running Grafana Enterprise and have Fine-grained access control enabled you need to have a permission with action: `datasources:read` and scope: `datasources:*`."
+  folder: Grafana HTTP API./datasources
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /datasources
+- key: add_data_source
+  name: Create a data source.
+  description: >-
+    By defining `password` and `basicAuthPassword` under secureJsonData property
+    Grafana encrypts them securely as an encrypted blob in the database. The response
+    then lists the encrypted fields under secureJsonFields.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: access, basicAuth, basicAuthUser, database, isDefault, jsonData, name, secureJsonData, type, uid, url, user, withCredentials."
+  folder: Grafana HTTP API./datasources
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasources
+    body: "{{body}}"
+- key: get_correlations
+  name: Gets all correlations.
+  params:
+  - name: source_uid
+    type: text
+    optional: true
+    description: Source datasource UID filter to be applied to correlations
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Grafana HTTP API./datasources
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /datasources/correlations
+    query:
+      sourceUID: "{{source_uid}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_data_source_id_by_name
+  name: Get data source Id by Name. This function will be removed in the future.
+  description: "If you are running Grafana Enterprise and have Fine-grained access control enabled you need to have a permission with action: `datasources:read` and scopes: `datasources:*`, `datasources:name:*` and `datasources:name:test_datasource` (single data source)."
+  params:
+  - name: name
+    type: text
+  folder: Grafana HTTP API./datasources
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /datasources/id/{{name}}
+- key: get_data_source_by_name
+  name: Get a single data source by Name. This function will be removed in the future.
+  description: "If you are running Grafana Enterprise and have Fine-grained access control enabled you need to have a permission with action: `datasources:read` and scopes: `datasources:*`, `datasources:name:*` and `datasources:name:test_datasource` (single data source)."
+  params:
+  - name: name
+    type: text
+  folder: Grafana HTTP API./datasources
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /datasources/name/{{name}}
+- key: delete_data_source_by_name
+  name: >-
+    Delete an existing data source by name. This function will be removed in the
+    future.
+  description: "If you are running Grafana Enterprise and have Fine-grained access control enabled you need to have a permission with action: `datasources:delete` and scopes: `datasources:*`, `datasources:name:*` and `datasources:name:test_datasource` (single data source)."
+  params:
+  - name: name
+    type: text
+  folder: Grafana HTTP API./datasources
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /datasources/name/{{name}}
+- key: datasource_proxy_getby_uidcalls
+  name: Data source proxy GET calls.
+  description: Proxies all calls to the actual data source.
+  params:
+  - name: uid
+    type: text
+  - name: datasource_proxy_route
+    type: text
+  folder: Grafana HTTP API./datasources
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /datasources/proxy/uid/{{uid}}/{{datasource_proxy_route}}
+- key: datasource_proxy_postby_uidcalls
+  name: Data source proxy POST calls.
+  description: >-
+    Proxies all calls to the actual data source. The data source should support
+    POST methods for the specific path and role as defined
+  params:
+  - name: uid
+    type: text
+  - name: datasource_proxy_route
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Grafana HTTP API./datasources
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasources/proxy/uid/{{uid}}/{{datasource_proxy_route}}
+    body: "{{body}}"
+- key: datasource_proxy_deleteby_uidcalls
+  name: Data source proxy DELETE calls.
+  description: Proxies all calls to the actual data source.
+  params:
+  - name: uid
+    type: text
+  - name: datasource_proxy_route
+    type: text
+  folder: Grafana HTTP API./datasources
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /datasources/proxy/uid/{{uid}}/{{datasource_proxy_route}}
+- key: get_correlations_by_source_uid
+  name: Gets all correlations originating from the given data source.
+  params:
+  - name: source_uid
+    type: text
+  folder: Grafana HTTP API./datasources
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /datasources/uid/{{source_uid}}/correlations
+- key: create_correlation
+  name: Add correlation.
+  params:
+  - name: source_uid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: config, description, label, provisioned, targetUID, type."
+  folder: Grafana HTTP API./datasources
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasources/uid/{{source_uid}}/correlations
+    body: "{{body}}"
+- key: get_correlation
+  name: Gets a correlation.
+  params:
+  - name: source_uid
+    type: text
+  - name: correlation_uid
+    type: text
+  folder: Grafana HTTP API./datasources
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /datasources/uid/{{source_uid}}/correlations/{{correlation_uid}}
+- key: update_correlation
+  name: Updates a correlation.
+  params:
+  - name: source_uid
+    type: text
+  - name: correlation_uid
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: config, description, label, type."
+  folder: Grafana HTTP API./datasources
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /datasources/uid/{{source_uid}}/correlations/{{correlation_uid}}
+    body: "{{body}}"
+- key: get_data_source_by_uid
+  name: Get a single data source by UID.
+  description: "If you are running Grafana Enterprise and have Fine-grained access control enabled you need to have a permission with action: `datasources:read` and scopes: `datasources:*`, `datasources:uid:*` and `datasources:uid:kLtEtcRGk` (single data source)."
+  params:
+  - name: uid
+    type: text
+  folder: Grafana HTTP API./datasources
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /datasources/uid/{{uid}}
+- key: update_data_source_by_uid
+  name: Update an existing data source.
+  description: >-
+    Similar to creating a data source, `password` and `basicAuthPassword` should be
+    defined under secureJsonData in order to be stored securely as an encrypted blob
+    in the database. Then, the encrypted fields are listed under secureJsonFields
+    section in the response.
+  params:
+  - name: uid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: access, basicAuth, basicAuthUser, database, isDefault, jsonData, name, secureJsonData, type, uid, url, user, version, withCredentials."
+  folder: Grafana HTTP API./datasources
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /datasources/uid/{{uid}}
+    body: "{{body}}"
+- key: delete_data_source_by_uid
+  name: Delete an existing data source by UID.
+  description: "If you are running Grafana Enterprise and have Fine-grained access control enabled you need to have a permission with action: `datasources:delete` and scopes: `datasources:*`, `datasources:uid:*` and `datasources:uid:kLtEtcRGk` (single data source)."
+  params:
+  - name: uid
+    type: text
+  folder: Grafana HTTP API./datasources
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /datasources/uid/{{uid}}
+- key: delete_correlation
+  name: Delete a correlation.
+  params:
+  - name: uid
+    type: text
+  - name: correlation_uid
+    type: text
+  folder: Grafana HTTP API./datasources
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /datasources/uid/{{uid}}/correlations/{{correlation_uid}}
+- key: check_datasource_health_with_uid
+  name: Sends a health check request to the plugin datasource identified by the UID.
+  params:
+  - name: uid
+    type: text
+  folder: Grafana HTTP API./datasources
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /datasources/uid/{{uid}}/health
+- key: get_team_lbacrules_api
+  name: Retrieves LBAC rules for a team.
+  params:
+  - name: uid
+    type: text
+  folder: Grafana HTTP API./enterprise
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /datasources/uid/{{uid}}/lbac/teams
+  records: /rules
+- key: update_team_lbacrules_api
+  name: Updates LBAC rules for a team.
+  params:
+  - name: uid
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rules."
+  folder: Grafana HTTP API./enterprise
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /datasources/uid/{{uid}}/lbac/teams
+    body: "{{body}}"
+- key: call_datasource_resource_with_uid
+  name: Fetch data source resources.
+  params:
+  - name: uid
+    type: text
+  - name: datasource_proxy_route
+    type: text
+  folder: Grafana HTTP API./datasources
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /datasources/uid/{{uid}}/resources/{{datasource_proxy_route}}
+- key: get_data_source_cache_config
+  name: getDataSourceCacheConfig
+  description: get cache config for a single data source
+  params:
+  - name: data_source_uid
+    type: text
+  - name: data_source_type
+    type: text
+    optional: true
+    description: Optional datasource type used to disambiguate datasource UID lookups.
+  folder: Grafana HTTP API./enterprise
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /datasources/{{data_source_uid}}/cache
+    query:
+      dataSourceType: "{{data_source_type}}"
+- key: set_data_source_cache_config
+  name: setDataSourceCacheConfig
+  description: set cache config for a single data source
+  params:
+  - name: data_source_uid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: dataSourceID, dataSourceUID, enabled, ttlQueriesMs, ttlResourcesMs, useDefaultTTL."
+  - name: data_source_type
+    type: text
+    optional: true
+    description: Optional datasource type used to disambiguate datasource UID lookups.
+  folder: Grafana HTTP API./enterprise
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasources/{{data_source_uid}}/cache
+    query:
+      dataSourceType: "{{data_source_type}}"
+    body: "{{body}}"
+- key: clean_data_source_cache
+  name: cleanDataSourceCache
+  description: clean cache for a single data source
+  params:
+  - name: data_source_uid
+    type: text
+  folder: Grafana HTTP API./enterprise
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasources/{{data_source_uid}}/cache/clean
+- key: disable_data_source_cache
+  name: disableDataSourceCache
+  description: disable cache for a single data source
+  params:
+  - name: data_source_uid
+    type: text
+  - name: data_source_type
+    type: text
+    optional: true
+    description: Optional datasource type used to disambiguate datasource UID lookups.
+  folder: Grafana HTTP API./enterprise
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasources/{{data_source_uid}}/cache/disable
+    query:
+      dataSourceType: "{{data_source_type}}"
+- key: enable_data_source_cache
+  name: enableDataSourceCache
+  description: enable cache for a single data source
+  params:
+  - name: data_source_uid
+    type: text
+  - name: data_source_type
+    type: text
+    optional: true
+    description: Optional datasource type used to disambiguate datasource UID lookups.
+  folder: Grafana HTTP API./enterprise
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasources/{{data_source_uid}}/cache/enable
+    query:
+      dataSourceType: "{{data_source_type}}"
+- key: query_metrics_with_expressions
+  name: DataSource query metrics with expressions.
+  description: "If you are running Grafana Enterprise and have Fine-grained access control enabled you need to have a permission with action: `datasources:query`."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: from, queries, to. Optional: debug."
+  folder: Grafana HTTP API./datasources
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ds/query
+    body: "{{body}}"
+- key: get_folders
+  name: Get all folders.
+  description: >-
+    It returns all folders that the authenticated user has permission to view. If
+    nested folders are enabled, it expects an additional query parameter with the
+    parent folder UID and returns the immediate subfolders that the authenticated user
+    has permission to view. If the parameter is not supplied then it returns immediate
+    subfolders under the root that the authenticated user has permission to view.
+  params:
+  - name: parent_uid
+    type: text
+    optional: true
+    description: The parent folder UID
+  - name: permission
+    type: choice
+    values:
+    - Edit
+    - View
+    optional: true
+    description: Set to `Edit` to return folders that the user can edit
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Grafana HTTP API./folders
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /folders
+    query:
+      parentUid: "{{parent_uid}}"
+      permission: "{{permission}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_folder
+  name: Create folder.
+  description: >-
+    If nested folders are enabled then it additionally expects the parent folder
+    UID.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, parentUid, title, uid."
+  folder: Grafana HTTP API./folders
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /folders
+    body: "{{body}}"
+- key: get_folder_by_uid
+  name: Get folder by uid.
+  description: "Use: /apis/folder.grafana.app/v1/namespaces/{ns}/folders/{folder_uid}"
+  params:
+  - name: folder_uid
+    type: text
+  folder: Grafana HTTP API./folders
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /folders/{{folder_uid}}
+- key: update_folder
+  name: Update folder.
+  description: "Use: /apis/folder.grafana.app/v1/namespaces/{ns}/folders/{folder_uid}"
+  params:
+  - name: folder_uid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, overwrite, title, version."
+  folder: Grafana HTTP API./folders
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /folders/{{folder_uid}}
+    body: "{{body}}"
+- key: delete_folder
+  name: Delete folder.
+  description: >-
+    Deletes an existing folder identified by UID along with all dashboards (and
+    their alerts) stored in the folder. This operation cannot be reverted. If nested
+    folders are enabled then it also deletes all the subfolders.
+  params:
+  - name: folder_uid
+    type: text
+  - name: force_delete_rules
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If `true` any Grafana 8 Alerts under this folder will be deleted. Set to
+      `false` so that the request will fail if the folder contains any Grafana 8 Alerts.
+  folder: Grafana HTTP API./folders
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /folders/{{folder_uid}}
+    query:
+      forceDeleteRules: "{{force_delete_rules}}"
+- key: get_folder_descendant_counts
+  name: >-
+    Gets the count of each descendant of a folder by kind. The folder is identified
+    by UID.
+  description: "Use: /apis/folder.grafana.app/v1/namespaces/{ns}/folders/{folder_uid}"
+  params:
+  - name: folder_uid
+    type: text
+  folder: Grafana HTTP API./folders
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /folders/{{folder_uid}}/counts
+- key: move_folder
+  name: Move folder.
+  description: "Use: /apis/folder.grafana.app/v1/namespaces/{ns}/folders/{folder_uid}, Changing the parent folder annotation"
+  params:
+  - name: folder_uid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: parentUid."
+  folder: Grafana HTTP API./folders
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /folders/{{folder_uid}}/move
+    body: "{{body}}"
+- key: get_folder_permission_list
+  name: Gets all existing permissions for the folder with the given `uid`.
+  params:
+  - name: folder_uid
+    type: text
+  folder: Grafana HTTP API./folders
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /folders/{{folder_uid}}/permissions
+- key: update_folder_permissions
+  name: >-
+    Updates permissions for a folder. This operation will remove existing
+    permissions if they’re not included in the request.
+  params:
+  - name: folder_uid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: items."
+  folder: Grafana HTTP API./folders
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /folders/{{folder_uid}}/permissions
+    body: "{{body}}"
+- key: get_health
+  name: getHealth
+  description: >-
+    apiHealthHandler will return ok if Grafana's web server is running and it can
+    access the database. If the database cannot be accessed it will return http status
+    code 503.
+  folder: Grafana HTTP API./health
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /health
+- key: get_library_elements
+  name: Get all library elements.
+  description: >-
+    Returns a list of all library elements the authenticated user has permission to
+    view. Use the `perPage` query parameter to control the maximum number of library
+    elements returned; the default limit is `100`. You can also use the `page` query
+    parameter to fetch library elements from any page other than the first one.
+  params:
+  - name: search_string
+    type: text
+    optional: true
+    description: Part of the name or description searched for.
+  - name: kind
+    type: choice
+    values:
+    - "1"
+    optional: true
+    description: "Kind of element to search for. Description: - 1 - library panels"
+  - name: sort_direction
+    type: choice
+    values:
+    - alpha-asc
+    - alpha-desc
+    optional: true
+    description: "Sort order of elements. Description: - alpha-asc: ascending - alpha-desc: descending"
+  - name: type_filter
+    type: text
+    optional: true
+    description: A comma separated list of types to filter the elements by
+  - name: exclude_uid
+    type: text
+    optional: true
+    description: Element UID to exclude from search results.
+  - name: folder_filter
+    type: text
+    optional: true
+    description: "A comma separated list of folder ID(s) to filter the elements by. Deprecated: Use FolderFilterUIDs instead."
+  - name: folder_filter_uids
+    type: text
+    optional: true
+    description: A comma separated list of folder UID(s) to filter the elements by.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Grafana HTTP API./library_elements
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /library-elements
+    query:
+      excludeUid: "{{exclude_uid}}"
+      folderFilter: "{{folder_filter}}"
+      folderFilterUIDs: "{{folder_filter_uids}}"
+      kind: "{{kind}}"
+      searchString: "{{search_string}}"
+      sortDirection: "{{sort_direction}}"
+      typeFilter: "{{type_filter}}"
+  records: /result/elements
+  paging:
+    paging: page
+    page_param: page
+    size_param: perPage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_library_element
+  name: Create library element.
+  description: Creates a new library element.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: folderId, folderUid, kind, model, name, uid."
+  folder: Grafana HTTP API./library_elements
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /library-elements
+    body: "{{body}}"
+- key: get_library_element_by_name
+  name: Get library element by name.
+  description: Returns a library element with the given name.
+  params:
+  - name: library_element_name
+    type: text
+  folder: Grafana HTTP API./library_elements
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /library-elements/name/{{library_element_name}}
+  records: /result
+- key: get_library_element_by_uid
+  name: Get library element by UID.
+  description: Returns a library element with the given UID.
+  params:
+  - name: library_element_uid
+    type: text
+  folder: Grafana HTTP API./library_elements
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /library-elements/{{library_element_uid}}
+- key: update_library_element
+  name: Update library element.
+  description: Updates an existing library element identified by uid.
+  params:
+  - name: library_element_uid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: folderId, folderUid, kind, model, name, uid, version."
+  folder: Grafana HTTP API./library_elements
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /library-elements/{{library_element_uid}}
+    body: "{{body}}"
+- key: delete_library_element_by_uid
+  name: Delete library element.
+  description: >-
+    Deletes an existing library element as specified by the UID. This operation
+    cannot be reverted. You cannot delete a library element that is connected. This
+    operation cannot be reverted.
+  params:
+  - name: library_element_uid
+    type: text
+  folder: Grafana HTTP API./library_elements
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /library-elements/{{library_element_uid}}
+- key: get_library_element_connections
+  name: Get library element connections.
+  description: Returns a list of connections for a library element based on the UID specified.
+  params:
+  - name: library_element_uid
+    type: text
+  folder: Grafana HTTP API./library_elements
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /library-elements/{{library_element_uid}}/connections/
+  records: /result
+- key: get_status
+  name: Check license availability.
+  folder: Grafana HTTP API./licensing
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /licensing/check
+- key: get_custom_permissions_report
+  name: Get custom permissions report.
+  description: You need to have a permission with action `licensing.reports:read`.
+  folder: Grafana HTTP API./licensing
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /licensing/custom-permissions
+- key: get_custom_permissions_csv
+  name: Get custom permissions report in CSV format.
+  description: You need to have a permission with action `licensing.reports:read`.
+  folder: Grafana HTTP API./licensing
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /licensing/custom-permissions-csv
+- key: refresh_license_stats
+  name: Refresh license stats.
+  description: You need to have a permission with action `licensing:read`.
+  folder: Grafana HTTP API./licensing
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /licensing/refresh-stats
+- key: get_license_token
+  name: Get license token.
+  description: You need to have a permission with action `licensing:read`.
+  folder: Grafana HTTP API./licensing
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /licensing/token
+- key: post_license_token
+  name: Create license token.
+  description: You need to have a permission with action `licensing:write`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: instance."
+  folder: Grafana HTTP API./licensing
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /licensing/token
+    body: "{{body}}"
+- key: delete_license_token
+  name: Remove license from database.
+  description: >-
+    Removes the license stored in the Grafana database. Available in Grafana
+    Enterprise v7.4+.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: instance."
+  folder: Grafana HTTP API./licensing
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /licensing/token
+    body: "{{body}}"
+- key: post_renew_license_token
+  name: Manually force license refresh.
+  description: >-
+    Manually ask license issuer for a new token. Available in Grafana Enterprise
+    v7.4+.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Grafana HTTP API./licensing
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /licensing/token/renew
+    body: "{{body}}"
+- key: get_samllogout
+  name: GetLogout initiates single logout process.
+  folder: Grafana HTTP API./saml
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /logout/saml
+- key: get_current_org
+  name: Get current Organization.
+  folder: Grafana HTTP API./org
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /org
+- key: update_current_org
+  name: Update current Organization.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: Grafana HTTP API./org
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /org
+    body: "{{body}}"
+- key: update_current_org_address
+  name: Update current Organization's address.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: address1, address2, city, country, state, zipcode."
+  folder: Grafana HTTP API./org
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /org/address
+    body: "{{body}}"
+- key: get_pending_org_invites
+  name: Get pending invites.
+  folder: Grafana HTTP API./org
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /org/invites
+- key: add_org_invite
+  name: Add invite.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: loginOrEmail, name, role, sendEmail."
+  folder: Grafana HTTP API./org
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/invites
+    body: "{{body}}"
+- key: revoke_invite
+  name: Revoke invite.
+  params:
+  - name: invitation_code
+    type: text
+  folder: Grafana HTTP API./org
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /org/invites/{{invitation_code}}/revoke
+- key: get_org_preferences
+  name: Get Current Org Prefs.
+  description: >-
+    Use
+    /apis/preferences.grafana.app/v1/namespaces/{namespace}/preferences/namespace
+  folder: Grafana HTTP API./org
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /org/preferences
+- key: update_org_preferences
+  name: Update Current Org Prefs.
+  description: >-
+    Use
+    /apis/preferences.grafana.app/v1/namespaces/{namespace}/preferences/namespace
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: homeDashboardId, homeDashboardUID, language, navbar, queryHistory, theme, timezone, weekStart."
+  folder: Grafana HTTP API./org
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /org/preferences
+    body: "{{body}}"
+- key: patch_org_preferences
+  name: Patch Current Org Prefs.
+  description: >-
+    Use
+    /apis/preferences.grafana.app/v1/namespaces/{namespace}/preferences/namespace
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: homeDashboardId, homeDashboardUID, language, navbar, queryHistory, theme, timezone, weekStart."
+  folder: Grafana HTTP API./org
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /org/preferences
+    body: "{{body}}"
+- key: get_current_org_quota
+  name: Fetch Organization quota.
+  description: >-
+    If you are running Grafana Enterprise and have Fine-grained access control
+    enabled, you need to have a permission with action `orgs.quotas:read` and scope
+    `org:id:1` (orgIDScope).
+  folder: Grafana HTTP API./quota
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /org/quotas
+- key: get_org_users_for_current_org
+  name: Get all users within the current organization.
+  description: "Returns all org users within the current organization. Accessible to users with org admin role. If you are running Grafana Enterprise and have Fine-grained access control enabled you need to have a permission with action: `org.users:read` with scope `users:*`."
+  params:
+  - name: user_uid
+    type: text
+    optional: true
+    description: Filter by the exact user UID within the current organization.
+  - name: user_id
+    type: integer
+    optional: true
+    description: Filter by the exact numerical user ID within the current organization.
+  - name: query
+    type: text
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  folder: Grafana HTTP API./org
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /org/users
+    query:
+      limit: "{{limit}}"
+      query: "{{query}}"
+      userId: "{{user_id}}"
+      userUid: "{{user_uid}}"
+- key: add_org_user_to_current_org
+  name: Add a new user to the current organization.
+  description: Adds a global user to the current organization.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: loginOrEmail, role."
+  folder: Grafana HTTP API./org
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /org/users
+    body: "{{body}}"
+- key: get_org_users_for_current_org_lookup
+  name: Get all users within the current organization (lookup)
+  description: >-
+    Returns all org users within the current organization, but with less detailed
+    information. Accessible to users with org admin role, admin in any folder or admin
+    of any team. Mainly used by Grafana UI for providing list of users when adding
+    team members and when editing folder/dashboard permissions.
+  params:
+  - name: query
+    type: text
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  folder: Grafana HTTP API./org
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /org/users/lookup
+    query:
+      limit: "{{limit}}"
+      query: "{{query}}"
+- key: update_org_user_for_current_org
+  name: Updates the given user.
+  description: "If you are running Grafana Enterprise and have Fine-grained access control enabled you need to have a permission with action: `org.users.role:update` with scope `users:*`."
+  params:
+  - name: user_id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: role."
+  folder: Grafana HTTP API./org
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /org/users/{{user_id}}
+    body: "{{body}}"
+- key: remove_org_user_for_current_org
+  name: Delete user in current organization.
+  description: "If you are running Grafana Enterprise and have Fine-grained access control enabled you need to have a permission with action: `org.users:remove` with scope `users:*`."
+  params:
+  - name: user_id
+    type: integer
+  folder: Grafana HTTP API./org
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /org/users/{{user_id}}
+- key: search_orgs
+  name: Search all Organizations.
+  params:
+  - name: name
+    type: text
+    optional: true
+  - name: query
+    type: text
+    optional: true
+    description: >-
+      If set it will return results where the query value is contained in the name
+      field. Query values with spaces need to be URL encoded.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Grafana HTTP API./orgs
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /orgs
+    query:
+      name: "{{name}}"
+      query: "{{query}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: perpage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_org
+  name: Create Organization.
+  description: >-
+    Only works if
+    [users.allow_org_create](https://grafana.com/docs/grafana/latest/administration/configuration/#allow_org_create) is set.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: Grafana HTTP API./orgs
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orgs
+    body: "{{body}}"
+- key: get_org_by_name
+  name: Get Organization by Name.
+  params:
+  - name: org_name
+    type: text
+  folder: Grafana HTTP API./orgs
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /orgs/name/{{org_name}}
+- key: get_org_by_id
+  name: Get Organization by ID.
+  params:
+  - name: org_id
+    type: integer
+  folder: Grafana HTTP API./orgs
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /orgs/{{org_id}}
+- key: update_org
+  name: Update Organization.
+  params:
+  - name: org_id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: Grafana HTTP API./orgs
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /orgs/{{org_id}}
+    body: "{{body}}"
+- key: delete_org_by_id
+  name: Delete Organization.
+  params:
+  - name: org_id
+    type: integer
+  folder: Grafana HTTP API./orgs
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /orgs/{{org_id}}
+- key: update_org_address
+  name: Update Organization's address.
+  params:
+  - name: org_id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: address1, address2, city, country, state, zipcode."
+  folder: Grafana HTTP API./orgs
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /orgs/{{org_id}}/address
+    body: "{{body}}"
+- key: get_org_quota
+  name: Fetch Organization quota. (get_org_quota)
+  description: >-
+    If you are running Grafana Enterprise and have Fine-grained access control
+    enabled, you need to have a permission with action `orgs.quotas:read` and scope
+    `org:id:1` (orgIDScope).
+  params:
+  - name: org_id
+    type: integer
+  folder: Grafana HTTP API./quota
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /orgs/{{org_id}}/quotas
+- key: update_org_quota
+  name: Update user quota. (update_org_quota)
+  description: >-
+    If you are running Grafana Enterprise and have Fine-grained access control
+    enabled, you need to have a permission with action `orgs.quotas:write` and scope
+    `org:id:1` (orgIDScope).
+  params:
+  - name: org_id
+    type: integer
+  - name: quota_target
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: limit, target."
+  folder: Grafana HTTP API./quota
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /orgs/{{org_id}}/quotas/{{quota_target}}
+    body: "{{body}}"
+- key: get_org_users
+  name: Get Users in Organization.
+  description: "If you are running Grafana Enterprise and have Fine-grained access control enabled you need to have a permission with action: `org.users:read` with scope `users:*`."
+  params:
+  - name: org_id
+    type: integer
+  folder: Grafana HTTP API./orgs
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /orgs/{{org_id}}/users
+- key: add_org_user
+  name: Add a new user to the current organization. (add_org_user)
+  description: Adds a global user to the current organization.
+  params:
+  - name: org_id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: loginOrEmail, role."
+  folder: Grafana HTTP API./orgs
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orgs/{{org_id}}/users
+    body: "{{body}}"
+- key: search_org_users
+  name: Search Users in Organization.
+  description: "If you are running Grafana Enterprise and have Fine-grained access control enabled you need to have a permission with action: `org.users:read` with scope `users:*`."
+  params:
+  - name: org_id
+    type: integer
+  folder: Grafana HTTP API./orgs
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /orgs/{{org_id}}/users/search
+  records: /orgUsers
+- key: update_org_user
+  name: Update Users in Organization.
+  description: "If you are running Grafana Enterprise and have Fine-grained access control enabled you need to have a permission with action: `org.users.role:update` with scope `users:*`."
+  params:
+  - name: org_id
+    type: integer
+  - name: user_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: role."
+  folder: Grafana HTTP API./orgs
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /orgs/{{org_id}}/users/{{user_id}}
+    body: "{{body}}"
+- key: remove_org_user
+  name: Delete user in current organization. (remove_org_user)
+  description: "If you are running Grafana Enterprise and have Fine-grained access control enabled you need to have a permission with action: `org.users:remove` with scope `users:*`."
+  params:
+  - name: org_id
+    type: integer
+  - name: user_id
+    type: text
+  folder: Grafana HTTP API./orgs
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /orgs/{{org_id}}/users/{{user_id}}
+- key: search_playlists
+  name: Get playlists.
+  description: Please refer to [new API](?api=playlist.grafana.app-v1).
+  params:
+  - name: query
+    type: text
+    optional: true
+  - name: limit
+    type: integer
+    optional: true
+  folder: Grafana HTTP API./playlists
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /playlists
+    query:
+      limit: "{{limit}}"
+      query: "{{query}}"
+- key: create_playlist
+  name: Create playlist.
+  description: Please refer to [new API](?api=playlist.grafana.app-v1).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: interval, items, name."
+  folder: Grafana HTTP API./playlists
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /playlists
+    body: "{{body}}"
+- key: get_playlist
+  name: Get playlist.
+  description: Please refer to [new API](?api=playlist.grafana.app-v1).
+  params:
+  - name: uid
+    type: text
+  folder: Grafana HTTP API./playlists
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /playlists/{{uid}}
+  records: /items
+- key: update_playlist
+  name: Update playlist.
+  description: Please refer to [new API](?api=playlist.grafana.app-v1).
+  params:
+  - name: uid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: interval, items, name, uid."
+  folder: Grafana HTTP API./playlists
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /playlists/{{uid}}
+    body: "{{body}}"
+- key: delete_playlist
+  name: Delete playlist.
+  description: Please refer to [new API](?api=playlist.grafana.app-v1).
+  params:
+  - name: uid
+    type: text
+  folder: Grafana HTTP API./playlists
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /playlists/{{uid}}
+- key: get_playlist_items
+  name: Get playlist items.
+  description: >-
+    Please refer to [new API](?api=playlist.grafana.app-v1) instead (items are
+    included in the playlist spec).
+  params:
+  - name: uid
+    type: text
+  folder: Grafana HTTP API./playlists
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /playlists/{{uid}}/items
+- key: view_public_dashboard
+  name: viewPublicDashboard
+  description: Get public dashboard for view
+  params:
+  - name: access_token
+    type: text
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /public/dashboards/{{access_token}}
+- key: get_public_annotations
+  name: getPublicAnnotations
+  description: Get annotations for a public dashboard
+  params:
+  - name: access_token
+    type: text
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /public/dashboards/{{access_token}}/annotations
+- key: query_public_dashboard
+  name: queryPublicDashboard
+  description: Get results for a given panel on a public dashboard
+  params:
+  - name: access_token
+    type: text
+  - name: panel_id
+    type: integer
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /public/dashboards/{{access_token}}/panels/{{panel_id}}/query
+- key: search_queries
+  name: Query history search.
+  description: >-
+    Returns a list of queries in the query history that matches the search
+    criteria. Query history search supports pagination. Use the `limit` parameter to control
+    the maximum number of queries returned; the default limit is 100. You can also
+    use the `page` query parameter to fetch queries from any page other than the first
+    one.
+  params:
+  - name: datasource_uid
+    type: text
+    optional: true
+    description: List of data source UIDs to search for
+  - name: search_string
+    type: text
+    optional: true
+    description: Text inside query or comments that is searched for
+  - name: only_starred
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Flag indicating if only starred queries should be returned
+  - name: sort
+    type: choice
+    values:
+    - time-desc
+    - time-asc
+    optional: true
+    description: Sort method
+  - name: from
+    type: integer
+    optional: true
+    description: From range for the query history search
+  - name: to
+    type: integer
+    optional: true
+    description: To range for the query history search
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Grafana HTTP API./query_history
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /query-history
+    query:
+      datasourceUid: "{{datasource_uid}}"
+      from: "{{from}}"
+      onlyStarred: "{{only_starred}}"
+      searchString: "{{search_string}}"
+      sort: "{{sort}}"
+      to: "{{to}}"
+  records: /result/queryHistory
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_query
+  name: Add query to query history.
+  description: Adds new query to query history.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: queries. Optional: datasourceUid."
+  folder: Grafana HTTP API./query_history
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /query-history
+    body: "{{body}}"
+- key: star_query
+  name: Add star to query in query history.
+  description: Adds star to query in query history as specified by the UID.
+  params:
+  - name: query_history_uid
+    type: text
+  folder: Grafana HTTP API./query_history
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /query-history/star/{{query_history_uid}}
+- key: unstar_query
+  name: Remove star to query in query history.
+  description: Removes star from query in query history as specified by the UID.
+  params:
+  - name: query_history_uid
+    type: text
+  folder: Grafana HTTP API./query_history
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /query-history/star/{{query_history_uid}}
+- key: patch_query_comment
+  name: Update comment for query in query history.
+  description: Updates comment for query in query history as specified by the UID.
+  params:
+  - name: query_history_uid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: comment."
+  folder: Grafana HTTP API./query_history
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /query-history/{{query_history_uid}}
+    body: "{{body}}"
+- key: delete_query
+  name: Delete query in query history.
+  description: >-
+    Deletes an existing query in query history as specified by the UID. This
+    operation cannot be reverted.
+  params:
+  - name: query_history_uid
+    type: text
+  folder: Grafana HTTP API./query_history
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /query-history/{{query_history_uid}}
+- key: list_recording_rules
+  name: "Lists all rules in the database: active or deleted."
+  folder: Grafana HTTP API./recording_rules
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /recording-rules
+- key: create_recording_rule
+  name: Create a recording rule that is then registered and started.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: active, count, description, dest_data_source_uid, id, interval, name, prom_name, queries, range, target_ref_id."
+  folder: Grafana HTTP API./recording_rules
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /recording-rules
+    body: "{{body}}"
+- key: update_recording_rule
+  name: Update the active status of a rule.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: active, count, description, dest_data_source_uid, id, interval, name, prom_name, queries, range, target_ref_id."
+  folder: Grafana HTTP API./recording_rules
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /recording-rules
+    body: "{{body}}"
+- key: test_create_recording_rule
+  name: Test a recording rule.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: active, count, description, dest_data_source_uid, id, interval, name, prom_name, queries, range, target_ref_id."
+  folder: Grafana HTTP API./recording_rules
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /recording-rules/test
+    body: "{{body}}"
+- key: get_recording_rule_write_target
+  name: Return the prometheus remote write target.
+  folder: Grafana HTTP API./recording_rules
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /recording-rules/writer
+- key: create_recording_rule_write_target
+  name: Create a remote write target.
+  description: It returns a 422 if there is not an existing prometheus data source configured.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: data_source_uid, id, remote_write_path."
+  folder: Grafana HTTP API./recording_rules
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /recording-rules/writer
+    body: "{{body}}"
+- key: delete_recording_rule_write_target
+  name: Delete the remote write target.
+  folder: Grafana HTTP API./recording_rules
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /recording-rules/writer
+- key: delete_recording_rule
+  name: Delete removes the rule from the registry and stops it.
+  params:
+  - name: recording_rule_id
+    type: integer
+  folder: Grafana HTTP API./recording_rules
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /recording-rules/{{recording_rule_id}}
+- key: get_reports
+  name: List reports.
+  description: Available to org admins only and with a valid or expired license.
+  folder: Grafana HTTP API./reports
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /reports
+- key: create_report
+  name: Create a report.
+  description: Available to org admins only and with a valid license.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: dashboards, enableCsv, enableDashboardUrl, formats, message, name, options, recipients, replyTo, scaleFactor, schedule, state, subject, urls."
+  folder: Grafana HTTP API./reports
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reports
+    body: "{{body}}"
+- key: get_reports_by_dashboard_uid
+  name: List reports by dashboard uid.
+  description: Available to org admins only and with a valid or expired license.
+  params:
+  - name: uid
+    type: text
+  folder: Grafana HTTP API./reports
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /reports/dashboards/{{uid}}
+- key: send_report
+  name: Send a report.
+  description: >-
+    Generate and send a report. This API waits for the report to be generated
+    before returning. We recommend that you set the client’s timeout to at least 60
+    seconds. Available to org admins only and with a valid license.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: emails, id, uid, useEmailsFromReport."
+  folder: Grafana HTTP API./reports
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reports/email
+    body: "{{body}}"
+- key: get_settings_image
+  name: Get custom branding report image.
+  description: Available to org admins only and with a valid or expired license.
+  folder: Grafana HTTP API./reports
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /reports/images/:image
+- key: render_report_csvs
+  name: Download a CSV report.
+  description: Available to all users and with a valid license.
+  params:
+  - name: dashboards
+    type: text
+    optional: true
+  - name: title
+    type: text
+    optional: true
+  folder: Grafana HTTP API./reports
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /reports/render/csvs
+    query:
+      dashboards: "{{dashboards}}"
+      title: "{{title}}"
+- key: render_report_pdfs
+  name: Render report for multiple dashboards.
+  description: Available to all users and with a valid license.
+  params:
+  - name: dashboards
+    type: text
+    optional: true
+  - name: orientation
+    type: text
+    optional: true
+  - name: layout
+    type: text
+    optional: true
+  - name: title
+    type: text
+    optional: true
+  - name: scale_factor
+    type: text
+    optional: true
+  - name: include_tables
+    type: text
+    optional: true
+  folder: Grafana HTTP API./reports
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /reports/render/pdfs
+    query:
+      dashboards: "{{dashboards}}"
+      includeTables: "{{include_tables}}"
+      layout: "{{layout}}"
+      orientation: "{{orientation}}"
+      scaleFactor: "{{scale_factor}}"
+      title: "{{title}}"
+- key: get_report_settings
+  name: Get report settings.
+  description: Available to org admins only and with a valid or expired license.
+  folder: Grafana HTTP API./reports
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /reports/settings
+- key: save_report_settings
+  name: Save settings.
+  description: Available to org admins only and with a valid or expired license.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: branding, embeddedImageTheme, footerFontFamily, footerItems, id, orgId, pdfDashboardTitleEnabled, pdfHeaderEnabled, pdfTheme, pdfTimeRangeEnabled, userId."
+  folder: Grafana HTTP API./reports
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reports/settings
+    body: "{{body}}"
+- key: send_test_email
+  name: Send test report via email.
+  description: Available to org admins only and with a valid license.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: dashboards, enableCsv, enableDashboardUrl, formats, message, name, options, recipients, replyTo, scaleFactor, schedule, state, subject, urls."
+  folder: Grafana HTTP API./reports
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reports/test-email
+    body: "{{body}}"
+- key: get_report
+  name: Get a report.
+  description: Available to org admins only and with a valid or expired license.
+  params:
+  - name: id
+    type: integer
+  folder: Grafana HTTP API./reports
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /reports/{{id}}
+- key: update_report
+  name: Update a report.
+  description: Available to org admins only and with a valid or expired license.
+  params:
+  - name: id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: dashboards, enableCsv, enableDashboardUrl, formats, message, name, options, recipients, replyTo, scaleFactor, schedule, state, subject, urls."
+  folder: Grafana HTTP API./reports
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /reports/{{id}}
+    body: "{{body}}"
+- key: delete_report
+  name: Delete a report.
+  description: Available to org admins only and with a valid or expired license.
+  params:
+  - name: id
+    type: integer
+  folder: Grafana HTTP API./reports
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /reports/{{id}}
+- key: post_acs
+  name: It performs Assertion Consumer Service (ACS).
+  params:
+  - name: relay_state
+    type: text
+    optional: true
+  folder: Grafana HTTP API./saml
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /saml/acs
+    query:
+      RelayState: "{{relay_state}}"
+- key: get_metadata
+  name: It exposes the SP (Grafana's) metadata for the IdP's consumption.
+  folder: Grafana HTTP API./saml
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /saml/metadata
+- key: get_slo
+  name: It performs Single Logout (SLO) callback.
+  description: "There might be two possible requests: 1. Logout response (callback) when Grafana initiates single logout and IdP returns response to logout request. 2. Logout request when another SP initiates single logout and IdP sends logout request to the Grafana, or in case of IdP-initiated logout."
+  folder: Grafana HTTP API./saml
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /saml/slo
+- key: post_slo
+  name: It performs Single Logout (SLO) callback. (post_slo)
+  description: "There might be two possible requests: 1. Logout response (callback) when Grafana initiates single logout and IdP returns response to logout request. 2. Logout request when another SP initiates single logout and IdP sends logout request to the Grafana, or in case of IdP-initiated logout."
+  params:
+  - name: samlrequest
+    type: text
+    optional: true
+  - name: samlresponse
+    type: text
+    optional: true
+  folder: Grafana HTTP API./saml
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /saml/slo
+    query:
+      SAMLRequest: "{{samlrequest}}"
+      SAMLResponse: "{{samlresponse}}"
+- key: search
+  name: search
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: Search Query
+  - name: tag
+    type: text
+    optional: true
+    description: List of tags to search for
+  - name: type
+    type: choice
+    values:
+    - dash-folder
+    - dash-db
+    optional: true
+    description: "Type to search for, dash-folder or dash-db Description: - `dash-folder` - Search for folder - `dash-db` - Seatch for dashboard"
+  - name: dashboard_ids
+    type: text
+    optional: true
+    description: "List of dashboard id’s to search for This is deprecated: users should use the `dashboardUIDs` query parameter instead"
+  - name: dashboard_uids
+    type: text
+    optional: true
+    description: List of dashboard uid’s to search for
+  - name: folder_ids
+    type: text
+    optional: true
+    description: "List of folder id’s to search in for dashboards If it's `0` then it will query for the top level folders This is deprecated: users should use the `folderUIDs` query parameter instead"
+  - name: folder_uids
+    type: text
+    optional: true
+    description: >-
+      List of folder UID’s to search in for dashboards If it's an empty string then
+      it will query for the top level folders
+  - name: starred
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Flag indicating if only starred Dashboards should be returned
+  - name: permission
+    type: choice
+    values:
+    - Edit
+    - View
+    optional: true
+    description: Set to `Edit` to return dashboards/folders that the user can edit
+  - name: sort
+    type: choice
+    values:
+    - alpha-asc
+    - alpha-desc
+    optional: true
+    description: >-
+      Sort method; for listing all the possible sort methods use the search sorting
+      endpoint.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Grafana HTTP API./search
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /search
+    query:
+      dashboardIds: "{{dashboard_ids}}"
+      dashboardUIDs: "{{dashboard_uids}}"
+      folderIds: "{{folder_ids}}"
+      folderUIDs: "{{folder_uids}}"
+      permission: "{{permission}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+      starred: "{{starred}}"
+      tag: "{{tag}}"
+      type: "{{type}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: list_sort_options
+  name: List search sorting options.
+  folder: Grafana HTTP API./search
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /search/sorting
+- key: create_service_account
+  name: Create service account
+  description: "Required permissions (See note in the [introduction](https://grafana.com/docs/grafana/latest/developers/http_api/serviceaccount/#service-account-api) for an explanation): action: `serviceaccounts:write` scope: `serviceaccounts:*`"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: isDisabled, name, role."
+  folder: Grafana HTTP API./service_accounts
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /serviceaccounts
+    body: "{{body}}"
+- key: search_org_service_accounts_with_paging
+  name: Search service accounts with paging
+  description: "Required permissions (See note in the [introduction](https://grafana.com/docs/grafana/latest/developers/http_api/serviceaccount/#service-account-api) for an explanation): action: `serviceaccounts:read` scope: `serviceaccounts:*`"
+  params:
+  - name: disabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: expired_tokens
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: query
+    type: text
+    optional: true
+    description: >-
+      It will return results where the query value is contained in one of the name.
+      Query values with spaces need to be URL encoded.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Grafana HTTP API./service_accounts
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /serviceaccounts/search
+    query:
+      Disabled: "{{disabled}}"
+      expiredTokens: "{{expired_tokens}}"
+      query: "{{query}}"
+  records: /serviceAccounts
+  paging:
+    paging: page
+    page_param: page
+    size_param: perpage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: retrieve_service_account
+  name: Get single serviceaccount by Id
+  description: "Required permissions (See note in the [introduction](https://grafana.com/docs/grafana/latest/developers/http_api/serviceaccount/#service-account-api) for an explanation): action: `serviceaccounts:read` scope: `serviceaccounts:id:1` (single service account)"
+  params:
+  - name: service_account_id
+    type: integer
+  folder: Grafana HTTP API./service_accounts
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /serviceaccounts/{{service_account_id}}
+- key: update_service_account
+  name: Update service account
+  description: "Required permissions (See note in the [introduction](https://grafana.com/docs/grafana/latest/developers/http_api/serviceaccount/#service-account-api) for an explanation): action: `serviceaccounts:write` scope: `serviceaccounts:id:1` (single service account)"
+  params:
+  - name: service_account_id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: isDisabled, name, role, serviceAccountId."
+  folder: Grafana HTTP API./service_accounts
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /serviceaccounts/{{service_account_id}}
+    body: "{{body}}"
+- key: delete_service_account
+  name: Delete service account
+  description: "Required permissions (See note in the [introduction](https://grafana.com/docs/grafana/latest/developers/http_api/serviceaccount/#service-account-api) for an explanation): action: `serviceaccounts:delete` scope: `serviceaccounts:id:1` (single service account)"
+  params:
+  - name: service_account_id
+    type: integer
+  folder: Grafana HTTP API./service_accounts
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /serviceaccounts/{{service_account_id}}
+- key: list_tokens
+  name: Get service account tokens
+  description: "Required permissions (See note in the [introduction](https://grafana.com/docs/grafana/latest/developers/http_api/serviceaccount/#service-account-api) for an explanation): action: `serviceaccounts:read` scope: `global:serviceaccounts:id:1` (single service account)"
+  params:
+  - name: service_account_id
+    type: integer
+  folder: Grafana HTTP API./service_accounts
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /serviceaccounts/{{service_account_id}}/tokens
+- key: create_token
+  name: CreateNewToken adds a token to a service account
+  description: "Required permissions (See note in the [introduction](https://grafana.com/docs/grafana/latest/developers/http_api/serviceaccount/#service-account-api) for an explanation): action: `serviceaccounts:write` scope: `serviceaccounts:id:1` (single service account)"
+  params:
+  - name: service_account_id
+    type: integer
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, secondsToLive."
+  folder: Grafana HTTP API./service_accounts
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /serviceaccounts/{{service_account_id}}/tokens
+    body: "{{body}}"
+- key: delete_token
+  name: DeleteToken deletes service account tokens
+  description: "Required permissions (See note in the [introduction](https://grafana.com/docs/grafana/latest/developers/http_api/serviceaccount/#service-account-api) for an explanation): action: `serviceaccounts:write` scope: `serviceaccounts:id:1` (single service account)"
+  params:
+  - name: service_account_id
+    type: integer
+  - name: token_id
+    type: integer
+  folder: Grafana HTTP API./service_accounts
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /serviceaccounts/{{service_account_id}}/tokens/{{token_id}}
+- key: retrieve_jwks
+  name: >-
+    Get JSON Web Key Set (JWKS) with all the keys that can be used to verify tokens
+    (public keys)
+  description: Required permissions None
+  folder: Grafana HTTP API./signing_keys
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /signing-keys/keys
+  records: /keys
+- key: get_sharing_options
+  name: Get snapshot sharing settings.
+  folder: Grafana HTTP API./snapshots
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /snapshot/shared-options
+- key: create_dashboard_snapshot
+  name: >-
+    When creating a snapshot using the API, you have to provide the full dashboard
+    payload including the snapshot data. This endpoint is designed for the…
+  description: Snapshot public mode should be enabled or authentication is required.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: dashboard. Optional: apiVersion, deleteKey, expires, external, key, kind, name."
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /snapshots
+    body: "{{body}}"
+- key: delete_dashboard_snapshot_by_delete_key
+  name: Delete Snapshot by deleteKey.
+  description: Snapshot public mode should be enabled or authentication is required.
+  params:
+  - name: delete_key
+    type: text
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /snapshots-delete/{{delete_key}}
+- key: get_dashboard_snapshot
+  name: Get Snapshot by Key.
+  params:
+  - name: key
+    type: text
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /snapshots/{{key}}
+- key: delete_dashboard_snapshot
+  name: Delete Snapshot by Key.
+  params:
+  - name: key
+    type: text
+  folder: Grafana HTTP API./dashboards
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /snapshots/{{key}}
+- key: create_team
+  name: Add Team.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: email."
+  folder: Grafana HTTP API./teams
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /teams
+    body: "{{body}}"
+- key: search_teams
+  name: Team Search With Paging.
+  params:
+  - name: name
+    type: text
+    optional: true
+  - name: query
+    type: text
+    optional: true
+    description: >-
+      If set it will return results where the query value is contained in the name
+      field. Query values with spaces need to be URL encoded.
+  - name: accesscontrol
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: sort
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Grafana HTTP API./teams
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /teams/search
+    query:
+      accesscontrol: "{{accesscontrol}}"
+      name: "{{name}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+  records: /teams
+  paging:
+    paging: page
+    page_param: page
+    size_param: perpage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_team_groups_api
+  name: Get External Groups.
+  params:
+  - name: team_id
+    type: text
+  folder: Grafana HTTP API./sync_team_groups
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id}}/groups
+- key: add_team_group_api
+  name: Add External Group.
+  params:
+  - name: team_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: groupId."
+  folder: Grafana HTTP API./sync_team_groups
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /teams/{{team_id}}/groups
+    body: "{{body}}"
+- key: remove_team_group_api_query
+  name: Remove External Group.
+  params:
+  - name: team_id
+    type: text
+  - name: group_id
+    type: text
+    optional: true
+  folder: Grafana HTTP API./sync_team_groups
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /teams/{{team_id}}/groups
+    query:
+      groupId: "{{group_id}}"
+- key: search_team_groups
+  name: Search for team groups with optional filtering and pagination.
+  params:
+  - name: team_id
+    type: integer
+  - name: query
+    type: text
+    optional: true
+    description: >-
+      If set it will return results where the query value is contained in the name
+      field. Query values with spaces need to be URL encoded.
+  - name: name
+    type: text
+    optional: true
+    description: Filter by exact name match
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Grafana HTTP API./sync_team_groups
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id}}/groups/search
+    query:
+      name: "{{name}}"
+      query: "{{query}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: perpage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_team_by_id
+  name: Get Team By ID.
+  params:
+  - name: team_id
+    type: text
+  - name: accesscontrol
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Grafana HTTP API./teams
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id}}
+    query:
+      accesscontrol: "{{accesscontrol}}"
+- key: update_team
+  name: Update Team.
+  params:
+  - name: team_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, name."
+  folder: Grafana HTTP API./teams
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /teams/{{team_id}}
+    body: "{{body}}"
+- key: delete_team_by_id
+  name: Delete Team By ID.
+  params:
+  - name: team_id
+    type: text
+  folder: Grafana HTTP API./teams
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /teams/{{team_id}}
+- key: get_team_members
+  name: Get Team Members.
+  params:
+  - name: team_id
+    type: text
+  folder: Grafana HTTP API./teams
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id}}/members
+- key: add_team_member
+  name: Add Team Member.
+  params:
+  - name: team_id
+    type: text
+  - name: user_id
+    type: integer
+  folder: Grafana HTTP API./teams
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /teams/{{team_id}}/members
+    body:
+      userId: "{{user_id}}"
+- key: set_team_memberships
+  name: Set team memberships.
+  description: >-
+    Takes user emails, and updates team members and admins to the provided lists of
+    users. Any current team members and admins not in the provided lists will be
+    removed.
+  params:
+  - name: team_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: admins, members."
+  folder: Grafana HTTP API./teams
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /teams/{{team_id}}/members
+    body: "{{body}}"
+- key: update_team_member
+  name: Update Team Member.
+  params:
+  - name: team_id
+    type: text
+  - name: user_id
+    type: integer
+  - name: body
+    type: json
+    description: "JSON body. Optional: permission."
+  folder: Grafana HTTP API./teams
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /teams/{{team_id}}/members/{{user_id}}
+    body: "{{body}}"
+- key: remove_team_member
+  name: Remove Member From Team.
+  params:
+  - name: team_id
+    type: text
+  - name: user_id
+    type: integer
+  folder: Grafana HTTP API./teams
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /teams/{{team_id}}/members/{{user_id}}
+- key: get_team_preferences
+  name: Get Team Preferences.
+  params:
+  - name: team_id
+    type: text
+  folder: Grafana HTTP API./teams
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /teams/{{team_id}}/preferences
+- key: update_team_preferences
+  name: Update Team Preferences.
+  params:
+  - name: team_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: homeDashboardId, homeDashboardUID, language, navbar, queryHistory, theme, timezone, weekStart."
+  folder: Grafana HTTP API./teams
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /teams/{{team_id}}/preferences
+    body: "{{body}}"
+- key: get_signed_in_user
+  name: getSignedInUser
+  description: Get (current authenticated user)
+  folder: Grafana HTTP API./signed_in_user
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /user
+- key: update_signed_in_user
+  name: Update signed in User.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, login, name, theme."
+  folder: Grafana HTTP API./signed_in_user
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user
+    body: "{{body}}"
+- key: get_user_auth_tokens
+  name: Auth tokens of the actual User.
+  description: >-
+    Return a list of all auth tokens (devices) that the actual user currently have
+    logged in from.
+  folder: Grafana HTTP API./signed_in_user
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /user/auth-tokens
+- key: update_user_email
+  name: Update user email.
+  description: Update the email of user given a verification code.
+  folder: Grafana HTTP API./user
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /user/email/update
+- key: get_signed_in_user_org_list
+  name: Organizations of the actual User.
+  description: Return a list of all organizations of the current user.
+  folder: Grafana HTTP API./signed_in_user
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /user/orgs
+- key: change_user_password
+  name: Change Password.
+  description: Changes the password for the user.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: newPassword, oldPassword."
+  folder: Grafana HTTP API./signed_in_user
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user/password
+    body: "{{body}}"
+- key: get_user_preferences
+  name: Get user preferences.
+  description: >-
+    Use
+    /apis/preferences.grafana.app/v1/namespaces/{namespace}/preferences/user-{uid}
+  folder: Grafana HTTP API./signed_in_user
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /user/preferences
+- key: update_user_preferences
+  name: Update user preferences.
+  description: >-
+    Use
+    /apis/preferences.grafana.app/v1/namespaces/{namespace}/preferences/user-{uid}
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: homeDashboardId, homeDashboardUID, language, navbar, queryHistory, theme, timezone, weekStart."
+  folder: Grafana HTTP API./signed_in_user
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /user/preferences
+    body: "{{body}}"
+- key: patch_user_preferences
+  name: Patch user preferences.
+  description: >-
+    Use
+    /apis/preferences.grafana.app/v1/namespaces/{namespace}/preferences/user-{uid}
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: homeDashboardId, homeDashboardUID, language, navbar, queryHistory, theme, timezone, weekStart."
+  folder: Grafana HTTP API./signed_in_user
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /user/preferences
+    body: "{{body}}"
+- key: get_user_quotas
+  name: Fetch user quota. (get_user_quotas)
+  folder: Grafana HTTP API./quota
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /user/quotas
+- key: revoke_user_auth_token
+  name: Revoke an auth token of the actual User.
+  description: >-
+    Revokes the given auth token (device) for the actual user. User of issued auth
+    token (device) will no longer be logged in and will be required to authenticate
+    again upon next activity.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: authTokenId."
+  folder: Grafana HTTP API./signed_in_user
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/revoke-auth-token
+    body: "{{body}}"
+- key: star_dashboard_by_uid
+  name: Star a dashboard.
+  description: Stars the given Dashboard for the actual user.
+  params:
+  - name: dashboard_uid
+    type: text
+  folder: Grafana HTTP API./signed_in_user
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/stars/dashboard/uid/{{dashboard_uid}}
+- key: unstar_dashboard_by_uid
+  name: Unstar a dashboard.
+  description: Deletes the starring of the given Dashboard for the actual user.
+  params:
+  - name: dashboard_uid
+    type: text
+  folder: Grafana HTTP API./signed_in_user
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /user/stars/dashboard/uid/{{dashboard_uid}}
+- key: get_signed_in_user_team_list
+  name: Teams that the actual User is member of.
+  description: Return a list of all teams that the current user is member of.
+  folder: Grafana HTTP API./signed_in_user
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /user/teams
+- key: user_set_using_org
+  name: Switch user context for signed in user.
+  description: Switch user context to the given organization.
+  params:
+  - name: org_id
+    type: integer
+  folder: Grafana HTTP API./signed_in_user
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user/using/{{org_id}}
+- key: search_users
+  name: Get users.
+  description: >-
+    Returns all users that the authenticated user has permission to view, admin
+    permission required.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Grafana HTTP API./users
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /users
+  paging:
+    paging: page
+    page_param: page
+    size_param: perpage
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_user_by_login_or_email
+  name: Get user by login or email.
+  params:
+  - name: login_or_email
+    type: text
+    description: loginOrEmail of the user
+  folder: Grafana HTTP API./users
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /users/lookup
+    query:
+      loginOrEmail: "{{login_or_email}}"
+- key: search_users_with_paging
+  name: Get users with paging.
+  folder: Grafana HTTP API./users
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /users/search
+  records: /users
+- key: get_user_by_id
+  name: Get user by id.
+  params:
+  - name: user_id
+    type: text
+  folder: Grafana HTTP API./users
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}
+- key: update_user
+  name: Update user.
+  description: Update the user identified by id.
+  params:
+  - name: user_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, login, name, theme."
+  folder: Grafana HTTP API./users
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{user_id}}
+    body: "{{body}}"
+- key: get_user_org_list
+  name: Get organizations for user.
+  description: Get organizations for user identified by id.
+  params:
+  - name: user_id
+    type: text
+  folder: Grafana HTTP API./users
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/orgs
+- key: get_user_teams
+  name: Get teams for user.
+  description: Get teams for user identified by id.
+  params:
+  - name: user_id
+    type: text
+  folder: Grafana HTTP API./users
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/teams
+- key: route_get_alert_rules
+  name: Get all the alert rules.
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /v1/provisioning/alert-rules
+- key: route_post_alert_rule
+  name: Create a new alert rule.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: condition, data, execErrState, folderUID, for, noDataState, orgID, ruleGroup, title. Optional: annotations, id, isPaused, keep_firing_for, labels, missingSeriesEvalsToResolve, notification_settings, provenance, record, uid, updated."
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/provisioning/alert-rules
+    body: "{{body}}"
+- key: route_get_alert_rules_export
+  name: Export all alert rules in provisioning file format.
+  params:
+  - name: download
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to initiate a download of the file or not.
+  - name: format
+    type: choice
+    values:
+    - yaml
+    - json
+    - hcl
+    optional: true
+    description: >-
+      Format of the downloaded file. Supported yaml, json or hcl. Accept header can
+      also be used, but the query parameter will take precedence.
+  - name: folder_uid
+    type: text
+    optional: true
+    description: UIDs of folders from which to export rules
+  - name: group
+    type: text
+    optional: true
+    description: >-
+      Name of group of rules to export. Must be specified only together with a single
+      folder UID
+  - name: rule_uid
+    type: text
+    optional: true
+    description: >-
+      UID of alert rule to export. If specified, parameters folderUid and group must
+      be empty.
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /v1/provisioning/alert-rules/export
+    query:
+      download: "{{download}}"
+      folderUid: "{{folder_uid}}"
+      format: "{{format}}"
+      group: "{{group}}"
+      ruleUid: "{{rule_uid}}"
+- key: route_get_alert_rule
+  name: Get a specific alert rule by UID.
+  params:
+  - name: uid
+    type: text
+    description: Alert rule UID
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /v1/provisioning/alert-rules/{{uid}}
+  records: /data
+- key: route_put_alert_rule
+  name: Update an existing alert rule.
+  params:
+  - name: uid
+    type: text
+    description: Alert rule UID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: condition, data, execErrState, folderUID, for, noDataState, orgID, ruleGroup, title. Optional: annotations, id, isPaused, keep_firing_for, labels, missingSeriesEvalsToResolve, notification_settings, provenance, record, uid, updated."
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/provisioning/alert-rules/{{uid}}
+    body: "{{body}}"
+- key: route_delete_alert_rule
+  name: Delete a specific alert rule by UID.
+  params:
+  - name: uid
+    type: text
+    description: Alert rule UID
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/provisioning/alert-rules/{{uid}}
+- key: route_get_alert_rule_export
+  name: Export an alert rule in provisioning file format.
+  params:
+  - name: uid
+    type: text
+    description: Alert rule UID
+  - name: download
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to initiate a download of the file or not.
+  - name: format
+    type: choice
+    values:
+    - yaml
+    - json
+    - hcl
+    optional: true
+    description: >-
+      Format of the downloaded file. Supported yaml, json or hcl. Accept header can
+      also be used, but the query parameter will take precedence.
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /v1/provisioning/alert-rules/{{uid}}/export
+    query:
+      download: "{{download}}"
+      format: "{{format}}"
+- key: route_get_contactpoints
+  name: Get all the contact points.
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Filter by name
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /v1/provisioning/contact-points
+    query:
+      name: "{{name}}"
+- key: route_post_contactpoints
+  name: Create a contact point.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: settings, type. Optional: disableResolveMessage, name, provenance, uid."
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/provisioning/contact-points
+    body: "{{body}}"
+- key: route_get_contactpoints_export
+  name: Export all contact points in provisioning file format.
+  params:
+  - name: download
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to initiate a download of the file or not.
+  - name: format
+    type: choice
+    values:
+    - yaml
+    - json
+    - hcl
+    optional: true
+    description: >-
+      Format of the downloaded file. Supported yaml, json or hcl. Accept header can
+      also be used, but the query parameter will take precedence.
+  - name: decrypt
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether any contained secure settings should be decrypted or left redacted.
+      Redacted settings will contain RedactedValue instead. Currently, only org admin can
+      view decrypted secure settings.
+  - name: name
+    type: text
+    optional: true
+    description: Filter by name
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /v1/provisioning/contact-points/export
+    query:
+      decrypt: "{{decrypt}}"
+      download: "{{download}}"
+      format: "{{format}}"
+      name: "{{name}}"
+- key: route_put_contactpoint
+  name: Update an existing contact point.
+  params:
+  - name: uid
+    type: text
+    description: UID is the contact point unique identifier
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: settings, type. Optional: disableResolveMessage, name, provenance, uid."
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/provisioning/contact-points/{{uid}}
+    body: "{{body}}"
+- key: route_delete_contactpoints
+  name: Delete a contact point.
+  params:
+  - name: uid
+    type: text
+    description: UID is the contact point unique identifier
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/provisioning/contact-points/{{uid}}
+- key: route_get_alert_rule_group
+  name: Get a rule group.
+  params:
+  - name: folder_uid
+    type: text
+  - name: group
+    type: text
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /v1/provisioning/folder/{{folder_uid}}/rule-groups/{{group}}
+- key: route_put_alert_rule_group
+  name: Create or update alert rule group.
+  params:
+  - name: folder_uid
+    type: text
+  - name: group
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: folderUid, interval, rules, title."
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/provisioning/folder/{{folder_uid}}/rule-groups/{{group}}
+    body: "{{body}}"
+- key: route_delete_alert_rule_group
+  name: RouteDeleteAlertRuleGroup
+  description: Delete rule group
+  params:
+  - name: folder_uid
+    type: text
+  - name: group
+    type: text
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/provisioning/folder/{{folder_uid}}/rule-groups/{{group}}
+- key: route_get_alert_rule_group_export
+  name: Export an alert rule group in provisioning file format.
+  params:
+  - name: folder_uid
+    type: text
+  - name: group
+    type: text
+  - name: download
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to initiate a download of the file or not.
+  - name: format
+    type: choice
+    values:
+    - yaml
+    - json
+    - hcl
+    optional: true
+    description: >-
+      Format of the downloaded file. Supported yaml, json or hcl. Accept header can
+      also be used, but the query parameter will take precedence.
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /v1/provisioning/folder/{{folder_uid}}/rule-groups/{{group}}/export
+    query:
+      download: "{{download}}"
+      format: "{{format}}"
+- key: route_get_mute_timings
+  name: Get all the mute timings.
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /v1/provisioning/mute-timings
+- key: route_post_mute_timing
+  name: Create a new mute timing.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, time_intervals."
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/provisioning/mute-timings
+    body: "{{body}}"
+- key: route_export_mute_timings
+  name: Export all mute timings in provisioning format.
+  params:
+  - name: download
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to initiate a download of the file or not.
+  - name: format
+    type: choice
+    values:
+    - yaml
+    - json
+    - hcl
+    optional: true
+    description: >-
+      Format of the downloaded file. Supported yaml, json or hcl. Accept header can
+      also be used, but the query parameter will take precedence.
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /v1/provisioning/mute-timings/export
+    query:
+      download: "{{download}}"
+      format: "{{format}}"
+- key: route_get_mute_timing
+  name: Get a mute timing.
+  params:
+  - name: name
+    type: text
+    description: Mute timing name
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /v1/provisioning/mute-timings/{{name}}
+- key: route_put_mute_timing
+  name: Replace an existing mute timing.
+  params:
+  - name: name
+    type: text
+    description: Mute timing name
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: name, time_intervals."
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/provisioning/mute-timings/{{name}}
+    body: "{{body}}"
+- key: route_delete_mute_timing
+  name: Delete a mute timing.
+  params:
+  - name: name
+    type: text
+    description: Mute timing name
+  - name: version
+    type: text
+    optional: true
+    description: >-
+      Version of mute timing to use for optimistic concurrency. Leave empty to
+      disable validation
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/provisioning/mute-timings/{{name}}
+    query:
+      version: "{{version}}"
+- key: route_export_mute_timing
+  name: Export a mute timing in provisioning format.
+  params:
+  - name: name
+    type: text
+    description: Mute timing name
+  - name: download
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to initiate a download of the file or not.
+  - name: format
+    type: choice
+    values:
+    - yaml
+    - json
+    - hcl
+    optional: true
+    description: >-
+      Format of the downloaded file. Supported yaml, json or hcl. Accept header can
+      also be used, but the query parameter will take precedence.
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /v1/provisioning/mute-timings/{{name}}/export
+    query:
+      download: "{{download}}"
+      format: "{{format}}"
+- key: route_get_policy_tree
+  name: Get the notification policy tree.
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /v1/provisioning/policies
+- key: route_put_policy_tree
+  name: Sets the notification policy tree.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: active_time_intervals, continue, group_by, group_interval, group_wait, match, match_re, matchers, mute_time_intervals, object_matchers, provenance, receiver, repeat_interval, routes."
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/provisioning/policies
+    body: "{{body}}"
+- key: route_reset_policy_tree
+  name: Clears the notification policy tree.
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/provisioning/policies
+- key: route_get_policy_tree_export
+  name: Export the notification policy tree in provisioning file format.
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /v1/provisioning/policies/export
+- key: route_get_templates
+  name: Get all notification template groups.
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /v1/provisioning/templates
+- key: route_get_template
+  name: Get a notification template group.
+  params:
+  - name: name
+    type: text
+    description: Template group name
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /v1/provisioning/templates/{{name}}
+- key: route_put_template
+  name: Updates an existing notification template group.
+  params:
+  - name: name
+    type: text
+    description: Template group name
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: template, version."
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/provisioning/templates/{{name}}
+    body: "{{body}}"
+- key: route_delete_template
+  name: Delete a notification template group.
+  params:
+  - name: name
+    type: text
+    description: Template group name
+  - name: version
+    type: text
+    optional: true
+    description: >-
+      Version of template to use for optimistic concurrency. Leave empty to disable
+      validation
+  folder: Grafana HTTP API./provisioning
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/provisioning/templates/{{name}}
+    query:
+      version: "{{version}}"
+- key: list_all_providers_settings
+  name: List all SSO Settings entries
+  description: >-
+    You need to have a permission with action `settings:read` with scope
+    `settings:auth.<provider>:*`.
+  folder: Grafana HTTP API./sso_settings
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /v1/sso-settings
+- key: get_provider_settings
+  name: Get an SSO Settings entry by Key
+  description: >-
+    You need to have a permission with action `settings:read` with scope
+    `settings:auth.<provider>:*`.
+  params:
+  - name: key
+    type: text
+  folder: Grafana HTTP API./sso_settings
+  connector: grafana
+  kind: http
+  request:
+    method: get
+    path: /v1/sso-settings/{{key}}
+- key: update_provider_settings
+  name: Update SSO Settings
+  description: Inserts or updates the SSO Settings for a provider.
+  params:
+  - name: key
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, provider, settings."
+  folder: Grafana HTTP API./sso_settings
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/sso-settings/{{key}}
+    body: "{{body}}"
+- key: patch_provider_settings
+  name: Patch SSO Settings
+  description: >-
+    Partially updates the SSO Settings for a provider. Only provided fields are
+    updated.
+  params:
+  - name: key
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: settings."
+  folder: Grafana HTTP API./sso_settings
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/sso-settings/{{key}}
+    body: "{{body}}"
+- key: remove_provider_settings
+  name: Remove SSO Settings
+  description: Removes the SSO Settings for a provider.
+  params:
+  - name: key
+    type: text
+  folder: Grafana HTTP API./sso_settings
+  connector: grafana
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/sso-settings/{{key}}

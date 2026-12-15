@@ -1,0 +1,42 @@
+key: mailboxvalidator_com_checker
+name: mailboxvalidator.com:checker
+version: "0.1.0"
+connectors:
+- name: mailboxvalidator_com_checker
+  kind: rest
+  host: api.mailboxvalidator.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_v1_email_free
+  name: get_v1_email_free
+  description: >-
+    The Free Email Checker API does validation on a single email address and
+    returns if it is from a free email provider in either JSON or XML format.
+  params:
+  - name: email
+    type: text
+    description: The email address to check if is from a free email provider.
+  - name: key
+    type: text
+    description: API key.
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: Return the result in json (default) or xml format.
+  folder: MailboxValidator Free Email Checker
+  connector: mailboxvalidator_com_checker
+  kind: http
+  request:
+    method: get
+    path: /v1/email/free
+    query:
+      email: "{{email}}"
+      format: "{{format}}"
+      key: "{{key}}"

@@ -1,0 +1,811 @@
+key: azure_com_servermanagement
+name: azure.com:servermanagement
+version: "0.1.0"
+connectors:
+- name: azure_com_servermanagement
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: gateway_list
+  name: Gateway_List
+  description: Returns gateways in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/Gateways
+  connector: azure_com_servermanagement
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.ServerManagement/gateways
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: node_list
+  name: Node_List
+  description: Lists nodes in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/Nodes
+  connector: azure_com_servermanagement
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.ServerManagement/nodes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: gateway_list_for_resource_group
+  name: Gateway_ListForResourceGroup
+  description: Returns gateways in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/Gateways
+  connector: azure_com_servermanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/gateways
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: gateway_get
+  name: Gateway_Get
+  description: Gets a gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: gateway_name
+    type: text
+    description: The gateway name (256 characters maximum)
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/Gateways
+  connector: azure_com_servermanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/gateways/{{gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: gateway_create
+  name: Gateway_Create
+  description: Creates or updates a ManagementService gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: gateway_name
+    type: text
+    description: The gateway name (256 characters maximum).
+  - name: body
+    type: json
+    description: "JSON body. Optional: location, properties, tags."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/Gateways
+  connector: azure_com_servermanagement
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/gateways/{{gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: gateway_update
+  name: Gateway_Update
+  description: Updates a gateway belonging to a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: gateway_name
+    type: text
+    description: The gateway name (256 characters maximum).
+  - name: body
+    type: json
+    description: "JSON body. Optional: location, properties, tags."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement
+  connector: azure_com_servermanagement
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/gateways/{{gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: gateway_delete
+  name: Gateway_Delete
+  description: Deletes a gateway from a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: gateway_name
+    type: text
+    description: The gateway name (256 characters maximum).
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/Gateways
+  connector: azure_com_servermanagement
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/gateways/{{gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: gateway_get_profile
+  name: Gateway_GetProfile
+  description: Gets a gateway profile.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: gateway_name
+    type: text
+    description: The gateway name (256 characters maximum).
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/Gateways
+  connector: azure_com_servermanagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/gateways/{{gateway_name}}/profile
+    query:
+      api-version: "{{api_version}}"
+- key: gateway_regenerate_profile
+  name: Gateway_RegenerateProfile
+  description: Regenerate a gateway's profile
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: gateway_name
+    type: text
+    description: The gateway name (256 characters maximum).
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/Gateways
+  connector: azure_com_servermanagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/gateways/{{gateway_name}}/regenerateprofile
+    query:
+      api-version: "{{api_version}}"
+- key: gateway_upgrade
+  name: Gateway_Upgrade
+  description: Upgrades a gateway.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: gateway_name
+    type: text
+    description: The gateway name (256 characters maximum).
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/Gateways
+  connector: azure_com_servermanagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/gateways/{{gateway_name}}/upgradetolatest
+    query:
+      api-version: "{{api_version}}"
+- key: node_list_for_resource_group
+  name: Node_ListForResourceGroup
+  description: Lists nodes in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/Nodes
+  connector: azure_com_servermanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/nodes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: node_get
+  name: Node_Get
+  description: Gets a management node.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: node_name
+    type: text
+    description: The node name (256 characters maximum).
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/Nodes
+  connector: azure_com_servermanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/nodes/{{node_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: node_create
+  name: Node_Create
+  description: Creates or updates a management node.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: node_name
+    type: text
+    description: The node name (256 characters maximum).
+  - name: body
+    type: json
+    description: "JSON body. Optional: location, properties, tags."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/Nodes
+  connector: azure_com_servermanagement
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/nodes/{{node_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: node_update
+  name: Node_Update
+  description: Updates a management node.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: node_name
+    type: text
+    description: The node name (256 characters maximum).
+  - name: body
+    type: json
+    description: "JSON body. Optional: location, properties, tags."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/Nodes
+  connector: azure_com_servermanagement
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/nodes/{{node_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: node_delete
+  name: Node_Delete
+  description: deletes a management node
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: node_name
+    type: text
+    description: The node name (256 characters maximum).
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/Nodes
+  connector: azure_com_servermanagement
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/nodes/{{node_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: session_get
+  name: Session_Get
+  description: Gets a session for a node.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: node_name
+    type: text
+    description: The node name (256 characters maximum).
+  - name: session
+    type: text
+    description: The sessionId from the user.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/Sessions
+  connector: azure_com_servermanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/nodes/{{node_name}}/sessions/{{session}}
+    query:
+      api-version: "{{api_version}}"
+- key: session_create
+  name: Session_Create
+  description: Creates a session for a node.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: node_name
+    type: text
+    description: The node name (256 characters maximum).
+  - name: session
+    type: text
+    description: The sessionId from the user.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/Sessions
+  connector: azure_com_servermanagement
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/nodes/{{node_name}}/sessions/{{session}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: session_delete
+  name: Session_Delete
+  description: Deletes a session for a node.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: node_name
+    type: text
+    description: The node name (256 characters maximum).
+  - name: session
+    type: text
+    description: The sessionId from the user.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/Sessions
+  connector: azure_com_servermanagement
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/nodes/{{node_name}}/sessions/{{session}}
+    query:
+      api-version: "{{api_version}}"
+- key: power_shell_list_session
+  name: PowerShell_ListSession
+  description: Gets a list of the active sessions.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: node_name
+    type: text
+    description: The node name (256 characters maximum).
+  - name: session
+    type: text
+    description: The sessionId from the user.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/PowerShell
+  connector: azure_com_servermanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/nodes/{{node_name}}/sessions/{{session}}/features/powerShellConsole/pssessions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: power_shell_get_command_status
+  name: PowerShell_GetCommandStatus
+  description: Gets the status of a command.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: node_name
+    type: text
+    description: The node name (256 characters maximum).
+  - name: session
+    type: text
+    description: The sessionId from the user.
+  - name: pssession
+    type: text
+    description: The PowerShell sessionId from the user.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/PowerShell
+  connector: azure_com_servermanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/nodes/{{node_name}}/sessions/{{session}}/features/powerShellConsole/pssessions/{{pssession}}
+    query:
+      api-version: "{{api_version}}"
+- key: power_shell_create_session
+  name: PowerShell_CreateSession
+  description: Creates a PowerShell session.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: node_name
+    type: text
+    description: The node name (256 characters maximum).
+  - name: session
+    type: text
+    description: The sessionId from the user.
+  - name: pssession
+    type: text
+    description: The PowerShell sessionId from the user.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/PowerShell
+  connector: azure_com_servermanagement
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/nodes/{{node_name}}/sessions/{{session}}/features/powerShellConsole/pssessions/{{pssession}}
+    query:
+      api-version: "{{api_version}}"
+- key: power_shell_update_command
+  name: PowerShell_UpdateCommand
+  description: Updates a running PowerShell command with more data.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: node_name
+    type: text
+    description: The node name (256 characters maximum).
+  - name: session
+    type: text
+    description: The sessionId from the user.
+  - name: pssession
+    type: text
+    description: The PowerShell sessionId from the user.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/PowerShell
+  connector: azure_com_servermanagement
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/nodes/{{node_name}}/sessions/{{session}}/features/powerShellConsole/pssessions/{{pssession}}
+    query:
+      api-version: "{{api_version}}"
+- key: power_shell_cancel_command
+  name: PowerShell_CancelCommand
+  description: Cancels a PowerShell command.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: node_name
+    type: text
+    description: The node name (256 characters maximum).
+  - name: session
+    type: text
+    description: The sessionId from the user.
+  - name: pssession
+    type: text
+    description: The PowerShell sessionId from the user.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/PowerShell
+  connector: azure_com_servermanagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/nodes/{{node_name}}/sessions/{{session}}/features/powerShellConsole/pssessions/{{pssession}}/cancel
+    query:
+      api-version: "{{api_version}}"
+- key: power_shell_invoke_command
+  name: PowerShell_InvokeCommand
+  description: Creates a PowerShell script and invokes it.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: node_name
+    type: text
+    description: The node name (256 characters maximum).
+  - name: session
+    type: text
+    description: The sessionId from the user.
+  - name: pssession
+    type: text
+    description: The PowerShell sessionId from the user.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/PowerShell
+  connector: azure_com_servermanagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/nodes/{{node_name}}/sessions/{{session}}/features/powerShellConsole/pssessions/{{pssession}}/invokeCommand
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: power_shell_tab_completion
+  name: PowerShell_TabCompletion
+  description: Gets tab completion values for a command.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The resource group name uniquely identifies the resource group within the user
+      subscriptionId.
+  - name: node_name
+    type: text
+    description: The node name (256 characters maximum).
+  - name: session
+    type: text
+    description: The sessionId from the user.
+  - name: pssession
+    type: text
+    description: The PowerShell sessionId from the user.
+  - name: body
+    type: json
+    description: "JSON body. Optional: command."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ServerManagement/PowerShell
+  connector: azure_com_servermanagement
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ServerManagement/nodes/{{node_name}}/sessions/{{session}}/features/powerShellConsole/pssessions/{{pssession}}/tab
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

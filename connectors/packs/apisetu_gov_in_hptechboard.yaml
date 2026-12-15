@@ -1,0 +1,30 @@
+key: apisetu_gov_in_hptechboard
+name: apisetu.gov.in:hptechboard
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_hptechboard
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /hptechboard/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: dipcr
+  name: Diploma Certificate
+  description: API to verify Diploma Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Himachal Pradesh Takniki Shiksha Board Dharamshala, Himacha…/APIs
+  connector: apisetu_gov_in_hptechboard
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dipcr/certificate
+    body: "{{body}}"

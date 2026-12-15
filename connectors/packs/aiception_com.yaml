@@ -1,0 +1,159 @@
+key: aiception_com
+name: aiception.com
+version: "0.1.0"
+connectors:
+- name: aiception_com
+  kind: rest
+  host: aiception.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v2.1
+    auth: basic
+queries:
+- key: post_adult_content
+  name: Image contains nudity or sexually explicit content? [ image_url -> id ]
+  description: >-
+    Creates a new adult_content task that tells the if the image has nudity or
+    sexual content.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: image_url. Optional: async."
+  folder: AIception Interactive/vision
+  connector: aiception_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /adult_content
+    body: "{{body}}"
+- key: get_adult_content_task_id
+  name: Gets the adult_content task [ id -> adult content task ]
+  description: Gets the adult_content task.
+  params:
+  - name: task_id
+    type: text
+    description: An internal id for the task
+  folder: AIception Interactive/vision
+  connector: aiception_com
+  kind: http
+  request:
+    method: get
+    path: /adult_content/{{task_id}}
+- key: post_artistic_image
+  name: Create an artistic image [ image_url, style_url -> id ]
+  description: >-
+    Given an image content and a style image create a new stylized image of the
+    content.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: image_url, style_url. Optional: async."
+  folder: AIception Interactive/creative
+  connector: aiception_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /artistic_image
+    body: "{{body}}"
+- key: get_artistic_image_task_id
+  name: Gets a artistic image by task id [ id -> artistic image task ]
+  description: The artistic_image will have the urls of the stylized images.
+  params:
+  - name: task_id
+    type: text
+    description: An internal id for the task
+  folder: AIception Interactive/creative
+  connector: aiception_com
+  kind: http
+  request:
+    method: get
+    path: /artistic_image/{{task_id}}
+- key: post_detect_object
+  name: What is that object? [ image_url -> id ]
+  description: Creates a new detect object task that recognizes the object in the image.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: image_url. Optional: async."
+  folder: AIception Interactive/vision
+  connector: aiception_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detect_object
+    body: "{{body}}"
+- key: get_detect_object_task_id
+  name: Gets the detect_object task [ id -> detect object task]
+  description: Gets the detect_object task.
+  params:
+  - name: task_id
+    type: text
+    description: An internal id for the task
+  folder: AIception Interactive/vision
+  connector: aiception_com
+  kind: http
+  request:
+    method: get
+    path: /detect_object/{{task_id}}
+- key: post_face
+  name: Find all faces in the image [ image_url -> id ]
+  description: Get a list of all the locations of the faces in the image.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: image_url. Optional: async."
+  folder: AIception Interactive/vision
+  connector: aiception_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /face
+    body: "{{body}}"
+- key: get_face_task_id
+  name: Gets the face task [ id -> face task ]
+  description: Gets the face task.
+  params:
+  - name: task_id
+    type: text
+    description: An internal id for the task
+  folder: AIception Interactive/vision
+  connector: aiception_com
+  kind: http
+  request:
+    method: get
+    path: /face/{{task_id}}
+- key: post_face_age
+  name: How old is the person in the image? [ image_url -> id ]
+  description: >-
+    Creates a new face age task that approximates the age of the person in the
+    image.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: image_url. Optional: async."
+  folder: AIception Interactive/vision
+  connector: aiception_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /face_age
+    body: "{{body}}"
+- key: get_face_age_task_id
+  name: Gets the face_age task [ id -> face age task ]
+  description: Gets the face_age task.
+  params:
+  - name: task_id
+    type: text
+    description: An internal id for the task
+  folder: AIception Interactive/vision
+  connector: aiception_com
+  kind: http
+  request:
+    method: get
+    path: /face_age/{{task_id}}

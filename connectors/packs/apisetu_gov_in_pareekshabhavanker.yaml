@@ -1,0 +1,30 @@
+key: apisetu_gov_in_pareekshabhavanker
+name: apisetu.gov.in:pareekshabhavanker
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_pareekshabhavanker
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /pareekshabhavanker/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: sslcr
+  name: Class X School Leaving Certificate
+  description: API to verify Class X School Leaving Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Kerala State Board of Public Examinations, Kerala/APIs
+  connector: apisetu_gov_in_pareekshabhavanker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sslcr/certificate
+    body: "{{body}}"

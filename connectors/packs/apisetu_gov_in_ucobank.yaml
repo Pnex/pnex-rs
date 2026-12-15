@@ -1,0 +1,30 @@
+key: apisetu_gov_in_ucobank
+name: apisetu.gov.in:ucobank
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_ucobank
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /ucobank/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: tdcer
+  name: TDS Certificate
+  description: API to verify TDS Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: UCO Bank/APIs
+  connector: apisetu_gov_in_ucobank
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tdcer/certificate
+    body: "{{body}}"

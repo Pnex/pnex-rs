@@ -1,0 +1,162 @@
+key: azure_com_mediaservices_accountfilters
+name: azure.com:mediaservices-AccountFilters
+version: "0.1.0"
+connectors:
+- name: azure_com_mediaservices_accountfilters
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: account_filters_list
+  name: List Account Filters
+  description: List Account Filters in the Media Services account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_accountfilters
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/accountFilters
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: account_filters_get
+  name: Get an Account Filter.
+  description: Get the details of an Account Filter in the Media Services account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: filter_name
+    type: text
+    description: The Account Filter name
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_accountfilters
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/accountFilters/{{filter_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: account_filters_create_or_update
+  name: Create or update an Account Filter
+  description: Creates or updates an Account Filter in the Media Services account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: filter_name
+    type: text
+    description: The Account Filter name
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_accountfilters
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/accountFilters/{{filter_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: account_filters_update
+  name: Update an Account Filter
+  description: Updates an existing Account Filter in the Media Services account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: filter_name
+    type: text
+    description: The Account Filter name
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_accountfilters
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/accountFilters/{{filter_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: account_filters_delete
+  name: Delete an Account Filter.
+  description: Deletes an Account Filter in the Media Services account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: filter_name
+    type: text
+    description: The Account Filter name
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_accountfilters
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/accountFilters/{{filter_name}}
+    query:
+      api-version: "{{api_version}}"

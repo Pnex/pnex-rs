@@ -1,0 +1,27 @@
+key: iptwist_com
+name: iptwist.com
+version: "0.1.0"
+connectors:
+- name: iptwist_com
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-IPTWIST-TOKEN
+queries:
+- key: post
+  name: Geolocate a given IP address
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ip."
+  folder: ipTwist/Main
+  connector: iptwist_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /
+    body: "{{body}}"

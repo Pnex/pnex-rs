@@ -1,0 +1,39 @@
+key: hydramovies_com
+name: hydramovies.com
+version: "0.1.0"
+connectors:
+- name: hydramovies_com
+  kind: rest
+  host: hydramovies.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api-v2/%3Fsource=http:/hydramovies.com/api-v2
+    auth: none
+queries:
+- key: current_movie_data_csv_get
+  name: getMovieByIMDBid
+  description: Returns a movie using the films unique IMDB identifier
+  params:
+  - name: imdbid
+    type: text
+    description: IMDB ID of the movie to return
+  folder: Hydra Movies/Movies
+  connector: hydramovies_com
+  kind: http
+  request:
+    method: get
+    path: /current-Movie-Data.csv&imdb_id={{imdbid}}
+- key: current_movie_data_csv_get2
+  name: getMovieByYear
+  description: Returns a movie based on the year of its release
+  params:
+  - name: movie_year
+    type: text
+    description: Release year of the movies to return
+  folder: Hydra Movies/Movies
+  connector: hydramovies_com
+  kind: http
+  request:
+    method: get
+    path: /current-Movie-Data.csv&movie_year={{movie_year}}

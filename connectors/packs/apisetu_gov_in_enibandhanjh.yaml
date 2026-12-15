@@ -1,0 +1,62 @@
+key: apisetu_gov_in_enibandhanjh
+name: apisetu.gov.in:enibandhanjh
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_enibandhanjh
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /enibandhanjh/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: rdcer
+  name: Copy of Registered Deed
+  description: API to verify Copy of Registered Deed.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Revenue, Registration & Land Reforms Department, Jharkhand/APIs
+  connector: apisetu_gov_in_enibandhanjh
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rdcer/certificate
+    body: "{{body}}"
+- key: regrii
+  name: ROR Register 2
+  description: API to verify ROR Register 2.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Revenue, Registration & Land Reforms Department, Jharkhand/APIs
+  connector: apisetu_gov_in_enibandhanjh
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /regrii/certificate
+    body: "{{body}}"
+- key: rmcer
+  name: Marriage Certificate
+  description: API to verify Marriage Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Revenue, Registration & Land Reforms Department, Jharkhand/APIs
+  connector: apisetu_gov_in_enibandhanjh
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rmcer/certificate
+    body: "{{body}}"

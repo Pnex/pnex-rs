@@ -1,0 +1,90 @@
+key: opencagedata_com
+name: opencagedata.com
+version: "0.1.0"
+connectors:
+- name: opencagedata_com
+  kind: rest
+  host: api.opencagedata.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /geocode
+    auth: none
+queries:
+- key: get_v_version_format
+  name: get_v_version_format
+  description: geocode a query
+  params:
+  - name: version
+    type: integer
+    description: API version.
+  - name: format
+    type: text
+    description: format of the response. One of 'json', 'xml' or 'map'.
+  - name: q
+    type: text
+    description: string or lat,lng to be geocoded.
+  - name: key
+    type: text
+    description: an application key.
+  - name: abbrv
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: when true we attempt to abbreviate the formatted field of results.
+  - name: address_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: when true we include only address details in the formatted field of results.
+  - name: add_request
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: if true the request is included in the response.
+  - name: bounds
+    type: text
+    optional: true
+    description: >-
+      four coordinate points forming the south-west and north-east corners of a
+      bounding box (min long, min lat, max long, max lat).
+  - name: countrycode
+    type: text
+    optional: true
+    description: two letter code ISO 3166-1 Alpha 2 code to limit results to that country.
+  - name: jsonp
+    type: text
+    optional: true
+    description: wraps the returned JSON with a function name.
+  - name: language
+    type: text
+    optional: true
+    description: "an IETF format language code (ex: 'es' or 'pt-BR')."
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum number of results to return. Default is 10. Maximum is 100.
+  folder: OpenCage Geocoder
+  connector: opencagedata_com
+  kind: http
+  request:
+    method: get
+    path: /v{{version}}/{{format}}
+    query:
+      abbrv: "{{abbrv}}"
+      add_request: "{{add_request}}"
+      address_only: "{{address_only}}"
+      bounds: "{{bounds}}"
+      countrycode: "{{countrycode}}"
+      jsonp: "{{jsonp}}"
+      key: "{{key}}"
+      language: "{{language}}"
+      limit: "{{limit}}"
+      q: "{{q}}"
+  records: /results

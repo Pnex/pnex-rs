@@ -1,0 +1,4807 @@
+key: unicourt_com
+name: unicourt.com
+version: "0.1.0"
+connectors:
+- name: unicourt_com
+  kind: rest
+  host: enterpriseapi.unicourt.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: get_attorney_by_id
+  name: Gets details for a requested Attorney ID.
+  description: Retrieve the attorney with the specified attorneyId value.
+  params:
+  - name: attorney_id
+    type: text
+    description: Retrieve the attorney with the specified attorneyId value.
+  folder: UniCourt Enterprise APIs/Case Docket API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /attorney/{{attorney_id}}
+- key: get_attorney_associated_parties
+  name: Gets Associated Party details for a requested Attorney ID.
+  description: >-
+    Retrieve the parties represented by the attorney with the specified attorneyId
+    value.
+  params:
+  - name: attorney_id
+    type: text
+    description: >-
+      Retrieve the parties represented by the attorney with the specified attorneyId
+      value.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Docket API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /attorney/{{attorney_id}}/associatedParties
+  records: /partyAttorneyAssociationArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_billing_usage_by_billing_cycle
+  name: Specify the billing cycle to know the API usage.
+  description: An endpoint to obtain information on API usage for a specific billing cycle.
+  params:
+  - name: billing_cycle
+    type: date
+    description: >-
+      The date obtainable from the /billingCycles endpoint which is used as an
+      identifier for the specific billing cycle you wish to obtain information on.
+  folder: UniCourt Enterprise APIs/Usage API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /billingCycleUsage/{{billing_cycle}}
+- key: get_billing_cycles
+  name: Get all the previous 12 billing cycles.
+  description: An endpoint to obtain information on the previous 12 billing cycles.
+  folder: UniCourt Enterprise APIs/Usage API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /billingCycles
+  records: /billingCycleArray
+- key: get_callbacks
+  name: Get list of callback types with count for a requested Date.
+  description: Get list of callback types with count for a requested Date.
+  params:
+  - name: date
+    type: timestamp
+    optional: true
+    description: >-
+      Date for which fetch the callback type list. By default, the date will be set
+      to current date.
+  - name: status
+    type: choice
+    values:
+    - IN_PROGRESS
+    - COMPLETE
+    - FAILURE
+    optional: true
+    description: Status of the callbacks. Default status will fetch all callbacks.
+  folder: UniCourt Enterprise APIs/Callback API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /callbacks
+    query:
+      date: "{{date}}"
+      status: "{{status}}"
+- key: get_case
+  name: Gets case information for a requested Case ID.
+  description: Retrieve the case with the specified caseId value.
+  params:
+  - name: case_id
+    type: text
+    description: Retrieve the case with the specified caseId value.
+  folder: UniCourt Enterprise APIs/Case Docket API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /case/{{case_id}}
+- key: get_case_attorneys
+  name: Gets Attorneys for a requested Case ID.
+  description: Retrieve the attorneys in the case with the specified caseId value.
+  params:
+  - name: case_id
+    type: text
+    description: Retrieve the case with the specified caseId value.
+  - name: is_visible
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Retrieve attorneys in the case with the specified caseId value whose isVisible
+      flag is set to the specified value.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Docket API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /case/{{case_id}}/attorneys
+    query:
+      isVisible: "{{is_visible}}"
+  records: /attorneyArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_docket_entries
+  name: Gets Docket Entries for a requested Case ID.
+  description: Retrieve the docket entries in the case with the specified caseId value.
+  params:
+  - name: case_id
+    type: text
+    description: Retrieve the case with the specified caseId value.
+  - name: docket_number
+    type: integer
+    optional: true
+    description: >-
+      Retrieve the docket entry witih the specified docket number in the case with
+      the specified caseId value.
+  - name: sort_by
+    type: choice
+    values:
+    - latest to oldest
+    - oldest to latest
+    optional: true
+    description: >-
+      Sort the retrieved docket entries in ascending order or descending order of
+      date.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Docket API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /case/{{case_id}}/docketEntries
+    query:
+      docketNumber: "{{docket_number}}"
+      sortBy: "{{sort_by}}"
+  records: /docketEntryArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_primary_documents_for_docket_entries
+  name: Gets Primary Documents of Docket Entries.
+  description: Retrieve the primary documents in the case with the specified caseId value.
+  params:
+  - name: case_id
+    type: text
+    description: Retrieve the case with the specified caseId value.
+  - name: docket_number
+    type: integer
+    description: >-
+      Retrieve the primary documents associated with the specified docket number in
+      the case with the specified caseId value.
+  - name: in_library
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Retrieve the primary documents in the with the specified inLibrary flag in the
+      case with the specified caseId value.
+  - name: after_first_fetch_date
+    type: timestamp
+    optional: true
+    description: >-
+      Retrieve all primary documents in the case with the specified caseId value that
+      were first fetched by UniCourt on the specified date or within the specified
+      date.
+  - name: library_date
+    type: timestamp
+    optional: true
+    description: >-
+      Retrieve all primary documents in the case with the specified caseId value that
+      were added to the Crowdsourced Library on the specified date or within the
+      specified date.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Docket API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /case/{{case_id}}/docketEntries/primaryDocuments
+    query:
+      afterFirstFetchDate: "{{after_first_fetch_date}}"
+      docketNumber: "{{docket_number}}"
+      inLibrary: "{{in_library}}"
+      libraryDate: "{{library_date}}"
+  records: /caseDocumentArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_secondary_documents_for_docket_entries
+  name: Gets Secondary Documents of Docket Entries.
+  description: Retrieve the secondary documents in the case with the specified caseId value.
+  params:
+  - name: case_id
+    type: text
+    description: Retrieve the case with the specified caseId value.
+  - name: docket_number
+    type: integer
+    description: >-
+      Retrieve the secondary documents associated with the specified docket number in
+      the case with the specified caseId value.
+  - name: in_library
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Retrieve the secondary documents in the with the specified inLibrary flag in
+      the case with the specified caseId value.
+  - name: after_first_fetch_date
+    type: timestamp
+    optional: true
+    description: >-
+      Retrieve all secondary documents in the case with the specified caseId value
+      that were first fetched by UniCourt on the specified date or within the specified
+      date.
+  - name: library_date
+    type: timestamp
+    optional: true
+    description: >-
+      Retrieve all secondary documents in the case with the specified caseId value
+      that were added to the Crowdsourced Library on the specified date or within the
+      specified date.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Docket API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /case/{{case_id}}/docketEntries/secondaryDocuments
+    query:
+      afterFirstFetchDate: "{{after_first_fetch_date}}"
+      docketNumber: "{{docket_number}}"
+      inLibrary: "{{in_library}}"
+      libraryDate: "{{library_date}}"
+  records: /caseDocumentArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_documents
+  name: Gets Documents for a requested Case ID.
+  description: Gets Documents for a requested Case ID.
+  params:
+  - name: case_id
+    type: text
+    description: Case ID for which you want the data for.
+  - name: in_library
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter all the documents those are added to the UniCourt library.
+  - name: after_first_fetch_date
+    type: timestamp
+    optional: true
+    description: Get all the documents which were added to the case on or after a specific date.
+  - name: library_date
+    type: timestamp
+    optional: true
+    description: >-
+      Sort all the documents based on the date when the document was added to the
+      UniCourt Library.
+  - name: first_fetch_date
+    type: timestamp
+    optional: true
+    description: Sort all the documents based on the date it was fetched from the source site.
+  - name: sort_by
+    type: choice
+    values:
+    - latest to oldest
+    - oldest to latest
+    optional: true
+    description: Sort documents with document order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Documents API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /case/{{case_id}}/documents
+    query:
+      afterFirstFetchDate: "{{after_first_fetch_date}}"
+      firstFetchDate: "{{first_fetch_date}}"
+      inLibrary: "{{in_library}}"
+      libraryDate: "{{library_date}}"
+      sortBy: "{{sort_by}}"
+  records: /caseDocumentArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_hearings
+  name: Gets Hearings for a requested Case ID.
+  description: Gets Hearings for a requested Case ID.
+  params:
+  - name: case_id
+    type: text
+    description: Retrieve the case with the specified caseId value.
+  - name: sort_by
+    type: choice
+    values:
+    - latest to oldest
+    - oldest to latest
+    optional: true
+    description: Specify the sort order of hearings in the case with the specified caseId.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Docket API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /case/{{case_id}}/hearings
+    query:
+      sortBy: "{{sort_by}}"
+  records: /hearingArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_judges
+  name: Gets Judges for a requested Case ID.
+  description: Retrieve the judges involved in the specified case.
+  params:
+  - name: case_id
+    type: text
+    description: Retrieve the case with the specified caseId value.
+  - name: is_visible
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Retrieve attorneys judges in the case with the specified caseId value whose
+      isVisible flag is set to the specified value.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Docket API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /case/{{case_id}}/judges
+    query:
+      isVisible: "{{is_visible}}"
+  records: /judgeArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_parties
+  name: Gets Parties for a requested Case ID.
+  description: Retrieve the parties involved in the case with the specified caseId value.
+  params:
+  - name: case_id
+    type: text
+    description: Retrieve the case with the specified caseId value.
+  - name: is_visible
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Retrieve parties in the case with the specified caseId value whose isVisible
+      flag is set to the specified value.
+  - name: party_role_id
+    type: text
+    optional: true
+    description: >-
+      Retrieve all parties with the specified partyRoleId value in the case with the
+      specified caseId value.
+  - name: party_role_group_id
+    type: text
+    optional: true
+    description: >-
+      Retrieve all parties with the specified partyRoleGroupId value in the case with
+      the specified caseId value.
+  - name: attorney_representation_type_id
+    type: text
+    optional: true
+    description: >-
+      Retrieve all parties with the specified attorneyRepresentationTypeId value in
+      the case with the specified caseId value.
+  - name: party_classification_type
+    type: choice
+    values:
+    - INDIVIDUAL
+    - COMPANY
+    - OTHER
+    optional: true
+    description: >-
+      Retrieve all parties with the specified partyClassificationType value in the
+      case with the specified caseId value.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Docket API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /case/{{case_id}}/parties
+    query:
+      attorneyRepresentationTypeId: "{{attorney_representation_type_id}}"
+      isVisible: "{{is_visible}}"
+      partyClassificationType: "{{party_classification_type}}"
+      partyRoleGroupId: "{{party_role_group_id}}"
+      partyRoleId: "{{party_role_id}}"
+  records: /partyArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_related_cases
+  name: Gets Related Cases for a requested Case ID.
+  description: >-
+    Retrieve cases that UniCourt has identified as related to the case with the
+    specified caseId value.
+  params:
+  - name: case_id
+    type: text
+    description: Retrieve the case with the specified caseId value.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Docket API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /case/{{case_id}}/relatedCases
+  records: /relatedCaseArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_count_analytics_by_area_of_law
+  name: Case Count Analytics by Area Of Law.
+  description: "Get Case Count Analytics by Area Of Law. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTV4vCEaKrhystBz\")**| | **courtId** | Multiple Ids Allowe…"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseCountAnalyticsByAreaOfLaw
+    query:
+      q: "{{q}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_count_analytics_by_case_class
+  name: Case Count Analytics by Case Class.
+  description: "Get Analytics by Case Class. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTV4vCEaKrhystBz\")**| | **courtId** | Multiple Ids Allowed |Find Anal…"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseCountAnalyticsByCaseClass
+    query:
+      q: "{{q}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_count_analytics_by_case_filed_date
+  name: Case Count Analytics by Case Filed Date.
+  description: "Get Case Count Analytics grouped by Filing Date. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTV4vCEaKrhystBz\")**| | **courtId** | Multiple Id…"
+  params:
+  - name: group_by
+    type: choice
+    values:
+    - Yearly
+    - Quarterly
+    - Monthly
+    - Weekly
+    description: GroupBy
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseCountAnalyticsByCaseFiledDate
+    query:
+      groupBy: "{{group_by}}"
+      q: "{{q}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_count_analytics_by_case_type
+  name: Case Count Analytics by Case Type.
+  description: "Get Case Count Analytics by Case Type. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTV4vCEaKrhystBz\")**| | **courtId** | Multiple Ids Allowed…"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseCountAnalyticsByCaseType
+    query:
+      q: "{{q}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_count_analytics_by_case_type_group
+  name: Case Count Analytics by Case Type Group.
+  description: "Get Analytics by Case Type Group. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTV4vCEaKrhystBz\")**| | **courtId** | Multiple Ids Allowed |Find…"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseCountAnalyticsByCaseTypeGroup
+    query:
+      q: "{{q}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_count_analytics_by_court
+  name: Case Count Analytics by Court.
+  description: "Get Case Count Analytics grouped by Court. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTV4vCEaKrhystBz\")**| | **courtId** | Multiple Ids Allo…"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseCountAnalyticsByCourt
+    query:
+      q: "{{q}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_count_analytics_by_court_location
+  name: Case Count Analytics by Court Location.
+  description: "Get Case Count Analytics grouped by Court Location. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTV4vCEaKrhystBz\")**| | **courtId** | Multiple…"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseCountAnalyticsByCourtLocation
+    query:
+      q: "{{q}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_count_analytics_by_court_system
+  name: Case Count Analytics by Court System.
+  description: "Get Case Count Analytics grouped by Court System. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTV4vCEaKrhystBz\")**| | **courtId** | Multiple I…"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseCountAnalyticsByCourtSystem
+    query:
+      q: "{{q}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_count_analytics_by_court_type
+  name: Case Count Analytics by CourtType.
+  description: "Get Case Count Analytics grouped by Court Type. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTV4vCEaKrhystBz\")**| | **courtId** | Multiple Ids…"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseCountAnalyticsByCourtType
+    query:
+      q: "{{q}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_count_analytics_by_jurisdiction_geo
+  name: Case Count Analytics by Jurisdiction Geo.
+  description: "Get Case Count Analytics grouped by Jurisdiction Geo. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTV4vCEaKrhystBz\")**| | **courtId** | Multip…"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseCountAnalyticsByJurisdictionGeo
+    query:
+      q: "{{q}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_count_analytics_by_norm_attorney
+  name: Case Count Analytics by Attorney.
+  description: "Returns Case Analytics by Attorney. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTV4vCEaKrhystBz\")**| | **courtId** | Multiple Ids Allowed |Fi…"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseCountAnalyticsByNormAttorney
+    query:
+      q: "{{q}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_count_analytics_by_norm_judge
+  name: Case Count Analytics by Judge.
+  description: "Returns Case Analytics by Judge. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTV4vCEaKrhystBz\")**| | **courtId** | Multiple Ids Allowed |Find…"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseCountAnalyticsByNormJudge
+    query:
+      q: "{{q}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_count_analytics_by_norm_law_firm
+  name: Case Count Analytics by Norm Law Firm.
+  description: "Returns Case Analytics by Norm Law Firm. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTV4vCEaKrhystBz\")**| | **courtId** | Multiple Ids Allowe…"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseCountAnalyticsByNormLawFirm
+    query:
+      q: "{{q}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_count_analytics_by_norm_party
+  name: Case Count Analytics by Party.
+  description: "Returns Case Analytics by Party. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTV4vCEaKrhystBz\")**| | **courtId** | Multiple Ids Allowed |Find…"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseCountAnalyticsByNormParty
+    query:
+      q: "{{q}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_count_analytics_by_party_role
+  name: Case Count Analytics by Party Role.
+  description: "Returns Case Analytics by Party Type. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTV4vCEaKrhystBz\")**| | **courtId** | Multiple Ids Allowed |…"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseCountAnalyticsByPartyRole
+    query:
+      q: "{{q}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_count_analytics_by_party_role_group
+  name: Case Count Analytics by Party Role Group.
+  description: "Returns Case Analytics by Party Type Group. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTV4vCEaKrhystBz\")**| | **courtId** | Multiple Ids All…"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseCountAnalyticsByPartyRoleGroup
+    query:
+      q: "{{q}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_document_by_id
+  name: Gets details for a requested Document ID.
+  description: Gets details for a requested Document ID.
+  params:
+  - name: case_document_id
+    type: text
+    description: Specific Case Dcoument ID for which you want the data for.
+  folder: UniCourt Enterprise APIs/Case Documents API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseDocument/{{case_document_id}}
+- key: get_case_document_download_by_id
+  name: Gets downloadable URL for a requested Document ID.
+  description: Gets downloadable URL for a requested Document ID.
+  params:
+  - name: case_document_id
+    type: text
+    description: Document ID which you want to download.
+  - name: is_preview_document
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If the document you want to download is a preview of a document.
+  folder: UniCourt Enterprise APIs/Case Documents API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseDocumentDownload/{{case_document_id}}
+    query:
+      isPreviewDocument: "{{is_preview_document}}"
+- key: order_case_document
+  name: Add Case Document Order for requested Document Ids.
+  description: Add Case Document Order for requested Document Ids.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: caseDocumentId, isPreviewOnly. Optional: pacerOptions."
+  folder: UniCourt Enterprise APIs/Case Documents API
+  connector: unicourt_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /caseDocumentOrder
+    body: "{{body}}"
+- key: get_case_document_order_callbacks
+  name: Get Case Document Order Callback list for a requested Date.
+  description: Get Case Document Order Callback list for a requested Date.
+  params:
+  - name: date
+    type: timestamp
+    optional: true
+    description: >-
+      Date for which fetch the Case Document Order Callback list. By default, the
+      date will be set to current date.
+  - name: status
+    type: choice
+    values:
+    - IN_PROGRESS
+    - COMPLETE
+    - FAILURE
+    optional: true
+    description: Status of Document Order callbacks. Default status will fetch all callbacks.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Documents API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseDocumentOrder/callbacks
+    query:
+      date: "{{date}}"
+      status: "{{status}}"
+  records: /callbackArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_document_order_callback_by_id
+  name: >-
+    Get Case Document Order Callback for a requested Case Document Order Callback
+    Id.
+  description: >-
+    Get Case Document Order Callback for a requested Case Document Order Callback
+    Id.
+  params:
+  - name: case_document_order_callback_id
+    type: text
+    description: Unique Id for the Case Document Order Callback.
+  folder: UniCourt Enterprise APIs/Case Documents API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseDocumentOrder/callbacks/{{case_document_order_callback_id}}
+- key: get_case_export_callbacks
+  name: Get Case Export Callback list for a requested Date.
+  description: Retrieve callbacks according to the specified criteria.
+  params:
+  - name: date
+    type: timestamp
+    optional: true
+    description: The date for which callbacks are to be retrieved.
+  - name: status
+    type: choice
+    values:
+    - IN_PROGRESS
+    - COMPLETE
+    - FAILURE
+    optional: true
+    description: The status code of the callbacks to be retrieved.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Export API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseExport/callbacks
+    query:
+      date: "{{date}}"
+      status: "{{status}}"
+  records: /callbackArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_export_callback_by_id
+  name: Get Case Export Callback for a requested Case Export Callback Id.
+  description: Retrieve the specified case export callback object.
+  params:
+  - name: case_export_callback_id
+    type: text
+    description: >-
+      The caseExportCallbackId value of the case export callback object to be
+      retrieved.
+  folder: UniCourt Enterprise APIs/Case Export API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseExport/callbacks/{{case_export_callback_id}}
+- key: export_case
+  name: Gets case exported for a requested Case ID.
+  description: Retrieve information about the specified case export.
+  params:
+  - name: case_id
+    type: text
+    description: >-
+      The caseId value of the case for which case export information is to be
+      retrieved.
+  folder: UniCourt Enterprise APIs/Case Export API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseExport/{{case_id}}
+- key: search_cases
+  name: Case search.
+  description: "This endpoint retrieves cases according to keyword expressions you provide. <br> Keyword expressions are constructed according to the rules described below. <br><br> This API supports multiple use cases: - Search for multiple keywords `Google OR Facebook`. - Search within particular attributes. - Relational search using terms and connectors. - And much more. ----"
+  params:
+  - name: q
+    type: text
+    description: Query parameter for keyword expressions.</a>
+  - name: sort
+    type: choice
+    values:
+    - filedDate
+    - relevancy
+    optional: true
+    description: >-
+      Query parameter specifying how results are to be sorted. Results can be sorted
+      according to filedDate or relevancy.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: >-
+      Query parameter specifying whether search result are sorted in ascending or
+      descending order.
+  - name: page_number
+    type: integer
+    optional: true
+    description: "Query parameter specifying the page number of the search results to be retrieved. - Minimum: 1 - Maximum: 1000"
+  folder: UniCourt Enterprise APIs/Case Search API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseSearch
+    query:
+      order: "{{order}}"
+      pageNumber: "{{page_number}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+- key: search_cases_by_id
+  name: Case search results for a given caseSearchId.
+  description: Retrieve the search results corresponding to the specified caseSearchId value.
+  params:
+  - name: case_search_id
+    type: text
+    description: Case Search information for the given caseSearchId.
+  - name: page_number
+    type: integer
+    optional: true
+    description: "Query parameter specifying the page number of the search results to be retrieved. - Minimum: 1 - Maximum: 1000"
+  folder: UniCourt Enterprise APIs/Case Search API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseSearch/{{case_search_id}}
+    query:
+      pageNumber: "{{page_number}}"
+- key: track_case
+  name: Add Case Track for the requested Case Id.
+  description: Track the specified case.
+  params:
+  - name: case_track_params
+    type: json
+  - name: schedule
+    type: json
+  folder: UniCourt Enterprise APIs/Case Tracking API
+  connector: unicourt_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /caseTrack
+    body:
+      caseTrackParams: "{{case_track_params}}"
+      schedule: "{{schedule}}"
+- key: get_case_track_by_id
+  name: Get Case Track for a requested Case Id.
+  description: Retrieve case tracking information for the specified caseId value.
+  params:
+  - name: case_id
+    type: text
+    description: The caseId value for which case tracking information is to be retrieved.
+  folder: UniCourt Enterprise APIs/Case Tracking API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseTrack/{{case_id}}
+- key: remove_case_track_by_id
+  name: Remove Case Track for a specific Case Id.
+  description: Remove Case Track for a specific Case Id.
+  params:
+  - name: case_id
+    type: text
+    description: The caseId value for which case tracking information is to be retrieved.
+  folder: UniCourt Enterprise APIs/Case Tracking API
+  connector: unicourt_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /caseTrack/{{case_id}}
+- key: get_case_tracks
+  name: Get Case Track list.
+  description: Retrieve a list of all tracked cases.
+  params:
+  - name: last_fetch_date
+    type: timestamp
+    optional: true
+    description: >-
+      The lastFetchDate value of the tracked case. The date value should be entered
+      in the format YYYY-MM-DDTHH:MM:SS+ZZ:zz.
+  - name: last_fetch_date_with_updates
+    type: timestamp
+    optional: true
+    description: The date on which changes were last found in the case information.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Tracking API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseTracks
+    query:
+      lastFetchDate: "{{last_fetch_date}}"
+      lastFetchDateWithUpdates: "{{last_fetch_date_with_updates}}"
+  records: /caseTrackPreviewArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: update_case
+  name: Add Case Update for the requested Case Id.
+  description: Request case updates for the specified case.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: caseId. Optional: pacerOptions."
+  folder: UniCourt Enterprise APIs/Case Update API
+  connector: unicourt_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /caseUpdate
+    body: "{{body}}"
+- key: get_case_update_by_case_id
+  name: Get Case Updates for a requested CaseId.
+  description: Retrieve case updates for the specified case object.
+  params:
+  - name: case_id
+    type: text
+    description: The caseId value of the case object for which updates are to be retrieved.
+  folder: UniCourt Enterprise APIs/Case Update API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseUpdate/{{case_id}}
+- key: get_case_updates
+  name: Get Case Update list for a requested Date.
+  description: Retrieve case updates for the specified date.
+  params:
+  - name: case_id
+    type: text
+    optional: true
+    description: The caseId value of the case for which updates should be retrieved.
+  - name: requested_date
+    type: timestamp
+    optional: true
+    description: The date for which case updates are to be retrieved.
+  - name: status
+    type: choice
+    values:
+    - IN_PROGRESS
+    - COMPLETE
+    - FAILURE
+    optional: true
+    description: Status of the case updates to be retrieved.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Update API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /caseUpdates
+    query:
+      caseId: "{{case_id}}"
+      requestedDate: "{{requested_date}}"
+      status: "{{status}}"
+  records: /caseUpdatePreviewArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_court_coverage
+  name: Gets Court Coverage of all courts of specific type.
+  description: Gets Court Coverage of all courts.
+  params:
+  - name: court_id
+    type: text
+    description: Court ID
+  folder: UniCourt Enterprise APIs/Court Availability API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /courtCoverage/{{court_id}}
+- key: get_daily_usage_by_date
+  name: Get API usage for a requested Date.
+  description: An endpoint to obtain information on API usage for a specific day.
+  params:
+  - name: date
+    type: date
+    description: The specific date for which you wish to obtain information on API usage.
+  folder: UniCourt Enterprise APIs/Usage API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /dailyUsage/{{date}}
+- key: generate_new_token
+  name: Generate new token to access API.
+  description: >-
+    This endpoint allows you to generate a new access token, which is a required
+    field for all UniCourt API endpoints except for the Authentication API. To generate
+    a new token, you must provide your Client ID and Client Secret ID which you can
+    find by logging into your UniCourt account. At any time, you can have a maximum
+    of 10 active access tokens. The tokens never expire and, if you make a request
+    which would otherwise lead to you having more than 10 active tokens, you will
+    receive an error mess…
+  params:
+  - name: client_id
+    type: text
+    description: Your Client ID obtainable by logging into your UniCourt account.
+  - name: client_secret
+    type: text
+    description: Your Client Secret ID obtainable by logging into your UniCourt account.
+  folder: UniCourt Enterprise APIs/Authentication API
+  connector: unicourt_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /generateNewToken
+    body:
+      clientId: "{{client_id}}"
+      clientSecret: "{{client_secret}}"
+- key: invalidate_all_tokens
+  name: API to invalidate all access tokens.
+  description: >-
+    An endpoint which allows you to invalidate all existing access tokens
+    associated with your UniCourt account.
+  params:
+  - name: client_id
+    type: text
+    description: Your Client ID obtainable by logging into your UniCourt account.
+  - name: client_secret
+    type: text
+    description: Your Client Secret ID obtainable by logging into your UniCourt account.
+  folder: UniCourt Enterprise APIs/Authentication API
+  connector: unicourt_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /invalidateAllTokens
+    body:
+      clientId: "{{client_id}}"
+      clientSecret: "{{client_secret}}"
+- key: invalidate_token
+  name: API to invalidate the access token.
+  description: An endpoint which allows you to invalidate a given access token.
+  params:
+  - name: client_id
+    type: text
+    description: Your Client ID obtainable by logging into your UniCourt account.
+  - name: client_secret
+    type: text
+    description: Your Client Secret ID obtainable by logging into your UniCourt account.
+  - name: token_id
+    type: text
+    description: The Token ID of token being invalidated
+  folder: UniCourt Enterprise APIs/Authentication API
+  connector: unicourt_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /invalidateToken
+    body:
+      clientId: "{{client_id}}"
+      clientSecret: "{{client_secret}}"
+      tokenId: "{{token_id}}"
+- key: get_judge_by_id
+  name: Gets details for a requested Judge ID.
+  description: Retrieve the judge with the specified judgeId value.
+  params:
+  - name: judge_id
+    type: text
+    description: Retrieve the judge with the specified judgeId value.
+  folder: UniCourt Enterprise APIs/Case Docket API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /judge/{{judge_id}}
+- key: list_all_token_ids
+  name: API to list all the access tokens Id.
+  description: >-
+    An endpoint which allows you to view all active access tokens associated with
+    your Client ID and Client Secret ID.
+  params:
+  - name: client_id
+    type: text
+    description: Your Client ID obtainable by logging into your UniCourt account.
+  - name: client_secret
+    type: text
+    description: Your Client Secret ID obtainable by logging into your UniCourt account.
+  folder: UniCourt Enterprise APIs/Authentication API
+  connector: unicourt_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /listAllTokenIds
+    body:
+      clientId: "{{client_id}}"
+      clientSecret: "{{client_secret}}"
+- key: get_areas_of_law
+  name: AreaOfLaw Object.
+  description: Returns AreaOfLaw Object.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/areaOfLaw
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /areaOfLawArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_area_of_law
+  name: AreaOfLaw Object for the given AreaOfLaw Id.
+  description: AreaOfLaw Object for the given AreaOfLaw Id.
+  params:
+  - name: area_of_law_id
+    type: text
+    description: areaOfLawId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/areaOfLaw/{{area_of_law_id}}
+- key: get_attorney_representation_types
+  name: Attorney Representation Type Object.
+  description: "Returns Attorney Representation Type Objects. ## Logical Operators | Connector | Description | Example | | ------| ------|------| | **AND** |Find data containing all connected terms.|**google AND facebook**| | **OR** |Find data containing any connected term.| **order OR decision**| | **NOT** |Exclude data.| **google NOT apple**.| | **“[phrase]”** |Find an exact phrase.| **\"Google Inc”** | | **( … )** |Parenthesis may be used to group sets of terms of connectors.| **google (facebook OR apple)**.|"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/attorneyRepresentationType
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /attorneyRepresentationTypeArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_attorney_representation_type
+  name: Attorney Representation Type Object for the given attorneyRepresentationTypeId.
+  description: >-
+    Returns Attorney Representation Type Object for the given
+    attorneyRepresentationTypeId.
+  params:
+  - name: attorney_representation_type_id
+    type: text
+    description: attorneyRepresentationTypeId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/attorneyRepresentationType/{{attorney_representation_type_id}}
+- key: get_attorney_types
+  name: Attorney Type Object.
+  description: Returns Attorney Type Object.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/attorneyType
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /attorneyTypeArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_attorney_type
+  name: Attorney Type Object for given Attorney Type Id.
+  description: Attorney Type Object for given Attorney Type Id.
+  params:
+  - name: attorney_type_id
+    type: text
+    description: attorneyTypeId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/attorneyType/{{attorney_type_id}}
+- key: get_cases_class
+  name: Case Class Object.
+  description: Returns Case Class information.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/caseClass
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /caseClassArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_class
+  name: Case Class Object for the given Case Class Id.
+  description: Case Class for the given Case Class Id.
+  params:
+  - name: case_class_id
+    type: text
+    description: caseClassId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/caseClass/{{case_class_id}}
+- key: get_case_relationship_types
+  name: Case Relationship Type Object.
+  description: Returns Case Relationship Type Object.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/caseRelationshipType
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /caseRelationshipTypeArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_relationship_type
+  name: Case Relationship Type Object for the given caseRelationshipTypeId.
+  description: Case Relationship Type Object for the given caseRelationshipTypeId.
+  params:
+  - name: case_relationship_type_id
+    type: text
+    description: caseRelationshipTypeId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/caseRelationshipType/{{case_relationship_type_id}}
+- key: get_cases_status
+  name: Case Status Object.
+  description: Returns Case Status Object.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/caseStatus
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /caseStatusArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_status
+  name: Returns the caseStatus information for the given caseStatusId.
+  description: Case Status Object for given Case Status Id.
+  params:
+  - name: case_status_id
+    type: text
+    description: caseStatusId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/caseStatus/{{case_status_id}}
+- key: get_case_status_groups
+  name: Case Status Group Object.
+  description: Returns Case Status Group Object.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/caseStatusGroup
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /caseStatusGroupArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_status_group
+  name: Returns the caseStatusGroup information for the given caseStatusGroupId.
+  description: CaseStatusGroup information for the given Id.
+  params:
+  - name: case_status_group_id
+    type: text
+    description: caseStatusGroupId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/caseStatusGroup/{{case_status_group_id}}
+- key: get_case_types
+  name: Case Type Object.
+  description: Returns Case Type information.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/caseType
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /caseTypeArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_type
+  name: CaseType Object for given Case Type Id.
+  description: CaseType Object for the given Case Type Id.
+  params:
+  - name: case_type_id
+    type: text
+    description: caseTypeId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/caseType/{{case_type_id}}
+- key: get_case_type_groups
+  name: CaseTypeGroup Object.
+  description: Returns CaseTypeGroup Object.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/caseTypeGroup
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /caseTypeGroupArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_type_group
+  name: CaseType Group for the given CaseType Group Id.
+  description: Returns CaseType Group for the given CaseType Group Id.
+  params:
+  - name: case_type_group_id
+    type: text
+    description: caseTypeGroupId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/caseTypeGroup/{{case_type_group_id}}
+- key: get_causes_of_action
+  name: CauseOfAction Object.
+  description: Returns CauseOfAction Object.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/causeOfAction
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /causeOfActionArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_cause_of_action
+  name: CauseOfAction Object for the given causeOfActionId.
+  description: CauseOfAction Object for the given causeOfActionId.
+  params:
+  - name: cause_of_action_id
+    type: text
+    description: causeOfActionId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/causeOfAction/{{cause_of_action_id}}
+- key: get_causes_of_action_additional_data
+  name: CauseOfActionAdditionaData Object.
+  description: Returns CauseOfActionAdditionaData Object.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/causeOfActionAdditionalData
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /causeOfActionAdditionalDataArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_cause_of_action_additional_data
+  name: CauseOfActionAdditionalData Object for the given causeOfActionAdditionalDataId.
+  description: CauseOfActionAdditionalData Object for the given causeOfActionAdditionalDataId.
+  params:
+  - name: cause_of_action_additional_data_id
+    type: text
+    description: causeOfActionAdditionalDataId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/causeOfActionAdditionalData/{{cause_of_action_additional_data_id}}
+- key: get_causes_of_action_group
+  name: CauseOfActionGroup Object.
+  description: Returns CauseOfActionGroup Object.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/causeOfActionGroup
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /causeOfActionGroupArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_cause_of_action_group
+  name: CauseOfActionGroup Object for the given causeOfActionGroupId.
+  description: CauseOfActionGroup Object for the given causeOfActionGroupId.
+  params:
+  - name: cause_of_action_group_id
+    type: text
+    description: causeOfActionGroupId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/causeOfActionGroup/{{cause_of_action_group_id}}
+- key: get_charges
+  name: Charge Object.
+  description: Returns Charge Object.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/charge
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /chargeArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_charge
+  name: Charge Object for the given chargeId.
+  description: Charge Object for the given chargeId.
+  params:
+  - name: charge_id
+    type: text
+    description: chargeId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/charge/{{charge_id}}
+- key: get_charges_additional_data
+  name: Charge Additional Data Object.
+  description: Returns ChargeAdditionalData Object.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/chargeAdditionalData
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /chargeAdditionalDataArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_charge_additional_data
+  name: Charge Additional Data Object for the given chargeAdditionalDataId.
+  description: Charge Additional Data Object for the given chargeAdditionalDataId.
+  params:
+  - name: charge_additional_data_id
+    type: text
+    description: chargeAdditionalDataId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/chargeAdditionalData/{{charge_additional_data_id}}
+- key: get_charges_degree
+  name: ChargeDegree Object.
+  description: Returns ChargeDegree Object.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/chargeDegree
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /chargeDegreeArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_charge_degree
+  name: ChargeDegree Object for the given chargeDegreeId.
+  description: ChargeDegree Object for the given chargeDegreeId.
+  params:
+  - name: charge_degree_id
+    type: text
+    description: chargeDegreeId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/chargeDegree/{{charge_degree_id}}
+- key: get_charge_groups
+  name: Charge Group Object.
+  description: Returns Charge Group Object.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/chargeGroup
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /chargeGroupArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_charge_group
+  name: Charge Group Object for the given chargeGroupId.
+  description: Charge Group Object for the given chargeGroupId.
+  params:
+  - name: charge_group_id
+    type: text
+    description: chargeGroupId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/chargeGroup/{{charge_group_id}}
+- key: get_charges_severity
+  name: ChargeSeverity Object.
+  description: Returns ChargeSeverity Object.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/chargeSeverity
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /chargeSeverityArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_charge_severity
+  name: ChargeSeverity Object for the given chargeSeverityId.
+  description: ChargeSeverity Object for the given chargeSeverityId.
+  params:
+  - name: charge_severity_id
+    type: text
+    description: chargeSeverityId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/chargeSeverity/{{charge_severity_id}}
+- key: get_courts
+  name: Court Objects.
+  description: Returns the court information.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/court
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /courtArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_court
+  name: Court Object for given courtId.
+  description: Returns court information for given courtId.
+  params:
+  - name: court_id
+    type: text
+    description: courtId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/court/{{court_id}}
+- key: get_appeal_courts_for_court
+  name: Appeal Court Objects for given courtId.
+  description: Returns Appeal Court Objects for given courtId.
+  params:
+  - name: court_id
+    type: text
+    description: courtId
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/court/{{court_id}}/appealCourts
+    query:
+      order: "{{order}}"
+      sort: "{{sort}}"
+  records: /courtArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_court_locations_for_court
+  name: Associated Court Location for given courtId.
+  description: Contains the Court Location Object for given courtId.
+  params:
+  - name: court_id
+    type: text
+    description: courtId
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/court/{{court_id}}/courtLocations
+    query:
+      order: "{{order}}"
+      sort: "{{sort}}"
+  records: /courtLocationArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_jurisdiction_geo_for_court
+  name: Jurisdiction Geo Objects for given courtId.
+  description: Returns Jurisdiction Geo Objects for given courtId.
+  params:
+  - name: court_id
+    type: text
+    description: courtId
+  - name: sort
+    type: choice
+    values:
+    - state
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/court/{{court_id}}/jurisdictionGeo
+    query:
+      order: "{{order}}"
+      sort: "{{sort}}"
+  records: /jurisdictionGeoArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_court_locations
+  name: Courthouse Object.
+  description: Returns the Courthouse Object.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/courtLocation
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /courtLocationArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_court_location
+  name: Courthouse Object for given Court Location Id.
+  description: Contains the Court Location Object.
+  params:
+  - name: court_location_id
+    type: text
+    description: courtLocationId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/courtLocation/{{court_location_id}}
+- key: get_courts_for_court_location
+  name: Associated Court for given Court Location.
+  description: Returns Associated Court for given Court Location.
+  params:
+  - name: court_location_id
+    type: text
+    description: courtLocationId
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/courtLocation/{{court_location_id}}/courts
+    query:
+      order: "{{order}}"
+      sort: "{{sort}}"
+  records: /courtArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_courts_service_status
+  name: Court Service Status Object.
+  description: Returns Court Service Status Object.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/courtServiceStatus
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /courtServiceStatusArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_court_service_status
+  name: Court Service Status Object for the given courtServiceStatusId.
+  description: Court Service Status Object for the given courtServiceStatusId.
+  params:
+  - name: court_service_status_id
+    type: text
+    description: courtServiceStatusId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/courtServiceStatus/{{court_service_status_id}}
+- key: get_court_systems
+  name: Court System Objects.
+  description: Returns the Court System Object.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/courtSystem
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /courtSystemArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_court_system
+  name: Court System Object for given courtSystemId.
+  description: Contains the Court System object.
+  params:
+  - name: court_system_id
+    type: text
+    description: courtSystemId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/courtSystem/{{court_system_id}}
+- key: get_court_types
+  name: Court Type Objects.
+  description: Returns the Court Type Object.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/courtType
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /courtTypeArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_court_type
+  name: Court Type Object for given courtTypeId.
+  description: Contains the Court Type Object.
+  params:
+  - name: court_type_id
+    type: text
+    description: courtTypeId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/courtType/{{court_type_id}}
+- key: get_judge_types
+  name: Judge Type Object.
+  description: Returns Judge Type Object.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/judgeType
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /judgeTypeArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_judge_type
+  name: Judge Type Object for the given judgeTypeId.
+  description: Judge Type Object for the given judgeTypeId.
+  params:
+  - name: judge_type_id
+    type: text
+    description: judgeTypeId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/judgeType/{{judge_type_id}}
+- key: get_jurisdictions_geo
+  name: Jurisdiction Geo Object.
+  description: Returns the Jurisdiction Geo Object.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - state
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/jurisdictionGeo
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /jurisdictionGeoArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_jurisdiction_geo
+  name: Jurisdiction Geo Object for given Jurisdiction Geo Id.
+  description: Returns the Jurisdiction Geo Object for given Jurisdiction Geo Id.
+  params:
+  - name: jurisdiction_geo_id
+    type: text
+    description: jurisdictionGeoId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/jurisdictionGeo/{{jurisdiction_geo_id}}
+- key: get_courts_for_jurisdiction_geo
+  name: Associated Court for given Jurisdiction Geo.
+  description: Returns Associated Court for given Jurisdiction Geo.
+  params:
+  - name: jurisdiction_geo_id
+    type: text
+    description: jurisdictionGeoId
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/jurisdictionGeo/{{jurisdiction_geo_id}}/courts
+    query:
+      order: "{{order}}"
+      sort: "{{sort}}"
+  records: /courtArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_party_roles
+  name: Party Role Object.
+  description: Returns Party Role Object.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/partyRole
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /partyRoleArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_party_role
+  name: Party Role Object. (get_party_role)
+  description: Returns Party Role Object for given Party Role Id.
+  params:
+  - name: party_role_id
+    type: text
+    description: partyRoleId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/partyRole/{{party_role_id}}
+- key: get_party_role_groups
+  name: Party Role Group Object.
+  description: Returns Party Role Group Object.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.</a>
+  - name: sort
+    type: choice
+    values:
+    - name
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort order.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/partyRoleGroup
+    query:
+      order: "{{order}}"
+      q: "{{q}}"
+      sort: "{{sort}}"
+  records: /partyRoleGroupArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_party_role_group
+  name: Party Role Group Object. (get_party_role_group)
+  description: Returns Party Role Group Object for given Party Role Group Id.
+  params:
+  - name: party_role_group_id
+    type: text
+    description: partyRoleGroupId
+  folder: UniCourt Enterprise APIs/Court Standards API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /masterData/partyRoleGroup/{{party_role_group_id}}
+- key: get_norm_attorney_by_id
+  name: Norm Attorney Details.
+  description: The Norm Attorney API allows you to look up Attorney Details by normAttorneyId.
+  params:
+  - name: norm_attorney_id
+    type: text
+    description: "Norm ID of Attorney. - minimum: 18 - maximum: 18"
+  folder: UniCourt Enterprise APIs/Attorney Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normAttorney/{{norm_attorney_id}}
+- key: get_norm_judges_associated_with_norm_attorney
+  name: Judges faced by the Attorney.
+  description: "Returns a list of Judges faced by the Attorney. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTV4vCEaKrhystBz\", \"CORTKQiA4LJuv54tEj\")**| | **courtId** | Multiple Id…"
+  params:
+  - name: norm_attorney_id
+    type: text
+    description: "Norm ID of Attorney. - minimum: 18 - maximum: 18"
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Attorney Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normAttorney/{{norm_attorney_id}}/associatedNormJudges
+    query:
+      q: "{{q}}"
+  records: /associatedNormJudgeArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_norm_law_firms_associated_with_norm_attorney
+  name: Law Firms the attorney has worked for.
+  description: "Returns a list of Law Firms the norm Attorney has worked for. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTV4vCEaKrhystBz\", \"CORTKQiA4LJuv54tEj\")**| | **courtId**…"
+  params:
+  - name: norm_attorney_id
+    type: text
+    description: "Norm ID of Attorney. - minimum: 18 - maximum: 18"
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Attorney Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normAttorney/{{norm_attorney_id}}/associatedNormLawFirms
+    query:
+      q: "{{q}}"
+  records: /associatedNormLawFirmArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_norm_parties_associated_with_norm_attorney
+  name: Parties Represented By the Attorney.
+  description: "Returns a list of Parties the Attorney has represented. <br><br> ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTV4vCEaKrhystBz\", \"CORTKQiA4LJuv54tEj\")**| | **courtI…"
+  params:
+  - name: norm_attorney_id
+    type: text
+    description: "Norm ID of Attorney. - minimum: 18 - maximum: 18"
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Attorney Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normAttorney/{{norm_attorney_id}}/associatedNormParties
+    query:
+      q: "{{q}}"
+  records: /associatedNormPartyArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_count_analytics_by_opposing_norm_attorney_for_anorm_att
+  name: Case Count Analytics by Opposing Norm Attorney.
+  description: "Returns Case Analytics by Attorney. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTV4vCEaKrhystBz\")**| | **courtId** | Multiple Ids Allowed |Fi…"
+  params:
+  - name: norm_attorney_id
+    type: text
+    description: "Norm ID of Attorney. - minimum: 18 - maximum: 18"
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normAttorney/{{norm_attorney_id}}/caseCountAnalyticsByOpposingNormAttorney
+    query:
+      q: "{{q}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: search_normalized_attorneys
+  name: Attorney search.
+  description: "### All query parameters supported for this API can be found in below schema section. Schema --> NormAttorneySearchQueryObject"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters.</a>
+  - name: page_number
+    type: integer
+    optional: true
+    description: "Query parameter specifying the page number of the search results to be retrieved. - Minimum: 1 - Maximum: 1000"
+  folder: UniCourt Enterprise APIs/Attorney Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normAttorneySearch
+    query:
+      pageNumber: "{{page_number}}"
+      q: "{{q}}"
+- key: search_normalized_attorneys_by_id
+  name: Norm attorney search results for a given normAttorneySearchId.
+  description: "### All query parameters supported for this API can be found in below schema section. Schema --> NormAttorneySearchQueryObject"
+  params:
+  - name: norm_attorney_search_id
+    type: text
+    description: Norm Attorney Search information for the given normAttorneySearchId.
+  - name: page_number
+    type: integer
+    optional: true
+    description: "Query parameter specifying the page number of the search results to be retrieved. - Minimum: 1 - Maximum: 1000"
+  folder: UniCourt Enterprise APIs/Attorney Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normAttorneySearch/{{norm_attorney_search_id}}
+    query:
+      pageNumber: "{{page_number}}"
+- key: get_norm_judge_by_id
+  name: Norm Judge Details.
+  description: The Judge API allows you to look up Judge Details by normJudgeId.
+  params:
+  - name: norm_judge_id
+    type: text
+    description: "Norm ID of the Judge. - minimum: 18 - maximum: 18"
+  folder: UniCourt Enterprise APIs/Judge Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normJudge/{{norm_judge_id}}
+- key: get_norm_attorneys_associated_with_norm_judge
+  name: Attorneys Associated with the Judge.
+  description: "Returns a list of attorneys associated with a judge. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtLocationId IN (\"COLOOY8WTHDBLL0eWv\",\"COLOItKA5pBVovpQSZ\")**| | **courtId** |…"
+  params:
+  - name: norm_judge_id
+    type: text
+    description: "Norm ID of the Judge. - minimum: 18 - maximum: 18"
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Judge Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normJudge/{{norm_judge_id}}/associatedNormAttorneys
+    query:
+      q: "{{q}}"
+  records: /associatedNormAttorneyArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_norm_law_firms_associated_with_norm_judge
+  name: Law Firms Associated With the Judge.
+  description: "Returns a list of Law Firms a Judge has heard. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtLocationId IN (\"COLOOY8WTHDBLL0eWv\",\"COLOItKA5pBVovpQSZ\")**| | **courtId** | Multi…"
+  params:
+  - name: norm_judge_id
+    type: text
+    description: "Norm ID of the Judge. - minimum: 18 - maximum: 18"
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Judge Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normJudge/{{norm_judge_id}}/associatedNormLawFirms
+    query:
+      q: "{{q}}"
+  records: /associatedNormLawFirmArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_norm_parties_associated_with_norm_judge
+  name: Parties Associated with the Judge.
+  description: "Returns a list of Parties A Judge has seen. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtLocationId IN (\"COLOOY8WTHDBLL0eWv\",\"COLOItKA5pBVovpQSZ\")**| | **courtId** | Multiple…"
+  params:
+  - name: norm_judge_id
+    type: text
+    description: "Norm ID of the Judge. - minimum: 18 - maximum: 18"
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Judge Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normJudge/{{norm_judge_id}}/associatedNormParties
+    query:
+      q: "{{q}}"
+  records: /associatedNormPartyArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: search_normalized_judges
+  name: Judge search.
+  description: "### All query parameters supported for this API can be found in below schema section. Schema --> NormJudgeSearchQueryObject"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters.</a>
+  - name: page_number
+    type: integer
+    optional: true
+    description: "Query parameter specifying the page number of the search results to be retrieved. - Minimum: 1 - Maximum: 1000"
+  folder: UniCourt Enterprise APIs/Judge Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normJudgeSearch
+    query:
+      pageNumber: "{{page_number}}"
+      q: "{{q}}"
+- key: search_normalized_judges_by_id
+  name: Norm judge search results for a given normJudgeSearchId.
+  description: "### All query parameters supported for this API can be found in below schema section. Schema --> NormJudgeSearchQueryObject"
+  params:
+  - name: norm_judge_search_id
+    type: text
+    description: Norm judge Search information for the given normJudgeSearchId.
+  - name: page_number
+    type: integer
+    optional: true
+    description: "Query parameter specifying the page number of the search results to be retrieved. - Minimum: 1 - Maximum: 1000"
+  folder: UniCourt Enterprise APIs/Judge Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normJudgeSearch/{{norm_judge_search_id}}
+    query:
+      pageNumber: "{{page_number}}"
+- key: get_norm_law_firm_by_id
+  name: Norm LawFirm Details.
+  description: The Law Firm API allows you to look up Law Firms by normLawFirmId.
+  params:
+  - name: norm_law_firm_id
+    type: text
+    description: "Norm ID of the Law Firm. - minimum: 18 - maximum: 18"
+  folder: UniCourt Enterprise APIs/Law Firm Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normLawFirm/{{norm_law_firm_id}}
+- key: get_norm_attorneys_associated_with_norm_law_firm
+  name: Attorneys working for the Law Firm.
+  description: "Returns a list of Attorneys associated to a Law Firm. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTV4vCEaKrhystBz\")**| | **courtId** | Multip…"
+  params:
+  - name: norm_law_firm_id
+    type: text
+    description: "Norm ID of the Law Firm. - minimum: 18 - maximum: 18"
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Law Firm Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normLawFirm/{{norm_law_firm_id}}/associatedNormAttorneys
+    query:
+      q: "{{q}}"
+  records: /associatedNormAttorneyArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_norm_judges_associated_with_norm_law_firm
+  name: Judges Faced By the Law Firm.
+  description: "Returns list of Judges faced by the Law Firm. <br><br> ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTV4vCEaKrhystBz\")**| | **courtId** | Multi…"
+  params:
+  - name: norm_law_firm_id
+    type: text
+    description: "Norm ID of the Law Firm. - minimum: 18 - maximum: 18"
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Law Firm Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normLawFirm/{{norm_law_firm_id}}/associatedNormJudges
+    query:
+      q: "{{q}}"
+  records: /associatedNormJudgeArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_norm_parties_associated_with_norm_law_firm
+  name: Parties Represented by the Law Firm.
+  description: "Returns list of Parties represented by the Law Firm. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTV4vCEaKrhystBz\")**| | **courtId** | Multipl…"
+  params:
+  - name: norm_law_firm_id
+    type: text
+    description: "Norm ID of the Law Firm. - minimum: 18 - maximum: 18"
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Law Firm Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normLawFirm/{{norm_law_firm_id}}/associatedNormParties
+    query:
+      q: "{{q}}"
+  records: /associatedNormPartyArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_count_analytics_by_opposing_norm_law_firm_for_anorm_law
+  name: Case Count Analytics by Opposing Norm Law Firm.
+  description: "Returns Case Analytics by Norm Law Firm. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTV4vCEaKrhystBz\")**| | **courtId** | Multiple Ids Allowe…"
+  params:
+  - name: norm_law_firm_id
+    type: text
+    description: "Norm ID of the Law Firm. - minimum: 18 - maximum: 18"
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normLawFirm/{{norm_law_firm_id}}/caseCountAnalyticsByOpposingNormLawFirm
+    query:
+      q: "{{q}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: search_normalized_law_firms
+  name: Law firm search.
+  description: "### All query parameters supported for this API can be found in below schema section. Schema --> NormLawFirmSearchQueryObject"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters.</a>
+  - name: page_number
+    type: integer
+    optional: true
+    description: "Query parameter specifying the page number of the search results to be retrieved. - Minimum: 1 - Maximum: 1000"
+  folder: UniCourt Enterprise APIs/Law Firm Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normLawFirmSearch
+    query:
+      pageNumber: "{{page_number}}"
+      q: "{{q}}"
+- key: search_normalized_law_firms_by_id
+  name: Norm law firm search result for a given normLawFirmSearchId.
+  description: "### All query parameters supported for this API can be found in below schema section. Schema --> NormLawFirmSearchQueryObject"
+  params:
+  - name: norm_law_firm_search_id
+    type: text
+    description: Norm law firm search information for the given normLawFirmSearchId.
+  - name: page_number
+    type: integer
+    optional: true
+    description: "Query parameter specifying the page number of the search results to be retrieved. - Minimum: 1 - Maximum: 1000"
+  folder: UniCourt Enterprise APIs/Law Firm Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normLawFirmSearch/{{norm_law_firm_search_id}}
+    query:
+      pageNumber: "{{page_number}}"
+- key: get_norm_party_by_id
+  name: Norm Party Details.
+  description: The Party Details API allows you to look up Parties by normPartyId.
+  params:
+  - name: norm_party_id
+    type: text
+    description: "Norm ID of the Party. - minimum: 18 - maximum: 18"
+  folder: UniCourt Enterprise APIs/Party Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normParty/{{norm_party_id}}
+- key: get_norm_attorneys_associated_with_norm_party
+  name: Attorneys that represented the Party.
+  description: "Returns a list of Attorneys the Party has been represented by. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTqrgr5iFOXfIBmk\")**| | **courtId**…"
+  params:
+  - name: norm_party_id
+    type: text
+    description: "Norm ID of the Party. - minimum: 18 - maximum: 18"
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Party Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normParty/{{norm_party_id}}/associatedNormAttorneys
+    query:
+      q: "{{q}}"
+  records: /associatedNormAttorneyArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_norm_judges_associated_with_norm_party
+  name: Judges Faced By the Party.
+  description: "Returns a list of Judges the party has faced. <br><br> ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTqrgr5iFOXfIBmk\")**| | **courtId** | Multi…"
+  params:
+  - name: norm_party_id
+    type: text
+    description: "Norm ID of the Party. - minimum: 18 - maximum: 18"
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Party Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normParty/{{norm_party_id}}/associatedNormJudges
+    query:
+      q: "{{q}}"
+  records: /associatedNormJudgeArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_norm_law_firms_associated_with_norm_party
+  name: Law Firms that represented the Party.
+  description: "Returns a list of Law Firms the Party has been represented by. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTqrgr5iFOXfIBmk\")**| | **courtId**…"
+  params:
+  - name: norm_party_id
+    type: text
+    description: "Norm ID of the Party. - minimum: 18 - maximum: 18"
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Party Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normParty/{{norm_party_id}}/associatedNormLawFirms
+    query:
+      q: "{{q}}"
+  records: /associatedNormLawFirmArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_case_count_analytics_by_opposing_norm_party_for_anorm_party
+  name: Case Count Analytics by Opposing Norm Party.
+  description: "Returns Case Analytics by Opposing Norm Party. ## Terms and Connectors | Connector | Schema | Description | Example | | ------| ------| ------|------| | **AND** ||Find analytics containing all connected terms. The word AND does not have to be capitalized.|**courtId:\"CORTV4vCEaKrhystBz\" AND courtLocationId:\"COLO6b82CkRqS846hx\"**| | **IN()** || Allows you to specify multiple values, for a limit of up to 10.| **courtId IN (\"CORTKQiA4LJuv54tEj\",\"CORTV4vCEaKrhystBz\")**| | **courtId** | Multiple Ids…"
+  params:
+  - name: norm_party_id
+    type: text
+    description: "Norm ID of the Party. - minimum: 18 - maximum: 18"
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters. All options are
+      documented above.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normParty/{{norm_party_id}}/caseCountAnalyticsByOpposingNormParty
+    query:
+      q: "{{q}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: search_normalized_parties
+  name: Party search.
+  description: "### All query parameters supported for this API can be found in below schema section. Schema --> NormPartySearchQueryObject"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      The URL encoded query you are searching for. The query can be as simple as a
+      keyword, but supports many additional options and filters.</a>
+  - name: page_number
+    type: integer
+    optional: true
+    description: "Query parameter specifying the page number of the search results to be retrieved. - Minimum: 1 - Maximum: 1000"
+  folder: UniCourt Enterprise APIs/Party Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normPartySearch
+    query:
+      pageNumber: "{{page_number}}"
+      q: "{{q}}"
+- key: search_normalized_parties_by_id
+  name: Norm party search results for a given normPartySearchId.
+  description: "### All query parameters supported for this API can be found in below schema section. Schema --> NormPartySearchQueryObject"
+  params:
+  - name: norm_party_search_id
+    type: text
+    description: Norm Party Search information for the given normPartySearchId.
+  - name: page_number
+    type: integer
+    optional: true
+    description: "Query parameter specifying the page number of the search results to be retrieved. - Minimum: 1 - Maximum: 1000"
+  folder: UniCourt Enterprise APIs/Party Analytics API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /normPartySearch/{{norm_party_search_id}}
+    query:
+      pageNumber: "{{page_number}}"
+- key: import_pacer_case_by_court_using_case_number
+  name: Find PACER Case for a requested Case Number and Court.
+  description: Importing a Case in PACER using the court id and case number.
+  params:
+  - name: pacer_user_id
+    type: text
+    description: User ID or User Name of the PACER Account used while signing in to PACER.
+  - name: pacer_client_code
+    type: text
+    description: Client Code used while signing in to PACER account.
+  - name: case_number
+    type: text
+    description: >-
+      Case Number which you would like to Find in PACER site and import it to
+      UniCourt.
+  - name: court_id
+    type: text
+    description: Court Id of the Case number being provided.
+  folder: UniCourt Enterprise APIs/PACER API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /pacer/importCaseByCourtUsingCaseNumber
+    query:
+      caseNumber: "{{case_number}}"
+      courtId: "{{court_id}}"
+      pacerClientCode: "{{pacer_client_code}}"
+      pacerUserId: "{{pacer_user_id}}"
+  records: /pacerImportCaseResultsArray
+- key: all_courts_pacer_case_locator_case_search
+  name: PACER Case Locator Search API for All Courts.
+  description: PACER Case Locator Case Search API for All Courts.
+  params:
+  - name: pacer_user_id
+    type: text
+    description: User ID or User Name of the PACER Account used while signing in to PACER.
+  - name: pacer_client_code
+    type: text
+    description: Client Code used while signing in to PACER account.
+  - name: case_number
+    type: text
+    optional: true
+    description: "If the court type is selected as All or if you need data for a specific case number format, then you need to use this option. Case numbers may be entered in each of the following formats:"
+  - name: pacer_case_id
+    type: integer
+    optional: true
+    description: Sequentially generated number that identifies the case in PACER system.
+  - name: case_title
+    type: text
+    optional: true
+    description: You can search using the case name even if you know one party.
+  - name: case_office
+    type: integer
+    optional: true
+    description: The divisional office in which the case was filed.
+  - name: case_sequence_number
+    type: integer
+    optional: true
+    description: The sequence number of a given case. Ex 12345
+  - name: case_year
+    type: integer
+    optional: true
+    description: The two digits or four digits of the year in which the case was filed.
+  - name: case_type_array
+    type: text
+    optional: true
+    description: "Search can be narrowed down by passing caseTypes. Please use the <a href='https://docs.unicourt.com/pacer-glossary/appendix-a-case-types'>APPENDIX A: Case Types</a> mentioned in the API Documentation."
+  - name: court_region_id_array
+    type: text
+    optional: true
+    description: "Search can be narrowed down by passing courtRegionId. Please use the <a href='https://docs.unicourt.com/pacer-glossary/appendix-b-court-regions'>APPENDIX B: Court Regions</a> mentioned in the API Documentation."
+  - name: case_filed_start_date
+    type: timestamp
+    optional: true
+    description: "Narrowing the search by limiting the cases which matches the criteria for case filed start date on or after the given date. Format: YYYY-MM-DDTHH:MM:SS+ZZ:zz, Ex: 2017-12-20T12:54:24+00:00"
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/PACER API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /pacerCaseLocator/caseSearch/allCourts
+    query:
+      caseFiledStartDate: "{{case_filed_start_date}}"
+      caseNumber: "{{case_number}}"
+      caseOffice: "{{case_office}}"
+      caseSequenceNumber: "{{case_sequence_number}}"
+      caseTitle: "{{case_title}}"
+      caseTypeArray: "{{case_type_array}}"
+      caseYear: "{{case_year}}"
+      courtRegionIdArray: "{{court_region_id_array}}"
+      pacerCaseId: "{{pacer_case_id}}"
+      pacerClientCode: "{{pacer_client_code}}"
+      pacerUserId: "{{pacer_user_id}}"
+  records: /pacerSearchResultsArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: appeal_courts_pacer_case_locator_case_search
+  name: >-
+    PACER Case Locator Search API for All Courts.
+    (appeal_courts_pacer_case_locator_case_search)
+  description: PACER Case Locator Case Search API for Appeal Courts.
+  params:
+  - name: pacer_user_id
+    type: text
+    description: User ID or User Name of the PACER Account used while signing in to PACER.
+  - name: pacer_client_code
+    type: text
+    description: Client Code used while signing in to PACER account.
+  - name: case_number
+    type: text
+    optional: true
+    description: "If the court type is selected as All or if you need data for a specific case number format, then you need to use this option. Case numbers may be entered in each of the following formats:"
+  - name: pacer_case_id
+    type: integer
+    optional: true
+    description: Sequentially generated number that identifies the case in PACER system.
+  - name: case_title
+    type: text
+    optional: true
+    description: You can search using the case name even if you know one party.
+  - name: case_office
+    type: integer
+    optional: true
+    description: The divisional office in which the case was filed.
+  - name: case_sequence_number
+    type: integer
+    optional: true
+    description: The sequence number of a given case. Ex 12345
+  - name: case_year
+    type: integer
+    optional: true
+    description: The two digits or four digits of the year in which the case was filed.
+  - name: case_type_array
+    type: text
+    optional: true
+    description: "Search can be narrowed down by passing caseTypes. Please use the <a href='https://docs.unicourt.com/pacer-glossary/appendix-a-case-types'>APPENDIX A: Case Types</a> mentioned in the API Documentation."
+  - name: nature_of_suits_array
+    type: text
+    optional: true
+    description: >-
+      Search can be narrowed down by passing Nature Of Suits. Please use the <a
+      href='https://docs.unicourt.com/pacer-glossary/appendix-e-nature-of-suits'>APPENDIX E
+      - Appellate Nature Of Suits</a> mentioned in the API Documentation.
+  - name: court_region_id_array
+    type: text
+    optional: true
+    description: "Search can be narrowed down by passing courtRegionId. Please use the <a href='https://docs.unicourt.com/pacer-glossary/appendix-b-court-regions'>APPENDIX B: Court Regions</a> mentioned in the API Documentation."
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/PACER API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /pacerCaseLocator/caseSearch/appealCourts
+    query:
+      caseNumber: "{{case_number}}"
+      caseOffice: "{{case_office}}"
+      caseSequenceNumber: "{{case_sequence_number}}"
+      caseTitle: "{{case_title}}"
+      caseTypeArray: "{{case_type_array}}"
+      caseYear: "{{case_year}}"
+      courtRegionIdArray: "{{court_region_id_array}}"
+      natureOfSuitsArray: "{{nature_of_suits_array}}"
+      pacerCaseId: "{{pacer_case_id}}"
+      pacerClientCode: "{{pacer_client_code}}"
+      pacerUserId: "{{pacer_user_id}}"
+  records: /pacerSearchResultsArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: bankruptcy_courts_pacer_case_locator_case_search
+  name: PACER Case Locator Search API for Bankruptcy Courts.
+  description: PACER Case Locator Case Search API for Bankruptcy Courts.
+  params:
+  - name: pacer_user_id
+    type: text
+    description: User ID or User Name of the PACER Account used while signing in to PACER.
+  - name: pacer_client_code
+    type: text
+    description: Client Code used while signing in to PACER account.
+  - name: case_number
+    type: text
+    optional: true
+    description: "If the court type is selected as All or if you need data for a specific case number format, then you need to use this option. Case numbers may be entered in each of the following formats:"
+  - name: pacer_case_id
+    type: integer
+    optional: true
+    description: Sequentially generated number that identifies the case in PACER system.
+  - name: case_title
+    type: text
+    optional: true
+    description: You can search using the case name even if you know one party.
+  - name: case_office
+    type: integer
+    optional: true
+    description: The divisional office in which the case was filed.
+  - name: case_sequence_number
+    type: integer
+    optional: true
+    description: The sequence number of a given case. Ex 12345
+  - name: case_year
+    type: integer
+    optional: true
+    description: The two digits or four digits of the year in which the case was filed.
+  - name: case_type_array
+    type: text
+    optional: true
+    description: "Search can be narrowed down by passing caseTypes. Please use the <a href='https://docs.unicourt.com/pacer-glossary/appendix-a-case-types'>APPENDIX A: Case Types</a> mentioned in the API Documentation."
+  - name: federal_bankruptcy_chapter_array
+    type: text
+    optional: true
+    description: "Search can be narrowed down by passing Federal Bankruptcy Chapters. Please use the <a href='https://docs.unicourt.com/pacer-glossary/appendix-d-bankruptcy-chapters'>APPENDIX D: Bankruptcy Chapters</a> mentioned in the API Documentation."
+  - name: court_region_id_array
+    type: text
+    optional: true
+    description: "Search can be narrowed down by passing courtRegionId. Please use the <a href='https://docs.unicourt.com/pacer-glossary/appendix-b-court-regions'>APPENDIX B: Court Regions</a> mentioned in the API Documentation."
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/PACER API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /pacerCaseLocator/caseSearch/bankruptcyCourts
+    query:
+      caseNumber: "{{case_number}}"
+      caseOffice: "{{case_office}}"
+      caseSequenceNumber: "{{case_sequence_number}}"
+      caseTitle: "{{case_title}}"
+      caseTypeArray: "{{case_type_array}}"
+      caseYear: "{{case_year}}"
+      courtRegionIdArray: "{{court_region_id_array}}"
+      federalBankruptcyChapterArray: "{{federal_bankruptcy_chapter_array}}"
+      pacerCaseId: "{{pacer_case_id}}"
+      pacerClientCode: "{{pacer_client_code}}"
+      pacerUserId: "{{pacer_user_id}}"
+  records: /pacerSearchResultsArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: civil_courts_pacer_case_locator_case_search
+  name: >-
+    PACER Case Locator Search API for All Courts.
+    (civil_courts_pacer_case_locator_case_search)
+  description: PACER Case Locator Case Search API for Civil Courts.
+  params:
+  - name: pacer_user_id
+    type: text
+    description: User ID or User Name of the PACER Account used while signing in to PACER.
+  - name: pacer_client_code
+    type: text
+    description: Client Code used while signing in to PACER account.
+  - name: case_number
+    type: text
+    optional: true
+    description: "If the court type is selected as All or if you need data for a specific case number format, then you need to use this option. Case numbers may be entered in each of the following formats:"
+  - name: pacer_case_id
+    type: integer
+    optional: true
+    description: Sequentially generated number that identifies the case in PACER system.
+  - name: case_title
+    type: text
+    optional: true
+    description: You can search using the case name even if you know one party.
+  - name: case_office
+    type: integer
+    optional: true
+    description: The divisional office in which the case was filed.
+  - name: case_sequence_number
+    type: integer
+    optional: true
+    description: The sequence number of a given case. Ex 12345
+  - name: case_year
+    type: integer
+    optional: true
+    description: The two digits or four digits of the year in which the case was filed.
+  - name: case_type_array
+    type: text
+    optional: true
+    description: "Search can be narrowed down by passing caseTypes. Please use the <a href='https://docs.unicourt.com/pacer-glossary/appendix-a-case-types'>APPENDIX A: Case Types</a> mentioned in the API Documentation."
+  - name: nature_of_suits_array
+    type: text
+    optional: true
+    description: >-
+      Search can be narrowed down by passing Nature Of Suits. Please use the <a
+      href='https://docs.unicourt.com/pacer-glossary/appendix-e-nature-of-suits'>APPENDIX E
+      - Civil Nature Of Suits</a> mentioned in the API Documentation.
+  - name: court_region_id_array
+    type: text
+    optional: true
+    description: "Search can be narrowed down by passing courtRegionId. Please use the <a href='https://docs.unicourt.com/pacer-glossary/appendix-b-court-regions'>APPENDIX B: Court Regions</a> mentioned in the API Documentation."
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/PACER API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /pacerCaseLocator/caseSearch/civilCourts
+    query:
+      caseNumber: "{{case_number}}"
+      caseOffice: "{{case_office}}"
+      caseSequenceNumber: "{{case_sequence_number}}"
+      caseTitle: "{{case_title}}"
+      caseTypeArray: "{{case_type_array}}"
+      caseYear: "{{case_year}}"
+      courtRegionIdArray: "{{court_region_id_array}}"
+      natureOfSuitsArray: "{{nature_of_suits_array}}"
+      pacerCaseId: "{{pacer_case_id}}"
+      pacerClientCode: "{{pacer_client_code}}"
+      pacerUserId: "{{pacer_user_id}}"
+  records: /pacerSearchResultsArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: criminal_courts_pacer_case_locator_case_search
+  name: >-
+    PACER Case Locator Search API for All Courts.
+    (criminal_courts_pacer_case_locator_case_search)
+  description: PACER Case Locator Case Search API for Criminal Courts.
+  params:
+  - name: pacer_user_id
+    type: text
+    description: User ID or User Name of the PACER Account used while signing in to PACER.
+  - name: pacer_client_code
+    type: text
+    description: Client Code used while signing in to PACER account.
+  - name: case_number
+    type: text
+    optional: true
+    description: "If the court type is selected as All or if you need data for a specific case number format, then you need to use this option. Case numbers may be entered in each of the following formats:"
+  - name: pacer_case_id
+    type: integer
+    optional: true
+    description: Sequentially generated number that identifies the case in PACER system.
+  - name: case_title
+    type: text
+    optional: true
+    description: You can search using the case name even if you know one party.
+  - name: case_office
+    type: integer
+    optional: true
+    description: The divisional office in which the case was filed.
+  - name: case_sequence_number
+    type: integer
+    optional: true
+    description: The sequence number of a given case. Ex 12345
+  - name: case_year
+    type: integer
+    optional: true
+    description: The two digits or four digits of the year in which the case was filed.
+  - name: case_type_array
+    type: text
+    optional: true
+    description: "Search can be narrowed down by passing caseTypes. Please use the <a href='https://docs.unicourt.com/pacer-glossary/appendix-a-case-types'>APPENDIX A: Case Types</a> mentioned in the API Documentation."
+  - name: court_region_id_array
+    type: text
+    optional: true
+    description: "Search can be narrowed down by passing courtRegionId. Please use the <a href='https://docs.unicourt.com/pacer-glossary/appendix-b-court-regions'>APPENDIX B: Court Regions</a> mentioned in the API Documentation."
+  - name: case_filed_start_date
+    type: timestamp
+    optional: true
+    description: "Narrowing the search by limiting the cases which matches the criteria for case filed start date on or after the given date. Format: YYYY-MM-DDTHH:MM:SS+ZZ:zz, Ex: 2017-12-20T12:54:24+00:00"
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/PACER API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /pacerCaseLocator/caseSearch/criminalCourts
+    query:
+      caseFiledStartDate: "{{case_filed_start_date}}"
+      caseNumber: "{{case_number}}"
+      caseOffice: "{{case_office}}"
+      caseSequenceNumber: "{{case_sequence_number}}"
+      caseTitle: "{{case_title}}"
+      caseTypeArray: "{{case_type_array}}"
+      caseYear: "{{case_year}}"
+      courtRegionIdArray: "{{court_region_id_array}}"
+      pacerCaseId: "{{pacer_case_id}}"
+      pacerClientCode: "{{pacer_client_code}}"
+      pacerUserId: "{{pacer_user_id}}"
+  records: /pacerSearchResultsArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: multi_district_courts_pacer_case_locator_case_search
+  name: >-
+    PACER Case Locator Search API for All Courts.
+    (multi_district_courts_pacer_case_locator_case_search)
+  description: PACER Case Locator Case Search API for MultiDistrict Courts.
+  params:
+  - name: pacer_user_id
+    type: text
+    description: User ID or User Name of the PACER Account used while signing in to PACER.
+  - name: pacer_client_code
+    type: text
+    description: Client Code used while signing in to PACER account.
+  - name: case_number
+    type: text
+    optional: true
+    description: "If the court type is selected as All or if you need data for a specific case number format, then you need to use this option. Case numbers may be entered in each of the following formats:"
+  - name: jpml_number
+    type: integer
+    optional: true
+    description: Master JPML Case Number.
+  - name: pacer_case_id
+    type: integer
+    optional: true
+    description: Sequentially generated number that identifies the case in PACER system.
+  - name: case_title
+    type: text
+    optional: true
+    description: You can search using the case name even if you know one party.
+  - name: case_office
+    type: integer
+    optional: true
+    description: The divisional office in which the case was filed.
+  - name: case_sequence_number
+    type: integer
+    optional: true
+    description: The sequence number of a given case. Ex 12345
+  - name: case_year
+    type: integer
+    optional: true
+    description: The two digits or four digits of the year in which the case was filed.
+  - name: case_type_array
+    type: text
+    optional: true
+    description: "Search can be narrowed down by passing caseTypes. Please use the <a href='https://docs.unicourt.com/pacer-glossary/appendix-a-case-types'>APPENDIX A: Case Types</a> mentioned in the API Documentation."
+  - name: court_region_id_array
+    type: text
+    optional: true
+    description: "Search can be narrowed down by passing courtRegionId. Please use the <a href='https://docs.unicourt.com/pacer-glossary/appendix-b-court-regions'>APPENDIX B: Court Regions</a> mentioned in the API Documentation."
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/PACER API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /pacerCaseLocator/caseSearch/multiDistrictCourts
+    query:
+      caseNumber: "{{case_number}}"
+      caseOffice: "{{case_office}}"
+      caseSequenceNumber: "{{case_sequence_number}}"
+      caseTitle: "{{case_title}}"
+      caseTypeArray: "{{case_type_array}}"
+      caseYear: "{{case_year}}"
+      courtRegionIdArray: "{{court_region_id_array}}"
+      jpmlNumber: "{{jpml_number}}"
+      pacerCaseId: "{{pacer_case_id}}"
+      pacerClientCode: "{{pacer_client_code}}"
+      pacerUserId: "{{pacer_user_id}}"
+  records: /pacerSearchResultsArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: all_courts_pacer_case_locator_party_search
+  name: >-
+    PACER Case Locator Search API for All Courts.
+    (all_courts_pacer_case_locator_party_search)
+  description: PACER Case Locator Search API for All Courts.
+  params:
+  - name: pacer_user_id
+    type: text
+    description: User ID or User Name of the PACER Account used while signing in to PACER.
+  - name: pacer_client_code
+    type: text
+    description: Client Code used while signing in to PACER account.
+  - name: case_number
+    type: text
+    optional: true
+    description: "If the court type is selected as All or if you need data for a specific case number format, then you need to use this option. Case numbers may be entered in each of the following formats:"
+  - name: pacer_case_id
+    type: integer
+    optional: true
+    description: Sequentially generated number that identifies the case in PACER system.
+  - name: last_name
+    type: text
+    optional: true
+    description: The last name of a party to search. This can be person or non person entity.
+  - name: first_name
+    type: text
+    optional: true
+    description: The first name of a party to search.
+  - name: middle_name
+    type: text
+    optional: true
+    description: The middle name of a party to search.
+  - name: generation
+    type: text
+    optional: true
+    description: The name suffix (e.g., III, MD).
+  - name: party_type
+    type: text
+    optional: true
+    description: >-
+      The court-assigned party type for a party involved in a case. Party type codes
+      are created and assigned by individual courts, and as such, their meanings can
+      vary from court to court.
+  - name: party_exact_name_match
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When set to true this field will search the party with an exact match of the
+      name provided.
+  - name: party_role_array
+    type: text
+    optional: true
+    description: >-
+      The court-assigned role for a party to a case. Party role codes are created and
+      assigned by individual courts, and as such, their meanings can vary from court
+      to court.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/PACER API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /pacerCaseLocator/partySearch/allCourts
+    query:
+      caseNumber: "{{case_number}}"
+      firstName: "{{first_name}}"
+      generation: "{{generation}}"
+      lastName: "{{last_name}}"
+      middleName: "{{middle_name}}"
+      pacerCaseId: "{{pacer_case_id}}"
+      pacerClientCode: "{{pacer_client_code}}"
+      pacerUserId: "{{pacer_user_id}}"
+      partyExactNameMatch: "{{party_exact_name_match}}"
+      partyRoleArray: "{{party_role_array}}"
+      partyType: "{{party_type}}"
+  records: /pacerSearchResultsArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: appeal_courts_pacer_case_locator_party_search
+  name: >-
+    PACER Case Locator Search API for All Courts.
+    (appeal_courts_pacer_case_locator_party_search)
+  description: PACER Case Locator Party Search API for Appeal Courts.
+  params:
+  - name: pacer_user_id
+    type: text
+    description: User ID or User Name of the PACER Account used while signing in to PACER.
+  - name: pacer_client_code
+    type: text
+    description: Client Code used while signing in to PACER account.
+  - name: case_number
+    type: text
+    optional: true
+    description: "If the court type is selected as All or if you need data for a specific case number format, then you need to use this option. Case numbers may be entered in each of the following formats:"
+  - name: pacer_case_id
+    type: integer
+    optional: true
+    description: Sequentially generated number that identifies the case in PACER system.
+  - name: last_name
+    type: text
+    optional: true
+    description: The last name of a party to search. This can be person or non person entity.
+  - name: first_name
+    type: text
+    optional: true
+    description: The first name of a party to search.
+  - name: middle_name
+    type: text
+    optional: true
+    description: The middle name of a party to search.
+  - name: generation
+    type: text
+    optional: true
+    description: The name suffix (e.g., III, MD).
+  - name: party_type
+    type: text
+    optional: true
+    description: >-
+      The court-assigned party type for a party involved in a case. Party type codes
+      are created and assigned by individual courts, and as such, their meanings can
+      vary from court to court.
+  - name: party_exact_name_match
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When set to true this field will search the party with an exact match of the
+      name provided.
+  - name: party_role_array
+    type: text
+    optional: true
+    description: >-
+      The court-assigned role for a party to a case. Party role codes are created and
+      assigned by individual courts, and as such, their meanings can vary from court
+      to court.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/PACER API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /pacerCaseLocator/partySearch/appealCourts
+    query:
+      caseNumber: "{{case_number}}"
+      firstName: "{{first_name}}"
+      generation: "{{generation}}"
+      lastName: "{{last_name}}"
+      middleName: "{{middle_name}}"
+      pacerCaseId: "{{pacer_case_id}}"
+      pacerClientCode: "{{pacer_client_code}}"
+      pacerUserId: "{{pacer_user_id}}"
+      partyExactNameMatch: "{{party_exact_name_match}}"
+      partyRoleArray: "{{party_role_array}}"
+      partyType: "{{party_type}}"
+  records: /pacerSearchResultsArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: bankruptcy_courts_pacer_case_locator_party_search
+  name: >-
+    PACER Case Locator Search API for All Courts.
+    (bankruptcy_courts_pacer_case_locator_party_search)
+  description: PACER Case Locator Party Search API for Bankruptcy Courts.
+  params:
+  - name: pacer_user_id
+    type: text
+    description: User ID or User Name of the PACER Account used while signing in to PACER.
+  - name: pacer_client_code
+    type: text
+    description: Client Code used while signing in to PACER account.
+  - name: case_number
+    type: text
+    optional: true
+    description: "If the court type is selected as All or if you need data for a specific case number format, then you need to use this option. Case numbers may be entered in each of the following formats:"
+  - name: pacer_case_id
+    type: integer
+    optional: true
+    description: Sequentially generated number that identifies the case in PACER system.
+  - name: last_name
+    type: text
+    optional: true
+    description: The last name of a party to search. This can be person or non person entity.
+  - name: first_name
+    type: text
+    optional: true
+    description: The first name of a party to search.
+  - name: middle_name
+    type: text
+    optional: true
+    description: The middle name of a party to search.
+  - name: generation
+    type: text
+    optional: true
+    description: The name suffix (e.g., III, MD).
+  - name: party_type
+    type: text
+    optional: true
+    description: >-
+      The court-assigned party type for a party involved in a case. Party type codes
+      are created and assigned by individual courts, and as such, their meanings can
+      vary from court to court.
+  - name: party_exact_name_match
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When set to true this field will search the party with an exact match of the
+      name provided.
+  - name: party_role_array
+    type: text
+    optional: true
+    description: >-
+      The court-assigned role for a party to a case. Party role codes are created and
+      assigned by individual courts, and as such, their meanings can vary from court
+      to court.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/PACER API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /pacerCaseLocator/partySearch/bankruptcyCourts
+    query:
+      caseNumber: "{{case_number}}"
+      firstName: "{{first_name}}"
+      generation: "{{generation}}"
+      lastName: "{{last_name}}"
+      middleName: "{{middle_name}}"
+      pacerCaseId: "{{pacer_case_id}}"
+      pacerClientCode: "{{pacer_client_code}}"
+      pacerUserId: "{{pacer_user_id}}"
+      partyExactNameMatch: "{{party_exact_name_match}}"
+      partyRoleArray: "{{party_role_array}}"
+      partyType: "{{party_type}}"
+  records: /pacerSearchResultsArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: civil_courts_pacer_case_locator_party_search
+  name: >-
+    PACER Case Locator Search API for All Courts.
+    (civil_courts_pacer_case_locator_party_search)
+  description: PACER Case Locator Party Search API for Civil Courts.
+  params:
+  - name: pacer_user_id
+    type: text
+    description: User ID or User Name of the PACER Account used while signing in to PACER.
+  - name: pacer_client_code
+    type: text
+    description: Client Code used while signing in to PACER account.
+  - name: case_number
+    type: text
+    optional: true
+    description: "If the court type is selected as All or if you need data for a specific case number format, then you need to use this option. Case numbers may be entered in each of the following formats:"
+  - name: pacer_case_id
+    type: integer
+    optional: true
+    description: Sequentially generated number that identifies the case in PACER system.
+  - name: last_name
+    type: text
+    optional: true
+    description: The last name of a party to search. This can be person or non person entity.
+  - name: first_name
+    type: text
+    optional: true
+    description: The first name of a party to search.
+  - name: middle_name
+    type: text
+    optional: true
+    description: The middle name of a party to search.
+  - name: generation
+    type: text
+    optional: true
+    description: The name suffix (e.g., III, MD).
+  - name: party_type
+    type: text
+    optional: true
+    description: >-
+      The court-assigned party type for a party involved in a case. Party type codes
+      are created and assigned by individual courts, and as such, their meanings can
+      vary from court to court.
+  - name: party_exact_name_match
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When set to true this field will search the party with an exact match of the
+      name provided.
+  - name: party_role_array
+    type: text
+    optional: true
+    description: >-
+      The court-assigned role for a party to a case. Party role codes are created and
+      assigned by individual courts, and as such, their meanings can vary from court
+      to court.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/PACER API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /pacerCaseLocator/partySearch/civilCourts
+    query:
+      caseNumber: "{{case_number}}"
+      firstName: "{{first_name}}"
+      generation: "{{generation}}"
+      lastName: "{{last_name}}"
+      middleName: "{{middle_name}}"
+      pacerCaseId: "{{pacer_case_id}}"
+      pacerClientCode: "{{pacer_client_code}}"
+      pacerUserId: "{{pacer_user_id}}"
+      partyExactNameMatch: "{{party_exact_name_match}}"
+      partyRoleArray: "{{party_role_array}}"
+      partyType: "{{party_type}}"
+  records: /pacerSearchResultsArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: criminal_courts_pacer_case_locator_party_search
+  name: >-
+    PACER Case Locator Search API for All Courts.
+    (criminal_courts_pacer_case_locator_party_search)
+  description: PACER Case Locator Party Search API for Criminal Courts.
+  params:
+  - name: pacer_user_id
+    type: text
+    description: User ID or User Name of the PACER Account used while signing in to PACER.
+  - name: pacer_client_code
+    type: text
+    description: Client Code used while signing in to PACER account.
+  - name: case_number
+    type: text
+    optional: true
+    description: "If the court type is selected as All or if you need data for a specific case number format, then you need to use this option. Case numbers may be entered in each of the following formats:"
+  - name: pacer_case_id
+    type: integer
+    optional: true
+    description: Sequentially generated number that identifies the case in PACER system.
+  - name: last_name
+    type: text
+    optional: true
+    description: The last name of a party to search. This can be person or non person entity.
+  - name: first_name
+    type: text
+    optional: true
+    description: The first name of a party to search.
+  - name: middle_name
+    type: text
+    optional: true
+    description: The middle name of a party to search.
+  - name: generation
+    type: text
+    optional: true
+    description: The name suffix (e.g., III, MD).
+  - name: party_type
+    type: text
+    optional: true
+    description: >-
+      The court-assigned party type for a party involved in a case. Party type codes
+      are created and assigned by individual courts, and as such, their meanings can
+      vary from court to court.
+  - name: party_exact_name_match
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When set to true this field will search the party with an exact match of the
+      name provided.
+  - name: party_role_array
+    type: text
+    optional: true
+    description: >-
+      The court-assigned role for a party to a case. Party role codes are created and
+      assigned by individual courts, and as such, their meanings can vary from court
+      to court.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/PACER API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /pacerCaseLocator/partySearch/criminalCourts
+    query:
+      caseNumber: "{{case_number}}"
+      firstName: "{{first_name}}"
+      generation: "{{generation}}"
+      lastName: "{{last_name}}"
+      middleName: "{{middle_name}}"
+      pacerCaseId: "{{pacer_case_id}}"
+      pacerClientCode: "{{pacer_client_code}}"
+      pacerUserId: "{{pacer_user_id}}"
+      partyExactNameMatch: "{{party_exact_name_match}}"
+      partyRoleArray: "{{party_role_array}}"
+      partyType: "{{party_type}}"
+  records: /pacerSearchResultsArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: multi_district_courts_pacer_case_locator_party_search
+  name: >-
+    PACER Case Locator Search API for All Courts.
+    (multi_district_courts_pacer_case_locator_party_search)
+  description: PACER Case Locator Party Search API for MultiDistrict Courts.
+  params:
+  - name: pacer_user_id
+    type: text
+    description: User ID or User Name of the PACER Account used while signing in to PACER.
+  - name: pacer_client_code
+    type: text
+    description: Client Code used while signing in to PACER account.
+  - name: case_number
+    type: text
+    optional: true
+    description: "If the court type is selected as All or if you need data for a specific case number format, then you need to use this option. Case numbers may be entered in each of the following formats:"
+  - name: jpml_number
+    type: integer
+    optional: true
+    description: Master JPML Case Number.
+  - name: pacer_case_id
+    type: integer
+    optional: true
+    description: Sequentially generated number that identifies the case in PACER system.
+  - name: last_name
+    type: text
+    optional: true
+    description: The last name of a party to search. This can be person or non person entity.
+  - name: first_name
+    type: text
+    optional: true
+    description: The first name of a party to search.
+  - name: middle_name
+    type: text
+    optional: true
+    description: The middle name of a party to search.
+  - name: generation
+    type: text
+    optional: true
+    description: The name suffix (e.g., III, MD).
+  - name: party_type
+    type: text
+    optional: true
+    description: >-
+      The court-assigned party type for a party involved in a case. Party type codes
+      are created and assigned by individual courts, and as such, their meanings can
+      vary from court to court.
+  - name: party_exact_name_match
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When set to true this field will search the party with an exact match of the
+      name provided.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/PACER API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /pacerCaseLocator/partySearch/multiDistrictCourts
+    query:
+      caseNumber: "{{case_number}}"
+      firstName: "{{first_name}}"
+      generation: "{{generation}}"
+      jpmlNumber: "{{jpml_number}}"
+      lastName: "{{last_name}}"
+      middleName: "{{middle_name}}"
+      pacerCaseId: "{{pacer_case_id}}"
+      pacerClientCode: "{{pacer_client_code}}"
+      pacerUserId: "{{pacer_user_id}}"
+      partyExactNameMatch: "{{party_exact_name_match}}"
+      partyType: "{{party_type}}"
+  records: /pacerSearchResultsArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: get_pacer_credential
+  name: Get Pacer Credential List.
+  description: List registered PACER credentials.
+  params:
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/PACER Credential API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /pacerCredential
+  records: /pacerCredentialArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"
+- key: add_pacer_credential
+  name: Add Pacer Credential.
+  description: Register PACER credentials with UniCourt.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: pacerUserId, password. Optional: defaultPacerClientCode."
+  folder: UniCourt Enterprise APIs/PACER Credential API
+  connector: unicourt_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /pacerCredential
+    body: "{{body}}"
+- key: get_pacer_credential_by_id
+  name: Get Pacer Credential for a requested pacer User Id.
+  description: Retrieve the PACER credentials for the specified PACER username.
+  params:
+  - name: pacer_user_id
+    type: text
+    description: The PACER username for which PACER credentials are to be retrieved.
+  folder: UniCourt Enterprise APIs/PACER Credential API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /pacerCredential/{{pacer_user_id}}
+- key: remove_pacer_credential_by_id
+  name: Remove Pacer credential for a specific Pacer User Id.
+  description: De-register the PACER credentials for the specified PACER username.
+  params:
+  - name: pacer_user_id
+    type: text
+    description: The PACER username for which PACER credentials are to be retrieved.
+  folder: UniCourt Enterprise APIs/PACER Credential API
+  connector: unicourt_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /pacerCredential/{{pacer_user_id}}
+- key: get_party_by_id
+  name: Gets details for a requested Party ID.
+  description: Retrieve the party with the specified partyId value.
+  params:
+  - name: party_id
+    type: text
+    description: Retrieve the party with the specified partyId value.
+  folder: UniCourt Enterprise APIs/Case Docket API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /party/{{party_id}}
+- key: get_party_associated_attorneys
+  name: Gets Associated Attorney details for a requested Party ID.
+  description: Retrieve the attorneys in the case with the specified partyId value.
+  params:
+  - name: party_id
+    type: text
+    description: Retrieve the party with the specified partyId value.
+  - name: pages
+    type: integer
+    default: 5
+  folder: UniCourt Enterprise APIs/Case Docket API
+  connector: unicourt_com
+  kind: http
+  request:
+    method: get
+    path: /party/{{party_id}}/associatedAttorneys
+  records: /partyAttorneyAssociationArray
+  paging:
+    paging: page
+    page_param: pageNumber
+    max_pages: "{{pages}}"

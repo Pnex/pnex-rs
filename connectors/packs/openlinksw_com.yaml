@@ -1,0 +1,155 @@
+key: openlinksw_com
+name: openlinksw.com
+version: "0.1.0"
+connectors:
+- name: openlinksw_com
+  kind: rest
+  host: osdb.openlinksw.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /osdb
+    auth: none
+queries:
+- key: list_actions
+  name: List actions
+  description: >-
+    Returns an array of action descriptions for the actions supported by the given
+    service
+  params:
+  - name: service_id
+    type: text
+    description: Service ID of the service for which actions are to be listed
+  folder: OSDB REST API v1/OSDB
+  connector: openlinksw_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/actions/{{service_id}}
+- key: describe_action
+  name: Describe action
+  description: Returns a description of a given service action.
+  params:
+  - name: service_id
+    type: text
+    description: Service ID of the service supporting the action.
+  - name: action_id
+    type: text
+    description: Action ID of the action to describe.
+  folder: OSDB REST API v1/OSDB
+  connector: openlinksw_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/actions/{{service_id}}/{{action_id}}
+- key: execute_action
+  name: Execute action
+  description: "Executes a registered service action and returns any output from the action. The data returned in the POST response body may be: * the raw action output, * a URL encapsulating the action request which executes the action when dereferenced (only for actions using GET), * RDF generated from the action output, * a URL to an RDF viewer's display of the generated RDF."
+  params:
+  - name: service_id
+    type: text
+    description: Service ID of the service supporting the action.
+  - name: action_id
+    type: text
+    description: Action ID of the action to execute.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: action_specific_property1, action_specific_property2, osdb:body_data_encoding, osdb:body_data_raw, osdb:body_data_src_url, osdb:output_type, osdb:response_format."
+  folder: OSDB REST API v1/OSDB
+  connector: openlinksw_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/actions/{{service_id}}/{{action_id}}/exec
+    body: "{{body}}"
+- key: action_help
+  name: Action help
+  description: Returns the help text for a given service action
+  params:
+  - name: service_id
+    type: text
+    description: Service ID of the service supporting the action.
+  - name: action_id
+    type: text
+    description: Action ID of the action for which help text is being requested.
+  folder: OSDB REST API v1/OSDB
+  connector: openlinksw_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/actions/{{service_id}}/{{action_id}}/help
+- key: login
+  name: Login
+  description: >-
+    Logs a user into the OSDB server, authenticating them by their WebID and
+    returning an OSDB session ID in cookie osdb.sid
+  folder: OSDB REST API v1/OSDB
+  connector: openlinksw_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/login
+- key: logout
+  name: Logout
+  description: Logs a user out of the OSDB server, ending their OSDB session
+  folder: OSDB REST API v1/OSDB
+  connector: openlinksw_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/logout
+- key: list_services
+  name: List services
+  description: Returns descriptions of all services registered with the OSDB server.
+  folder: OSDB REST API v1/OSDB
+  connector: openlinksw_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/services
+  records: /response
+- key: load_service
+  name: Load service
+  description: Loads a service description into the OSDB Service Registry
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: service_description_url. Optional: service_moniker."
+  folder: OSDB REST API v1/OSDB
+  connector: openlinksw_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/services
+    body: "{{body}}"
+- key: describe_service
+  name: Describe service
+  description: Returns a description of a given service
+  params:
+  - name: service_id
+    type: text
+    description: Service ID of the service to describe.
+  folder: OSDB REST API v1/OSDB
+  connector: openlinksw_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/services/{{service_id}}
+- key: unload_service
+  name: Unload service
+  description: Removes a service description from the OSDB Service Registry
+  params:
+  - name: service_id
+    type: text
+    description: Service ID of the service to be unloaded
+  folder: OSDB REST API v1/OSDB
+  connector: openlinksw_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/services/{{service_id}}

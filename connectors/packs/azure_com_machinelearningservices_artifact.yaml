@@ -1,0 +1,638 @@
+key: azure_com_machinelearningservices_artifact
+name: azure.com:machinelearningservices-artifact
+version: "0.1.0"
+connectors:
+- name: azure_com_machinelearningservices_artifact
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: artifacts_batch_get_by_id
+  name: Get Batch Artifacts by Ids.
+  description: Get Batch Artifacts by the specific Ids.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: artifact_ids
+    type: json
+    description: List of Artifacts Ids.
+  folder: Artifact/Artifact
+  connector: azure_com_machinelearningservices_artifact
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /artifact/v2.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/artifacts/batch/metadata
+    body:
+      artifactIds: "{{artifact_ids}}"
+- key: artifacts_create
+  name: Create Artifact.
+  description: Create an Artifact.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: body
+    type: json
+    description: "JSON body. Required: container, origin, path. Optional: artifactId, createdTime, dataPath, etag."
+  folder: Artifact/Artifact
+  connector: azure_com_machinelearningservices_artifact
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /artifact/v2.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/artifacts/metadata
+    body: "{{body}}"
+- key: artifacts_register
+  name: Create an Artifact for an existing data location.
+  description: Create an Artifact for an existing dataPath.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: body
+    type: json
+    description: "JSON body. Required: container, origin, path. Optional: artifactId, createdTime, dataPath, etag."
+  folder: Artifact/Artifact
+  connector: azure_com_machinelearningservices_artifact
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /artifact/v2.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/artifacts/register
+    body: "{{body}}"
+- key: artifacts_batch_get_storage_by_id
+  name: Get Batch Artifacts storage by Ids.
+  description: Get Batch Artifacts storage by specific Ids.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: artifact_ids
+    type: json
+    description: List of Artifacts Ids.
+  folder: Artifact/Artifact
+  connector: azure_com_machinelearningservices_artifact
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /artifact/v2.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/artifacts/storageuri/batch/metadata
+    body:
+      artifactIds: "{{artifact_ids}}"
+- key: artifacts_list_in_container
+  name: Get Artifacts metadata in a container or path.
+  description: Get Artifacts metadata in a specific container or path.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: origin
+    type: text
+    description: The origin of the Artifact.
+  - name: container
+    type: text
+    description: The container name.
+  - name: path
+    type: text
+    optional: true
+    description: The Artifact Path.
+  - name: pages
+    type: integer
+    default: 5
+  folder: Artifact/Artifact
+  connector: azure_com_machinelearningservices_artifact
+  kind: http
+  request:
+    method: get
+    path: >-
+      /artifact/v2.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/artifacts/{{origin}}/{{container}}
+    query:
+      path: "{{path}}"
+  records: /value
+  paging:
+    paging: cursor
+    cursor_pointer: /continuationToken
+    cursor_param: continuationToken
+    max_pages: "{{pages}}"
+- key: artifacts_delete_meta_data_in_container
+  name: Delete Artifact Metadata.
+  description: Delete Artifact Metadata in a specific container.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: origin
+    type: text
+    description: The origin of the Artifact.
+  - name: container
+    type: text
+    description: The container name.
+  - name: hard_delete
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If set to true. The delete cannot be revert at later time.
+  folder: Artifact/Artifact
+  connector: azure_com_machinelearningservices_artifact
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /artifact/v2.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/artifacts/{{origin}}/{{container}}/batch
+    query:
+      hardDelete: "{{hard_delete}}"
+- key: artifacts_batch_ingest_from_sas
+  name: Batch ingest using shared access signature.
+  description: Ingest Batch Artifacts using shared access signature.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: origin
+    type: text
+    description: The origin of the Artifact.
+  - name: container
+    type: text
+    description: The container name.
+  - name: body
+    type: json
+    description: "JSON body. Required: containerSas, containerUri. Optional: artifactPrefix, prefix."
+  folder: Artifact/Artifact
+  connector: azure_com_machinelearningservices_artifact
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /artifact/v2.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/artifacts/{{origin}}/{{container}}/batch/ingest/containersas
+    body: "{{body}}"
+- key: artifacts_batch_create_empty_artifacts
+  name: Create a batch of empty Artifacts.
+  description: Create a Batch of empty Artifacts from the supplied paths.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: origin
+    type: text
+    description: The origin of the Artifact.
+  - name: container
+    type: text
+    description: The container name.
+  - name: paths
+    type: json
+    description: List of Artifact Paths.
+  folder: Artifact/Artifact
+  connector: azure_com_machinelearningservices_artifact
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /artifact/v2.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/artifacts/{{origin}}/{{container}}/batch/metadata
+    body:
+      paths: "{{paths}}"
+- key: artifacts_delete_batch_meta_data
+  name: Delete Batch of Artifact Metadata.
+  description: Delete a Batch of Artifact Metadata.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: origin
+    type: text
+    description: The origin of the Artifact.
+  - name: container
+    type: text
+    description: The container name.
+  - name: paths
+    type: json
+    description: List of Artifact Paths.
+  - name: hard_delete
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If set to true, the delete cannot be reverted at a later time.
+  folder: Artifact/Artifact
+  connector: azure_com_machinelearningservices_artifact
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /artifact/v2.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/artifacts/{{origin}}/{{container}}/batch/metadata:delete
+    query:
+      hardDelete: "{{hard_delete}}"
+    body:
+      paths: "{{paths}}"
+- key: artifacts_download
+  name: Get Artifact content by Id.
+  description: Get Artifact content of a specific Id.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: origin
+    type: text
+    description: The origin of the Artifact.
+  - name: container
+    type: text
+    description: The container name.
+  - name: path
+    type: text
+    optional: true
+    description: The Artifact Path.
+  folder: Artifact/Artifact
+  connector: azure_com_machinelearningservices_artifact
+  kind: http
+  request:
+    method: get
+    path: >-
+      /artifact/v2.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/artifacts/{{origin}}/{{container}}/content
+    query:
+      path: "{{path}}"
+- key: artifacts_upload
+  name: Upload Artifact content.
+  description: Upload content to an Artifact.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: origin
+    type: text
+    description: The origin of the Artifact.
+  - name: container
+    type: text
+    description: The container name.
+  - name: body
+    type: json
+    description: JSON body.
+  - name: path
+    type: text
+    optional: true
+    description: The Artifact Path.
+  - name: index
+    type: integer
+    optional: true
+    description: The index.
+  - name: append
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether or not to append the content or replace it.
+  - name: allow_overwrite
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      whether to allow overwrite if Artifact Content exist already. when set to true,
+      Overwrite happens if Artifact Content already exists
+  folder: Artifact/Artifact
+  connector: azure_com_machinelearningservices_artifact
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /artifact/v2.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/artifacts/{{origin}}/{{container}}/content
+    query:
+      allowOverwrite: "{{allow_overwrite}}"
+      append: "{{append}}"
+      index: "{{index}}"
+      path: "{{path}}"
+    body: "{{body}}"
+- key: artifacts_get_content_information
+  name: Get Artifact content information.
+  description: Get content information of an Artifact.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: origin
+    type: text
+    description: The origin of the Artifact.
+  - name: container
+    type: text
+    description: The container name.
+  - name: path
+    type: text
+    optional: true
+    description: The Artifact Path.
+  folder: Artifact/Artifact
+  connector: azure_com_machinelearningservices_artifact
+  kind: http
+  request:
+    method: get
+    path: >-
+      /artifact/v2.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/artifacts/{{origin}}/{{container}}/contentinfo
+    query:
+      path: "{{path}}"
+- key: artifacts_get_storage_content_information
+  name: Get Artifact storage content information.
+  description: Get storage content information of an Artifact.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: origin
+    type: text
+    description: The origin of the Artifact.
+  - name: container
+    type: text
+    description: The container name.
+  - name: path
+    type: text
+    optional: true
+    description: The Artifact Path.
+  folder: Artifact/Artifact
+  connector: azure_com_machinelearningservices_artifact
+  kind: http
+  request:
+    method: get
+    path: >-
+      /artifact/v2.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/artifacts/{{origin}}/{{container}}/contentinfo/storageuri
+    query:
+      path: "{{path}}"
+- key: artifacts_get
+  name: Get Artifact metadata by Id.
+  description: Get Artifact metadata for a specific Id.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: origin
+    type: text
+    description: The origin of the Artifact.
+  - name: container
+    type: text
+    description: The container name.
+  - name: path
+    type: text
+    description: The Artifact Path.
+  folder: Artifact/Artifact
+  connector: azure_com_machinelearningservices_artifact
+  kind: http
+  request:
+    method: get
+    path: >-
+      /artifact/v2.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/artifacts/{{origin}}/{{container}}/metadata
+    query:
+      path: "{{path}}"
+- key: artifacts_delete_meta_data
+  name: Delete Artifact Metadata. (artifacts_delete_meta_data)
+  description: Delete an Artifact Metadata.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: origin
+    type: text
+    description: The origin of the Artifact.
+  - name: container
+    type: text
+    description: The container name.
+  - name: path
+    type: text
+    optional: true
+    description: The Artifact Path.
+  - name: hard_delete
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If set to true. The delete cannot be revert at later time.
+  folder: Artifact/Artifact
+  connector: azure_com_machinelearningservices_artifact
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /artifact/v2.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/artifacts/{{origin}}/{{container}}/metadata
+    query:
+      hardDelete: "{{hard_delete}}"
+      path: "{{path}}"
+- key: artifacts_list_sas_by_prefix
+  name: Get shared access signature for an Artifact
+  description: Get shared access signature for an Artifact in specific path.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: origin
+    type: text
+    description: The origin of the Artifact.
+  - name: container
+    type: text
+    description: The container name.
+  - name: path
+    type: text
+    optional: true
+    description: The Artifact Path.
+  - name: pages
+    type: integer
+    default: 5
+  folder: Artifact/Artifact
+  connector: azure_com_machinelearningservices_artifact
+  kind: http
+  request:
+    method: get
+    path: >-
+      /artifact/v2.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/artifacts/{{origin}}/{{container}}/prefix/contentinfo
+    query:
+      path: "{{path}}"
+  records: /value
+  paging:
+    paging: cursor
+    cursor_pointer: /continuationToken
+    cursor_param: continuationToken
+    max_pages: "{{pages}}"
+- key: artifacts_list_storage_uri_by_prefix
+  name: Get storage Uri for Artifacts in a path.
+  description: Get storage Uri for Artifacts in a specific path.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: origin
+    type: text
+    description: The origin of the Artifact.
+  - name: container
+    type: text
+    description: The container name.
+  - name: path
+    type: text
+    optional: true
+    description: The Artifact Path.
+  - name: pages
+    type: integer
+    default: 5
+  folder: Artifact/Artifact
+  connector: azure_com_machinelearningservices_artifact
+  kind: http
+  request:
+    method: get
+    path: >-
+      /artifact/v2.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/artifacts/{{origin}}/{{container}}/prefix/contentinfo/storageuri
+    query:
+      path: "{{path}}"
+  records: /value
+  paging:
+    paging: cursor
+    cursor_pointer: /continuationToken
+    cursor_param: continuationToken
+    max_pages: "{{pages}}"
+- key: artifacts_get_sas
+  name: Get writable shared access signature for Artifact.
+  description: Get writable shared access signature for a specific Artifact.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The Name of the resource group in which the workspace is located.
+  - name: workspace_name
+    type: text
+    description: The name of the workspace.
+  - name: origin
+    type: text
+    description: The origin of the Artifact.
+  - name: container
+    type: text
+    description: The container name.
+  - name: path
+    type: text
+    optional: true
+    description: The Artifact Path.
+  folder: Artifact/Artifact
+  connector: azure_com_machinelearningservices_artifact
+  kind: http
+  request:
+    method: get
+    path: >-
+      /artifact/v2.0/subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.MachineLearningServices/workspaces/{{workspace_name}}/artifacts/{{origin}}/{{container}}/write
+    query:
+      path: "{{path}}"

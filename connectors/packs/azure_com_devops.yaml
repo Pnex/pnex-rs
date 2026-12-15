@@ -1,0 +1,212 @@
+key: azure_com_devops
+name: azure.com:devops
+version: "0.1.0"
+connectors:
+- name: azure_com_devops
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all the operations supported by Microsoft.DevOps resource provider.
+  params:
+  - name: api_version
+    type: text
+    description: API version to be used with the HTTP request.
+  folder: Azure DevOps/Operations
+  connector: azure_com_devops
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.DevOps/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: pipeline_template_definitions_list
+  name: PipelineTemplateDefinitions_List
+  description: Lists all pipeline templates which can be used to configure an Azure Pipeline.
+  params:
+  - name: api_version
+    type: text
+    description: API version to be used with the HTTP request.
+  folder: Azure DevOps/PipelineTemplateDefinitions
+  connector: azure_com_devops
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.DevOps/pipelineTemplateDefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: pipelines_list_by_subscription
+  name: Pipelines_ListBySubscription
+  description: Lists all Azure Pipelines under the specified subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Unique identifier of the Azure subscription. This is a GUID-formatted string
+      (e.g. 00000000-0000-0000-0000-000000000000).
+  - name: api_version
+    type: text
+    description: API version to be used with the HTTP request.
+  folder: Azure DevOps/Pipelines
+  connector: azure_com_devops
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.DevOps/pipelines
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: pipelines_list_by_resource_group
+  name: Pipelines_ListByResourceGroup
+  description: Lists all Azure Pipelines under the specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Unique identifier of the Azure subscription. This is a GUID-formatted string
+      (e.g. 00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: api_version
+    type: text
+    description: API version to be used with the HTTP request.
+  folder: Azure DevOps/Pipelines
+  connector: azure_com_devops
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevOps/pipelines
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: pipelines_get
+  name: Pipelines_Get
+  description: Gets an existing Azure Pipeline.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Unique identifier of the Azure subscription. This is a GUID-formatted string
+      (e.g. 00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: pipeline_name
+    type: text
+    description: The name of the Azure Pipeline resource in ARM.
+  - name: api_version
+    type: text
+    description: API version to be used with the HTTP request.
+  folder: Azure DevOps/Pipelines
+  connector: azure_com_devops
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevOps/pipelines/{{pipeline_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: pipelines_create_or_update
+  name: Pipelines_CreateOrUpdate
+  description: Creates or updates an Azure Pipeline.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Unique identifier of the Azure subscription. This is a GUID-formatted string
+      (e.g. 00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: pipeline_name
+    type: text
+    description: The name of the Azure Pipeline resource in ARM.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: API version to be used with the HTTP request.
+  folder: Azure DevOps/Pipelines
+  connector: azure_com_devops
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevOps/pipelines/{{pipeline_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: pipelines_update
+  name: Pipelines_Update
+  description: >-
+    Updates the properties of an Azure Pipeline. Currently, only tags can be
+    updated.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Unique identifier of the Azure subscription. This is a GUID-formatted string
+      (e.g. 00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: pipeline_name
+    type: text
+    description: The name of the Azure Pipeline resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: API version to be used with the HTTP request.
+  folder: Azure DevOps/Pipelines
+  connector: azure_com_devops
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevOps/pipelines/{{pipeline_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: pipelines_delete
+  name: Pipelines_Delete
+  description: Deletes an Azure Pipeline.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Unique identifier of the Azure subscription. This is a GUID-formatted string
+      (e.g. 00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: pipeline_name
+    type: text
+    description: The name of the Azure Pipeline resource.
+  - name: api_version
+    type: text
+    description: API version to be used with the HTTP request.
+  folder: Azure DevOps/Pipelines
+  connector: azure_com_devops
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevOps/pipelines/{{pipeline_name}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,34 @@
+key: interzoid_com_getstateabbreviation
+name: interzoid.com:getstateabbreviation
+version: "0.1.0"
+connectors:
+- name: interzoid_com_getstateabbreviation
+  kind: rest
+  host: api.interzoid.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: getstateabbreviation
+  name: Gets a two-letter abbreviation for a state or province name data
+  description: >-
+    Gets a two-letter abbreviation for a state or province given a permutation of
+    state or province data.
+  params:
+  - name: license
+    type: text
+    description: Your Interzoid license API key. Register at www.interzoid.com/register
+  - name: state
+    type: text
+    description: State (or province) name from which to retrieve the two letter abbreviation.
+  folder: Interzoid State Data Standardization API/State Data Standardization
+  connector: interzoid_com_getstateabbreviation
+  kind: http
+  request:
+    method: get
+    path: /getstateabbreviation
+    query:
+      license: "{{license}}"
+      state: "{{state}}"

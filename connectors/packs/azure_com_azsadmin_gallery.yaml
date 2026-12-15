@@ -1,0 +1,28 @@
+key: azure_com_azsadmin_gallery
+name: azure.com:azsadmin-Gallery
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_gallery
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Gets the available gallery admin operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: GalleryManagementClient/Operations
+  connector: azure_com_azsadmin_gallery
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Gallery.Admin/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value

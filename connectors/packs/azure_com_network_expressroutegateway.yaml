@@ -1,0 +1,275 @@
+key: azure_com_network_expressroutegateway
+name: azure.com:network-expressRouteGateway
+version: "0.1.0"
+connectors:
+- name: azure_com_network_expressroutegateway
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: express_route_gateways_list_by_subscription
+  name: ExpressRouteGateways_ListBySubscription
+  description: Lists ExpressRoute gateways under a given subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteGateways
+  connector: azure_com_network_expressroutegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/expressRouteGateways
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: express_route_gateways_list_by_resource_group
+  name: ExpressRouteGateways_ListByResourceGroup
+  description: Lists ExpressRoute gateways in a given resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteGateways
+  connector: azure_com_network_expressroutegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteGateways
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: express_route_gateways_get
+  name: ExpressRouteGateways_Get
+  description: Fetches the details of a ExpressRoute gateway in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: express_route_gateway_name
+    type: text
+    description: The name of the ExpressRoute gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteGateways
+  connector: azure_com_network_expressroutegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteGateways/{{express_route_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_gateways_create_or_update
+  name: ExpressRouteGateways_CreateOrUpdate
+  description: Creates or updates a ExpressRoute gateway in a specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: express_route_gateway_name
+    type: text
+    description: The name of the ExpressRoute gateway.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteGateways
+  connector: azure_com_network_expressroutegateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteGateways/{{express_route_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: express_route_gateways_delete
+  name: ExpressRouteGateways_Delete
+  description: >-
+    Deletes the specified ExpressRoute gateway in a resource group. An ExpressRoute
+    gateway resource can only be deleted when there are no connection subresources.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: express_route_gateway_name
+    type: text
+    description: The name of the ExpressRoute gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteGateways
+  connector: azure_com_network_expressroutegateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteGateways/{{express_route_gateway_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_connections_list
+  name: ExpressRouteConnections_List
+  description: Lists ExpressRouteConnections.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: express_route_gateway_name
+    type: text
+    description: The name of the ExpressRoute gateway.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteConnections
+  connector: azure_com_network_expressroutegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteGateways/{{express_route_gateway_name}}/expressRouteConnections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: express_route_connections_get
+  name: ExpressRouteConnections_Get
+  description: Gets the specified ExpressRouteConnection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: express_route_gateway_name
+    type: text
+    description: The name of the ExpressRoute gateway.
+  - name: connection_name
+    type: text
+    description: The name of the ExpressRoute connection.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteConnections
+  connector: azure_com_network_expressroutegateway
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteGateways/{{express_route_gateway_name}}/expressRouteConnections/{{connection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_connections_create_or_update
+  name: ExpressRouteConnections_CreateOrUpdate
+  description: >-
+    Creates a connection between an ExpressRoute gateway and an ExpressRoute
+    circuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: express_route_gateway_name
+    type: text
+    description: The name of the ExpressRoute gateway.
+  - name: connection_name
+    type: text
+    description: The name of the connection subresource.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: id, properties."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteConnections
+  connector: azure_com_network_expressroutegateway
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteGateways/{{express_route_gateway_name}}/expressRouteConnections/{{connection_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: express_route_connections_delete
+  name: ExpressRouteConnections_Delete
+  description: Deletes a connection to a ExpressRoute circuit.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: express_route_gateway_name
+    type: text
+    description: The name of the ExpressRoute gateway.
+  - name: connection_name
+    type: text
+    description: The name of the connection subresource.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteConnections
+  connector: azure_com_network_expressroutegateway
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/expressRouteGateways/{{express_route_gateway_name}}/expressRouteConnections/{{connection_name}}
+    query:
+      api-version: "{{api_version}}"

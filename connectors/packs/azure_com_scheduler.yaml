@@ -1,0 +1,425 @@
+key: azure_com_scheduler
+name: azure.com:scheduler
+version: "0.1.0"
+connectors:
+- name: azure_com_scheduler
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: job_collections_list_by_subscription
+  name: JobCollections_ListBySubscription
+  description: Gets all job collections under specified subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: SchedulerManagementClient/JobCollections
+  connector: azure_com_scheduler
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Scheduler/jobCollections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: job_collections_list_by_resource_group
+  name: JobCollections_ListByResourceGroup
+  description: Gets all job collections under specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: SchedulerManagementClient/JobCollections
+  connector: azure_com_scheduler
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Scheduler/jobCollections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: job_collections_get
+  name: JobCollections_Get
+  description: Gets a job collection.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: job_collection_name
+    type: text
+    description: The job collection name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: SchedulerManagementClient/JobCollections
+  connector: azure_com_scheduler
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Scheduler/jobCollections/{{job_collection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_collections_create_or_update
+  name: JobCollections_CreateOrUpdate
+  description: Provisions a new job collection or updates an existing job collection.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: job_collection_name
+    type: text
+    description: The job collection name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: SchedulerManagementClient/JobCollections
+  connector: azure_com_scheduler
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Scheduler/jobCollections/{{job_collection_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: job_collections_patch
+  name: JobCollections_Patch
+  description: Patches an existing job collection.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: job_collection_name
+    type: text
+    description: The job collection name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: SchedulerManagementClient/JobCollections
+  connector: azure_com_scheduler
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Scheduler/jobCollections/{{job_collection_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: job_collections_delete
+  name: JobCollections_Delete
+  description: Deletes a job collection.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: job_collection_name
+    type: text
+    description: The job collection name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: SchedulerManagementClient/JobCollections
+  connector: azure_com_scheduler
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Scheduler/jobCollections/{{job_collection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_collections_disable
+  name: JobCollections_Disable
+  description: Disables all of the jobs in the job collection.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: job_collection_name
+    type: text
+    description: The job collection name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: SchedulerManagementClient/JobCollections
+  connector: azure_com_scheduler
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Scheduler/jobCollections/{{job_collection_name}}/disable
+    query:
+      api-version: "{{api_version}}"
+- key: job_collections_enable
+  name: JobCollections_Enable
+  description: Enables all of the jobs in the job collection.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: job_collection_name
+    type: text
+    description: The job collection name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: SchedulerManagementClient/JobCollections
+  connector: azure_com_scheduler
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Scheduler/jobCollections/{{job_collection_name}}/enable
+    query:
+      api-version: "{{api_version}}"
+- key: jobs_list
+  name: Jobs_List
+  description: Lists all jobs under the specified job collection.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: job_collection_name
+    type: text
+    description: The job collection name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: SchedulerManagementClient/Jobs
+  connector: azure_com_scheduler
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Scheduler/jobCollections/{{job_collection_name}}/jobs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: jobs_get
+  name: Jobs_Get
+  description: Gets a job.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: job_collection_name
+    type: text
+    description: The job collection name.
+  - name: job_name
+    type: text
+    description: The job name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: SchedulerManagementClient/Jobs
+  connector: azure_com_scheduler
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Scheduler/jobCollections/{{job_collection_name}}/jobs/{{job_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: jobs_create_or_update
+  name: Jobs_CreateOrUpdate
+  description: Provisions a new job or updates an existing job.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: job_collection_name
+    type: text
+    description: The job collection name.
+  - name: job_name
+    type: text
+    description: The job name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: SchedulerManagementClient/Jobs
+  connector: azure_com_scheduler
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Scheduler/jobCollections/{{job_collection_name}}/jobs/{{job_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: jobs_patch
+  name: Jobs_Patch
+  description: Patches an existing job.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: job_collection_name
+    type: text
+    description: The job collection name.
+  - name: job_name
+    type: text
+    description: The job name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: SchedulerManagementClient/Jobs
+  connector: azure_com_scheduler
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Scheduler/jobCollections/{{job_collection_name}}/jobs/{{job_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: jobs_delete
+  name: Jobs_Delete
+  description: Deletes a job.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: job_collection_name
+    type: text
+    description: The job collection name.
+  - name: job_name
+    type: text
+    description: The job name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: SchedulerManagementClient/Jobs
+  connector: azure_com_scheduler
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Scheduler/jobCollections/{{job_collection_name}}/jobs/{{job_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: jobs_list_job_history
+  name: Jobs_ListJobHistory
+  description: Lists job history.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: job_collection_name
+    type: text
+    description: The job collection name.
+  - name: job_name
+    type: text
+    description: The job name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: SchedulerManagementClient/Jobs
+  connector: azure_com_scheduler
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Scheduler/jobCollections/{{job_collection_name}}/jobs/{{job_name}}/history
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: jobs_run
+  name: Jobs_Run
+  description: Runs a job.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: job_collection_name
+    type: text
+    description: The job collection name.
+  - name: job_name
+    type: text
+    description: The job name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: SchedulerManagementClient/Jobs
+  connector: azure_com_scheduler
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Scheduler/jobCollections/{{job_collection_name}}/jobs/{{job_name}}/run
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,412 @@
+key: opensuse_org
+name: opensuse.org
+version: "0.1.0"
+connectors:
+- name: opensuse_org
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: delete_attribute_namespace
+  name: Delete an attribute namespace and all attributes below.
+  description: Delete an attribute namespace and all attributes below.
+  params:
+  - name: namespace
+    type: text
+  folder: Open Build Service API/Attribute Namespaces
+  connector: opensuse_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /attribute/{{namespace}}
+- key: delete_attribute_namespace_meta
+  name: >-
+    Delete an attribute namespace and all attributes below.
+    (delete_attribute_namespace_meta)
+  description: Delete an attribute namespace and all attributes below.
+  params:
+  - name: namespace
+    type: text
+  folder: Open Build Service API/Attribute Namespaces
+  connector: opensuse_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /attribute/{{namespace}}/_meta
+- key: delete_attribute_namespace_attribute_name
+  name: Delete an attribute and all its values in projects or packages.
+  description: Delete an attribute and all its values in projects or packages.
+  params:
+  - name: namespace
+    type: text
+  - name: attribute_name
+    type: text
+    description: The name of the attribute
+  folder: Open Build Service API/Attributes
+  connector: opensuse_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /attribute/{{namespace}}/{{attribute_name}}
+- key: delete_attribute_namespace_attribute_name_meta
+  name: >-
+    Delete an attribute and all its values in projects or packages.
+    (delete_attribute_namespace_attribute_name_meta)
+  description: Delete an attribute and all its values in projects or packages.
+  params:
+  - name: namespace
+    type: text
+  - name: attribute_name
+    type: text
+  folder: Open Build Service API/Attributes
+  connector: opensuse_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /attribute/{{namespace}}/{{attribute_name}}/_meta
+- key: post_build_project_name
+  name: Apply different actions on builds/build processes of the specified project
+  description: Apply different actions on builds/build processes of the specified project
+  params:
+  - name: project_name
+    type: text
+  - name: cmd
+    type: choice
+    values:
+    - wipe
+    - restartbuild
+    - killbuild
+    - abortbuild
+    - rebuild
+    - unpublish
+    - sendsysrq
+    description: "**NOTE**: All commands described below, can be scoped to a package within the project by setting the `package` parameter."
+  - name: package
+    type: text
+    optional: true
+    description: Name of the package. Scope the commands to the specified package.
+  - name: arch
+    type: text
+    optional: true
+    description: >-
+      Name of the build architecture. Scope the commands to the specified
+      architectures.
+  - name: repository
+    type: text
+    optional: true
+    description: Name of the repository. Scope the commands to the specified repository.
+  folder: Open Build Service API/Build
+  connector: opensuse_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /build/{{project_name}}
+    query:
+      arch: "{{arch}}"
+      cmd: "{{cmd}}"
+      package: "{{package}}"
+      repository: "{{repository}}"
+- key: put_build_project_repository_architecture_package_file
+  name: Update a specific artifact file contents
+  description: >-
+    Given a project, repository, architecture and package, update the given file's
+    content.
+  params:
+  - name: project_name
+    type: text
+  - name: repository_name
+    type: text
+  - name: architecture_name
+    type: text
+  - name: package_name
+    type: text
+    description: Package name
+  - name: file_name
+    type: text
+  folder: Open Build Service API/Build
+  connector: opensuse_org
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /build/{{project_name}}/{{repository_name}}/{{architecture_name}}/{{package_name}}/{{file_name}}
+- key: put_configuration
+  name: Update the configuration of this Open Build Service instance
+  description: Update the configuration of this Open Build Service instance.
+  folder: Open Build Service API/Configuration
+  connector: opensuse_org
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /configuration
+- key: post_distributions
+  name: Create a distribution.
+  description: Create a distribution.
+  folder: Open Build Service API/Distributions
+  connector: opensuse_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /distributions
+- key: put_distributions_bulk_replace
+  name: Bulk replace all distributions.
+  description: Bulk replace all distributions.
+  folder: Open Build Service API/Distributions
+  connector: opensuse_org
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /distributions/bulk_replace
+- key: put_distributions_distribution_id
+  name: Update a distribution.
+  description: Update the data of a distribution.
+  params:
+  - name: distribution_id
+    type: text
+  folder: Open Build Service API/Distributions
+  connector: opensuse_org
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /distributions/{{distribution_id}}
+- key: delete_distributions_distribution_id
+  name: Delete a distribution.
+  description: Delete a distribution.
+  params:
+  - name: distribution_id
+    type: text
+  folder: Open Build Service API/Distributions
+  connector: opensuse_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /distributions/{{distribution_id}}
+- key: post_group_group_title
+  name: Modify group data.
+  description: Modify group data.
+  params:
+  - name: group_title
+    type: text
+  - name: cmd
+    type: choice
+    values:
+    - add_user
+    - remove_user
+    - set_email
+    optional: true
+    description: "Command to be executed. It takes one of these available values: * `add_user`: add a user to a group. `userid` query parameter must be also used. * `remove_user`: remove a user from a group. `userid` query parameter must be also used. * `set_email`: set email adress of group. `email` query parameter…"
+  - name: userid
+    type: text
+    optional: true
+    description: User login. Used with `cmd=add_user` or `cmd=remove_user`.
+  - name: email
+    type: text
+    optional: true
+    description: Group email. Used with `cmd=set_email`.
+  folder: Open Build Service API/Groups
+  connector: opensuse_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /group/{{group_title}}
+    query:
+      cmd: "{{cmd}}"
+      email: "{{email}}"
+      userid: "{{userid}}"
+- key: delete_group_group_title
+  name: Delete a group.
+  description: Delete a group.
+  params:
+  - name: group_title
+    type: text
+  folder: Open Build Service API/Groups
+  connector: opensuse_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /group/{{group_title}}
+- key: delete_issue_trackers_issue_tracker_name
+  name: Delete an issue tracker.
+  description: Delete an issue tracker.
+  params:
+  - name: issue_tracker_name
+    type: text
+  folder: Open Build Service API/Issue Trackers
+  connector: opensuse_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /issue_trackers/{{issue_tracker_name}}
+- key: post_person_login
+  name: Perform changes on a registered person
+  params:
+  - name: login
+    type: text
+  - name: cmd
+    type: choice
+    values:
+    - change_password
+    - lock
+    - delete
+    description: The command to execute against the provided person.
+  folder: Open Build Service API/Person
+  connector: opensuse_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /person/{{login}}
+    query:
+      cmd: "{{cmd}}"
+- key: post_person_login_token
+  name: Create a new authentication token for a person.
+  description: Create a new authentication token for a person.
+  params:
+  - name: login
+    type: text
+  - name: project
+    type: text
+    optional: true
+    description: >-
+      Project name. Should be provided, together with the package query parameter, to
+      limit the token to a specific package.
+  - name: package
+    type: text
+    optional: true
+    description: >-
+      Package name. Should be provided, together with the project query parameter, to
+      limit the token to a specific package.
+  - name: operation
+    type: choice
+    values:
+    - runservice
+    - rebuild
+    - release
+    optional: true
+    description: Operation indicates the kind of token that is going to be created.
+  - name: scm_token
+    type: text
+    optional: true
+    description: "**(Beta/Unstable)**"
+  folder: Open Build Service API/Person
+  connector: opensuse_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /person/{{login}}/token
+    query:
+      operation: "{{operation}}"
+      package: "{{package}}"
+      project: "{{project}}"
+      scm_token: "{{scm_token}}"
+- key: delete_person_login_token_id
+  name: Delete a token of a person.
+  description: Delete a token of the specified person.
+  params:
+  - name: login
+    type: text
+  - name: id
+    type: text
+    description: Id of the token to be removed.
+  folder: Open Build Service API/Person
+  connector: opensuse_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /person/{{login}}/token/{{id}}
+- key: post_request_id
+  name: Apply certain actions on a specified request.
+  description: Apply certain actions on a specified request.
+  params:
+  - name: id
+    type: text
+  - name: cmd
+    type: text
+    optional: true
+    description: "- `addreview`: Add a review to a request. **NOTE:** You need to specify who has to address the review by providing an additional paramter. Possible options are: * by_user * by_group * by_project"
+  - name: newstate
+    type: text
+    optional: true
+    description: Define the new state
+  - name: priority
+    type: text
+    optional: true
+    description: Define the new priority
+  - name: by_user
+    type: text
+    optional: true
+    description: Specify the user of a new review
+  - name: by_group
+    type: text
+    optional: true
+    description: Specify the group of the new review
+  - name: by_project
+    type: text
+    optional: true
+    description: Specify the project of the new review
+  - name: by_package
+    type: text
+    optional: true
+    description: Specify the package of the new review
+  - name: incident
+    type: text
+    optional: true
+    description: Specify the incident number for `setincident`
+  - name: time
+    type: text
+    optional: true
+    description: Specify the time for `setacceptat`
+  - name: comment
+    type: text
+    optional: true
+    description: Add a comment to one of the actions
+  folder: Open Build Service API/Request
+  connector: opensuse_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /request/{{id}}
+    query:
+      by_group: "{{by_group}}"
+      by_package: "{{by_package}}"
+      by_project: "{{by_project}}"
+      by_user: "{{by_user}}"
+      cmd: "{{cmd}}"
+      comment: "{{comment}}"
+      incident: "{{incident}}"
+      newstate: "{{newstate}}"
+      priority: "{{priority}}"
+      time: "{{time}}"
+- key: delete_request_id
+  name: Delete a given request.
+  description: Delete a given request.
+  params:
+  - name: id
+    type: text
+  folder: Open Build Service API/Request
+  connector: opensuse_org
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /request/{{id}}

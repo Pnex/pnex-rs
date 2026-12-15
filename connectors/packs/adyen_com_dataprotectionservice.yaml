@@ -1,0 +1,30 @@
+key: adyen_com_dataprotectionservice
+name: adyen.com:DataProtectionService
+version: "0.1.0"
+connectors:
+- name: adyen_com_dataprotectionservice
+  kind: rest
+  host: ca-test.adyen.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /ca/services/DataProtectionService/v1
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: post_request_subject_erasure
+  name: Submit a Subject Erasure Request.
+  description: Sends the PSP reference containing the shopper data that should be deleted.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: forceErasure, merchantAccount, pspReference."
+  folder: Adyen Data Protection API/General
+  connector: adyen_com_dataprotectionservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /requestSubjectErasure
+    body: "{{body}}"

@@ -1,0 +1,38 @@
+key: amadeus_com_amadeus_flight_order_management
+name: amadeus.com:amadeus-flight-order-management
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_flight_order_management
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_flight_order
+  name: Retrieve a given flight order
+  params:
+  - name: flight_order_id
+    type: text
+    description: identifier of the flight order
+  folder: Flight Order Management/Booking
+  connector: amadeus_com_amadeus_flight_order_management
+  kind: http
+  request:
+    method: get
+    path: /booking/flight-orders/{{flight_order_id}}
+- key: cancel_flight_order
+  name: Cancel a given flight order
+  params:
+  - name: flight_order_id
+    type: text
+    description: identifier of the flight order
+  folder: Flight Order Management/Booking
+  connector: amadeus_com_amadeus_flight_order_management
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /booking/flight-orders/{{flight_order_id}}

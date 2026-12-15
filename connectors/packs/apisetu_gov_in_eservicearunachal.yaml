@@ -1,0 +1,110 @@
+key: apisetu_gov_in_eservicearunachal
+name: apisetu.gov.in:eservicearunachal
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_eservicearunachal
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /eservicearunachal/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: chcer
+  name: Character Certificate
+  description: API to verify Character Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eService (eDistrict), Arunachal Pradesh/APIs
+  connector: apisetu_gov_in_eservicearunachal
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /chcer/certificate
+    body: "{{body}}"
+- key: dmcer
+  name: Domicile Certificate
+  description: API to verify Domicile Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eService (eDistrict), Arunachal Pradesh/APIs
+  connector: apisetu_gov_in_eservicearunachal
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dmcer/certificate
+    body: "{{body}}"
+- key: dpcer
+  name: Dependency Certificate
+  description: API to verify Dependency Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eService (eDistrict), Arunachal Pradesh/APIs
+  connector: apisetu_gov_in_eservicearunachal
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dpcer/certificate
+    body: "{{body}}"
+- key: incer
+  name: Income Certificate
+  description: API to verify Income Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eService (eDistrict), Arunachal Pradesh/APIs
+  connector: apisetu_gov_in_eservicearunachal
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /incer/certificate
+    body: "{{body}}"
+- key: rscer
+  name: Residence Certificate
+  description: API to verify Residence Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eService (eDistrict), Arunachal Pradesh/APIs
+  connector: apisetu_gov_in_eservicearunachal
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rscer/certificate
+    body: "{{body}}"
+- key: shcer
+  name: SC/ST Certificate
+  description: API to verify SC/ST Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eService (eDistrict), Arunachal Pradesh/APIs
+  connector: apisetu_gov_in_eservicearunachal
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shcer/certificate
+    body: "{{body}}"

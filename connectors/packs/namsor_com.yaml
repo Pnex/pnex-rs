@@ -1,0 +1,1251 @@
+key: namsor_com
+name: namsor.com
+version: "0.1.0"
+connectors:
+- name: namsor_com
+  kind: rest
+  host: v2.namsor.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /NamSorAPIv2
+    auth: header
+    header_name: X-API-KEY
+queries:
+- key: anonymize
+  name: Activate/deactivate anonymization for a source.
+  params:
+  - name: source
+    type: text
+  - name: anonymized
+    type: choice
+    values:
+    - "true"
+    - "false"
+  - name: token
+    type: text
+  folder: NamSor API v2/admin
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/anonymize/{{source}}/{{anonymized}}/{{token}}
+- key: api_key_info
+  name: Read API Key info.
+  folder: NamSor API v2/admin
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/apiKeyInfo
+- key: available_services
+  name: >-
+    List of classification services and usage cost in Units per classification
+    (default is 1=ONE Unit). Some API endpoints (ex. Corridor) combine multipl…
+  folder: NamSor API v2/admin
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/apiServices
+  records: /apiServices
+- key: api_status
+  name: >-
+    Prints the current status of the classifiers. A classifier name in apiStatus
+    corresponds to a service name in apiServices.
+  folder: NamSor API v2/admin
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/apiStatus
+  records: /classifiers
+- key: api_usage
+  name: Print current API usage.
+  folder: NamSor API v2/admin
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/apiUsage
+- key: api_usage_history
+  name: Print historical API usage.
+  folder: NamSor API v2/admin
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/apiUsageHistory
+  records: /detailedUsage
+- key: api_usage_history_aggregate
+  name: Print historical API usage (in an aggregated view, by service, by day/hour/min).
+  folder: NamSor API v2/admin
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/apiUsageHistoryAggregate
+  records: /data
+- key: castegroup_indian_full
+  name: "[USES 10 UNITS PER NAME] Infer the likely Indian name castegroup of a personal full name."
+  params:
+  - name: sub_division_iso31662
+    type: text
+  - name: personal_name_full
+    type: text
+  folder: NamSor API v2/indian
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/castegroupIndianFull/{{sub_division_iso31662}}/{{personal_name_full}}
+- key: castegroup_indian_full_batch
+  name: "[USES 10 UNITS PER NAME] Infer the likely Indian name castegroup of up to 100 personal full names."
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/indian
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/castegroupIndianFullBatch
+    body: "{{body}}"
+- key: chinese_name_candidates
+  name: Identify Chinese name candidates, based on the romanized name ex. Wang Xiaoming
+  params:
+  - name: chinese_surname_latin
+    type: text
+  - name: chinese_given_name_latin
+    type: text
+  folder: NamSor API v2/chinese
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api2/json/chineseNameCandidates/{{chinese_surname_latin}}/{{chinese_given_name_latin}}
+- key: chinese_name_candidates_batch
+  name: >-
+    Identify Chinese name candidates, based on the romanized name (firstName =
+    chineseGivenName; lastName=chineseSurname), ex. Wang Xiaoming
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/chinese
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/chineseNameCandidatesBatch
+    body: "{{body}}"
+- key: chinese_name_candidates_gender_batch
+  name: >-
+    Identify Chinese name candidates, based on the romanized name (firstName =
+    chineseGivenName; lastName=chineseSurname) ex. Wang Xiaoming.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/chinese
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/chineseNameCandidatesGenderBatch
+    body: "{{body}}"
+- key: chinese_name_gender_candidates
+  name: >-
+    Identify Chinese name candidates, based on the romanized name ex. Wang Xiaoming
+    - having a known gender ('male' or 'female')
+  params:
+  - name: chinese_surname_latin
+    type: text
+  - name: chinese_given_name_latin
+    type: text
+  - name: known_gender
+    type: text
+  folder: NamSor API v2/chinese
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api2/json/chineseNameGenderCandidates/{{chinese_surname_latin}}/{{chinese_given_name_latin}}/{{known_gender}}
+- key: chinese_name_match
+  name: >-
+    Return a score for matching Chinese name ex. 王晓明 with a romanized name ex. Wang
+    Xiaoming
+  params:
+  - name: chinese_surname_latin
+    type: text
+  - name: chinese_given_name_latin
+    type: text
+  - name: chinese_name
+    type: text
+  folder: NamSor API v2/chinese
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api2/json/chineseNameMatch/{{chinese_surname_latin}}/{{chinese_given_name_latin}}/{{chinese_name}}
+- key: chinese_name_match_batch
+  name: >-
+    Identify Chinese name candidates, based on the romanized name (firstName =
+    chineseGivenName; lastName=chineseSurname), ex. Wang Xiaoming
+    (chinese_name_match_batch)
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/chinese
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/chineseNameMatchBatch
+    body: "{{body}}"
+- key: corridor
+  name: "[USES 20 UNITS PER NAME COUPLE] Infer several classifications for a cross border interaction between names (ex. remit, travel, intl com)"
+  params:
+  - name: country_iso2_from
+    type: text
+  - name: first_name_from
+    type: text
+  - name: last_name_from
+    type: text
+  - name: country_iso2_to
+    type: text
+  - name: first_name_to
+    type: text
+  - name: last_name_to
+    type: text
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api2/json/corridor/{{country_iso2_from}}/{{first_name_from}}/{{last_name_from}}/{{country_iso2_to}}/{{first_name_to}}/{{last_name_to}}
+- key: corridor_batch
+  name: "[USES 20 UNITS PER NAME PAIR] Infer several classifications for up to 100 cross border interaction between names (ex. remit, travel, intl com)"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: corridorFromTo, facts."
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/corridorBatch
+    body: "{{body}}"
+- key: country
+  name: "[USES 10 UNITS PER NAME] Infer the likely country of residence of a personal full name, or one surname. Assumes names as they are in the country of r…"
+  params:
+  - name: personal_name_full
+    type: text
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/country/{{personal_name_full}}
+- key: country_batch
+  name: "[USES 10 UNITS PER NAME] Infer the likely country of residence of up to 100 personal full names, or surnames. Assumes names as they are in the countr…"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/countryBatch
+    body: "{{body}}"
+- key: diaspora
+  name: "[USES 20 UNITS PER NAME] Infer the likely ethnicity/diaspora of a personal name, given a country of residence ISO2 code (ex. US, CA, AU, NZ etc.)"
+  params:
+  - name: country_iso2
+    type: text
+  - name: first_name
+    type: text
+  - name: last_name
+    type: text
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/diaspora/{{country_iso2}}/{{first_name}}/{{last_name}}
+- key: diaspora_batch
+  name: "[USES 20 UNITS PER NAME] Infer the likely ethnicity/diaspora of up to 100 personal names, given a country of residence ISO2 code (ex. US, CA, AU, NZ…"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/diasporaBatch
+    body: "{{body}}"
+- key: gender
+  name: >-
+    Infer the likely gender of a just a fiven name, assuming default 'US' local
+    context. Please use preferably full names and local geographic context fo…
+  params:
+  - name: first_name
+    type: text
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/gender/{{first_name}}
+- key: gender_1
+  name: Infer the likely gender of a name.
+  params:
+  - name: first_name
+    type: text
+  - name: last_name
+    type: text
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/gender/{{first_name}}/{{last_name}}
+- key: gender_batch
+  name: >-
+    Infer the likely gender of up to 100 names, detecting automatically the
+    cultural context.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/genderBatch
+    body: "{{body}}"
+- key: gender_chinese_name
+  name: Infer the likely gender of a Chinese full name ex. 王晓明
+  params:
+  - name: chinese_name
+    type: text
+  folder: NamSor API v2/chinese
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/genderChineseName/{{chinese_name}}
+- key: gender_chinese_name_batch
+  name: Infer the likely gender of up to 100 full names ex. 王晓明
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/chinese
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/genderChineseNameBatch
+    body: "{{body}}"
+- key: gender_chinese_name_pinyin
+  name: Infer the likely gender of a Chinese name in LATIN (Pinyin).
+  params:
+  - name: chinese_surname_latin
+    type: text
+  - name: chinese_given_name_latin
+    type: text
+  folder: NamSor API v2/chinese
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api2/json/genderChineseNamePinyin/{{chinese_surname_latin}}/{{chinese_given_name_latin}}
+- key: gender_chinese_name_pinyin_batch
+  name: Infer the likely gender of up to 100 Chinese names in LATIN (Pinyin).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/chinese
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/genderChineseNamePinyinBatch
+    body: "{{body}}"
+- key: gender_full
+  name: Infer the likely gender of a full name, ex. John H. Smith
+  params:
+  - name: full_name
+    type: text
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/genderFull/{{full_name}}
+- key: gender_full_batch
+  name: >-
+    Infer the likely gender of up to 100 full names, detecting automatically the
+    cultural context.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/genderFullBatch
+    body: "{{body}}"
+- key: gender_full_geo
+  name: >-
+    Infer the likely gender of a full name, given a local context (ISO2 country
+    code).
+  params:
+  - name: full_name
+    type: text
+  - name: country_iso2
+    type: text
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/genderFullGeo/{{full_name}}/{{country_iso2}}
+- key: gender_full_geo_batch
+  name: >-
+    Infer the likely gender of up to 100 full names, with a given cultural context
+    (country ISO2 code).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/genderFullGeoBatch
+    body: "{{body}}"
+- key: gender_geo
+  name: Infer the likely gender of a name, given a local context (ISO2 country code).
+  params:
+  - name: first_name
+    type: text
+  - name: last_name
+    type: text
+  - name: country_iso2
+    type: text
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/genderGeo/{{first_name}}/{{last_name}}/{{country_iso2}}
+- key: gender_geo_batch
+  name: >-
+    Infer the likely gender of up to 100 names, each given a local context (ISO2
+    country code).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/genderGeoBatch
+    body: "{{body}}"
+- key: gender_japanese_name_pinyin
+  name: Infer the likely gender of a Japanese name in LATIN (Pinyin).
+  params:
+  - name: japanese_surname
+    type: text
+  - name: japanese_given_name
+    type: text
+  folder: NamSor API v2/japanese
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/genderJapaneseName/{{japanese_surname}}/{{japanese_given_name}}
+- key: gender_japanese_name_pinyin_batch
+  name: Infer the likely gender of up to 100 Japanese names in LATIN (Pinyin).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/japanese
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/genderJapaneseNameBatch
+    body: "{{body}}"
+- key: gender_japanese_name_full
+  name: Infer the likely gender of a Japanese full name ex. 王晓明
+  params:
+  - name: japanese_name
+    type: text
+  folder: NamSor API v2/japanese
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/genderJapaneseNameFull/{{japanese_name}}
+- key: gender_japanese_name_full_batch
+  name: Infer the likely gender of up to 100 full names
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/japanese
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/genderJapaneseNameFullBatch
+    body: "{{body}}"
+- key: japanese_name_gender_kanji_candidates_batch
+  name: >-
+    Identify japanese name candidates in KANJI, based on the romanized name
+    (firstName = japaneseGivenName; lastName=japaneseSurname) with KNOWN gender,…
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/japanese
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/japaneseNameGenderKanjiCandidatesBatch
+    body: "{{body}}"
+- key: japanese_name_kanji_candidates
+  name: >-
+    Identify japanese name candidates in KANJI, based on the romanized name ex.
+    Yamamoto Sanae
+  params:
+  - name: japanese_surname_latin
+    type: text
+  - name: japanese_given_name_latin
+    type: text
+  folder: NamSor API v2/japanese
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api2/json/japaneseNameKanjiCandidates/{{japanese_surname_latin}}/{{japanese_given_name_latin}}
+- key: japanese_name_kanji_candidates_1
+  name: >-
+    Identify japanese name candidates in KANJI, based on the romanized name ex.
+    Yamamoto Sanae - and a known gender.
+  params:
+  - name: japanese_surname_latin
+    type: text
+  - name: japanese_given_name_latin
+    type: text
+  - name: known_gender
+    type: text
+  folder: NamSor API v2/japanese
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api2/json/japaneseNameKanjiCandidates/{{japanese_surname_latin}}/{{japanese_given_name_latin}}/{{known_gender}}
+- key: japanese_name_kanji_candidates_batch
+  name: >-
+    Identify japanese name candidates in KANJI, based on the romanized name
+    (firstName = japaneseGivenName; lastName=japaneseSurname), ex. Yamamoto Sanae
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/japanese
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/japaneseNameKanjiCandidatesBatch
+    body: "{{body}}"
+- key: japanese_name_latin_candidates
+  name: Romanize japanese name, based on the name in Kanji.
+  params:
+  - name: japanese_surname_kanji
+    type: text
+  - name: japanese_given_name_kanji
+    type: text
+  folder: NamSor API v2/japanese
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api2/json/japaneseNameLatinCandidates/{{japanese_surname_kanji}}/{{japanese_given_name_kanji}}
+- key: japanese_name_latin_candidates_batch
+  name: Romanize japanese names, based on the name in KANJI
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/japanese
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/japaneseNameLatinCandidatesBatch
+    body: "{{body}}"
+- key: japanese_name_match
+  name: >-
+    Return a score for matching Japanese name in KANJI ex. 山本 早苗 with a romanized
+    name ex. Yamamoto Sanae
+  params:
+  - name: japanese_surname_latin
+    type: text
+  - name: japanese_given_name_latin
+    type: text
+  - name: japanese_name
+    type: text
+  folder: NamSor API v2/japanese
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api2/json/japaneseNameMatch/{{japanese_surname_latin}}/{{japanese_given_name_latin}}/{{japanese_name}}
+- key: japanese_name_match_batch
+  name: >-
+    Return a score for matching a list of Japanese names in KANJI ex. 山本 早苗 with
+    romanized names ex. Yamamoto Sanae
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/japanese
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/japaneseNameMatchBatch
+    body: "{{body}}"
+- key: japanese_name_match_feedback_loop
+  name: "[CREDITS 1 UNIT] Feedback loop to better perform matching Japanese name in KANJI ex. 山本 早苗 with a romanized name ex. Yamamoto Sanae"
+  params:
+  - name: japanese_surname_latin
+    type: text
+  - name: japanese_given_name_latin
+    type: text
+  - name: japanese_name
+    type: text
+  folder: NamSor API v2/japanese
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api2/json/japaneseNameMatchFeedbackLoop/{{japanese_surname_latin}}/{{japanese_given_name_latin}}/{{japanese_name}}
+- key: learnable
+  name: Activate/deactivate learning from a source.
+  params:
+  - name: source
+    type: text
+    description: The API Key to set as learnable/non learnable.
+  - name: learnable
+    type: choice
+    values:
+    - "true"
+    - "false"
+  - name: token
+    type: text
+  folder: NamSor API v2/admin
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/learnable/{{source}}/{{learnable}}/{{token}}
+- key: name_type
+  name: >-
+    Infer the likely type of a proper noun (personal name, brand name, place name
+    etc.)
+  params:
+  - name: proper_noun
+    type: text
+  folder: NamSor API v2/general
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/nameType/{{proper_noun}}
+- key: name_type_batch
+  name: >-
+    Infer the likely common type of up to 100 proper nouns (personal name, brand
+    name, place name etc.)
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, properNouns."
+  folder: NamSor API v2/general
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/nameTypeBatch
+    body: "{{body}}"
+- key: name_type_geo
+  name: >-
+    Infer the likely type of a proper noun (personal name, brand name, place name
+    etc.) (name_type_geo)
+  params:
+  - name: proper_noun
+    type: text
+  - name: country_iso2
+    type: text
+  folder: NamSor API v2/general
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/nameTypeGeo/{{proper_noun}}/{{country_iso2}}
+- key: name_type_geo_batch
+  name: >-
+    Infer the likely common type of up to 100 proper nouns (personal name, brand
+    name, place name etc.) (name_type_geo_batch)
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, properNouns."
+  folder: NamSor API v2/general
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/nameTypeGeoBatch
+    body: "{{body}}"
+- key: origin
+  name: "[USES 10 UNITS PER NAME] Infer the likely country of origin of a personal name. Assumes names as they are in the country of origin. For US, CA, AU, N…"
+  params:
+  - name: first_name
+    type: text
+  - name: last_name
+    type: text
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/origin/{{first_name}}/{{last_name}}
+- key: origin_batch
+  name: "[USES 10 UNITS PER NAME] Infer the likely country of origin of up to 100 names, detecting automatically the cultural context."
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/originBatch
+    body: "{{body}}"
+- key: parse_chinese_name
+  name: >-
+    Infer the likely first/last name structure of a name, ex. 王晓明 -> 王(surname)
+    晓明(given name)
+  params:
+  - name: chinese_name
+    type: text
+  folder: NamSor API v2/chinese
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/parseChineseName/{{chinese_name}}
+- key: parse_chinese_name_batch
+  name: >-
+    Infer the likely first/last name structure of a name, ex. 王晓明 -> 王(surname)
+    晓明(given name).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/chinese
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/parseChineseNameBatch
+    body: "{{body}}"
+- key: parse_japanese_name
+  name: >-
+    Infer the likely first/last name structure of a name, ex. 山本 早苗 or Yamamoto
+    Sanae
+  params:
+  - name: japanese_name
+    type: text
+  folder: NamSor API v2/japanese
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/parseJapaneseName/{{japanese_name}}
+- key: parse_japanese_name_batch
+  name: >-
+    Infer the likely first/last name structure of a name, ex. 山本 早苗 or Yamamoto
+    Sanae (parse_japanese_name_batch)
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/japanese
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/parseJapaneseNameBatch
+    body: "{{body}}"
+- key: parse_name
+  name: >-
+    Infer the likely first/last name structure of a name, ex. John Smith or SMITH,
+    John or SMITH; John.
+  params:
+  - name: name_full
+    type: text
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/parseName/{{name_full}}
+- key: parse_name_geo
+  name: >-
+    Infer the likely first/last name structure of a name, ex. John Smith or SMITH,
+    John or SMITH; John. For better accuracy, provide a geographic context.
+  params:
+  - name: name_full
+    type: text
+  - name: country_iso2
+    type: text
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/parseName/{{name_full}}/{{country_iso2}}
+- key: parse_name_batch
+  name: >-
+    Infer the likely first/last name structure of a name, ex. John Smith or SMITH,
+    John or SMITH; John. (parse_name_batch)
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/parseNameBatch
+    body: "{{body}}"
+- key: parse_name_geo_batch
+  name: >-
+    Infer the likely first/last name structure of a name, ex. John Smith or SMITH,
+    John or SMITH; John. Giving a local context improves precision.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/parseNameGeoBatch
+    body: "{{body}}"
+- key: phone_code
+  name: "[USES 11 UNITS PER NAME] Infer the likely country and phone prefix, given a personal name and formatted / unformatted phone number."
+  params:
+  - name: first_name
+    type: text
+  - name: last_name
+    type: text
+  - name: phone_number
+    type: text
+  folder: NamSor API v2/social
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/phoneCode/{{first_name}}/{{last_name}}/{{phone_number}}
+- key: phone_code_batch
+  name: "[USES 11 UNITS PER NAME] Infer the likely country and phone prefix, of up to 100 personal names, detecting automatically the local context given a na…"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNamesWithPhoneNumbers."
+  folder: NamSor API v2/social
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/phoneCodeBatch
+    body: "{{body}}"
+- key: phone_code_geo
+  name: "[USES 11 UNITS PER NAME] Infer the likely phone prefix, given a personal name and formatted / unformatted phone number, with a local context (ISO2 co…"
+  params:
+  - name: first_name
+    type: text
+  - name: last_name
+    type: text
+  - name: phone_number
+    type: text
+  - name: country_iso2
+    type: text
+  folder: NamSor API v2/social
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api2/json/phoneCodeGeo/{{first_name}}/{{last_name}}/{{phone_number}}/{{country_iso2}}
+- key: phone_code_geo_batch
+  name: "[USES 11 UNITS PER NAME] Infer the likely country and phone prefix, of up to 100 personal names, with a local context (ISO2 country of residence)."
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNamesWithPhoneNumbers."
+  folder: NamSor API v2/social
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/phoneCodeGeoBatch
+    body: "{{body}}"
+- key: phone_code_geo_feedback_loop
+  name: "[CREDITS 1 UNIT] Feedback loop to better infer the likely phone prefix, given a personal name and formatted / unformatted phone number, with a local…"
+  params:
+  - name: first_name
+    type: text
+  - name: last_name
+    type: text
+  - name: phone_number
+    type: text
+  - name: phone_number_e164
+    type: text
+  - name: country_iso2
+    type: text
+  folder: NamSor API v2/social
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api2/json/phoneCodeGeoFeedbackLoop/{{first_name}}/{{last_name}}/{{phone_number}}/{{phone_number_e164}}/{{country_iso2}}
+- key: pinyin_chinese_name
+  name: >-
+    Romanize the Chinese name to Pinyin, ex. 王晓明 -> Wang (surname) Xiaoming (given
+    name)
+  params:
+  - name: chinese_name
+    type: text
+  folder: NamSor API v2/chinese
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/pinyinChineseName/{{chinese_name}}
+- key: pinyin_chinese_name_batch
+  name: >-
+    Romanize a list of Chinese name to Pinyin, ex. 王晓明 -> Wang (surname) Xiaoming
+    (given name).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/chinese
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/pinyinChineseNameBatch
+    body: "{{body}}"
+- key: regions
+  name: Print basic source statistics.
+  folder: NamSor API v2/admin
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/regions
+  records: /countriesAndRegions
+- key: religion_full
+  name: "[USES 10 UNITS PER NAME] Infer the likely religion of a personal full name. NB: only for INDIA (as of current version)."
+  params:
+  - name: country_iso2
+    type: text
+  - name: sub_division_iso31662
+    type: text
+  - name: personal_name_full
+    type: text
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /api2/json/religionFull/{{country_iso2}}/{{sub_division_iso31662}}/{{personal_name_full}}
+- key: religion_full_batch
+  name: "[USES 10 UNITS PER NAME] Infer the likely religion of up to 100 personal full names. NB: only for India as of currently."
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/religionFullBatch
+    body: "{{body}}"
+- key: religion
+  name: "[USES 10 UNITS PER NAME] Infer the likely religion of a personal Indian full name, provided the Indian state or Union territory (NB/ this can be infe…"
+  params:
+  - name: sub_division_iso31662
+    type: text
+  - name: personal_name_full
+    type: text
+  folder: NamSor API v2/indian
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/religionIndianFull/{{sub_division_iso31662}}/{{personal_name_full}}
+- key: religion_indian_full_batch
+  name: "[USES 10 UNITS PER NAME] Infer the likely religion of up to 100 personal full Indian names, provided the subclassification at State or Union territor…"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/indian
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/religionIndianFullBatch
+    body: "{{body}}"
+- key: software_version
+  name: Get the current software version
+  folder: NamSor API v2/admin
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/softwareVersion
+  records: /softwareVersion
+- key: subclassification
+  name: "[USES 10 UNITS PER NAME] Infer the likely origin of a name at a country subclassification level (state or regeion). Initially, this is only supported…"
+  params:
+  - name: country_iso2
+    type: text
+  - name: first_name
+    type: text
+  - name: last_name
+    type: text
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/subclassification/{{country_iso2}}/{{first_name}}/{{last_name}}
+- key: subclassification_batch
+  name: "[USES 10 UNITS PER NAME] Infer the likely origin of a list of up to 100 names at a country subclassification level (state or regeion). Initially, thi…"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/subclassificationBatch
+    body: "{{body}}"
+- key: subclassification_indian
+  name: "[USES 10 UNITS PER NAME] Infer the likely Indian state of Union territory according to ISO 3166-2:IN based on the name."
+  params:
+  - name: first_name
+    type: text
+  - name: last_name
+    type: text
+  folder: NamSor API v2/indian
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/subclassificationIndian/{{first_name}}/{{last_name}}
+- key: subclassification_indian_batch
+  name: "[USES 10 UNITS PER NAME] Infer the likely Indian state of Union territory according to ISO 3166-2:IN based on a list of up to 100 names."
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/indian
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/subclassificationIndianBatch
+    body: "{{body}}"
+- key: taxonomy_classes
+  name: Print the taxonomy classes valid for the given classifier.
+  params:
+  - name: classifier_name
+    type: text
+  folder: NamSor API v2/admin
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/taxonomyClasses/{{classifier_name}}
+- key: us_race_ethnicity
+  name: "[USES 10 UNITS PER NAME] Infer a US resident's likely race/ethnicity according to US Census taxonomy W_NL (white, non latino), HL (hispano latino), A…"
+  params:
+  - name: first_name
+    type: text
+  - name: last_name
+    type: text
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/usRaceEthnicity/{{first_name}}/{{last_name}}
+- key: us_race_ethnicity_batch
+  name: "[USES 10 UNITS PER NAME] Infer up-to 100 US resident's likely race/ethnicity according to US Census taxonomy. Output is W_NL (white, non latino), HL…"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/usRaceEthnicityBatch
+    body: "{{body}}"
+- key: us_race_ethnicity_zip5
+  name: "[USES 10 UNITS PER NAME] Infer a US resident's likely race/ethnicity according to US Census taxonomy, using (optional) ZIP5 code info. Output is W_NL…"
+  params:
+  - name: first_name
+    type: text
+  - name: last_name
+    type: text
+  - name: zip5_code
+    type: text
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  request:
+    method: get
+    path: /api2/json/usRaceEthnicityZIP5/{{first_name}}/{{last_name}}/{{zip5_code}}
+- key: us_zip_race_ethnicity_batch
+  name: "[USES 10 UNITS PER NAME] Infer up-to 100 US resident's likely race/ethnicity according to US Census taxonomy, with (optional) ZIP code. Output is W_N…"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: facts, personalNames."
+  folder: NamSor API v2/personal
+  connector: namsor_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api2/json/usZipRaceEthnicityBatch
+    body: "{{body}}"

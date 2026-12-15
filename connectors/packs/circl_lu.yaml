@@ -1,0 +1,151 @@
+key: circl_lu
+name: circl.lu
+version: "0.1.0"
+connectors:
+- name: circl_lu
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: post_bulkmd5
+  name: post_bulkmd5
+  description: Bulk search of MD5 hashes in a JSON array with the key 'hashes'.
+  folder: hashlookup CIRCL API/default
+  connector: circl_lu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bulk/md5
+- key: post_bulksha1
+  name: post_bulksha1
+  description: Bulk search of SHA1 hashes in a JSON array with the 'hashes'.
+  folder: hashlookup CIRCL API/default
+  connector: circl_lu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bulk/sha1
+- key: get_children
+  name: get_children
+  description: >-
+    Return children from a given SHA1. A number of element to return and an offset
+    must be given. If not set it will be the 100 first elements. A cursor must be
+    given to paginate over. The starting cursor is 0.
+  params:
+  - name: sha1
+    type: text
+  - name: count
+    type: integer
+  - name: cursor
+    type: text
+  folder: hashlookup CIRCL API/default
+  connector: circl_lu
+  kind: http
+  request:
+    method: get
+    path: /children/{{sha1}}/{{count}}/{{cursor}}
+- key: get_info
+  name: get_info
+  description: Info about the hashlookup database
+  folder: hashlookup CIRCL API/default
+  connector: circl_lu
+  kind: http
+  request:
+    method: get
+    path: /info
+- key: get_lookup_md5
+  name: get_lookup_md5
+  description: Lookup MD5.
+  params:
+  - name: md5
+    type: text
+  folder: hashlookup CIRCL API/default
+  connector: circl_lu
+  kind: http
+  request:
+    method: get
+    path: /lookup/md5/{{md5}}
+- key: get_lookup_sha1
+  name: get_lookup_sha1
+  description: Lookup SHA-1.
+  params:
+  - name: sha1
+    type: text
+  folder: hashlookup CIRCL API/default
+  connector: circl_lu
+  kind: http
+  request:
+    method: get
+    path: /lookup/sha1/{{sha1}}
+- key: get_lookup_sha256
+  name: get_lookup_sha256
+  description: Lookup SHA-256.
+  params:
+  - name: sha256
+    type: text
+  folder: hashlookup CIRCL API/default
+  connector: circl_lu
+  kind: http
+  request:
+    method: get
+    path: /lookup/sha256/{{sha256}}
+- key: get_parents
+  name: get_parents
+  description: >-
+    Return parents from a given SHA1. A number of element to return and an offset
+    must be given. If not set it will be the 100 first elements. A cursor must be
+    given to paginate over. The starting cursor is 0.
+  params:
+  - name: sha1
+    type: text
+  - name: count
+    type: integer
+  - name: cursor
+    type: text
+  folder: hashlookup CIRCL API/default
+  connector: circl_lu
+  kind: http
+  request:
+    method: get
+    path: /parents/{{sha1}}/{{count}}/{{cursor}}
+- key: get_session_create
+  name: get_session_create
+  description: >-
+    Create a session key to keep search context. The session is attached to a name.
+    After the session is created, the header `hashlookup_session` can be set to the
+    session name.
+  params:
+  - name: name
+    type: text
+  folder: hashlookup CIRCL API/default
+  connector: circl_lu
+  kind: http
+  request:
+    method: get
+    path: /session/create/{{name}}
+- key: get_session_matches
+  name: get_session_matches
+  description: Return set of matching and non-matching hashes from a session.
+  params:
+  - name: name
+    type: text
+  folder: hashlookup CIRCL API/default
+  connector: circl_lu
+  kind: http
+  request:
+    method: get
+    path: /session/get/{{name}}
+- key: get_stattop
+  name: get_stattop
+  description: Return the top 100 of most queried values.
+  folder: hashlookup CIRCL API/default
+  connector: circl_lu
+  kind: http
+  request:
+    method: get
+    path: /stats/top

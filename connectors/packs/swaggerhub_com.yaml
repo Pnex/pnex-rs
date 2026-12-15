@@ -1,0 +1,2288 @@
+key: swaggerhub_com
+name: swaggerhub.com
+version: "0.1.0"
+connectors:
+- name: swaggerhub_com
+  kind: rest
+  host: api.swaggerhub.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: search_apis
+  name: Search APIs
+  description: This is a convenience alias for `GET /specs?specType=API`.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: Free text query to match
+  - name: state
+    type: choice
+    values:
+    - ALL
+    - PUBLISHED
+    - UNPUBLISHED
+    optional: true
+    description: "Matches against published state of the spec: * UNPUBLISHED - spec is a draft, a work in progress * PUBLISHED - spec is a stable version ready for consuming from client applications * ANY - either PUBLISHED or UNPUBLISHED"
+  - name: page
+    type: integer
+    optional: true
+    description: Page to return
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results per page (1 .. 100)
+  - name: sort
+    type: choice
+    values:
+    - NAME
+    - UPDATED
+    - CREATED
+    - OWNER
+    - BEST_MATCH
+    - TITLE
+    optional: true
+    description: "Sort criteria of result set: * NAME * UPDATED * CREATED * OWNER * BEST_MATCH - by relevance * TITLE - by `info.title`"
+  - name: order
+    type: choice
+    values:
+    - ASC
+    - DESC
+    optional: true
+    description: Sort order
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /apis
+    query:
+      limit: "{{limit}}"
+      order: "{{order}}"
+      page: "{{page}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+      state: "{{state}}"
+- key: get_owner_apis
+  name: Get a list of APIs of the specified owner
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: page
+    type: integer
+    optional: true
+    description: Page to return
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results per page (1 .. 100)
+  - name: sort
+    type: choice
+    values:
+    - NAME
+    - UPDATED
+    - CREATED
+    - OWNER
+    - BEST_MATCH
+    - TITLE
+    optional: true
+    description: "Sort criteria of result set: * NAME * UPDATED * CREATED * OWNER * BEST_MATCH - by relevance * TITLE - by `info.title`"
+  - name: order
+    type: choice
+    values:
+    - ASC
+    - DESC
+    optional: true
+    description: Sort order
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{owner}}
+    query:
+      limit: "{{limit}}"
+      order: "{{order}}"
+      page: "{{page}}"
+      sort: "{{sort}}"
+- key: get_api_versions
+  name: Get a list of API versions
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{owner}}/{{api}}
+- key: save_definition
+  name: Create or update an API
+  description: >-
+    Use this operation to create a new API or update an existing API by uploading
+    its OpenAPI definition in YAML or JSON format. The authenticating user must have
+    permissions to create or update APIs in the specified `owner` account.
+  params:
+  - name: owner
+    type: text
+    description: API owner name (organization or user name, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: body
+    type: json
+    description: JSON body.
+  - name: is_private
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to make the API private (`true`) or public (`false`)
+  - name: version
+    type: text
+    optional: true
+    description: >-
+      API version to create or update. If omitted, the version is extracted from the
+      `info.version` field of the provided OpenAPI definition.
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Force update
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apis/{{owner}}/{{api}}
+    query:
+      force: "{{force}}"
+      isPrivate: "{{is_private}}"
+      version: "{{version}}"
+    body: "{{body}}"
+- key: delete_api
+  name: Delete an API
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apis/{{owner}}/{{api}}
+- key: rename_api
+  name: Rename an API
+  description: >-
+    The new name must follow the [naming
+    rules](https://support.smartbear.com/swaggerhub/docs/apis/creating-api.html).
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: new_name
+    type: text
+    description: New name
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apis/{{owner}}/{{api}}/rename
+    query:
+      newName: "{{new_name}}"
+- key: get_api_default_version
+  name: Get the default version of an API
+  description: >-
+    This operation returns the version identifier, such as `1.0.0`. To get the
+    definition itself, use `GET /apis/{owner}/{api}/{version}`.
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{owner}}/{{api}}/settings/default
+- key: set_api_default_version
+  name: Set the default API version
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier (case-insensitive)
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apis/{{owner}}/{{api}}/settings/default
+    body:
+      version: "{{version}}"
+- key: get_definition
+  name: Get the OpenAPI definition of the specified API version
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: resolved
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Set to true to get the resolved version of the API definition. The content of
+      all external $refs will be included in the resulting file.
+  - name: flatten
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `true`, it creates models from inline schemas in OpenAPI definition.
+      AsyncAPI definitions cannot be flattened.
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{owner}}/{{api}}/{{version}}
+    query:
+      flatten: "{{flatten}}"
+      resolved: "{{resolved}}"
+- key: delete_api_version
+  name: Delete an API version
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apis/{{owner}}/{{api}}/{{version}}
+- key: clone_api
+  name: Create a new API version
+  description: >-
+    Use this operation to clone an existing API version as a new version. The new
+    version will have the same YAML content but with updated `info.version`.
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: The version to clone (case-sensitive)
+  - name: body
+    type: json
+    description: "JSON body. Required: version. Optional: private."
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apis/{{owner}}/{{api}}/{{version}}/clone
+    body: "{{body}}"
+- key: get_api_comments_v2
+  name: Get comments for the specified API version
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{owner}}/{{api}}/{{version}}/comments
+- key: add_api_comment_v2
+  name: Add a new comment
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: body, position. Optional: replies."
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apis/{{owner}}/{{api}}/{{version}}/comments
+    body: "{{body}}"
+- key: update_api_comments_v2
+  name: Bulk update comments
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: addComment, addReply, deleteComment, deleteReply, updateComment, updateReply, updateStatus."
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apis/{{owner}}/{{api}}/{{version}}/comments/batch
+    body: "{{body}}"
+- key: update_api_comment_v2
+  name: Update a comment
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: comment
+    type: text
+    description: Comment identifier
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: body, position."
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /apis/{{owner}}/{{api}}/{{version}}/comments/{{comment}}
+    body: "{{body}}"
+- key: delete_api_comment_v2
+  name: Delete a comment
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: comment
+    type: text
+    description: Comment identifier
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apis/{{owner}}/{{api}}/{{version}}/comments/{{comment}}
+- key: add_api_comment_reply_v2
+  name: Reply to a comment
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: comment
+    type: text
+    description: Comment identifier
+  - name: body
+    type: text
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apis/{{owner}}/{{api}}/{{version}}/comments/{{comment}}/replies
+    body:
+      body: "{{body}}"
+- key: update_api_comment_reply_v2
+  name: Update a comment reply
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: comment
+    type: text
+    description: Comment identifier
+  - name: reply
+    type: text
+    description: Reply identifier
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: body."
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /apis/{{owner}}/{{api}}/{{version}}/comments/{{comment}}/replies/{{reply}}
+    body: "{{body}}"
+- key: delete_api_comment_reply_v2
+  name: Delete a comment reply
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: comment
+    type: text
+    description: Comment identifier
+  - name: reply
+    type: text
+    description: Reply identifier
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apis/{{owner}}/{{api}}/{{version}}/comments/{{comment}}/replies/{{reply}}
+- key: set_api_comment_status_v2
+  name: Resolve or reopen a comment
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: comment
+    type: text
+    description: Comment identifier
+  - name: status
+    type: choice
+    values:
+    - OPEN
+    - RESOLVED
+    description: Comment status
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apis/{{owner}}/{{api}}/{{version}}/comments/{{comment}}/status/{{status}}
+- key: fork_api
+  name: Fork an API
+  description: >-
+    Creates a
+    [fork](https://support.smartbear.com/swaggerhub/docs/apis/forking-api.html) of the specified API definition and version. The fork can be created as a
+    new API, or as a new version in another existing API.
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: name, owner, version. Optional: private, project."
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apis/{{owner}}/{{api}}/{{version}}/fork
+    body: "{{body}}"
+- key: get_integrations
+  name: Get all integrations configured for the specified API version
+  description: >-
+    The returned information includes integration types, names, unique IDs, and
+    enabled/disabled status.
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  folder: SwaggerHub Registry API/Integrations
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{owner}}/{{api}}/{{version}}/integrations
+  records: /integrations
+- key: create_integration
+  name: Create an integration for the specified API and version
+  description: >-
+    Use this operation to configure an integration for a specific API version. The
+    integration type is determined by which object is provided in the request body
+    (specifically, by the `configType` value).
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: SwaggerHub Registry API/Integrations
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apis/{{owner}}/{{api}}/{{version}}/integrations
+    body: "{{body}}"
+- key: get_integration_by_id
+  name: Get integration settings
+  description: >-
+    Returns the configuration of the specified integration. Access tokens and
+    passwords are not returned for security reasons.
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: integration_id
+    type: uuid
+    description: >-
+      Integration ID (case-sensitive). To get the available integration IDs, use `GET
+      /apis/{owner}/{api}/{version}/integrations`
+  folder: SwaggerHub Registry API/Integrations
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{owner}}/{{api}}/{{version}}/integrations/{{integration_id}}
+- key: update_integration
+  name: Update integration settings
+  description: >-
+    Updates integration settings for the specified API and integration ID. The
+    integration type is determined by which object is passed in the request body.
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: integration_id
+    type: uuid
+    description: >-
+      Integration ID (case-sensitive). To get the available integration IDs, use `GET
+      /apis/{owner}/{api}/{version}/integrations`
+  - name: body
+    type: json
+    description: JSON body.
+  folder: SwaggerHub Registry API/Integrations
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apis/{{owner}}/{{api}}/{{version}}/integrations/{{integration_id}}
+    body: "{{body}}"
+- key: patch_integration
+  name: Partially update integration settings
+  description: >-
+    Use this operation to partially update integration settings for the specified
+    API and integration ID. For example, enable or disable an integration, or specify
+    a new access token.
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: integration_id
+    type: uuid
+    description: >-
+      Integration ID (case-sensitive). To get the available integration IDs, use `GET
+      /apis/{owner}/{api}/{version}/integrations`
+  - name: body
+    type: json
+    description: JSON body.
+  folder: SwaggerHub Registry API/Integrations
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /apis/{{owner}}/{{api}}/{{version}}/integrations/{{integration_id}}
+    body: "{{body}}"
+- key: delete_integration
+  name: Delete an integration
+  description: Delete an existing integration specified by its ID.
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: integration_id
+    type: uuid
+    description: >-
+      Integration ID (case-sensitive). To get the available integration IDs, use `GET
+      /apis/{owner}/{api}/{version}/integrations`
+  folder: SwaggerHub Registry API/Integrations
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apis/{{owner}}/{{api}}/{{version}}/integrations/{{integration_id}}
+- key: execute_integration
+  name: Run an integration
+  description: Use this operation to trigger an existing integration.
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: integration_id
+    type: uuid
+    description: >-
+      Integration ID (case-sensitive). To get the available integration IDs, use `GET
+      /apis/{owner}/{api}/{version}/integrations`
+  - name: commit_message
+    type: text
+    optional: true
+    description: Commit message for source control integrations
+  folder: SwaggerHub Registry API/Integrations
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apis/{{owner}}/{{api}}/{{version}}/integrations/{{integration_id}}/execute
+    query:
+      commitMessage: "{{commit_message}}"
+- key: get_lifecycle_settings
+  name: Get the published status for the specified API and version
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{owner}}/{{api}}/{{version}}/settings/lifecycle
+- key: set_lifecycle_settings
+  name: Publish or unpublish an API version
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: published."
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      To publish an API that references _unpublished_ domains, this parameter must be
+      `true`. Otherwise, the request will be rejected with status code 424.
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apis/{{owner}}/{{api}}/{{version}}/settings/lifecycle
+    query:
+      force: "{{force}}"
+    body: "{{body}}"
+- key: get_private_settings
+  name: Get the visibility (public or private) of API version
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{owner}}/{{api}}/{{version}}/settings/private
+- key: set_private_settings
+  name: Set the visibility (public or private) of an API version
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: private
+    type: json
+    description: Whether the definition version is private (`true`) or public (`false`)
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /apis/{{owner}}/{{api}}/{{version}}/settings/private
+    body:
+      private: "{{private}}"
+- key: get_standardization_errors
+  name: Retrieve the standardization errors for a given API definition
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+  - name: version
+    type: text
+    description: Version identifier
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{owner}}/{{api}}/{{version}}/standardization
+  records: /validation
+- key: get_json_definition
+  name: Get the OpenAPI definition for the specified API version in JSON format
+  params:
+  - name: owner
+    type: text
+    description: API owner (organization or user, case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: resolved
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Set to true to get the resolved version of the API definition. The content of
+      all external $refs will be included in the resulting file.
+  - name: flatten
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `true`, it creates models from inline schemas in OpenAPI definition.
+      AsyncAPI definitions cannot be flattened.
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{owner}}/{{api}}/{{version}}/swagger.json
+    query:
+      flatten: "{{flatten}}"
+      resolved: "{{resolved}}"
+- key: get_validation
+  name: Deprecated Get API Standardization errors and warnings
+  description: "**Note:** This endpoint is deprecated. Use the following new endpoint instead: GET /apis/{owner}/{api}/{version}/standardization"
+  params:
+  - name: owner
+    type: text
+    description: Organization name (case-sensitive)
+  - name: api
+    type: text
+    description: API name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /apis/{{owner}}/{{api}}/{{version}}/validation
+  records: /validation
+- key: search_domains
+  name: Search domains
+  description: This is a convenience alias for `GET /specs?specType=DOMAIN`.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: Free text query to match
+  - name: state
+    type: choice
+    values:
+    - ALL
+    - PUBLISHED
+    - UNPUBLISHED
+    optional: true
+    description: "Matches against published state of the spec: * UNPUBLISHED - spec is a draft, a work in progress * PUBLISHED - spec is a stable version ready for consuming from client applications * ANY - either PUBLISHED or UNPUBLISHED"
+  - name: page
+    type: integer
+    optional: true
+    description: Page to return
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results per page (1 .. 100)
+  - name: sort
+    type: choice
+    values:
+    - NAME
+    - UPDATED
+    - CREATED
+    - OWNER
+    - BEST_MATCH
+    - TITLE
+    optional: true
+    description: "Sort criteria of result set: * NAME * UPDATED * CREATED * OWNER * BEST_MATCH - by relevance * TITLE - by `info.title`"
+  - name: order
+    type: choice
+    values:
+    - ASC
+    - DESC
+    optional: true
+    description: Sort order
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /domains
+    query:
+      limit: "{{limit}}"
+      order: "{{order}}"
+      page: "{{page}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+      state: "{{state}}"
+- key: get_owner_domains
+  name: Get a list of domains of the specified owner
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: page
+    type: integer
+    optional: true
+    description: Page to return
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results per page (1 .. 100)
+  - name: sort
+    type: choice
+    values:
+    - NAME
+    - UPDATED
+    - CREATED
+    - OWNER
+    - BEST_MATCH
+    - TITLE
+    optional: true
+    description: "Sort criteria of result set: * NAME * UPDATED * CREATED * OWNER * BEST_MATCH - by relevance * TITLE - by `info.title`"
+  - name: order
+    type: choice
+    values:
+    - ASC
+    - DESC
+    optional: true
+    description: Sort order
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /domains/{{owner}}
+    query:
+      limit: "{{limit}}"
+      order: "{{order}}"
+      page: "{{page}}"
+      sort: "{{sort}}"
+- key: get_domain_versions
+  name: Get a list of domain versions
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /domains/{{owner}}/{{domain}}
+- key: save_domain_definition
+  name: Create or update a domain
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: is_private
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Specifies whether the domain has to be private
+  - name: version
+    type: text
+    optional: true
+    description: >-
+      Domain version. If omitted, will be taken from the `info.version` field in the
+      definition.
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Force update
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domains/{{owner}}/{{domain}}
+    query:
+      force: "{{force}}"
+      isPrivate: "{{is_private}}"
+      version: "{{version}}"
+    body: "{{body}}"
+- key: delete_domain
+  name: Delete a domain
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If this domain is referenced from other APIs and domains, this parameter must
+      be `true`. Otherwise, the request will be rejected with status code 424.
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /domains/{{owner}}/{{domain}}
+    query:
+      force: "{{force}}"
+- key: rename_domain
+  name: Rename a domain
+  description: >-
+    The new name must follow the [naming
+    rules](https://support.smartbear.com/swaggerhub/docs/apis/creating-api.html).
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  - name: new_name
+    type: text
+    description: New name
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If this domain is referenced from other APIs and domains, this parameter must
+      be true. Otherwise, the request will be rejected with status code 424.
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domains/{{owner}}/{{domain}}/rename
+    query:
+      force: "{{force}}"
+      newName: "{{new_name}}"
+- key: get_domain_default_version
+  name: Get the default version of a domain
+  description: >-
+    This operation returns the version identifier, such as `1.0.0`. To get the
+    definition itself, use `GET /domains/{owner}/{domain}/{version}`.
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /domains/{{owner}}/{{domain}}/settings/default
+- key: set_domain_default_version
+  name: Set the default version for a domain
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier (case-insensitive)
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /domains/{{owner}}/{{domain}}/settings/default
+    body:
+      version: "{{version}}"
+- key: get_domain_definition
+  name: Get the OpenAPI definition of the specified domain version
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /domains/{{owner}}/{{domain}}/{{version}}
+- key: delete_domain_version
+  name: Delete a domain version
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If this domain version is referenced from other APIs and domains, this
+      parameter must be `true`. Otherwise, the request will be rejected with status code 424.
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /domains/{{owner}}/{{domain}}/{{version}}
+    query:
+      force: "{{force}}"
+- key: clone_domain
+  name: Create a new domain version
+  description: Use this operation to clone an existing domain version as a new version.
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  - name: version
+    type: text
+    description: The version to clone (case-sensitive)
+  - name: body
+    type: json
+    description: "JSON body. Required: version. Optional: private."
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domains/{{owner}}/{{domain}}/{{version}}/clone
+    body: "{{body}}"
+- key: get_domain_comments_v2
+  name: Get comments for the specified domain version
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /domains/{{owner}}/{{domain}}/{{version}}/comments
+- key: add_domain_comment_v2
+  name: Add a new comment (add_domain_comment_v2)
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: body, position. Optional: replies."
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domains/{{owner}}/{{domain}}/{{version}}/comments
+    body: "{{body}}"
+- key: update_domain_comments_v2
+  name: Bulk update comments (update_domain_comments_v2)
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: addComment, addReply, deleteComment, deleteReply, updateComment, updateReply, updateStatus."
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domains/{{owner}}/{{domain}}/{{version}}/comments/batch
+    body: "{{body}}"
+- key: update_domain_comment_v2
+  name: Update a comment (update_domain_comment_v2)
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: comment
+    type: text
+    description: Comment identifier
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: body, position."
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /domains/{{owner}}/{{domain}}/{{version}}/comments/{{comment}}
+    body: "{{body}}"
+- key: delete_domain_comment_v2
+  name: Delete a comment (delete_domain_comment_v2)
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: comment
+    type: text
+    description: Comment identifier
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /domains/{{owner}}/{{domain}}/{{version}}/comments/{{comment}}
+- key: add_domain_comment_reply_v2
+  name: Reply to a comment (add_domain_comment_reply_v2)
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: comment
+    type: text
+    description: Comment identifier
+  - name: body
+    type: text
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domains/{{owner}}/{{domain}}/{{version}}/comments/{{comment}}/replies
+    body:
+      body: "{{body}}"
+- key: update_domain_comment_reply_v2
+  name: Update a comment reply (update_domain_comment_reply_v2)
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: comment
+    type: text
+    description: Comment identifier
+  - name: reply
+    type: text
+    description: Reply identifier
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: body."
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /domains/{{owner}}/{{domain}}/{{version}}/comments/{{comment}}/replies/{{reply}}
+    body: "{{body}}"
+- key: delete_domain_comment_reply_v2
+  name: Delete a comment reply (delete_domain_comment_reply_v2)
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: comment
+    type: text
+    description: Comment identifier
+  - name: reply
+    type: text
+    description: Reply identifier
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /domains/{{owner}}/{{domain}}/{{version}}/comments/{{comment}}/replies/{{reply}}
+- key: set_domain_comment_status_v2
+  name: Resolve or reopen a comment (set_domain_comment_status_v2)
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: comment
+    type: text
+    description: Comment identifier
+  - name: status
+    type: choice
+    values:
+    - OPEN
+    - RESOLVED
+    description: Comment status
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /domains/{{owner}}/{{domain}}/{{version}}/comments/{{comment}}/status/{{status}}
+- key: get_domain_json_definition
+  name: Get the OpenAPI definition for the specified domain version in JSON format
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /domains/{{owner}}/{{domain}}/{{version}}/domain.json
+- key: fork_domain
+  name: Fork a domain
+  description: >-
+    Creates a
+    [fork](https://support.smartbear.com/swaggerhub/docs/apis/forking-api.html) of the specified domain definition and version. The fork can be created as
+    a new domain, or as a new version in another existing domain.
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: name, owner, version. Optional: private, project."
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /domains/{{owner}}/{{domain}}/{{version}}/fork
+    body: "{{body}}"
+- key: get_domain_lifecycle_settings
+  name: Get the published status for the specified domain and version
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /domains/{{owner}}/{{domain}}/{{version}}/settings/lifecycle
+- key: set_domain_lifecycle_settings
+  name: Publish or unpublish a domain version
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: published."
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      To publish a domain that references other _unpublished_ domains, this parameter
+      must be `true`. Otherwise, the request will be rejected with status code 424.
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /domains/{{owner}}/{{domain}}/{{version}}/settings/lifecycle
+    query:
+      force: "{{force}}"
+    body: "{{body}}"
+- key: get_domain_private_settings
+  name: Get the visibility (public or private) of a domain version
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /domains/{{owner}}/{{domain}}/{{version}}/settings/private
+- key: set_domain_private_settings
+  name: Set the visibility (public or private) of a domain version
+  params:
+  - name: owner
+    type: text
+    description: Domain owner (organization or user, case-sensitive)
+  - name: domain
+    type: text
+    description: Domain name (case-sensitive)
+  - name: version
+    type: text
+    description: Version identifier
+  - name: private
+    type: json
+    description: Whether the definition version is private (`true`) or public (`false`)
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      To change the visibility from _public_ to _private_ in case this domain is
+      referenced from other _public_ definitions, this parameter must be `true`. Otherwise,
+      the request will be rejected with status code 424.
+  folder: SwaggerHub Registry API/Domains
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /domains/{{owner}}/{{domain}}/{{version}}/settings/private
+    query:
+      force: "{{force}}"
+    body:
+      private: "{{private}}"
+- key: get_user_projects
+  name: Get all projects that a user has access to
+  description: >-
+    Returns all projects that the authenticating user has access to. Organization
+    owners get a list of all projects in owned organizations. Other members get a list
+    of just the projects they are member of.
+  params:
+  - name: name_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return the project information excluding APIs and domains
+  - name: page
+    type: integer
+    optional: true
+    description: Page to return
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results per page (1 .. 100)
+  - name: sort
+    type: choice
+    values:
+    - NAME
+    - OWNER
+    optional: true
+    description: "Sort criteria or result set: * NAME * OWNER"
+  - name: order
+    type: choice
+    values:
+    - ASC
+    - DESC
+    optional: true
+    description: Sort order
+  folder: SwaggerHub Registry API/Projects
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /projects
+    query:
+      limit: "{{limit}}"
+      nameOnly: "{{name_only}}"
+      order: "{{order}}"
+      page: "{{page}}"
+      sort: "{{sort}}"
+  records: /projects
+- key: get_org_projects_v2
+  name: Get all projects of an organization
+  params:
+  - name: owner
+    type: text
+    description: Organization name (case-sensitive)
+  - name: name_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return the project information excluding APIs and domains
+  - name: page
+    type: integer
+    optional: true
+    description: Page to return
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results per page (1 .. 100)
+  - name: order
+    type: choice
+    values:
+    - ASC
+    - DESC
+    optional: true
+    description: Sort order
+  folder: SwaggerHub Registry API/Projects
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{owner}}
+    query:
+      limit: "{{limit}}"
+      nameOnly: "{{name_only}}"
+      order: "{{order}}"
+      page: "{{page}}"
+- key: create_project
+  name: Create a project in an organization
+  params:
+  - name: owner
+    type: text
+    description: Organization name (case-sensitive)
+  - name: body
+    type: json
+    description: "JSON body. Optional: apis, description, domains, name."
+  folder: SwaggerHub Registry API/Projects
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{owner}}
+    body: "{{body}}"
+- key: get_project_v2
+  name: Get project information
+  params:
+  - name: owner
+    type: text
+    description: Organization name (case-sensitive)
+  - name: project_id
+    type: text
+    description: Project name (case-sensitive)
+  folder: SwaggerHub Registry API/Projects
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{owner}}/{{project_id}}
+- key: save_project_v2
+  name: Update a project
+  description: >-
+    Use this operation to update an existing project, for example, add or remove
+    APIs, or change the project description.
+  params:
+  - name: owner
+    type: text
+    description: Organization name (case-sensitive)
+  - name: project_id
+    type: text
+    description: Project name (case-sensitive)
+  - name: body
+    type: json
+    description: "JSON body. Optional: apis, description, domains, name."
+  folder: SwaggerHub Registry API/Projects
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{owner}}/{{project_id}}
+    body: "{{body}}"
+- key: delete_project_v2
+  name: Delete a project
+  params:
+  - name: owner
+    type: text
+    description: Organization name (case-sensitive)
+  - name: project_id
+    type: text
+    description: Project name (case-sensitive)
+  folder: SwaggerHub Registry API/Projects
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{owner}}/{{project_id}}
+- key: get_project_members_v2
+  name: Get project members
+  params:
+  - name: owner
+    type: text
+    description: Organization name (case-sensitive)
+  - name: project_id
+    type: text
+    description: Project name (case-sensitive)
+  folder: SwaggerHub Registry API/Projects
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{owner}}/{{project_id}}/members
+  records: /members
+- key: update_project_members_v2
+  name: Update a project's members list
+  description: >-
+    When updating a project, the `members` list _replaces_ the existing one. This
+    means that to add new members to a project, you need to send the `members` list
+    containing both the existing and new members.
+  params:
+  - name: owner
+    type: text
+    description: Organization name (case-sensitive)
+  - name: project_id
+    type: text
+    description: Project name (case-sensitive)
+  - name: body
+    type: json
+    description: "JSON body. Optional: members."
+  folder: SwaggerHub Registry API/Projects
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{owner}}/{{project_id}}/members
+    body: "{{body}}"
+- key: add_spec_to_project_v2
+  name: Add an API or domain to a project
+  description: Use this operation to add a single API or domain to the specified project.
+  params:
+  - name: owner
+    type: text
+    description: Organization name (case-sensitive)
+  - name: project_id
+    type: text
+    description: Project name (case-sensitive)
+  - name: spec_type
+    type: choice
+    values:
+    - apis
+    - domains
+    description: Definition type - `apis` or `domains`.
+  - name: name
+    type: text
+    description: >-
+      The name of an API or domain that you want to add to the project.
+      Case-sensitive.
+  folder: SwaggerHub Registry API/Projects
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{owner}}/{{project_id}}/{{spec_type}}/{{name}}
+- key: search_apis_and_domains
+  name: >-
+    Retrieve a list of currently defined APIs, domains, and templates in APIs.json
+    format
+  params:
+  - name: spec_type
+    type: choice
+    values:
+    - API
+    - DOMAIN
+    - TEMPLATE
+    - ANY
+    optional: true
+    description: "Type of definitions to search: * API - APIs only * DOMAIN - domains only * TEMPLATE - templates only * ANY - APIs, domains, and templates"
+  - name: visibility
+    type: choice
+    values:
+    - PUBLIC
+    - PRIVATE
+    - ANY
+    optional: true
+    description: "The visibility of a definition in SwaggerHub: * PUBLIC - can be viewed by anyone * PRIVATE - can only be viewed by you or your organization and those that you are collaborating with or have shared it with * ANY - either PUBLIC or PRIVATE"
+  - name: state
+    type: choice
+    values:
+    - ALL
+    - PUBLISHED
+    - UNPUBLISHED
+    optional: true
+    description: "Matches against published state of the spec: * UNPUBLISHED - spec is a draft, a work in progress * PUBLISHED - spec is a stable version ready for consuming from client applications * ANY - either PUBLISHED or UNPUBLISHED"
+  - name: owner
+    type: text
+    optional: true
+    description: API or domain owner. Can be username or organization name. Case-sensitive.
+  - name: query
+    type: text
+    optional: true
+    description: Free text query to match
+  - name: page
+    type: integer
+    optional: true
+    description: Page to return
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results per page (1 .. 100)
+  - name: sort
+    type: choice
+    values:
+    - NAME
+    - UPDATED
+    - CREATED
+    - OWNER
+    - BEST_MATCH
+    - TITLE
+    optional: true
+    description: "Sort criteria of result set: * NAME * UPDATED * CREATED * OWNER * BEST_MATCH - by relevance * TITLE - by `info.title`"
+  - name: order
+    type: choice
+    values:
+    - ASC
+    - DESC
+    optional: true
+    description: Sort order
+  folder: SwaggerHub Registry API/APIs
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /specs
+    query:
+      limit: "{{limit}}"
+      order: "{{order}}"
+      owner: "{{owner}}"
+      page: "{{page}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+      specType: "{{spec_type}}"
+      state: "{{state}}"
+      visibility: "{{visibility}}"
+  records: /apis
+- key: get_templates
+  name: Retrieve a list of templates for an owner
+  params:
+  - name: owner
+    type: text
+    optional: true
+    description: Owner name
+  folder: SwaggerHub Registry API/Templates
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /templates
+    query:
+      owner: "{{owner}}"
+- key: get_template_versions
+  name: >-
+    Retrieve an APIs.json listing for all template versions for an owner and
+    template
+  params:
+  - name: owner
+    type: text
+    description: API, domain, or template owner identifier (case-sensitive)
+  - name: template_id
+    type: text
+    description: Template identifier
+  folder: SwaggerHub Registry API/Templates
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /templates/{{owner}}/{{template_id}}
+- key: save_template_definition
+  name: Create or update a template
+  description: >-
+    Saves the provided template definition; the owner must match the token owner.
+    The version will be extracted from the template definitions itself.
+  params:
+  - name: owner
+    type: text
+    description: API, domain, or template owner identifier (case-sensitive)
+  - name: template_id
+    type: text
+    description: Template identifier
+  - name: body
+    type: json
+    description: JSON body.
+  - name: is_private
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Defines whether the API or template has to be private
+  - name: version
+    type: text
+    optional: true
+    description: >-
+      Template version to create or update. If omitted, the version will be taken
+      from the `info.version` field in the definition.
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Force update
+  - name: project_name
+    type: text
+    optional: true
+    description: The project to add the API, domain, or template to
+  folder: SwaggerHub Registry API/Templates
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/{{owner}}/{{template_id}}
+    query:
+      force: "{{force}}"
+      isPrivate: "{{is_private}}"
+      projectName: "{{project_name}}"
+      version: "{{version}}"
+    body: "{{body}}"
+- key: delete_template
+  name: Delete a template
+  params:
+  - name: owner
+    type: text
+    description: API, domain, or template owner identifier (case-sensitive)
+  - name: template_id
+    type: text
+    description: Template identifier
+  folder: SwaggerHub Registry API/Templates
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /templates/{{owner}}/{{template_id}}
+- key: rename_template
+  name: Rename a template
+  params:
+  - name: owner
+    type: text
+    description: API, domain, or template owner identifier (case-sensitive)
+  - name: template_id
+    type: text
+    description: Template identifier
+  - name: new_name
+    type: text
+    description: New name
+  folder: SwaggerHub Registry API/Templates
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/{{owner}}/{{template_id}}/rename
+    query:
+      newName: "{{new_name}}"
+- key: get_template_definition
+  name: Retrieve a template definition
+  params:
+  - name: owner
+    type: text
+    description: API, domain, or template owner identifier (case-sensitive)
+  - name: template_id
+    type: text
+    description: Template identifier
+  - name: version
+    type: text
+    description: Version identifier
+  - name: flatten
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `true`, it creates models from inline schemas in OpenAPI definition.
+      AsyncAPI definitions cannot be flattened.
+  folder: SwaggerHub Registry API/Templates
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /templates/{{owner}}/{{template_id}}/{{version}}
+    query:
+      flatten: "{{flatten}}"
+- key: delete_template_version
+  name: Delete a particular version of a template
+  params:
+  - name: owner
+    type: text
+    description: API, domain, or template owner identifier (case-sensitive)
+  - name: template_id
+    type: text
+    description: Template identifier
+  - name: version
+    type: text
+    description: Version identifier
+  folder: SwaggerHub Registry API/Templates
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /templates/{{owner}}/{{template_id}}/{{version}}
+- key: get_template_comments
+  name: Return the list of comments for a template
+  params:
+  - name: owner
+    type: text
+    description: API, domain, or template owner identifier (case-sensitive)
+  - name: template_id
+    type: text
+    description: Template identifier
+  - name: version
+    type: text
+    description: Version identifier
+  folder: SwaggerHub Registry API/Templates
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /templates/{{owner}}/{{template_id}}/{{version}}/comments
+- key: update_template_comments
+  name: Update the list of comments for a template
+  params:
+  - name: owner
+    type: text
+    description: API, domain, or template owner identifier (case-sensitive)
+  - name: template_id
+    type: text
+    description: Template identifier
+  - name: version
+    type: text
+    description: Version identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: addComment, addReply, deleteComment, deleteReply, updateComment, updateReply, updateStatus."
+  folder: SwaggerHub Registry API/Templates
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/{{owner}}/{{template_id}}/{{version}}/comments/batch
+    body: "{{body}}"
+- key: fork_template
+  name: Create a fork for a template
+  params:
+  - name: owner
+    type: text
+    description: API, domain, or template owner identifier (case-sensitive)
+  - name: template_id
+    type: text
+    description: Template identifier
+  - name: version
+    type: text
+    description: Version identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: name, owner, version. Optional: private, project."
+  folder: SwaggerHub Registry API/Templates
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/{{owner}}/{{template_id}}/{{version}}/fork
+    body: "{{body}}"
+- key: get_template_lifecycle_settings
+  name: Retrieve lifecycle settings for a template
+  params:
+  - name: owner
+    type: text
+    description: API, domain, or template owner identifier (case-sensitive)
+  - name: template_id
+    type: text
+    description: Template identifier
+  - name: version
+    type: text
+    description: Version identifier
+  folder: SwaggerHub Registry API/Templates
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /templates/{{owner}}/{{template_id}}/{{version}}/settings/lifecycle
+- key: set_template_lifecycle_settings
+  name: Update lifecycle settings for a template
+  params:
+  - name: owner
+    type: text
+    description: API, domain, or template owner identifier (case-sensitive)
+  - name: template_id
+    type: text
+    description: Template identifier
+  - name: version
+    type: text
+    description: Version identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: published."
+  - name: force
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Force update
+  folder: SwaggerHub Registry API/Templates
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /templates/{{owner}}/{{template_id}}/{{version}}/settings/lifecycle
+    query:
+      force: "{{force}}"
+    body: "{{body}}"
+- key: get_template_private_settings
+  name: Retrieve visibility settings for a template
+  params:
+  - name: owner
+    type: text
+    description: API, domain, or template owner identifier (case-sensitive)
+  - name: template_id
+    type: text
+    description: Template identifier
+  - name: version
+    type: text
+    description: Version identifier
+  folder: SwaggerHub Registry API/Templates
+  connector: swaggerhub_com
+  kind: http
+  request:
+    method: get
+    path: /templates/{{owner}}/{{template_id}}/{{version}}/settings/private
+- key: set_template_private_settings
+  name: Update visibility settings for a template
+  params:
+  - name: owner
+    type: text
+    description: API, domain, or template owner identifier (case-sensitive)
+  - name: template_id
+    type: text
+    description: Template identifier
+  - name: version
+    type: text
+    description: Version identifier
+  - name: private
+    type: json
+    description: Whether the definition version is private (`true`) or public (`false`)
+  folder: SwaggerHub Registry API/Templates
+  connector: swaggerhub_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /templates/{{owner}}/{{template_id}}/{{version}}/settings/private
+    body:
+      private: "{{private}}"

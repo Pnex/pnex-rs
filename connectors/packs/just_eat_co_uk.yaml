@@ -1,0 +1,2043 @@
+key: just_eat_co_uk
+name: just-eat.co.uk
+version: "0.1.0"
+connectors:
+- name: just_eat_co_uk
+  kind: rest
+  host: uk.api.just-eat.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: post_acceptance_requested
+  name: Acceptance requested
+  description: >-
+    This webhook will be invoked whenever acceptance has been requested for the
+    order.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Currency, Customer, CustomerNotes, FriendlyOrderReference, Fulfilment, IsTest, Items, OrderId, Payment, PlacedDate, PriceBreakdown, Restaurant, Restrictions, TotalPrice."
+  folder: Just Eat UK/Order Acceptance Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /acceptance-requested
+    body: "{{body}}"
+- key: put_attempted_delivery_query_resolved
+  name: Attempted delivery query resolved
+  description: >-
+    This webhook will be invoked whenever an attempted delivery query has been
+    resolved.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: OrderId, Resolution, Tenant."
+  folder: Just Eat UK/Attempted Delivery Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /attempted-delivery-query-resolved
+    body: "{{body}}"
+- key: get_checkout_tenant_checkout_id
+  name: Get Checkout
+  description: "Get the details required to fulfil an order, which includes: - The restaurant selling the items to be purchased - The customer making the purchase - How, where and when the items will be received by the customer - Instructions about the order"
+  params:
+  - name: tenant
+    type: text
+    description: A two-character country code.
+  - name: checkout_id
+    type: text
+    description: A unique identifier for a checkout. This is currently a Basket Id.
+  folder: Just Eat UK/Checkout
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /checkout/{{tenant}}/{{checkout_id}}
+- key: patch_checkout_tenant_checkout_id
+  name: Update Checkout
+  description: "Update the details required to fulfil an order, which includes: - The customer making the purchase - Where and when the items will be received by the customer - Instructions about the order"
+  params:
+  - name: tenant
+    type: text
+    description: A two-character country code.
+  - name: checkout_id
+    type: text
+    description: A unique identifier for a checkout. This is currently a Basket Id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: customer, fulfilment, notes."
+  folder: Just Eat UK/Checkout
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /checkout/{{tenant}}/{{checkout_id}}
+    body: "{{body}}"
+- key: get_checkout_tenant_checkout_id_fulfilment_availabletimes
+  name: Get Available Fulfilment Times
+  description: Gets a collection of times for when an order can be fulfilled.
+  params:
+  - name: tenant
+    type: text
+    description: A two-character country code.
+  - name: checkout_id
+    type: text
+    description: A unique identifier for a checkout. This is currently a Basket Id.
+  folder: Just Eat UK/Checkout
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /checkout/{{tenant}}/{{checkout_id}}/fulfilment/availabletimes
+  records: /times
+- key: post_consumers_tenant
+  name: Create consumer
+  description: Creates a consumer for the given tenant.
+  params:
+  - name: tenant
+    type: text
+    description: >-
+      The identifier for the tenant. The only supported tenants are `uk`, `au` and
+      `nz`
+  - name: body
+    type: json
+    description: "JSON body. Required: emailAddress, firstName, lastName. Optional: marketingPreferences, password, registrationSource."
+  folder: Just Eat UK/Consumers
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /consumers/{{tenant}}
+    body: "{{body}}"
+- key: get_consumers_tenant_me_communication_preferences
+  name: Get communication preferences
+  description: Get all communication preferences for a given consumer.
+  params:
+  - name: tenant
+    type: text
+    description: Request tenant.
+  folder: Just Eat UK/Consumers
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /consumers/{{tenant}}/me/communication-preferences
+- key: get_consumers_tenant_me_communication_preferences_type
+  name: Get channel subscriptions for a given consumer's communication preference type
+  description: Get channel subscriptions for a given consumer's communication preference type
+  params:
+  - name: tenant
+    type: text
+    description: Request tenant.
+  - name: type
+    type: choice
+    values:
+    - marketing
+    description: The type of communication preferences.
+  folder: Just Eat UK/Consumers
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /consumers/{{tenant}}/me/communication-preferences/{{type}}
+- key: put_consumers_tenant_me_communication_preferences_type
+  name: >-
+    Set only the channel subscriptions for a given consumer's communication
+    preference type
+  description: >-
+    Set only the channel subscriptions for a given consumer's communication
+    preference type. E.g., An empty list of subscribed Channels implies unsubscribe from all
+    channels.
+  params:
+  - name: tenant
+    type: text
+    description: Request tenant.
+  - name: type
+    type: choice
+    values:
+    - marketing
+    description: The type of communication preferences.
+  - name: body
+    type: json
+    description: "JSON body. Optional: subscribedChannels."
+  folder: Just Eat UK/Consumers
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /consumers/{{tenant}}/me/communication-preferences/{{type}}
+    body: "{{body}}"
+- key: post_consumers_tenant_me_communication_preferences_type_subscrib
+  name: Subscribe to a specific communication preference channel
+  description: Subscribe to a specific communication preference channel.
+  params:
+  - name: tenant
+    type: text
+    description: Request tenant.
+  - name: type
+    type: choice
+    values:
+    - marketing
+    description: The type of communication preferences.
+  - name: channel
+    type: choice
+    values:
+    - email
+    - sms
+    - push
+    description: The channel.
+  folder: Just Eat UK/Consumers
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /consumers/{{tenant}}/me/communication-preferences/{{type}}/subscribedChannels/{{channel}}
+- key: delete_consumers_tenant_me_communication_preferences_type_subscr
+  name: Remove subscription of a specific communication preference channel
+  description: Remove subscription of a specific communication preference channel.
+  params:
+  - name: tenant
+    type: text
+    description: Request tenant.
+  - name: type
+    type: choice
+    values:
+    - marketing
+    description: The type of communication preference.
+  - name: channel
+    type: text
+    description: The channel.
+  folder: Just Eat UK/Consumers
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /consumers/{{tenant}}/me/communication-preferences/{{type}}/subscribedChannels/{{channel}}
+- key: put_delivery_failed
+  name: Delivery Attempt Failed
+  description: >-
+    This webhook will be invoked whenever an attempted delivery event is created
+    from the device.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: OrderId, Reason, RestaurantId, Tenant."
+  folder: Just Eat UK/Attempted Delivery Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /delivery-failed
+    body: "{{body}}"
+- key: get_delivery_fees_tenant
+  name: Get restaurant delivery fees
+  description: >-
+    Retrieve delivery fees for many restaurants. Returns fees and minimum order
+    values required for delivery orders.
+  params:
+  - name: tenant
+    type: text
+    description: Tenant containing the restaurants.
+  - name: restaurant_ids
+    type: text
+    description: Restaurant IDs which fees are requested for. e.g. `?restaurantIds=1,2,3,4`
+  - name: delivery_time
+    type: timestamp
+    description: Delivery date/time when fees are required (ISO8601 format).
+  - name: zone
+    type: text
+    optional: true
+    description: >-
+      Postcode or other location name identifying the location to which delivery is
+      required. For use when precise location is not available. This will be removed in
+      future in favour of location.
+  - name: latlong
+    type: text
+    optional: true
+    description: >-
+      Point to which delivery is required (latitude, longitude). Supply this where
+      possible as support for zone-only based lookups will be removed in future.
+  folder: Just Eat UK/DeliveryFee
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /delivery-fees/{{tenant}}
+    query:
+      deliveryTime: "{{delivery_time}}"
+      latlong: "{{latlong}}"
+      restaurantIds: "{{restaurant_ids}}"
+      zone: "{{zone}}"
+- key: get_delivery_estimate
+  name: Get delivery estimate
+  description: Get delivery estimate
+  params:
+  - name: restaurant_reference
+    type: text
+    description: The reference of the restaurant to estimate the delivery time from.
+  - name: to_lat
+    type: text
+    optional: true
+    description: The latitude of the position to estimate the delivery time to.
+  - name: to_lon
+    type: text
+    optional: true
+    description: The longitude of the position to estimate the delivery time to.
+  - name: to_postcode
+    type: text
+    optional: true
+    description: The postcode to estimate the delivery time to.
+  folder: Just Eat UK/Order Delivery API
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /delivery/estimate
+    query:
+      restaurantReference: "{{restaurant_reference}}"
+      toLat: "{{to_lat}}"
+      toLon: "{{to_lon}}"
+      toPostcode: "{{to_postcode}}"
+- key: get_delivery_pools
+  name: Get your delivery pools
+  description: >-
+    A delivery pool is a named group of drivers which deliver food for a set of
+    restaurants.
+  folder: Just Eat UK/Delivery Pools API
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /delivery/pools
+- key: post_delivery_pools
+  name: Create a new delivery pool
+  description: >-
+    A delivery pool is a named group of drivers which deliver food for a set of
+    restaurants.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: restaurants."
+  folder: Just Eat UK/Delivery Pools API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /delivery/pools
+    body: "{{body}}"
+- key: get_delivery_pools_delivery_pool_id
+  name: Get an individual delivery pool
+  description: >-
+    A delivery pool is a named group of drivers which deliver food for a set of
+    restaurants.
+  params:
+  - name: delivery_pool_id
+    type: text
+    description: Identifier for the pool
+  folder: Just Eat UK/Delivery Pools API
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /delivery/pools/{{delivery_pool_id}}
+- key: put_delivery_pools_delivery_pool_id
+  name: Replace an existing delivery pool
+  description: Replace an existing delivery pool changing all of its properties
+  params:
+  - name: delivery_pool_id
+    type: text
+    description: Identifier for the pool
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: restaurants."
+  folder: Just Eat UK/Delivery Pools API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /delivery/pools/{{delivery_pool_id}}
+    body: "{{body}}"
+- key: patch_delivery_pools_delivery_pool_id
+  name: Modify a delivery pool
+  description: Modify a delivery pool, changing its name, restaurants or both
+  params:
+  - name: delivery_pool_id
+    type: text
+    description: Identifier for the pool
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, restaurants."
+  folder: Just Eat UK/Delivery Pools API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /delivery/pools/{{delivery_pool_id}}
+    body: "{{body}}"
+- key: delete_delivery_pools_delivery_pool_id
+  name: Delete a delivery pool
+  description: The restaurants will no longer be associated with the pool.
+  params:
+  - name: delivery_pool_id
+    type: text
+    description: Identifier for the pool
+  folder: Just Eat UK/Delivery Pools API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /delivery/pools/{{delivery_pool_id}}
+- key: get_delivery_pools_delivery_pool_id_availability_relative
+  name: Get availability for pickup
+  description: >-
+    Get the current amount of time it will take a driver to collect a new order
+    from a restaurant in the pool.
+  params:
+  - name: delivery_pool_id
+    type: text
+    description: Identifier for the pool
+  folder: Just Eat UK/Delivery Pools API
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /delivery/pools/{{delivery_pool_id}}/availability/relative
+- key: put_delivery_pools_delivery_pool_id_availability_relative
+  name: Set availability for pickup
+  description: >-
+    Set the average amount of time it will take a driver to collect a new order
+    from a restaurant in the pool.
+  params:
+  - name: delivery_pool_id
+    type: text
+    description: Identifier for the pool
+  - name: body
+    type: json
+    description: "JSON body. Optional: bestGuess."
+  folder: Just Eat UK/Delivery Pools API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /delivery/pools/{{delivery_pool_id}}/availability/relative
+    body: "{{body}}"
+- key: put_delivery_pools_delivery_pool_id_hours
+  name: Set the delivery pools daily start and end times
+  description: >-
+    Set the daily start and end times for a pool or set closed flag if the pool
+    does not operate on that day. Start and end times for all days must be provided.
+    Though the API accepts array of start and end times for each day, multiple start and
+    end time for a day are not accepted. If the end time for a day is equal to or
+    before start time, end time will be considered as time for the next day.
+  params:
+  - name: delivery_pool_id
+    type: text
+    description: Identifier for the pool
+  - name: friday
+    type: json
+  - name: monday
+    type: json
+  - name: saturday
+    type: json
+  - name: sunday
+    type: json
+  - name: thursday
+    type: json
+  - name: tuesday
+    type: json
+  - name: wednesday
+    type: json
+  folder: Just Eat UK/Delivery Pools API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /delivery/pools/{{delivery_pool_id}}/hours
+    body:
+      friday: "{{friday}}"
+      monday: "{{monday}}"
+      saturday: "{{saturday}}"
+      sunday: "{{sunday}}"
+      thursday: "{{thursday}}"
+      tuesday: "{{tuesday}}"
+      wednesday: "{{wednesday}}"
+- key: put_delivery_pools_delivery_pool_id_restaurants
+  name: Add restaurants to an existing delivery pool
+  description: Add additional restaurants to a delivery pool
+  params:
+  - name: delivery_pool_id
+    type: text
+    description: Identifier for the pool
+  folder: Just Eat UK/Delivery Pools API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /delivery/pools/{{delivery_pool_id}}/restaurants
+- key: delete_delivery_pools_delivery_pool_id_restaurants
+  name: Remove restaurants from a delivery pool
+  description: Remove restaurants from a delivery pool
+  params:
+  - name: delivery_pool_id
+    type: text
+    description: Identifier for the pool
+  - name: body
+    type: json
+    description: "JSON body. Optional: restaurants."
+  folder: Just Eat UK/Delivery Pools API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /delivery/pools/{{delivery_pool_id}}/restaurants
+    body: "{{body}}"
+- key: put_driver_assigned_to_delivery
+  name: Driver Assigned to Delivery
+  description: Driver Assigned to Delivery
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: DriverContactNumber, DriverName, EstimatedDeliveryTime, EstimatedPickupTime, Event, OrderId, TimeStamp."
+  folder: Just Eat UK/Order Delivery Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /driver-assigned-to-delivery
+    body: "{{body}}"
+- key: put_driver_at_delivery_address
+  name: Driver at delivery address
+  description: Driver at delivery address
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: DriverContactNumber, DriverName, EstimatedDeliveryTime, EstimatedPickupTime, Event, OrderId, TimeStamp."
+  folder: Just Eat UK/Order Delivery Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /driver-at-delivery-address
+    body: "{{body}}"
+- key: put_driver_at_restaurant
+  name: Driver at restaurant
+  description: Driver at restaurant
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: DriverContactNumber, DriverName, EstimatedDeliveryTime, EstimatedPickupTime, Event, OrderId, TimeStamp."
+  folder: Just Eat UK/Order Delivery Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /driver-at-restaurant
+    body: "{{body}}"
+- key: put_driver_has_delivered_order
+  name: Driver has delivered order
+  description: Driver has delivered order
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: DriverContactNumber, DriverName, EstimatedDeliveryTime, EstimatedPickupTime, Event, OrderId, TimeStamp."
+  folder: Just Eat UK/Order Delivery Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /driver-has-delivered-order
+    body: "{{body}}"
+- key: put_driver_location
+  name: Driver Location
+  description: Driver Location
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Location, OrderId, TimeStamp."
+  folder: Just Eat UK/Order Delivery Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /driver-location
+    body: "{{body}}"
+- key: put_driver_on_their_way_to_delivery_address
+  name: Driver on their way to delivery address
+  description: Driver on their way to delivery address
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: DriverContactNumber, DriverName, EstimatedDeliveryTime, EstimatedPickupTime, Event, OrderId, TimeStamp."
+  folder: Just Eat UK/Order Delivery Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /driver-on-their-way-to-delivery-address
+    body: "{{body}}"
+- key: post_late_order_compensation_query
+  name: late order compensation query, restaurant response required
+  description: >-
+    This webhook will be invoked when a late order compensation query has been
+    raised and a restaurant response is required.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: compensationOptions, orderId, restaurantId, tenant."
+  folder: Just Eat UK/Consumer Queries Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /late-order-compensation-query
+    body: "{{body}}"
+- key: post_late_order_query
+  name: late order query, restaurant response required
+  description: >-
+    This webhook will be invoked when a late order query has been raised and a
+    restaurant response is required.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: orderId, restaurantId, tenant."
+  folder: Just Eat UK/Consumer Queries Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /late-order-query
+    body: "{{body}}"
+- key: post_menu_ingestion_complete
+  name: Menu ingestion complete
+  description: >-
+    Callback to confirm that an attempt to ingest a menu has completed either
+    successfully or unsuccessfully
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: correlationId, fault, restaurantId, result, tenant, timestamp."
+  folder: Just Eat UK/Restaurant Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /menu-ingestion-complete
+    body: "{{body}}"
+- key: post_order_accepted
+  name: Order accepted
+  description: This webhook will be invoked whenever the order was accepted.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AcceptedFor, Event, OrderId."
+  folder: Just Eat UK/Order Acceptance Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /order-accepted
+    body: "{{body}}"
+- key: post_order_cancelled
+  name: Order cancelled
+  description: This webhook will be invoked whenever the order was cancelled.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Event, OrderId, Reason."
+  folder: Just Eat UK/Order Acceptance Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /order-cancelled
+    body: "{{body}}"
+- key: post_order_eligible_for_restaurant_compensation
+  name: Order Eligible For Restaurant Compensation
+  description: >-
+    This webhook will be invoked for every cancelled order and it will inform if
+    the order is eligible for compensation.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: IsEligible, OrderId."
+  folder: Just Eat UK/RestaurantQueries Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /order-eligible-for-restaurant-compensation
+    body: "{{body}}"
+- key: put_order_is_ready_for_pickup
+  name: Order ready for pickup
+  description: >-
+    <p>The "Ready for pickup" event lets the delivery partner know that the food
+    has been cooked and is now ready for collection up from the restaurant.</p><p>When
+    this event is received, it is important that you let your driver know that the
+    order should now be collected from inside the restaurant. For example, this driver
+    notification could take the form of an in-app notification or an SMS
+    message.</p><p>This communication is needed to support restaurants who are unable to
+    accommodate drivers ins…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Event, Timestamp."
+  folder: Just Eat UK/Order Delivery Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /order-is-ready-for-pickup
+    body: "{{body}}"
+- key: post_order_ready_for_preparation_async
+  name: Order ready for preparation (async)
+  description: "This webhook will be invoked when we have determined that an order is ready for preparation. Upon receiving the request, you should perform any preparation-related activities, such as sending the order to the POS system / kitchen screen. **NOTE:** This version of the webhook is asynchronous, and we expect a response in two parts: 1. We expect an immediate `202` response from this webhook to denote that you have received the request; 2. Following that, we expect an [async callback](#section/Asyn…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Currency, Customer, CustomerNotes, Fulfilment, IsTest, Items, OrderId, Payment, PlacedDate, PriceBreakdown, Restaurant, TotalPrice."
+  folder: Just Eat UK/Order Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /order-ready-for-preparation-async
+    body: "{{body}}"
+- key: post_order_ready_for_preparation_sync
+  name: Order ready for preparation (sync)
+  description: >-
+    This webhook will be invoked when we have determined that an order is ready for
+    preparation. Upon receiving the request, you should perform any
+    preparation-related activities, such as sending the order to the POS system / kitchen screen.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Currency, Customer, CustomerNotes, Fulfilment, IsTest, Items, OrderId, Payment, PlacedDate, PriceBreakdown, Restaurant, TotalPrice."
+  folder: Just Eat UK/Order Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /order-ready-for-preparation-sync
+    body: "{{body}}"
+- key: post_order_rejected
+  name: Order rejected
+  description: This webhook will be invoked whenever the order was rejected.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Event, RejectedAt, RejectedBy, RejectedReason."
+  folder: Just Eat UK/Order Acceptance Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /order-rejected
+    body: "{{body}}"
+- key: put_order_requires_delivery_acceptance
+  name: Order requires delivery acceptance
+  description: >-
+    This webhook will be invoked when we have determined that an order is required
+    acceptance for delivery. Upon receiving the request, the order should be
+    scheduled for pickup by a courier/driver. We expect an immediate `201` response from this
+    webhook to denote that you have received the request.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Just Eat UK/Order Delivery Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /order-requires-delivery-acceptance
+    body: "{{body}}"
+- key: post_order_time_updated
+  name: Order time updated
+  description: >-
+    Callback to notify recipients that there has been a change to the restaurant
+    order times for a given day and service type
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: dayOfWeek, lowerBoundMinutes, restaurantId, serviceType, upperBoundMinutes."
+  folder: Just Eat UK/Restaurant Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /order-time-updated
+    body: "{{body}}"
+- key: post_orders
+  name: Create order
+  description: Create order
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Customer, Fulfilment, Items, OrderReference, Payment, Restaurant, TotalPrice. Optional: CustomerNotes, FriendlyOrderReference, IsTest."
+  folder: Just Eat UK/Order API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders
+    body: "{{body}}"
+- key: put_orders_deliverystate_driverlocation
+  name: Update current driver locations (bulk upload)
+  description: Current driver location (bulk upload)
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Just Eat UK/Order Delivery API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /orders/deliverystate/driverlocation
+    body: "{{body}}"
+- key: put_orders_order_id_accept
+  name: Accept order
+  description: >-
+    Call when an order has been accepted. An order can only be accepted if it
+    hasn't previously been accepted, rejected, cancelled or ignored
+  params:
+  - name: order_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: TimeAcceptedFor."
+  folder: Just Eat UK/Order Acceptance API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /orders/{{order_id}}/accept
+    body: "{{body}}"
+- key: put_orders_order_id_cancel
+  name: Cancel order
+  description: >-
+    Call when an order has been cancelled by Ops. Cancelling an order overrides any
+    previous accept/reject calls. This should not be used for restaurant rejection
+    but only from Ops involvement
+  params:
+  - name: order_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: Message."
+  folder: Just Eat UK/Order Acceptance API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /orders/{{order_id}}/cancel
+    body: "{{body}}"
+- key: post_orders_order_id_complete
+  name: Complete order
+  description: >-
+    Call when an order is complete. An order can only be marked as complete if it
+    hasn't already been marked as cancelled or complete.
+  params:
+  - name: order_id
+    type: text
+    description: The ID of the order to mark as complete
+  folder: Just Eat UK/Order Acceptance API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders/{{order_id}}/complete
+- key: put_orders_order_id_deliverystate_atdeliveryaddress
+  name: Update order with driver at delivery address details
+  description: >-
+    <p>The _at delivery address_ callback should be sent when the driver thinks
+    that they have arrived at the specified delivery address.</p><p>NB&semi; This
+    callback should be distinct from the delivered callback, as Just Eat use this callback
+    to understand how much time is spent locating the customer's address.</p>
+  params:
+  - name: order_id
+    type: text
+    description: Just Eat order identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: Location, TimeStampWithUtcOffset."
+  folder: Just Eat UK/Order Delivery API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /orders/{{order_id}}/deliverystate/atdeliveryaddress
+    body: "{{body}}"
+- key: put_orders_order_id_deliverystate_atrestaurant
+  name: Update order with driver at restaurant details
+  description: >-
+    The _at restaurant_ callback should be sent when the driver arrives at the
+    restaurant and is ready to collect the order.
+  params:
+  - name: order_id
+    type: text
+    description: Just Eat order identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: EtaAtDeliveryAddress, Location, TimeStampWithUtcOffset."
+  folder: Just Eat UK/Order Delivery API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /orders/{{order_id}}/deliverystate/atrestaurant
+    body: "{{body}}"
+- key: put_orders_order_id_deliverystate_atrestauranteta
+  name: Update the driver's estimated time to arrive at the Restaurant
+  description: >-
+    <p>In the UK, this endpoint updates the estimated arrival time at the
+    restaurant. This value can be overridden from other endpoints like <a
+    href="https://uk.api.just-eat.io/docs#tag/Order-Delivery-API/paths/~1orders~1{orderId}~1deliverystate~1driverlocation/put">Driver Locations</a> </p> <p> This endpoint should be used to set initial at restaurant ETAs prior to driver assignment where available. The earlier a delivery partner is able to provide an estimate of when the driver will arrive at the…
+  params:
+  - name: order_id
+    type: text
+    description: Just Eat order identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: bestGuess, estimatedAt."
+  folder: Just Eat UK/Order Delivery API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /orders/{{order_id}}/deliverystate/atrestauranteta
+    body: "{{body}}"
+- key: put_orders_order_id_deliverystate_delivered
+  name: Update order with delivered details
+  description: >-
+    The _delivered_ callback should be sent when the driver has handed the food to
+    the customer and completed the order.
+  params:
+  - name: order_id
+    type: text
+    description: Just Eat order identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: Location, TimeStampWithUtcOffset."
+  folder: Just Eat UK/Order Delivery API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /orders/{{order_id}}/deliverystate/delivered
+    body: "{{body}}"
+- key: put_orders_order_id_deliverystate_driverassigned
+  name: Update order with driver assigned details
+  description: >-
+    The _driver assigned_ callback should be sent when a driver is assigned to the
+    order. It should communicate important details about the driver - and also an
+    estimated time for the driver to arrive at the restaurant and delivery address.
+  params:
+  - name: order_id
+    type: text
+    description: Just Eat order identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: DriverContactNumber, DriverName, EtaAtDeliveryAddress, EtaAtRestaurant, Location, TimeStampWithUtcOffset, VehicleDetails."
+  folder: Just Eat UK/Order Delivery API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /orders/{{order_id}}/deliverystate/driverassigned
+    body: "{{body}}"
+- key: put_orders_order_id_deliverystate_driverlocation
+  name: Update the driver's current location
+  description: >-
+    <p>Just Eat requires all delivery partners to send regular driver location
+    callbacks, that record the GPS location of the drivers assigned to each
+    order</p><p>Partners should aim to supply this callback approximately every 10
+    seconds.</p><p>Please provide an up-to-date ETA for when the driver will reach the restaurant in
+    this request - this value is significant since it informs when a restaurant is
+    instructed to start preparing food - when the time remaining between current time
+    and the estimat…
+  params:
+  - name: order_id
+    type: text
+    description: Just Eat order identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: EtaAtDeliveryAddress, EtaAtRestaurant, Location, TimeStampWithUtcOffset."
+  folder: Just Eat UK/Order Delivery API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /orders/{{order_id}}/deliverystate/driverlocation
+    body: "{{body}}"
+- key: put_orders_order_id_deliverystate_driverunassigned
+  name: Update order with driver unassigned details
+  description: >-
+    The _driver unassigned_ callback should be sent when a driver is unassigned
+    from the order. It may details about the reason for cancelling the assignment, the
+    driver details, and any newer at restaurant and customer estimations.
+  params:
+  - name: order_id
+    type: text
+    description: Just Eat order identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: Comment, DriverContactNumber, DriverName, EtaAtDeliveryAddress, EtaAtRestaurant, Location:, Reason, TimeStampWithUtcOffset, UnassignedBy."
+  folder: Just Eat UK/Order Delivery API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /orders/{{order_id}}/deliverystate/driverunassigned
+    body: "{{body}}"
+- key: put_orders_order_id_deliverystate_onitsway
+  name: Update order with driver on its way details
+  description: >-
+    The _on its way_ callback should be sent when the driver departs the restaurant
+    with the customer's order. It should contain an ETA that records when the driver
+    expects to arrive at the customer's address.
+  params:
+  - name: order_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: EstimatedArrivalTime, Location, TimeStampWithUtcOffset."
+  folder: Just Eat UK/Order Delivery API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /orders/{{order_id}}/deliverystate/onitsway
+    body: "{{body}}"
+- key: put_orders_order_id_duedate
+  name: Update order ETA
+  description: "Use this to update the estimated time of arrival for an order (i.e. when you expect the customer to receive the food). NOTE: An initial estimate is given [upon acceptance](#/paths/~1orders~1{orderId}~1accept/put). This endpoint can be used to update that estimate."
+  params:
+  - name: order_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: DueDate."
+  folder: Just Eat UK/Order Acceptance API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /orders/{{order_id}}/duedate
+    body: "{{body}}"
+- key: put_orders_order_id_ignore
+  name: Ignore order
+  description: >-
+    Call when an order has been ignored by restaurant. An order can only be ignored
+    if it hasn't previously been accepted, rejected, cancelled or ignored
+  params:
+  - name: order_id
+    type: text
+  folder: Just Eat UK/Order Acceptance API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /orders/{{order_id}}/ignore
+- key: post_orders_order_id_readyforcollection
+  name: Mark order as ready for collection
+  description: >-
+    Call when a collection order is ready to be collected by the customer. An order
+    can only be marked as ready for collection if it is a collection order in the
+    accepted state.
+  params:
+  - name: order_id
+    type: text
+    description: The ID of the order to mark as ready for collection
+  folder: Just Eat UK/Order Acceptance API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders/{{order_id}}/readyforcollection
+- key: put_orders_order_id_reject
+  name: Reject order
+  description: >-
+    Call when an order has been rejected. An order can only be rejected if it
+    hasn't previously been accepted, rejected, cancelled or ignored
+  params:
+  - name: order_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: Message."
+  folder: Just Eat UK/Order Acceptance API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /orders/{{order_id}}/reject
+    body: "{{body}}"
+- key: post_orders_tenant_order_id_consumerqueries_lateorder_restaurant
+  name: Response to Late Order Update Request
+  description: >-
+    If a customer has requested an update on the status of a late order, a response
+    can be given by calling this endpoint.
+  params:
+  - name: tenant
+    type: text
+    description: Request tenant.
+  - name: order_id
+    type: text
+    description: Id for the order.
+  - name: body
+    type: json
+    description: "JSON body. Optional: additionalDeliveryTimeToAddMinutes, lateOrderStatus."
+  folder: Just Eat UK/ConsumerQueries
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders/{{tenant}}/{{order_id}}/consumerqueries/lateorder/restaurantresponse
+    body: "{{body}}"
+- key: post_orders_tenant_order_id_consumerqueries_lateordercompensatio
+  name: Update late order compensation request with Restaurant response
+  description: >-
+    If a customer has requested compensation for a late order, a restaurant
+    response is given by calling this endpoint.
+  params:
+  - name: tenant
+    type: text
+    description: Request tenant.
+  - name: order_id
+    type: text
+    description: Id for the order.
+  - name: body
+    type: json
+    description: "JSON body. Optional: acceptedAmount, isAccepted, orderId, rejectedReasonCode."
+  folder: Just Eat UK/ConsumerQueries
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /orders/{{tenant}}/{{order_id}}/consumerqueries/lateordercompensation/restaurantresponse
+    body: "{{body}}"
+- key: post_orders_tenant_order_id_restaurantqueries_compensation
+  name: Create Compensation requests
+  description: >-
+    When an order is cancelled the restaurant might be eligible for compensation,
+    this endpoint allows a request for compensation to be created.
+  params:
+  - name: tenant
+    type: text
+    description: Request tenant.
+  - name: order_id
+    type: text
+    description: Id for the order.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Comments, ReasonCode."
+  folder: Just Eat UK/RestaurantQueries
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders/{{tenant}}/{{order_id}}/restaurantqueries/compensation
+    body: "{{body}}"
+- key: put_redelivery_requested
+  name: Customer Requested Redelivery
+  description: >-
+    This webhook will be invoked whenever the customer responds to the attempted
+    delivery notification.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: Notes, OrderId, Tenant, Update."
+  folder: Just Eat UK/Order Acceptance Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /redelivery-requested
+    body: "{{body}}"
+- key: put_restaurant_offline_status
+  name: Restaurant Offline Status
+  description: >-
+    Callback to notify that a restaurant has been taken offline through an active
+    Restaurant Event or there's been a change in whether the restaurant can override a
+    previous offline status.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AllowRestaurantOverride, IsOffline, RestaurantId, Tenant."
+  folder: Just Eat UK/Restaurant Events Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /restaurant-offline-status
+    body: "{{body}}"
+- key: put_restaurant_online_status
+  name: Restaurant Online Status
+  description: >-
+    Callback to notify that a restaurant is now able to come back online as there
+    are no longer any active offline Restaurant Events
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: AllowRestaurantOverride, IsOffline, RestaurantId, Tenant."
+  folder: Just Eat UK/Restaurant Events Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /restaurant-online-status
+    body: "{{body}}"
+- key: search_by_location
+  name: Get restaurants by location
+  description: Provides details of all restaurants that deliver to the specified location
+  params:
+  - name: latitude
+    type: number
+    description: >-
+      Filter search results to only include restaurants that deliver to the specified
+      location
+  - name: longitude
+    type: number
+    description: >-
+      Filter search results to only include restaurants that deliver to the specified
+      location
+  - name: cuisine
+    type: text
+    optional: true
+    description: >-
+      Filter search results to only include restaurants that offer the specified
+      cuisine
+  - name: restaurant_name
+    type: text
+    optional: true
+    description: >-
+      Filter search results to only include restaurants that have a name that matches
+      the specified value
+  - name: brand_name
+    type: text
+    optional: true
+    description: Filter search results to only include restaurants of the specified brand
+  folder: Just Eat UK/Restaurants
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /restaurants/bylatlong
+    query:
+      brandName: "{{brand_name}}"
+      cuisine: "{{cuisine}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      restaurantName: "{{restaurant_name}}"
+- key: search_by_postcode
+  name: Get restaurants by postcode
+  description: Provides details of restaurants that deliver to the specified postcode
+  params:
+  - name: postcode
+    type: text
+    description: >-
+      Filter search results to only include restaurants that deliver to the specified
+      postcode
+  - name: cuisine
+    type: text
+    optional: true
+    description: >-
+      Filter search results to only include restaurants that offer the specified
+      cuisine
+  - name: restaurant_name
+    type: text
+    optional: true
+    description: >-
+      Filter search results to only include restaurants that have a name that matches
+      the specified value
+  - name: brand_name
+    type: text
+    optional: true
+    description: Filter search results to only include restaurants of the specified brand
+  folder: Just Eat UK/Restaurants
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /restaurants/bypostcode/{{postcode}}
+    query:
+      brandName: "{{brand_name}}"
+      cuisine: "{{cuisine}}"
+      restaurantName: "{{restaurant_name}}"
+- key: put_restaurants_driver_eta
+  name: Set ETA for pickup
+  description: >-
+    Set the average amount of time it will take a driver to collect a new order
+    from a restaurant.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Just Eat UK/Restaurants
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /restaurants/driver/eta
+    body: "{{body}}"
+- key: get_restaurants_tenant_restaurant_id_catalogue
+  name: Get product catalogue
+  description: Get details of the restaurant's product catalogue
+  params:
+  - name: tenant
+    type: text
+    description: Request tenant.
+  - name: restaurant_id
+    type: text
+    description: The restaurant Id.
+  folder: Just Eat UK/Restaurants
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /restaurants/{{tenant}}/{{restaurant_id}}/catalogue
+- key: get_restaurants_tenant_restaurant_id_catalogue_availabilities
+  name: Get all availabilities
+  description: Get all availabilities on the restaurant's menu
+  params:
+  - name: tenant
+    type: text
+    description: Request tenant.
+  - name: restaurant_id
+    type: text
+    description: The restaurant Id.
+  - name: limit
+    type: integer
+    description: The maximum number of availabilities to fetch.
+  - name: after
+    type: text
+    optional: true
+    description: >-
+      Value representing a cursor - position to use when retrieving the next page of
+      data. If provided, the value of this parameter must be URL encoded.
+  folder: Just Eat UK/Restaurants
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /restaurants/{{tenant}}/{{restaurant_id}}/catalogue/availabilities
+    query:
+      after: "{{after}}"
+      limit: "{{limit}}"
+  records: /availabilities
+- key: get_restaurants_tenant_restaurant_id_catalogue_categories
+  name: Get all categories
+  description: Get all categories on the restaurant's menu
+  params:
+  - name: tenant
+    type: text
+    description: Request tenant.
+  - name: restaurant_id
+    type: text
+    description: The restaurant Id.
+  - name: limit
+    type: integer
+    description: The maximum number of categories to fetch.
+  - name: after
+    type: text
+    optional: true
+    description: >-
+      Value representing a cursor - position to use when retrieving the next page of
+      data. If provided, the value of this parameter must be URL encoded.
+  folder: Just Eat UK/Restaurants
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /restaurants/{{tenant}}/{{restaurant_id}}/catalogue/categories
+    query:
+      after: "{{after}}"
+      limit: "{{limit}}"
+  records: /categories
+- key: get_restaurants_tenant_restaurant_id_catalogue_categories_catego
+  name: Get all category item IDs
+  description: Get all item IDs which are assigned to the specified category
+  params:
+  - name: tenant
+    type: text
+    description: Request tenant.
+  - name: restaurant_id
+    type: text
+    description: The restaurant ID.
+  - name: category_id
+    type: text
+    description: The category ID.
+  - name: limit
+    type: integer
+    description: The maximum number of item IDs to fetch.
+  - name: after
+    type: text
+    optional: true
+    description: >-
+      Value representing a cursor - position to use when retrieving the next page of
+      data. If provided, the value of this parameter must be URL encoded.
+  folder: Just Eat UK/Restaurants
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: >-
+      /restaurants/{{tenant}}/{{restaurant_id}}/catalogue/categories/{{category_id}}/items
+    query:
+      after: "{{after}}"
+      limit: "{{limit}}"
+  records: /itemIds
+- key: get_restaurants_tenant_restaurant_id_catalogue_items
+  name: Get all menu items
+  description: Get all menu items on the restaurant's menu
+  params:
+  - name: tenant
+    type: text
+    description: Request tenant.
+  - name: restaurant_id
+    type: text
+    description: The restaurant Id.
+  - name: limit
+    type: integer
+    description: The maximum number of menu items to fetch.
+  - name: after
+    type: text
+    optional: true
+    description: >-
+      Value representing a cursor - position to use when retrieving the next page of
+      data. If provided, the value of this parameter must be URL encoded.
+  folder: Just Eat UK/Restaurants
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /restaurants/{{tenant}}/{{restaurant_id}}/catalogue/items
+    query:
+      after: "{{after}}"
+      limit: "{{limit}}"
+  records: /items
+- key: get_restaurants_tenant_restaurant_id_catalogue_items_item_id_dea
+  name: Get all menu item deal groups
+  description: Get all deal groups for the menu item with the provided ID
+  params:
+  - name: tenant
+    type: text
+    description: Request tenant
+  - name: restaurant_id
+    type: text
+    description: The restaurant ID
+  - name: item_id
+    type: text
+    description: The menu item ID
+  - name: limit
+    type: integer
+    description: The maximum number of menu items to fetch.
+  - name: after
+    type: text
+    optional: true
+    description: >-
+      Value representing a cursor - position to use when retrieving the next page of
+      data. If provided, the value of this parameter must be URL encoded.
+  folder: Just Eat UK/Restaurants
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /restaurants/{{tenant}}/{{restaurant_id}}/catalogue/items/{{item_id}}/dealgroups
+    query:
+      after: "{{after}}"
+      limit: "{{limit}}"
+  records: /dealGroups
+- key: get_restaurants_tenant_restaurant_id_catalogue_items_item_id_d_2
+  name: Get all deal item variations for a deal group
+  description: >-
+    Get all deal item variations for the deal group with the specified ID, in the
+    menu item with the specified ID
+  params:
+  - name: tenant
+    type: text
+    description: Request tenant
+  - name: restaurant_id
+    type: text
+    description: The restaurant ID
+  - name: item_id
+    type: text
+    description: The menu item ID
+  - name: deal_group_id
+    type: text
+    description: The menu item ID
+  - name: limit
+    type: integer
+    description: The maximum number of menu items to fetch.
+  - name: after
+    type: text
+    optional: true
+    description: >-
+      Value representing a cursor - position to use when retrieving the next page of
+      data. If provided, the value of this parameter must be URL encoded.
+  folder: Just Eat UK/Restaurants
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: >-
+      /restaurants/{{tenant}}/{{restaurant_id}}/catalogue/items/{{item_id}}/dealgroups/{{deal_group_id}}/dealitemvariations
+    query:
+      after: "{{after}}"
+      limit: "{{limit}}"
+  records: /dealItemVariations
+- key: get_restaurants_tenant_restaurant_id_catalogue_items_item_id_mod
+  name: Get all menu item modifier groups
+  description: Get all modifier groups for the menu item with the provided ID
+  params:
+  - name: tenant
+    type: text
+    description: Request tenant
+  - name: restaurant_id
+    type: text
+    description: The restaurant ID
+  - name: item_id
+    type: text
+    description: The menu item ID
+  - name: limit
+    type: integer
+    description: The maximum number of menu items to fetch.
+  - name: after
+    type: text
+    optional: true
+    description: >-
+      Value representing a cursor - position to use when retrieving the next page of
+      data. If provided, the value of this parameter must be URL encoded.
+  folder: Just Eat UK/Restaurants
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: >-
+      /restaurants/{{tenant}}/{{restaurant_id}}/catalogue/items/{{item_id}}/modifiergroups
+    query:
+      after: "{{after}}"
+      limit: "{{limit}}"
+  records: /modifierGroups
+- key: get_restaurants_tenant_restaurant_id_catalogue_items_item_id_var
+  name: Get all menu item variations
+  description: Get all variations for the menu item with the provided ID
+  params:
+  - name: tenant
+    type: text
+    description: Request tenant
+  - name: restaurant_id
+    type: text
+    description: The restaurant ID
+  - name: item_id
+    type: text
+    description: The menu item ID
+  - name: limit
+    type: integer
+    description: The maximum number of menu items to fetch.
+  - name: after
+    type: text
+    optional: true
+    description: >-
+      Value representing a cursor - position to use when retrieving the next page of
+      data. If provided, the value of this parameter must be URL encoded.
+  folder: Just Eat UK/Restaurants
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /restaurants/{{tenant}}/{{restaurant_id}}/catalogue/items/{{item_id}}/variations
+    query:
+      after: "{{after}}"
+      limit: "{{limit}}"
+  records: /variations
+- key: get_restaurants_tenant_restaurant_id_customerclaims
+  name: Get claims
+  description: Provides claims for a given restaurant with optional filtering
+  params:
+  - name: tenant
+    type: text
+    description: Two letter code indicating the tenant
+  - name: restaurant_id
+    type: text
+    description: Just Eat restaurant identifier
+  - name: from_date
+    type: timestamp
+    optional: true
+    description: Start date limiter
+  - name: to_date
+    type: timestamp
+    optional: true
+    description: End date limiter
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Just Eat UK/Restaurant Claims
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /restaurants/{{tenant}}/{{restaurant_id}}/customerclaims
+    query:
+      fromDate: "{{from_date}}"
+      toDate: "{{to_date}}"
+  records: /claims
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_restaurants_tenant_restaurant_id_customerclaims_id
+  name: Get order claim
+  description: Get information about a order claim
+  params:
+  - name: tenant
+    type: text
+    description: Two letter code indicating the tenant
+  - name: restaurant_id
+    type: text
+    description: Just Eat restaurant identifier
+  - name: id
+    type: text
+    description: Claim identifier
+  folder: Just Eat UK/Restaurant Claims
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /restaurants/{{tenant}}/{{restaurant_id}}/customerclaims/{{id}}
+- key: post_restaurants_tenant_restaurant_id_customerclaims_id_restaura
+  name: Submit a restaurant response for the claim
+  description: >-
+    Submit a restaurant response for the claim, where the restaurant can tell us if
+    they accept or reject the claim
+  params:
+  - name: tenant
+    type: text
+    description: Two letter code indicating the tenant
+  - name: restaurant_id
+    type: text
+    description: Just Eat restaurant identifier
+  - name: id
+    type: text
+    description: Claim identifier
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: decision, items, justification."
+  folder: Just Eat UK/Restaurant Claims
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /restaurants/{{tenant}}/{{restaurant_id}}/customerclaims/{{id}}/restaurantresponse
+    body: "{{body}}"
+- key: put_restaurants_tenant_restaurant_id_customerclaims_id_restauran
+  name: Add reason and comments to the response
+  description: Add reason and optional comments in case of rejection of order claim
+  params:
+  - name: tenant
+    type: text
+    description: Two letter code indicating the tenant
+  - name: restaurant_id
+    type: text
+    description: Just Eat restaurant identifier
+  - name: id
+    type: text
+    description: Claim identifier
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: comments, reason."
+  folder: Just Eat UK/Restaurant Claims
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /restaurants/{{tenant}}/{{restaurant_id}}/customerclaims/{{id}}/restaurantresponse/justification
+    body: "{{body}}"
+- key: get_restaurants_tenant_restaurant_id_fees
+  name: Get Restaurant Fees
+  description: Get the fees currently applied to a restaurant in a particular tenant
+  params:
+  - name: tenant
+    type: text
+    description: A two-character country code for which country the restaurant resides in.
+  - name: restaurant_id
+    type: text
+    description: A unique identifier for a restaurant
+  folder: Just Eat UK/Restaurants
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /restaurants/{{tenant}}/{{restaurant_id}}/fees
+- key: put_restaurants_tenant_restaurant_id_fees
+  name: Create or Update Restaurant Fees
+  description: Creates or Updates the fees for a restaurant in a particular tenant
+  params:
+  - name: tenant
+    type: text
+    description: A two-character country code for which country the restaurant resides in.
+  - name: restaurant_id
+    type: text
+    description: A unique identifier for a restaurant
+  - name: body
+    type: json
+    description: "JSON body. Optional: bagFee."
+  folder: Just Eat UK/Restaurants
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /restaurants/{{tenant}}/{{restaurant_id}}/fees
+    body: "{{body}}"
+- key: get_restaurants_tenant_restaurant_id_menu
+  name: Get the latest version of the restaurant's full menu
+  description: >-
+    The endpoint will return a 301 redirect containing a URL that will grant access
+    to the Menu file. The URL will only be available for a short period of time. The
+    Menu file will be a single document containing the information that Just Eat has
+    and uses to display the Menu on our customer clients. This will include a
+    collection of items, a collection of Categories and a collection of Availabilities for
+    when the items are available. Partners will be able to retrieve the Menu for any
+    Restaurants tha…
+  params:
+  - name: tenant
+    type: text
+    description: The tenant of the restaurant in which to put a menu
+  - name: restaurant_id
+    type: text
+    description: The restaurant identifier to associated with the menu
+  folder: Just Eat UK/Restaurants
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /restaurants/{{tenant}}/{{restaurant_id}}/menu
+- key: put_menu_for_ingestion
+  name: Create or update a menu
+  description: >-
+    This will begin an asynchronous process that will lead to that menu becoming
+    live on the Just Eat platform
+  params:
+  - name: tenant
+    type: text
+    description: The tenant of the restaurant in which to put a menu
+  - name: restaurant_id
+    type: text
+    description: The restaurant identifier to associated with the menu
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: availabilities, categories, currency, description, items, name, restaurantId."
+  folder: Just Eat UK/Restaurants
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /restaurants/{{tenant}}/{{restaurant_id}}/menu
+    body: "{{body}}"
+- key: get_order_times
+  name: Get the restaurant's delivery and collection lead times
+  description: Get list of the delivery and collection lead times supplied by the restaurant
+  params:
+  - name: tenant
+    type: text
+    description: A valid country code, e.g. "uk".
+  - name: restaurant_id
+    type: text
+    description: The restaurant Id.
+  folder: Just Eat UK/publicly-accessible
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /restaurants/{{tenant}}/{{restaurant_id}}/ordertimes
+- key: update_order_time
+  name: Update the restaurant's delivery and collection lead times
+  description: Update the restaurant's delivery and collection lead times
+  params:
+  - name: tenant
+    type: text
+    description: A valid country code, e.g. "uk".
+  - name: restaurant_id
+    type: text
+    description: The restaurant Id.
+  - name: day_of_week
+    type: choice
+    values:
+    - Sunday
+    - Monday
+    - Tuesday
+    - Wednesday
+    - Thursday
+    - Friday
+    - Saturday
+    description: Day of week for order time
+  - name: service_type
+    type: choice
+    values:
+    - Delivery
+    - Collection
+    description: Service type of the order time
+  - name: body
+    type: json
+    description: "JSON body. Optional: lowerBoundMinutes, upperBoundMinutes."
+  folder: Just Eat UK/publicly-accessible
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /restaurants/{{tenant}}/{{restaurant_id}}/ordertimes/{{day_of_week}}/{{service_type}}
+    body: "{{body}}"
+- key: get_restaurant_service_times
+  name: Get service times
+  description: >-
+    Gets the service times (the weekly times at which a restaurant is in service
+    for delivery or collection) for a restaurant
+  params:
+  - name: tenant
+    type: text
+    description: Two letter code of restaurant's tenant
+  - name: restaurant_id
+    type: text
+    description: The restaurant identifier
+  folder: Just Eat UK/Restaurants
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /restaurants/{{tenant}}/{{restaurant_id}}/servicetimes
+- key: put_restaurant_service_times
+  name: Create or update service times
+  description: >-
+    Creates or updates the service times (the weekly times at which a restaurant is
+    in service for delivery or collection) for a restaurant
+  params:
+  - name: tenant
+    type: text
+    description: Two letter code of restaurant's tenant
+  - name: restaurant_id
+    type: text
+    description: The restaurant identifier
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: serviceTimes."
+  folder: Just Eat UK/Restaurants
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /restaurants/{{tenant}}/{{restaurant_id}}/servicetimes
+    body: "{{body}}"
+- key: get_search_autocomplete_tenant
+  name: Get auto-completed search terms
+  description: >-
+    Provides auto-completed search terms for restaurants, cuisines and products
+    available in a given location.
+  params:
+  - name: tenant
+    type: text
+    description: A valid country code, e.g. "uk".
+  - name: search_term
+    type: text
+    description: User's search term - at least one character required
+  - name: latlong
+    type: text
+    description: >-
+      The latitude and longitude coordinates of the location in which to search.
+      Specify the coordinates as latitude,longitude.
+  - name: limit
+    type: number
+    optional: true
+    description: >-
+      Limit the number of auto-completed terms returned by the API. Defaults to 7.
+      Valid values 1 - 10
+  folder: Just Eat UK/Search
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /search/autocomplete/{{tenant}}
+    query:
+      latlong: "{{latlong}}"
+      limit: "{{limit}}"
+      searchTerm: "{{search_term}}"
+- key: get_search_restaurants_tenant
+  name: Search restaurants
+  description: >-
+    Get restaurants available in a given lat-long which match a search term.
+    Matches can be found against the name, a cuisine or a product.
+  params:
+  - name: tenant
+    type: text
+    description: A valid country code, e.g. "uk".
+  - name: search_term
+    type: text
+    description: User's search term.
+  - name: latlong
+    type: text
+    description: >-
+      The latitude and longitude coordinates of the location in which to search.
+      Specify the coordinates as latitude,longitude.
+  - name: limit
+    type: number
+    optional: true
+    description: >-
+      Limit the number of restaurants returned by the API. Valid values are numbers
+      between 1 and 500. If not provided, the limit defaults to 300.
+  folder: Just Eat UK/Search
+  connector: just_eat_co_uk
+  kind: http
+  request:
+    method: get
+    path: /search/restaurants/{{tenant}}
+    query:
+      latlong: "{{latlong}}"
+      limit: "{{limit}}"
+      searchTerm: "{{search_term}}"
+- key: post_send_to_pos_failed
+  name: Send to POS failed
+  description: "This webhook will be invoked if we experience an error or timeout in sending an order to the underlying POS / kitchen screen. When notified via this webhook, typically you will perform some form of alerting or backup flow (e.g. ask the operator to enter the order manually into the POS). NOTE: This message contains the `OrderId`, but not the full order. It is assumed that you have stored/cached the full order details earlier in the flow - e.g. via the [/order-ready-for-preparation](#/paths/~1ord…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: OrderId."
+  folder: Just Eat UK/Order Webhooks
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /send-to-pos-failed
+    body: "{{body}}"
+- key: post_tenant_orders_order_id_queries_attempteddelivery
+  name: Delivery Attempt Failed (post_tenant_orders_order_id_queries_attempteddelivery)
+  description: >-
+    If the customer hasn't answered the door to collect the order, then an
+    attempted delivery event can be created using this endpoint.
+  params:
+  - name: tenant
+    type: text
+    description: Request tenant e.g. uk.
+  - name: order_id
+    type: text
+    description: Id for the order.
+  - name: body
+    type: json
+    description: "JSON body. Optional: ReasonCode."
+  folder: Just Eat UK/Attempted Delivery API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{tenant}}/orders/{{order_id}}/queries/attempteddelivery
+    body: "{{body}}"
+- key: post_tenant_orders_order_id_queries_attempteddelivery_resolution
+  name: Request Redelivery of the Order
+  description: >-
+    If the customer responds, then you can trigger the redelivery of an order
+    through this endpoint
+  params:
+  - name: tenant
+    type: text
+    description: Request tenant e.g. uk.
+  - name: order_id
+    type: text
+    description: Id for the order.
+  - name: body
+    type: json
+    description: "JSON body. Optional: NewDueDate, Status."
+  folder: Just Eat UK/Attempted Delivery API
+  connector: just_eat_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /{{tenant}}/orders/{{order_id}}/queries/attempteddelivery/resolution/redeliverorder
+    body: "{{body}}"

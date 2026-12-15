@@ -1,0 +1,46 @@
+key: apisetu_gov_in_transportwb
+name: apisetu.gov.in:transportwb
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_transportwb
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /transportwb/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: drvlc
+  name: Driving License
+  description: API to verify Driving License.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Transport Department, West Bengal/APIs
+  connector: apisetu_gov_in_transportwb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /drvlc/certificate
+    body: "{{body}}"
+- key: rvcer
+  name: Registration of Vehicles
+  description: API to verify Registration of Vehicles.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Transport Department, West Bengal/APIs
+  connector: apisetu_gov_in_transportwb
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rvcer/certificate
+    body: "{{body}}"

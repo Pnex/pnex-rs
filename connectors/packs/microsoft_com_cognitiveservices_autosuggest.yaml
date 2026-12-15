@@ -1,0 +1,72 @@
+key: microsoft_com_cognitiveservices_autosuggest
+name: microsoft.com:cognitiveservices-AutoSuggest
+version: "0.1.0"
+connectors:
+- name: microsoft_com_cognitiveservices_autosuggest
+  kind: rest
+  host: api.cognitive.microsoft.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /bing/v7.0
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: auto_suggest
+  name: >-
+    The AutoSuggest API lets you send a search query to Bing and get back a list of
+    query suggestions. This section provides technical details about the…
+  params:
+  - name: q
+    type: text
+    description: The user's search term.
+  - name: cc
+    type: text
+    optional: true
+    description: >-
+      A 2-character country code of the country where the results come from. This API
+      supports only the United States market. If you specify this query parameter, it
+      must be set to us. If you set this parameter, you must also specify the
+      Accept-Language header. Bing uses the first supported language it f…
+  - name: mkt
+    type: text
+    optional: true
+    description: >-
+      The market where the results come from. You are strongly encouraged to always
+      specify the market, if known. Specifying the market helps Bing route the request
+      and return an appropriate and optimal response. This parameter and the cc query
+      parameter are mutually exclusive—do not specify both.
+  - name: safe_search
+    type: choice
+    values:
+    - Moderate
+    - Strict
+    optional: true
+    description: "Filter suggestions for adult content. The following are the possible filter values. Off: Return suggestions with adult text, images, or videos. Moderate: Return suggestion with adult text but not adult images or videos. Strict: Do not return news articles with adult text, images, or videos. If the…"
+  - name: set_lang
+    type: text
+    optional: true
+    description: >-
+      The language to use for user interface strings. Specify the language using the
+      ISO 639-1 2-letter language code. For example, the language code for English is
+      EN. The default is EN (English). Although optional, you should always specify the
+      language. Typically, you set setLang to the same language…
+  - name: response_format
+    type: text
+    optional: true
+    description: "The media type to use for the response. The following are the possible case-insensitive values: JSON, JSONLD. The default is JSON. If you specify JSONLD, the response body includes JSON-LD objects that contain the search results."
+  folder: AutoSuggest Client/AutoSuggest
+  connector: microsoft_com_cognitiveservices_autosuggest
+  kind: http
+  request:
+    method: get
+    path: /Suggestions
+    query:
+      ResponseFormat: "{{response_format}}"
+      cc: "{{cc}}"
+      mkt: "{{mkt}}"
+      q: "{{q}}"
+      safeSearch: "{{safe_search}}"
+      setLang: "{{set_lang}}"
+    headers:
+      X-BingApis-SDK: "true"

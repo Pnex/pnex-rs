@@ -1,0 +1,252 @@
+key: azure_com_sql_sql_core
+name: azure.com:sql-sql.core
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_sql_core
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: service_tier_advisors_list_by_database
+  name: ServiceTierAdvisors_ListByDatabase
+  description: Returns service tier advisors for specified database.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of database.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/ServiceTierAdvisors
+  connector: azure_com_sql_sql_core
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/serviceTierAdvisors
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: service_tier_advisors_get
+  name: ServiceTierAdvisors_Get
+  description: Gets a service tier advisor.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of database.
+  - name: service_tier_advisor_name
+    type: text
+    description: The name of service tier advisor.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/ServiceTierAdvisors
+  connector: azure_com_sql_sql_core
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/serviceTierAdvisors/{{service_tier_advisor_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: transparent_data_encryptions_get
+  name: TransparentDataEncryptions_Get
+  description: Gets a database's transparent data encryption configuration.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database for which the transparent data encryption applies.
+  - name: transparent_data_encryption_name
+    type: choice
+    values:
+    - current
+    description: The name of the transparent data encryption configuration.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/TransparentDataEncryption
+  connector: azure_com_sql_sql_core
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/transparentDataEncryption/{{transparent_data_encryption_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: transparent_data_encryptions_create_or_update
+  name: TransparentDataEncryptions_CreateOrUpdate
+  description: Creates or updates a database's transparent data encryption configuration.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: >-
+      The name of the database for which setting the transparent data encryption
+      applies.
+  - name: transparent_data_encryption_name
+    type: choice
+    values:
+    - current
+    description: The name of the transparent data encryption configuration.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/TransparentDataEncryption
+  connector: azure_com_sql_sql_core
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/transparentDataEncryption/{{transparent_data_encryption_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: transparent_data_encryption_activities_list_by_configuration
+  name: TransparentDataEncryptionActivities_ListByConfiguration
+  description: Returns a database's transparent data encryption operation result.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database for which the transparent data encryption applies.
+  - name: transparent_data_encryption_name
+    type: choice
+    values:
+    - current
+    description: The name of the transparent data encryption configuration.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/TransparentDataEncryption
+  connector: azure_com_sql_sql_core
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/transparentDataEncryption/{{transparent_data_encryption_name}}/operationResults
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: elastic_pool_activities_list_by_elastic_pool
+  name: ElasticPoolActivities_ListByElasticPool
+  description: Returns elastic pool activities.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: elastic_pool_name
+    type: text
+    description: The name of the elastic pool for which to get the current activity.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/ElasticPools
+  connector: azure_com_sql_sql_core
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/elasticPools/{{elastic_pool_name}}/elasticPoolActivity
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: elastic_pool_database_activities_list_by_elastic_pool
+  name: ElasticPoolDatabaseActivities_ListByElasticPool
+  description: Returns activity on databases inside of an elastic pool.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: elastic_pool_name
+    type: text
+    description: The name of the elastic pool.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/ElasticPools
+  connector: azure_com_sql_sql_core
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/elasticPools/{{elastic_pool_name}}/elasticPoolDatabaseActivity
+    query:
+      api-version: "{{api_version}}"
+  records: /value

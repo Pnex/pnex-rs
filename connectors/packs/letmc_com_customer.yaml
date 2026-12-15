@@ -1,0 +1,542 @@
+key: letmc_com_customer
+name: letmc.com:customer
+version: "0.1.0"
+connectors:
+- name: letmc_com_customer
+  kind: rest
+  host: live-api.letmc.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: ApiKey
+queries:
+- key: branch_controller_get_branches
+  name: All branches defined for a company
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: agentOS Api V2, Customer Login Call Group/BranchController
+  connector: letmc_com_customer
+  kind: http
+  request:
+    method: get
+    path: /v2/customer/{{short_name}}/branch/branches
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_v2_customer_short_name_branch_branches_branch_id
+  name: Get a specific branch given its unique Object ID (OID)
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: branch_id
+    type: text
+    description: The unique ID of the Branch
+  folder: agentOS Api V2, Customer Login Call Group/BranchController
+  connector: letmc_com_customer
+  kind: http
+  request:
+    method: get
+    path: /v2/customer/{{short_name}}/branch/branches/{{branch_id}}
+- key: landlord_controller_get_accounts
+  name: Get the accounting details for the landlord.
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: token
+    type: text
+    description: The login token returned from the /session POST call
+  folder: agentOS Api V2, Customer Login Call Group/LandlordController
+  connector: letmc_com_customer
+  kind: http
+  request:
+    method: get
+    path: /v2/customer/{{short_name}}/landlord/accounting
+    query:
+      token: "{{token}}"
+- key: landlord_controller_get_document
+  name: Download a Document
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: token
+    type: text
+    description: The login token returned from the /session POST call
+  - name: id
+    type: text
+    description: The Document ID
+  folder: agentOS Api V2, Customer Login Call Group/LandlordController
+  connector: letmc_com_customer
+  kind: http
+  request:
+    method: get
+    path: /v2/customer/{{short_name}}/landlord/document
+    query:
+      ID: "{{id}}"
+      token: "{{token}}"
+- key: landlord_controller_get_invetory_report
+  name: Generate a Inventory PDF for a tenancy
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: token
+    type: text
+    description: The login token returned from the /session POST call
+  - name: tenancy_id
+    type: text
+    description: The Tenancy ID
+  folder: agentOS Api V2, Customer Login Call Group/LandlordController
+  connector: letmc_com_customer
+  kind: http
+  request:
+    method: get
+    path: /v2/customer/{{short_name}}/landlord/inventory
+    query:
+      tenancyID: "{{tenancy_id}}"
+      token: "{{token}}"
+- key: landlord_controller_get_invoice
+  name: Get an invoice pdf belonging to the landlord.
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: token
+    type: text
+    description: The login token returned from the /session POST call
+  - name: invoice_id
+    type: text
+    description: The invoice ID to load.
+  folder: agentOS Api V2, Customer Login Call Group/LandlordController
+  connector: letmc_com_customer
+  kind: http
+  request:
+    method: get
+    path: /v2/customer/{{short_name}}/landlord/invoice
+    query:
+      invoiceID: "{{invoice_id}}"
+      token: "{{token}}"
+- key: landlord_controller_get_landlord_crm_entries
+  name: Retrieve landlord's CRM ID
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: token
+    type: text
+    description: The login token returned from the /session POST call
+  folder: agentOS Api V2, Customer Login Call Group/LandlordController
+  connector: letmc_com_customer
+  kind: http
+  request:
+    method: get
+    path: /v2/customer/{{short_name}}/landlord/landlordcrmentries
+    query:
+      token: "{{token}}"
+- key: landlord_controller_get_maintenance_jobs
+  name: Get Active maintenance jobs.
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: token
+    type: text
+    description: The login token returned from the /session POST call
+  folder: agentOS Api V2, Customer Login Call Group/LandlordController
+  connector: letmc_com_customer
+  kind: http
+  request:
+    method: get
+    path: /v2/customer/{{short_name}}/landlord/maintenance
+    query:
+      token: "{{token}}"
+  records: /Jobs
+- key: landlord_controller_get_profit_loss_report
+  name: Generate a Profit and Loss Report
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: token
+    type: text
+    description: The login token returned from the /session POST call
+  folder: agentOS Api V2, Customer Login Call Group/LandlordController
+  connector: letmc_com_customer
+  kind: http
+  request:
+    method: get
+    path: /v2/customer/{{short_name}}/landlord/profitloss
+    query:
+      token: "{{token}}"
+- key: landlord_controller_get_rent_arrears
+  name: Rent Arrears
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: token
+    type: text
+    description: The login token returned from the /session POST call
+  folder: agentOS Api V2, Customer Login Call Group/LandlordController
+  connector: letmc_com_customer
+  kind: http
+  request:
+    method: get
+    path: /v2/customer/{{short_name}}/landlord/rentarrears
+    query:
+      token: "{{token}}"
+- key: landlord_controller_get_sasreport
+  name: Generate a Self Assessment Tax Report
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: token
+    type: text
+    description: The login token returned from the /session POST call
+  - name: year_end
+    type: integer
+    description: The Tax Year End.
+  folder: agentOS Api V2, Customer Login Call Group/LandlordController
+  connector: letmc_com_customer
+  kind: http
+  request:
+    method: get
+    path: /v2/customer/{{short_name}}/landlord/sas
+    query:
+      token: "{{token}}"
+      yearEnd: "{{year_end}}"
+- key: landlord_controller_get_settings
+  name: Get contact details of all linked landlords.
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: token
+    type: text
+    description: The login token returned from the /session POST call
+  folder: agentOS Api V2, Customer Login Call Group/LandlordController
+  connector: letmc_com_customer
+  kind: http
+  request:
+    method: get
+    path: /v2/customer/{{short_name}}/landlord/settings
+    query:
+      token: "{{token}}"
+  records: /LinkedAccounts
+- key: landlord_controller_get_summary_details
+  name: Get the summary details for the landlord.
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: token
+    type: text
+    description: The login token returned from the /session POST call
+  folder: agentOS Api V2, Customer Login Call Group/LandlordController
+  connector: letmc_com_customer
+  kind: http
+  request:
+    method: get
+    path: /v2/customer/{{short_name}}/landlord/summary
+    query:
+      token: "{{token}}"
+  records: /Tenancies
+- key: landlord_controller_get_tenancy
+  name: Get tenancy details.
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: token
+    type: text
+    description: The login token returned from the /session POST call
+  - name: tenancy_id
+    type: text
+    description: The Tenancy ID
+  folder: agentOS Api V2, Customer Login Call Group/LandlordController
+  connector: letmc_com_customer
+  kind: http
+  request:
+    method: get
+    path: /v2/customer/{{short_name}}/landlord/tenancy
+    query:
+      tenancyID: "{{tenancy_id}}"
+      token: "{{token}}"
+- key: landlord_controller_create_maintenance_preference
+  name: Post tenancy maintenance preferences:-
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: token
+    type: text
+    description: The login token returned from the /session POST call
+  - name: tenancy_id
+    type: text
+    description: The Tenancy ID
+  - name: name
+    type: text
+    description: Name of the maintenance preference to add
+  - name: notes
+    type: text
+    description: Notes of the maintenance preference to add
+  folder: agentOS Api V2, Customer Login Call Group/LandlordController
+  connector: letmc_com_customer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/customer/{{short_name}}/landlord/tenancy/maintenance/preference
+    query:
+      name: "{{name}}"
+      notes: "{{notes}}"
+      tenancyID: "{{tenancy_id}}"
+      token: "{{token}}"
+- key: landlord_controller_get_tenancy_agreement_report
+  name: Generate a Tenancy Agreement Copy (PDF)
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: token
+    type: text
+    description: The login token returned from the /session POST call
+  - name: tenancy_id
+    type: text
+    description: The Tenancy ID
+  folder: agentOS Api V2, Customer Login Call Group/LandlordController
+  connector: letmc_com_customer
+  kind: http
+  request:
+    method: get
+    path: /v2/customer/{{short_name}}/landlord/tenancyagreement
+    query:
+      tenancyID: "{{tenancy_id}}"
+      token: "{{token}}"
+- key: photo_controller_get_photo_download
+  name: Downloads the photo of a property given the photo ID.
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: token
+    type: text
+    description: The login token returned from the /session POST call
+  - name: photo_id
+    type: text
+    description: The unique ID of the photo on the property
+  - name: width
+    type: integer
+    optional: true
+    description: An optional parameter specifying the image width
+  - name: height
+    type: integer
+    optional: true
+    description: An optional parameter specifying the image height
+  folder: agentOS Api V2, Customer Login Call Group/PhotoController
+  connector: letmc_com_customer
+  kind: http
+  request:
+    method: get
+    path: /v2/customer/{{short_name}}/photo/download
+    query:
+      height: "{{height}}"
+      photoID: "{{photo_id}}"
+      token: "{{token}}"
+      width: "{{width}}"
+- key: property_controller_get_properties_photos
+  name: A collection showing all the photos linked to a specific block, property or room
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: property_id
+    type: text
+    description: The unique ID of the Property
+  - name: token
+    type: text
+    description: The login token returned from the /session POST call
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: agentOS Api V2, Customer Login Call Group/PropertyController
+  connector: letmc_com_customer
+  kind: http
+  request:
+    method: get
+    path: /v2/customer/{{short_name}}/property/{{property_id}}/photos
+    query:
+      token: "{{token}}"
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: session_controller_get_session_info
+  name: Gets information about the currently logged on customer.
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: token
+    type: text
+    description: The login token returned from the /session POST call
+  folder: agentOS Api V2, Customer Login Call Group/SessionController
+  connector: letmc_com_customer
+  kind: http
+  request:
+    method: get
+    path: /v2/customer/{{short_name}}/session
+    query:
+      token: "{{token}}"
+- key: session_controller_login
+  name: Login as a customer given their username and password.
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: username
+    type: text
+    description: The user's username.
+  - name: password
+    type: text
+    description: The user's password.
+  folder: agentOS Api V2, Customer Login Call Group/SessionController
+  connector: letmc_com_customer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/customer/{{short_name}}/session
+    query:
+      password: "{{password}}"
+      username: "{{username}}"
+- key: session_controller_logout
+  name: Logout a customer previously logged in via the Login endpoint.
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: token
+    type: text
+    description: The login token returned from the /session POST call
+  folder: agentOS Api V2, Customer Login Call Group/SessionController
+  connector: letmc_com_customer
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/customer/{{short_name}}/session
+    query:
+      token: "{{token}}"
+- key: session_controller_create_landlord_login
+  name: Send a request to the in-tray to create a landlord login.
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: email
+    type: text
+    description: The email address of the landlord
+  - name: title
+    type: text
+    description: The title of the landlord
+  - name: forename
+    type: text
+    description: The forename of the landlord
+  - name: surname
+    type: text
+    description: The surname of the landlord
+  - name: property_address
+    type: text
+    description: Address of the property linked to the landlord
+  - name: contact_details
+    type: text
+    description: Contact details of the landlord
+  - name: branch_id
+    type: text
+    optional: true
+    description: >-
+      (Optional) The branch ID linked to the login. This will determine which in tray
+      the request display in
+  folder: agentOS Api V2, Customer Login Call Group/SessionController
+  connector: letmc_com_customer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/customer/{{short_name}}/session/createlandlordlogin
+    query:
+      branchID: "{{branch_id}}"
+      contactDetails: "{{contact_details}}"
+      email: "{{email}}"
+      forename: "{{forename}}"
+      propertyAddress: "{{property_address}}"
+      surname: "{{surname}}"
+      title: "{{title}}"
+- key: session_controller_change_password
+  name: Change the password of a customer given their existing and new password.
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: token
+    type: text
+    description: The login token returned from the /session POST call
+  - name: old_password
+    type: text
+    description: The customer's existing password.
+  - name: new_password
+    type: text
+    description: The customer's new password.
+  folder: agentOS Api V2, Customer Login Call Group/SessionController
+  connector: letmc_com_customer
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/customer/{{short_name}}/session/password
+    query:
+      newPassword: "{{new_password}}"
+      oldPassword: "{{old_password}}"
+      token: "{{token}}"
+- key: session_controller_reset_password
+  name: Reset the customer's password. An email will be sent out to reset.
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: email
+    type: text
+    description: The login Email Address.
+  folder: agentOS Api V2, Customer Login Call Group/SessionController
+  connector: letmc_com_customer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/customer/{{short_name}}/session/resetpassword
+    query:
+      email: "{{email}}"

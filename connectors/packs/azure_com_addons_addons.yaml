@@ -1,0 +1,153 @@
+key: azure_com_addons_addons
+name: azure.com:addons-Addons
+version: "0.1.0"
+connectors:
+- name: azure_com_addons_addons
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available Addons RP operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Azure Addons Resource Provider/Operations
+  connector: azure_com_addons_addons
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Addons/operations
+    query:
+      api-version: "{{api_version}}"
+- key: canonical_support_plan_types_get
+  name: Returns the Canonical Support Plans.
+  description: >-
+    Returns the Canonical Support Plans as well as whether they are enabled or not
+    for the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: provider_name
+    type: text
+    description: The support plan type. For now the only valid type is "canonical".
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Azure Addons Resource Provider/CanonicalSupportPlanStatus
+  connector: azure_com_addons_addons
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Addons/supportProviders/{{provider_name}}/supportPlanTypes
+    query:
+      api-version: "{{api_version}}"
+- key: support_plan_types_get
+  name: SupportPlanTypes_Get
+  description: >-
+    Returns whether or not the canonical support plan of type {type} is enabled for
+    the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: provider_name
+    type: text
+    description: The support plan type. For now the only valid type is "canonical".
+  - name: plan_type_name
+    type: choice
+    values:
+    - Essential
+    - Standard
+    - Advanced
+    description: The Canonical support plan type.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Azure Addons Resource Provider/AddonDetails
+  connector: azure_com_addons_addons
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Addons/supportProviders/{{provider_name}}/supportPlanTypes/{{plan_type_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: support_plan_types_create_or_update
+  name: SupportPlanTypes_CreateOrUpdate
+  description: >-
+    Creates or updates the Canonical support plan of type {type} for the
+    subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: provider_name
+    type: text
+    description: The support plan type. For now the only valid type is "canonical".
+  - name: plan_type_name
+    type: choice
+    values:
+    - Essential
+    - Standard
+    - Advanced
+    description: The Canonical support plan type.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Azure Addons Resource Provider/AddonDetails
+  connector: azure_com_addons_addons
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Addons/supportProviders/{{provider_name}}/supportPlanTypes/{{plan_type_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: support_plan_types_delete
+  name: SupportPlanTypes_Delete
+  description: Cancels the Canonical support plan of type {type} for the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: provider_name
+    type: text
+    description: The support plan type. For now the only valid type is "canonical".
+  - name: plan_type_name
+    type: choice
+    values:
+    - Essential
+    - Standard
+    - Advanced
+    description: The Canonical support plan type.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: Azure Addons Resource Provider
+  connector: azure_com_addons_addons
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Addons/supportProviders/{{provider_name}}/supportPlanTypes/{{plan_type_name}}
+    query:
+      api-version: "{{api_version}}"

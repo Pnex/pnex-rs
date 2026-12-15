@@ -1,0 +1,309 @@
+key: microsoft_com_cognitiveservices_videosearch
+name: microsoft.com:cognitiveservices-VideoSearch
+version: "0.1.0"
+connectors:
+- name: microsoft_com_cognitiveservices_videosearch
+  kind: rest
+  host: api.cognitive.microsoft.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /bing/v7.0
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: videos_details
+  name: >-
+    The Video Detail Search API lets you search on Bing and get back insights about
+    a video, such as related videos. This section provides technical deta…
+  params:
+  - name: q
+    type: text
+    description: >-
+      The user's search query string. The query string cannot be empty. The query
+      string may contain [Bing Advanced
+      Operators](http://msdn.microsoft.com/library/ff795620.aspx). For example, to limit videos to a specific domain, use the
+      [site:](http://msdn.microsoft.com/library/ff795613.aspx) operator. Us…
+  - name: cc
+    type: text
+    optional: true
+    description: >-
+      A 2-character country code of the country where the results come from. This API
+      supports only the United States market. If you specify this query parameter, it
+      must be set to us. If you set this parameter, you must also specify the
+      Accept-Language header. Bing uses the first supported language it f…
+  - name: id
+    type: text
+    optional: true
+    description: >-
+      An ID that uniquely identifies a video. The
+      [Video](https://docs.microsoft.com/en-us/rest/api/cognitiveservices/bing-video-api-v7-reference#video) object's
+      videoId field contains the ID that you set this parameter to. You use this parameter
+      to identify the video to get insights of.
+  - name: modules
+    type: text
+    optional: true
+    description: "A comma-delimited list of insights to request. The following are the possible case-insensitive values. All: Return all available insights. RelatedVideos: Return a list of videos that are similar to the video specified by the id query parameter. VideoResult: Return the video that you're requesting i…"
+  - name: mkt
+    type: text
+    optional: true
+    description: >-
+      The market where the results come from. Typically, mkt is the country where the
+      user is making the request from. However, it could be a different country if the
+      user is not located in a country where Bing delivers results. The market must be
+      in the form <language code>-<country code>. For example,…
+  - name: resolution
+    type: choice
+    values:
+    - All
+    - SD480p
+    - HD720p
+    - HD1080p
+    optional: true
+    description: "Filter videos by the following resolutions: SD480p: Return videos with a 480p or higher resolution. HD720p: Return videos with a 720p or higher resolution. HD1080p: Return videos with a 1080p or higher resolution. All: Do not filter by resolution.Specifying this value is the same as not specifying…"
+  - name: safe_search
+    type: choice
+    values:
+    - Moderate
+    - Strict
+    optional: true
+    description: "Filter videos for adult content. The following are the possible filter values. Off: If the request is through the Video Search API, the response includes adult videos and the thumbnail images of the videos are clear (non-fuzzy). If the request is through the Web Search API, the response includes ad…"
+  - name: set_lang
+    type: text
+    optional: true
+    description: >-
+      The language to use for user interface strings. Specify the language using the
+      ISO 639-1 2-letter language code. For example, the language code for English is
+      EN. The default is EN (English). Although optional, you should always specify the
+      language. Typically, you set setLang to the same language…
+  - name: text_decorations
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A Boolean value that determines whether display strings contain decoration
+      markers such as hit highlighting characters. If true, the strings may include
+      markers. The default is false. To specify whether to use Unicode characters or HTML tags
+      as the markers, see the [textFormat](https://docs.microso…
+  - name: text_format
+    type: choice
+    values:
+    - Raw
+    - Html
+    optional: true
+    description: >-
+      The type of markers to use for text decorations (see the textDecorations query
+      parameter). Possible values are Raw—Use Unicode characters to mark content that
+      needs special formatting. The Unicode characters are in the range E000 through
+      E019. For example, Bing uses E000 and E001 to mark the beginn…
+  folder: Video Search Client/VideoDetailSearch
+  connector: microsoft_com_cognitiveservices_videosearch
+  kind: http
+  request:
+    method: get
+    path: /videos/details
+    query:
+      cc: "{{cc}}"
+      id: "{{id}}"
+      mkt: "{{mkt}}"
+      modules: "{{modules}}"
+      q: "{{q}}"
+      resolution: "{{resolution}}"
+      safeSearch: "{{safe_search}}"
+      setLang: "{{set_lang}}"
+      textDecorations: "{{text_decorations}}"
+      textFormat: "{{text_format}}"
+    headers:
+      X-BingApis-SDK: "true"
+- key: videos_search
+  name: >-
+    The Video Search API lets you send a search query to Bing and get back a list
+    of videos that are relevant to the search query. This section provides…
+  params:
+  - name: q
+    type: text
+    description: >-
+      The user's search query string. The query string cannot be empty. The query
+      string may contain [Bing Advanced
+      Operators](http://msdn.microsoft.com/library/ff795620.aspx). For example, to limit videos to a specific domain, use the
+      [site:](http://msdn.microsoft.com/library/ff795613.aspx) operator. Us…
+  - name: cc
+    type: text
+    optional: true
+    description: >-
+      A 2-character country code of the country where the results come from. This API
+      supports only the United States market. If you specify this query parameter, it
+      must be set to us. If you set this parameter, you must also specify the
+      Accept-Language header. Bing uses the first supported language it f…
+  - name: freshness
+    type: choice
+    values:
+    - Day
+    - Week
+    - Month
+    optional: true
+    description: "Filter videos by the date and time that Bing discovered the video. The following are the possible filter values. Day: Return videos discovered within the last 24 hours. Week: Return videos discovered within the last 7 days. Month: Return videos discovered within the last 30 days."
+  - name: id
+    type: text
+    optional: true
+    description: >-
+      An ID that uniquely identifies a video. The
+      [Video](https://docs.microsoft.com/en-us/rest/api/cognitiveservices/bing-video-api-v7-reference#video) object's
+      videoId field contains the ID that you set this parameter to. You use this parameter
+      to ensure that the specified video is the first video in t…
+  - name: length
+    type: choice
+    values:
+    - All
+    - Short
+    - Medium
+    - Long
+    optional: true
+    description: "Filter videos by the following lengths: Short: Return videos that are less than 5 minutes. Medium: Return videos that are between 5 and 20 minutes, inclusive. Long: Return videos that are longer than 20 minutes. All: Do not filter by length.Specifying this value is the same as not specifying the vi…"
+  - name: mkt
+    type: text
+    optional: true
+    description: >-
+      The market where the results come from. Typically, mkt is the country where the
+      user is making the request from. However, it could be a different country if the
+      user is not located in a country where Bing delivers results. The market must be
+      in the form <language code>-<country code>. For example,…
+  - name: pricing
+    type: choice
+    values:
+    - All
+    - Free
+    - Paid
+    optional: true
+    description: "Filter videos by the following pricing options: Free: Return videos that are free to view. Paid: Return videos that require a subscription or payment to view. All: Do not filter by pricing.Specifying this value is the same as not specifying the pricing parameter."
+  - name: resolution
+    type: choice
+    values:
+    - All
+    - SD480p
+    - HD720p
+    - HD1080p
+    optional: true
+    description: "Filter videos by the following resolutions: SD480p: Return videos with a 480p or higher resolution. HD720p: Return videos with a 720p or higher resolution. HD1080p: Return videos with a 1080p or higher resolution. All: Do not filter by resolution.Specifying this value is the same as not specifying…"
+  - name: safe_search
+    type: choice
+    values:
+    - Moderate
+    - Strict
+    optional: true
+    description: "Filter videos for adult content. The following are the possible filter values. Off: If the request is through the Video Search API, the response includes adult videos and the thumbnail images of the videos are clear (non-fuzzy). If the request is through the Web Search API, the response includes ad…"
+  - name: set_lang
+    type: text
+    optional: true
+    description: >-
+      The language to use for user interface strings. Specify the language using the
+      ISO 639-1 2-letter language code. For example, the language code for English is
+      EN. The default is EN (English). Although optional, you should always specify the
+      language. Typically, you set setLang to the same language…
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Video Search Client/VideoSearch
+  connector: microsoft_com_cognitiveservices_videosearch
+  kind: http
+  request:
+    method: get
+    path: /videos/search
+    query:
+      cc: "{{cc}}"
+      freshness: "{{freshness}}"
+      id: "{{id}}"
+      length: "{{length}}"
+      mkt: "{{mkt}}"
+      pricing: "{{pricing}}"
+      q: "{{q}}"
+      resolution: "{{resolution}}"
+      safeSearch: "{{safe_search}}"
+      setLang: "{{set_lang}}"
+    headers:
+      X-BingApis-SDK: "true"
+  records: /value
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: videos_trending
+  name: >-
+    The Video Trending Search API lets you search on Bing and get back a list of
+    videos that are trending based on search requests made by others. The vi…
+  params:
+  - name: cc
+    type: text
+    optional: true
+    description: >-
+      A 2-character country code of the country where the results come from. This API
+      supports only the United States market. If you specify this query parameter, it
+      must be set to us. If you set this parameter, you must also specify the
+      Accept-Language header. Bing uses the first supported language it f…
+  - name: mkt
+    type: text
+    optional: true
+    description: >-
+      The market where the results come from. Typically, mkt is the country where the
+      user is making the request from. However, it could be a different country if the
+      user is not located in a country where Bing delivers results. The market must be
+      in the form <language code>-<country code>. For example,…
+  - name: safe_search
+    type: choice
+    values:
+    - Moderate
+    - Strict
+    optional: true
+    description: "Filter videos for adult content. The following are the possible filter values. Off: If the request is through the Video Search API, the response includes adult videos and the thumbnail images of the videos are clear (non-fuzzy). If the request is through the Web Search API, the response includes ad…"
+  - name: set_lang
+    type: text
+    optional: true
+    description: >-
+      The language to use for user interface strings. Specify the language using the
+      ISO 639-1 2-letter language code. For example, the language code for English is
+      EN. The default is EN (English). Although optional, you should always specify the
+      language. Typically, you set setLang to the same language…
+  - name: text_decorations
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A Boolean value that determines whether display strings contain decoration
+      markers such as hit highlighting characters. If true, the strings may include
+      markers. The default is false. To specify whether to use Unicode characters or HTML tags
+      as the markers, see the [textFormat](https://docs.microso…
+  - name: text_format
+    type: choice
+    values:
+    - Raw
+    - Html
+    optional: true
+    description: >-
+      The type of markers to use for text decorations (see the textDecorations query
+      parameter). Possible values are Raw—Use Unicode characters to mark content that
+      needs special formatting. The Unicode characters are in the range E000 through
+      E019. For example, Bing uses E000 and E001 to mark the beginn…
+  folder: Video Search Client/VideoTrendingSearch
+  connector: microsoft_com_cognitiveservices_videosearch
+  kind: http
+  request:
+    method: get
+    path: /videos/trending
+    query:
+      cc: "{{cc}}"
+      mkt: "{{mkt}}"
+      safeSearch: "{{safe_search}}"
+      setLang: "{{set_lang}}"
+      textDecorations: "{{text_decorations}}"
+      textFormat: "{{text_format}}"
+    headers:
+      X-BingApis-SDK: "true"

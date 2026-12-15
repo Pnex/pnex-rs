@@ -1,0 +1,307 @@
+key: sportsdata_io_golf_v2
+name: sportsdata.io:golf-v2
+version: "0.1.0"
+connectors:
+- name: sportsdata_io_golf_v2
+  kind: rest
+  host: azure-api.sportsdata.io
+  port: 80
+  tls: false
+  rest:
+    base_path: /golf/v2
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: current_season
+  name: Current Season
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: Golf v2
+  connector: sportsdata_io_golf_v2
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/CurrentSeason
+- key: dfs_slates
+  name: DFS Slates
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: tournamentid
+    type: text
+    description: >-
+      The TournamentID of a tournament. TournamentIDs can be found in the Tournaments
+      API. Valid entries are <code>58</code>, <code>61</code>, etc.
+  folder: Golf v2
+  connector: sportsdata_io_golf_v2
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/DfsSlatesByTournament/{{tournamentid}}
+- key: injuries
+  name: Injuries
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: Golf v2
+  connector: sportsdata_io_golf_v2
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Injuries
+- key: injuries_historical
+  name: Injuries (Historical)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: Golf v2
+  connector: sportsdata_io_golf_v2
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/InjuriesByHistorical
+- key: leaderboard
+  name: Leaderboard
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: tournamentid
+    type: text
+    description: >-
+      The TournamentID of a tournament. TournamentIDs can be found in the Tournaments
+      API. Valid entries are <code>58</code>, <code>61</code>, etc.
+  folder: Golf v2
+  connector: sportsdata_io_golf_v2
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Leaderboard/{{tournamentid}}
+- key: news
+  name: News
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: Golf v2
+  connector: sportsdata_io_golf_v2
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/News
+- key: news_by_date
+  name: News by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2015-JUL-31</code>, <code>2015-SEP-01</code>."
+  folder: Golf v2
+  connector: sportsdata_io_golf_v2
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/NewsByDate/{{date}}
+- key: news_by_player
+  name: News by Player
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>40000019</code>.
+  folder: Golf v2
+  connector: sportsdata_io_golf_v2
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/NewsByPlayerID/{{playerid}}
+- key: player
+  name: Player
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>40000019</code>.
+  folder: Golf v2
+  connector: sportsdata_io_golf_v2
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Player/{{playerid}}
+- key: player_season_stats_wworld_golf_rankings
+  name: Player Season Stats (w/ World Golf Rankings)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season. <br>Examples: <code>2016</code>, <code>2017</code>."
+  folder: Golf v2
+  connector: sportsdata_io_golf_v2
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerSeasonStats/{{season}}
+- key: player_tournament_projected_stats_wdraftkings_salaries
+  name: Player Tournament Projected Stats (w/ DraftKings Salaries)
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: tournamentid
+    type: text
+    description: >-
+      The TournamentID of a tournament. TournamentIDs can be found in the Tournaments
+      API. Valid entries are <code>78</code>, <code>79</code>, <code>80</code>, etc.
+  folder: Golf v2
+  connector: sportsdata_io_golf_v2
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerTournamentProjectionStats/{{tournamentid}}
+- key: player_tournament_stats_by_player
+  name: Player Tournament Stats By Player
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: tournamentid
+    type: text
+    description: >-
+      The TournamentID of a tournament. TournamentIDs can be found in the Tournaments
+      API. Valid entries are <code>58</code>, <code>61</code>, etc.
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>40000019</code>.
+  folder: Golf v2
+  connector: sportsdata_io_golf_v2
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerTournamentStatsByPlayer/{{tournamentid}}/{{playerid}}
+- key: players
+  name: Players
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: Golf v2
+  connector: sportsdata_io_golf_v2
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Players
+- key: schedule
+  name: Schedule
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  folder: Golf v2
+  connector: sportsdata_io_golf_v2
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Tournaments
+- key: schedule_by_season
+  name: Schedule by Season
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: season
+    type: text
+    description: "Year of the season. <br>Examples: <code>2016</code>, <code>2017</code>."
+  folder: Golf v2
+  connector: sportsdata_io_golf_v2
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/Tournaments/{{season}}

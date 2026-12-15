@@ -1,0 +1,36 @@
+key: stormglass_io
+name: stormglass.io
+version: "0.1.0"
+connectors:
+- name: stormglass_io
+  kind: rest
+  host: api.stormglass.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authentication-Token
+queries:
+- key: get_forecast
+  name: Get hourly forecasts by coordinates
+  description: >-
+    Get forecast info for the given coordinates. For every hour and property, you
+    will get a list of weather sources and their values.
+  params:
+  - name: lat
+    type: number
+    description: The latitude for a location. Valid input is a number between -90 and 90.
+  - name: lng
+    type: number
+    description: The longitude for a location. Valid input is a number between -180 and 180.
+  folder: Storm Glass Marine Weather/forecast
+  connector: stormglass_io
+  kind: http
+  request:
+    method: get
+    path: /forecast
+    query:
+      lat: "{{lat}}"
+      lng: "{{lng}}"
+  records: /hours

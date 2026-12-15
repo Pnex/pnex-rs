@@ -1,0 +1,30 @@
+key: calorieninjas_com
+name: calorieninjas.com
+version: "0.1.0"
+connectors:
+- name: calorieninjas_com
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: api_key
+queries:
+- key: get_v1_nutrition
+  name: Get nutrition text for an input string containing food and beverage words.
+  description: >-
+    Returns a list of food item nutrition facts extracted from an input string
+    containing food and beverage words.
+  params:
+  - name: query
+    type: text
+    description: Input query containing food and/or beverage words.
+  folder: CalorieNinjas
+  connector: calorieninjas_com
+  kind: http
+  request:
+    method: get
+    path: /v1/nutrition
+    query:
+      query: "{{query}}"

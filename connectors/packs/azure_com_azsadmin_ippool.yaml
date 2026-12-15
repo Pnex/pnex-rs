@@ -1,0 +1,106 @@
+key: azure_com_azsadmin_ippool
+name: azure.com:azsadmin-IpPool
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_ippool
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: ip_pools_list
+  name: IpPools_List
+  description: Returns a list of all IP pools at a certain location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/IpPools
+  connector: azure_com_azsadmin_ippool
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/ipPools
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: ip_pools_get
+  name: IpPools_Get
+  description: Return the requested IP pool.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: ip_pool
+    type: text
+    description: IP pool name.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/IpPools
+  connector: azure_com_azsadmin_ippool
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/ipPools/{{ip_pool}}
+    query:
+      api-version: "{{api_version}}"
+- key: ip_pools_create_or_update
+  name: IpPools_CreateOrUpdate
+  description: Create an IP pool. Once created an IP pool cannot be deleted.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: ip_pool
+    type: text
+    description: IP pool name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/IpPools
+  connector: azure_com_azsadmin_ippool
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/ipPools/{{ip_pool}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

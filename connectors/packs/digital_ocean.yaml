@@ -1,0 +1,5878 @@
+key: digital_ocean
+name: Digital Ocean
+version: "0.1.0"
+connectors:
+- name: digital_ocean
+  kind: rest
+  host: api.digitalocean.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: one_clicks_list
+  name: List 1-Click Applications
+  description: "To list all available 1-Click applications, send a GET request to `/v2/1-clicks`. The `type` may be provided as query paramater in order to restrict results to a certain type of 1-Click, for example: `/v2/1-clicks?type=droplet`. Current supported types are `kubernetes` and `droplet`."
+  params:
+  - name: type
+    type: choice
+    values:
+    - droplet
+    - kubernetes
+    optional: true
+    description: Restrict results to a certain type of 1-Click.
+  folder: DigitalOcean API/1-Click Applications
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/1-clicks
+    query:
+      type: "{{type}}"
+  records: /1_clicks
+- key: one_clicks_install_kubernetes
+  name: Install Kubernetes 1-Click Applications
+  description: >-
+    To install a Kubernetes 1-Click application on a cluster, send a POST request
+    to `/v2/1-clicks/kubernetes`. The `addon_slugs` and `cluster_uuid` must be
+    provided as body parameter in order to specify which 1-Click application(s) to install.
+    To list all available 1-Click Kubernetes applications, send a request to
+    `/v2/1-clicks?type=kubernetes`.
+  params:
+  - name: addon_slugs
+    type: json
+    description: An array of 1-Click Application slugs to be installed to the Kubernetes cluster.
+  - name: cluster_uuid
+    type: text
+    description: >-
+      A unique ID for the Kubernetes cluster to which the 1-Click Applications will
+      be installed.
+  folder: DigitalOcean API/1-Click Applications
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/1-clicks/kubernetes
+    body:
+      addon_slugs: "{{addon_slugs}}"
+      cluster_uuid: "{{cluster_uuid}}"
+- key: account_get
+  name: Get User Information
+  description: >-
+    To show information about the current user account, send a GET request to
+    `/v2/account`.
+  folder: DigitalOcean API/Account
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/account
+- key: ssh_keys_list
+  name: List All SSH Keys
+  description: >-
+    To list all of the keys in your account, send a GET request to
+    `/v2/account/keys`. The response will be a JSON object with a key set to `ssh_keys`. The value of
+    this will be an array of ssh_key objects, each of which contains the standard
+    ssh_key attributes.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/SSH Keys
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/account/keys
+  records: /ssh_keys
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: ssh_keys_create
+  name: Create a New SSH Key
+  description: >-
+    To add a new SSH public key to your DigitalOcean account, send a POST request
+    to `/v2/account/keys`. Set the `name` attribute to the name you wish to use and
+    the `public_key` attribute to the full public key you are adding.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, public_key. Optional: fingerprint, id."
+  folder: DigitalOcean API/SSH Keys
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/account/keys
+    body: "{{body}}"
+- key: ssh_keys_get
+  name: Retrieve an Existing SSH Key
+  description: >-
+    To get information about a key, send a GET request to
+    `/v2/account/keys/$KEY_ID` or `/v2/account/keys/$KEY_FINGERPRINT`. The response will be a JSON object with
+    the key `ssh_key` and value an ssh_key object which contains the standard
+    ssh_key attributes.
+  params:
+  - name: ssh_key_identifier
+    type: text
+    description: Either the ID or the fingerprint of an existing SSH key.
+  folder: DigitalOcean API/SSH Keys
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/account/keys/{{ssh_key_identifier}}
+- key: ssh_keys_update
+  name: Update an SSH Key's Name
+  description: >-
+    To update the name of an SSH key, send a PUT request to either
+    `/v2/account/keys/$SSH_KEY_ID` or `/v2/account/keys/$SSH_KEY_FINGERPRINT`. Set the `name`
+    attribute to the new name you want to use.
+  params:
+  - name: ssh_key_identifier
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  folder: DigitalOcean API/SSH Keys
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/account/keys/{{ssh_key_identifier}}
+    body: "{{body}}"
+- key: ssh_keys_delete
+  name: Delete an SSH Key
+  description: >-
+    To destroy a public SSH key that you have in your account, send a DELETE
+    request to `/v2/account/keys/$KEY_ID` or `/v2/account/keys/$KEY_FINGERPRINT`. A 204
+    status will be returned, indicating that the action was successful and that the
+    response body is empty.
+  params:
+  - name: ssh_key_identifier
+    type: text
+  folder: DigitalOcean API/SSH Keys
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/account/keys/{{ssh_key_identifier}}
+- key: actions_list
+  name: List All Actions
+  description: >-
+    This will be the entire list of actions taken on your account, so it will be
+    quite large. As with any large collection returned by the API, the results will be
+    paginated with only 20 on each page by default.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Actions
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/actions
+  records: /actions
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: actions_get
+  name: Retrieve an Existing Action
+  description: >-
+    To retrieve a specific action object, send a GET request to
+    `/v2/actions/$ACTION_ID`.
+  params:
+  - name: action_id
+    type: integer
+    description: A unique numeric ID that can be used to identify and reference an action.
+  folder: DigitalOcean API/Actions
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/actions/{{action_id}}
+- key: apps_list
+  name: List All Apps
+  description: >-
+    List all apps on your account. Information about the current active deployment
+    as well as any in progress ones will also be included for each app.
+  params:
+  - name: with_projects
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the project_id of listed apps should be fetched and included.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/apps
+    query:
+      with_projects: "{{with_projects}}"
+  records: /apps
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: apps_create
+  name: Create a New App
+  description: >-
+    Create a new app by submitting an app specification. For documentation on app
+    specifications (`AppSpec` objects), please refer to [the product
+    documentation](https://docs.digitalocean.com/products/app-platform/reference/app-spec/).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: spec. Optional: project_id."
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/apps
+    body: "{{body}}"
+- key: apps_list_metrics_bandwidth_daily
+  name: Retrieve Multiple Apps' Daily Bandwidth Metrics
+  description: Retrieve daily bandwidth usage metrics for multiple apps.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: app_ids. Optional: date."
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/apps/metrics/bandwidth_daily
+    body: "{{body}}"
+- key: apps_validate_app_spec
+  name: Propose an App Spec
+  description: >-
+    To propose and validate a spec for a new or existing app, send a POST request
+    to the `/v2/apps/propose` endpoint. The request returns some information about the
+    proposed app, including app cost and upgrade cost. If an existing app ID is
+    specified, the app spec is treated as a proposed update to the existing app.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: spec. Optional: app_id."
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/apps/propose
+    body: "{{body}}"
+- key: apps_list_regions
+  name: List App Regions
+  description: List all regions supported by App Platform.
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/apps/regions
+  records: /regions
+- key: apps_list_tiers
+  name: List App Tiers
+  description: List all app tiers.
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/apps/tiers
+  records: /tiers
+- key: apps_list_instance_sizes
+  name: List Instance Sizes
+  description: List all instance sizes for `service`, `worker`, and `job` components.
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/apps/tiers/instance_sizes
+  records: /instance_sizes
+- key: apps_get_instance_size
+  name: Retrieve an Instance Size
+  description: >-
+    Retrieve information about a specific instance size for `service`, `worker`,
+    and `job` components.
+  params:
+  - name: slug
+    type: text
+    description: The slug of the instance size
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/apps/tiers/instance_sizes/{{slug}}
+- key: apps_get_tier
+  name: Retrieve an App Tier
+  description: Retrieve information about a specific app tier.
+  params:
+  - name: slug
+    type: text
+    description: The slug of the tier
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/apps/tiers/{{slug}}
+- key: apps_list_alerts
+  name: List all app alerts
+  description: >-
+    List alerts associated to the app and any components. This includes
+    configuration information about the alerts including emails, slack webhooks, and triggering
+    events or conditions.
+  params:
+  - name: app_id
+    type: text
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/apps/{{app_id}}/alerts
+  records: /alerts
+- key: apps_assign_alert_destinations
+  name: Update destinations for alerts
+  description: >-
+    Updates the emails and slack webhook destinations for app alerts. Emails must
+    be associated to a user with access to the app.
+  params:
+  - name: app_id
+    type: text
+  - name: alert_id
+    type: text
+    description: The alert ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: emails, slack_webhooks."
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/apps/{{app_id}}/alerts/{{alert_id}}/destinations
+    body: "{{body}}"
+- key: apps_get_logs_active_deployment
+  name: Retrieve Active Deployment Logs
+  description: >-
+    Retrieve the logs of the active deployment if one exists. The response will
+    include links to either real-time logs of an in-progress or active deployment or
+    archived logs of a past deployment. Note log_type=BUILD logs will return logs
+    associated with the current active deployment (being served). To view build logs
+    associated with in-progress build, the query must explicitly reference the deployment
+    id.
+  params:
+  - name: app_id
+    type: text
+    description: The app ID
+  - name: component_name
+    type: text
+    description: An optional component name. If set, logs will be limited to this component only.
+  - name: type
+    type: choice
+    values:
+    - UNSPECIFIED
+    - BUILD
+    - DEPLOY
+    - RUN
+    description: "The type of logs to retrieve - BUILD: Build-time logs - DEPLOY: Deploy-time logs - RUN: Live run-time logs"
+  - name: follow
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the logs should follow live updates.
+  - name: pod_connection_timeout
+    type: text
+    optional: true
+    description: "An optional time duration to wait if the underlying component instance is not immediately available. Default: `3m`."
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/apps/{{app_id}}/components/{{component_name}}/logs
+    query:
+      follow: "{{follow}}"
+      pod_connection_timeout: "{{pod_connection_timeout}}"
+      type: "{{type}}"
+  records: /historic_urls
+- key: apps_list_deployments
+  name: List App Deployments
+  description: List all deployments of an app.
+  params:
+  - name: app_id
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/apps/{{app_id}}/deployments
+  records: /deployments
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: apps_create_deployment
+  name: Create an App Deployment
+  description: >-
+    Creating an app deployment will pull the latest changes from your repository
+    and schedule a new deployment for your app.
+  params:
+  - name: app_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: force_build."
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/apps/{{app_id}}/deployments
+    body: "{{body}}"
+- key: apps_get_deployment
+  name: Retrieve an App Deployment
+  description: Retrieve information about an app deployment.
+  params:
+  - name: app_id
+    type: text
+  - name: deployment_id
+    type: text
+    description: The deployment ID
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/apps/{{app_id}}/deployments/{{deployment_id}}
+- key: apps_cancel_deployment
+  name: Cancel a Deployment
+  description: Immediately cancel an in-progress deployment.
+  params:
+  - name: app_id
+    type: text
+  - name: deployment_id
+    type: text
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/apps/{{app_id}}/deployments/{{deployment_id}}/cancel
+- key: apps_get_logs
+  name: Retrieve Deployment Logs
+  description: >-
+    Retrieve the logs of a past, in-progress, or active deployment. The response
+    will include links to either real-time logs of an in-progress or active deployment
+    or archived logs of a past deployment.
+  params:
+  - name: app_id
+    type: text
+  - name: deployment_id
+    type: text
+  - name: component_name
+    type: text
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/apps/{{app_id}}/deployments/{{deployment_id}}/components/{{component_name}}/logs
+- key: apps_get_logs_aggregate
+  name: Retrieve Aggregate Deployment Logs
+  description: >-
+    Retrieve the logs of a past, in-progress, or active deployment. If a component
+    name is specified, the logs will be limited to only that component. The response
+    will include links to either real-time logs of an in-progress or active
+    deployment or archived logs of a past deployment.
+  params:
+  - name: app_id
+    type: text
+  - name: deployment_id
+    type: text
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/apps/{{app_id}}/deployments/{{deployment_id}}/logs
+- key: apps_get_logs_active_deployment_aggregate
+  name: Retrieve Active Deployment Aggregate Logs
+  description: >-
+    Retrieve the logs of the active deployment if one exists. The response will
+    include links to either real-time logs of an in-progress or active deployment or
+    archived logs of a past deployment. Note log_type=BUILD logs will return logs
+    associated with the current active deployment (being served). To view build logs
+    associated with in-progress build, the query must explicitly reference the deployment
+    id.
+  params:
+  - name: app_id
+    type: text
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/apps/{{app_id}}/logs
+- key: apps_get_metrics_bandwidth_daily
+  name: Retrieve App Daily Bandwidth Metrics
+  description: Retrieve daily bandwidth usage metrics for a single app.
+  params:
+  - name: app_id
+    type: text
+  - name: date
+    type: timestamp
+    optional: true
+    description: "Optional day to query. Only the date component of the timestamp will be considered. Default: yesterday."
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/apps/{{app_id}}/metrics/bandwidth_daily
+    query:
+      date: "{{date}}"
+  records: /app_bandwidth_usage
+- key: apps_create_rollback
+  name: Rollback App
+  description: >-
+    Rollback an app to a previous deployment. A new deployment will be created to
+    perform the rollback. The app will be pinned to the rollback deployment preventing
+    any new deployments from being created, either manually or through Auto Deploy
+    on Push webhooks. To resume deployments, the rollback must be either committed or
+    reverted.
+  params:
+  - name: app_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: deployment_id, skip_pin."
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/apps/{{app_id}}/rollback
+    body: "{{body}}"
+- key: apps_commit_rollback
+  name: Commit App Rollback
+  description: >-
+    Commit an app rollback. This action permanently applies the rollback and unpins
+    the app to resume new deployments.
+  params:
+  - name: app_id
+    type: text
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/apps/{{app_id}}/rollback/commit
+- key: apps_revert_rollback
+  name: Revert App Rollback
+  description: >-
+    Revert an app rollback. This action reverts the active rollback by creating a
+    new deployment from the latest app spec prior to the rollback and unpins the app
+    to resume new deployments.
+  params:
+  - name: app_id
+    type: text
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/apps/{{app_id}}/rollback/revert
+- key: apps_validate_rollback
+  name: Validate App Rollback
+  description: >-
+    Check whether an app can be rolled back to a specific deployment. This endpoint
+    can also be used to check if there are any warnings or validation conditions
+    that will cause the rollback to proceed under unideal circumstances. For example, if
+    a component must be rebuilt as part of the rollback causing it to take longer
+    than usual.
+  params:
+  - name: app_id
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/apps/{{app_id}}/rollback/validate
+    body: "{{body}}"
+- key: apps_get
+  name: Retrieve an Existing App
+  description: >-
+    Retrieve details about an existing app by either its ID or name. To retrieve an
+    app by its name, do not include an ID in the request path. Information about the
+    current active deployment as well as any in progress ones will also be included
+    in the response.
+  params:
+  - name: id
+    type: text
+  - name: name
+    type: text
+    optional: true
+    description: The name of the app to retrieve.
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/apps/{{id}}
+    query:
+      name: "{{name}}"
+- key: apps_update
+  name: Update an App
+  description: >-
+    Update an existing app by submitting a new app specification. For documentation
+    on app specifications (`AppSpec` objects), please refer to [the product
+    documentation](https://docs.digitalocean.com/products/app-platform/reference/app-spec/).
+  params:
+  - name: id
+    type: text
+  - name: spec
+    type: json
+    description: The desired configuration of an application.
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/apps/{{id}}
+    body:
+      spec: "{{spec}}"
+- key: apps_delete
+  name: Delete an App
+  description: >-
+    Delete an existing app. Once deleted, all active deployments will be
+    permanently shut down and the app deleted. If needed, be sure to back up your app
+    specification so that you may re-create it at a later time.
+  params:
+  - name: id
+    type: text
+    description: The ID of the app
+  folder: DigitalOcean API/Apps
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/apps/{{id}}
+- key: cdn_list_endpoints
+  name: List All CDN Endpoints
+  description: >-
+    To list all of the CDN endpoints available on your account, send a GET request
+    to `/v2/cdn/endpoints`.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/CDN Endpoints
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/cdn/endpoints
+  records: /endpoints
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: cdn_create_endpoint
+  name: Create a New CDN Endpoint
+  description: >-
+    To create a new CDN endpoint, send a POST request to `/v2/cdn/endpoints`. The
+    origin attribute must be set to the fully qualified domain name (FQDN) of a
+    DigitalOcean Space. Optionally, the TTL may be configured by setting the `ttl`
+    attribute.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: origin. Optional: certificate_id, created_at, custom_domain, endpoint, id, ttl."
+  folder: DigitalOcean API/CDN Endpoints
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/cdn/endpoints
+    body: "{{body}}"
+- key: cdn_get_endpoint
+  name: Retrieve an Existing CDN Endpoint
+  description: >-
+    To show information about an existing CDN endpoint, send a GET request to
+    `/v2/cdn/endpoints/$ENDPOINT_ID`.
+  params:
+  - name: cdn_id
+    type: uuid
+    description: A unique identifier for a CDN endpoint.
+  folder: DigitalOcean API/CDN Endpoints
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/cdn/endpoints/{{cdn_id}}
+- key: cdn_update_endpoints
+  name: Update a CDN Endpoint
+  description: >-
+    To update the TTL, certificate ID, or the FQDN of the custom subdomain for an
+    existing CDN endpoint, send a PUT request to `/v2/cdn/endpoints/$ENDPOINT_ID`.
+  params:
+  - name: cdn_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: certificate_id, custom_domain, ttl."
+  folder: DigitalOcean API/CDN Endpoints
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/cdn/endpoints/{{cdn_id}}
+    body: "{{body}}"
+- key: cdn_delete_endpoint
+  name: Delete a CDN Endpoint
+  description: >-
+    To delete a specific CDN endpoint, send a DELETE request to
+    `/v2/cdn/endpoints/$ENDPOINT_ID`.
+  params:
+  - name: cdn_id
+    type: text
+  folder: DigitalOcean API/CDN Endpoints
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/cdn/endpoints/{{cdn_id}}
+- key: cdn_purge_cache
+  name: Purge the Cache for an Existing CDN Endpoint
+  description: >-
+    To purge cached content from a CDN endpoint, send a DELETE request to
+    `/v2/cdn/endpoints/$ENDPOINT_ID/cache`. The body of the request should include a `files`
+    attribute containing a list of cached file paths to be purged. A path may be for a
+    single file or may contain a wildcard (`*`) to recursively purge all files under
+    a directory. When only a wildcard is provided, all cached files will be purged.
+    There is a rate limit of 50 files per 20 seconds that can be purged.
+  params:
+  - name: cdn_id
+    type: text
+  - name: files
+    type: json
+    description: >-
+      An array of strings containing the path to the content to be purged from the
+      CDN cache.
+  folder: DigitalOcean API/CDN Endpoints
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/cdn/endpoints/{{cdn_id}}/cache
+    body:
+      files: "{{files}}"
+- key: certificates_list
+  name: List All Certificates
+  description: >-
+    To list all of the certificates available on your account, send a GET request
+    to `/v2/certificates`.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Certificates
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/certificates
+  records: /certificates
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: certificates_create
+  name: Create a New Certificate
+  description: >-
+    To upload new SSL certificate which you have previously generated, send a POST
+    request to `/v2/certificates`.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: DigitalOcean API/Certificates
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/certificates
+    body: "{{body}}"
+- key: certificates_get
+  name: Retrieve an Existing Certificate
+  description: >-
+    To show information about an existing certificate, send a GET request to
+    `/v2/certificates/$CERTIFICATE_ID`.
+  params:
+  - name: certificate_id
+    type: uuid
+    description: A unique identifier for a certificate.
+  folder: DigitalOcean API/Certificates
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/certificates/{{certificate_id}}
+- key: certificates_delete
+  name: Delete a Certificate
+  description: >-
+    To delete a specific certificate, send a DELETE request to
+    `/v2/certificates/$CERTIFICATE_ID`.
+  params:
+  - name: certificate_id
+    type: text
+  folder: DigitalOcean API/Certificates
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/certificates/{{certificate_id}}
+- key: balance_get
+  name: Get Customer Balance
+  description: >-
+    To retrieve the balances on a customer's account, send a GET request to
+    `/v2/customers/my/balance`.
+  folder: DigitalOcean API/Billing
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/customers/my/balance
+- key: billing_history_list
+  name: List Billing History
+  description: >-
+    To retrieve a list of all billing history entries, send a GET request to
+    `/v2/customers/my/billing_history`.
+  folder: DigitalOcean API/Billing
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/customers/my/billing_history
+  records: /billing_history
+- key: invoices_list
+  name: List All Invoices
+  description: >-
+    To retrieve a list of all invoices, send a GET request to
+    `/v2/customers/my/invoices`.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Billing
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/customers/my/invoices
+  records: /invoices
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: invoices_get_by_uuid
+  name: Retrieve an Invoice by UUID
+  description: >-
+    To retrieve the invoice items for an invoice, send a GET request to
+    `/v2/customers/my/invoices/$INVOICE_UUID`.
+  params:
+  - name: invoice_uuid
+    type: text
+    description: UUID of the invoice
+  folder: DigitalOcean API/Billing
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/customers/my/invoices/{{invoice_uuid}}
+- key: invoices_get_summary_by_uuid
+  name: Retrieve an Invoice Summary by UUID
+  description: >-
+    To retrieve a summary for an invoice, send a GET request to
+    `/v2/customers/my/invoices/$INVOICE_UUID/summary`.
+  params:
+  - name: invoice_uuid
+    type: text
+  folder: DigitalOcean API/Billing
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/customers/my/invoices/{{invoice_uuid}}/summary
+- key: databases_list_clusters
+  name: List All Database Clusters
+  description: >-
+    To list all of the database clusters available on your account, send a GET
+    request to `/v2/databases`. To limit the results to database clusters with a specific
+    tag, include the `tag_name` query parameter set to the name of the tag. For
+    example, `/v2/databases?tag_name=$TAG_NAME`. The result will be a JSON object with a
+    `databases` key. This will be set to an array of database objects, each of which
+    will contain the standard database attributes. The embedded `connection` and
+    `private_connection…
+  params:
+  - name: tag_name
+    type: text
+    optional: true
+    description: Limits the results to database clusters with a specific tag.
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/databases
+    query:
+      tag_name: "{{tag_name}}"
+  records: /databases
+- key: databases_create_cluster
+  name: Create a New Database Cluster
+  description: >-
+    To create a database cluster, send a POST request to `/v2/databases`. The
+    response will be a JSON object with a key called `database`. The value of this will be
+    an object that contains the standard attributes associated with a database
+    cluster. The initial value of the database cluster's `status` attribute will be
+    `creating`. When the cluster is ready to receive traffic, this will transition to
+    `online`. The embedded `connection` and `private_connection` objects will contain the
+    information nee…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: engine, name, num_nodes, region, size. Optional: backup_restore, connection, created_at, db_names, id, maintenance_window, private_connection, private_network_uuid, project_id, rules, status, tags, users, version, version_end_of_availability, version_end_of_life."
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/databases
+    body: "{{body}}"
+- key: databases_list_options
+  name: List Database Options
+  description: >-
+    To list all of the options available for the offered database engines, send a
+    GET request to `/v2/databases/options`. The result will be a JSON object with an
+    `options` key.
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/databases/options
+- key: databases_get_cluster
+  name: Retrieve an Existing Database Cluster
+  description: >-
+    To show information about an existing database cluster, send a GET request to
+    `/v2/databases/$DATABASE_ID`. The response will be a JSON object with a database
+    key. This will be set to an object containing the standard database cluster
+    attributes. The embedded connection and private_connection objects will contain the
+    information needed to access the database cluster. The embedded maintenance_window
+    object will contain information about any scheduled maintenance for the database
+    cluster.
+  params:
+  - name: database_cluster_uuid
+    type: uuid
+    description: A unique identifier for a database cluster.
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/databases/{{database_cluster_uuid}}
+- key: databases_destroy_cluster
+  name: Destroy a Database Cluster
+  description: >-
+    To destroy a specific database, send a DELETE request to
+    `/v2/databases/$DATABASE_ID`. A status of 204 will be given. This indicates that the request was
+    processed successfully, but that no response body is needed.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/databases/{{database_cluster_uuid}}
+- key: databases_list_backups
+  name: List Backups for a Database Cluster
+  description: "To list all of the available backups of a PostgreSQL or MySQL database cluster, send a GET request to `/v2/databases/$DATABASE_ID/backups`. **Note**: Backups are not supported for Redis clusters. The result will be a JSON object with a `backups key`. This will be set to an array of backup objects, each of which will contain the size of the backup and the timestamp at which it was created."
+  params:
+  - name: database_cluster_uuid
+    type: text
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/databases/{{database_cluster_uuid}}/backups
+  records: /backups
+- key: databases_get_ca
+  name: Retrieve the Public Certificate
+  description: >-
+    To retrieve the public certificate used to secure the connection to the
+    database cluster send a GET request to `/v2/databases/$DATABASE_ID/ca`.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/databases/{{database_cluster_uuid}}/ca
+- key: databases_get_config
+  name: Retrieve an Existing Database Cluster Configuration
+  description: >-
+    Shows configuration parameters for an existing database cluster by sending a
+    GET request to `/v2/databases/$DATABASE_ID/config`. The response is a JSON object
+    with a `config` key, which is set to an object containing any database
+    configuration parameters.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/databases/{{database_cluster_uuid}}/config
+- key: databases_patch_config
+  name: Update the Database Configuration for an Existing Database
+  description: >-
+    To update the configuration for an existing database cluster, send a PATCH
+    request to `/v2/databases/$DATABASE_ID/config`.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: config."
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/databases/{{database_cluster_uuid}}/config
+    body: "{{body}}"
+- key: databases_list
+  name: List All Databases
+  description: >-
+    To list all of the databases in a clusters, send a GET request to
+    `/v2/databases/$DATABASE_ID/dbs`.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/databases/{{database_cluster_uuid}}/dbs
+  records: /dbs
+- key: databases_add
+  name: Add a New Database
+  description: >-
+    To add a new database to an existing cluster, send a POST request to
+    `/v2/databases/$DATABASE_ID/dbs`.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/databases/{{database_cluster_uuid}}/dbs
+    body: "{{body}}"
+- key: databases_get
+  name: Retrieve an Existing Database
+  description: >-
+    To show information about an existing database cluster, send a GET request to
+    `/v2/databases/$DATABASE_ID/dbs/$DB_NAME`.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: database_name
+    type: text
+    description: The name of the database.
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/databases/{{database_cluster_uuid}}/dbs/{{database_name}}
+- key: databases_delete
+  name: Delete a Database
+  description: >-
+    To delete a specific database, send a DELETE request to
+    `/v2/databases/$DATABASE_ID/dbs/$DB_NAME`.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: database_name
+    type: text
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/databases/{{database_cluster_uuid}}/dbs/{{database_name}}
+- key: databases_get_eviction_policy
+  name: Retrieve the Eviction Policy for a Redis Cluster
+  description: >-
+    To retrieve the configured eviction policy for an existing Redis cluster, send
+    a GET request to `/v2/databases/$DATABASE_ID/eviction_policy`. The response will
+    be a JSON object with an `eviction_policy` key. This will be set to a string
+    representing the eviction policy.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/databases/{{database_cluster_uuid}}/eviction_policy
+- key: databases_update_eviction_policy
+  name: Configure the Eviction Policy for a Redis Cluster
+  description: >-
+    To configure an eviction policy for an existing Redis cluster, send a PUT
+    request to `/v2/databases/$DATABASE_ID/eviction_policy` specifying the desired policy.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: eviction_policy
+    type: json
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/databases/{{database_cluster_uuid}}/eviction_policy
+    body:
+      eviction_policy: "{{eviction_policy}}"
+- key: databases_list_firewall_rules
+  name: List Firewall Rules (Trusted Sources) for a Database Cluster
+  description: >-
+    To list all of a database cluster's firewall rules (known as "trusted sources"
+    in the control panel), send a GET request to
+    `/v2/databases/$DATABASE_ID/firewall`. The result will be a JSON object with a `rules` key.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/databases/{{database_cluster_uuid}}/firewall
+  records: /rules
+- key: databases_update_firewall_rules
+  name: Update Firewall Rules (Trusted Sources) for a Database
+  description: >-
+    To update a database cluster's firewall rules (known as "trusted sources" in
+    the control panel), send a PUT request to `/v2/databases/$DATABASE_ID/firewall`
+    specifying which resources should be able to open connections to the database. You
+    may limit connections to specific Droplets, Kubernetes clusters, or IP addresses.
+    When a tag is provided, any Droplet or Kubernetes node with that tag applied to
+    it will have access. The firewall is limited to 100 rules (or trusted sources).
+    When possible, we…
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: rules."
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/databases/{{database_cluster_uuid}}/firewall
+    body: "{{body}}"
+- key: databases_update_maintenance_window
+  name: Configure a Database Cluster's Maintenance Window
+  description: >-
+    To configure the window when automatic maintenance should be performed for a
+    database cluster, send a PUT request to `/v2/databases/$DATABASE_ID/maintenance`. A
+    successful request will receive a 204 No Content status code with no body in
+    response.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: day, hour. Optional: description, pending."
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/databases/{{database_cluster_uuid}}/maintenance
+    body: "{{body}}"
+- key: databases_update_region
+  name: Migrate a Database Cluster to a New Region
+  description: >-
+    To migrate a database cluster to a new region, send a `PUT` request to
+    `/v2/databases/$DATABASE_ID/migrate`. The body of the request must specify a `region`
+    attribute.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: region
+    type: text
+    description: A slug identifier for the region to which the database cluster will be migrated.
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/databases/{{database_cluster_uuid}}/migrate
+    body:
+      region: "{{region}}"
+- key: databases_get_migration_status
+  name: Retrieve the Status of an Online Migration
+  description: >-
+    To retrieve the status of the most recent online migration, send a GET request
+    to `/v2/databases/$DATABASE_ID/online-migration`.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/databases/{{database_cluster_uuid}}/online-migration
+- key: databases_update_online_migration
+  name: Start an Online Migration
+  description: >-
+    To start an online migration, send a PUT request to
+    `/v2/databases/$DATABASE_ID/online-migration` endpoint. Migrating a cluster establishes a connection with an
+    existing cluster and replicates its contents to the target cluster. Online
+    migration is only available for MySQL, PostgreSQL, and Redis clusters.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: disable_ssl, source."
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/databases/{{database_cluster_uuid}}/online-migration
+    body: "{{body}}"
+- key: databases_delete_online_migration
+  name: Stop an Online Migration
+  description: >-
+    To stop an online migration, send a DELETE request to
+    `/v2/databases/$DATABASE_ID/online-migration/$MIGRATION_ID`.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: migration_id
+    type: text
+    description: A unique identifier assigned to the online migration.
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/databases/{{database_cluster_uuid}}/online-migration/{{migration_id}}
+- key: databases_list_connection_pools
+  name: List Connection Pools (PostgreSQL)
+  description: >-
+    To list all of the connection pools available to a PostgreSQL database cluster,
+    send a GET request to `/v2/databases/$DATABASE_ID/pools`. The result will be a
+    JSON object with a `pools` key. This will be set to an array of connection pool
+    objects.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/databases/{{database_cluster_uuid}}/pools
+  records: /pools
+- key: databases_add_connection_pool
+  name: Add a New Connection Pool (PostgreSQL)
+  description: >-
+    For PostgreSQL database clusters, connection pools can be used to allow a
+    database to share its idle connections. The popular PostgreSQL connection pooling
+    utility PgBouncer is used to provide this service. [See here for more
+    information](https://www.digitalocean.com/docs/databases/postgresql/how-to/manage-connection-pools/) about how and why to use PgBouncer connection pooling including details about the available transaction modes.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/databases/{{database_cluster_uuid}}/pools
+    body: "{{body}}"
+- key: databases_get_connection_pool
+  name: Retrieve Existing Connection Pool (PostgreSQL)
+  description: >-
+    To show information about an existing connection pool for a PostgreSQL database
+    cluster, send a GET request to `/v2/databases/$DATABASE_ID/pools/$POOL_NAME`.
+    The response will be a JSON object with a `pool` key.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: pool_name
+    type: text
+    description: The name used to identify the connection pool.
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/databases/{{database_cluster_uuid}}/pools/{{pool_name}}
+- key: databases_update_connection_pool
+  name: Update Connection Pools (PostgreSQL)
+  description: >-
+    To update a connection pool for a PostgreSQL database cluster, send a PUT
+    request to `/v2/databases/$DATABASE_ID/pools/$POOL_NAME`.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: pool_name
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: db, mode, size. Optional: user."
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/databases/{{database_cluster_uuid}}/pools/{{pool_name}}
+    body: "{{body}}"
+- key: databases_delete_connection_pool
+  name: Delete a Connection Pool (PostgreSQL)
+  description: >-
+    To delete a specific connection pool for a PostgreSQL database cluster, send a
+    DELETE request to `/v2/databases/$DATABASE_ID/pools/$POOL_NAME`.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: pool_name
+    type: text
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/databases/{{database_cluster_uuid}}/pools/{{pool_name}}
+- key: databases_list_replicas
+  name: List All Read-only Replicas
+  description: >-
+    To list all of the read-only replicas associated with a database cluster, send
+    a GET request to `/v2/databases/$DATABASE_ID/replicas`.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/databases/{{database_cluster_uuid}}/replicas
+  records: /replicas
+- key: databases_create_replica
+  name: Create a Read-only Replica
+  description: >-
+    To create a read-only replica for a PostgreSQL or MySQL database cluster, send
+    a POST request to `/v2/databases/$DATABASE_ID/replicas` specifying the name it
+    should be given, the size of the node to be used, and the region where it will be
+    located.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/databases/{{database_cluster_uuid}}/replicas
+    body: "{{body}}"
+- key: databases_get_replica
+  name: Retrieve an Existing Read-only Replica
+  description: >-
+    To show information about an existing database replica, send a GET request to
+    `/v2/databases/$DATABASE_ID/replicas/$REPLICA_NAME`.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: replica_name
+    type: text
+    description: The name of the database replica.
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/databases/{{database_cluster_uuid}}/replicas/{{replica_name}}
+- key: databases_destroy_replica
+  name: Destroy a Read-only Replica
+  description: >-
+    To destroy a specific read-only replica, send a DELETE request to
+    `/v2/databases/$DATABASE_ID/replicas/$REPLICA_NAME`.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: replica_name
+    type: text
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/databases/{{database_cluster_uuid}}/replicas/{{replica_name}}
+- key: databases_promote_replica
+  name: Promote a Read-only Replica to become a Primary Cluster
+  description: >-
+    To promote a specific read-only replica, send a PUT request to
+    `/v2/databases/$DATABASE_ID/replicas/$REPLICA_NAME/promote`.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: replica_name
+    type: text
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/databases/{{database_cluster_uuid}}/replicas/{{replica_name}}/promote
+- key: databases_update_cluster_size
+  name: Resize a Database Cluster
+  description: >-
+    To resize a database cluster, send a PUT request to
+    `/v2/databases/$DATABASE_ID/resize`. The body of the request must specify both the size and num_nodes
+    attributes. A successful request will receive a 202 Accepted status code with no body
+    in response. Querying the database cluster will show that its status attribute
+    will now be set to resizing. This will transition back to online when the resize
+    operation has completed.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: num_nodes
+    type: integer
+    description: >-
+      The number of nodes in the database cluster. Valid values are are 1-3. In
+      addition to the primary node, up to two standby nodes may be added for highly
+      available configurations.
+  - name: size
+    type: text
+    description: >-
+      A slug identifier representing desired the size of the nodes in the database
+      cluster.
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/databases/{{database_cluster_uuid}}/resize
+    body:
+      num_nodes: "{{num_nodes}}"
+      size: "{{size}}"
+- key: databases_get_sql_mode
+  name: Retrieve the SQL Modes for a MySQL Cluster
+  description: >-
+    To retrieve the configured SQL modes for an existing MySQL cluster, send a GET
+    request to `/v2/databases/$DATABASE_ID/sql_mode`. The response will be a JSON
+    object with a `sql_mode` key. This will be set to a string representing the
+    configured SQL modes.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/databases/{{database_cluster_uuid}}/sql_mode
+- key: databases_update_sql_mode
+  name: Update SQL Mode for a Cluster
+  description: >-
+    To configure the SQL modes for an existing MySQL cluster, send a PUT request to
+    `/v2/databases/$DATABASE_ID/sql_mode` specifying the desired modes. See the
+    official MySQL 8 documentation for a [full list of supported SQL
+    modes](https://dev.mysql.com/doc/refman/8.0/en/sql-mode.html#sql-mode-full). A successful request
+    will receive a 204 No Content status code with no body in response.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/databases/{{database_cluster_uuid}}/sql_mode
+    body: "{{body}}"
+- key: databases_update_major_version
+  name: Upgrade Major Version for a Database
+  description: >-
+    To upgrade the major version of a database, send a PUT request to
+    `/v2/databases/$DATABASE_ID/upgrade`, specifying the target version. A successful request will
+    receive a 204 No Content status code with no body in response.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: version."
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/databases/{{database_cluster_uuid}}/upgrade
+    body: "{{body}}"
+- key: databases_list_users
+  name: List all Database Users
+  description: >-
+    To list all of the users for your database cluster, send a GET request to
+    `/v2/databases/$DATABASE_ID/users`.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/databases/{{database_cluster_uuid}}/users
+  records: /users
+- key: databases_add_user
+  name: Add a Database User
+  description: >-
+    To add a new database user, send a POST request to
+    `/v2/databases/$DATABASE_ID/users` with the desired username.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: mysql_settings, password, role."
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/databases/{{database_cluster_uuid}}/users
+    body: "{{body}}"
+- key: databases_get_user
+  name: Retrieve an Existing Database User
+  description: >-
+    To show information about an existing database user, send a GET request to
+    `/v2/databases/$DATABASE_ID/users/$USERNAME`.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: username
+    type: text
+    description: The name of the database user.
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/databases/{{database_cluster_uuid}}/users/{{username}}
+- key: databases_delete_user
+  name: Remove a Database User
+  description: >-
+    To remove a specific database user, send a DELETE request to
+    `/v2/databases/$DATABASE_ID/users/$USERNAME`.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: username
+    type: text
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/databases/{{database_cluster_uuid}}/users/{{username}}
+- key: databases_reset_auth
+  name: Reset a Database User's Password or Authentication Method
+  description: >-
+    To reset the password for a database user, send a POST request to
+    `/v2/databases/$DATABASE_ID/users/$USERNAME/reset_auth`.
+  params:
+  - name: database_cluster_uuid
+    type: text
+  - name: username
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: mysql_settings."
+  folder: DigitalOcean API/Databases
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/databases/{{database_cluster_uuid}}/users/{{username}}/reset_auth
+    body: "{{body}}"
+- key: domains_list
+  name: List All Domains
+  description: >-
+    To retrieve a list of all of the domains in your account, send a GET request to
+    `/v2/domains`.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Domains
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/domains
+  records: /domains
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: domains_create
+  name: Create a New Domain
+  description: >-
+    To create a new domain, send a POST request to `/v2/domains`. Set the "name"
+    attribute to the domain name you are adding. Optionally, you may set the
+    "ip_address" attribute, and an A record will be automatically created pointing to the apex
+    domain.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: ip_address, name, ttl, zone_file."
+  folder: DigitalOcean API/Domains
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/domains
+    body: "{{body}}"
+- key: domains_get
+  name: Retrieve an Existing Domain
+  description: >-
+    To get details about a specific domain, send a GET request to
+    `/v2/domains/$DOMAIN_NAME`.
+  params:
+  - name: domain_name
+    type: text
+    description: The name of the domain itself.
+  folder: DigitalOcean API/Domains
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/domains/{{domain_name}}
+- key: domains_delete
+  name: Delete a Domain
+  description: To delete a domain, send a DELETE request to `/v2/domains/$DOMAIN_NAME`.
+  params:
+  - name: domain_name
+    type: text
+  folder: DigitalOcean API/Domains
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/domains/{{domain_name}}
+- key: domains_list_records
+  name: List All Domain Records
+  description: >-
+    To get a listing of all records configured for a domain, send a GET request to
+    `/v2/domains/$DOMAIN_NAME/records`. The list of records returned can be filtered
+    by using the `name` and `type` query parameters. For example, to only include A
+    records for a domain, send a GET request to
+    `/v2/domains/$DOMAIN_NAME/records?type=A`. `name` must be a fully qualified record name. For example, to only include
+    records matching `sub.example.com`, send a GET request to
+    `/v2/domains/$DOMAIN_NAME/records?name=…
+  params:
+  - name: domain_name
+    type: text
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      A fully qualified record name. For example, to only include records matching
+      sub.example.com, send a GET request to
+      `/v2/domains/$DOMAIN_NAME/records?name=sub.example.com`.
+  - name: type
+    type: choice
+    values:
+    - A
+    - AAAA
+    - CAA
+    - CNAME
+    - MX
+    - NS
+    - SOA
+    - SRV
+    - TXT
+    optional: true
+    description: "The type of the DNS record. For example: A, CNAME, TXT, ..."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Domain Records
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/domains/{{domain_name}}/records
+    query:
+      name: "{{name}}"
+      type: "{{type}}"
+  records: /domain_records
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: domains_create_record
+  name: Create a New Domain Record
+  description: >-
+    To create a new record to a domain, send a POST request to
+    `/v2/domains/$DOMAIN_NAME/records`.
+  params:
+  - name: domain_name
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: DigitalOcean API/Domain Records
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/domains/{{domain_name}}/records
+    body: "{{body}}"
+- key: domains_get_record
+  name: Retrieve an Existing Domain Record
+  description: >-
+    To retrieve a specific domain record, send a GET request to
+    `/v2/domains/$DOMAIN_NAME/records/$RECORD_ID`.
+  params:
+  - name: domain_name
+    type: text
+  - name: domain_record_id
+    type: integer
+    description: The unique identifier of the domain record.
+  folder: DigitalOcean API/Domain Records
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/domains/{{domain_name}}/records/{{domain_record_id}}
+- key: domains_update_record
+  name: Update a Domain Record
+  description: >-
+    To update an existing record, send a PUT request to
+    `/v2/domains/$DOMAIN_NAME/records/$DOMAIN_RECORD_ID`. Any attribute valid for the record type can be set to
+    a new value for the record.
+  params:
+  - name: domain_name
+    type: text
+  - name: domain_record_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: DigitalOcean API/Domain Records
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/domains/{{domain_name}}/records/{{domain_record_id}}
+    body: "{{body}}"
+- key: domains_patch_record
+  name: Update a Domain Record (domains_patch_record)
+  description: >-
+    To update an existing record, send a PATCH request to
+    `/v2/domains/$DOMAIN_NAME/records/$DOMAIN_RECORD_ID`. Any attribute valid for the record type can be set
+    to a new value for the record.
+  params:
+  - name: domain_name
+    type: text
+  - name: domain_record_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: DigitalOcean API/Domain Records
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/domains/{{domain_name}}/records/{{domain_record_id}}
+    body: "{{body}}"
+- key: domains_delete_record
+  name: Delete a Domain Record
+  description: >-
+    To delete a record for a domain, send a DELETE request to
+    `/v2/domains/$DOMAIN_NAME/records/$DOMAIN_RECORD_ID`.
+  params:
+  - name: domain_name
+    type: text
+  - name: domain_record_id
+    type: text
+  folder: DigitalOcean API/Domain Records
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/domains/{{domain_name}}/records/{{domain_record_id}}
+- key: droplets_list
+  name: List All Droplets
+  description: To list all Droplets in your account, send a GET request to `/v2/droplets`.
+  params:
+  - name: tag_name
+    type: text
+    optional: true
+    description: Used to filter Droplets by a specific tag. Can not be combined with `name`.
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Used to filter list response by Droplet name returning only exact matches. It
+      is case-insensitive and can not be combined with `tag_name`.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Droplets
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/droplets
+    query:
+      name: "{{name}}"
+      tag_name: "{{tag_name}}"
+  records: /droplets
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: droplets_create
+  name: Create a New Droplet
+  description: >-
+    To create a new Droplet, send a POST request to `/v2/droplets` setting the
+    required attributes.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: DigitalOcean API/Droplets
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/droplets
+    body: "{{body}}"
+- key: droplets_destroy_by_tag
+  name: Deleting Droplets by Tag
+  description: >-
+    To delete **all** Droplets assigned to a specific tag, include the `tag_name`
+    query parameter set to the name of the tag in your DELETE request. For example,
+    `/v2/droplets?tag_name=$TAG_NAME`.
+  params:
+  - name: tag_name
+    type: text
+    description: Specifies Droplets to be deleted by tag.
+  folder: DigitalOcean API/Droplets
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/droplets
+    query:
+      tag_name: "{{tag_name}}"
+- key: droplet_actions_post_by_tag
+  name: Acting on Tagged Droplets
+  description: >-
+    Some actions can be performed in bulk on tagged Droplets. The actions can be
+    initiated by sending a POST to `/v2/droplets/actions?tag_name=$TAG_NAME` with the
+    action arguments.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: tag_name
+    type: text
+    optional: true
+    description: Used to filter Droplets by a specific tag. Can not be combined with `name`.
+  folder: DigitalOcean API/Droplet Actions
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/droplets/actions
+    query:
+      tag_name: "{{tag_name}}"
+    body: "{{body}}"
+- key: droplets_get
+  name: Retrieve an Existing Droplet
+  description: >-
+    To show information about an individual Droplet, send a GET request to
+    `/v2/droplets/$DROPLET_ID`.
+  params:
+  - name: droplet_id
+    type: integer
+    description: A unique identifier for a Droplet instance.
+  folder: DigitalOcean API/Droplets
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/droplets/{{droplet_id}}
+- key: droplets_destroy
+  name: Delete an Existing Droplet
+  description: To delete a Droplet, send a DELETE request to `/v2/droplets/$DROPLET_ID`.
+  params:
+  - name: droplet_id
+    type: text
+  folder: DigitalOcean API/Droplets
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/droplets/{{droplet_id}}
+- key: droplet_actions_list
+  name: List Actions for a Droplet
+  description: >-
+    To retrieve a list of all actions that have been executed for a Droplet, send a
+    GET request to `/v2/droplets/$DROPLET_ID/actions`.
+  params:
+  - name: droplet_id
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Droplet Actions
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/droplets/{{droplet_id}}/actions
+  records: /actions
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: droplet_actions_post
+  name: Initiate a Droplet Action
+  description: "To initiate an action on a Droplet send a POST request to `/v2/droplets/$DROPLET_ID/actions`. In the JSON body to the request, set the `type` attribute to on of the supported action types:"
+  params:
+  - name: droplet_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: DigitalOcean API/Droplet Actions
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/droplets/{{droplet_id}}/actions
+    body: "{{body}}"
+- key: droplet_actions_get
+  name: Retrieve a Droplet Action
+  description: >-
+    To retrieve a Droplet action, send a GET request to
+    `/v2/droplets/$DROPLET_ID/actions/$ACTION_ID`.
+  params:
+  - name: droplet_id
+    type: text
+  - name: action_id
+    type: text
+  folder: DigitalOcean API/Droplet Actions
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/droplets/{{droplet_id}}/actions/{{action_id}}
+- key: droplets_list_backups
+  name: List Backups for a Droplet
+  description: >-
+    To retrieve any backups associated with a Droplet, send a GET request to
+    `/v2/droplets/$DROPLET_ID/backups`.
+  params:
+  - name: droplet_id
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Droplets
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/droplets/{{droplet_id}}/backups
+  records: /backups
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: droplets_list_associated_resources
+  name: List Associated Resources for a Droplet
+  description: >-
+    To list the associated billable resources that can be destroyed along with a
+    Droplet, send a GET request to the
+    `/v2/droplets/$DROPLET_ID/destroy_with_associated_resources` endpoint.
+  params:
+  - name: droplet_id
+    type: text
+  folder: DigitalOcean API/Droplets
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/droplets/{{droplet_id}}/destroy_with_associated_resources
+- key: droplets_destroy_retry_with_associated_resources
+  name: Retry a Droplet Destroy with Associated Resources Request
+  description: >-
+    If the status of a request to destroy a Droplet with its associated resources
+    reported any errors, it can be retried by sending a POST request to the
+    `/v2/droplets/$DROPLET_ID/destroy_with_associated_resources/retry` endpoint.
+  params:
+  - name: droplet_id
+    type: text
+  folder: DigitalOcean API/Droplets
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/droplets/{{droplet_id}}/destroy_with_associated_resources/retry
+- key: droplets_destroy_with_associated_resources_selective
+  name: Selectively Destroy a Droplet and its Associated Resources
+  description: >-
+    To destroy a Droplet along with a sub-set of its associated resources, send a
+    DELETE request to the
+    `/v2/droplets/$DROPLET_ID/destroy_with_associated_resources/selective` endpoint. The JSON body of the request should include `reserved_ips`,
+    `snapshots`, `volumes`, or `volume_snapshots` keys each set to an array of IDs
+    for the associated resources to be destroyed. The IDs can be found by querying the
+    Droplet's associated resources. Any associated resource not included in the
+    request will remain…
+  params:
+  - name: droplet_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: floating_ips, reserved_ips, snapshots, volume_snapshots, volumes."
+  folder: DigitalOcean API/Droplets
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/droplets/{{droplet_id}}/destroy_with_associated_resources/selective
+    body: "{{body}}"
+- key: droplets_get_destroy_associated_resources_status
+  name: Check Status of a Droplet Destroy with Associated Resources Request
+  description: >-
+    To check on the status of a request to destroy a Droplet with its associated
+    resources, send a GET request to the
+    `/v2/droplets/$DROPLET_ID/destroy_with_associated_resources/status` endpoint.
+  params:
+  - name: droplet_id
+    type: text
+  folder: DigitalOcean API/Droplets
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/droplets/{{droplet_id}}/destroy_with_associated_resources/status
+- key: droplets_list_firewalls
+  name: List all Firewalls Applied to a Droplet
+  description: >-
+    To retrieve a list of all firewalls available to a Droplet, send a GET request
+    to `/v2/droplets/$DROPLET_ID/firewalls`
+  params:
+  - name: droplet_id
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Droplets
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/droplets/{{droplet_id}}/firewalls
+  records: /firewalls
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: droplets_list_kernels
+  name: List All Available Kernels for a Droplet
+  description: >-
+    To retrieve a list of all kernels available to a Droplet, send a GET request to
+    `/v2/droplets/$DROPLET_ID/kernels`
+  params:
+  - name: droplet_id
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Droplets
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/droplets/{{droplet_id}}/kernels
+  records: /kernels
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: droplets_list_neighbors
+  name: List Neighbors for a Droplet
+  description: >-
+    To retrieve a list of any "neighbors" (i.e. Droplets that are co-located on the
+    same physical hardware) for a specific Droplet, send a GET request to
+    `/v2/droplets/$DROPLET_ID/neighbors`.
+  params:
+  - name: droplet_id
+    type: text
+  folder: DigitalOcean API/Droplets
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/droplets/{{droplet_id}}/neighbors
+  records: /droplets
+- key: droplets_list_snapshots
+  name: List Snapshots for a Droplet
+  description: >-
+    To retrieve the snapshots that have been created from a Droplet, send a GET
+    request to `/v2/droplets/$DROPLET_ID/snapshots`.
+  params:
+  - name: droplet_id
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Droplets
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/droplets/{{droplet_id}}/snapshots
+  records: /snapshots
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: firewalls_list
+  name: List All Firewalls
+  description: >-
+    To list all of the firewalls available on your account, send a GET request to
+    `/v2/firewalls`.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Firewalls
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/firewalls
+  records: /firewalls
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: firewalls_create
+  name: Create a New Firewall
+  description: >-
+    To create a new firewall, send a POST request to `/v2/firewalls`. The request
+    must contain at least one inbound or outbound access rule.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: DigitalOcean API/Firewalls
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/firewalls
+    body: "{{body}}"
+- key: firewalls_get
+  name: Retrieve an Existing Firewall
+  description: >-
+    To show information about an existing firewall, send a GET request to
+    `/v2/firewalls/$FIREWALL_ID`.
+  params:
+  - name: firewall_id
+    type: uuid
+    description: A unique ID that can be used to identify and reference a firewall.
+  folder: DigitalOcean API/Firewalls
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/firewalls/{{firewall_id}}
+- key: firewalls_update
+  name: Update a Firewall
+  description: >-
+    To update the configuration of an existing firewall, send a PUT request to
+    `/v2/firewalls/$FIREWALL_ID`. The request should contain a full representation of the
+    firewall including existing attributes. **Note that any attributes that are not
+    provided will be reset to their default values.**
+  params:
+  - name: firewall_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: DigitalOcean API/Firewalls
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/firewalls/{{firewall_id}}
+    body: "{{body}}"
+- key: firewalls_delete
+  name: Delete a Firewall
+  description: To delete a firewall send a DELETE request to `/v2/firewalls/$FIREWALL_ID`.
+  params:
+  - name: firewall_id
+    type: text
+  folder: DigitalOcean API/Firewalls
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/firewalls/{{firewall_id}}
+- key: firewalls_assign_droplets
+  name: Add Droplets to a Firewall
+  description: >-
+    To assign a Droplet to a firewall, send a POST request to
+    `/v2/firewalls/$FIREWALL_ID/droplets`. In the body of the request, there should be a `droplet_ids`
+    attribute containing a list of Droplet IDs.
+  params:
+  - name: firewall_id
+    type: text
+  - name: droplet_ids
+    type: json
+    description: An array containing the IDs of the Droplets to be assigned to the firewall.
+  folder: DigitalOcean API/Firewalls
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/firewalls/{{firewall_id}}/droplets
+    body:
+      droplet_ids: "{{droplet_ids}}"
+- key: firewalls_delete_droplets
+  name: Remove Droplets from a Firewall
+  description: >-
+    To remove a Droplet from a firewall, send a DELETE request to
+    `/v2/firewalls/$FIREWALL_ID/droplets`. In the body of the request, there should be a `droplet_ids`
+    attribute containing a list of Droplet IDs.
+  params:
+  - name: firewall_id
+    type: text
+  - name: droplet_ids
+    type: json
+    description: An array containing the IDs of the Droplets to be removed from the firewall.
+  folder: DigitalOcean API/Firewalls
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/firewalls/{{firewall_id}}/droplets
+    body:
+      droplet_ids: "{{droplet_ids}}"
+- key: firewalls_add_rules
+  name: Add Rules to a Firewall
+  description: >-
+    To add additional access rules to a firewall, send a POST request to
+    `/v2/firewalls/$FIREWALL_ID/rules`. The body of the request may include an inbound_rules
+    and/or outbound_rules attribute containing an array of rules to be added.
+  params:
+  - name: firewall_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: DigitalOcean API/Firewalls
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/firewalls/{{firewall_id}}/rules
+    body: "{{body}}"
+- key: firewalls_delete_rules
+  name: Remove Rules from a Firewall
+  description: >-
+    To remove access rules from a firewall, send a DELETE request to
+    `/v2/firewalls/$FIREWALL_ID/rules`. The body of the request may include an `inbound_rules`
+    and/or `outbound_rules` attribute containing an array of rules to be removed.
+  params:
+  - name: firewall_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: DigitalOcean API/Firewalls
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/firewalls/{{firewall_id}}/rules
+    body: "{{body}}"
+- key: firewalls_add_tags
+  name: Add Tags to a Firewall
+  description: >-
+    To assign a tag representing a group of Droplets to a firewall, send a POST
+    request to `/v2/firewalls/$FIREWALL_ID/tags`. In the body of the request, there
+    should be a `tags` attribute containing a list of tag names.
+  params:
+  - name: firewall_id
+    type: text
+  - name: tags
+    type: json
+  folder: DigitalOcean API/Firewalls
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/firewalls/{{firewall_id}}/tags
+    body:
+      tags: "{{tags}}"
+- key: firewalls_delete_tags
+  name: Remove Tags from a Firewall
+  description: >-
+    To remove a tag representing a group of Droplets from a firewall, send a DELETE
+    request to `/v2/firewalls/$FIREWALL_ID/tags`. In the body of the request, there
+    should be a `tags` attribute containing a list of tag names.
+  params:
+  - name: firewall_id
+    type: text
+  - name: tags
+    type: json
+  folder: DigitalOcean API/Firewalls
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/firewalls/{{firewall_id}}/tags
+    body:
+      tags: "{{tags}}"
+- key: floating_ips_list
+  name: List All Floating IPs
+  description: >-
+    To list all of the floating IPs available on your account, send a GET request
+    to `/v2/floating_ips`.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Floating IPs
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/floating_ips
+  records: /floating_ips
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: floating_ips_create
+  name: Create a New Floating IP
+  description: >-
+    On creation, a floating IP must be either assigned to a Droplet or reserved to
+    a region. * To create a new floating IP assigned to a Droplet, send a POST
+    request to `/v2/floating_ips` with the `droplet_id` attribute.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: DigitalOcean API/Floating IPs
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/floating_ips
+    body: "{{body}}"
+- key: floating_ips_get
+  name: Retrieve an Existing Floating IP
+  description: >-
+    To show information about a floating IP, send a GET request to
+    `/v2/floating_ips/$FLOATING_IP_ADDR`.
+  params:
+  - name: floating_ip
+    type: text
+    description: A floating IP address.
+  folder: DigitalOcean API/Floating IPs
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/floating_ips/{{floating_ip}}
+- key: floating_ips_delete
+  name: Delete a Floating IP
+  description: >-
+    To delete a floating IP and remove it from your account, send a DELETE request
+    to `/v2/floating_ips/$FLOATING_IP_ADDR`.
+  params:
+  - name: floating_ip
+    type: text
+  folder: DigitalOcean API/Floating IPs
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/floating_ips/{{floating_ip}}
+- key: floating_ips_action_list
+  name: List All Actions for a Floating IP
+  description: >-
+    To retrieve all actions that have been executed on a floating IP, send a GET
+    request to `/v2/floating_ips/$FLOATING_IP/actions`.
+  params:
+  - name: floating_ip
+    type: text
+  folder: DigitalOcean API/Floating IP Actions
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/floating_ips/{{floating_ip}}/actions
+  records: /actions
+- key: floating_ips_action_post
+  name: Initiate a Floating IP Action
+  description: "To initiate an action on a floating IP send a POST request to `/v2/floating_ips/$FLOATING_IP/actions`. In the JSON body to the request, set the `type` attribute to on of the supported action types:"
+  params:
+  - name: floating_ip
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: DigitalOcean API/Floating IP Actions
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/floating_ips/{{floating_ip}}/actions
+    body: "{{body}}"
+- key: floating_ips_action_get
+  name: Retrieve an Existing Floating IP Action
+  description: >-
+    To retrieve the status of a floating IP action, send a GET request to
+    `/v2/floating_ips/$FLOATING_IP/actions/$ACTION_ID`.
+  params:
+  - name: floating_ip
+    type: text
+  - name: action_id
+    type: text
+  folder: DigitalOcean API/Floating IP Actions
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/floating_ips/{{floating_ip}}/actions/{{action_id}}
+- key: functions_list_namespaces
+  name: List Namespaces
+  description: >-
+    Returns a list of namespaces associated with the current user. To get all
+    namespaces, send a GET request to `/v2/functions/namespaces`.
+  folder: DigitalOcean API/Functions
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/functions/namespaces
+  records: /namespaces
+- key: functions_create_namespace
+  name: Create Namespace
+  description: >-
+    Creates a new serverless functions namespace in the desired region and
+    associates it with the provided label. A namespace is a collection of functions and their
+    associated packages, triggers, and project specifications. To create a
+    namespace, send a POST request to `/v2/functions/namespaces` with the `region` and `label`
+    properties.
+  params:
+  - name: label
+    type: text
+    description: The namespace's unique name.
+  - name: region
+    type: text
+    description: >-
+      The [datacenter
+      region](https://docs.digitalocean.com/products/platform/availability-matrix/#available-datacenters) in which to create the namespace.
+  folder: DigitalOcean API/Functions
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/functions/namespaces
+    body:
+      label: "{{label}}"
+      region: "{{region}}"
+- key: functions_get_namespace
+  name: Get Namespace
+  description: >-
+    Gets the namespace details for the given namespace UUID. To get namespace
+    details, send a GET request to `/v2/functions/namespaces/$NAMESPACE_ID` with no
+    parameters.
+  params:
+  - name: namespace_id
+    type: text
+    description: The ID of the namespace to be managed.
+  folder: DigitalOcean API/Functions
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/functions/namespaces/{{namespace_id}}
+- key: functions_delete_namespace
+  name: Delete Namespace
+  description: >-
+    Deletes the given namespace. When a namespace is deleted all assets, in the
+    namespace are deleted, this includes packages, functions and triggers. Deleting a
+    namespace is a destructive operation and assets in the namespace are not
+    recoverable after deletion. Some metadata is retained, such as activations, or soft deleted
+    for reporting purposes. To delete namespace, send a DELETE request to
+    `/v2/functions/namespaces/$NAMESPACE_ID`. A successful deletion returns a 204 response.
+  params:
+  - name: namespace_id
+    type: text
+  folder: DigitalOcean API/Functions
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/functions/namespaces/{{namespace_id}}
+- key: functions_list_triggers
+  name: List Triggers
+  description: >-
+    Returns a list of triggers associated with the current user and namespace. To
+    get all triggers, send a GET request to
+    `/v2/functions/namespaces/$NAMESPACE_ID/triggers`.
+  params:
+  - name: namespace_id
+    type: text
+  folder: DigitalOcean API/Functions
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/functions/namespaces/{{namespace_id}}/triggers
+  records: /triggers
+- key: functions_create_trigger
+  name: Create Trigger
+  description: >-
+    Creates a new trigger for a given function in a namespace. To create a trigger,
+    send a POST request to `/v2/functions/namespaces/$NAMESPACE_ID/triggers` with
+    the `name`, `function`, `type`, `is_enabled` and `scheduled_details` properties.
+  params:
+  - name: namespace_id
+    type: text
+  - name: function
+    type: text
+    description: Name of function(action) that exists in the given namespace.
+  - name: is_enabled
+    type: json
+    description: Indicates weather the trigger is paused or unpaused.
+  - name: name
+    type: text
+    description: The trigger's unique name within the namespace.
+  - name: scheduled_details
+    type: json
+  - name: type
+    type: text
+    description: One of different type of triggers. Currently only SCHEDULED is supported.
+  folder: DigitalOcean API/Functions
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/functions/namespaces/{{namespace_id}}/triggers
+    body:
+      function: "{{function}}"
+      is_enabled: "{{is_enabled}}"
+      name: "{{name}}"
+      scheduled_details: "{{scheduled_details}}"
+      type: "{{type}}"
+- key: functions_get_trigger
+  name: Get Trigger
+  description: >-
+    Gets the trigger details. To get the trigger details, send a GET request to
+    `/v2/functions/namespaces/$NAMESPACE_ID/triggers/$TRIGGER_NAME`.
+  params:
+  - name: namespace_id
+    type: text
+  - name: trigger_name
+    type: text
+    description: The name of the trigger to be managed.
+  folder: DigitalOcean API/Functions
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/functions/namespaces/{{namespace_id}}/triggers/{{trigger_name}}
+- key: functions_update_trigger
+  name: Update Trigger
+  description: >-
+    Updates the details of the given trigger. To update a trigger, send a PUT
+    request to `/v2/functions/namespaces/$NAMESPACE_ID/triggers/$TRIGGER_NAME` with new
+    values for the `is_enabled ` or `scheduled_details` properties.
+  params:
+  - name: namespace_id
+    type: text
+  - name: trigger_name
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: is_enabled, scheduled_details."
+  folder: DigitalOcean API/Functions
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/functions/namespaces/{{namespace_id}}/triggers/{{trigger_name}}
+    body: "{{body}}"
+- key: functions_delete_trigger
+  name: Delete Trigger
+  description: >-
+    Deletes the given trigger. To delete trigger, send a DELETE request to
+    `/v2/functions/namespaces/$NAMESPACE_ID/triggers/$TRIGGER_NAME`. A successful deletion
+    returns a 204 response.
+  params:
+  - name: namespace_id
+    type: text
+  - name: trigger_name
+    type: text
+  folder: DigitalOcean API/Functions
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/functions/namespaces/{{namespace_id}}/triggers/{{trigger_name}}
+- key: images_list
+  name: List All Images
+  description: >-
+    To list all of the images available on your account, send a GET request to
+    /v2/images.
+  params:
+  - name: type
+    type: choice
+    values:
+    - application
+    - distribution
+    optional: true
+    description: >-
+      Filters results based on image type which can be either `application` or
+      `distribution`.
+  - name: private
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Used to filter only user images.
+  - name: tag_name
+    type: text
+    optional: true
+    description: Used to filter images by a specific tag.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Images
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/images
+    query:
+      private: "{{private}}"
+      tag_name: "{{tag_name}}"
+      type: "{{type}}"
+  records: /images
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: images_create_custom
+  name: Create a Custom Image
+  description: >-
+    To create a new custom image, send a POST request to /v2/images. The body must
+    contain a url attribute pointing to a Linux virtual machine image to be imported
+    into DigitalOcean. The image must be in the raw, qcow2, vhdx, vdi, or vmdk
+    format. It may be compressed using gzip or bzip2 and must be smaller than 100 GB after
+    being decompressed.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, region, url. Optional: description, distribution, tags."
+  folder: DigitalOcean API/Images
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/images
+    body: "{{body}}"
+- key: images_get
+  name: Retrieve an Existing Image
+  description: >-
+    To retrieve information about an image, send a `GET` request to
+    `/v2/images/$IDENTIFIER`.
+  params:
+  - name: image_id
+    type: text
+    description: >-
+      A unique number (id) or string (slug) used to identify and reference a specific
+      image.
+  folder: DigitalOcean API/Images
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/images/{{image_id}}
+- key: images_update
+  name: Update an Image
+  description: >-
+    To update an image, send a `PUT` request to `/v2/images/$IMAGE_ID`. Set the
+    `name` attribute to the new value you would like to use. For custom images, the
+    `description` and `distribution` attributes may also be updated.
+  params:
+  - name: image_id
+    type: integer
+    description: A unique number that can be used to identify and reference a specific image.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, distribution, name."
+  folder: DigitalOcean API/Images
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/images/{{image_id}}
+    body: "{{body}}"
+- key: images_delete
+  name: Delete an Image
+  description: >-
+    To delete a snapshot or custom image, send a `DELETE` request to
+    `/v2/images/$IMAGE_ID`.
+  params:
+  - name: image_id
+    type: text
+  folder: DigitalOcean API/Images
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/images/{{image_id}}
+- key: image_actions_list
+  name: List All Actions for an Image
+  description: >-
+    To retrieve all actions that have been executed on an image, send a GET request
+    to `/v2/images/$IMAGE_ID/actions`.
+  params:
+  - name: image_id
+    type: text
+  folder: DigitalOcean API/Image Actions
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/images/{{image_id}}/actions
+  records: /actions
+- key: image_actions_post
+  name: Initiate an Image Action
+  description: The following actions are available on an Image.
+  params:
+  - name: image_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: DigitalOcean API/Image Actions
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/images/{{image_id}}/actions
+    body: "{{body}}"
+- key: image_actions_get
+  name: Retrieve an Existing Action (image_actions_get)
+  description: >-
+    To retrieve the status of an image action, send a GET request to
+    `/v2/images/$IMAGE_ID/actions/$IMAGE_ACTION_ID`.
+  params:
+  - name: image_id
+    type: text
+  - name: action_id
+    type: text
+  folder: DigitalOcean API/Image Actions
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/images/{{image_id}}/actions/{{action_id}}
+- key: kubernetes_list_clusters
+  name: List All Kubernetes Clusters
+  description: >-
+    To list all of the Kubernetes clusters on your account, send a GET request to
+    `/v2/kubernetes/clusters`.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/kubernetes/clusters
+  records: /kubernetes_clusters
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: kubernetes_create_cluster
+  name: Create a New Kubernetes Cluster
+  description: >-
+    To create a new Kubernetes cluster, send a POST request to
+    `/v2/kubernetes/clusters`. The request must contain at least one node pool with at least one worker.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, node_pools, region, version. Optional: auto_upgrade, cluster_subnet, created_at, endpoint, ha, id, ipv4, maintenance_policy, registry_enabled, service_subnet, status, surge_upgrade, tags, updated_at, vpc_uuid."
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/kubernetes/clusters
+    body: "{{body}}"
+- key: kubernetes_get_cluster
+  name: Retrieve an Existing Kubernetes Cluster
+  description: >-
+    To show information about an existing Kubernetes cluster, send a GET request to
+    `/v2/kubernetes/clusters/$K8S_CLUSTER_ID`.
+  params:
+  - name: cluster_id
+    type: uuid
+    description: A unique ID that can be used to reference a Kubernetes cluster.
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/kubernetes/clusters/{{cluster_id}}
+- key: kubernetes_update_cluster
+  name: Update a Kubernetes Cluster
+  description: >-
+    To update a Kubernetes cluster, send a PUT request to
+    `/v2/kubernetes/clusters/$K8S_CLUSTER_ID` and specify one or more of the attributes below.
+  params:
+  - name: cluster_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: auto_upgrade, ha, maintenance_policy, surge_upgrade, tags."
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/kubernetes/clusters/{{cluster_id}}
+    body: "{{body}}"
+- key: kubernetes_delete_cluster
+  name: Delete a Kubernetes Cluster
+  description: >-
+    To delete a Kubernetes cluster and all services deployed to it, send a DELETE
+    request to `/v2/kubernetes/clusters/$K8S_CLUSTER_ID`.
+  params:
+  - name: cluster_id
+    type: text
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/kubernetes/clusters/{{cluster_id}}
+- key: kubernetes_get_cluster_lint_results
+  name: Fetch Clusterlint Diagnostics for a Kubernetes Cluster
+  description: >-
+    To request clusterlint diagnostics for your cluster, send a GET request to
+    `/v2/kubernetes/clusters/$K8S_CLUSTER_ID/clusterlint`. If the `run_id` query
+    parameter is provided, then the diagnostics for the specific run is fetched. By default,
+    the latest results are shown.
+  params:
+  - name: cluster_id
+    type: text
+  - name: run_id
+    type: uuid
+    optional: true
+    description: Specifies the clusterlint run whose results will be retrieved.
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/kubernetes/clusters/{{cluster_id}}/clusterlint
+    query:
+      run_id: "{{run_id}}"
+  records: /diagnostics
+- key: kubernetes_run_cluster_lint
+  name: Run Clusterlint Checks on a Kubernetes Cluster
+  description: >-
+    Clusterlint helps operators conform to Kubernetes best practices around
+    resources, security and reliability to avoid common problems while operating or
+    upgrading the clusters.
+  params:
+  - name: cluster_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: exclude_checks, exclude_groups, include_checks, include_groups."
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/kubernetes/clusters/{{cluster_id}}/clusterlint
+    body: "{{body}}"
+- key: kubernetes_get_credentials
+  name: Retrieve Credentials for a Kubernetes Cluster
+  description: >-
+    This endpoint returns a JSON object . It can be used to programmatically
+    construct Kubernetes clients which cannot parse kubeconfig files.
+  params:
+  - name: cluster_id
+    type: text
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/kubernetes/clusters/{{cluster_id}}/credentials
+- key: kubernetes_list_associated_resources
+  name: List Associated Resources for Cluster Deletion
+  description: >-
+    To list the associated billable resources that can be destroyed along with a
+    cluster, send a GET request to the
+    `/v2/kubernetes/clusters/$K8S_CLUSTER_ID/destroy_with_associated_resources` endpoint.
+  params:
+  - name: cluster_id
+    type: text
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/kubernetes/clusters/{{cluster_id}}/destroy_with_associated_resources
+- key: kubernetes_destroy_associated_resources_dangerous
+  name: Delete a Cluster and All of its Associated Resources (Dangerous)
+  description: >-
+    To delete a Kubernetes cluster with all of its associated resources, send a
+    DELETE request to
+    `/v2/kubernetes/clusters/$K8S_CLUSTER_ID/destroy_with_associated_resources/dangerous`. A 204 status code with no body will be returned in response
+    to a successful request.
+  params:
+  - name: cluster_id
+    type: text
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v2/kubernetes/clusters/{{cluster_id}}/destroy_with_associated_resources/dangerous
+- key: kubernetes_destroy_associated_resources_selective
+  name: Selectively Delete a Cluster and its Associated Resources
+  description: >-
+    To delete a Kubernetes cluster along with a subset of its associated resources,
+    send a DELETE request to
+    `/v2/kubernetes/clusters/$K8S_CLUSTER_ID/destroy_with_associated_resources/selective`.
+  params:
+  - name: cluster_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: load_balancers, volume_snapshots, volumes."
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v2/kubernetes/clusters/{{cluster_id}}/destroy_with_associated_resources/selective
+    body: "{{body}}"
+- key: kubernetes_list_node_pools
+  name: List All Node Pools in a Kubernetes Clusters
+  description: >-
+    To list all of the node pools in a Kubernetes clusters, send a GET request to
+    `/v2/kubernetes/clusters/$K8S_CLUSTER_ID/node_pools`.
+  params:
+  - name: cluster_id
+    type: text
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/kubernetes/clusters/{{cluster_id}}/node_pools
+  records: /node_pools
+- key: kubernetes_add_node_pool
+  name: Add a Node Pool to a Kubernetes Cluster
+  description: >-
+    To add an additional node pool to a Kubernetes clusters, send a POST request to
+    `/v2/kubernetes/clusters/$K8S_CLUSTER_ID/node_pools` with the following
+    attributes.
+  params:
+  - name: cluster_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: count, name, size. Optional: auto_scale, id, labels, max_nodes, min_nodes, nodes, tags, taints."
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/kubernetes/clusters/{{cluster_id}}/node_pools
+    body: "{{body}}"
+- key: kubernetes_get_node_pool
+  name: Retrieve a Node Pool for a Kubernetes Cluster
+  description: >-
+    To show information about a specific node pool in a Kubernetes cluster, send a
+    GET request to `/v2/kubernetes/clusters/$K8S_CLUSTER_ID/node_pools/$NODE_POOL_ID`.
+  params:
+  - name: cluster_id
+    type: text
+  - name: node_pool_id
+    type: uuid
+    description: A unique ID that can be used to reference a Kubernetes node pool.
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/kubernetes/clusters/{{cluster_id}}/node_pools/{{node_pool_id}}
+- key: kubernetes_update_node_pool
+  name: Update a Node Pool in a Kubernetes Cluster
+  description: >-
+    To update the name of a node pool, edit the tags applied to it, or adjust its
+    number of nodes, send a PUT request to
+    `/v2/kubernetes/clusters/$K8S_CLUSTER_ID/node_pools/$NODE_POOL_ID` with the following attributes.
+  params:
+  - name: cluster_id
+    type: text
+  - name: node_pool_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: count, name. Optional: auto_scale, id, labels, max_nodes, min_nodes, nodes, tags, taints."
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/kubernetes/clusters/{{cluster_id}}/node_pools/{{node_pool_id}}
+    body: "{{body}}"
+- key: kubernetes_delete_node_pool
+  name: Delete a Node Pool in a Kubernetes Cluster
+  description: >-
+    To delete a node pool, send a DELETE request to
+    `/v2/kubernetes/clusters/$K8S_CLUSTER_ID/node_pools/$NODE_POOL_ID`.
+  params:
+  - name: cluster_id
+    type: text
+  - name: node_pool_id
+    type: text
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/kubernetes/clusters/{{cluster_id}}/node_pools/{{node_pool_id}}
+- key: kubernetes_delete_node
+  name: Delete a Node in a Kubernetes Cluster
+  description: >-
+    To delete a single node in a pool, send a DELETE request to
+    `/v2/kubernetes/clusters/$K8S_CLUSTER_ID/node_pools/$NODE_POOL_ID/nodes/$NODE_ID`.
+  params:
+  - name: cluster_id
+    type: text
+  - name: node_pool_id
+    type: text
+  - name: node_id
+    type: uuid
+    description: A unique ID that can be used to reference a node in a Kubernetes node pool.
+  - name: skip_drain
+    type: integer
+    optional: true
+    description: >-
+      Specifies whether or not to drain workloads from a node before it is deleted.
+      Setting it to `1` causes node draining to be skipped. Omitting the query parameter
+      or setting its value to `0` carries out draining prior to deletion.
+  - name: replace
+    type: integer
+    optional: true
+    description: >-
+      Specifies whether or not to replace a node after it has been deleted. Setting
+      it to `1` causes the node to be replaced by a new one after deletion. Omitting the
+      query parameter or setting its value to `0` deletes without replacement.
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v2/kubernetes/clusters/{{cluster_id}}/node_pools/{{node_pool_id}}/nodes/{{node_id}}
+    query:
+      replace: "{{replace}}"
+      skip_drain: "{{skip_drain}}"
+- key: kubernetes_recycle_node_pool
+  name: Recycle a Kubernetes Node Pool
+  description: >-
+    The endpoint has been deprecated. Please use the DELETE
+    `/v2/kubernetes/clusters/$K8S_CLUSTER_ID/node_pools/$NODE_POOL_ID/nodes/$NODE_ID` method instead.
+  params:
+  - name: cluster_id
+    type: text
+  - name: node_pool_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: nodes."
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/kubernetes/clusters/{{cluster_id}}/node_pools/{{node_pool_id}}/recycle
+    body: "{{body}}"
+- key: kubernetes_upgrade_cluster
+  name: Upgrade a Kubernetes Cluster
+  description: >-
+    To immediately upgrade a Kubernetes cluster to a newer patch release of
+    Kubernetes, send a POST request to `/v2/kubernetes/clusters/$K8S_CLUSTER_ID/upgrade`.
+    The body of the request must specify a version attribute.
+  params:
+  - name: cluster_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: version."
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/kubernetes/clusters/{{cluster_id}}/upgrade
+    body: "{{body}}"
+- key: kubernetes_get_available_upgrades
+  name: Retrieve Available Upgrades for an Existing Kubernetes Cluster
+  description: >-
+    To determine whether a cluster can be upgraded, and the versions to which it
+    can be upgraded, send a GET request to
+    `/v2/kubernetes/clusters/$K8S_CLUSTER_ID/upgrades`.
+  params:
+  - name: cluster_id
+    type: text
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/kubernetes/clusters/{{cluster_id}}/upgrades
+  records: /available_upgrade_versions
+- key: kubernetes_get_cluster_user
+  name: Retrieve User Information for a Kubernetes Cluster
+  description: >-
+    To show information the user associated with a Kubernetes cluster, send a GET
+    request to `/v2/kubernetes/clusters/$K8S_CLUSTER_ID/user`.
+  params:
+  - name: cluster_id
+    type: text
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/kubernetes/clusters/{{cluster_id}}/user
+- key: kubernetes_list_options
+  name: List Available Regions, Node Sizes, and Versions of Kubernetes
+  description: >-
+    To list the versions of Kubernetes available for use, the regions that support
+    Kubernetes, and the available node sizes, send a GET request to
+    `/v2/kubernetes/options`.
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/kubernetes/options
+- key: kubernetes_add_registry
+  name: Add Container Registry to Kubernetes Clusters
+  description: >-
+    To integrate the container registry with Kubernetes clusters, send a POST
+    request to `/v2/kubernetes/registry`.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: cluster_uuids."
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/kubernetes/registry
+    body: "{{body}}"
+- key: kubernetes_remove_registry
+  name: Remove Container Registry from Kubernetes Clusters
+  description: >-
+    To remove the container registry from Kubernetes clusters, send a DELETE
+    request to `/v2/kubernetes/registry`.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: cluster_uuids."
+  folder: DigitalOcean API/Kubernetes
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/kubernetes/registry
+    body: "{{body}}"
+- key: load_balancers_list
+  name: List All Load Balancers
+  description: >-
+    To list all of the load balancer instances on your account, send a GET request
+    to `/v2/load_balancers`.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Load Balancers
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/load_balancers
+  records: /load_balancers
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: load_balancers_create
+  name: Create a New Load Balancer
+  description: >-
+    To create a new load balancer instance, send a POST request to
+    `/v2/load_balancers`.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: DigitalOcean API/Load Balancers
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/load_balancers
+    body: "{{body}}"
+- key: load_balancers_get
+  name: Retrieve an Existing Load Balancer
+  description: >-
+    To show information about a load balancer instance, send a GET request to
+    `/v2/load_balancers/$LOAD_BALANCER_ID`.
+  params:
+  - name: lb_id
+    type: text
+    description: A unique identifier for a load balancer.
+  folder: DigitalOcean API/Load Balancers
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/load_balancers/{{lb_id}}
+- key: load_balancers_update
+  name: Update a Load Balancer
+  description: >-
+    To update a load balancer's settings, send a PUT request to
+    `/v2/load_balancers/$LOAD_BALANCER_ID`. The request should contain a full representation of the load
+    balancer including existing attributes. It may contain _one of_ the
+    `droplets_ids` or `tag` attributes as they are mutually exclusive. **Note that any attribute
+    that is not provided will be reset to its default value.**
+  params:
+  - name: lb_id
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: DigitalOcean API/Load Balancers
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/load_balancers/{{lb_id}}
+    body: "{{body}}"
+- key: load_balancers_delete
+  name: Delete a Load Balancer
+  description: >-
+    To delete a load balancer instance, disassociating any Droplets assigned to it
+    and removing it from your account, send a DELETE request to
+    `/v2/load_balancers/$LOAD_BALANCER_ID`.
+  params:
+  - name: lb_id
+    type: text
+  folder: DigitalOcean API/Load Balancers
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/load_balancers/{{lb_id}}
+- key: load_balancers_add_droplets
+  name: Add Droplets to a Load Balancer
+  description: >-
+    To assign a Droplet to a load balancer instance, send a POST request to
+    `/v2/load_balancers/$LOAD_BALANCER_ID/droplets`. In the body of the request, there
+    should be a `droplet_ids` attribute containing a list of Droplet IDs. Individual
+    Droplets can not be added to a load balancer configured with a Droplet tag. Attempting
+    to do so will result in a "422 Unprocessable Entity" response from the API.
+  params:
+  - name: lb_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: droplet_ids."
+  folder: DigitalOcean API/Load Balancers
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/load_balancers/{{lb_id}}/droplets
+    body: "{{body}}"
+- key: load_balancers_remove_droplets
+  name: Remove Droplets from a Load Balancer
+  description: >-
+    To remove a Droplet from a load balancer instance, send a DELETE request to
+    `/v2/load_balancers/$LOAD_BALANCER_ID/droplets`. In the body of the request, there
+    should be a `droplet_ids` attribute containing a list of Droplet IDs.
+  params:
+  - name: lb_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: droplet_ids."
+  folder: DigitalOcean API/Load Balancers
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/load_balancers/{{lb_id}}/droplets
+    body: "{{body}}"
+- key: load_balancers_add_forwarding_rules
+  name: Add Forwarding Rules to a Load Balancer
+  description: >-
+    To add an additional forwarding rule to a load balancer instance, send a POST
+    request to `/v2/load_balancers/$LOAD_BALANCER_ID/forwarding_rules`. In the body of
+    the request, there should be a `forwarding_rules` attribute containing an array
+    of rules to be added.
+  params:
+  - name: lb_id
+    type: text
+  - name: forwarding_rules
+    type: json
+  folder: DigitalOcean API/Load Balancers
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/load_balancers/{{lb_id}}/forwarding_rules
+    body:
+      forwarding_rules: "{{forwarding_rules}}"
+- key: load_balancers_remove_forwarding_rules
+  name: Remove Forwarding Rules from a Load Balancer
+  description: >-
+    To remove forwarding rules from a load balancer instance, send a DELETE request
+    to `/v2/load_balancers/$LOAD_BALANCER_ID/forwarding_rules`. In the body of the
+    request, there should be a `forwarding_rules` attribute containing an array of
+    rules to be removed.
+  params:
+  - name: lb_id
+    type: text
+  - name: forwarding_rules
+    type: json
+  folder: DigitalOcean API/Load Balancers
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/load_balancers/{{lb_id}}/forwarding_rules
+    body:
+      forwarding_rules: "{{forwarding_rules}}"
+- key: monitoring_list_alert_policy
+  name: List Alert Policies
+  description: >-
+    Returns all alert policies that are configured for the given account. To List
+    all alert policies, send a GET request to `/v2/monitoring/alerts`.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Monitoring
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/monitoring/alerts
+  records: /policies
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: monitoring_create_alert_policy
+  name: Create Alert Policy
+  description: To create a new alert, send a POST request to `/v2/monitoring/alerts`.
+  params:
+  - name: alerts
+    type: json
+  - name: compare
+    type: choice
+    values:
+    - GreaterThan
+    - LessThan
+  - name: description
+    type: text
+  - name: enabled
+    type: json
+  - name: entities
+    type: json
+  - name: tags
+    type: json
+  - name: type
+    type: choice
+    values:
+    - v1/insights/droplet/load_1
+    - v1/insights/droplet/load_5
+    - v1/insights/droplet/load_15
+    - v1/insights/droplet/memory_utilization_percent
+    - v1/insights/droplet/disk_utilization_percent
+    - v1/insights/droplet/cpu
+    - v1/insights/droplet/disk_read
+    - v1/insights/droplet/disk_write
+    - v1/insights/droplet/public_outbound_bandwidth
+    - v1/insights/droplet/public_inbound_bandwidth
+    - v1/insights/droplet/private_outbound_bandwidth
+    - v1/insights/droplet/private_inbound_bandwidth
+    - v1/insights/lbaas/avg_cpu_utilization_percent
+    - v1/insights/lbaas/connection_utilization_percent
+    - v1/insights/lbaas/droplet_health
+    - v1/insights/lbaas/tls_connections_per_second_utilization_percent
+    - v1/insights/lbaas/increase_in_http_error_rate_percentage_5xx
+    - v1/insights/lbaas/increase_in_http_error_rate_percentage_4xx
+    - v1/insights/lbaas/increase_in_http_error_rate_count_5xx
+    - v1/insights/lbaas/increase_in_http_error_rate_count_4xx
+    - v1/insights/lbaas/high_http_request_response_time
+    - v1/insights/lbaas/high_http_request_response_time_50p
+    - v1/insights/lbaas/high_http_request_response_time_95p
+    - v1/insights/lbaas/high_http_request_response_time_99p
+    - v1/dbaas/alerts/load_15_alerts
+    - v1/dbaas/alerts/memory_utilization_alerts
+    - v1/dbaas/alerts/disk_utilization_alerts
+    - v1/dbaas/alerts/cpu_alerts
+  - name: value
+    type: number
+  - name: window
+    type: choice
+    values:
+    - 5m
+    - 10m
+    - 30m
+    - 1h
+  folder: DigitalOcean API/Monitoring
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/monitoring/alerts
+    body:
+      alerts: "{{alerts}}"
+      compare: "{{compare}}"
+      description: "{{description}}"
+      enabled: "{{enabled}}"
+      entities: "{{entities}}"
+      tags: "{{tags}}"
+      type: "{{type}}"
+      value: "{{value}}"
+      window: "{{window}}"
+- key: monitoring_get_alert_policy
+  name: Retrieve an Existing Alert Policy
+  description: >-
+    To retrieve a given alert policy, send a GET request to
+    `/v2/monitoring/alerts/{alert_uuid}`
+  params:
+  - name: alert_uuid
+    type: text
+    description: A unique identifier for an alert policy.
+  folder: DigitalOcean API/Monitoring
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/monitoring/alerts/{{alert_uuid}}
+- key: monitoring_update_alert_policy
+  name: Update an Alert Policy
+  description: >-
+    To update en existing policy, send a PUT request to
+    `v2/monitoring/alerts/{alert_uuid}`.
+  params:
+  - name: alert_uuid
+    type: text
+  - name: alerts
+    type: json
+  - name: compare
+    type: choice
+    values:
+    - GreaterThan
+    - LessThan
+  - name: description
+    type: text
+  - name: enabled
+    type: json
+  - name: entities
+    type: json
+  - name: tags
+    type: json
+  - name: type
+    type: choice
+    values:
+    - v1/insights/droplet/load_1
+    - v1/insights/droplet/load_5
+    - v1/insights/droplet/load_15
+    - v1/insights/droplet/memory_utilization_percent
+    - v1/insights/droplet/disk_utilization_percent
+    - v1/insights/droplet/cpu
+    - v1/insights/droplet/disk_read
+    - v1/insights/droplet/disk_write
+    - v1/insights/droplet/public_outbound_bandwidth
+    - v1/insights/droplet/public_inbound_bandwidth
+    - v1/insights/droplet/private_outbound_bandwidth
+    - v1/insights/droplet/private_inbound_bandwidth
+    - v1/insights/lbaas/avg_cpu_utilization_percent
+    - v1/insights/lbaas/connection_utilization_percent
+    - v1/insights/lbaas/droplet_health
+    - v1/insights/lbaas/tls_connections_per_second_utilization_percent
+    - v1/insights/lbaas/increase_in_http_error_rate_percentage_5xx
+    - v1/insights/lbaas/increase_in_http_error_rate_percentage_4xx
+    - v1/insights/lbaas/increase_in_http_error_rate_count_5xx
+    - v1/insights/lbaas/increase_in_http_error_rate_count_4xx
+    - v1/insights/lbaas/high_http_request_response_time
+    - v1/insights/lbaas/high_http_request_response_time_50p
+    - v1/insights/lbaas/high_http_request_response_time_95p
+    - v1/insights/lbaas/high_http_request_response_time_99p
+    - v1/dbaas/alerts/load_15_alerts
+    - v1/dbaas/alerts/memory_utilization_alerts
+    - v1/dbaas/alerts/disk_utilization_alerts
+    - v1/dbaas/alerts/cpu_alerts
+  - name: value
+    type: number
+  - name: window
+    type: choice
+    values:
+    - 5m
+    - 10m
+    - 30m
+    - 1h
+  folder: DigitalOcean API/Monitoring
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/monitoring/alerts/{{alert_uuid}}
+    body:
+      alerts: "{{alerts}}"
+      compare: "{{compare}}"
+      description: "{{description}}"
+      enabled: "{{enabled}}"
+      entities: "{{entities}}"
+      tags: "{{tags}}"
+      type: "{{type}}"
+      value: "{{value}}"
+      window: "{{window}}"
+- key: monitoring_delete_alert_policy
+  name: Delete an Alert Policy
+  description: >-
+    To delete an alert policy, send a DELETE request to
+    `/v2/monitoring/alerts/{alert_uuid}`
+  params:
+  - name: alert_uuid
+    type: text
+  folder: DigitalOcean API/Monitoring
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/monitoring/alerts/{{alert_uuid}}
+- key: monitoring_get_droplet_bandwidth_metrics
+  name: Get Droplet Bandwidth Metrics
+  description: >-
+    To retrieve bandwidth metrics for a given Droplet, send a GET request to
+    `/v2/monitoring/metrics/droplet/bandwidth`. Use the `interface` query parameter to
+    specify if the results should be for the `private` or `public` interface. Use the
+    `direction` query parameter to specify if the results should be for `inbound` or
+    `outbound` traffic.
+  params:
+  - name: host_id
+    type: text
+    description: The droplet ID.
+  - name: interface
+    type: choice
+    values:
+    - private
+    - public
+    description: The network interface.
+  - name: direction
+    type: choice
+    values:
+    - inbound
+    - outbound
+    description: The traffic direction.
+  - name: start
+    type: text
+    description: Timestamp to start metric window.
+  - name: end
+    type: text
+    description: Timestamp to end metric window.
+  folder: DigitalOcean API/Monitoring
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/monitoring/metrics/droplet/bandwidth
+    query:
+      direction: "{{direction}}"
+      end: "{{end}}"
+      host_id: "{{host_id}}"
+      interface: "{{interface}}"
+      start: "{{start}}"
+  records: /data/result
+- key: monitoring_get_droplet_cpu_metrics
+  name: Get Droplet CPU Metrics
+  description: >-
+    To retrieve CPU metrics for a given droplet, send a GET request to
+    `/v2/monitoring/metrics/droplet/cpu`.
+  params:
+  - name: host_id
+    type: text
+    description: The droplet ID.
+  - name: start
+    type: text
+    description: Timestamp to start metric window.
+  - name: end
+    type: text
+    description: Timestamp to end metric window.
+  folder: DigitalOcean API/Monitoring
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/monitoring/metrics/droplet/cpu
+    query:
+      end: "{{end}}"
+      host_id: "{{host_id}}"
+      start: "{{start}}"
+  records: /data/result
+- key: monitoring_get_droplet_filesystem_free_metrics
+  name: Get Droplet Filesystem Free Metrics
+  description: >-
+    To retrieve filesystem free metrics for a given droplet, send a GET request to
+    `/v2/monitoring/metrics/droplet/filesystem_free`.
+  params:
+  - name: host_id
+    type: text
+    description: The droplet ID.
+  - name: start
+    type: text
+    description: Timestamp to start metric window.
+  - name: end
+    type: text
+    description: Timestamp to end metric window.
+  folder: DigitalOcean API/Monitoring
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/monitoring/metrics/droplet/filesystem_free
+    query:
+      end: "{{end}}"
+      host_id: "{{host_id}}"
+      start: "{{start}}"
+  records: /data/result
+- key: monitoring_get_droplet_filesystem_size_metrics
+  name: Get Droplet Filesystem Size Metrics
+  description: >-
+    To retrieve filesystem size metrics for a given droplet, send a GET request to
+    `/v2/monitoring/metrics/droplet/filesystem_size`.
+  params:
+  - name: host_id
+    type: text
+    description: The droplet ID.
+  - name: start
+    type: text
+    description: Timestamp to start metric window.
+  - name: end
+    type: text
+    description: Timestamp to end metric window.
+  folder: DigitalOcean API/Monitoring
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/monitoring/metrics/droplet/filesystem_size
+    query:
+      end: "{{end}}"
+      host_id: "{{host_id}}"
+      start: "{{start}}"
+  records: /data/result
+- key: monitoring_get_droplet_load1_metrics
+  name: Get Droplet Load1 Metrics
+  description: >-
+    To retrieve 1 minute load average metrics for a given droplet, send a GET
+    request to `/v2/monitoring/metrics/droplet/load_1`.
+  params:
+  - name: host_id
+    type: text
+    description: The droplet ID.
+  - name: start
+    type: text
+    description: Timestamp to start metric window.
+  - name: end
+    type: text
+    description: Timestamp to end metric window.
+  folder: DigitalOcean API/Monitoring
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/monitoring/metrics/droplet/load_1
+    query:
+      end: "{{end}}"
+      host_id: "{{host_id}}"
+      start: "{{start}}"
+  records: /data/result
+- key: monitoring_get_droplet_load15_metrics
+  name: Get Droplet Load15 Metrics
+  description: >-
+    To retrieve 15 minute load average metrics for a given droplet, send a GET
+    request to `/v2/monitoring/metrics/droplet/load_15`.
+  params:
+  - name: host_id
+    type: text
+    description: The droplet ID.
+  - name: start
+    type: text
+    description: Timestamp to start metric window.
+  - name: end
+    type: text
+    description: Timestamp to end metric window.
+  folder: DigitalOcean API/Monitoring
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/monitoring/metrics/droplet/load_15
+    query:
+      end: "{{end}}"
+      host_id: "{{host_id}}"
+      start: "{{start}}"
+  records: /data/result
+- key: monitoring_get_droplet_load5_metrics
+  name: Get Droplet Load5 Metrics
+  description: >-
+    To retrieve 5 minute load average metrics for a given droplet, send a GET
+    request to `/v2/monitoring/metrics/droplet/load_5`.
+  params:
+  - name: host_id
+    type: text
+    description: The droplet ID.
+  - name: start
+    type: text
+    description: Timestamp to start metric window.
+  - name: end
+    type: text
+    description: Timestamp to end metric window.
+  folder: DigitalOcean API/Monitoring
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/monitoring/metrics/droplet/load_5
+    query:
+      end: "{{end}}"
+      host_id: "{{host_id}}"
+      start: "{{start}}"
+  records: /data/result
+- key: monitoring_get_droplet_memory_available_metrics
+  name: Get Droplet Available Memory Metrics
+  description: >-
+    To retrieve available memory metrics for a given droplet, send a GET request to
+    `/v2/monitoring/metrics/droplet/memory_available`.
+  params:
+  - name: host_id
+    type: text
+    description: The droplet ID.
+  - name: start
+    type: text
+    description: Timestamp to start metric window.
+  - name: end
+    type: text
+    description: Timestamp to end metric window.
+  folder: DigitalOcean API/Monitoring
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/monitoring/metrics/droplet/memory_available
+    query:
+      end: "{{end}}"
+      host_id: "{{host_id}}"
+      start: "{{start}}"
+  records: /data/result
+- key: monitoring_get_droplet_memory_cached_metrics
+  name: Get Droplet Cached Memory Metrics
+  description: >-
+    To retrieve cached memory metrics for a given droplet, send a GET request to
+    `/v2/monitoring/metrics/droplet/memory_cached`.
+  params:
+  - name: host_id
+    type: text
+    description: The droplet ID.
+  - name: start
+    type: text
+    description: Timestamp to start metric window.
+  - name: end
+    type: text
+    description: Timestamp to end metric window.
+  folder: DigitalOcean API/Monitoring
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/monitoring/metrics/droplet/memory_cached
+    query:
+      end: "{{end}}"
+      host_id: "{{host_id}}"
+      start: "{{start}}"
+  records: /data/result
+- key: monitoring_get_droplet_memory_free_metrics
+  name: Get Droplet Free Memory Metrics
+  description: >-
+    To retrieve free memory metrics for a given droplet, send a GET request to
+    `/v2/monitoring/metrics/droplet/memory_free`.
+  params:
+  - name: host_id
+    type: text
+    description: The droplet ID.
+  - name: start
+    type: text
+    description: Timestamp to start metric window.
+  - name: end
+    type: text
+    description: Timestamp to end metric window.
+  folder: DigitalOcean API/Monitoring
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/monitoring/metrics/droplet/memory_free
+    query:
+      end: "{{end}}"
+      host_id: "{{host_id}}"
+      start: "{{start}}"
+  records: /data/result
+- key: monitoring_get_droplet_memory_total_metrics
+  name: Get Droplet Total Memory Metrics
+  description: >-
+    To retrieve total memory metrics for a given droplet, send a GET request to
+    `/v2/monitoring/metrics/droplet/memory_total`.
+  params:
+  - name: host_id
+    type: text
+    description: The droplet ID.
+  - name: start
+    type: text
+    description: Timestamp to start metric window.
+  - name: end
+    type: text
+    description: Timestamp to end metric window.
+  folder: DigitalOcean API/Monitoring
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/monitoring/metrics/droplet/memory_total
+    query:
+      end: "{{end}}"
+      host_id: "{{host_id}}"
+      start: "{{start}}"
+  records: /data/result
+- key: projects_list
+  name: List All Projects
+  description: To list all your projects, send a GET request to `/v2/projects`.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Projects
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/projects
+  records: /projects
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: projects_create
+  name: Create a Project
+  description: To create a project, send a POST request to `/v2/projects`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, purpose. Optional: created_at, description, environment, id, owner_id, owner_uuid, updated_at."
+  folder: DigitalOcean API/Projects
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/projects
+    body: "{{body}}"
+- key: projects_get_default
+  name: Retrieve the Default Project
+  description: To get your default project, send a GET request to `/v2/projects/default`.
+  folder: DigitalOcean API/Projects
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/projects/default
+- key: projects_update_default
+  name: Update the Default Project
+  description: >-
+    To update you default project, send a PUT request to `/v2/projects/default`.
+    All of the following attributes must be sent.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: description, environment, is_default, name, purpose. Optional: created_at, id, owner_id, owner_uuid, updated_at."
+  folder: DigitalOcean API/Projects
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/projects/default
+    body: "{{body}}"
+- key: projects_patch_default
+  name: Patch the Default Project
+  description: >-
+    To update only specific attributes of your default project, send a PATCH
+    request to `/v2/projects/default`. At least one of the following attributes needs to be
+    sent.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: created_at, description, environment, id, is_default, name, owner_id, owner_uuid, purpose, updated_at."
+  folder: DigitalOcean API/Projects
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/projects/default
+    body: "{{body}}"
+- key: projects_list_resources_default
+  name: List Default Project Resources
+  description: >-
+    To list all your resources in your default project, send a GET request to
+    `/v2/projects/default/resources`.
+  folder: DigitalOcean API/Project Resources
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/projects/default/resources
+- key: projects_assign_resources_default
+  name: Assign Resources to Default Project
+  description: >-
+    To assign resources to your default project, send a POST request to
+    `/v2/projects/default/resources`.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: DigitalOcean API/Project Resources
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/projects/default/resources
+    body: "{{body}}"
+- key: projects_get
+  name: Retrieve an Existing Project
+  description: To get a project, send a GET request to `/v2/projects/$PROJECT_ID`.
+  params:
+  - name: project_id
+    type: uuid
+    description: A unique identifier for a project.
+  folder: DigitalOcean API/Projects
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/projects/{{project_id}}
+- key: projects_update
+  name: Update a Project
+  description: >-
+    To update a project, send a PUT request to `/v2/projects/$PROJECT_ID`. All of
+    the following attributes must be sent.
+  params:
+  - name: project_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: description, environment, is_default, name, purpose. Optional: created_at, id, owner_id, owner_uuid, updated_at."
+  folder: DigitalOcean API/Projects
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/projects/{{project_id}}
+    body: "{{body}}"
+- key: projects_patch
+  name: Patch a Project
+  description: >-
+    To update only specific attributes of a project, send a PATCH request to
+    `/v2/projects/$PROJECT_ID`. At least one of the following attributes needs to be sent.
+  params:
+  - name: project_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: created_at, description, environment, id, is_default, name, owner_id, owner_uuid, purpose, updated_at."
+  folder: DigitalOcean API/Projects
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/projects/{{project_id}}
+    body: "{{body}}"
+- key: projects_delete
+  name: Delete an Existing Project
+  description: >-
+    To delete a project, send a DELETE request to `/v2/projects/$PROJECT_ID`. To be
+    deleted, a project must not have any resources assigned to it. Any existing
+    resources must first be reassigned or destroyed, or you will receive a 412 error.
+  params:
+  - name: project_id
+    type: text
+  folder: DigitalOcean API/Projects
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/projects/{{project_id}}
+- key: projects_list_resources
+  name: List Project Resources
+  description: >-
+    To list all your resources in a project, send a GET request to
+    `/v2/projects/$PROJECT_ID/resources`.
+  params:
+  - name: project_id
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Project Resources
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/projects/{{project_id}}/resources
+  records: /resources
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: projects_assign_resources
+  name: Assign Resources to a Project
+  description: >-
+    To assign resources to a project, send a POST request to
+    `/v2/projects/$PROJECT_ID/resources`.
+  params:
+  - name: project_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: resources."
+  folder: DigitalOcean API/Project Resources
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/projects/{{project_id}}/resources
+    body: "{{body}}"
+- key: regions_list
+  name: List All Data Center Regions
+  description: >-
+    To list all of the regions that are available, send a GET request to
+    `/v2/regions`. The response will be a JSON object with a key called `regions`. The value of
+    this will be an array of `region` objects, each of which will contain the
+    standard region attributes.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Regions
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/regions
+  records: /regions
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: registry_get
+  name: Get Container Registry Information
+  description: >-
+    To get information about your container registry, send a GET request to
+    `/v2/registry`.
+  folder: DigitalOcean API/Container Registry
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/registry
+- key: registry_create
+  name: Create Container Registry
+  description: To create your container registry, send a POST request to `/v2/registry`.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, subscription_tier_slug. Optional: region."
+  folder: DigitalOcean API/Container Registry
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/registry
+    body: "{{body}}"
+- key: registry_delete
+  name: Delete Container Registry
+  description: >-
+    To delete your container registry, destroying all container image data stored
+    in it, send a DELETE request to `/v2/registry`.
+  folder: DigitalOcean API/Container Registry
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/registry
+- key: registry_get_docker_credentials
+  name: Get Docker Credentials for Container Registry
+  description: >-
+    In order to access your container registry with the Docker client or from a
+    Kubernetes cluster, you will need to configure authentication. The necessary JSON
+    configuration can be retrieved by sending a GET request to
+    `/v2/registry/docker-credentials`.
+  params:
+  - name: expiry_seconds
+    type: integer
+    optional: true
+    description: >-
+      The duration in seconds that the returned registry credentials will be valid.
+      If not set or 0, the credentials will not expire.
+  - name: read_write
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      By default, the registry credentials allow for read-only access. Set this query
+      parameter to `true` to obtain read-write credentials.
+  folder: DigitalOcean API/Container Registry
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/registry/docker-credentials
+    query:
+      expiry_seconds: "{{expiry_seconds}}"
+      read_write: "{{read_write}}"
+- key: registry_get_options
+  name: List Registry Options (Subscription Tiers and Available Regions)
+  description: >-
+    This endpoint serves to provide additional information as to which option
+    values are available when creating a container registry. There are multiple
+    subscription tiers available for container registry. Each tier allows a different number of
+    image repositories to be created in your registry, and has a different amount of
+    storage and transfer included. There are multiple regions available for
+    container registry and controls where your data is stored. To list the available options,
+    send a GET req…
+  folder: DigitalOcean API/Container Registry
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/registry/options
+- key: registry_get_subscription
+  name: Get Subscription Information
+  description: >-
+    A subscription is automatically created when you configure your container
+    registry. To get information about your subscription, send a GET request to
+    `/v2/registry/subscription`.
+  folder: DigitalOcean API/Container Registry
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/registry/subscription
+- key: registry_update_subscription
+  name: Update Subscription Tier
+  description: >-
+    After creating your registry, you can switch to a different subscription tier
+    to better suit your needs. To do this, send a POST request to
+    `/v2/registry/subscription`.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: tier_slug."
+  folder: DigitalOcean API/Container Registry
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/registry/subscription
+    body: "{{body}}"
+- key: registry_validate_name
+  name: Validate a Container Registry Name
+  description: >-
+    To validate that a container registry name is available for use, send a POST
+    request to `/v2/registry/validate-name`.
+  params:
+  - name: name
+    type: text
+    description: >-
+      A globally unique name for the container registry. Must be lowercase and be
+      composed only of numbers, letters and `-`, up to a limit of 63 characters.
+  folder: DigitalOcean API/Container Registry
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/registry/validate-name
+    body:
+      name: "{{name}}"
+- key: registry_get_garbage_collection
+  name: Get Active Garbage Collection
+  description: >-
+    To get information about the currently-active garbage collection for a
+    registry, send a GET request to `/v2/registry/$REGISTRY_NAME/garbage-collection`.
+  params:
+  - name: registry_name
+    type: text
+  folder: DigitalOcean API/Container Registry
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/registry/{{registry_name}}/garbage-collection
+- key: registry_run_garbage_collection
+  name: Start Garbage Collection
+  description: >-
+    Garbage collection enables users to clear out unreferenced blobs (layer &
+    manifest data) after deleting one or more manifests from a repository. If there are no
+    unreferenced blobs resulting from the deletion of one or more manifests, garbage
+    collection is effectively a noop. [See here for more
+    information](https://www.digitalocean.com/docs/container-registry/how-to/clean-up-container-registry/) about
+    how and why you should clean up your container registry periodically.
+  params:
+  - name: registry_name
+    type: text
+  folder: DigitalOcean API/Container Registry
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/registry/{{registry_name}}/garbage-collection
+- key: registry_update_garbage_collection
+  name: Update Garbage Collection
+  description: >-
+    To cancel the currently-active garbage collection for a registry, send a PUT
+    request to `/v2/registry/$REGISTRY_NAME/garbage-collection/$GC_UUID` and specify
+    one or more of the attributes below.
+  params:
+  - name: registry_name
+    type: text
+  - name: garbage_collection_uuid
+    type: text
+    description: The UUID of a garbage collection run.
+  - name: body
+    type: json
+    description: "JSON body. Optional: cancel."
+  folder: DigitalOcean API/Container Registry
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/registry/{{registry_name}}/garbage-collection/{{garbage_collection_uuid}}
+    body: "{{body}}"
+- key: registry_list_garbage_collections
+  name: List Garbage Collections
+  description: >-
+    To get information about past garbage collections for a registry, send a GET
+    request to `/v2/registry/$REGISTRY_NAME/garbage-collections`.
+  params:
+  - name: registry_name
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Container Registry
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/registry/{{registry_name}}/garbage-collections
+  records: /garbage_collections
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: registry_list_repositories
+  name: List All Container Registry Repositories
+  description: >-
+    This endpoint has been deprecated in favor of the _List All Container Registry
+    Repositories [V2]_ endpoint.
+  params:
+  - name: registry_name
+    type: text
+    description: The name of a container registry.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Container Registry
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/registry/{{registry_name}}/repositories
+  records: /repositories
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: registry_list_repositories_v2
+  name: List All Container Registry Repositories (V2)
+  description: >-
+    To list all repositories in your container registry, send a GET request to
+    `/v2/registry/$REGISTRY_NAME/repositoriesV2`.
+  params:
+  - name: registry_name
+    type: text
+  - name: page_token
+    type: text
+    optional: true
+    description: >-
+      Token to retrieve of the next or previous set of results more quickly than
+      using 'page'.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Container Registry
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/registry/{{registry_name}}/repositoriesV2
+    query:
+      page_token: "{{page_token}}"
+  records: /repositories
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: registry_list_repository_manifests
+  name: List All Container Registry Repository Manifests
+  description: >-
+    To list all manifests in your container registry repository, send a GET request
+    to `/v2/registry/$REGISTRY_NAME/repositories/$REPOSITORY_NAME/digests`.
+  params:
+  - name: registry_name
+    type: text
+  - name: repository_name
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Container Registry
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/registry/{{registry_name}}/{{repository_name}}/digests
+  records: /manifests
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: registry_delete_repository_manifest
+  name: Delete Container Registry Repository Manifest
+  description: >-
+    To delete a container repository manifest by digest, send a DELETE request to
+    `/v2/registry/$REGISTRY_NAME/repositories/$REPOSITORY_NAME/digests/$MANIFEST_DIGEST`.
+  params:
+  - name: registry_name
+    type: text
+  - name: repository_name
+    type: text
+  - name: manifest_digest
+    type: text
+    description: The manifest digest of a container registry repository tag.
+  folder: DigitalOcean API/Container Registry
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/registry/{{registry_name}}/{{repository_name}}/digests/{{manifest_digest}}
+- key: registry_list_repository_tags
+  name: List All Container Registry Repository Tags
+  description: >-
+    To list all tags in your container registry repository, send a GET request to
+    `/v2/registry/$REGISTRY_NAME/repositories/$REPOSITORY_NAME/tags`.
+  params:
+  - name: registry_name
+    type: text
+  - name: repository_name
+    type: text
+    description: >-
+      The name of a container registry repository. If the name contains `/`
+      characters, they must be URL-encoded, e.g. `%2F`.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Container Registry
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/registry/{{registry_name}}/{{repository_name}}/tags
+  records: /tags
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: registry_delete_repository_tag
+  name: Delete Container Registry Repository Tag
+  description: >-
+    To delete a container repository tag, send a DELETE request to
+    `/v2/registry/$REGISTRY_NAME/repositories/$REPOSITORY_NAME/tags/$TAG`.
+  params:
+  - name: registry_name
+    type: text
+  - name: repository_name
+    type: text
+  - name: repository_tag
+    type: text
+    description: The name of a container registry repository tag.
+  folder: DigitalOcean API/Container Registry
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/registry/{{registry_name}}/{{repository_name}}/tags/{{repository_tag}}
+- key: droplets_list_neighbors_ids
+  name: List All Droplet Neighbors
+  description: >-
+    To retrieve a list of all Droplets that are co-located on the same physical
+    hardware, send a GET request to `/v2/reports/droplet_neighbors_ids`.
+  folder: DigitalOcean API/Droplets
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/reports/droplet_neighbors_ids
+  records: /neighbor_ids
+- key: reserved_ips_list
+  name: List All Reserved IPs
+  description: >-
+    To list all of the reserved IPs available on your account, send a GET request
+    to `/v2/reserved_ips`.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Reserved IPs
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/reserved_ips
+  records: /reserved_ips
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: reserved_ips_create
+  name: Create a New Reserved IP
+  description: >-
+    On creation, a reserved IP must be either assigned to a Droplet or reserved to
+    a region. * To create a new reserved IP assigned to a Droplet, send a POST
+    request to `/v2/reserved_ips` with the `droplet_id` attribute.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: DigitalOcean API/Reserved IPs
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/reserved_ips
+    body: "{{body}}"
+- key: reserved_ips_get
+  name: Retrieve an Existing Reserved IP
+  description: >-
+    To show information about a reserved IP, send a GET request to
+    `/v2/reserved_ips/$RESERVED_IP_ADDR`.
+  params:
+  - name: reserved_ip
+    type: text
+    description: A reserved IP address.
+  folder: DigitalOcean API/Reserved IPs
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/reserved_ips/{{reserved_ip}}
+- key: reserved_ips_delete
+  name: Delete a Reserved IP
+  description: >-
+    To delete a reserved IP and remove it from your account, send a DELETE request
+    to `/v2/reserved_ips/$RESERVED_IP_ADDR`.
+  params:
+  - name: reserved_ip
+    type: text
+  folder: DigitalOcean API/Reserved IPs
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/reserved_ips/{{reserved_ip}}
+- key: reserved_ips_actions_list
+  name: List All Actions for a Reserved IP
+  description: >-
+    To retrieve all actions that have been executed on a reserved IP, send a GET
+    request to `/v2/reserved_ips/$RESERVED_IP/actions`.
+  params:
+  - name: reserved_ip
+    type: text
+  folder: DigitalOcean API/Reserved IP Actions
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/reserved_ips/{{reserved_ip}}/actions
+  records: /actions
+- key: reserved_ips_actions_post
+  name: Initiate a Reserved IP Action
+  description: "To initiate an action on a reserved IP send a POST request to `/v2/reserved_ips/$RESERVED_IP/actions`. In the JSON body to the request, set the `type` attribute to on of the supported action types:"
+  params:
+  - name: reserved_ip
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: DigitalOcean API/Reserved IP Actions
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/reserved_ips/{{reserved_ip}}/actions
+    body: "{{body}}"
+- key: reserved_ips_actions_get
+  name: Retrieve an Existing Reserved IP Action
+  description: >-
+    To retrieve the status of a reserved IP action, send a GET request to
+    `/v2/reserved_ips/$RESERVED_IP/actions/$ACTION_ID`.
+  params:
+  - name: reserved_ip
+    type: text
+  - name: action_id
+    type: text
+  folder: DigitalOcean API/Reserved IP Actions
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/reserved_ips/{{reserved_ip}}/actions/{{action_id}}
+- key: sizes_list
+  name: List All Droplet Sizes
+  description: >-
+    To list all of available Droplet sizes, send a GET request to `/v2/sizes`. The
+    response will be a JSON object with a key called `sizes`. The value of this will
+    be an array of `size` objects each of which contain the standard size attributes.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Sizes
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/sizes
+  records: /sizes
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: snapshots_list
+  name: List All Snapshots
+  description: >-
+    To list all of the snapshots available on your account, send a GET request to
+    `/v2/snapshots`.
+  params:
+  - name: resource_type
+    type: choice
+    values:
+    - droplet
+    - volume
+    optional: true
+    description: Used to filter snapshots by a resource type.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Snapshots
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/snapshots
+    query:
+      resource_type: "{{resource_type}}"
+  records: /snapshots
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: snapshots_get
+  name: Retrieve an Existing Snapshot
+  description: >-
+    To retrieve information about a snapshot, send a GET request to
+    `/v2/snapshots/$SNAPSHOT_ID`.
+  params:
+  - name: snapshot_id
+    type: text
+    description: >-
+      Either the ID of an existing snapshot. This will be an integer for a Droplet
+      snapshot or a string for a volume snapshot.
+  folder: DigitalOcean API/Snapshots
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/snapshots/{{snapshot_id}}
+- key: snapshots_delete
+  name: Delete a Snapshot
+  description: >-
+    Both Droplet and volume snapshots are managed through the `/v2/snapshots/`
+    endpoint. To delete a snapshot, send a DELETE request to `/v2/snapshots/$SNAPSHOT_ID`.
+  params:
+  - name: snapshot_id
+    type: text
+  folder: DigitalOcean API/Snapshots
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/snapshots/{{snapshot_id}}
+- key: tags_list
+  name: List All Tags
+  description: To list all of your tags, you can send a GET request to `/v2/tags`.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Tags
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/tags
+  records: /tags
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: tags_create
+  name: Create a New Tag
+  description: >-
+    To create a tag you can send a POST request to `/v2/tags` with a `name`
+    attribute.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, resources."
+  folder: DigitalOcean API/Tags
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/tags
+    body: "{{body}}"
+- key: tags_get
+  name: Retrieve a Tag
+  description: >-
+    To retrieve an individual tag, you can send a `GET` request to
+    `/v2/tags/$TAG_NAME`.
+  params:
+  - name: tag_id
+    type: text
+    description: >-
+      The name of the tag. Tags may contain letters, numbers, colons, dashes, and
+      underscores. There is a limit of 255 characters per tag.
+  folder: DigitalOcean API/Tags
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/tags/{{tag_id}}
+- key: tags_delete
+  name: Delete a Tag
+  description: >-
+    A tag can be deleted by sending a `DELETE` request to `/v2/tags/$TAG_NAME`.
+    Deleting a tag also untags all the resources that have previously been tagged by the
+    Tag
+  params:
+  - name: tag_id
+    type: text
+  folder: DigitalOcean API/Tags
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/tags/{{tag_id}}
+- key: tags_assign_resources
+  name: Tag a Resource
+  description: >-
+    Resources can be tagged by sending a POST request to
+    `/v2/tags/$TAG_NAME/resources` with an array of json objects containing `resource_id` and `resource_type`
+    attributes. Currently only tagging of Droplets, Databases, Images, Volumes, and
+    Volume Snapshots is supported. `resource_type` is expected to be the string
+    `droplet`, `database`, `image`, `volume` or `volume_snapshot`. `resource_id` is expected
+    to be the ID of the resource as a string.
+  params:
+  - name: tag_id
+    type: text
+  - name: resources
+    type: json
+    description: An array of objects containing resource_id and resource_type attributes.
+  folder: DigitalOcean API/Tags
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/tags/{{tag_id}}/resources
+    body:
+      resources: "{{resources}}"
+- key: tags_unassign_resources
+  name: Untag a Resource
+  description: >-
+    Resources can be untagged by sending a DELETE request to
+    `/v2/tags/$TAG_NAME/resources` with an array of json objects containing `resource_id` and
+    `resource_type` attributes. Currently only untagging of Droplets, Databases, Images, Volumes,
+    and Volume Snapshots is supported. `resource_type` is expected to be the string
+    `droplet`, `database`, `image`, `volume` or `volume_snapshot`. `resource_id` is
+    expected to be the ID of the resource as a string.
+  params:
+  - name: tag_id
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: DigitalOcean API/Tags
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/tags/{{tag_id}}/resources
+    body: "{{body}}"
+- key: uptime_checks_list
+  name: List All Checks
+  description: >-
+    To list all of the Uptime checks on your account, send a GET request to
+    `/v2/uptime/checks`.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Uptime
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/uptime/checks
+  records: /checks
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: uptime_check_create
+  name: Create a New Check
+  description: >-
+    To create an Uptime check, send a POST request to `/v2/uptime/checks`
+    specifying the attributes in the table below in the JSON body.
+  params:
+  - name: enabled
+    type: json
+    description: A boolean value indicating whether the check is enabled/disabled.
+  - name: name
+    type: text
+    description: A human-friendly display name.
+  - name: regions
+    type: json
+    description: An array containing the selected regions to perform healthchecks from.
+  - name: target
+    type: text
+    description: The endpoint to perform healthchecks on.
+  - name: type
+    type: choice
+    values:
+    - ping
+    - http
+    - https
+    description: The type of health check to perform.
+  folder: DigitalOcean API/Uptime
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/uptime/checks
+    body:
+      enabled: "{{enabled}}"
+      name: "{{name}}"
+      regions: "{{regions}}"
+      target: "{{target}}"
+      type: "{{type}}"
+- key: uptime_check_get
+  name: Retrieve an Existing Check
+  description: >-
+    To show information about an existing check, send a GET request to
+    `/v2/uptime/checks/$CHECK_ID`.
+  params:
+  - name: check_id
+    type: uuid
+    description: A unique identifier for a check.
+  folder: DigitalOcean API/Uptime
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/uptime/checks/{{check_id}}
+- key: uptime_check_update
+  name: Update a Check
+  description: >-
+    To update the settings of an Uptime check, send a PUT request to
+    `/v2/uptime/checks/$CHECK_ID`.
+  params:
+  - name: check_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: enabled, name, regions, target, type."
+  folder: DigitalOcean API/Uptime
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/uptime/checks/{{check_id}}
+    body: "{{body}}"
+- key: uptime_check_delete
+  name: Delete a Check
+  description: >-
+    To delete an Uptime check, send a DELETE request to
+    `/v2/uptime/checks/$CHECK_ID`. A 204 status code with no body will be returned in response to a successful
+    request.
+  params:
+  - name: check_id
+    type: text
+  folder: DigitalOcean API/Uptime
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/uptime/checks/{{check_id}}
+- key: uptime_check_alerts_list
+  name: List All Alerts
+  description: >-
+    To list all of the alerts for an Uptime check, send a GET request to
+    `/v2/uptime/checks/$CHECK_ID/alerts`.
+  params:
+  - name: check_id
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Uptime
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/uptime/checks/{{check_id}}/alerts
+  records: /alerts
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: uptime_alert_create
+  name: Create a New Alert
+  description: >-
+    To create an Uptime alert, send a POST request to
+    `/v2/uptime/checks/$CHECK_ID/alerts` specifying the attributes in the table below in the JSON body.
+  params:
+  - name: check_id
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: DigitalOcean API/Uptime
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/uptime/checks/{{check_id}}/alerts
+    body: "{{body}}"
+- key: uptime_alert_get
+  name: Retrieve an Existing Alert
+  description: >-
+    To show information about an existing alert, send a GET request to
+    `/v2/uptime/checks/$CHECK_ID/alerts/$ALERT_ID`.
+  params:
+  - name: check_id
+    type: text
+  - name: alert_id
+    type: uuid
+    description: A unique identifier for an alert.
+  folder: DigitalOcean API/Uptime
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/uptime/checks/{{check_id}}/alerts/{{alert_id}}
+- key: uptime_alert_update
+  name: Update an Alert
+  description: >-
+    To update the settings of an Uptime alert, send a PUT request to
+    `/v2/uptime/checks/$CHECK_ID/alerts/$ALERT_ID`.
+  params:
+  - name: check_id
+    type: text
+  - name: alert_id
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  folder: DigitalOcean API/Uptime
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/uptime/checks/{{check_id}}/alerts/{{alert_id}}
+    body: "{{body}}"
+- key: uptime_alert_delete
+  name: Delete an Alert
+  description: >-
+    To delete an Uptime alert, send a DELETE request to
+    `/v2/uptime/checks/$CHECK_ID/alerts/$ALERT_ID`. A 204 status code with no body will be returned in response
+    to a successful request.
+  params:
+  - name: check_id
+    type: text
+  - name: alert_id
+    type: text
+  folder: DigitalOcean API/Uptime
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/uptime/checks/{{check_id}}/alerts/{{alert_id}}
+- key: uptime_check_state_get
+  name: Retrieve Check State
+  description: >-
+    To show information about an existing check's state, send a GET request to
+    `/v2/uptime/checks/$CHECK_ID/state`.
+  params:
+  - name: check_id
+    type: text
+  folder: DigitalOcean API/Uptime
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/uptime/checks/{{check_id}}/state
+- key: volumes_list
+  name: List All Block Storage Volumes
+  description: "To list all of the block storage volumes available on your account, send a GET request to `/v2/volumes`. ## Filtering Results ### By Region The `region` may be provided as query parameter in order to restrict results to volumes available in a specific region. For example: `/v2/volumes?region=nyc1` ### By Name It is also possible to list volumes on your account that match a specified name. To do so, send a GET request with the volume's name as a query parameter to `/v2/volumes?name=$VOLUME_NAME`…"
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: The block storage volume's name.
+  - name: region
+    type: choice
+    values:
+    - ams1
+    - ams2
+    - ams3
+    - blr1
+    - fra1
+    - lon1
+    - nyc1
+    - nyc2
+    - nyc3
+    - sfo1
+    - sfo2
+    - sfo3
+    - sgp1
+    - tor1
+    optional: true
+    description: The slug identifier for the region where the resource is available.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Block Storage
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/volumes
+    query:
+      name: "{{name}}"
+      region: "{{region}}"
+  records: /volumes
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: volumes_create
+  name: Create a New Block Storage Volume
+  description: >-
+    To create a new volume, send a POST request to `/v2/volumes`. Optionally, a
+    `filesystem_type` attribute may be provided in order to automatically format the
+    volume's filesystem. Pre-formatted volumes are automatically mounted when attached
+    to Ubuntu, Debian, Fedora, Fedora Atomic, and CentOS Droplets created on or after
+    April 26, 2018. Attaching pre-formatted volumes to Droplets without support for
+    auto-mounting is not recommended.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: DigitalOcean API/Block Storage
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/volumes
+    body: "{{body}}"
+- key: volumes_delete_by_name
+  name: Delete a Block Storage Volume by Name
+  description: >-
+    Block storage volumes may also be deleted by name by sending a DELETE request
+    with the volume's **name** and the **region slug** for the region it is located in
+    as query parameters to `/v2/volumes?name=$VOLUME_NAME&region=nyc1`. No response
+    body will be sent back, but the response code will indicate success.
+    Specifically, the response code will be a 204, which means that the action was successful
+    with no returned body data.
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: The block storage volume's name.
+  - name: region
+    type: choice
+    values:
+    - ams1
+    - ams2
+    - ams3
+    - blr1
+    - fra1
+    - lon1
+    - nyc1
+    - nyc2
+    - nyc3
+    - sfo1
+    - sfo2
+    - sfo3
+    - sgp1
+    - tor1
+    optional: true
+    description: The slug identifier for the region where the resource is available.
+  folder: DigitalOcean API/Block Storage
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/volumes
+    query:
+      name: "{{name}}"
+      region: "{{region}}"
+- key: volume_actions_post
+  name: Initiate A Block Storage Action By Volume Name
+  description: >-
+    To initiate an action on a block storage volume by Name, send a POST request to
+    `~/v2/volumes/actions`. The body should contain the appropriate attributes for
+    the respective action.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: per_page
+    type: integer
+    optional: true
+    description: Number of items returned per page
+  - name: page
+    type: integer
+    optional: true
+    description: Which 'page' of paginated results to return.
+  folder: DigitalOcean API/Block Storage Actions
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/volumes/actions
+    query:
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+    body: "{{body}}"
+- key: volume_snapshots_get_by_id
+  name: Retrieve an Existing Volume Snapshot
+  description: >-
+    To retrieve the details of a snapshot that has been created from a volume, send
+    a GET request to `/v2/volumes/snapshots/$SNAPSHOT_ID`.
+  params:
+  - name: snapshot_id
+    type: text
+  folder: DigitalOcean API/Block Storage
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/volumes/snapshots/{{snapshot_id}}
+- key: volume_snapshots_delete_by_id
+  name: Delete a Volume Snapshot
+  description: >-
+    To delete a volume snapshot, send a DELETE request to
+    `/v2/snapshots/$SNAPSHOT_ID`.
+  params:
+  - name: snapshot_id
+    type: text
+  folder: DigitalOcean API/Block Storage
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/volumes/snapshots/{{snapshot_id}}
+- key: volumes_get
+  name: Retrieve an Existing Block Storage Volume
+  description: >-
+    To show information about a block storage volume, send a GET request to
+    `/v2/volumes/$VOLUME_ID`.
+  params:
+  - name: volume_id
+    type: uuid
+    description: The ID of the block storage volume.
+  folder: DigitalOcean API/Block Storage
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/volumes/{{volume_id}}
+- key: volumes_delete
+  name: Delete a Block Storage Volume
+  description: >-
+    To delete a block storage volume, destroying all data and removing it from your
+    account, send a DELETE request to `/v2/volumes/$VOLUME_ID`. No response body
+    will be sent back, but the response code will indicate success. Specifically, the
+    response code will be a 204, which means that the action was successful with no
+    returned body data.
+  params:
+  - name: volume_id
+    type: text
+  folder: DigitalOcean API/Block Storage
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/volumes/{{volume_id}}
+- key: volume_actions_list
+  name: List All Actions for a Volume
+  description: >-
+    To retrieve all actions that have been executed on a volume, send a GET request
+    to `/v2/volumes/$VOLUME_ID/actions`.
+  params:
+  - name: volume_id
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Block Storage Actions
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/volumes/{{volume_id}}/actions
+  records: /actions
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: volume_actions_post_by_id
+  name: Initiate A Block Storage Action By Volume Id
+  description: >-
+    To initiate an action on a block storage volume by Id, send a POST request to
+    `~/v2/volumes/$VOLUME_ID/actions`. The body should contain the appropriate
+    attributes for the respective action.
+  params:
+  - name: volume_id
+    type: text
+  - name: body
+    type: json
+    description: JSON body.
+  - name: per_page
+    type: integer
+    optional: true
+    description: Number of items returned per page
+  - name: page
+    type: integer
+    optional: true
+    description: Which 'page' of paginated results to return.
+  folder: DigitalOcean API/Block Storage Actions
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/volumes/{{volume_id}}/actions
+    query:
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+    body: "{{body}}"
+- key: volume_actions_get
+  name: Retrieve an Existing Volume Action
+  description: >-
+    To retrieve the status of a volume action, send a GET request to
+    `/v2/volumes/$VOLUME_ID/actions/$ACTION_ID`.
+  params:
+  - name: volume_id
+    type: text
+  - name: action_id
+    type: text
+  - name: per_page
+    type: integer
+    optional: true
+    description: Number of items returned per page
+  - name: page
+    type: integer
+    optional: true
+    description: Which 'page' of paginated results to return.
+  folder: DigitalOcean API/Block Storage Actions
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/volumes/{{volume_id}}/actions/{{action_id}}
+    query:
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+- key: volume_snapshots_list
+  name: List Snapshots for a Volume
+  description: >-
+    To retrieve the snapshots that have been created from a volume, send a GET
+    request to `/v2/volumes/$VOLUME_ID/snapshots`.
+  params:
+  - name: volume_id
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/Block Storage
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/volumes/{{volume_id}}/snapshots
+  records: /snapshots
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: volume_snapshots_create
+  name: Create Snapshot from a Volume
+  description: >-
+    To create a snapshot from a volume, sent a POST request to
+    `/v2/volumes/$VOLUME_ID/snapshots`.
+  params:
+  - name: volume_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: tags."
+  folder: DigitalOcean API/Block Storage
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/volumes/{{volume_id}}/snapshots
+    body: "{{body}}"
+- key: vpcs_list
+  name: List All VPCs
+  description: To list all of the VPCs on your account, send a GET request to `/v2/vpcs`.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/VPCs
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/vpcs
+  records: /vpcs
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: vpcs_create
+  name: Create a New VPC
+  description: >-
+    To create a VPC, send a POST request to `/v2/vpcs` specifying the attributes in
+    the table below in the JSON body.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, region. Optional: description, ip_range."
+  folder: DigitalOcean API/VPCs
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/vpcs
+    body: "{{body}}"
+- key: vpcs_get
+  name: Retrieve an Existing VPC
+  description: >-
+    To show information about an existing VPC, send a GET request to
+    `/v2/vpcs/$VPC_ID`.
+  params:
+  - name: vpc_id
+    type: uuid
+    description: A unique identifier for a VPC.
+  folder: DigitalOcean API/VPCs
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/vpcs/{{vpc_id}}
+- key: vpcs_update
+  name: Update a VPC
+  description: To update information about a VPC, send a PUT request to `/v2/vpcs/$VPC_ID`.
+  params:
+  - name: vpc_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: default, description."
+  folder: DigitalOcean API/VPCs
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/vpcs/{{vpc_id}}
+    body: "{{body}}"
+- key: vpcs_patch
+  name: Partially Update a VPC
+  description: >-
+    To update a subset of information about a VPC, send a PATCH request to
+    `/v2/vpcs/$VPC_ID`.
+  params:
+  - name: vpc_id
+    type: text
+  - name: body
+    type: json
+    description: "JSON body. Optional: default, description, name."
+  folder: DigitalOcean API/VPCs
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/vpcs/{{vpc_id}}
+    body: "{{body}}"
+- key: vpcs_delete
+  name: Delete a VPC
+  description: >-
+    To delete a VPC, send a DELETE request to `/v2/vpcs/$VPC_ID`. A 204 status code
+    with no body will be returned in response to a successful request.
+  params:
+  - name: vpc_id
+    type: text
+  folder: DigitalOcean API/VPCs
+  connector: digital_ocean
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/vpcs/{{vpc_id}}
+- key: vpcs_list_members
+  name: List the Member Resources of a VPC
+  description: >-
+    To list all of the resources that are members of a VPC, send a GET request to
+    `/v2/vpcs/$VPC_ID/members`.
+  params:
+  - name: vpc_id
+    type: text
+  - name: resource_type
+    type: text
+    optional: true
+    description: Used to filter VPC members by a resource type.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalOcean API/VPCs
+  connector: digital_ocean
+  kind: http
+  request:
+    method: get
+    path: /v2/vpcs/{{vpc_id}}/members
+    query:
+      resource_type: "{{resource_type}}"
+  records: /members
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"

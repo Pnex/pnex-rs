@@ -1,0 +1,190 @@
+key: azure_com_web_resourcehealthmetadata
+name: azure.com:web-ResourceHealthMetadata
+version: "0.1.0"
+connectors:
+- name: azure_com_web_resourcehealthmetadata
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: resource_health_metadata_list
+  name: List all ResourceHealthMetadata for all sites in the subscription.
+  description: List all ResourceHealthMetadata for all sites in the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: api_version
+    type: text
+    description: API Version
+  folder: ResourceHealthMetadata API Client/ResourceHealthMetadata
+  connector: azure_com_web_resourcehealthmetadata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Web/resourceHealthMetadata
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: resource_health_metadata_list_by_resource_group
+  name: >-
+    List all ResourceHealthMetadata for all sites in the resource group in the
+    subscription.
+  description: >-
+    List all ResourceHealthMetadata for all sites in the resource group in the
+    subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: ResourceHealthMetadata API Client/ResourceHealthMetadata
+  connector: azure_com_web_resourcehealthmetadata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/resourceHealthMetadata
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: resource_health_metadata_list_by_site
+  name: >-
+    Gets the category of ResourceHealthMetadata to use for the given site as a
+    collection
+  description: >-
+    Gets the category of ResourceHealthMetadata to use for the given site as a
+    collection
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of web app.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: ResourceHealthMetadata API Client/ResourceHealthMetadata
+  connector: azure_com_web_resourcehealthmetadata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{name}}/resourceHealthMetadata
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: resource_health_metadata_get_by_site
+  name: Gets the category of ResourceHealthMetadata to use for the given site
+  description: Gets the category of ResourceHealthMetadata to use for the given site
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of web app
+  - name: api_version
+    type: text
+    description: API Version
+  folder: ResourceHealthMetadata API Client/ResourceHealthMetadata
+  connector: azure_com_web_resourcehealthmetadata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{name}}/resourceHealthMetadata/default
+    query:
+      api-version: "{{api_version}}"
+- key: resource_health_metadata_list_by_site_slot
+  name: >-
+    Gets the category of ResourceHealthMetadata to use for the given site as a
+    collection (resource_health_metadata_list_by_site_slot)
+  description: >-
+    Gets the category of ResourceHealthMetadata to use for the given site as a
+    collection
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of web app.
+  - name: slot
+    type: text
+    description: Name of web app slot. If not specified then will default to production slot.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: ResourceHealthMetadata API Client/ResourceHealthMetadata
+  connector: azure_com_web_resourcehealthmetadata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{name}}/slots/{{slot}}/resourceHealthMetadata
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: resource_health_metadata_get_by_site_slot
+  name: >-
+    Gets the category of ResourceHealthMetadata to use for the given site
+    (resource_health_metadata_get_by_site_slot)
+  description: Gets the category of ResourceHealthMetadata to use for the given site
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of web app
+  - name: slot
+    type: text
+    description: Name of web app slot. If not specified then will default to production slot.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: ResourceHealthMetadata API Client/ResourceHealthMetadata
+  connector: azure_com_web_resourcehealthmetadata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Web/sites/{{name}}/slots/{{slot}}/resourceHealthMetadata/default
+    query:
+      api-version: "{{api_version}}"

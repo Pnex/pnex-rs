@@ -1,0 +1,572 @@
+key: storecove_com
+name: storecove.com
+version: "0.1.0"
+connectors:
+- name: storecove_com
+  kind: rest
+  host: api.storecove.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v2
+    auth: header
+    header_name: Authorization
+queries:
+- key: discovery_exists
+  name: Discover Network Participant Existence
+  description: Discover if a network participant exists.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: identifier, scheme. Optional: documentTypes, metaScheme, network."
+  folder: Storecove API/Discovery
+  connector: storecove_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /discovery/exists
+    body: "{{body}}"
+- key: discovery_identifiers
+  name: Discover Country Identifiers ** EXPERIMENTAL
+  description: >-
+    Discover the identifiers used in each country, for routing, for legal
+    identification as well as for tax identification purposes. We are currently testing this
+    endpoint with selected Customers. If you would like to participate, please contact
+    us.
+  folder: Storecove API/Discovery
+  connector: storecove_com
+  kind: http
+  request:
+    method: get
+    path: /discovery/identifiers
+  records: /countries
+- key: discovery_receives
+  name: Disover Network Participant
+  description: Discover a network participant and capabilities.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: identifier, scheme. Optional: documentTypes, metaScheme, network."
+  folder: Storecove API/Discovery
+  connector: storecove_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /discovery/receives
+    body: "{{body}}"
+- key: create_document_submission
+  name: Submit a new document.
+  description: >-
+    Submit a document for delivery. This endpoint will replaces the
+    /invoice_submissions endpoint which will soon be deprecated.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: attachments, createPrimaryImage, document, idempotencyGuid, legalEntityId, receiveGuid, routing."
+  folder: Storecove API/DocumentSubmissions
+  connector: storecove_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /document_submissions
+    body: "{{body}}"
+- key: show_document_submission_evidence
+  name: Get DocumentSubmission Evidence
+  description: Get evidence for a DocumentSubmission by GUID with corresponding status
+  params:
+  - name: guid
+    type: uuid
+    description: DocumentSubmission GUID
+  - name: evidence_type
+    type: choice
+    values:
+    - sending
+    - clearing
+    description: Type of evidence requested
+  folder: Storecove API/DocumentSubmissions
+  connector: storecove_com
+  kind: http
+  request:
+    method: get
+    path: /document_submissions/{{guid}}/evidence/{{evidence_type}}
+- key: create_invoice_submission
+  name: Submit a new invoice
+  description: >-
+    DEPRECATED. Use the new /document_submissions endpoint. Submit an invoice for
+    delivery.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: attachments, createPrimaryImage, document, documentUrl, idempotencyGuid, invoice, invoiceData, invoiceRecipient, legalEntityId, legalSupplierId, mode, routing, supplierId."
+  folder: Storecove API/InvoiceSubmissions
+  connector: storecove_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invoice_submissions
+    body: "{{body}}"
+- key: preflight_invoice_recipient
+  name: DEPRECATED. Preflight an invoice recipient
+  description: >-
+    Deprecated. Use the new /discovery endpoint. Check whether Storecove can
+    deliver an invoice for a list of ids.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: publicIdentifiers."
+  folder: Storecove API/InvoiceSubmissions
+  connector: storecove_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invoice_submissions/preflight
+    body: "{{body}}"
+- key: show_invoice_submission_evidence
+  name: DEPRECATED. Get InvoiceSubmission Evidence
+  description: >-
+    Deprecated. Use the new /document_submissions/{guid}/evidence endpoint. Get
+    evidence for an InvoiceSubmission by GUID with corresponding status
+  params:
+  - name: guid
+    type: uuid
+    description: InvoiceSubmission GUID
+  folder: Storecove API/InvoiceSubmissions
+  connector: storecove_com
+  kind: http
+  request:
+    method: get
+    path: /invoice_submissions/{{guid}}/evidence
+  records: /actions
+- key: create_legal_entity
+  name: Create a new LegalEntity
+  description: Create a new LegalEntity.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: city, country, line1, party_name, zip. Optional: advertisements, county, line2, public, rea, tenant_id, third_party_password, third_party_username."
+  folder: Storecove API/LegalEntities
+  connector: storecove_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /legal_entities
+    body: "{{body}}"
+- key: get_legal_entity
+  name: Get LegalEntity
+  description: Get a specific LegalEntity.
+  params:
+  - name: id
+    type: integer
+    description: legal_entity id
+  folder: Storecove API/LegalEntities
+  connector: storecove_com
+  kind: http
+  request:
+    method: get
+    path: /legal_entities/{{id}}
+- key: update_legal_entity
+  name: Update LegalEntity
+  description: Update a specific LegalEntity.
+  params:
+  - name: id
+    type: integer
+    description: legal_entity id
+  - name: body
+    type: json
+    description: "JSON body. Optional: advertisements, city, country, county, id, line1, line2, party_name, public, rea, smart_inbox, tenant_id, third_party_password, third_party_username, zip."
+  folder: Storecove API/LegalEntities
+  connector: storecove_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /legal_entities/{{id}}
+    body: "{{body}}"
+- key: delete_legal_entity
+  name: Delete LegalEntity
+  description: Delete a specific LegalEntity.
+  params:
+  - name: id
+    type: integer
+    description: legal_entity id
+  folder: Storecove API/LegalEntities
+  connector: storecove_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /legal_entities/{{id}}
+- key: create_additional_tax_identifier
+  name: Create a new AdditionalTaxIdentifier
+  description: >-
+    Create a new AdditionalTaxIdentifier. An AdditionalTaxIdentifier is a seconday
+    tax identifier that is used inside the EU when sending invoices to consumers. In
+    that case, the VAT of the receiving country is used and if the sender has a local
+    VAT identifier, that is used to identifiy the sender, instead of the sender's
+    origin country VAT number. To use these identifiers, use the
+    invoice.consumerTaxMode = true property.
+  params:
+  - name: legal_entity_id
+    type: integer
+    description: The id of the LegalEntity for which to create the AdditionalTaxIdentifier
+  - name: body
+    type: json
+    description: "JSON body. Required: country, identifier, scheme, superscheme. Optional: county, third_party_password, third_party_username."
+  folder: Storecove API/AdditionalTaxIdentifiers
+  connector: storecove_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /legal_entities/{{legal_entity_id}}/additional_tax_identifiers
+    body: "{{body}}"
+- key: get_additional_tax_identifier
+  name: Get AdditionalTaxIdentifier
+  description: Get an AdditionalTaxIdentifier
+  params:
+  - name: legal_entity_id
+    type: integer
+    description: The id of the LegalEntity the AdditionalTaxIdentifier belongs to
+  - name: id
+    type: integer
+    description: The id of the AdditionalTaxIdentifier
+  folder: Storecove API/AdditionalTaxIdentifiers
+  connector: storecove_com
+  kind: http
+  request:
+    method: get
+    path: /legal_entities/{{legal_entity_id}}/additional_tax_identifiers/{{id}}
+- key: update_additional_tax_identifier
+  name: Update AdditionalTaxIdentifier
+  description: Update an AdditionalTaxIdentifier
+  params:
+  - name: legal_entity_id
+    type: integer
+    description: The id of the LegalEntity the AdditionalTaxIdentifier belongs to
+  - name: id
+    type: integer
+    description: The id of the AdditionalTaxIdentifier to be updated
+  - name: body
+    type: json
+    description: "JSON body. Required: identifier. Optional: third_party_password, third_party_username."
+  folder: Storecove API/AdditionalTaxIdentifiers
+  connector: storecove_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /legal_entities/{{legal_entity_id}}/additional_tax_identifiers/{{id}}
+    body: "{{body}}"
+- key: delete_additional_tax_identifier
+  name: Delete AdditionalTaxIdentifier
+  description: Delete an AdditionalTaxIdentifier
+  params:
+  - name: legal_entity_id
+    type: integer
+    description: The id of the LegalEntity the AdditionalTaxIdentifier belongs to
+  - name: id
+    type: integer
+    description: The id of the AdditionalTaxIdentifier
+  folder: Storecove API/AdditionalTaxIdentifiers
+  connector: storecove_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /legal_entities/{{legal_entity_id}}/additional_tax_identifiers/{{id}}
+- key: create_administration
+  name: Create a new Administration
+  description: >-
+    Deprecated. Create a new Administration. An Administration is an email
+    destination for purchase invoices.
+  params:
+  - name: legal_entity_id
+    type: integer
+    description: The id of the LegalEntity for which to create the Administration
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, legal_entity_id, package_version, packaging, sender_email_identity_id."
+  folder: Storecove API/Administrations
+  connector: storecove_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /legal_entities/{{legal_entity_id}}/administrations
+    body: "{{body}}"
+- key: get_administration
+  name: Get Administration
+  description: Deprecated. Get an Administration
+  params:
+  - name: legal_entity_id
+    type: integer
+    description: The id of the LegalEntity the Administration belongs to
+  - name: id
+    type: integer
+    description: The id of the Administration
+  folder: Storecove API/Administrations
+  connector: storecove_com
+  kind: http
+  request:
+    method: get
+    path: /legal_entities/{{legal_entity_id}}/administrations/{{id}}
+- key: update_administration
+  name: Update Administration
+  description: Deprecated. Update an Administration
+  params:
+  - name: legal_entity_id
+    type: integer
+    description: The id of the LegalEntity the Administration belongs to
+  - name: id
+    type: integer
+    description: The id of the Administration to be updated
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, package_version, packaging, sender_email_identity_id."
+  folder: Storecove API/Administrations
+  connector: storecove_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /legal_entities/{{legal_entity_id}}/administrations/{{id}}
+    body: "{{body}}"
+- key: delete_administration
+  name: Delete Administration
+  description: Deprecated. Delete an Administration
+  params:
+  - name: legal_entity_id
+    type: integer
+    description: The id of the LegalEntity the Administration belongs to
+  - name: id
+    type: integer
+    description: The id of the Administration
+  folder: Storecove API/Administrations
+  connector: storecove_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /legal_entities/{{legal_entity_id}}/administrations/{{id}}
+- key: create_peppol_identifier
+  name: Create a new PeppolIdentifier
+  description: >-
+    Create a brand new new PeppolIdentifier. For <<_sg_singapore>>, special rules
+    apply.
+  params:
+  - name: legal_entity_id
+    type: integer
+    description: The id of the LegalEntity for which to create the PeppolIdentifier
+  - name: body
+    type: json
+    description: "JSON body. Required: identifier, scheme, superscheme. Optional: corppass."
+  folder: Storecove API/PeppolIdentifiers
+  connector: storecove_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /legal_entities/{{legal_entity_id}}/peppol_identifiers
+    body: "{{body}}"
+- key: delete_peppol_identifier
+  name: Delete PeppolIdentifier
+  description: Delete a PeppolIdentifier.
+  params:
+  - name: legal_entity_id
+    type: integer
+    description: The id of the LegalEntity this PeppolIdentifier belongs to
+  - name: superscheme
+    type: text
+    description: The superscheme of the identifier. Should always be "iso6523-actorid-upis".
+  - name: scheme
+    type: text
+    description: >-
+      PEPPOL identifier scheme id, e.g. "DE:VAT". For a full list see
+      <<_receiver_identifiers_list>>.
+  - name: identifier
+    type: text
+    description: PEPPOL identifier
+  folder: Storecove API/PeppolIdentifiers
+  connector: storecove_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /legal_entities/{{legal_entity_id}}/peppol_identifiers/{{superscheme}}/{{scheme}}/{{identifier}}
+- key: receive_documenht
+  name: Receive a new Document
+  description: DEPRECATED - use new path /received_documents. Receive a new Document.
+  params:
+  - name: legal_entity_id
+    type: integer
+    description: The id of the LegalEntity for which the document was received.
+  - name: body
+    type: json
+    description: "JSON body. Optional: document, legal_entity_id, parseStrategy."
+  folder: Storecove API/ReceivedDocuments
+  connector: storecove_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /legal_entities/{{legal_entity_id}}/received_documents
+    body: "{{body}}"
+- key: get_invoice_json
+  name: Get Purchase invoice data as JSON
+  description: Get a specific PurchaseInvoice, in JSON format.
+  params:
+  - name: guid
+    type: uuid
+    description: The guid of the purchase invoice, from the webhook.
+  - name: pmv
+    type: text
+    optional: true
+    description: >-
+      The PaymentMeans version. The default (and deprecated) version 1.0 will give
+      BankPaymentMean, DirectDebitPaymentMean, CardPaymentMean, NppPaymentMean,
+      SeBankGiroPaymentMean, SePlusGiroPaymentMean, SgCardPaymentMean, SgGiroPaymentMean,
+      SgPaynowPaymentMean.
+  folder: Storecove API/PurchaseInvoices
+  connector: storecove_com
+  kind: http
+  request:
+    method: get
+    path: /purchase_invoices/{{guid}}
+    query:
+      pmv: "{{pmv}}"
+- key: get_invoice_ubl
+  name: Get Purchase invoice data in a selectable format
+  description: Get a specific PurchaseInvoice.
+  params:
+  - name: guid
+    type: uuid
+    description: purchase invoice guid
+  - name: packaging
+    type: choice
+    values:
+    - json
+    - ubl
+    - original
+    description: How to package the purchase invoice.
+  - name: pmv
+    type: text
+    optional: true
+    description: >-
+      The PaymentMeans version. The default (and deprecated) version 1.0 will give
+      BankPaymentMean, DirectDebitPaymentMean, CardPaymentMean, NppPaymentMean,
+      SeBankGiroPaymentMean, SePlusGiroPaymentMean, SgCardPaymentMean, SgGiroPaymentMean,
+      SgPaynowPaymentMean.
+  folder: Storecove API/PurchaseInvoices
+  connector: storecove_com
+  kind: http
+  request:
+    method: get
+    path: /purchase_invoices/{{guid}}/{{packaging}}
+    query:
+      pmv: "{{pmv}}"
+- key: get_invoice_ubl_versioned
+  name: >-
+    Get Purchase invoice data as JSON with a Base64-encoded UBL string in the
+    specified version
+  description: Get a specific PurchaseInvoice in UBL format
+  params:
+  - name: guid
+    type: uuid
+    description: purchase invoice guid
+  - name: packaging
+    type: choice
+    values:
+    - ubl
+    description: How to package the purchase invoice.
+  - name: package_version
+    type: choice
+    values:
+    - si11
+    - si12
+    - si20
+    - aunz
+    - sg
+    - jp
+    - en16931
+    - original
+    description: The version of the package.
+  folder: Storecove API/PurchaseInvoices
+  connector: storecove_com
+  kind: http
+  request:
+    method: get
+    path: /purchase_invoices/{{guid}}/{{packaging}}/{{package_version}}
+- key: create_received_document
+  name: Create a new received document
+  description: Create a new received document.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: document, legal_entity_id, parseStrategy."
+  folder: Storecove API/ReceivedDocuments
+  connector: storecove_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /received_documents
+    body: "{{body}}"
+- key: get_received_document
+  name: Get a new ReceivedDocument
+  description: "EXPERIMENTAL: use only for orders. Get a new ReceivedDocument."
+  params:
+  - name: guid
+    type: uuid
+    description: >-
+      The guid of the document that was received. This is the "document_guid"
+      property of the "received_document" webhook.
+  - name: format
+    type: text
+    description: Automatically added
+  - name: syntax
+    type: choice
+    values:
+    - json
+    - original
+    description: The syntax in which to receive the received document.
+  folder: Storecove API/ReceivedDocuments
+  connector: storecove_com
+  kind: http
+  request:
+    method: get
+    path: /received_documents/{{guid}}/{{format}}
+    query:
+      syntax: "{{syntax}}"
+- key: get_webhook_instances
+  name: GET a WebhookInstance
+  description: >-
+    GET a WebhookInstance from the queue. After processing it successfully, DELETE
+    it and GET the next one. When a 204 is received, the queue is empty and the
+    polling process can sleep for a while.
+  folder: Storecove API/WebhookInstances
+  connector: storecove_com
+  kind: http
+  request:
+    method: get
+    path: /webhook_instances/
+- key: delete_webhook_instance
+  name: DELETE a WebhookInstance
+  description: DELETE a specific WebhookInstance
+  params:
+  - name: guid
+    type: uuid
+    description: WebhookInstance guid
+  folder: Storecove API/WebhookInstances
+  connector: storecove_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /webhook_instances/{{guid}}

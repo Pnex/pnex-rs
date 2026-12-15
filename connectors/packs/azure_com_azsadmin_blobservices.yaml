@@ -1,0 +1,105 @@
+key: azure_com_azsadmin_blobservices
+name: azure.com:azsadmin-blobServices
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_blobservices
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: blob_services_get
+  name: BlobServices_Get
+  description: Returns the BLOB service.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: service_type
+    type: choice
+    values:
+    - default
+    description: The service type.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/BlobServices
+  connector: azure_com_azsadmin_blobservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}/blobservices/{{service_type}}
+    query:
+      api-version: "{{api_version}}"
+- key: blob_services_list_metric_definitions
+  name: BlobServices_ListMetricDefinitions
+  description: Returns the list of metric definitions for BLOB service.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: service_type
+    type: choice
+    values:
+    - default
+    description: The service type.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/BlobServices
+  connector: azure_com_azsadmin_blobservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}/blobservices/{{service_type}}/metricdefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: blob_services_list_metrics
+  name: BlobServices_ListMetrics
+  description: Returns a list of metrics for BLOB service.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription Id.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: farm_id
+    type: text
+    description: Farm Id.
+  - name: service_type
+    type: choice
+    values:
+    - default
+    description: The service type.
+  - name: api_version
+    type: text
+    description: REST Api Version.
+  folder: StorageManagementClient/BlobServices
+  connector: azure_com_azsadmin_blobservices
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Storage.Admin/farms/{{farm_id}}/blobservices/{{service_type}}/metrics
+    query:
+      api-version: "{{api_version}}"
+  records: /value

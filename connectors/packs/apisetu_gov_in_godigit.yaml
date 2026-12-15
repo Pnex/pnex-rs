@@ -1,0 +1,62 @@
+key: apisetu_gov_in_godigit
+name: apisetu.gov.in:godigit
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_godigit
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /godigit/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: cripc
+  name: Insurance Policy - Car
+  description: API to verify Insurance Policy - Car.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Go Digit General Insurance Ltd./APIs
+  connector: apisetu_gov_in_godigit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cripc/certificate
+    body: "{{body}}"
+- key: cvipc
+  name: Insurance Policy - Commercial Vehicle
+  description: API to verify Insurance Policy - Commercial Vehicle.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Go Digit General Insurance Ltd./APIs
+  connector: apisetu_gov_in_godigit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cvipc/certificate
+    body: "{{body}}"
+- key: twipc
+  name: Insurance Policy - Two Wheeler
+  description: API to verify Insurance Policy - Two Wheeler.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Go Digit General Insurance Ltd./APIs
+  connector: apisetu_gov_in_godigit
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /twipc/certificate
+    body: "{{body}}"

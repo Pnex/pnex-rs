@@ -1,0 +1,2473 @@
+key: probely_com
+name: probely.com
+version: "0.1.0"
+connectors:
+- name: probely_com
+  kind: rest
+  host: api.probely.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: get_account
+  name: Retrieve account information
+  folder: Probely Developers/Account
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /account/
+- key: post_auth_obtain
+  name: Authenticate user
+  description: "The received token should be used for authenticated requests by including in the Authorization header as `Authorization: JWT <token>`."
+  params:
+  - name: password
+    type: text
+  - name: username
+    type: text
+  folder: Probely Developers/Login
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/obtain/
+    body:
+      password: "{{password}}"
+      username: "{{username}}"
+- key: post_auth_refresh
+  name: Replace token with a new one
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: token."
+  folder: Probely Developers/Login
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/refresh/
+    body: "{{body}}"
+- key: post_auth_revoke
+  name: Revoke a token
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: token."
+  folder: Probely Developers/Login
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/revoke/
+    body: "{{body}}"
+- key: post_auth_verify
+  name: Verify a token
+  description: Check for the validity of a user token.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: token."
+  folder: Probely Developers/Login
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /auth/verify/
+    body: "{{body}}"
+- key: get_billing
+  name: Retrieve billing information
+  folder: Probely Developers/Account
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /billing/
+- key: put_billing
+  name: Update billing information
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: address, city, country, email, first_name, last_name, vat_number, zip. Optional: other, reg_number."
+  folder: Probely Developers/Account
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /billing/
+    body: "{{body}}"
+- key: patch_billing
+  name: Partial update billing information
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: address, city, country, email, first_name, last_name, vat_number, zip. Optional: other, reg_number."
+  folder: Probely Developers/Account
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /billing/
+    body: "{{body}}"
+- key: post_billing_actions
+  name: Action that should be taken to enable the selected targets
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Probely Developers/Account
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /billing/actions/
+    body: "{{body}}"
+- key: post_billing_estimate
+  name: Estimate costs of updating a subscription
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: coupon_ids, plan_id, target_ids."
+  folder: Probely Developers/Account
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /billing/estimate/
+    body: "{{body}}"
+- key: post_billing_subscribe
+  name: Update a subscription
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: coupon_ids, plan_id, target_ids."
+  folder: Probely Developers/Account
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /billing/subscribe/
+    body: "{{body}}"
+- key: post_check
+  name: Check validity of password reset token
+  params:
+  - name: token
+    type: text
+    description: Reset token received in the user email
+  folder: Probely Developers/Password Reset
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /check/
+    body:
+      token: "{{token}}"
+- key: post_enterprise_auth_obtain
+  name: Enterprise user authentication
+  description: "The received token should be used for authenticated requests by including in the Authorization header as `Authorization: JWT <token>`."
+  params:
+  - name: password
+    type: text
+  - name: username
+    type: text
+  folder: Probely Developers/Login
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /enterprise/auth/obtain/
+    body:
+      password: "{{password}}"
+      username: "{{username}}"
+- key: post_enterprise_auth_refresh
+  name: Enterprise token refresh
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: token."
+  folder: Probely Developers/Login
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /enterprise/auth/refresh/
+    body: "{{body}}"
+- key: post_enterprise_auth_revoke
+  name: Enterprise token revokation
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: token."
+  folder: Probely Developers/Login
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /enterprise/auth/revoke/
+    body: "{{body}}"
+- key: post_enterprise_auth_verify
+  name: Enterprise token verification
+  description: Check for the validity of a user token.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: token."
+  folder: Probely Developers/Login
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /enterprise/auth/verify/
+    body: "{{body}}"
+- key: get_events
+  name: List account events
+  folder: Probely Developers/Events
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /events/
+  records: /results
+- key: get_events_id
+  name: Retrieve account event
+  params:
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Events
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /events/{{id}}/
+  records: /webhooks
+- key: get_frameworks
+  name: List frameworks
+  params:
+  - name: length
+    type: integer
+    optional: true
+    description: Number of results to return per page
+  - name: ordering
+    type: text
+    optional: true
+    description: >-
+      Which field to use when ordering the results, prefix with `-` to invert
+      ordering.
+  - name: search
+    type: text
+    optional: true
+    description: Search term
+  - name: pages
+    type: integer
+    default: 5
+  folder: Probely Developers/Frameworks
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /frameworks/
+    query:
+      length: "{{length}}"
+      ordering: "{{ordering}}"
+      search: "{{search}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_frameworks_id
+  name: Retrieve framework
+  params:
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Frameworks
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /frameworks/{{id}}/
+- key: get_integrations
+  name: Integrations available and installed in the account
+  folder: Probely Developers/Integrations
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /integrations/
+- key: get_integrations_jira_cloud_projects
+  name: List Jira Projects
+  folder: Probely Developers/Jira Cloud Integration
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /integrations/jira-cloud/projects/
+- key: get_integrations_jira_cloud_projects_project_id_issue_types
+  name: Retrieve project issue types
+  params:
+  - name: project_id
+    type: text
+    description: Jira Project Id
+  folder: Probely Developers/Jira Cloud Integration
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /integrations/jira-cloud/projects/{{project_id}}/issue_types/
+- key: get_integrations_jira_cloud_projects_project_id_issue_types_issu
+  name: Retrieve issue priorities
+  params:
+  - name: project_id
+    type: text
+    description: Jira Project Id
+  - name: issue_type_id
+    type: text
+    description: Jira issue type id
+  folder: Probely Developers/Jira Cloud Integration
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /integrations/jira-cloud/projects/{{project_id}}/issue_types/{{issue_type_id}}/priorities/
+- key: get_integrations_jira_cloud_projects_project_id_issue_types_is_2
+  name: Retrieve issue statuses
+  params:
+  - name: project_id
+    type: text
+    description: Jira Project Id
+  - name: issue_type_id
+    type: text
+    description: Jira issue type id
+  folder: Probely Developers/Jira Cloud Integration
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /integrations/jira-cloud/projects/{{project_id}}/issue_types/{{issue_type_id}}/status/
+- key: get_integrations_jira_server_projects
+  name: List Jira Projects (get_integrations_jira_server_projects)
+  folder: Probely Developers/Jira Server Integration
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /integrations/jira-server/projects/
+- key: get_integrations_jira_server_projects_project_id_issue_types
+  name: >-
+    Retrieve project issue types
+    (get_integrations_jira_server_projects_project_id_issue_types)
+  params:
+  - name: project_id
+    type: text
+    description: Jira Project Id
+  folder: Probely Developers/Jira Server Integration
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /integrations/jira-server/projects/{{project_id}}/issue_types/
+- key: get_integrations_jira_server_projects_project_id_issue_types_iss
+  name: >-
+    Retrieve issue priorities
+    (get_integrations_jira_server_projects_project_id_issue_types_iss)
+  params:
+  - name: project_id
+    type: text
+    description: Jira Project Id
+  - name: issue_type_id
+    type: text
+    description: Jira issue type id
+  folder: Probely Developers/Jira Server Integration
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /integrations/jira-server/projects/{{project_id}}/issue_types/{{issue_type_id}}/priorities/
+- key: get_integrations_jira_server_projects_project_id_issue_types_i_2
+  name: >-
+    Retrieve issue statuses
+    (get_integrations_jira_server_projects_project_id_issue_types_i_2)
+  params:
+  - name: project_id
+    type: text
+    description: Jira Project Id
+  - name: issue_type_id
+    type: text
+    description: Jira issue type id
+  folder: Probely Developers/Jira Server Integration
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /integrations/jira-server/projects/{{project_id}}/issue_types/{{issue_type_id}}/status/
+- key: get_keys
+  name: List API keys allowed to operate on account
+  params:
+  - name: length
+    type: integer
+    optional: true
+    description: Number of results to return per page
+  - name: ordering
+    type: text
+    optional: true
+    description: >-
+      Which field to use when ordering the results, prefix with `-` to invert
+      ordering.
+  - name: search
+    type: text
+    optional: true
+    description: Search term
+  - name: pages
+    type: integer
+    default: 5
+  folder: Probely Developers/API Keys
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /keys/
+    query:
+      length: "{{length}}"
+      ordering: "{{ordering}}"
+      search: "{{search}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: post_keys
+  name: Create account API key
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, key, name."
+  folder: Probely Developers/API Keys
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /keys/
+    body: "{{body}}"
+- key: get_keys_id
+  name: Retrieve account API key
+  params:
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/API Keys
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /keys/{{id}}/
+- key: delete_keys_id
+  name: Delete account API key
+  params:
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/API Keys
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /keys/{{id}}/
+- key: get_labels
+  name: List labels
+  params:
+  - name: length
+    type: integer
+    optional: true
+    description: Number of results to return per page
+  - name: ordering
+    type: text
+    optional: true
+    description: >-
+      Which field to use when ordering the results, prefix with `-` to invert
+      ordering.
+  - name: search
+    type: text
+    optional: true
+    description: Search term
+  - name: pages
+    type: integer
+    default: 5
+  folder: Probely Developers/Labels
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /labels/
+    query:
+      length: "{{length}}"
+      ordering: "{{ordering}}"
+      search: "{{search}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: post_labels
+  name: Create label
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name."
+  folder: Probely Developers/Labels
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /labels/
+    body: "{{body}}"
+- key: get_labels_id
+  name: Retrieve framework (get_labels_id)
+  params:
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Labels
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /labels/{{id}}/
+- key: put_labels_id
+  name: Update label
+  params:
+  - name: id
+    type: text
+    description: Object Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name."
+  folder: Probely Developers/Labels
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /labels/{{id}}/
+    body: "{{body}}"
+- key: patch_labels_id
+  name: Partial update
+  params:
+  - name: id
+    type: text
+    description: Object Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name."
+  folder: Probely Developers/Labels
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /labels/{{id}}/
+    body: "{{body}}"
+- key: delete_labels_id
+  name: Delete label
+  params:
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Labels
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /labels/{{id}}/
+- key: get_plans
+  name: Subscription plans
+  folder: Probely Developers/Plan
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /plans/
+- key: get_profile
+  name: User data
+  params:
+  - name: page
+    type: integer
+    optional: true
+    description: Page number within the paginated result set
+  - name: length
+    type: integer
+    optional: true
+    description: Number of results to return per page
+  - name: ordering
+    type: text
+    optional: true
+    description: >-
+      Which field to use when ordering the results, prefix with `-` to invert
+      ordering.
+  - name: search
+    type: text
+    optional: true
+    description: Search term
+  folder: Probely Developers/Users
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /profile/
+    query:
+      length: "{{length}}"
+      ordering: "{{ordering}}"
+      page: "{{page}}"
+      search: "{{search}}"
+- key: post_profile_change_password
+  name: Change user password
+  description: >-
+    Our password policy requires a minimum password length of 10 chars with at
+    least one symbol or number.
+  params:
+  - name: confpassword
+    type: json
+  - name: current_password
+    type: json
+  - name: password
+    type: json
+  folder: Probely Developers/Users
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profile/change_password/
+    body:
+      confpassword: "{{confpassword}}"
+      current_password: "{{current_password}}"
+      password: "{{password}}"
+- key: post_reset
+  name: Send reset password email
+  params:
+  - name: email
+    type: text
+  folder: Probely Developers/Password Reset
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reset/
+    body:
+      email: "{{email}}"
+- key: post_setpassword
+  name: Reset password after asking for a reset (with the token sent by email).
+  params:
+  - name: confpassword
+    type: json
+  - name: password
+    type: json
+  - name: token
+    type: text
+    description: Reset token received in the user email
+  folder: Probely Developers/Password Reset
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setpassword/
+    body:
+      confpassword: "{{confpassword}}"
+      password: "{{password}}"
+      token: "{{token}}"
+- key: post_target_actions
+  name: Available actions for the selected targets
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Probely Developers/Account
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /target-actions/
+    body: "{{body}}"
+- key: get_targets
+  name: List targets
+  params:
+  - name: length
+    type: integer
+    optional: true
+    description: Number of results to return per page
+  - name: ordering
+    type: text
+    optional: true
+    description: >-
+      Which field to use when ordering the results, prefix with `-` to invert
+      ordering.
+  - name: search
+    type: text
+    optional: true
+    description: Search term
+  - name: pages
+    type: integer
+    default: 5
+  folder: Probely Developers/Targets
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/
+    query:
+      length: "{{length}}"
+      ordering: "{{ordering}}"
+      search: "{{search}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: post_targets
+  name: Create target
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: allowed_scan_profiles, assets, changed, changed_by, connected_target, enabled, environment, id, labels, name, report_type, scan_profile, site, type."
+  folder: Probely Developers/Targets
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /targets/
+    body: "{{body}}"
+- key: post_targets_activate
+  name: Activate targets
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Probely Developers/Archive
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /targets/activate/
+    body: "{{body}}"
+- key: get_targets_all_average_fix_time
+  name: Average fix time graph data (all targets)
+  folder: Probely Developers/Statistics
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/all/average_fix_time/
+- key: get_targets_all_needs_attention_pie
+  name: Targets with open vulnerabilities pie chart data
+  folder: Probely Developers/Statistics
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/all/needs_attention_pie/
+- key: get_targets_all_needs_attention_top
+  name: Targets with open vulnerabilities
+  folder: Probely Developers/Statistics
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/all/needs_attention_top/
+- key: get_targets_all_risk_trend
+  name: Risk trend graph data (all targets)
+  folder: Probely Developers/Statistics
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/all/risk_trend/
+- key: get_targets_all_scans
+  name: List scans for all targets
+  params:
+  - name: length
+    type: integer
+    optional: true
+    description: Number of results to return per page
+  - name: ordering
+    type: text
+    optional: true
+    description: >-
+      Which field to use when ordering the results, prefix with `-` to invert
+      ordering.
+  - name: search
+    type: text
+    optional: true
+    description: Search term
+  - name: started
+    type: text
+    optional: true
+    description: Filter by scan start dates
+  - name: status
+    type: choice
+    values:
+    - queued
+    - started
+    - under_review
+    - completed
+    - completed_with_errors
+    - failed
+    - canceled
+    - canceling
+    optional: true
+    description: Filter by scan statuses
+  - name: pages
+    type: integer
+    default: 5
+  folder: Probely Developers/Scans
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/all/scans/
+    query:
+      length: "{{length}}"
+      ordering: "{{ordering}}"
+      search: "{{search}}"
+      started: "{{started}}"
+      status: "{{status}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_targets_all_scheduledscans_expanded
+  name: List scheduled scans for all targets expanding recurrence
+  params:
+  - name: length
+    type: integer
+    optional: true
+    description: Number of results to return per page
+  folder: Probely Developers/Scheduled
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/all/scheduledscans/expanded/
+    query:
+      length: "{{length}}"
+  records: /results
+- key: get_targets_all_severity_trend
+  name: Severity trend graph data (all targets)
+  folder: Probely Developers/Statistics
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/all/severity_trend/
+- key: get_targets_all_top_vulns
+  name: Top 5 vulnerabilities (all targets).
+  folder: Probely Developers/Statistics
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/all/top_vulns/
+- key: post_targets_archive
+  name: Archive targets
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Probely Developers/Archive
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /targets/archive/
+    body: "{{body}}"
+- key: post_targets_archived
+  name: List archived targets
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Probely Developers/Archive
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /targets/archived/
+    body: "{{body}}"
+- key: get_targets_id
+  name: Retrieve target
+  params:
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Targets
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{id}}/
+- key: put_targets_id
+  name: Update target
+  params:
+  - name: id
+    type: text
+    description: Object Id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: allowed_scan_profiles, assets, changed, changed_by, connected_target, enabled, environment, id, labels, name, report_type, scan_profile, site, type."
+  folder: Probely Developers/Targets
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /targets/{{id}}/
+    body: "{{body}}"
+- key: patch_targets_id
+  name: Partial update target
+  params:
+  - name: id
+    type: text
+    description: Object Id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: allowed_scan_profiles, assets, changed, changed_by, connected_target, enabled, environment, id, labels, name, report_type, scan_profile, site, type."
+  folder: Probely Developers/Targets
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /targets/{{id}}/
+    body: "{{body}}"
+- key: delete_targets_id
+  name: Delete target
+  params:
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Targets
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /targets/{{id}}/
+- key: get_targets_target_id_assets
+  name: List target's assets
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: length
+    type: integer
+    optional: true
+    description: Number of results to return per page
+  - name: ordering
+    type: text
+    optional: true
+    description: >-
+      Which field to use when ordering the results, prefix with `-` to invert
+      ordering.
+  - name: search
+    type: text
+    optional: true
+    description: Search term
+  - name: pages
+    type: integer
+    default: 5
+  folder: Probely Developers/Assets
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/assets/
+    query:
+      length: "{{length}}"
+      ordering: "{{ordering}}"
+      search: "{{search}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: post_targets_target_id_assets
+  name: Create new asset
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: body
+    type: json
+    description: "JSON body. Optional: changed, changed_by, cookies, desc, headers, host, id, include, name, stack, verification_date, verification_last_error, verification_method, verification_token, verified."
+  folder: Probely Developers/Assets
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /targets/{{target_id}}/assets/
+    body: "{{body}}"
+- key: get_targets_target_id_assets_id
+  name: Retrieve asset
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Assets
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/assets/{{id}}/
+- key: put_targets_target_id_assets_id
+  name: Update asset
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: changed, changed_by, cookies, desc, headers, host, id, include, name, stack, verification_date, verification_last_error, verification_method, verification_token, verified."
+  folder: Probely Developers/Assets
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /targets/{{target_id}}/assets/{{id}}/
+    body: "{{body}}"
+- key: patch_targets_target_id_assets_id
+  name: Partial update assets
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: changed, changed_by, cookies, desc, headers, host, id, include, name, stack, verification_date, verification_last_error, verification_method, verification_token, verified."
+  folder: Probely Developers/Assets
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /targets/{{target_id}}/assets/{{id}}/
+    body: "{{body}}"
+- key: delete_targets_target_id_assets_id
+  name: Delete asset
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Assets
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /targets/{{target_id}}/assets/{{id}}/
+- key: post_targets_target_id_assets_id_verify
+  name: Verify asset ownership
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  - name: type
+    type: choice
+    values:
+    - dns
+    - file
+    description: "Type of verification: * dns - we look or a TXT record on the host you registered containing `Probely=<verification_token>` * file - on the root of the path you registered we look for a file named `<verification token>` containing `Probely`."
+  folder: Probely Developers/Assets
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /targets/{{target_id}}/assets/{{id}}/verify/
+    body:
+      type: "{{type}}"
+- key: get_targets_target_id_average_fix_time
+  name: Average vulnerability trend graph data
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  folder: Probely Developers/Statistics
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/average_fix_time/
+- key: get_targets_target_id_events
+  name: List target events
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  folder: Probely Developers/Events
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/events/
+  records: /results
+- key: get_targets_target_id_events_id
+  name: Retrieve target event
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Events
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/events/{{id}}/
+  records: /webhooks
+- key: get_targets_target_id_findings
+  name: List target findings
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: scan
+    type: text
+    optional: true
+    description: Filter by scan ids
+  - name: severity
+    type: choice
+    values:
+    - "10"
+    - "20"
+    - "30"
+    optional: true
+    description: Filter by finding severity
+  - name: state
+    type: choice
+    values:
+    - notfixed
+    - invalid
+    - accepted
+    - fixed
+    optional: true
+    description: Filter by finding states
+  - name: assignee
+    type: text
+    optional: true
+    description: Filter by assignee ids
+  - name: label
+    type: text
+    optional: true
+    description: Filter by finding labels
+  - name: length
+    type: integer
+    optional: true
+    description: Number of results to return per page
+  - name: ordering
+    type: text
+    optional: true
+    description: >-
+      Which field to use when ordering the results, prefix with `-` to invert
+      ordering.
+  - name: search
+    type: text
+    optional: true
+    description: Search term
+  - name: pages
+    type: integer
+    default: 5
+  folder: Probely Developers/Findings
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/findings/
+    query:
+      assignee: "{{assignee}}"
+      label: "{{label}}"
+      length: "{{length}}"
+      ordering: "{{ordering}}"
+      scan: "{{scan}}"
+      search: "{{search}}"
+      severity: "{{severity}}"
+      state: "{{state}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: post_targets_target_id_findings_bulk_report
+  name: Finding report
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: ids
+    type: json
+    description: Array of finding ids
+  folder: Probely Developers/Findings
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /targets/{{target_id}}/findings/bulk/report/
+    body:
+      ids: "{{ids}}"
+- key: post_targets_target_id_findings_bulk_retest
+  name: Bulk retest findings
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: body
+    type: json
+    description: "JSON body. Required: ids. Optional: scan_profile."
+  folder: Probely Developers/Findings
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /targets/{{target_id}}/findings/bulk/retest/
+    body: "{{body}}"
+- key: patch_targets_target_id_findings_bulk_update
+  name: Bulk update findings
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: body
+    type: json
+    description: "JSON body. Required: ids. Optional: assignee, changed, changed_by, comment, cvss_score, cvss_vector, definition, evidence, extra, fix, id, insertion_point, labels, last_found, method, parameter, params, path, reporter, requests, scans, severity, state, target, url, value."
+  folder: Probely Developers/Findings
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /targets/{{target_id}}/findings/bulk/update/
+    body: "{{body}}"
+- key: get_targets_target_id_findings_id
+  name: Retrieve finding
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Findings
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/findings/{{id}}/
+- key: put_targets_target_id_findings_id
+  name: Update finding
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: assignee, changed, changed_by, comment, cvss_score, cvss_vector, definition, evidence, extra, fix, id, insertion_point, labels, last_found, method, parameter, params, path, reporter, requests, scans, severity, state, target, url, value."
+  folder: Probely Developers/Findings
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /targets/{{target_id}}/findings/{{id}}/
+    body: "{{body}}"
+- key: patch_targets_target_id_findings_id
+  name: Partial update finding
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: assignee, changed, changed_by, comment, cvss_score, cvss_vector, definition, evidence, extra, fix, id, insertion_point, labels, last_found, method, parameter, params, path, reporter, requests, scans, severity, state, target, url, value."
+  folder: Probely Developers/Findings
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /targets/{{target_id}}/findings/{{id}}/
+    body: "{{body}}"
+- key: get_targets_target_id_findings_id_integrations_jira_cloud
+  name: Retrieve Jira Cloud finding configuration
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Jira Cloud Integration
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/findings/{{id}}/integrations/jira-cloud/
+- key: put_targets_target_id_findings_id_integrations_jira_cloud
+  name: Update Jira Cloud finding configuration
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: issue_id, selective_sync."
+  folder: Probely Developers/Jira Cloud Integration
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /targets/{{target_id}}/findings/{{id}}/integrations/jira-cloud/
+    body: "{{body}}"
+- key: patch_targets_target_id_findings_id_integrations_jira_cloud
+  name: >-
+    Update Jira Cloud finding configuration
+    (patch_targets_target_id_findings_id_integrations_jira_cloud)
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: issue_id, selective_sync."
+  folder: Probely Developers/Jira Cloud Integration
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /targets/{{target_id}}/findings/{{id}}/integrations/jira-cloud/
+    body: "{{body}}"
+- key: get_targets_target_id_findings_id_integrations_jira_server
+  name: Retrieve Jira Server finding configuration
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Jira Server Integration
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/findings/{{id}}/integrations/jira-server/
+- key: put_targets_target_id_findings_id_integrations_jira_server
+  name: Update Jira Server finding configuration
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: issue_id, selective_sync."
+  folder: Probely Developers/Jira Server Integration
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /targets/{{target_id}}/findings/{{id}}/integrations/jira-server/
+    body: "{{body}}"
+- key: patch_targets_target_id_findings_id_integrations_jira_server
+  name: >-
+    Update Jira Server finding configuration
+    (patch_targets_target_id_findings_id_integrations_jira_server)
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: issue_id, selective_sync."
+  folder: Probely Developers/Jira Server Integration
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /targets/{{target_id}}/findings/{{id}}/integrations/jira-server/
+    body: "{{body}}"
+- key: get_targets_target_id_findings_id_log
+  name: Finding activity log.
+  description: Finding activity log.
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Findings
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/findings/{{id}}/log/
+- key: post_targets_target_id_findings_id_retest
+  name: Retest finding
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Findings
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /targets/{{target_id}}/findings/{{id}}/retest/
+- key: get_targets_target_id_integrations
+  name: Integrations available and installed for the target
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  folder: Probely Developers/Integrations
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/integrations/
+- key: get_targets_target_id_integrations_jira_cloud
+  name: Retrieve Jira Cloud Target configuration
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  folder: Probely Developers/Jira Cloud Integration
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/integrations/jira-cloud/
+- key: put_targets_target_id_integrations_jira_cloud
+  name: Update Jira Cloud target configuration
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: body
+    type: json
+    description: "JSON body. Optional: allow_jira, auto_sync, issue_type_id, priority_mapping, project_id, status_mapping."
+  folder: Probely Developers/Jira Cloud Integration
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /targets/{{target_id}}/integrations/jira-cloud/
+    body: "{{body}}"
+- key: patch_targets_target_id_integrations_jira_cloud
+  name: >-
+    Update Jira Cloud target configuration
+    (patch_targets_target_id_integrations_jira_cloud)
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: body
+    type: json
+    description: "JSON body. Optional: allow_jira, auto_sync, issue_type_id, priority_mapping, project_id, status_mapping."
+  folder: Probely Developers/Jira Cloud Integration
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /targets/{{target_id}}/integrations/jira-cloud/
+    body: "{{body}}"
+- key: get_targets_target_id_integrations_jira_server
+  name: Retrieve Jira Server Target configuration
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  folder: Probely Developers/Jira Server Integration
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/integrations/jira-server/
+- key: put_targets_target_id_integrations_jira_server
+  name: Update Jira Server target configuration
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: body
+    type: json
+    description: "JSON body. Optional: allow_jira, auto_sync, issue_type_id, priority_mapping, project_id, status_mapping."
+  folder: Probely Developers/Jira Server Integration
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /targets/{{target_id}}/integrations/jira-server/
+    body: "{{body}}"
+- key: patch_targets_target_id_integrations_jira_server
+  name: >-
+    Update Jira Server target configuration
+    (patch_targets_target_id_integrations_jira_server)
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: body
+    type: json
+    description: "JSON body. Optional: allow_jira, auto_sync, issue_type_id, priority_mapping, project_id, status_mapping."
+  folder: Probely Developers/Jira Server Integration
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /targets/{{target_id}}/integrations/jira-server/
+    body: "{{body}}"
+- key: get_targets_target_id_integrations_slack
+  name: Retrieve slack integration data
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  folder: Probely Developers/Slack Integration
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/integrations/slack/
+- key: put_targets_target_id_integrations_slack
+  name: Update slack integration data
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: body
+    type: json
+    description: "JSON body. Optional: notify_finding_fixed, notify_high_findings, notify_low_findings, notify_medium_findings, notify_scan_completed, notify_scan_started, webhook_url."
+  folder: Probely Developers/Slack Integration
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /targets/{{target_id}}/integrations/slack/
+    body: "{{body}}"
+- key: patch_targets_target_id_integrations_slack
+  name: Update slack integration data (patch_targets_target_id_integrations_slack)
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: body
+    type: json
+    description: "JSON body. Optional: notify_finding_fixed, notify_high_findings, notify_low_findings, notify_medium_findings, notify_scan_completed, notify_scan_started, webhook_url."
+  folder: Probely Developers/Slack Integration
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /targets/{{target_id}}/integrations/slack/
+    body: "{{body}}"
+- key: get_targets_target_id_keys
+  name: List target specific API keys
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: length
+    type: integer
+    optional: true
+    description: Number of results to return per page
+  - name: ordering
+    type: text
+    optional: true
+    description: >-
+      Which field to use when ordering the results, prefix with `-` to invert
+      ordering.
+  - name: search
+    type: text
+    optional: true
+    description: Search term
+  - name: pages
+    type: integer
+    default: 5
+  folder: Probely Developers/API Keys
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/keys/
+    query:
+      length: "{{length}}"
+      ordering: "{{ordering}}"
+      search: "{{search}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: post_targets_target_id_keys
+  name: Create target API key
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, key, name."
+  folder: Probely Developers/API Keys
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /targets/{{target_id}}/keys/
+    body: "{{body}}"
+- key: get_targets_target_id_keys_id
+  name: Retrieve target API key
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/API Keys
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/keys/{{id}}/
+- key: delete_targets_target_id_keys_id
+  name: Delete target API key
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/API Keys
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /targets/{{target_id}}/keys/{{id}}/
+- key: get_targets_target_id_risk_trend
+  name: Risk trend graph data
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  folder: Probely Developers/Statistics
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/risk_trend/
+- key: post_targets_target_id_scan_now
+  name: Start a scan on the target
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: scan_profile."
+  folder: Probely Developers/Scans
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /targets/{{target_id}}/scan_now/
+    body: "{{body}}"
+- key: get_targets_target_id_scans
+  name: List scans
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: length
+    type: integer
+    optional: true
+    description: Number of results to return per page
+  - name: ordering
+    type: text
+    optional: true
+    description: >-
+      Which field to use when ordering the results, prefix with `-` to invert
+      ordering.
+  - name: search
+    type: text
+    optional: true
+    description: Search term
+  - name: started
+    type: text
+    optional: true
+    description: Filter by scan start dates
+  - name: status
+    type: choice
+    values:
+    - queued
+    - started
+    - under_review
+    - completed
+    - completed_with_errors
+    - failed
+    - canceled
+    - canceling
+    optional: true
+    description: Filter by scan statuses
+  - name: pages
+    type: integer
+    default: 5
+  folder: Probely Developers/Scans
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/scans/
+    query:
+      length: "{{length}}"
+      ordering: "{{ordering}}"
+      search: "{{search}}"
+      started: "{{started}}"
+      status: "{{status}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_targets_target_id_scans_dates
+  name: Dates where scans have ocurred
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  folder: Probely Developers/Scans
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/scans/dates/
+- key: get_targets_target_id_scans_retrieve_page
+  name: Scan page
+  description: Given a date return the page number
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: date
+    type: date
+    description: Date
+  - name: length
+    type: integer
+    optional: true
+    description: Number of results to return per page
+  folder: Probely Developers/Scans
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/scans/retrieve_page/
+    query:
+      date: "{{date}}"
+      length: "{{length}}"
+- key: get_targets_target_id_scans_id
+  name: Retrieve scan
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Scans
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/scans/{{id}}/
+- key: post_targets_target_id_scans_id_cancel
+  name: Cancel running scan
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Scans
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /targets/{{target_id}}/scans/{{id}}/cancel/
+- key: get_targets_target_id_scheduledscans
+  name: List scheduled scans
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: length
+    type: integer
+    optional: true
+    description: Number of results to return per page
+  - name: ordering
+    type: text
+    optional: true
+    description: >-
+      Which field to use when ordering the results, prefix with `-` to invert
+      ordering.
+  - name: search
+    type: text
+    optional: true
+    description: Search term
+  - name: pages
+    type: integer
+    default: 5
+  folder: Probely Developers/Scheduled
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/scheduledscans/
+    query:
+      length: "{{length}}"
+      ordering: "{{ordering}}"
+      search: "{{search}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: post_targets_target_id_scheduledscans
+  name: Create new scheduled scan
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: body
+    type: json
+    description: "JSON body. Required: date_time. Optional: recurrence."
+  folder: Probely Developers/Scheduled
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /targets/{{target_id}}/scheduledscans/
+    body: "{{body}}"
+- key: get_targets_target_id_scheduledscans_expanded
+  name: List scheduled scans expanding recurrence
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: length
+    type: integer
+    optional: true
+    description: Number of results to return per page
+  folder: Probely Developers/Scheduled
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/scheduledscans/expanded/
+    query:
+      length: "{{length}}"
+  records: /results
+- key: get_targets_target_id_scheduledscans_id
+  name: Retrieve a scheduled scan
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Scheduled
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/scheduledscans/{{id}}/
+- key: put_targets_target_id_scheduledscans_id
+  name: Update a scheduled scan
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  - name: body
+    type: json
+    description: "JSON body. Required: date_time. Optional: recurrence."
+  folder: Probely Developers/Scheduled
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /targets/{{target_id}}/scheduledscans/{{id}}/
+    body: "{{body}}"
+- key: patch_targets_target_id_scheduledscans_id
+  name: Partial update (patch_targets_target_id_scheduledscans_id)
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  - name: body
+    type: json
+    description: "JSON body. Required: date_time. Optional: recurrence."
+  folder: Probely Developers/Scheduled
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /targets/{{target_id}}/scheduledscans/{{id}}/
+    body: "{{body}}"
+- key: delete_targets_target_id_scheduledscans_id
+  name: Delete
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Scheduled
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /targets/{{target_id}}/scheduledscans/{{id}}/
+- key: get_targets_target_id_severity_trend
+  name: Severity trend graph data.
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  folder: Probely Developers/Statistics
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/severity_trend/
+- key: get_targets_target_id_site
+  name: Retrieve target's site
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  folder: Probely Developers/Site
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/site/
+- key: put_targets_target_id_site
+  name: Update target's site
+  description: Note that the URL can only be set once.
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: body
+    type: json
+    description: "JSON body. Optional: basic_auth, changed, changed_by, cookies, desc, form_login, form_login_check_pattern, form_login_url, has_basic_auth, has_form_login, headers, host, id, name, stack, url, verification_date, verification_last_error, verification_method, verification_token, verified, whitelist."
+  folder: Probely Developers/Site
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /targets/{{target_id}}/site/
+    body: "{{body}}"
+- key: patch_targets_target_id_site
+  name: Partial update target's site
+  description: Note that the URL can only be set once.
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: body
+    type: json
+    description: "JSON body. Optional: basic_auth, changed, changed_by, cookies, desc, form_login, form_login_check_pattern, form_login_url, has_basic_auth, has_form_login, headers, host, id, name, stack, url, verification_date, verification_last_error, verification_method, verification_token, verified, whitelist."
+  folder: Probely Developers/Site
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /targets/{{target_id}}/site/
+    body: "{{body}}"
+- key: post_targets_target_id_site_verify
+  name: Verify site ownership
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: type
+    type: choice
+    values:
+    - dns
+    - file
+    description: "Type of verification: * dns - we look or a TXT record on the host you registered containing `Probely=<verification_token>` * file - on the root of the path you registered we look for a file named `<verification token>` containing `Probely`."
+  folder: Probely Developers/Site
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /targets/{{target_id}}/site/verify/
+    body:
+      type: "{{type}}"
+- key: get_targets_target_id_top_vulns
+  name: Top 5 vulnerabilities
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  folder: Probely Developers/Statistics
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/top_vulns/
+- key: get_targets_target_id_webhooks
+  name: List target webhooks
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  folder: Probely Developers/Events
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/webhooks/
+  records: /results
+- key: post_targets_target_id_webhooks
+  name: Create new target webhook
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: body
+    type: json
+    description: "JSON body. Required: url. Optional: api_version, changed, changed_by, check_cert, created, created_by, id, name."
+  folder: Probely Developers/Events
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /targets/{{target_id}}/webhooks/
+    body: "{{body}}"
+- key: get_targets_target_id_webhooks_id
+  name: Retrieve target webhook
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Events
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /targets/{{target_id}}/webhooks/{{id}}/
+- key: put_targets_target_id_webhooks_id
+  name: Update target webhook
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  - name: body
+    type: json
+    description: "JSON body. Required: url. Optional: api_version, changed, changed_by, check_cert, created, created_by, id, name."
+  folder: Probely Developers/Events
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /targets/{{target_id}}/webhooks/{{id}}/
+    body: "{{body}}"
+- key: patch_targets_target_id_webhooks_id
+  name: Partial update target webhook
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  - name: body
+    type: json
+    description: "JSON body. Required: url. Optional: api_version, changed, changed_by, check_cert, created, created_by, id, name."
+  folder: Probely Developers/Events
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /targets/{{target_id}}/webhooks/{{id}}/
+    body: "{{body}}"
+- key: delete_targets_target_id_webhooks_id
+  name: Delete target webhook
+  params:
+  - name: target_id
+    type: text
+    description: Target id
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Events
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /targets/{{target_id}}/webhooks/{{id}}/
+- key: get_users
+  name: List users
+  params:
+  - name: length
+    type: integer
+    optional: true
+    description: Number of results to return per page
+  - name: ordering
+    type: text
+    optional: true
+    description: >-
+      Which field to use when ordering the results, prefix with `-` to invert
+      ordering.
+  - name: search
+    type: text
+    optional: true
+    description: Search term
+  - name: pages
+    type: integer
+    default: 5
+  folder: Probely Developers/Users
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /users/
+    query:
+      length: "{{length}}"
+      ordering: "{{ordering}}"
+      search: "{{search}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: post_users
+  name: Create/Reactivate a user.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: email, name. Optional: is_admin, title."
+  folder: Probely Developers/Users
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/
+    body: "{{body}}"
+- key: get_users_id
+  name: Retrieve user
+  params:
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Users
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/
+- key: put_users_id
+  name: Update user
+  params:
+  - name: id
+    type: text
+    description: Object Id
+  - name: body
+    type: json
+    description: "JSON body. Required: email, name. Optional: is_admin, title."
+  folder: Probely Developers/Users
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{id}}/
+    body: "{{body}}"
+- key: patch_users_id
+  name: Partial update user
+  params:
+  - name: id
+    type: text
+    description: Object Id
+  - name: body
+    type: json
+    description: "JSON body. Required: email, name. Optional: is_admin, title."
+  folder: Probely Developers/Users
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/{{id}}/
+    body: "{{body}}"
+- key: delete_users_id
+  name: Deactivate a user
+  params:
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Users
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id}}/
+- key: get_vulnerability_definitions
+  name: List vulnerability definitions
+  params:
+  - name: length
+    type: integer
+    optional: true
+    description: Number of results to return per page
+  - name: ordering
+    type: text
+    optional: true
+    description: >-
+      Which field to use when ordering the results, prefix with `-` to invert
+      ordering.
+  - name: search
+    type: text
+    optional: true
+    description: Search term
+  - name: pages
+    type: integer
+    default: 5
+  folder: Probely Developers/Vulnerabilities
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /vulnerability_definitions/
+    query:
+      length: "{{length}}"
+      ordering: "{{ordering}}"
+      search: "{{search}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_vulnerability_definitions_id
+  name: Retrieve vulnerability definition
+  params:
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Vulnerabilities
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /vulnerability_definitions/{{id}}/
+- key: get_webhooks
+  name: List account webhooks
+  folder: Probely Developers/Events
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /webhooks/
+  records: /results
+- key: post_webhooks
+  name: Create new account webhook
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: url. Optional: api_version, changed, changed_by, check_cert, created, created_by, id, name."
+  folder: Probely Developers/Events
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks/
+    body: "{{body}}"
+- key: get_webhooks_id
+  name: Retrieve account webhook
+  params:
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Events
+  connector: probely_com
+  kind: http
+  request:
+    method: get
+    path: /webhooks/{{id}}/
+- key: put_webhooks_id
+  name: Update account webhook
+  params:
+  - name: id
+    type: text
+    description: Object Id
+  - name: body
+    type: json
+    description: "JSON body. Required: url. Optional: api_version, changed, changed_by, check_cert, created, created_by, id, name."
+  folder: Probely Developers/Events
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /webhooks/{{id}}/
+    body: "{{body}}"
+- key: patch_webhooks_id
+  name: Partial update account webhook
+  params:
+  - name: id
+    type: text
+    description: Object Id
+  - name: body
+    type: json
+    description: "JSON body. Required: url. Optional: api_version, changed, changed_by, check_cert, created, created_by, id, name."
+  folder: Probely Developers/Events
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /webhooks/{{id}}/
+    body: "{{body}}"
+- key: delete_webhooks_id
+  name: Delete account webhook
+  params:
+  - name: id
+    type: text
+    description: Object Id
+  folder: Probely Developers/Events
+  connector: probely_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /webhooks/{{id}}/

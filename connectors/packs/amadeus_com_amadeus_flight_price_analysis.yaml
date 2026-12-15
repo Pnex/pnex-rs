@@ -1,0 +1,59 @@
+key: amadeus_com_amadeus_flight_price_analysis
+name: amadeus.com:amadeus-flight-price-analysis
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_flight_price_analysis
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_itinerary_price_metrics
+  name: GET itinerary price metric
+  params:
+  - name: origin_iata_code
+    type: text
+    description: >-
+      airport code, following [IATA
+      standard](http://www.iata.org/publications/Pages/code-search.aspx), from which the traveler will depart
+  - name: destination_iata_code
+    type: text
+    description: >-
+      airport code, following [IATA
+      standard](http://www.iata.org/publications/Pages/code-search.aspx), to which the traveler is going.
+  - name: departure_date
+    type: text
+    description: >-
+      The date on which the traveler will depart from the origin to go to the
+      destination.
+  - name: currency_code
+    type: text
+    optional: true
+    description: >-
+      the preferred currency for display. Currency is specified in the [ISO
+      4217](https://en.wikipedia.org/wiki/ISO_4217) format, e.g. EUR for Euro
+  - name: one_way
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      true to get price metrics for a one way trip, false to get price metrics for a
+      round trip
+  folder: Flight Price Analysis API/price-metrics
+  connector: amadeus_com_amadeus_flight_price_analysis
+  kind: http
+  request:
+    method: get
+    path: /analytics/itinerary-price-metrics
+    query:
+      currencyCode: "{{currency_code}}"
+      departureDate: "{{departure_date}}"
+      destinationIataCode: "{{destination_iata_code}}"
+      oneWay: "{{one_way}}"
+      originIataCode: "{{origin_iata_code}}"
+  records: /data

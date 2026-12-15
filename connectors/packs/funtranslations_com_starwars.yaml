@@ -1,0 +1,104 @@
+key: funtranslations_com_starwars
+name: funtranslations.com:starwars
+version: "0.1.0"
+connectors:
+- name: funtranslations_com_starwars
+  kind: rest
+  host: api.funtranslations.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-Funtranslations-Api-Secret
+queries:
+- key: get_translate_cheunh
+  name: get_translate_cheunh
+  description: Translate from English to Starwars cheunh.
+  params:
+  - name: text
+    type: text
+    description: Text to translate
+  folder: Starwars Translations API/Starwars
+  connector: funtranslations_com_starwars
+  kind: http
+  request:
+    method: get
+    path: /translate/cheunh
+    query:
+      text: "{{text}}"
+- key: get_translate_gungan
+  name: get_translate_gungan
+  description: Translate from English to Starwars Gungan Language.
+  params:
+  - name: text
+    type: text
+    description: Text to translate
+  folder: Starwars Translations API/Starwars
+  connector: funtranslations_com_starwars
+  kind: http
+  request:
+    method: get
+    path: /translate/gungan
+    query:
+      text: "{{text}}"
+- key: get_translate_huttese
+  name: get_translate_huttese
+  description: Translate from English to Starwars Huttese Language.
+  params:
+  - name: text
+    type: text
+    description: Text to translate
+  folder: Starwars Translations API/Starwars
+  connector: funtranslations_com_starwars
+  kind: http
+  request:
+    method: get
+    path: /translate/huttese
+    query:
+      text: "{{text}}"
+- key: get_translate_mandalorian
+  name: get_translate_mandalorian
+  description: Translate from English to Starwars Mandalorian Language.
+  params:
+  - name: text
+    type: text
+    description: Text to translate
+  folder: Starwars Translations API/Starwars
+  connector: funtranslations_com_starwars
+  kind: http
+  request:
+    method: get
+    path: /translate/mandalorian
+    query:
+      text: "{{text}}"
+- key: get_translate_sith
+  name: get_translate_sith
+  description: Translate from English to Sith Speak.
+  params:
+  - name: text
+    type: text
+    description: Text to translate
+  folder: Starwars Translations API/Starwars
+  connector: funtranslations_com_starwars
+  kind: http
+  request:
+    method: get
+    path: /translate/sith
+    query:
+      text: "{{text}}"
+- key: get_translate_yoda
+  name: get_translate_yoda
+  description: Translate from English to Yoda Speak.
+  params:
+  - name: text
+    type: text
+    description: Text to translate
+  folder: Starwars Translations API/Starwars
+  connector: funtranslations_com_starwars
+  kind: http
+  request:
+    method: get
+    path: /translate/yoda
+    query:
+      text: "{{text}}"

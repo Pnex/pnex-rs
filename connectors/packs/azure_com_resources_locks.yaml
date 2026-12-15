@@ -1,0 +1,503 @@
+key: azure_com_resources_locks
+name: azure.com:resources-locks
+version: "0.1.0"
+connectors:
+- name: azure_com_resources_locks
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: authorization_operations_list
+  name: AuthorizationOperations_List
+  description: Lists all of the available Microsoft.Authorization REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLockClient/Operations
+  connector: azure_com_resources_locks
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Authorization/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: management_locks_list_at_subscription_level
+  name: ManagementLocks_ListAtSubscriptionLevel
+  description: Gets all the management locks for a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLockClient/ManagementLocks
+  connector: azure_com_resources_locks
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Authorization/locks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: management_locks_get_at_subscription_level
+  name: ManagementLocks_GetAtSubscriptionLevel
+  description: Gets a management lock at the subscription level.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: lock_name
+    type: text
+    description: The name of the lock to get.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLockClient/ManagementLocks
+  connector: azure_com_resources_locks
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Authorization/locks/{{lock_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: management_locks_create_or_update_at_subscription_level
+  name: Creates or updates a management lock at the subscription level.
+  description: >-
+    When you apply a lock at a parent scope, all child resources inherit the same
+    lock. To create management locks, you must have access to
+    Microsoft.Authorization/* or Microsoft.Authorization/locks/* actions. Of the built-in roles, only Owner
+    and User Access Administrator are granted those actions.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: lock_name
+    type: text
+    description: >-
+      The name of lock. The lock name can be a maximum of 260 characters. It cannot
+      contain <, > %, &, :, \, ?, /, or any control characters.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLockClient/ManagementLocks
+  connector: azure_com_resources_locks
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Authorization/locks/{{lock_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: management_locks_delete_at_subscription_level
+  name: Deletes the management lock at the subscription level.
+  description: >-
+    To delete management locks, you must have access to Microsoft.Authorization/*
+    or Microsoft.Authorization/locks/* actions. Of the built-in roles, only Owner and
+    User Access Administrator are granted those actions.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: lock_name
+    type: text
+    description: The name of lock to delete.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLockClient/ManagementLocks
+  connector: azure_com_resources_locks
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Authorization/locks/{{lock_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: management_locks_list_at_resource_group_level
+  name: ManagementLocks_ListAtResourceGroupLevel
+  description: Gets all the management locks for a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the locks to get.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLockClient/ManagementLocks
+  connector: azure_com_resources_locks
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Authorization/locks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: management_locks_get_at_resource_group_level
+  name: ManagementLocks_GetAtResourceGroupLevel
+  description: Gets a management lock at the resource group level.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the locked resource group.
+  - name: lock_name
+    type: text
+    description: The name of the lock to get.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLockClient/ManagementLocks
+  connector: azure_com_resources_locks
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Authorization/locks/{{lock_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: management_locks_create_or_update_at_resource_group_level
+  name: Creates or updates a management lock at the resource group level.
+  description: >-
+    When you apply a lock at a parent scope, all child resources inherit the same
+    lock. To create management locks, you must have access to
+    Microsoft.Authorization/* or Microsoft.Authorization/locks/* actions. Of the built-in roles, only Owner
+    and User Access Administrator are granted those actions.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to lock.
+  - name: lock_name
+    type: text
+    description: >-
+      The lock name. The lock name can be a maximum of 260 characters. It cannot
+      contain <, > %, &, :, \, ?, /, or any control characters.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLockClient/ManagementLocks
+  connector: azure_com_resources_locks
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Authorization/locks/{{lock_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: management_locks_delete_at_resource_group_level
+  name: Deletes a management lock at the resource group level.
+  description: >-
+    To delete management locks, you must have access to Microsoft.Authorization/*
+    or Microsoft.Authorization/locks/* actions. Of the built-in roles, only Owner and
+    User Access Administrator are granted those actions.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the lock.
+  - name: lock_name
+    type: text
+    description: The name of lock to delete.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLockClient/ManagementLocks
+  connector: azure_com_resources_locks
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Authorization/locks/{{lock_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: management_locks_list_at_resource_level
+  name: ManagementLocks_ListAtResourceLevel
+  description: Gets all the management locks for a resource or any level below resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group containing the locked resource. The name is case
+      insensitive.
+  - name: resource_provider_namespace
+    type: text
+    description: The namespace of the resource provider.
+  - name: parent_resource_path
+    type: text
+    description: The parent resource identity.
+  - name: resource_type
+    type: text
+    description: The resource type of the locked resource.
+  - name: resource_name
+    type: text
+    description: The name of the locked resource.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLockClient/ManagementLocks
+  connector: azure_com_resources_locks
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{resource_provider_namespace}}/{{parent_resource_path}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.Authorization/locks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: management_locks_get_at_resource_level
+  name: ManagementLocks_GetAtResourceLevel
+  description: Get the management lock of a resource or any level below resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_provider_namespace
+    type: text
+    description: The namespace of the resource provider.
+  - name: parent_resource_path
+    type: text
+    description: An extra path parameter needed in some services, like SQL Databases.
+  - name: resource_type
+    type: text
+    description: The type of the resource.
+  - name: resource_name
+    type: text
+    description: The name of the resource.
+  - name: lock_name
+    type: text
+    description: The name of lock.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLockClient/ManagementLocks
+  connector: azure_com_resources_locks
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{resource_provider_namespace}}/{{parent_resource_path}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.Authorization/locks/{{lock_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: management_locks_create_or_update_at_resource_level
+  name: >-
+    Creates or updates a management lock at the resource level or any level below
+    the resource.
+  description: >-
+    When you apply a lock at a parent scope, all child resources inherit the same
+    lock. To create management locks, you must have access to
+    Microsoft.Authorization/* or Microsoft.Authorization/locks/* actions. Of the built-in roles, only Owner
+    and User Access Administrator are granted those actions.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the resource to lock.
+  - name: resource_provider_namespace
+    type: text
+    description: The resource provider namespace of the resource to lock.
+  - name: parent_resource_path
+    type: text
+    description: The parent resource identity.
+  - name: resource_type
+    type: text
+    description: The resource type of the resource to lock.
+  - name: resource_name
+    type: text
+    description: The name of the resource to lock.
+  - name: lock_name
+    type: text
+    description: >-
+      The name of lock. The lock name can be a maximum of 260 characters. It cannot
+      contain <, > %, &, :, \, ?, /, or any control characters.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLockClient/ManagementLocks
+  connector: azure_com_resources_locks
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{resource_provider_namespace}}/{{parent_resource_path}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.Authorization/locks/{{lock_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: management_locks_delete_at_resource_level
+  name: Deletes the management lock of a resource or any level below the resource.
+  description: >-
+    To delete management locks, you must have access to Microsoft.Authorization/*
+    or Microsoft.Authorization/locks/* actions. Of the built-in roles, only Owner and
+    User Access Administrator are granted those actions.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the resource with the lock to delete.
+  - name: resource_provider_namespace
+    type: text
+    description: The resource provider namespace of the resource with the lock to delete.
+  - name: parent_resource_path
+    type: text
+    description: The parent resource identity.
+  - name: resource_type
+    type: text
+    description: The resource type of the resource with the lock to delete.
+  - name: resource_name
+    type: text
+    description: The name of the resource with the lock to delete.
+  - name: lock_name
+    type: text
+    description: The name of the lock to delete.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLockClient/ManagementLocks
+  connector: azure_com_resources_locks
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{resource_provider_namespace}}/{{parent_resource_path}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.Authorization/locks/{{lock_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: management_locks_list_by_scope
+  name: ManagementLocks_ListByScope
+  description: Gets all the management locks for a scope.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope for the lock. When providing a scope for the assignment, use
+      '/subscriptions/{subscriptionId}' for subscriptions,
+      '/subscriptions/{subscriptionId}/resourcegroups/{resourceGroupName}' for resource groups, and
+      '/subscriptions/{subscriptionId}/resourcegroups/{resourceGroupName}/providers/{re…
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLockClient/ManagementLocks
+  connector: azure_com_resources_locks
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Authorization/locks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: management_locks_get_by_scope
+  name: ManagementLocks_GetByScope
+  description: Get a management lock by scope.
+  params:
+  - name: scope
+    type: text
+    description: The scope for the lock.
+  - name: lock_name
+    type: text
+    description: The name of lock.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLockClient/ManagementLocks
+  connector: azure_com_resources_locks
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Authorization/locks/{{lock_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: management_locks_create_or_update_by_scope
+  name: ManagementLocks_CreateOrUpdateByScope
+  description: Create or update a management lock by scope.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope for the lock. When providing a scope for the assignment, use
+      '/subscriptions/{subscriptionId}' for subscriptions,
+      '/subscriptions/{subscriptionId}/resourcegroups/{resourceGroupName}' for resource groups, and
+      '/subscriptions/{subscriptionId}/resourcegroups/{resourceGroupName}/providers/{re…
+  - name: lock_name
+    type: text
+    description: The name of lock.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLockClient/ManagementLocks
+  connector: azure_com_resources_locks
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{scope}}/providers/Microsoft.Authorization/locks/{{lock_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: management_locks_delete_by_scope
+  name: ManagementLocks_DeleteByScope
+  description: Delete a management lock by scope.
+  params:
+  - name: scope
+    type: text
+    description: The scope for the lock.
+  - name: lock_name
+    type: text
+    description: The name of lock.
+  - name: api_version
+    type: text
+    description: The API version to use for the operation.
+  folder: ManagementLockClient/ManagementLocks
+  connector: azure_com_resources_locks
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{scope}}/providers/Microsoft.Authorization/locks/{{lock_name}}
+    query:
+      api-version: "{{api_version}}"

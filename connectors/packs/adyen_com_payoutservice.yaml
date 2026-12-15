@@ -1,0 +1,118 @@
+key: adyen_com_payoutservice
+name: adyen.com:PayoutService
+version: "0.1.0"
+connectors:
+- name: adyen_com_payoutservice
+  kind: rest
+  host: pal-test.adyen.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /pal/servlet/Payout/v68
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: post_confirm_third_party
+  name: Confirm a payout
+  description: Confirms a previously submitted payout.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: merchantAccount, originalReference. Optional: additionalData."
+  folder: Adyen Payout API/Reviewing
+  connector: adyen_com_payoutservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /confirmThirdParty
+    body: "{{body}}"
+- key: post_decline_third_party
+  name: Cancel a payout
+  description: Cancels a previously submitted payout.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: merchantAccount, originalReference. Optional: additionalData."
+  folder: Adyen Payout API/Reviewing
+  connector: adyen_com_payoutservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /declineThirdParty
+    body: "{{body}}"
+- key: post_payout
+  name: Make an instant card payout
+  description: >-
+    With this call, you can pay out to your customers, and funds will be made
+    available within 30 minutes on the cardholder's bank account (this is dependent on
+    whether the issuer supports this functionality). Instant card payouts are only
+    supported for Visa and Mastercard cards.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: amount, merchantAccount, reference. Optional: billingAddress, card, fraudOffset, fundSource, recurring, selectedRecurringDetailReference, shopperEmail, shopperInteraction, shopperName, shopperReference, telephoneNumber."
+  folder: Adyen Payout API/Instant payouts
+  connector: adyen_com_payoutservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payout
+    body: "{{body}}"
+- key: post_store_detail
+  name: Store payout details
+  description: >-
+    Stores payment details under the `PAYOUT` recurring contract. These payment
+    details can be used later to submit a payout via the `/submitThirdParty` call.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: dateOfBirth, entityType, merchantAccount, nationality, recurring, shopperEmail, shopperReference. Optional: additionalData, bank, billingAddress, card, fraudOffset, selectedBrand, shopperName, socialSecurityNumber, telephoneNumber."
+  folder: Adyen Payout API/Initialization
+  connector: adyen_com_payoutservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /storeDetail
+    body: "{{body}}"
+- key: post_store_detail_and_submit_third_party
+  name: Store details and submit a payout
+  description: Submits a payout and stores its details for subsequent payouts.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: amount, dateOfBirth, entityType, merchantAccount, nationality, recurring, reference, shopperEmail, shopperReference. Optional: additionalData, bank, billingAddress, card, fraudOffset, selectedBrand, shopperName, shopperStatement, socialSecurityNumber, telephoneNumber."
+  folder: Adyen Payout API/Initialization
+  connector: adyen_com_payoutservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /storeDetailAndSubmitThirdParty
+    body: "{{body}}"
+- key: post_submit_third_party
+  name: Submit a payout
+  description: >-
+    Submits a payout using the previously stored payment details. To store payment
+    details, use the `/storeDetail` API call.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: amount, merchantAccount, recurring, reference, selectedRecurringDetailReference, shopperEmail, shopperReference. Optional: additionalData, dateOfBirth, entityType, fraudOffset, nationality, shopperName, shopperStatement, socialSecurityNumber."
+  folder: Adyen Payout API/Initialization
+  connector: adyen_com_payoutservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /submitThirdParty
+    body: "{{body}}"

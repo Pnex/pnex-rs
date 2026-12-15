@@ -1,0 +1,1072 @@
+key: bbci_co_uk
+name: bbci.co.uk
+version: "0.1.0"
+connectors:
+- name: bbci_co_uk
+  kind: rest
+  host: ibl.api.bbci.co.uk
+  port: 443
+  tls: true
+  rest:
+    base_path: /ibl/v1
+    auth: basic
+queries:
+- key: get_programmes_ato_z_search
+  name: Programmes by initial title character
+  description: Get the Programmes whose title begins with the given initial character.
+  params:
+  - name: letter
+    type: text
+    description: Letter to search by, a to z or the string '0-9'
+  - name: rights
+    type: choice
+    values:
+    - mobile
+    - tv
+    - web
+    description: The rights group to limit results to.
+  - name: page
+    type: integer
+    description: The page index.
+  - name: per_page
+    type: integer
+    description: The number of results to return.
+  - name: initial_child_count
+    type: integer
+    description: The depth to return child entities.
+  - name: sort
+    type: choice
+    values:
+    - title
+    description: The sort order of the results.
+  - name: sort_direction
+    type: choice
+    values:
+    - asc
+    - desc
+    description: Whether to sort ascending or descending
+  - name: availability
+    type: choice
+    values:
+    - all
+    - available
+    description: Whether to return all, or available programmes
+  folder: BBC iPlayer Business Layer/A to Z
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /atoz/{{letter}}/programmes
+    query:
+      availability: "{{availability}}"
+      initial_child_count: "{{initial_child_count}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+      rights: "{{rights}}"
+      sort: "{{sort}}"
+      sort_direction: "{{sort_direction}}"
+- key: get_categories
+  name: Get categories
+  description: Get the list of all the categories in TV & iPlayer.
+  params:
+  - name: lang
+    type: choice
+    values:
+    - en
+    - cy
+    - ga
+    - gd
+    - pi
+    description: The language for any applicable localised strings.
+  folder: BBC iPlayer Business Layer/Categories
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /categories
+    query:
+      lang: "{{lang}}"
+- key: get_sub_categories
+  name: Get sub-categories
+  description: Get sub-categories
+  params:
+  - name: category
+    type: text
+    description: The category identifier to return results from.
+  - name: lang
+    type: choice
+    values:
+    - en
+    - cy
+    - ga
+    - gd
+    - pi
+    description: The language for any applicable localised strings.
+  folder: BBC iPlayer Business Layer/Categories
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /categories/{{category}}
+    query:
+      lang: "{{lang}}"
+- key: get_episodes_by_category
+  name: List all the episodes for a category.
+  description: Get the list of all the episodes for a given category in TV & iPlayer.
+  params:
+  - name: category
+    type: text
+    description: The category identifier to return results from.
+  - name: lang
+    type: choice
+    values:
+    - en
+    - cy
+    - ga
+    - gd
+    - pi
+    description: The language for any applicable localised strings.
+  - name: rights
+    type: choice
+    values:
+    - mobile
+    - tv
+    - web
+    description: The rights group to limit results to.
+  - name: availability
+    type: choice
+    values:
+    - all
+    - available
+    description: Whether to return all, or available programmes
+  - name: page
+    type: integer
+    description: The page index.
+  - name: per_page
+    type: integer
+    description: The number of results to return.
+  - name: sort
+    type: choice
+    values:
+    - recent
+    - popular
+    optional: true
+    description: The sort order of the results.
+  folder: BBC iPlayer Business Layer/Episodes
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /categories/{{category}}/episodes
+    query:
+      availability: "{{availability}}"
+      lang: "{{lang}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+      rights: "{{rights}}"
+      sort: "{{sort}}"
+- key: get_highlights_by_category
+  name: List the highlights for a category.
+  description: Get the editorial highlights of a given category in TV & iPlayer.
+  params:
+  - name: category
+    type: text
+    description: The category identifier to return results from.
+  - name: lang
+    type: choice
+    values:
+    - en
+    - cy
+    - ga
+    - gd
+    - pi
+    description: The language for any applicable localised strings.
+  - name: rights
+    type: choice
+    values:
+    - mobile
+    - tv
+    - web
+    description: The rights group to limit results to.
+  - name: availability
+    type: choice
+    values:
+    - all
+    - available
+    description: Whether to return all, or available programmes
+  - name: mixin
+    type: choice
+    values:
+    - live
+    - promotions
+    optional: true
+    description: Request additional data in the output
+  folder: BBC iPlayer Business Layer/Programmes (TLEOs)
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /categories/{{category}}/highlights
+    query:
+      availability: "{{availability}}"
+      lang: "{{lang}}"
+      mixin: "{{mixin}}"
+      rights: "{{rights}}"
+- key: get_programmes_by_category
+  name: List all the programmes for a category.
+  description: Get the list of all the Programmes (TLEOs) for a given category in TV & iPlayer.
+  params:
+  - name: category
+    type: text
+    description: The category identifier to return results from.
+  - name: lang
+    type: choice
+    values:
+    - en
+    - cy
+    - ga
+    - gd
+    - pi
+    description: The language for any applicable localised strings.
+  - name: rights
+    type: choice
+    values:
+    - mobile
+    - tv
+    - web
+    description: The rights group to limit results to.
+  - name: availability
+    type: choice
+    values:
+    - all
+    - available
+    description: Whether to return all, or available programmes
+  - name: page
+    type: integer
+    description: The page index.
+  - name: per_page
+    type: integer
+    description: The number of results to return.
+  folder: BBC iPlayer Business Layer/Programmes (TLEOs)
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /categories/{{category}}/programmes
+    query:
+      availability: "{{availability}}"
+      lang: "{{lang}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+      rights: "{{rights}}"
+- key: get_channels
+  name: List all the channels.
+  description: Get the list of all the channels TV & iPlayer.
+  params:
+  - name: lang
+    type: choice
+    values:
+    - en
+    - cy
+    - ga
+    - gd
+    - pi
+    description: The language for any applicable localised strings.
+  - name: region
+    type: text
+    optional: true
+    description: The region to get the channels for.
+  folder: BBC iPlayer Business Layer/Channels
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /channels
+    query:
+      lang: "{{lang}}"
+      region: "{{region}}"
+- key: get_broadcasts_by_channel
+  name: Get broadcasts by channel
+  description: Get broadcasts by channel
+  params:
+  - name: channel
+    type: text
+    description: The channel identifier to limit results to.
+  - name: lang
+    type: choice
+    values:
+    - en
+    - cy
+    - ga
+    - gd
+    - pi
+    description: The language for any applicable localised strings.
+  - name: rights
+    type: choice
+    values:
+    - mobile
+    - tv
+    - web
+    description: The rights group to limit results to.
+  - name: availability
+    type: choice
+    values:
+    - all
+    - available
+    description: Whether to return all, or available programmes
+  - name: per_page
+    type: integer
+    description: The number of results to return.
+  - name: mixin
+    type: choice
+    values:
+    - live
+    - promotions
+    optional: true
+    description: Request additional data in the output
+  - name: from
+    type: text
+    optional: true
+    description: Time to return results from, e.g. -3h
+  folder: BBC iPlayer Business Layer/Programmes (TLEOs)
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel}}/broadcasts
+    query:
+      availability: "{{availability}}"
+      from: "{{from}}"
+      lang: "{{lang}}"
+      mixin: "{{mixin}}"
+      per_page: "{{per_page}}"
+      rights: "{{rights}}"
+- key: get_highlights_by_channel
+  name: List the highlights for a channel.
+  description: Get the editorial highlights of a given channel in TV & iPlayer.
+  params:
+  - name: channel
+    type: text
+    description: The channel identifier to limit results to.
+  - name: lang
+    type: choice
+    values:
+    - en
+    - cy
+    - ga
+    - gd
+    - pi
+    description: The language for any applicable localised strings.
+  - name: rights
+    type: choice
+    values:
+    - mobile
+    - tv
+    - web
+    description: The rights group to limit results to.
+  - name: availability
+    type: choice
+    values:
+    - all
+    - available
+    description: Whether to return all, or available programmes
+  - name: live
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to include live programmes
+  - name: mixin
+    type: choice
+    values:
+    - live
+    - promotions
+    optional: true
+    description: Request additional data in the output
+  folder: BBC iPlayer Business Layer/Channels
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel}}/highlights
+    query:
+      availability: "{{availability}}"
+      lang: "{{lang}}"
+      live: "{{live}}"
+      mixin: "{{mixin}}"
+      rights: "{{rights}}"
+- key: get_programmes_by_channel
+  name: Get programmes by channel
+  description: Get programmes by channel
+  params:
+  - name: channel
+    type: text
+    description: The channel identifier to limit results to.
+  - name: lang
+    type: choice
+    values:
+    - en
+    - cy
+    - ga
+    - gd
+    - pi
+    description: The language for any applicable localised strings.
+  - name: rights
+    type: choice
+    values:
+    - mobile
+    - tv
+    - web
+    description: The rights group to limit results to.
+  - name: availability
+    type: choice
+    values:
+    - all
+    - available
+    description: Whether to return all, or available programmes
+  - name: page
+    type: integer
+    description: The page index.
+  - name: per_page
+    type: integer
+    description: The number of results to return.
+  folder: BBC iPlayer Business Layer/Programmes (TLEOs)
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel}}/programmes
+    query:
+      availability: "{{availability}}"
+      lang: "{{lang}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+      rights: "{{rights}}"
+- key: get_schedule_by_channel
+  name: Get schedule by channel
+  description: Get schedule by channel
+  params:
+  - name: channel
+    type: text
+    description: The channel identifier to limit results to.
+  - name: date
+    type: text
+    description: The date to return the schedule for, yyyy-mm-dd format
+  - name: lang
+    type: choice
+    values:
+    - en
+    - cy
+    - ga
+    - gd
+    - pi
+    description: The language for any applicable localised strings.
+  - name: rights
+    type: choice
+    values:
+    - mobile
+    - tv
+    - web
+    description: The rights group to limit results to.
+  - name: availability
+    type: choice
+    values:
+    - all
+    - available
+    description: Whether to return all, or available programmes
+  folder: BBC iPlayer Business Layer/Channels
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel}}/schedule/{{date}}
+    query:
+      availability: "{{availability}}"
+      lang: "{{lang}}"
+      rights: "{{rights}}"
+- key: get_clips
+  name: Get Clips
+  description: Get Clips
+  params:
+  - name: pid
+    type: text
+    description: The programme identifier.
+  - name: rights
+    type: choice
+    values:
+    - mobile
+    - tv
+    - web
+    description: The rights group to limit results to.
+  - name: availability
+    type: choice
+    values:
+    - all
+    - available
+    description: Whether to return all, or available programmes
+  folder: BBC iPlayer Business Layer/Episodes
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /clips/{{pid}}
+    query:
+      availability: "{{availability}}"
+      rights: "{{rights}}"
+- key: get_programme_by_pid
+  name: Episode for a given pid.
+  description: Get the episode for a given episode identifier.
+  params:
+  - name: pid
+    type: text
+    description: The programme identifier.
+  - name: rights
+    type: choice
+    values:
+    - mobile
+    - tv
+    - web
+    description: The rights group to limit results to.
+  - name: availability
+    type: choice
+    values:
+    - all
+    - available
+    description: Whether to return all, or available programmes
+  - name: mixin
+    type: choice
+    values:
+    - live
+    - promotions
+    optional: true
+    description: Request additional data in the output
+  folder: BBC iPlayer Business Layer/Episodes
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /episodes/{{pid}}
+    query:
+      availability: "{{availability}}"
+      mixin: "{{mixin}}"
+      rights: "{{rights}}"
+- key: get_onward_journey
+  name: Get Onward Journey
+  description: Get Onward Journey (next programme)
+  params:
+  - name: pid
+    type: text
+    description: The programme identifier.
+  - name: rights
+    type: choice
+    values:
+    - mobile
+    - tv
+    - web
+    description: The rights group to limit results to.
+  - name: availability
+    type: choice
+    values:
+    - all
+    - available
+    description: Whether to return all, or available programmes
+  folder: BBC iPlayer Business Layer/Episodes
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /episodes/{{pid}}/next
+    query:
+      availability: "{{availability}}"
+      rights: "{{rights}}"
+- key: get_post_rolls
+  name: Get Follow-ups (post-rolls)
+  description: Get Follow-ups (post-rolls)
+  params:
+  - name: pid
+    type: text
+    description: The programme identifier.
+  - name: rights
+    type: choice
+    values:
+    - mobile
+    - tv
+    - web
+    description: The rights group to limit results to.
+  - name: availability
+    type: choice
+    values:
+    - all
+    - available
+    description: Whether to return all, or available programmes
+  folder: BBC iPlayer Business Layer/Episodes
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /episodes/{{pid}}/postrolls
+    query:
+      availability: "{{availability}}"
+      rights: "{{rights}}"
+- key: get_trailers_pre_rolls
+  name: Get Trailers (pre-rolls)
+  description: Get Trailers (pre-rolls)
+  params:
+  - name: pid
+    type: text
+    description: The programme identifier.
+  - name: rights
+    type: choice
+    values:
+    - mobile
+    - tv
+    - web
+    description: The rights group to limit results to.
+  - name: availability
+    type: choice
+    values:
+    - all
+    - available
+    description: Whether to return all, or available programmes
+  folder: BBC iPlayer Business Layer/Episodes
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /episodes/{{pid}}/prerolls
+    query:
+      availability: "{{availability}}"
+      rights: "{{rights}}"
+- key: get_programme_recommendations
+  name: Get programme recommendations
+  description: Get programme recommendations
+  params:
+  - name: pid
+    type: text
+    description: The programme identifier.
+  - name: rights
+    type: choice
+    values:
+    - mobile
+    - tv
+    - web
+    description: The rights group to limit results to.
+  - name: availability
+    type: choice
+    values:
+    - all
+    - available
+    description: Whether to return all, or available programmes
+  - name: page
+    type: integer
+    description: The page index.
+  - name: per_page
+    type: integer
+    description: The number of results to return.
+  folder: BBC iPlayer Business Layer/Episodes
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /episodes/{{pid}}/recommendations
+    query:
+      availability: "{{availability}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+      rights: "{{rights}}"
+- key: get_programmes_popular
+  name: Get programmes popular
+  description: Get programmes popular
+  params:
+  - name: rights
+    type: choice
+    values:
+    - mobile
+    - tv
+    - web
+    description: The rights group to limit results to.
+  - name: page
+    type: integer
+    description: The page index.
+  - name: per_page
+    type: integer
+    description: The number of results to return.
+  - name: initial_child_count
+    type: integer
+    description: The depth to return child entities.
+  - name: sort
+    type: text
+    description: The sort order of the results.
+  - name: sort_direction
+    type: choice
+    values:
+    - asc
+    - desc
+    description: Whether to sort ascending or descending
+  - name: availability
+    type: choice
+    values:
+    - all
+    - available
+    description: Whether to return all, or available programmes
+  - name: mixin
+    type: choice
+    values:
+    - live
+    - promotions
+    optional: true
+    description: Request additional data in the output
+  folder: BBC iPlayer Business Layer/Episodes
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /groups/popular/episodes
+    query:
+      availability: "{{availability}}"
+      initial_child_count: "{{initial_child_count}}"
+      mixin: "{{mixin}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+      rights: "{{rights}}"
+      sort: "{{sort}}"
+      sort_direction: "{{sort_direction}}"
+- key: get_episodes_by_group
+  name: Get episodes by group, brand or series
+  description: Get episodes by group, brand or series
+  params:
+  - name: pid
+    type: text
+    description: The programme identifier.
+  - name: rights
+    type: choice
+    values:
+    - mobile
+    - tv
+    - web
+    description: The rights group to limit results to.
+  - name: page
+    type: integer
+    description: The page index.
+  - name: per_page
+    type: integer
+    description: The number of results to return.
+  - name: initial_child_count
+    type: integer
+    description: The depth to return child entities.
+  - name: sort
+    type: text
+    description: The sort order of the results.
+  - name: sort_direction
+    type: choice
+    values:
+    - asc
+    - desc
+    description: Whether to sort ascending or descending
+  - name: availability
+    type: choice
+    values:
+    - all
+    - available
+    description: Whether to return all, or available programmes
+  - name: mixin
+    type: choice
+    values:
+    - live
+    - promotions
+    optional: true
+    description: Request additional data in the output
+  folder: BBC iPlayer Business Layer/Episodes
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /groups/{{pid}}/episodes
+    query:
+      availability: "{{availability}}"
+      initial_child_count: "{{initial_child_count}}"
+      mixin: "{{mixin}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+      rights: "{{rights}}"
+      sort: "{{sort}}"
+      sort_direction: "{{sort_direction}}"
+- key: get_programme_highlights
+  name: Get programme highlights
+  description: Get programme highlights
+  params:
+  - name: lang
+    type: choice
+    values:
+    - en
+    - cy
+    - ga
+    - gd
+    - pi
+    description: The language for any applicable localised strings.
+  - name: rights
+    type: choice
+    values:
+    - mobile
+    - tv
+    - web
+    description: The rights group to limit results to.
+  - name: availability
+    type: choice
+    values:
+    - all
+    - available
+    description: Whether to return all, or available programmes
+  - name: mixin
+    type: choice
+    values:
+    - live
+    - promotions
+    optional: true
+    description: Request additional data in the output
+  folder: BBC iPlayer Business Layer/Programmes (TLEOs)
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /home/highlights
+    query:
+      availability: "{{availability}}"
+      lang: "{{lang}}"
+      mixin: "{{mixin}}"
+      rights: "{{rights}}"
+- key: get_programmes_by_parent_pid
+  name: Programme for a given pid.
+  description: Get the programme for a given programme identifier.
+  params:
+  - name: pid
+    type: text
+    description: The programme identifier.
+  - name: rights
+    type: choice
+    values:
+    - mobile
+    - tv
+    - web
+    description: The rights group to limit results to.
+  - name: availability
+    type: choice
+    values:
+    - all
+    - available
+    description: Whether to return all, or available programmes
+  - name: initial_child_count
+    type: integer
+    description: The depth to return child entities.
+  folder: BBC iPlayer Business Layer/Programmes (TLEOs)
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /programmes/{{pid}}
+    query:
+      availability: "{{availability}}"
+      initial_child_count: "{{initial_child_count}}"
+      rights: "{{rights}}"
+- key: get_episodes_by_parent_pid
+  name: Child episodes for a given programme pid.
+  description: Get the child episodes belonging to a given programme identifier.
+  params:
+  - name: pid
+    type: text
+    description: The programme identifier.
+  - name: rights
+    type: choice
+    values:
+    - mobile
+    - tv
+    - web
+    description: The rights group to limit results to.
+  - name: availability
+    type: choice
+    values:
+    - all
+    - available
+    description: Whether to return all, or available programmes
+  - name: initial_child_count
+    type: integer
+    description: The depth to return child entities.
+  folder: BBC iPlayer Business Layer/Episodes
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /programmes/{{pid}}/episodes
+    query:
+      availability: "{{availability}}"
+      initial_child_count: "{{initial_child_count}}"
+      rights: "{{rights}}"
+- key: get_regions
+  name: List all regions
+  description: Get the list of all the regions TV & iPlayer.
+  params:
+  - name: lang
+    type: choice
+    values:
+    - en
+    - cy
+    - ga
+    - gd
+    - pi
+    description: The language for any applicable localised strings.
+  folder: BBC iPlayer Business Layer/Regions
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /regions
+    query:
+      lang: "{{lang}}"
+- key: get_schema
+  name: Get schema
+  description: Get schema
+  folder: BBC iPlayer Business Layer/Metadata
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /schema/ibl.json
+- key: search
+  name: Search
+  description: Search
+  params:
+  - name: q
+    type: text
+    description: The term to search for.
+  - name: lang
+    type: choice
+    values:
+    - en
+    - cy
+    - ga
+    - gd
+    - pi
+    description: The language for any applicable localised strings.
+  - name: rights
+    type: choice
+    values:
+    - mobile
+    - tv
+    - web
+    description: The rights group to limit results to.
+  - name: availability
+    type: choice
+    values:
+    - all
+    - available
+    description: Whether to return all, or available programmes
+  folder: BBC iPlayer Business Layer/Search
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /search
+    query:
+      availability: "{{availability}}"
+      lang: "{{lang}}"
+      q: "{{q}}"
+      rights: "{{rights}}"
+- key: search_suggest
+  name: Search-suggest
+  description: Search-suggest
+  params:
+  - name: q
+    type: text
+    description: The term to search for.
+  - name: lang
+    type: choice
+    values:
+    - en
+    - cy
+    - ga
+    - gd
+    - pi
+    description: The language for any applicable localised strings.
+  - name: rights
+    type: choice
+    values:
+    - mobile
+    - tv
+    - web
+    description: The rights group to limit results to.
+  - name: availability
+    type: choice
+    values:
+    - all
+    - available
+    description: Whether to return all, or available programmes
+  folder: BBC iPlayer Business Layer/Search
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /search-suggest
+    query:
+      availability: "{{availability}}"
+      lang: "{{lang}}"
+      q: "{{q}}"
+      rights: "{{rights}}"
+- key: get_status
+  name: Get status
+  description: >-
+    Get the current iPlayer business layer status. This tells the caller the status
+    of the iPlayer data, but not necessarily the overall status of the website. In
+    the future it might include the status of the dependent data services within the
+    BBC.
+  folder: BBC iPlayer Business Layer/Metadata
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /status
+- key: get_user_store_purchases
+  name: Get user store purchases
+  description: Get user store purchases
+  params:
+  - name: identity_cookie
+    type: number
+    description: The BBC-id cookie value
+  folder: BBC iPlayer Business Layer/User
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /user/purchases
+    query:
+      identity_cookie: "{{identity_cookie}}"
+- key: get_user_store_recommendations
+  name: Get user store recommendations
+  description: Get user store recommendations
+  params:
+  - name: identity_cookie
+    type: number
+    description: The BBC-id cookie value
+  folder: BBC iPlayer Business Layer/User
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /user/recommendations
+    query:
+      identity_cookie: "{{identity_cookie}}"
+- key: get_user_watching
+  name: Get user watching
+  description: Get user watching
+  params:
+  - name: identity_cookie
+    type: number
+    description: The BBC-id cookie value
+  folder: BBC iPlayer Business Layer/User
+  connector: bbci_co_uk
+  kind: http
+  request:
+    method: get
+    path: /user/watching
+    query:
+      identity_cookie: "{{identity_cookie}}"

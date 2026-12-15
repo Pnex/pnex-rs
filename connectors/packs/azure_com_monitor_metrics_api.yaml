@@ -1,0 +1,81 @@
+key: azure_com_monitor_metrics_api
+name: azure.com:monitor-metrics_API
+version: "0.1.0"
+connectors:
+- name: azure_com_monitor_metrics_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: metrics_list
+  name: Metrics_List
+  description: "**Lists the metric values for a resource**."
+  params:
+  - name: resource_uri
+    type: text
+    description: The identifier of the resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  - name: timespan
+    type: text
+    optional: true
+    description: >-
+      The timespan of the query. It is a string with the following format
+      'startDateTime_ISO/endDateTime_ISO'.
+  - name: interval
+    type: text
+    optional: true
+    description: The interval (i.e. timegrain) of the query.
+  - name: metricnames
+    type: text
+    optional: true
+    description: The names of the metrics (comma separated) to retrieve.
+  - name: aggregation
+    type: text
+    optional: true
+    description: The list of aggregation types (comma separated) to retrieve.
+  - name: top
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of records to retrieve. Valid only if $filter is specified.
+      Defaults to 10.
+  - name: orderby
+    type: text
+    optional: true
+    description: "The aggregation to use for sorting results and the direction of the sort. Only one order can be specified. Examples: sum asc."
+  - name: result_type
+    type: choice
+    values:
+    - Data
+    - Metadata
+    optional: true
+    description: >-
+      Reduces the set of data collected. The syntax allowed depends on the operation.
+      See the operation's description for details.
+  - name: metricnamespace
+    type: text
+    optional: true
+    description: Metric namespace to query metric definitions for.
+  folder: MonitorManagementClient/Metrics
+  connector: azure_com_monitor_metrics_api
+  kind: http
+  request:
+    method: get
+    path: /{{resource_uri}}/providers/microsoft.insights/metrics
+    query:
+      aggregation: "{{aggregation}}"
+      api-version: "{{api_version}}"
+      interval: "{{interval}}"
+      metricnames: "{{metricnames}}"
+      metricnamespace: "{{metricnamespace}}"
+      orderby: "{{orderby}}"
+      resultType: "{{result_type}}"
+      timespan: "{{timespan}}"
+      top: "{{top}}"
+  records: /value

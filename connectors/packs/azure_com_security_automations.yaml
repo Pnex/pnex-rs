@@ -1,0 +1,187 @@
+key: azure_com_security_automations
+name: azure.com:security-automations
+version: "0.1.0"
+connectors:
+- name: azure_com_security_automations
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: automations_list
+  name: Automations_List
+  description: >-
+    Lists all the security automations in the specified subscription. Use the
+    'nextLink' property in the response to get the next page of security automations for
+    the specified subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Automations
+  connector: azure_com_security_automations
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Security/automations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: automations_list_by_resource_group
+  name: Automations_ListByResourceGroup
+  description: >-
+    Lists all the security automations in the specified resource group. Use the
+    'nextLink' property in the response to get the next page of security automations for
+    the specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Automations
+  connector: azure_com_security_automations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/automations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: automations_get
+  name: Automations_Get
+  description: Retrieves information about the model of a security automation.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: automation_name
+    type: text
+    description: The security automation name.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Automations
+  connector: azure_com_security_automations
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/automations/{{automation_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: automations_create_or_update
+  name: Automations_CreateOrUpdate
+  description: >-
+    Creates or updates a security automation. If a security automation is already
+    created and a subsequent request is issued for the same automation id, then it
+    will be updated.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: automation_name
+    type: text
+    description: The security automation name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, kind, location, name, properties, type."
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Automations
+  connector: azure_com_security_automations
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/automations/{{automation_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: automations_delete
+  name: Automations_Delete
+  description: Deletes a security automation.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: automation_name
+    type: text
+    description: The security automation name.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Automations
+  connector: azure_com_security_automations
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/automations/{{automation_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: automations_validate
+  name: Automations_Validate
+  description: >-
+    Validates the security automation model before create or update. Any validation
+    errors are returned to the client.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: automation_name
+    type: text
+    description: The security automation name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, kind, location, name, properties, type."
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Automations
+  connector: azure_com_security_automations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/automations/{{automation_name}}/validate
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

@@ -1,0 +1,538 @@
+key: amentum_space_aviation_radiation
+name: amentum.space:aviation_radiation
+version: "0.1.0"
+connectors:
+- name: amentum_space_aviation_radiation
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: app_api_cari7_endpoints_cari7_ambient_dose
+  name: >-
+    The ambient dose equivalent rate calculated for a single particle type, or
+    accumulated over all particle types.
+  description: >-
+    The ambient dose equivalent, H*(10), is an operational quantity that simulates
+    the human body by measuring the dose equivalent at a depth of 10 mm within a
+    tissue equivalent sphere of 300 mm diameter. It is a measurable quantity that is used
+    to calibrate area monitors (radiation detectors) for mixed radiation fields. Use
+    this endpoint if you are comparing model predictions to measurements.
+  params:
+  - name: altitude
+    type: number
+    description: >-
+      Altitude (in km). The minimum is 0 m, the maximum is 47 km (the upper limit of
+      the stratosphere).
+  - name: latitude
+    type: number
+    description: Latitude. -90 (S) to 90 (N).
+  - name: longitude
+    type: number
+    description: Longitude. -180 (W) to 180 (E).
+  - name: year
+    type: integer
+    description: Year in YYYY.
+  - name: month
+    type: integer
+    description: Month in MM.
+  - name: day
+    type: integer
+    description: Day in DD.
+  - name: utc
+    type: integer
+    description: Hour in 24 hour time.
+  - name: particle
+    type: choice
+    values:
+    - total
+    - neutron
+    - photon
+    - e-
+    - e+
+    - mu-
+    - mu+
+    - proton
+    - pi-
+    - pi+
+    - deuteron
+    - triton
+    - helion
+    - alpha
+    - Li
+    - Be
+    - B
+    - C
+    - O
+    - F
+    - Ne
+    - Na
+    - Mg
+    - Al
+    - Si
+    - P
+    - S
+    - Cl
+    - Ar
+    - K
+    - Ca
+    - Sc
+    - Ti
+    - V
+    - Cr
+    - Mn
+    - Fe
+    description: >-
+      The particle type as a string. Specifying 'total' returns the dose for all
+      particle types.
+  folder: Aviation Radiation API/cari7
+  connector: amentum_space_aviation_radiation
+  kind: http
+  request:
+    method: get
+    path: /cari7/ambient_dose
+    query:
+      altitude: "{{altitude}}"
+      day: "{{day}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      month: "{{month}}"
+      particle: "{{particle}}"
+      utc: "{{utc}}"
+      year: "{{year}}"
+- key: app_api_cari7_endpoints_cari7_effective_dose
+  name: >-
+    The effective dose rate calculated for a single particle type, or accumulated
+    over all particle types.
+  description: >-
+    Effective Dose is a radiation protection quantity defined by the International
+    Commission on Radiological Protection (ICRP) and represents the stochastic health
+    risk to the human body at low levels of radiation. It accounts for the different
+    sensitivities of organs to ionising radiation, as well as the different
+    effectiveness of various types of radiation. Use this endpoint if you need to estimate
+    radiation exposures of personnel.
+  params:
+  - name: altitude
+    type: number
+    description: >-
+      Altitude (in km). The minimum is 0 m, the maximum is 47 km (the upper limit of
+      the stratosphere).
+  - name: latitude
+    type: number
+    description: Latitude. -90 (S) to 90 (N).
+  - name: longitude
+    type: number
+    description: Longitude. -180 (W) to 180 (E).
+  - name: year
+    type: integer
+    description: Year in YYYY.
+  - name: month
+    type: integer
+    description: Month in MM.
+  - name: day
+    type: integer
+    description: Day in DD.
+  - name: utc
+    type: integer
+    description: Hour in 24 hour time.
+  - name: particle
+    type: choice
+    values:
+    - total
+    - neutron
+    - photon
+    - e-
+    - e+
+    - mu-
+    - mu+
+    - proton
+    - pi-
+    - pi+
+    - deuteron
+    - triton
+    - helion
+    - alpha
+    - Li
+    - Be
+    - B
+    - C
+    - O
+    - F
+    - Ne
+    - Na
+    - Mg
+    - Al
+    - Si
+    - P
+    - S
+    - Cl
+    - Ar
+    - K
+    - Ca
+    - Sc
+    - Ti
+    - V
+    - Cr
+    - Mn
+    - Fe
+    description: >-
+      The particle type as a string. Specifying 'total' returns the dose for all
+      particle types.
+  folder: Aviation Radiation API/cari7
+  connector: amentum_space_aviation_radiation
+  kind: http
+  request:
+    method: get
+    path: /cari7/effective_dose
+    query:
+      altitude: "{{altitude}}"
+      day: "{{day}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      month: "{{month}}"
+      particle: "{{particle}}"
+      utc: "{{utc}}"
+      year: "{{year}}"
+- key: app_api_parma_endpoints_parma_ambient_dose
+  name: >-
+    The ambient dose equivalent rate calculated for a single particle type, or
+    accumulated over all particle types. (app_api_parma_endpoints_parma_ambient_dose)
+  description: >-
+    The ambient dose equivalent, H*(10), is an operational quantity that simulates
+    the human body by measuring the dose equivalent at a depth of 10 mm within a
+    tissue equivalent sphere of 300 mm diameter. It is a measurable quantity that is used
+    to calibrate area monitors (radiation detectors) for mixed radiation fields. Use
+    this endpoint if you are comparing model predictions to measurements.
+  params:
+  - name: latitude
+    type: number
+    description: Latitude. -90 (S) to 90 (N).
+  - name: longitude
+    type: number
+    description: Longitude. -180 (W) to 180 (E).
+  - name: year
+    type: integer
+    description: Year in YYYY.
+  - name: month
+    type: integer
+    description: Month in MM.
+  - name: day
+    type: integer
+    description: Day in DD.
+  - name: particle
+    type: choice
+    values:
+    - total
+    - e-
+    - e+
+    - mu+
+    - mu-
+    - gamma
+    - neutron
+    - proton
+    - alpha
+    description: >-
+      The particle type as a string. Specifying 'total', only used for the dose
+      calculation, returns the dose for all particle types.
+  - name: altitude
+    type: number
+    optional: true
+    description: >-
+      Altitude (in km). The minimum is 0 m, the maximum is 47 km (the upper limit of
+      the stratosphere).
+  - name: atmospheric_depth
+    type: number
+    optional: true
+    description: "Atmospheric depth from the top of the atmosphere (in units of g/cm2). The minimum is 0.913 g/cm2, the maximum is 1032.66 g/cm2. WARNING: you can specify either altitude OR atmospheric depth, not both."
+  folder: Aviation Radiation API/parma
+  connector: amentum_space_aviation_radiation
+  kind: http
+  request:
+    method: get
+    path: /parma/ambient_dose
+    query:
+      altitude: "{{altitude}}"
+      atmospheric_depth: "{{atmospheric_depth}}"
+      day: "{{day}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      month: "{{month}}"
+      particle: "{{particle}}"
+      year: "{{year}}"
+- key: app_api_parma_endpoints_parma_differential_intensity
+  name: The energy differential intensity of a particle at a given zenith angle.
+  description: >-
+    The differential intensity of a particle is a directional quantity that
+    describes the number of particles per unit area, per unit solid angle, per unit energy,
+    and per unit time. The API leverages the functionality of PARMA to calculate
+    differential intensity distributions with energies in units of MeV and Intensity in
+    units of /cm2/sr/MeV/s.
+  params:
+  - name: latitude
+    type: number
+    description: Latitude. -90 (S) to 90 (N).
+  - name: longitude
+    type: number
+    description: Longitude. -180 (W) to 180 (E).
+  - name: year
+    type: integer
+    description: Year in YYYY.
+  - name: month
+    type: integer
+    description: Month in MM.
+  - name: day
+    type: integer
+    description: Day in DD.
+  - name: particle
+    type: choice
+    values:
+    - total
+    - e-
+    - e+
+    - mu+
+    - mu-
+    - gamma
+    - neutron
+    - proton
+    - alpha
+    description: >-
+      The particle type as a string. Specifying 'total', only used for the dose
+      calculation, returns the dose for all particle types.
+  - name: angle
+    type: number
+    description: Direction cosine. 1.0 is in the downward direction.
+  - name: altitude
+    type: number
+    optional: true
+    description: >-
+      Altitude (in km). The minimum is 0 m, the maximum is 47 km (the upper limit of
+      the stratosphere).
+  - name: atmospheric_depth
+    type: number
+    optional: true
+    description: "Atmospheric depth from the top of the atmosphere (in units of g/cm2). The minimum is 0.913 g/cm2, the maximum is 1032.66 g/cm2. WARNING: you can specify either altitude OR atmospheric depth, not both."
+  folder: Aviation Radiation API/parma
+  connector: amentum_space_aviation_radiation
+  kind: http
+  request:
+    method: get
+    path: /parma/differential_intensity
+    query:
+      altitude: "{{altitude}}"
+      angle: "{{angle}}"
+      atmospheric_depth: "{{atmospheric_depth}}"
+      day: "{{day}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      month: "{{month}}"
+      particle: "{{particle}}"
+      year: "{{year}}"
+- key: app_api_parma_endpoints_parma_effective_dose
+  name: >-
+    The effective dose rate calculated for a single particle type, or accumulated
+    over all particle types. (app_api_parma_endpoints_parma_effective_dose)
+  description: >-
+    Effective dose is a radiation protection quantity defined by the International
+    Commission on Radiological Protection (ICRP) and represents the stochastic health
+    risk to the human body at low levels of radiation. It accounts for the different
+    sensitivities of organs to ionising radiation, as well as the different
+    effectiveness of various types of radiation. Use this endpoint if you need to estimate
+    radiation exposures of personnel.
+  params:
+  - name: latitude
+    type: number
+    description: Latitude. -90 (S) to 90 (N).
+  - name: longitude
+    type: number
+    description: Longitude. -180 (W) to 180 (E).
+  - name: year
+    type: integer
+    description: Year in YYYY.
+  - name: month
+    type: integer
+    description: Month in MM.
+  - name: day
+    type: integer
+    description: Day in DD.
+  - name: particle
+    type: choice
+    values:
+    - total
+    - e-
+    - e+
+    - mu+
+    - mu-
+    - gamma
+    - neutron
+    - proton
+    - alpha
+    description: >-
+      The particle type as a string. Specifying 'total', only used for the dose
+      calculation, returns the dose for all particle types.
+  - name: altitude
+    type: number
+    optional: true
+    description: >-
+      Altitude (in km). The minimum is 0 m, the maximum is 47 km (the upper limit of
+      the stratosphere).
+  - name: atmospheric_depth
+    type: number
+    optional: true
+    description: "Atmospheric depth from the top of the atmosphere (in units of g/cm2). The minimum is 0.913 g/cm2, the maximum is 1032.66 g/cm2. WARNING: you can specify either altitude OR atmospheric depth, not both."
+  folder: Aviation Radiation API/parma
+  connector: amentum_space_aviation_radiation
+  kind: http
+  request:
+    method: get
+    path: /parma/effective_dose
+    query:
+      altitude: "{{altitude}}"
+      atmospheric_depth: "{{atmospheric_depth}}"
+      day: "{{day}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      month: "{{month}}"
+      particle: "{{particle}}"
+      year: "{{year}}"
+- key: app_api_icaro_endpoints_icaro_ambient_dose
+  name: Calculate the ambient equivalent dose along a great circle flight route.
+  description: "The ambient dose equivalent, H*(10), is an operational quantity that simulates the human body by measuring the dose equivalent at a depth of 10 mm within a tissue equivalent sphere of 300 mm diameter. It is a measurable quantity that is used to calibrate area monitors (radiation detectors) for mixed radiation fields. <br> <br> Use this endpoint if you are comparing model predictions to measurements. <br> <br> This API can run in two modes: <br> <br> Either specify <br> <b>altitude</b>, <b>durat…"
+  params:
+  - name: origin
+    type: text
+    description: >-
+      The ICAO code or IATA code or latitude,longitude pair (in decimal degrees) of
+      the origin airport.
+  - name: destination
+    type: text
+    description: >-
+      The ICAO code or IATA code or latitude,longitude pair (in decimal degrees) of
+      the destination airport.
+  - name: year
+    type: integer
+    description: Year in YYYY.
+  - name: month
+    type: integer
+    description: Month in MM.
+  - name: day
+    type: integer
+    description: Day in DD.
+  - name: altitude
+    type: number
+    optional: true
+    description: Altitude (in km). The minimum is 0 m, the maximum is 20 km.
+  - name: duration
+    type: number
+    optional: true
+    description: The flight duration in hours. The minimum is 0, the maximum is 20 hrs.
+  - name: initial_altitude
+    type: number
+    optional: true
+    description: Initial altitude (in km). The minimum is 0 m, the maximum is 20 km.
+  - name: cruising_altitudes
+    type: text
+    optional: true
+    description: Cruising altitudes (in km). The minimum is 0 m, the maximum is 20 km.
+  - name: climb_times
+    type: text
+    optional: true
+    description: Climb times for each cruising altitude (hours).
+  - name: cruising_times
+    type: text
+    optional: true
+    description: Cruising times at each cruising altitude (hours).
+  - name: descent_time
+    type: number
+    optional: true
+    description: Descent time from last cruising altitude to final altitude (hours).
+  folder: Aviation Radiation API/routedose
+  connector: amentum_space_aviation_radiation
+  kind: http
+  request:
+    method: get
+    path: /route/ambient_dose
+    query:
+      altitude: "{{altitude}}"
+      climb_times: "{{climb_times}}"
+      cruising_altitudes: "{{cruising_altitudes}}"
+      cruising_times: "{{cruising_times}}"
+      day: "{{day}}"
+      descent_time: "{{descent_time}}"
+      destination: "{{destination}}"
+      duration: "{{duration}}"
+      initial_altitude: "{{initial_altitude}}"
+      month: "{{month}}"
+      origin: "{{origin}}"
+      year: "{{year}}"
+- key: app_api_icaro_endpoints_icaro_effective_dose
+  name: Calculate the total effective dose along a great circle flight route.
+  description: "Effective Dose is a radiation protection quantity defined by the International Commission on Radiological Protection (ICRP) and represents the stochastic health risk to the human body at low levels of radiation. It accounts for the different sensitivities of organs to ionising radiation, as well as the different effectiveness of various types of radiation. <br> <br> Use this endpoint if you need to estimate radiation exposures of personnel. <br> <br> This API can run in two modes: <br> <br> Eit…"
+  params:
+  - name: origin
+    type: text
+    description: >-
+      The ICAO code or IATA code or latitude,longitude pair (in decimal degrees) of
+      the origin airport.
+  - name: destination
+    type: text
+    description: >-
+      The ICAO code or IATA code or latitude,longitude pair (in decimal degrees) of
+      the destination airport.
+  - name: year
+    type: integer
+    description: Year in YYYY.
+  - name: month
+    type: integer
+    description: Month in MM.
+  - name: day
+    type: integer
+    description: Day in DD.
+  - name: altitude
+    type: number
+    optional: true
+    description: Altitude (in km). The minimum is 0 m, the maximum is 20 km.
+  - name: duration
+    type: number
+    optional: true
+    description: The flight duration in hours. The minimum is 0, the maximum is 20 hrs.
+  - name: initial_altitude
+    type: number
+    optional: true
+    description: Initial altitude (in km). The minimum is 0 m, the maximum is 20 km.
+  - name: cruising_altitudes
+    type: text
+    optional: true
+    description: Cruising altitudes (in km). The minimum is 0 m, the maximum is 20 km.
+  - name: climb_times
+    type: text
+    optional: true
+    description: Climb times for each cruising altitude (hours).
+  - name: cruising_times
+    type: text
+    optional: true
+    description: Cruising times at each cruising altitude (hours).
+  - name: descent_time
+    type: number
+    optional: true
+    description: Descent time from last cruising altitude to final altitude (hours).
+  folder: Aviation Radiation API/routedose
+  connector: amentum_space_aviation_radiation
+  kind: http
+  request:
+    method: get
+    path: /route/effective_dose
+    query:
+      altitude: "{{altitude}}"
+      climb_times: "{{climb_times}}"
+      cruising_altitudes: "{{cruising_altitudes}}"
+      cruising_times: "{{cruising_times}}"
+      day: "{{day}}"
+      descent_time: "{{descent_time}}"
+      destination: "{{destination}}"
+      duration: "{{duration}}"
+      initial_altitude: "{{initial_altitude}}"
+      month: "{{month}}"
+      origin: "{{origin}}"
+      year: "{{year}}"

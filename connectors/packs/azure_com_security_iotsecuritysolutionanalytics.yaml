@@ -1,0 +1,221 @@
+key: azure_com_security_iotsecuritysolutionanalytics
+name: azure.com:security-iotSecuritySolutionAnalytics
+version: "0.1.0"
+connectors:
+- name: azure_com_security_iotsecuritysolutionanalytics
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: iot_security_solution_analytics_list
+  name: IotSecuritySolutionAnalytics_List
+  description: Use this method to get IoT security Analytics metrics in an array.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: solution_name
+    type: text
+    description: The name of the IoT Security solution.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/IoT Security Solution Analytics
+  connector: azure_com_security_iotsecuritysolutionanalytics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/iotSecuritySolutions/{{solution_name}}/analyticsModels
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: iot_security_solution_analytics_get
+  name: IotSecuritySolutionAnalytics_Get
+  description: Use this method to get IoT Security Analytics metrics.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: solution_name
+    type: text
+    description: The name of the IoT Security solution.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/IoT Security Solution Analytics
+  connector: azure_com_security_iotsecuritysolutionanalytics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/iotSecuritySolutions/{{solution_name}}/analyticsModels/default
+    query:
+      api-version: "{{api_version}}"
+- key: iot_security_solutions_analytics_aggregated_alert_list
+  name: IotSecuritySolutionsAnalyticsAggregatedAlert_List
+  description: Use this method to get the aggregated alert list of yours IoT Security solution.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: solution_name
+    type: text
+    description: The name of the IoT Security solution.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Aggregated Alert
+  connector: azure_com_security_iotsecuritysolutionanalytics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/iotSecuritySolutions/{{solution_name}}/analyticsModels/default/aggregatedAlerts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: iot_security_solutions_analytics_aggregated_alert_get
+  name: IotSecuritySolutionsAnalyticsAggregatedAlert_Get
+  description: >-
+    Use this method to get a single the aggregated alert of yours IoT Security
+    solution. This aggregation is performed by alert name.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: solution_name
+    type: text
+    description: The name of the IoT Security solution.
+  - name: aggregated_alert_name
+    type: text
+    description: Identifier of the aggregated alert.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Aggregated Alert
+  connector: azure_com_security_iotsecuritysolutionanalytics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/iotSecuritySolutions/{{solution_name}}/analyticsModels/default/aggregatedAlerts/{{aggregated_alert_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: iot_security_solutions_analytics_aggregated_alert_dismiss
+  name: IotSecuritySolutionsAnalyticsAggregatedAlert_Dismiss
+  description: Use this method to dismiss an aggregated IoT Security Solution Alert.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: solution_name
+    type: text
+    description: The name of the IoT Security solution.
+  - name: aggregated_alert_name
+    type: text
+    description: Identifier of the aggregated alert.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Aggregated Alert
+  connector: azure_com_security_iotsecuritysolutionanalytics
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/iotSecuritySolutions/{{solution_name}}/analyticsModels/default/aggregatedAlerts/{{aggregated_alert_name}}/dismiss
+    query:
+      api-version: "{{api_version}}"
+- key: iot_security_solutions_analytics_recommendation_list
+  name: IotSecuritySolutionsAnalyticsRecommendation_List
+  description: >-
+    Use this method to get the list of aggregated security analytics
+    recommendations of yours IoT Security solution.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: solution_name
+    type: text
+    description: The name of the IoT Security solution.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Aggregated Recommendation
+  connector: azure_com_security_iotsecuritysolutionanalytics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/iotSecuritySolutions/{{solution_name}}/analyticsModels/default/aggregatedRecommendations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: iot_security_solutions_analytics_recommendation_get
+  name: IotSecuritySolutionsAnalyticsRecommendation_Get
+  description: >-
+    Use this method to get the aggregated security analytics recommendation of
+    yours IoT Security solution. This aggregation is performed by recommendation name.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: solution_name
+    type: text
+    description: The name of the IoT Security solution.
+  - name: aggregated_recommendation_name
+    type: text
+    description: Name of the recommendation aggregated for this query.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/Aggregated Recommendation
+  connector: azure_com_security_iotsecuritysolutionanalytics
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/iotSecuritySolutions/{{solution_name}}/analyticsModels/default/aggregatedRecommendations/{{aggregated_recommendation_name}}
+    query:
+      api-version: "{{api_version}}"

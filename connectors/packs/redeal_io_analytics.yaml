@@ -1,0 +1,61 @@
+key: redeal_io_analytics
+name: redeal.io:analytics
+version: "0.1.0"
+connectors:
+- name: redeal_io_analytics
+  kind: rest
+  host: analytics.redeal.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/1.0.0
+    auth: none
+queries:
+- key: get_events
+  name: get events for analytics
+  description: >-
+    By passing in the company, site or deal Id a set of user interaction event
+    records is returned. For pagination of a large result set use queryexecutionid and
+    nexttoken instead.
+  params:
+  - name: company
+    type: text
+    optional: true
+    description: pass an optional company Id
+  - name: site
+    type: text
+    optional: true
+    description: pass an optional site Id
+  - name: deal
+    type: text
+    optional: true
+    description: pass an optional deal Id
+  - name: type
+    type: choice
+    values:
+    - all
+    - clicks
+    - contacts
+    optional: true
+    description: type of records to return
+  - name: nexttoken
+    type: text
+    optional: true
+    description: next token to start returning records from
+  - name: queryexecutionid
+    type: text
+    optional: true
+    description: id of execution to get more records based on next token
+  folder: Redeal Analytics API/developers
+  connector: redeal_io_analytics
+  kind: http
+  request:
+    method: get
+    path: /events
+    query:
+      company: "{{company}}"
+      deal: "{{deal}}"
+      nexttoken: "{{nexttoken}}"
+      queryexecutionid: "{{queryexecutionid}}"
+      site: "{{site}}"
+      type: "{{type}}"

@@ -1,0 +1,357 @@
+key: cisco_com
+name: cisco.com
+version: "0.1.0"
+connectors:
+- name: cisco_com
+  kind: rest
+  host: api.cisco.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_security_advisories_cvrf_advisory_advisory_id
+  name: get_security_advisories_cvrf_advisory_advisory_id
+  description: >-
+    Used to obtain an advisory in CVRF format for a given advisory ID `advisory_id`
+    (i.e., cisco-sa-20150819-pcp)
+  params:
+  - name: advisory_id
+    type: text
+    description: advisory ID
+  folder: Cisco PSIRT openVuln API
+  connector: cisco_com
+  kind: http
+  request:
+    method: get
+    path: /security/advisories/cvrf/advisory/{{advisory_id}}
+- key: get_security_advisories_cvrf_all
+  name: get_security_advisories_cvrf_all
+  description: >-
+    Used to obtain all advisories in Common Vulnerability Reporting Format (CVRF).
+    For more information about CVRF go to
+    https://communities.cisco.com/docs/DOC-63156 . By default the output is in JSON. To obtain the output in XML use the .xml
+    extension. For example, /advisories/cvrf/all.xml
+  folder: Cisco PSIRT openVuln API
+  connector: cisco_com
+  kind: http
+  request:
+    method: get
+    path: /security/advisories/cvrf/all
+- key: get_security_advisories_cvrf_cve_cve_id
+  name: get_security_advisories_cvrf_cve_cve_id
+  description: >-
+    Used to obtain an advisory in CVRF format for a given Common Vulnerability
+    Enumerator (CVE). The `cve_id` format is CVE-YYYY-NNNN. For more information about
+    CVE visit http://cve.mitre.org/
+  params:
+  - name: cve_id
+    type: text
+    description: CVE Identifier (i.e., CVE-YYYY-NNNN)
+  folder: Cisco PSIRT openVuln API
+  connector: cisco_com
+  kind: http
+  request:
+    method: get
+    path: /security/advisories/cvrf/cve/{{cve_id}}
+- key: get_security_advisories_cvrf_latest_number
+  name: get_security_advisories_cvrf_latest_number
+  description: >-
+    Used to obtain all the latest security advisories in CVRF format given an
+    absolute number. For instance, the latest 10 or latest 5.
+  params:
+  - name: number
+    type: integer
+    description: An absolute number to obtain the latest security advisories.
+  folder: Cisco PSIRT openVuln API
+  connector: cisco_com
+  kind: http
+  request:
+    method: get
+    path: /security/advisories/cvrf/latest/{{number}}
+- key: get_security_advisories_cvrf_product
+  name: get_security_advisories_cvrf_product
+  description: Used to obtain all the advisories that affects the given product name.
+  params:
+  - name: product
+    type: text
+    description: An product name to obtain security advisories that matches given product name.
+  folder: Cisco PSIRT openVuln API
+  connector: cisco_com
+  kind: http
+  request:
+    method: get
+    path: /security/advisories/cvrf/product
+    query:
+      product: "{{product}}"
+- key: get_security_advisories_cvrf_severity_severity
+  name: get_security_advisories_cvrf_severity_severity
+  description: >-
+    Used to obtain all security advisories for a given security impact rating
+    (critical, high, medium, or low) in CVRF format.
+  params:
+  - name: severity
+    type: choice
+    values:
+    - critical
+    - high
+    - medium
+    - low
+    description: Critical, High, Medium, Low
+  folder: Cisco PSIRT openVuln API
+  connector: cisco_com
+  kind: http
+  request:
+    method: get
+    path: /security/advisories/cvrf/severity/{{severity}}
+- key: get_security_advisories_cvrf_severity_severity_firstpublished
+  name: get_security_advisories_cvrf_severity_severity_firstpublished
+  description: >-
+    Used to obtain all security advisories for a given security impact rating
+    (critical, high, medium, or low) in CVRF format and additionally filter based of
+    firstpublished start date and enddate
+  params:
+  - name: severity
+    type: choice
+    values:
+    - critical
+    - high
+    - medium
+    - low
+    description: Used to obtain all advisories that have a security impact rating of critical
+  - name: start_date
+    type: date
+  - name: end_date
+    type: date
+  folder: Cisco PSIRT openVuln API
+  connector: cisco_com
+  kind: http
+  request:
+    method: get
+    path: /security/advisories/cvrf/severity/{{severity}}/firstpublished
+    query:
+      endDate: "{{end_date}}"
+      startDate: "{{start_date}}"
+- key: get_security_advisories_cvrf_severity_severity_lastpublished
+  name: get_security_advisories_cvrf_severity_severity_lastpublished
+  description: >-
+    Used to obtain all security advisories for a given security impact rating
+    (critical, high, medium, or low) in CVRF format.
+  params:
+  - name: severity
+    type: choice
+    values:
+    - critical
+    - high
+    - medium
+    - low
+    description: Used to obtain all advisories that have a security impact rating of critical
+  - name: start_date
+    type: date
+  - name: end_date
+    type: date
+  folder: Cisco PSIRT openVuln API
+  connector: cisco_com
+  kind: http
+  request:
+    method: get
+    path: /security/advisories/cvrf/severity/{{severity}}/lastpublished
+    query:
+      endDate: "{{end_date}}"
+      startDate: "{{start_date}}"
+- key: get_security_advisories_cvrf_year_year
+  name: get_security_advisories_cvrf_year_year
+  description: >-
+    Used to obtain all security advisories that have were orginally published in a
+    specific year `YYYY`.
+  params:
+  - name: year
+    type: text
+    description: The four digit year.
+  folder: Cisco PSIRT openVuln API
+  connector: cisco_com
+  kind: http
+  request:
+    method: get
+    path: /security/advisories/cvrf/year/{{year}}
+- key: get_security_advisories_ios
+  name: get_security_advisories_ios
+  description: Used to obtain all advisories that affects the given ios version
+  params:
+  - name: version
+    type: text
+    description: IOS version to obtain security advisories
+  folder: Cisco PSIRT openVuln API
+  connector: cisco_com
+  kind: http
+  request:
+    method: get
+    path: /security/advisories/ios
+    query:
+      version: "{{version}}"
+- key: get_security_advisories_iosxe
+  name: get_security_advisories_iosxe
+  description: Used to obtain all advisories that affects the given ios version
+  params:
+  - name: version
+    type: text
+    description: IOS version to obtain security advisories
+  folder: Cisco PSIRT openVuln API
+  connector: cisco_com
+  kind: http
+  request:
+    method: get
+    path: /security/advisories/iosxe
+    query:
+      version: "{{version}}"
+- key: get_security_advisories_oval_advisory_advisory_id
+  name: get_security_advisories_oval_advisory_advisory_id
+  description: >-
+    Used to obtain OVAL definitions for a given advisory ID `advisory_id` (i.e.,
+    cisco-sa-20150819-pcp)
+  params:
+  - name: advisory_id
+    type: text
+    description: advisory ID
+  folder: Cisco PSIRT openVuln API
+  connector: cisco_com
+  kind: http
+  request:
+    method: get
+    path: /security/advisories/oval/advisory/{{advisory_id}}
+- key: get_security_advisories_oval_all
+  name: get_security_advisories_oval_all
+  description: >-
+    Used to obtain all Open Vulnerability and Assessment Language (OVAL)
+    definitions available for Cisco security vulnerabilities. For more information about OVAL
+    go to https://communities.cisco.com/docs/DOC-63158 . By default the output is in
+    JSON. To obtain the output in XML use the .xml extension. For example,
+    /advisories/oval/all.xml
+  folder: Cisco PSIRT openVuln API
+  connector: cisco_com
+  kind: http
+  request:
+    method: get
+    path: /security/advisories/oval/all
+- key: get_security_advisories_oval_cve_cve_id
+  name: get_security_advisories_oval_cve_cve_id
+  description: >-
+    Used to obtain OVAL definitions for a given CVE Identifier. The `cve_id` format
+    is CVE-YYYY-NNNN.
+  params:
+  - name: cve_id
+    type: text
+    description: CVE Identifier (i.e., CVE-YYYY-NNNN)
+  folder: Cisco PSIRT openVuln API
+  connector: cisco_com
+  kind: http
+  request:
+    method: get
+    path: /security/advisories/oval/cve/{{cve_id}}
+- key: get_security_advisories_oval_latest_number
+  name: get_security_advisories_oval_latest_number
+  description: >-
+    Used to obtain all the latest OVAL definitions given an absolute number. For
+    instance, the latest 10 or latest 5.
+  params:
+  - name: number
+    type: integer
+    description: The latest OVAL definitions (absolute number).
+  folder: Cisco PSIRT openVuln API
+  connector: cisco_com
+  kind: http
+  request:
+    method: get
+    path: /security/advisories/oval/latest/{{number}}
+- key: get_security_advisories_oval_product
+  name: get_security_advisories_oval_product
+  description: Used to obtain all the oval advisories that affects the given product name.
+  params:
+  - name: product
+    type: text
+    description: An product name to obtain security advisories that matches given product name.
+  folder: Cisco PSIRT openVuln API
+  connector: cisco_com
+  kind: http
+  request:
+    method: get
+    path: /security/advisories/oval/product
+    query:
+      product: "{{product}}"
+- key: get_security_advisories_oval_severity_severity
+  name: get_security_advisories_oval_severity_severity
+  description: >-
+    Used to obtain all OVAL definitions for a given security impact rating
+    (critical, high, medium, or low).
+  params:
+  - name: severity
+    type: choice
+    values:
+    - critical
+    - high
+    - medium
+    - low
+    description: >-
+      Used to obtain all OVAL definitions for advisories that have a security impact
+      rating of critical
+  folder: Cisco PSIRT openVuln API
+  connector: cisco_com
+  kind: http
+  request:
+    method: get
+    path: /security/advisories/oval/severity/{{severity}}
+- key: get_security_advisories_oval_severity_severity_firstpublished
+  name: get_security_advisories_oval_severity_severity_firstpublished
+  description: >-
+    Used to obtain all security advisories for a given security impact rating
+    (critical, high, medium, or low) in OVAL format.
+  params:
+  - name: severity
+    type: choice
+    values:
+    - critical
+    - high
+    - medium
+    - low
+    description: Critical, High, Medium, Low
+  - name: start_date
+    type: date
+  - name: end_date
+    type: date
+  folder: Cisco PSIRT openVuln API
+  connector: cisco_com
+  kind: http
+  request:
+    method: get
+    path: /security/advisories/oval/severity/{{severity}}/firstpublished
+    query:
+      endDate: "{{end_date}}"
+      startDate: "{{start_date}}"
+- key: get_security_advisories_oval_severity_severity_lastpublished
+  name: get_security_advisories_oval_severity_severity_lastpublished
+  description: >-
+    Used to obtain all security advisories for a given security impact rating
+    (critical, high, medium, or low) in OVAL format.
+  params:
+  - name: severity
+    type: choice
+    values:
+    - critical
+    - high
+    - medium
+    - low
+    description: Critical, High, Medium, Low
+  - name: start_date
+    type: date
+  - name: end_date
+    type: date
+  folder: Cisco PSIRT openVuln API
+  connector: cisco_com
+  kind: http
+  request:
+    method: get
+    path: /security/advisories/oval/severity/{{severity}}/lastpublished
+    query:
+      endDate: "{{end_date}}"
+      startDate: "{{start_date}}"

@@ -1,0 +1,179 @@
+key: azure_com_operationalinsights_clusters
+name: azure.com:operationalinsights-Clusters
+version: "0.1.0"
+connectors:
+- name: azure_com_operationalinsights_clusters
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: clusters_list
+  name: Clusters_List
+  description: Gets the Log Analytics clusters in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/Clusters
+  connector: azure_com_operationalinsights_clusters
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.OperationalInsights/clusters
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: clusters_list_by_resource_group
+  name: Clusters_ListByResourceGroup
+  description: Gets Log Analytics clusters in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/Clusters
+  connector: azure_com_operationalinsights_clusters
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/clusters
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: clusters_get
+  name: Clusters_Get
+  description: Gets a Log Analytics cluster instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the Log Analytics cluster.
+  - name: cluster_name
+    type: text
+    description: Name of the Log Analytics Cluster.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/Clusters
+  connector: azure_com_operationalinsights_clusters
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: clusters_create_or_update
+  name: Clusters_CreateOrUpdate
+  description: Create or update a Log Analytics cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the Log Analytics cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Log Analytics cluster.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, identity, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/Clusters
+  connector: azure_com_operationalinsights_clusters
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: clusters_update
+  name: Clusters_Update
+  description: Updates a Log Analytics cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/Clusters
+  connector: azure_com_operationalinsights_clusters
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: clusters_delete
+  name: Clusters_Delete
+  description: Deletes a cluster instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The resource group name of the Log Analytics cluster.
+  - name: cluster_name
+    type: text
+    description: Name of the Log Analytics Cluster.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Log Analytics/Clusters
+  connector: azure_com_operationalinsights_clusters
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.OperationalInsights/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"

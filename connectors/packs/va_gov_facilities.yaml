@@ -1,0 +1,248 @@
+key: va_gov_facilities
+name: va.gov:facilities
+version: "0.1.0"
+connectors:
+- name: va_gov_facilities
+  kind: rest
+  host: sandbox-api.va.gov
+  port: 443
+  tls: true
+  rest:
+    base_path: /services/va_facilities/v0
+    auth: header
+    header_name: apikey
+queries:
+- key: get_facilities_by_location
+  name: Query facilities by location or IDs, with optional filters
+  description: >-
+    Query facilities by bounding box, latitude and longitude, state, visn, or zip
+    code. Bounding box is specified as four `bbox[]` parameters, long1, lat1, long2,
+    lat2. (Relative order is unimportant.)
+  params:
+  - name: ids
+    type: text
+    optional: true
+    description: >-
+      List of comma-separated facility IDs to retrieve in a single request. Can be
+      combined with lat and long parameters to retrieve facilities sorted by distance
+      from a location.
+  - name: zip
+    type: text
+    optional: true
+    description: >-
+      Zip code to search for facilities. More detailed zip codes can be passed in,
+      but only the first five digits are used to determine facilities to return.
+  - name: state
+    type: text
+    optional: true
+    description: >-
+      State in which to search for facilities. Except in rare cases, this is two
+      characters.
+  - name: lat
+    type: number
+    optional: true
+    description: >-
+      Latitude of point to search for facilities, in WGS84 coordinate reference
+      system.
+  - name: long
+    type: number
+    optional: true
+    description: >-
+      Longitude of point to search for facilities, in WGS84 coordinate reference
+      system.
+  - name: bbox
+    type: text
+    optional: true
+    description: >-
+      Bounding box (longitude, latitude, longitude, latitude) within which facilities
+      will be returned. (WGS84 coordinate reference system)
+  - name: visn
+    type: number
+    optional: true
+    description: VISN search of matching facilities.
+  - name: type
+    type: choice
+    values:
+    - health
+    - cemetery
+    - benefits
+    - vet_center
+    optional: true
+    description: Optional facility type search filter
+  - name: services
+    type: text
+    optional: true
+    description: Optional facility service search filter
+  - name: mobile
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optional facility mobile search filter
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: VA Facilities/facilities
+  connector: va_gov_facilities
+  kind: http
+  request:
+    method: get
+    path: /facilities
+    query:
+      "bbox[]": "{{bbox}}"
+      ids: "{{ids}}"
+      lat: "{{lat}}"
+      long: "{{long}}"
+      mobile: "{{mobile}}"
+      "services[]": "{{services}}"
+      state: "{{state}}"
+      type: "{{type}}"
+      visn: "{{visn}}"
+      zip: "{{zip}}"
+  records: /features
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_all_facilities
+  name: Bulk download information for all facilities
+  description: >-
+    Retrieve all available facilities in a single operation, formatted as either a
+    GeoJSON FeatureCollection or as a CSV. Due to the complexity of the facility
+    resource type, the CSV response contains a subset of available facility data -
+    specifically it omits the available services, patient satisfaction, and patient wait
+    time data.
+  folder: VA Facilities/facilities
+  connector: va_gov_facilities
+  kind: http
+  request:
+    method: get
+    path: /facilities/all
+  records: /features
+- key: get_facility_by_id
+  name: Retrieve a specific facility by ID
+  params:
+  - name: id
+    type: text
+    description: >-
+      Facility ID, in the form `<prefix>_<station>`, where prefix is one of "vha",
+      "vba", "nca", or "vc", for health facility, benefits, cemetery, or vet center,
+      respectively.
+  folder: VA Facilities/facilities
+  connector: va_gov_facilities
+  kind: http
+  request:
+    method: get
+    path: /facilities/{{id}}
+- key: get_facility_ids
+  name: Bulk download of all facility IDs
+  description: Retrieves all available facility IDs only
+  params:
+  - name: type
+    type: choice
+    values:
+    - health
+    - cemetery
+    - benefits
+    - vet_center
+    optional: true
+    description: Optional facility type search filter
+  folder: VA Facilities/facilities
+  connector: va_gov_facilities
+  kind: http
+  request:
+    method: get
+    path: /ids
+    query:
+      type: "{{type}}"
+  records: /data
+- key: get_nearby_facilities
+  name: >-
+    Retrieve all VA health facilities reachable by driving within the specified
+    time period
+  description: >-
+    Retrieve all VA health facilities that are located within a specified drive
+    time from a specified location based on address (`street_address`, `city`, `state`,
+    and `zip`) or coordinates (`lat` and `lng`). Optional filter parameters include
+    `drive_time` and `services[]`.
+  params:
+  - name: street_address
+    type: text
+    optional: true
+    description: Street address of the location from which drive time will be calculated.
+  - name: city
+    type: text
+    optional: true
+    description: City of the location from which drive time will be calculated.
+  - name: state
+    type: text
+    optional: true
+    description: >-
+      Two character state code of the location from which drive time will be
+      calculated.
+  - name: zip
+    type: text
+    optional: true
+    description: Zip code of the location from which drive time will be calculated.
+  - name: lat
+    type: number
+    optional: true
+    description: Latitude of the location from which drive time will be calculated.
+  - name: lng
+    type: number
+    optional: true
+    description: Longitude of the location from which drive time will be calculated.
+  - name: drive_time
+    type: choice
+    values:
+    - "10"
+    - "20"
+    - "30"
+    - "40"
+    - "50"
+    - "60"
+    - "70"
+    - "80"
+    - "90"
+    optional: true
+    description: >-
+      Filter to only include facilities that are within the specified number of drive
+      time minutes from the requested location.
+  - name: services
+    type: text
+    optional: true
+    description: Optional facility service search filter
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: VA Facilities/facilities
+  connector: va_gov_facilities
+  kind: http
+  request:
+    method: get
+    path: /nearby
+    query:
+      city: "{{city}}"
+      drive_time: "{{drive_time}}"
+      lat: "{{lat}}"
+      lng: "{{lng}}"
+      "services[]": "{{services}}"
+      state: "{{state}}"
+      street_address: "{{street_address}}"
+      zip: "{{zip}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"

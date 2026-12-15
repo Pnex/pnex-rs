@@ -1,0 +1,280 @@
+key: pdfgeneratorapi_com
+name: pdfgeneratorapi.com
+version: "0.1.0"
+connectors:
+- name: pdfgeneratorapi_com
+  kind: rest
+  host: us1.pdfgeneratorapi.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v3
+    auth: bearer
+queries:
+- key: get_templates
+  name: Get templates
+  description: Returns a list of templates available for the authenticated workspace
+  folder: PDF Generator API/Templates
+  connector: pdfgeneratorapi_com
+  kind: http
+  request:
+    method: get
+    path: /templates
+  records: /response
+- key: create_template
+  name: Create template
+  description: >-
+    Creates a new template. If template configuration is not specified in the
+    request body then an empty template is created. Template is placed to the workspace
+    specified in authentication params. Template configuration must be sent in the
+    request body.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: isDraft, layout, pages, tags."
+  folder: PDF Generator API/Templates
+  connector: pdfgeneratorapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates
+    body: "{{body}}"
+- key: merge_templates
+  name: Generate document (multiple templates)
+  description: >-
+    Allows to merge multiples template with data and returns base64 encoded
+    document or public URL to a document. NB! When the public URL option is used, the
+    document is stored for 30 days and automatically deleted.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: name
+    type: text
+    optional: true
+    description: Document name, returned in the meta data.
+  - name: format
+    type: choice
+    values:
+    - pdf
+    - html
+    - zip
+    - xlsx
+    optional: true
+    description: Document format. The zip option will return a ZIP file with PDF files.
+  - name: output
+    type: choice
+    values:
+    - base64
+    - url
+    - I
+    optional: true
+    description: >-
+      Response format. With the url option, the document is stored for 30 days and
+      automatically deleted.
+  folder: PDF Generator API/Documents
+  connector: pdfgeneratorapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/output
+    query:
+      format: "{{format}}"
+      name: "{{name}}"
+      output: "{{output}}"
+    body: "{{body}}"
+- key: get_template
+  name: Get template
+  description: Returns template configuration
+  params:
+  - name: template_id
+    type: integer
+    description: Template unique identifier
+  folder: PDF Generator API/Templates
+  connector: pdfgeneratorapi_com
+  kind: http
+  request:
+    method: get
+    path: /templates/templateId
+    query:
+      templateId: "{{template_id}}"
+- key: update_template
+  name: Update template
+  description: >-
+    Updates template configuration. The template configuration for pages and layout
+    must be complete as the entire configuration is replaced and not merged.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: isDraft, layout, pages, tags."
+  - name: template_id
+    type: integer
+    description: Template unique identifier
+  folder: PDF Generator API/Templates
+  connector: pdfgeneratorapi_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /templates/templateId
+    query:
+      templateId: "{{template_id}}"
+    body: "{{body}}"
+- key: delete_template
+  name: Delete template
+  description: Deletes the template from workspace
+  params:
+  - name: template_id
+    type: integer
+    description: Template unique identifier
+  folder: PDF Generator API/Templates
+  connector: pdfgeneratorapi_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /templates/templateId
+    query:
+      templateId: "{{template_id}}"
+- key: copy_template
+  name: Copy template
+  description: >-
+    Creates a copy of a template to the workspace specified in authentication
+    parameters.
+  params:
+  - name: template_id
+    type: integer
+    description: Template unique identifier
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      Name for the copied template. If name is not specified then the original name
+      is used.
+  folder: PDF Generator API/Templates
+  connector: pdfgeneratorapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/templateId/copy
+    query:
+      name: "{{name}}"
+      templateId: "{{template_id}}"
+- key: get_editor_url
+  name: Open editor
+  description: >-
+    Returns an unique URL which you can use to redirect your user to the editor
+    from your application or use the generated URL as iframe source to show the editor
+    within your application.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: template_id
+    type: integer
+    description: Template unique identifier
+  - name: language
+    type: choice
+    values:
+    - en
+    - et
+    - cs
+    - sk
+    - ru
+    optional: true
+    description: Specify the editor UI language. Defaults to organization editor language.
+  folder: PDF Generator API/Templates
+  connector: pdfgeneratorapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/templateId/editor
+    query:
+      language: "{{language}}"
+      templateId: "{{template_id}}"
+    body: "{{body}}"
+- key: merge_template
+  name: Generate document
+  description: >-
+    Merges template with data and returns base64 encoded document or a public URL
+    to a document. You can send json encoded data in request body or a public URL to
+    your json file as the data parameter. NB! When the public URL option is used, the
+    document is stored for 30 days and automatically deleted.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name."
+  - name: template_id
+    type: integer
+    description: Template unique identifier
+  - name: name
+    type: text
+    optional: true
+    description: Document name, returned in the meta data.
+  - name: format
+    type: choice
+    values:
+    - pdf
+    - html
+    - zip
+    - xlsx
+    optional: true
+    description: Document format. The zip option will return a ZIP file with PDF files.
+  - name: output
+    type: choice
+    values:
+    - base64
+    - url
+    - I
+    optional: true
+    description: >-
+      Response format. With the url option, the document is stored for 30 days and
+      automatically deleted.
+  folder: PDF Generator API/Documents
+  connector: pdfgeneratorapi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templates/templateId/output
+    query:
+      format: "{{format}}"
+      name: "{{name}}"
+      output: "{{output}}"
+      templateId: "{{template_id}}"
+    body: "{{body}}"
+- key: get_workspace
+  name: Get workspace
+  description: Returns workspace information
+  params:
+  - name: workspace_id
+    type: text
+    description: Workspace identifier
+  folder: PDF Generator API/Workspaces
+  connector: pdfgeneratorapi_com
+  kind: http
+  request:
+    method: get
+    path: /workspaces/workspaceId
+    query:
+      workspaceId: "{{workspace_id}}"
+- key: delete_workspace
+  name: Delete workspace
+  description: Deletes the workspace
+  params:
+  - name: workspace_id
+    type: text
+    description: Workspace identifier
+  folder: PDF Generator API/Workspaces
+  connector: pdfgeneratorapi_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /workspaces/workspaceId
+    query:
+      workspaceId: "{{workspace_id}}"

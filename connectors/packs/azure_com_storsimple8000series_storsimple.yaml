@@ -1,0 +1,2645 @@
+key: azure_com_storsimple8000series_storsimple
+name: azure.com:storsimple8000series-storsimple
+version: "0.1.0"
+connectors:
+- name: azure_com_storsimple8000series_storsimple
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: >-
+    Lists all of the available REST API operations of the Microsoft.StorSimple
+    provider
+  params:
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Operations
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.StorSimple/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: managers_list
+  name: Managers_List
+  description: Retrieves all the managers in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Managers
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.StorSimple/managers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: managers_list_by_resource_group
+  name: Managers_ListByResourceGroup
+  description: Retrieves all the managers in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Managers
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: managers_get
+  name: Managers_Get
+  description: Returns the properties of the specified manager name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Managers
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: managers_create_or_update
+  name: Managers_CreateOrUpdate
+  description: Creates or updates the manager.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: etag, id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Managers
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: managers_update
+  name: Managers_Update
+  description: Updates the StorSimple Manager.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Managers
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: managers_delete
+  name: Managers_Delete
+  description: Deletes the manager.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Managers
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: access_control_records_list_by_manager
+  name: AccessControlRecords_ListByManager
+  description: Retrieves all the access control records in a manager.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/AccessControlRecords
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/accessControlRecords
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: access_control_records_get
+  name: AccessControlRecords_Get
+  description: Returns the properties of the specified access control record name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: access_control_record_name
+    type: text
+    description: Name of access control record to be fetched.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/AccessControlRecords
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/accessControlRecords/{{access_control_record_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: access_control_records_create_or_update
+  name: AccessControlRecords_CreateOrUpdate
+  description: Creates or Updates an access control record.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: access_control_record_name
+    type: text
+    description: The name of the access control record.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, kind, name, type."
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/AccessControlRecords
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/accessControlRecords/{{access_control_record_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: access_control_records_delete
+  name: AccessControlRecords_Delete
+  description: Deletes the access control record.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: access_control_record_name
+    type: text
+    description: The name of the access control record to delete.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/AccessControlRecords
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/accessControlRecords/{{access_control_record_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: alerts_list_by_manager
+  name: Alerts_ListByManager
+  description: Retrieves all the alerts in a manager.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Alerts
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/alerts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: bandwidth_settings_list_by_manager
+  name: BandwidthSettings_ListByManager
+  description: Retrieves all the bandwidth setting in a manager.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/BandwidthSettings
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/bandwidthSettings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: bandwidth_settings_get
+  name: BandwidthSettings_Get
+  description: Returns the properties of the specified bandwidth setting name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: bandwidth_setting_name
+    type: text
+    description: The name of bandwidth setting to be fetched.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/BandwidthSettings
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/bandwidthSettings/{{bandwidth_setting_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: bandwidth_settings_create_or_update
+  name: BandwidthSettings_CreateOrUpdate
+  description: Creates or updates the bandwidth setting
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: bandwidth_setting_name
+    type: text
+    description: The bandwidth setting name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, kind, name, type."
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/BandwidthSettings
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/bandwidthSettings/{{bandwidth_setting_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: bandwidth_settings_delete
+  name: BandwidthSettings_Delete
+  description: Deletes the bandwidth setting
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: bandwidth_setting_name
+    type: text
+    description: The name of the bandwidth setting.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/BandwidthSettings
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/bandwidthSettings/{{bandwidth_setting_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: alerts_clear
+  name: Alerts_Clear
+  description: Clear the alerts.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: body
+    type: json
+    description: "JSON body. Required: alerts. Optional: resolutionMessage."
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Alerts
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/clearAlerts
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: cloud_appliances_list_supported_configurations
+  name: CloudAppliances_ListSupportedConfigurations
+  description: Lists supported cloud appliance models and supported configurations.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/CloudAppliances
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/cloudApplianceConfigurations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: devices_configure
+  name: Devices_Configure
+  description: Complete minimal setup before using the device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, kind, name, type."
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Devices
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/configureDevice
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: devices_list_by_manager
+  name: Devices_ListByManager
+  description: Returns the list of devices for the specified manager.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Devices
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: devices_get
+  name: Devices_Get
+  description: Returns the properties of the specified device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Devices
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: devices_update
+  name: Devices_Update
+  description: Patches the device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: properties
+    type: json
+    description: The properties of the device patch.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Devices
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: devices_delete
+  name: Devices_Delete
+  description: Deletes the device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Devices
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: device_settings_get_alert_settings
+  name: DeviceSettings_GetAlertSettings
+  description: Gets the alert settings of the specified device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/DeviceSettings
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/alertSettings/default
+    query:
+      api-version: "{{api_version}}"
+- key: device_settings_create_or_update_alert_settings
+  name: DeviceSettings_CreateOrUpdateAlertSettings
+  description: Creates or updates the alert settings of the specified device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, kind, name, type."
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/DeviceSettings
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/alertSettings/default
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: devices_authorize_for_service_encryption_key_rollover
+  name: Devices_AuthorizeForServiceEncryptionKeyRollover
+  description: Authorizes the specified device for service data encryption key rollover.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Devices
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/authorizeForServiceEncryptionKeyRollover
+    query:
+      api-version: "{{api_version}}"
+- key: backup_policies_list_by_device
+  name: BackupPolicies_ListByDevice
+  description: Gets all the backup policies in a device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/BackupPolicies
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/backupPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: backup_policies_get
+  name: BackupPolicies_Get
+  description: Gets the properties of the specified backup policy name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: backup_policy_name
+    type: text
+    description: The name of backup policy to be fetched.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/BackupPolicies
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/backupPolicies/{{backup_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: backup_policies_create_or_update
+  name: BackupPolicies_CreateOrUpdate
+  description: Creates or updates the backup policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: backup_policy_name
+    type: text
+    description: The name of the backup policy to be created/updated.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, kind, name, type."
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/BackupPolicies
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/backupPolicies/{{backup_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: backup_policies_delete
+  name: BackupPolicies_Delete
+  description: Deletes the backup policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: backup_policy_name
+    type: text
+    description: The name of the backup policy.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/BackupPolicies
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/backupPolicies/{{backup_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: backup_policies_backup_now
+  name: BackupPolicies_BackupNow
+  description: Backup the backup policy now.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: backup_policy_name
+    type: text
+    description: The backup policy name.
+  - name: backup_type
+    type: text
+    description: The backup Type. This can be cloudSnapshot or localSnapshot.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/BackupPolicies
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/backupPolicies/{{backup_policy_name}}/backup
+    query:
+      api-version: "{{api_version}}"
+      backupType: "{{backup_type}}"
+- key: backup_schedules_list_by_backup_policy
+  name: BackupSchedules_ListByBackupPolicy
+  description: Gets all the backup schedules in a backup policy.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: backup_policy_name
+    type: text
+    description: The backup policy name.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/BackupSchedules
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/backupPolicies/{{backup_policy_name}}/schedules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: backup_schedules_get
+  name: BackupSchedules_Get
+  description: Gets the properties of the specified backup schedule name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: backup_policy_name
+    type: text
+    description: The backup policy name.
+  - name: backup_schedule_name
+    type: text
+    description: The name of the backup schedule to be fetched
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/BackupSchedules
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/backupPolicies/{{backup_policy_name}}/schedules/{{backup_schedule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: backup_schedules_create_or_update
+  name: BackupSchedules_CreateOrUpdate
+  description: Creates or updates the backup schedule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: backup_policy_name
+    type: text
+    description: The backup policy name.
+  - name: backup_schedule_name
+    type: text
+    description: The backup schedule name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, kind, name, type."
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/BackupSchedules
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/backupPolicies/{{backup_policy_name}}/schedules/{{backup_schedule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: backup_schedules_delete
+  name: BackupSchedules_Delete
+  description: Deletes the backup schedule.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: backup_policy_name
+    type: text
+    description: The backup policy name.
+  - name: backup_schedule_name
+    type: text
+    description: The name the backup schedule.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/BackupSchedules
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/backupPolicies/{{backup_policy_name}}/schedules/{{backup_schedule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: backups_list_by_device
+  name: Backups_ListByDevice
+  description: Retrieves all the backups in a device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Backups
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/backups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: backups_delete
+  name: Backups_Delete
+  description: Deletes the backup.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: backup_name
+    type: text
+    description: The backup name.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Backups
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/backups/{{backup_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: backups_clone
+  name: Backups_Clone
+  description: Clones the backup element as a new volume.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: backup_name
+    type: text
+    description: The backup name.
+  - name: backup_element_name
+    type: text
+    description: The backup element name.
+  - name: backup_element
+    type: json
+    description: The backup element.
+  - name: target_access_control_record_ids
+    type: json
+    description: >-
+      The list of path IDs of the access control records to be associated to the new
+      cloned volume.
+  - name: target_device_id
+    type: text
+    description: The path ID of the device which will act as the clone target.
+  - name: target_volume_name
+    type: text
+    description: >-
+      The name of the new volume which will be created and the backup will be cloned
+      into.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Backups
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/backups/{{backup_name}}/elements/{{backup_element_name}}/clone
+    query:
+      api-version: "{{api_version}}"
+    body:
+      backupElement: "{{backup_element}}"
+      targetAccessControlRecordIds: "{{target_access_control_record_ids}}"
+      targetDeviceId: "{{target_device_id}}"
+      targetVolumeName: "{{target_volume_name}}"
+- key: backups_restore
+  name: Backups_Restore
+  description: Restores the backup on the device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: backup_name
+    type: text
+    description: The backupSet name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Backups
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/backups/{{backup_name}}/restore
+    query:
+      api-version: "{{api_version}}"
+- key: devices_deactivate
+  name: Devices_Deactivate
+  description: Deactivates the device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Devices
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/deactivate
+    query:
+      api-version: "{{api_version}}"
+- key: hardware_component_groups_list_by_device
+  name: HardwareComponentGroups_ListByDevice
+  description: Lists the hardware component groups at device-level.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/HardwareComponentGroups
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/hardwareComponentGroups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: hardware_component_groups_change_controller_power_state
+  name: HardwareComponentGroups_ChangeControllerPowerState
+  description: Changes the power state of the controller.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: hardware_component_group_name
+    type: text
+    description: The hardware component group name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, kind, name, type."
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/HardwareComponentGroups
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/hardwareComponentGroups/{{hardware_component_group_name}}/changeControllerPowerState
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: devices_install_updates
+  name: Devices_InstallUpdates
+  description: Downloads and installs the updates on the device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Devices
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/installUpdates
+    query:
+      api-version: "{{api_version}}"
+- key: jobs_list_by_device
+  name: Jobs_ListByDevice
+  description: >-
+    Gets all the jobs for specified device. With optional OData query parameters, a
+    filtered set of jobs is returned.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Jobs
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/jobs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: jobs_get
+  name: Jobs_Get
+  description: Gets the details of the specified job name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: job_name
+    type: text
+    description: The job Name.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Jobs
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/jobs/{{job_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: jobs_cancel
+  name: Jobs_Cancel
+  description: Cancels a job on the device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: job_name
+    type: text
+    description: The jobName.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Jobs
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/jobs/{{job_name}}/cancel
+    query:
+      api-version: "{{api_version}}"
+- key: devices_list_failover_sets
+  name: Devices_ListFailoverSets
+  description: >-
+    Returns all failover sets for a given device and their eligibility for
+    participating in a failover. A failover set refers to a set of volume containers that
+    need to be failed-over as a single unit to maintain data integrity.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Devices
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/listFailoverSets
+    query:
+      api-version: "{{api_version}}"
+- key: devices_list_metric_definition
+  name: Devices_ListMetricDefinition
+  description: Gets the metric definitions for the specified device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Devices
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/metricsDefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: device_settings_get_network_settings
+  name: DeviceSettings_GetNetworkSettings
+  description: Gets the network settings of the specified device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/DeviceSettings
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/networkSettings/default
+    query:
+      api-version: "{{api_version}}"
+- key: device_settings_update_network_settings
+  name: DeviceSettings_UpdateNetworkSettings
+  description: Updates the network settings on the specified device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: properties
+    type: json
+    description: The properties of the network settings patch.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/DeviceSettings
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/networkSettings/default
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: managers_get_device_public_encryption_key
+  name: Managers_GetDevicePublicEncryptionKey
+  description: Returns the public encryption key of the device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Managers
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/publicEncryptionKey
+    query:
+      api-version: "{{api_version}}"
+- key: devices_scan_for_updates
+  name: Devices_ScanForUpdates
+  description: Scans for updates on the device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Devices
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/scanForUpdates
+    query:
+      api-version: "{{api_version}}"
+- key: device_settings_get_security_settings
+  name: DeviceSettings_GetSecuritySettings
+  description: Returns the Security properties of the specified device name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/DeviceSettings
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/securitySettings/default
+    query:
+      api-version: "{{api_version}}"
+- key: device_settings_update_security_settings
+  name: DeviceSettings_UpdateSecuritySettings
+  description: Patch Security properties of the specified device name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: properties
+    type: json
+    description: The properties of the security settings patch.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/DeviceSettings
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/securitySettings/default
+    query:
+      api-version: "{{api_version}}"
+    body:
+      properties: "{{properties}}"
+- key: device_settings_sync_remotemanagement_certificate
+  name: DeviceSettings_SyncRemotemanagementCertificate
+  description: sync Remote management Certificate between appliance and Service
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/DeviceSettings
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/securitySettings/default/syncRemoteManagementCertificate
+    query:
+      api-version: "{{api_version}}"
+- key: alerts_send_test_email
+  name: Alerts_SendTestEmail
+  description: Sends a test alert email.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: email_list
+    type: json
+    description: The list of email IDs to send the test alert email
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Alerts
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/sendTestAlertEmail
+    query:
+      api-version: "{{api_version}}"
+    body:
+      emailList: "{{email_list}}"
+- key: device_settings_get_time_settings
+  name: DeviceSettings_GetTimeSettings
+  description: Gets the time settings of the specified device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/DeviceSettings
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/timeSettings/default
+    query:
+      api-version: "{{api_version}}"
+- key: device_settings_create_or_update_time_settings
+  name: DeviceSettings_CreateOrUpdateTimeSettings
+  description: Creates or updates the time settings of the specified device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, kind, name, type."
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/DeviceSettings
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/timeSettings/default
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: devices_get_update_summary
+  name: Devices_GetUpdateSummary
+  description: Returns the update summary of the specified device name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Devices
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/updateSummary/default
+    query:
+      api-version: "{{api_version}}"
+- key: volume_containers_list_by_device
+  name: VolumeContainers_ListByDevice
+  description: Gets all the volume containers in a device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/VolumeContainers
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/volumeContainers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: volume_containers_get
+  name: VolumeContainers_Get
+  description: Gets the properties of the specified volume container name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: volume_container_name
+    type: text
+    description: The name of the volume container.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/VolumeContainers
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/volumeContainers/{{volume_container_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: volume_containers_create_or_update
+  name: VolumeContainers_CreateOrUpdate
+  description: Creates or updates the volume container.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: volume_container_name
+    type: text
+    description: The name of the volume container.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, kind, name, type."
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/VolumeContainers
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/volumeContainers/{{volume_container_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: volume_containers_delete
+  name: VolumeContainers_Delete
+  description: Deletes the volume container.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: volume_container_name
+    type: text
+    description: The name of the volume container.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/VolumeContainers
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/volumeContainers/{{volume_container_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: volume_containers_list_metric_definition
+  name: VolumeContainers_ListMetricDefinition
+  description: Gets the metric definitions for the specified volume container.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: volume_container_name
+    type: text
+    description: The volume container name.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/VolumeContainers
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/volumeContainers/{{volume_container_name}}/metricsDefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: volumes_list_by_volume_container
+  name: Volumes_ListByVolumeContainer
+  description: Retrieves all the volumes in a volume container.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: volume_container_name
+    type: text
+    description: The volume container name.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Volumes
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/volumeContainers/{{volume_container_name}}/volumes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: volumes_get
+  name: Volumes_Get
+  description: Returns the properties of the specified volume name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: volume_container_name
+    type: text
+    description: The volume container name.
+  - name: volume_name
+    type: text
+    description: The volume name.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Volumes
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/volumeContainers/{{volume_container_name}}/volumes/{{volume_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: volumes_create_or_update
+  name: Volumes_CreateOrUpdate
+  description: Creates or updates the volume.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: volume_container_name
+    type: text
+    description: The volume container name.
+  - name: volume_name
+    type: text
+    description: The volume name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, kind, name, type."
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Volumes
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/volumeContainers/{{volume_container_name}}/volumes/{{volume_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: volumes_delete
+  name: Volumes_Delete
+  description: Deletes the volume.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: volume_container_name
+    type: text
+    description: The volume container name.
+  - name: volume_name
+    type: text
+    description: The volume name.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Volumes
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/volumeContainers/{{volume_container_name}}/volumes/{{volume_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: volumes_list_metric_definition
+  name: Volumes_ListMetricDefinition
+  description: Gets the metric definitions for the specified volume.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: volume_container_name
+    type: text
+    description: The volume container name.
+  - name: volume_name
+    type: text
+    description: The volume name.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Volumes
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/volumeContainers/{{volume_container_name}}/volumes/{{volume_name}}/metricsDefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: volumes_list_by_device
+  name: Volumes_ListByDevice
+  description: Retrieves all the volumes in a device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: device_name
+    type: text
+    description: The device name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Volumes
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{device_name}}/volumes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: devices_failover
+  name: Devices_Failover
+  description: >-
+    Failovers a set of volume containers from a specified source device to a target
+    device.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: source_device_name
+    type: text
+    description: The source device name on which failover is performed.
+  - name: body
+    type: json
+    description: "JSON body. Optional: targetDeviceId, volumeContainers."
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Devices
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{source_device_name}}/failover
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: devices_list_failover_targets
+  name: Devices_ListFailoverTargets
+  description: >-
+    Given a list of volume containers to be failed over from a source device, this
+    method returns the eligibility result, as a failover target, for all devices
+    under that resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: source_device_name
+    type: text
+    description: The source device name on which failover is performed.
+  - name: body
+    type: json
+    description: "JSON body. Optional: volumeContainers."
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Devices
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/devices/{{source_device_name}}/listFailoverTargets
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: managers_get_encryption_settings
+  name: Managers_GetEncryptionSettings
+  description: Returns the encryption settings of the manager.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Managers
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/encryptionSettings/default
+    query:
+      api-version: "{{api_version}}"
+- key: managers_get_extended_info
+  name: Managers_GetExtendedInfo
+  description: Returns the extended information of the specified manager name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Managers
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/extendedInformation/vaultExtendedInfo
+    query:
+      api-version: "{{api_version}}"
+- key: managers_create_extended_info
+  name: Managers_CreateExtendedInfo
+  description: Creates the extended info of the manager.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, kind, name, properties, type."
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Managers
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/extendedInformation/vaultExtendedInfo
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: managers_delete_extended_info
+  name: Managers_DeleteExtendedInfo
+  description: Deletes the extended info of the manager.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Managers
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/extendedInformation/vaultExtendedInfo
+    query:
+      api-version: "{{api_version}}"
+- key: managers_list_feature_support_status
+  name: Managers_ListFeatureSupportStatus
+  description: Lists the features and their support status
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Managers
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/features
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: jobs_list_by_manager
+  name: Jobs_ListByManager
+  description: >-
+    Gets all the jobs for the specified manager. With optional OData query
+    parameters, a filtered set of jobs is returned.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Jobs
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/jobs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: managers_get_activation_key
+  name: Managers_GetActivationKey
+  description: Returns the activation key of the manager.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Managers
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/listActivationKey
+    query:
+      api-version: "{{api_version}}"
+- key: managers_get_public_encryption_key
+  name: Managers_GetPublicEncryptionKey
+  description: Returns the symmetric encrypted public encryption key of the manager.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Managers
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/listPublicEncryptionKey
+    query:
+      api-version: "{{api_version}}"
+- key: managers_list_metric_definition
+  name: Managers_ListMetricDefinition
+  description: Gets the metric definitions for the specified manager.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Managers
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/metricsDefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: cloud_appliances_provision
+  name: CloudAppliances_Provision
+  description: Provisions cloud appliance.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: body
+    type: json
+    description: "JSON body. Required: name, vnetRegion. Optional: isVnetDnsConfigured, isVnetExpressConfigured, modelNumber, storageAccountName, storageAccountType, subnetName, vmImageName, vmType, vnetName."
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/CloudAppliances
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/provisionCloudAppliance
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: managers_regenerate_activation_key
+  name: Managers_RegenerateActivationKey
+  description: Re-generates and returns the activation key of the manager.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/Managers
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/regenerateActivationKey
+    query:
+      api-version: "{{api_version}}"
+- key: storage_account_credentials_list_by_manager
+  name: StorageAccountCredentials_ListByManager
+  description: Gets all the storage account credentials in a manager.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/StorageAccountCredentials
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/storageAccountCredentials
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: storage_account_credentials_get
+  name: StorageAccountCredentials_Get
+  description: Gets the properties of the specified storage account credential name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: storage_account_credential_name
+    type: text
+    description: The name of storage account credential to be fetched.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/StorageAccountCredentials
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/storageAccountCredentials/{{storage_account_credential_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: storage_account_credentials_create_or_update
+  name: StorageAccountCredentials_CreateOrUpdate
+  description: Creates or updates the storage account credential.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: storage_account_credential_name
+    type: text
+    description: The storage account credential name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, kind, name, type."
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/StorageAccountCredentials
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/storageAccountCredentials/{{storage_account_credential_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: storage_account_credentials_delete
+  name: StorageAccountCredentials_Delete
+  description: Deletes the storage account credential.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id
+  - name: resource_group_name
+    type: text
+    description: The resource group name
+  - name: manager_name
+    type: text
+    description: The manager name
+  - name: storage_account_credential_name
+    type: text
+    description: The name of the storage account credential.
+  - name: api_version
+    type: text
+    description: The api version
+  folder: StorSimple8000SeriesManagementClient/StorageAccountCredentials
+  connector: azure_com_storsimple8000series_storsimple
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.StorSimple/managers/{{manager_name}}/storageAccountCredentials/{{storage_account_credential_name}}
+    query:
+      api-version: "{{api_version}}"

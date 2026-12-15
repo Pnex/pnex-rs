@@ -1,0 +1,448 @@
+key: amazonaws_com_iotevents
+name: amazonaws.com:iotevents
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_iotevents
+  kind: rest
+  host: iotevents.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_alarm_models
+  name: ListAlarmModels
+  description: >-
+    Lists the alarm models that you created. The operation returns only the
+    metadata associated with each alarm model.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: The token that you can use to return the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  request:
+    method: get
+    path: /alarm-models
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_alarm_model
+  name: CreateAlarmModel
+  description: >-
+    Creates an alarm model to monitor an AWS IoT Events input attribute. You can
+    use the alarm to get notified when the value is outside a specified range. For more
+    information, see <a
+    href="https://docs.aws.amazon.com/iotevents/latest/developerguide/create-alarms.html">Create an alarm model</a> in the <i>AWS IoT Events
+    Developer Guide</i>.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: alarmModelName, alarmRule, roleArn. Optional: alarmCapabilities, alarmEventActions, alarmModelDescription, alarmNotification, key, severity, tags."
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /alarm-models
+    body: "{{body}}"
+- key: describe_alarm_model
+  name: DescribeAlarmModel
+  description: >-
+    Retrieves information about an alarm model. If you don't specify a value for
+    the <code>alarmModelVersion</code> parameter, the latest version is returned.
+  params:
+  - name: alarm_model_name
+    type: text
+    description: The name of the alarm model.
+  - name: version
+    type: text
+    optional: true
+    description: The version of the alarm model.
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  request:
+    method: get
+    path: /alarm-models/{{alarm_model_name}}
+    query:
+      version: "{{version}}"
+- key: update_alarm_model
+  name: UpdateAlarmModel
+  description: >-
+    Updates an alarm model. Any alarms that were created based on the previous
+    version are deleted and then created again as new data arrives.
+  params:
+  - name: alarm_model_name
+    type: text
+    description: The name of the alarm model.
+  - name: body
+    type: json
+    description: "JSON body. Required: alarmRule, roleArn. Optional: alarmCapabilities, alarmEventActions, alarmModelDescription, alarmNotification, severity."
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /alarm-models/{{alarm_model_name}}
+    body: "{{body}}"
+- key: delete_alarm_model
+  name: DeleteAlarmModel
+  description: >-
+    Deletes an alarm model. Any alarm instances that were created based on this
+    alarm model are also deleted. This action can't be undone.
+  params:
+  - name: alarm_model_name
+    type: text
+    description: The name of the alarm model.
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /alarm-models/{{alarm_model_name}}
+- key: list_alarm_model_versions
+  name: ListAlarmModelVersions
+  description: >-
+    Lists all the versions of an alarm model. The operation returns only the
+    metadata associated with each alarm model version.
+  params:
+  - name: alarm_model_name
+    type: text
+    description: The name of the alarm model.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token that you can use to return the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  request:
+    method: get
+    path: /alarm-models/{{alarm_model_name}}/versions
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: start_detector_model_analysis
+  name: StartDetectorModelAnalysis
+  description: >-
+    Performs an analysis of your detector model. For more information, see <a
+    href="https://docs.aws.amazon.com/iotevents/latest/developerguide/iotevents-analyze-api.html">Troubleshooting a detector model</a> in the <i>AWS IoT Events Developer Guide</i>.
+  params:
+  - name: detector_model_definition
+    type: json
+    description: Information that defines how a detector operates.
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /analysis/detector-models/
+    body:
+      detectorModelDefinition: "{{detector_model_definition}}"
+- key: describe_detector_model_analysis
+  name: DescribeDetectorModelAnalysis
+  description: >-
+    <p>Retrieves runtime information about a detector model analysis.</p> <note>
+    <p>After AWS IoT Events starts analyzing your detector model, you have up to 24
+    hours to retrieve the analysis results.</p> </note>
+  params:
+  - name: analysis_id
+    type: text
+    description: The ID of the analysis result that you want to retrieve.
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  request:
+    method: get
+    path: /analysis/detector-models/{{analysis_id}}
+- key: get_detector_model_analysis_results
+  name: GetDetectorModelAnalysisResults
+  description: >-
+    <p>Retrieves one or more analysis results of the detector model.</p> <note>
+    <p>After AWS IoT Events starts analyzing your detector model, you have up to 24
+    hours to retrieve the analysis results.</p> </note>
+  params:
+  - name: analysis_id
+    type: text
+    description: The ID of the analysis result that you want to retrieve.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token that you can use to return the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  request:
+    method: get
+    path: /analysis/detector-models/{{analysis_id}}/results
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: list_detector_models
+  name: ListDetectorModels
+  description: >-
+    Lists the detector models you have created. Only the metadata associated with
+    each detector model is returned.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: The token that you can use to return the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  request:
+    method: get
+    path: /detector-models
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_detector_model
+  name: CreateDetectorModel
+  description: Creates a detector model.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: detectorModelDefinition, detectorModelName, roleArn. Optional: detectorModelDescription, evaluationMethod, key, tags."
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector-models
+    body: "{{body}}"
+- key: describe_detector_model
+  name: DescribeDetectorModel
+  description: >-
+    Describes a detector model. If the <code>version</code> parameter is not
+    specified, information about the latest version is returned.
+  params:
+  - name: detector_model_name
+    type: text
+    description: The name of the detector model.
+  - name: version
+    type: text
+    optional: true
+    description: The version of the detector model.
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  request:
+    method: get
+    path: /detector-models/{{detector_model_name}}
+    query:
+      version: "{{version}}"
+- key: update_detector_model
+  name: UpdateDetectorModel
+  description: >-
+    Updates a detector model. Detectors (instances) spawned by the previous version
+    are deleted and then re-created as new inputs arrive.
+  params:
+  - name: detector_model_name
+    type: text
+    description: The name of the detector model that is updated.
+  - name: body
+    type: json
+    description: "JSON body. Required: detectorModelDefinition, roleArn. Optional: detectorModelDescription, evaluationMethod."
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /detector-models/{{detector_model_name}}
+    body: "{{body}}"
+- key: delete_detector_model
+  name: DeleteDetectorModel
+  description: >-
+    Deletes a detector model. Any active instances of the detector model are also
+    deleted.
+  params:
+  - name: detector_model_name
+    type: text
+    description: The name of the detector model to be deleted.
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /detector-models/{{detector_model_name}}
+- key: list_detector_model_versions
+  name: ListDetectorModelVersions
+  description: >-
+    Lists all the versions of a detector model. Only the metadata associated with
+    each detector model version is returned.
+  params:
+  - name: detector_model_name
+    type: text
+    description: The name of the detector model whose versions are returned.
+  - name: next_token
+    type: text
+    optional: true
+    description: The token that you can use to return the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  request:
+    method: get
+    path: /detector-models/{{detector_model_name}}/versions
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: list_input_routings
+  name: ListInputRoutings
+  description: Lists one or more input routings.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: inputIdentifier. Optional: maxResults, nextToken."
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /input-routings
+    body: "{{body}}"
+- key: list_inputs
+  name: ListInputs
+  description: Lists the inputs you have created.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: The token that you can use to return the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned per request.
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  request:
+    method: get
+    path: /inputs
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_input
+  name: CreateInput
+  description: Creates an input.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: inputDefinition, inputName. Optional: inputDescription, tags."
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inputs
+    body: "{{body}}"
+- key: describe_input
+  name: DescribeInput
+  description: Describes an input.
+  params:
+  - name: input_name
+    type: text
+    description: The name of the input.
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  request:
+    method: get
+    path: /inputs/{{input_name}}
+- key: update_input
+  name: UpdateInput
+  description: Updates an input.
+  params:
+  - name: input_name
+    type: text
+    description: The name of the input you want to update.
+  - name: body
+    type: json
+    description: "JSON body. Required: inputDefinition. Optional: inputDescription."
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /inputs/{{input_name}}
+    body: "{{body}}"
+- key: delete_input
+  name: DeleteInput
+  description: Deletes an input.
+  params:
+  - name: input_name
+    type: text
+    description: The name of the input to delete.
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /inputs/{{input_name}}
+- key: describe_logging_options
+  name: DescribeLoggingOptions
+  description: Retrieves the current settings of the AWS IoT Events logging options.
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  request:
+    method: get
+    path: /logging
+- key: put_logging_options
+  name: PutLoggingOptions
+  description: >-
+    <p>Sets or updates the AWS IoT Events logging options.</p> <p>If you update the
+    value of any <code>loggingOptions</code> field, it takes up to one minute for
+    the change to take effect. If you change the policy attached to the role you
+    specified in the <code>roleArn</code> field (for example, to correct an invalid
+    policy), it takes up to five minutes for that change to take effect.</p>
+  params:
+  - name: logging_options
+    type: json
+    description: The values of the AWS IoT Events logging options.
+  folder: AWS IoT Events
+  connector: amazonaws_com_iotevents
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /logging
+    body:
+      loggingOptions: "{{logging_options}}"

@@ -1,0 +1,967 @@
+key: ritc_io
+name: ritc.io
+version: "0.1.0"
+connectors:
+- name: ritc_io
+  kind: rest
+  host: api.ritc.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_actions
+  name: listActions
+  description: List actions
+  folder: Ritc/Actions
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /actions
+- key: add_action
+  name: addAction
+  description: Create a new action
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: channelId, functionId, name. Optional: codes, desc, parameters."
+  folder: Ritc/Actions
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /actions
+    body: "{{body}}"
+- key: get_action
+  name: getAction
+  description: Get an action
+  params:
+  - name: action_id
+    type: text
+    description: Id of action_id
+  folder: Ritc/Actions
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /actions/{{action_id}}
+- key: update_action
+  name: updateAction
+  description: Update information about a specific action
+  params:
+  - name: action_id
+    type: text
+    description: Id of user
+  - name: body
+    type: json
+    description: "JSON body. Required: channelId, functionId, name. Optional: codes, desc, parameters."
+  folder: Ritc/Actions
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /actions/{{action_id}}
+    body: "{{body}}"
+- key: remove_action
+  name: removeAction
+  description: Delete an action
+  params:
+  - name: action_id
+    type: text
+    description: Id of action
+  folder: Ritc/Actions
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /actions/{{action_id}}
+- key: admin
+  name: admin
+  description: Ping the server
+  folder: Ritc/admin
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /admin
+- key: log_in_ritc
+  name: logInRitc
+  description: Log a message
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Ritc/admin
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /admin/log
+    body: "{{body}}"
+- key: ping_ritc
+  name: pingRitc
+  description: Ping the server
+  folder: Ritc/admin
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /admin/ping
+- key: list_apps
+  name: listApps
+  description: Get apps information
+  folder: Ritc/Apps
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /apps
+- key: add_app
+  name: addApp
+  description: Create a new app
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: desc, name."
+  folder: Ritc/Apps
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps
+    body: "{{body}}"
+- key: list_app_channels
+  name: listAppChannels
+  description: Get app channels
+  folder: Ritc/Apps
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /apps/channels/users
+- key: list_app_channel_users
+  name: listAppChannelUsers
+  description: Get users of a specified channel
+  params:
+  - name: channel_id
+    type: text
+    description: Id of Channel
+  folder: Ritc/Apps
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /apps/channels/{{channel_id}}/users
+- key: get_app_channel_user
+  name: getAppChannelUser
+  description: Get user of a specified channel
+  params:
+  - name: channel_id
+    type: text
+    description: Id of Channel
+  - name: user_id
+    type: text
+    description: Id of User
+  folder: Ritc/Apps
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /apps/channels/{{channel_id}}/users/{{user_id}}
+- key: add_app_channel_user
+  name: addAppChannelUser
+  description: Create user channel
+  params:
+  - name: channel_id
+    type: text
+    description: Id of Channel
+  - name: user_id
+    type: text
+    description: Id of User
+  folder: Ritc/Apps
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/channels/{{channel_id}}/users/{{user_id}}
+- key: list_channel_external_credentials
+  name: listChannelExternalCredentials
+  description: Get external credentials
+  folder: Ritc/Apps
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /apps/ext/api/credentials
+- key: add_channel_external_credentials
+  name: addChannelExternalCredentials
+  description: Create new external credentials
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: authType, channel_id, credentials, name."
+  folder: Ritc/Apps
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/ext/api/credentials
+    body: "{{body}}"
+- key: get_channel_external_credentials
+  name: getChannelExternalCredentials
+  description: Get credentials for a channel in an app
+  params:
+  - name: channel_id
+    type: text
+    description: Id of Channel
+  folder: Ritc/Apps
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /apps/ext/api/credentials/{{channel_id}}
+- key: update_channel_external_credentials
+  name: updateChannelExternalCredentials
+  description: Update credentials for a channel
+  params:
+  - name: channel_id
+    type: text
+    description: Id of Channel
+  - name: body
+    type: json
+    description: "JSON body. Optional: authType, channel_id, credentials, name."
+  folder: Ritc/Apps
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /apps/ext/api/credentials/{{channel_id}}
+    body: "{{body}}"
+- key: remove_channel_external_credentials
+  name: removeChannelExternalCredentials
+  description: Delete credentials for a channel
+  params:
+  - name: channel_id
+    type: text
+    description: Id of Channel
+  folder: Ritc/Apps
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/ext/api/credentials/{{channel_id}}
+- key: run_rule_group
+  name: runRuleGroup
+  description: Run specified rule group in the app
+  params:
+  - name: rule_id_list
+    type: text
+    description: Ids of rules in the group, separated by commas, no spaces
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: break_when_rule_fires
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Do not continue with remaining rules after a rule fires
+  folder: Ritc/Apps
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/rulegroup/run/{{rule_id_list}}
+    query:
+      break_when_rule_fires: "{{break_when_rule_fires}}"
+    body: "{{body}}"
+- key: run_app
+  name: runApp
+  description: Run active app rules
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: break_when_rule_fires
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Do not continue with remaining rules after a rule fires
+  folder: Ritc/Apps
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apps/rules/run
+    query:
+      break_when_rule_fires: "{{break_when_rule_fires}}"
+    body: "{{body}}"
+- key: get_app
+  name: getApp
+  description: Get app information
+  params:
+  - name: app_id
+    type: text
+    description: Id of App
+  folder: Ritc/Apps
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /apps/{{app_id}}
+- key: update_app
+  name: updateApp
+  description: Update an app
+  params:
+  - name: app_id
+    type: text
+    description: Id of app
+  - name: body
+    type: json
+    description: "JSON body. Optional: desc, name."
+  folder: Ritc/Apps
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /apps/{{app_id}}
+    body: "{{body}}"
+- key: remove_app
+  name: removeApp
+  description: Delete an app
+  params:
+  - name: app_id
+    type: text
+    description: Id of App
+  folder: Ritc/Apps
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /apps/{{app_id}}
+- key: list_channels
+  name: listChannels
+  description: Retrieve Channels
+  folder: Ritc/Channels
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /channels
+- key: add_channel
+  name: addChannel
+  description: Create a channel
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, functions, id, name, type."
+  folder: Ritc/Channels
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels
+    body: "{{body}}"
+- key: list_anonymous_channels
+  name: listAnonymousChannels
+  description: Retrieve Channels anonymously
+  folder: Ritc/Channels
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /channels/anonymous
+- key: get_channel
+  name: getChannel
+  description: Get channel information
+  params:
+  - name: channel_id
+    type: text
+    description: Id of Channel
+  folder: Ritc/Channels
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}
+- key: update_channel
+  name: updateChannel
+  description: Update a channel
+  params:
+  - name: channel_id
+    type: text
+    description: Id of Channel
+  - name: body
+    type: json
+    description: "JSON body. Optional: actionIds, description, name, status, triggerIds."
+  folder: Ritc/Channels
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /channels/{{channel_id}}
+    body: "{{body}}"
+- key: remove_channel
+  name: removeChannel
+  description: Delete a channel
+  params:
+  - name: channel_id
+    type: text
+    description: Id of Channel
+  folder: Ritc/Channels
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /channels/{{channel_id}}
+- key: list_channel_functions
+  name: listChannelFunctions
+  description: Retrieve Channel Functions
+  params:
+  - name: channel_id
+    type: text
+    description: Id of Channel
+  folder: Ritc/Channels
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}/functions
+- key: add_channel_function
+  name: addChannelFunction
+  description: Create a channel function
+  params:
+  - name: channel_id
+    type: text
+    description: Id of Channel
+  - name: body
+    type: json
+    description: "JSON body. Optional: apiType, desc, endpoint, httpMethod, name, requestParameters, responseFormat, type."
+  folder: Ritc/Channels
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channels/{{channel_id}}/functions
+    body: "{{body}}"
+- key: get_channel_function
+  name: getChannelFunction
+  description: Get channel function information
+  params:
+  - name: channel_id
+    type: text
+    description: Id of Channel
+  - name: function_id
+    type: text
+    description: Id of Channel Function
+  folder: Ritc/Channels
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /channels/{{channel_id}}/functions/{{function_id}}
+- key: add_organization
+  name: addOrganization
+  description: Create an org
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: desc, type."
+  folder: Ritc/Orgs
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orgs
+    body: "{{body}}"
+- key: get_my_organization
+  name: getMyOrganization
+  description: Get org information
+  folder: Ritc/Orgs
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /orgs/me
+- key: list_rules
+  name: listRules
+  description: List rules
+  folder: Ritc/Rules
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /rules
+- key: add_rule
+  name: addRule
+  description: Create a new rule
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: actionIds, description, name, status, triggerIds."
+  folder: Ritc/Rules
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rules
+    body: "{{body}}"
+- key: get_rule
+  name: getRule
+  description: Get a rule
+  params:
+  - name: rule_id
+    type: text
+    description: Id of rule
+  folder: Ritc/Rules
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /rules/{{rule_id}}
+- key: update_rule
+  name: updateRule
+  description: Update information about a specific rule
+  params:
+  - name: rule_id
+    type: text
+    description: Id of user
+  - name: body
+    type: json
+    description: "JSON body. Optional: actionIds, description, name, status, triggerIds."
+  folder: Ritc/Rules
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /rules/{{rule_id}}
+    body: "{{body}}"
+- key: remove_rule
+  name: removeRule
+  description: Delete a rule
+  params:
+  - name: rule_id
+    type: text
+    description: Id of rule
+  folder: Ritc/Rules
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rules/{{rule_id}}
+- key: run_rule
+  name: runRule
+  description: Run a rule
+  params:
+  - name: rule_id
+    type: text
+    description: Id of rule
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Ritc/Rules
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rules/{{rule_id}}/run
+    body: "{{body}}"
+- key: list_triggers
+  name: listTriggers
+  description: Triggers in an app
+  folder: Ritc/Triggers
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /triggers
+- key: add_trigger
+  name: addTrigger
+  description: Create a new trigger in an app
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: channelId, functionId, name. Optional: codes, desc, parameters."
+  folder: Ritc/Triggers
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /triggers
+    body: "{{body}}"
+- key: get_trigger
+  name: getTrigger
+  description: Get a trigger
+  params:
+  - name: trigger_id
+    type: text
+    description: Id of Trigger
+  folder: Ritc/Triggers
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /triggers/{{trigger_id}}
+- key: update_trigger
+  name: updateTrigger
+  description: Update a trigger
+  params:
+  - name: trigger_id
+    type: text
+    description: Id of user
+  - name: body
+    type: json
+    description: "JSON body. Required: channelId, functionId, name. Optional: codes, desc, parameters."
+  folder: Ritc/Triggers
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /triggers/{{trigger_id}}
+    body: "{{body}}"
+- key: remove_trigger
+  name: removeTrigger
+  description: Delete a trigger
+  params:
+  - name: trigger_id
+    type: text
+    description: Id of Trigger
+  folder: Ritc/Triggers
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /triggers/{{trigger_id}}
+- key: list_app_users
+  name: listAppUsers
+  description: Users
+  folder: Ritc/Users
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /users
+- key: add_app_user
+  name: addAppUser
+  description: Create a new App User
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: config, name, password."
+  folder: Ritc/Users
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+    body: "{{body}}"
+- key: list_admin_users
+  name: listAdminUsers
+  description: Admin users
+  folder: Ritc/Users
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /users/admin
+- key: add_admin_user
+  name: addAdminUser
+  description: Create a new admin user
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, password, type."
+  folder: Ritc/Users
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/admin
+    body: "{{body}}"
+- key: get_admin_user
+  name: getAdminUser
+  description: Get an admin user
+  params:
+  - name: user_id
+    type: text
+    description: Id of Admin_User
+  folder: Ritc/Users
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /users/admin/{{user_id}}
+- key: update_admin_user
+  name: updateAdminUser
+  description: Update information about an admin user
+  params:
+  - name: user_id
+    type: text
+    description: Id of user
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, password, type."
+  folder: Ritc/Users
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/admin/{{user_id}}
+    body: "{{body}}"
+- key: remove_admin_user
+  name: removeAdminUser
+  description: Remove an admin user
+  params:
+  - name: user_id
+    type: text
+    description: Id of Admin_User
+  folder: Ritc/Users
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/admin/{{user_id}}
+- key: authenticate_app_user_for_channel
+  name: authenticateAppUserForChannel
+  description: Authenticate a user for a channel
+  params:
+  - name: user_id
+    type: text
+    description: Id of User
+  - name: channel_id
+    type: text
+    description: Id of Channel
+  folder: Ritc/Users
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/authenticate/{{user_id}}/channel/{{channel_id}}
+- key: get_app_user
+  name: getAppUser
+  description: Get an App User
+  params:
+  - name: user_id
+    type: text
+    description: Id of App User
+  folder: Ritc/Users
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}
+- key: update_app_user
+  name: updateAppUser
+  description: Update information about an App User
+  params:
+  - name: user_id
+    type: text
+    description: Id of user
+  - name: body
+    type: json
+    description: "JSON body. Optional: config, name, password."
+  folder: Ritc/Users
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/{{user_id}}
+    body: "{{body}}"
+- key: remove_app_user
+  name: removeAppUser
+  description: Remove a user
+  params:
+  - name: user_id
+    type: text
+    description: Id of user
+  folder: Ritc/Users
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}
+- key: list_app_user_channels
+  name: listAppUserChannels
+  description: Channels available to a User
+  params:
+  - name: user_id
+    type: text
+    description: Id of user
+  folder: Ritc/Users
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/channels
+- key: add_app_user_to_channel
+  name: addAppUserToChannel
+  description: Assign a channel to a user
+  params:
+  - name: user_id
+    type: text
+    description: Id of user
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Ritc/Users
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/channels
+    body: "{{body}}"
+- key: get_app_user_channel
+  name: getAppUserChannel
+  description: Get a user channel
+  params:
+  - name: user_id
+    type: text
+    description: Id of User
+  - name: channel_id
+    type: text
+    description: Id of Channel
+  folder: Ritc/Users
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/channels/{{channel_id}}
+- key: remove_app_user_from_channel
+  name: removeAppUserFromChannel
+  description: Remove a user channel assignment
+  params:
+  - name: user_id
+    type: text
+    description: Id of User
+  - name: channel_id
+    type: text
+    description: Id of Channel
+  folder: Ritc/Users
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/channels/{{channel_id}}
+- key: list_app_user_rules
+  name: listAppUserRules
+  description: Rules for a User
+  params:
+  - name: user_id
+    type: text
+    description: Id of user
+  folder: Ritc/Users
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/rules
+- key: get_app_user_rule
+  name: getAppUserRule
+  description: Get a user
+  params:
+  - name: user_id
+    type: text
+    description: Id of User
+  - name: rule_id
+    type: text
+    description: Id of Rule
+  folder: Ritc/Users
+  connector: ritc_io
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/rules/{{rule_id}}
+- key: add_app_user_to_rule
+  name: addAppUserToRule
+  description: Assign a user to a rule
+  params:
+  - name: user_id
+    type: text
+    description: Id of User
+  - name: rule_id
+    type: text
+    description: Id of Rule
+  folder: Ritc/Users
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/rules/{{rule_id}}
+- key: remove_app_user_from_rule
+  name: removeAppUserFromRule
+  description: Remove a rule user
+  params:
+  - name: user_id
+    type: text
+    description: Id of User
+  - name: rule_id
+    type: text
+    description: Id of Rule
+  folder: Ritc/Users
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{user_id}}/rules/{{rule_id}}
+- key: run_rule_for_app_user
+  name: runRuleForAppUser
+  description: Run rule for a user
+  params:
+  - name: user_id
+    type: text
+    description: Id of User
+  - name: rule_id
+    type: text
+    description: Id of Rule
+  folder: Ritc/Users
+  connector: ritc_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/rules/{{rule_id}}/run

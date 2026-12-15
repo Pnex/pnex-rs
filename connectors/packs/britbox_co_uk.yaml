@@ -1,0 +1,3858 @@
+key: britbox_co_uk
+name: britbox.co.uk
+version: "0.1.0"
+connectors:
+- name: britbox_co_uk
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: header
+    header_name: authorization
+queries:
+- key: get_account
+  name: getAccount
+  description: Get the details of an account along with the profiles and entitlements under it.
+  params:
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: update_account
+  name: updateAccount
+  description: Update the details of an account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: address, defaultPaymentInstrumentId, defaultPaymentMethodId, firstName, lastName, minRatingPlaybackGuard, segments, trackingEnabled."
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /account
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body: "{{body}}"
+- key: get_payment_methods
+  name: getPaymentMethods
+  description: Get the available payment methods under an account.
+  params:
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account/billing/methods
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: add_payment_method
+  name: addPaymentMethod
+  description: Add a new payment method to an account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: token, type. Optional: makeDefault."
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/billing/methods
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body: "{{body}}"
+- key: get_payment_method
+  name: getPaymentMethod
+  description: Get a payment method under an account.
+  params:
+  - name: id
+    type: text
+    description: The id of the payment method to get.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account/billing/methods/{{id}}
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: remove_payment_method
+  name: removePaymentMethod
+  description: Remove a payment method from an account.
+  params:
+  - name: id
+    type: text
+    description: The id of the payment method to remove.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/billing/methods/{{id}}
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: get_purchases
+  name: getPurchases
+  description: Get a list of all purchases made under an account.
+  params:
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account/billing/purchases
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: make_purchase
+  name: makePurchase
+  description: >-
+    Purchase a plan or item offer. The result of a successful transaction is a new
+    entitlement.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: itemId, offerId, paymentMethodId, planId."
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/billing/purchases
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body: "{{body}}"
+- key: update_subscription
+  name: updateSubscription
+  description: Renew a cancelled subscription or switch subscription to a different plan.
+  params:
+  - name: id
+    type: text
+    description: >-
+      The identifier of the current subscription membership associated with the
+      account.
+  - name: plan_id
+    type: text
+    optional: true
+    description: The id of the plan to switch to if switching plans.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/billing/subscriptions/{{id}}
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+      planId: "{{plan_id}}"
+- key: cancel_subscription
+  name: cancelSubscription
+  description: Cancel a plan subscription.
+  params:
+  - name: id
+    type: text
+    description: The identifier of the current active subscription membership of the account.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/billing/subscriptions/{{id}}
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: get_devices
+  name: getDevices
+  description: Get all devices registered under this account.
+  params:
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account/devices
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+  records: /devices
+- key: register_device
+  name: registerDevice
+  description: Register a playback device under an account.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier for this device e.g. serial number.
+  - name: name
+    type: text
+    description: A human recognisable name for this device.
+  - name: type
+    type: text
+    description: The device type e.g. web_browser.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/devices
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body:
+      id: "{{id}}"
+      name: "{{name}}"
+      type: "{{type}}"
+- key: authorize_device
+  name: authorizeDevice
+  description: Authorize a device from a generated device authorization code.
+  params:
+  - name: code
+    type: text
+    description: The generated device authorization code.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/devices/authorization
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body:
+      code: "{{code}}"
+- key: get_device
+  name: getDevice
+  description: Get a registered device.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier for the registered device e.g. serial number.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account/devices/{{id}}
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: deregister_device
+  name: deregisterDevice
+  description: Deregister a playback device from an account.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier for the registered device e.g. serial number.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/devices/{{id}}
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: rename_device
+  name: renameDevice
+  description: Rename a device
+  params:
+  - name: id
+    type: text
+    description: The unique identifier for this registered device e.g. serial number.
+  - name: name
+    type: text
+    description: The new name for the device.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/devices/{{id}}/name
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+      name: "{{name}}"
+- key: get_entitlements
+  name: getEntitlements
+  description: Get all entitlements under the account.
+  params:
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account/entitlements
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: get_item_media_files
+  name: getItemMediaFiles
+  description: >-
+    Get the video files associated with an item given maximum resolution, device
+    type and one or more delivery types.
+  params:
+  - name: id
+    type: text
+    description: The identifier of the item whose video files to load.
+  - name: delivery
+    type: text
+    description: The video delivery type you require.
+  - name: resolution
+    type: choice
+    values:
+    - HD-4K
+    - HD-1080
+    - HD-720
+    - SD
+    - External
+    description: The maximum resolution the device to playback the media can present.
+  - name: formats
+    type: text
+    optional: true
+    description: >-
+      The set of media file formats that the device supports, in the order of
+      preference.
+  - name: device
+    type: text
+    optional: true
+    description: The type of device the content is targeting.
+  - name: sub
+    type: text
+    optional: true
+    description: The active subscription code.
+  - name: segments
+    type: text
+    optional: true
+    description: The list of segments to filter the response by.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account/items/{{id}}/videos
+    query:
+      delivery: "{{delivery}}"
+      device: "{{device}}"
+      ff: "{{ff}}"
+      formats: "{{formats}}"
+      lang: "{{lang}}"
+      resolution: "{{resolution}}"
+      segments: "{{segments}}"
+      sub: "{{sub}}"
+- key: get_item_media_files_guarded
+  name: getItemMediaFilesGuarded
+  description: >-
+    Get the video files associated with an item given maximum resolution, device
+    type and one or more delivery types.
+  params:
+  - name: id
+    type: text
+    description: The identifier of the item whose video files to load.
+  - name: delivery
+    type: text
+    description: The video delivery type you require.
+  - name: resolution
+    type: choice
+    values:
+    - HD-4K
+    - HD-1080
+    - HD-720
+    - SD
+    - External
+    description: The maximum resolution the device to playback the media can present.
+  - name: formats
+    type: text
+    optional: true
+    description: >-
+      The set of media file formats that the device supports, in the order of
+      preference.
+  - name: device
+    type: text
+    optional: true
+    description: The type of device the content is targeting.
+  - name: sub
+    type: text
+    optional: true
+    description: The active subscription code.
+  - name: segments
+    type: text
+    optional: true
+    description: The list of segments to filter the response by.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account/items/{{id}}/videos-guarded
+    query:
+      delivery: "{{delivery}}"
+      device: "{{device}}"
+      ff: "{{ff}}"
+      formats: "{{formats}}"
+      lang: "{{lang}}"
+      resolution: "{{resolution}}"
+      segments: "{{segments}}"
+      sub: "{{sub}}"
+- key: generate_nonce
+  name: generateNonce
+  description: Generate a new account nonce.
+  params:
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account/nonce
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: change_password
+  name: changePassword
+  description: Change the password of an account.
+  params:
+  - name: password
+    type: text
+    description: The new password for the account.
+  - name: profile_token
+    type: text
+    description: The ITV profile token.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/password
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body:
+      password: "{{password}}"
+      profileToken: "{{profile_token}}"
+- key: change_pin
+  name: changePin
+  description: Change the pin of an account.
+  params:
+  - name: pin
+    type: text
+    description: The new pin to set.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/pin
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body:
+      pin: "{{pin}}"
+- key: get_profile
+  name: getProfile
+  description: >-
+    Get the details of the active profile, including watched, bookmarked and rated
+    items.
+  params:
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/profile
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account/profile
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: get_bookmarks
+  name: getBookmarks
+  description: >-
+    Get the map of bookmarked item ids (itemId => creationDate) under the active
+    profile.
+  params:
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/profile
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account/profile/bookmarks
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: get_bookmark_list
+  name: getBookmarkList
+  description: Returns the list of bookmarked items under the active profile.
+  params:
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The list sort order, either 'asc' or 'desc'.
+  - name: item_type
+    type: choice
+    values:
+    - movie
+    - show
+    - season
+    - episode
+    - program
+    - link
+    - trailer
+    - channel
+    - customAsset
+    optional: true
+    description: The item type to filter by. Defaults to unspecified.
+  - name: device
+    type: text
+    optional: true
+    description: The type of device the content is targeting.
+  - name: sub
+    type: text
+    optional: true
+    description: The active subscription code.
+  - name: segments
+    type: text
+    optional: true
+    description: The list of segments to filter the response by.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rocket Services/profile
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account/profile/bookmarks/list
+    query:
+      device: "{{device}}"
+      ff: "{{ff}}"
+      item_type: "{{item_type}}"
+      lang: "{{lang}}"
+      order: "{{order}}"
+      segments: "{{segments}}"
+      sub: "{{sub}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_item_bookmark
+  name: getItemBookmark
+  description: Get the bookmark for an item under the active profile.
+  params:
+  - name: item_id
+    type: text
+    description: The id of the item to get the bookmark for.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/profile
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account/profile/bookmarks/{{item_id}}
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: bookmark_item
+  name: bookmarkItem
+  description: Bookmark an item under the active profile.
+  params:
+  - name: item_id
+    type: text
+    description: The id of the item to bookmark.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/profile
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/profile/bookmarks/{{item_id}}
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: delete_item_bookmark
+  name: deleteItemBookmark
+  description: Unbookmark an item under the active profile.
+  params:
+  - name: item_id
+    type: text
+    description: The identifier of the bookmark to delete.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/profile
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/profile/bookmarks/{{item_id}}
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: get_continue_watching_list
+  name: getContinueWatchingList
+  description: >-
+    Returns a list of items which have been watched but not completed under the
+    active profile.
+  params:
+  - name: show_item_type
+    type: choice
+    values:
+    - episode
+    - season
+    - show
+    optional: true
+    description: The item type to be returned for continue watching items belonging to a show.
+  - name: include
+    type: text
+    optional: true
+    description: >-
+      Include one opr more ancestor/children for items belonging to a show. Extra
+      items will be populated in the `listData` property of the list
+  - name: max_rating
+    type: text
+    optional: true
+    description: The maximum rating (inclusive) of an item returned, e.g. 'auoflc-pg'.
+  - name: device
+    type: text
+    optional: true
+    description: The type of device the content is targeting.
+  - name: sub
+    type: text
+    optional: true
+    description: The active subscription code.
+  - name: segments
+    type: text
+    optional: true
+    description: The list of segments to filter the response by.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rocket Services/profile
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account/profile/continue-watching/list
+    query:
+      device: "{{device}}"
+      ff: "{{ff}}"
+      include: "{{include}}"
+      lang: "{{lang}}"
+      max_rating: "{{max_rating}}"
+      segments: "{{segments}}"
+      show_item_type: "{{show_item_type}}"
+      sub: "{{sub}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_next_playback_item
+  name: getNextPlaybackItem
+  description: Returns the next item to play given a source item id.
+  params:
+  - name: item_id
+    type: text
+    description: The identifier of the source item to base the next to watch item off.
+  - name: max_rating
+    type: text
+    optional: true
+    description: The maximum rating (inclusive) of an item returned, e.g. 'auoflc-pg'.
+  - name: expand
+    type: choice
+    values:
+    - parent
+    - ancestors
+    optional: true
+    description: If no value is specified no dependencies are expanded.
+  - name: device
+    type: text
+    optional: true
+    description: The type of device the content is targeting.
+  - name: sub
+    type: text
+    optional: true
+    description: The active subscription code.
+  - name: segments
+    type: text
+    optional: true
+    description: The list of segments to filter the response by.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/profile
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account/profile/items/{{item_id}}/next
+    query:
+      device: "{{device}}"
+      expand: "{{expand}}"
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+      max_rating: "{{max_rating}}"
+      segments: "{{segments}}"
+      sub: "{{sub}}"
+- key: get_ratings
+  name: getRatings
+  description: >-
+    Get the map of rated item ids (itemId => rating out of 10) under the active
+    profile.
+  params:
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/profile
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account/profile/ratings
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: get_ratings_list
+  name: getRatingsList
+  description: Returns the list of rated items under the active profile.
+  params:
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The list sort order, either 'asc' or 'desc'.
+  - name: order_by
+    type: choice
+    values:
+    - date-added
+    - date-modified
+    optional: true
+    description: What to order by.
+  - name: item_type
+    type: choice
+    values:
+    - movie
+    - show
+    - season
+    - episode
+    - program
+    - link
+    - trailer
+    - channel
+    - customAsset
+    optional: true
+    description: The item type to filter by. Defaults to unspecified.
+  - name: device
+    type: text
+    optional: true
+    description: The type of device the content is targeting.
+  - name: sub
+    type: text
+    optional: true
+    description: The active subscription code.
+  - name: segments
+    type: text
+    optional: true
+    description: The list of segments to filter the response by.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rocket Services/profile
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account/profile/ratings/list
+    query:
+      device: "{{device}}"
+      ff: "{{ff}}"
+      item_type: "{{item_type}}"
+      lang: "{{lang}}"
+      order: "{{order}}"
+      order_by: "{{order_by}}"
+      segments: "{{segments}}"
+      sub: "{{sub}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_item_rating
+  name: getItemRating
+  description: Get the rating info for an item under the active profile.
+  params:
+  - name: item_id
+    type: text
+    description: The id of the item to get the rating info for.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/profile
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account/profile/ratings/{{item_id}}
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: rate_item
+  name: rateItem
+  description: Rate an item under the active profile.
+  params:
+  - name: item_id
+    type: text
+    description: The id of the item to rate.
+  - name: rating
+    type: integer
+    description: The item rating between 1 and 10 inclusive.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/profile
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/profile/ratings/{{item_id}}
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+      rating: "{{rating}}"
+- key: get_watched
+  name: getWatched
+  description: >-
+    Get the map of watched item ids (itemId => last playhead position) under the
+    active profile.
+  params:
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/profile
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account/profile/watched
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: delete_watched
+  name: deleteWatched
+  description: >-
+    Remove the watched status of items under the active profile. Passing in
+    specific `itemId`s to the `item_ids` query parameter will cause only these items to be
+    removed. **If this list is missing all watched items will be removed**
+  params:
+  - name: item_ids
+    type: text
+    optional: true
+    description: List of `itemId`s to delete. Omit this parameter to delete all items
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/profile
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/profile/watched
+    query:
+      ff: "{{ff}}"
+      item_ids: "{{item_ids}}"
+      lang: "{{lang}}"
+- key: get_watched_list
+  name: getWatchedList
+  description: Returns the list of watched items under the active profile.
+  params:
+  - name: completed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter by whether an item has been fully watched (completed) or not.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The list sort order, either 'asc' or 'desc'.
+  - name: order_by
+    type: choice
+    values:
+    - date-added
+    - date-modified
+    optional: true
+    description: What to order by.
+  - name: item_type
+    type: choice
+    values:
+    - movie
+    - show
+    - season
+    - episode
+    - program
+    - link
+    - trailer
+    - channel
+    - customAsset
+    optional: true
+    description: The item type to filter by. Defaults to unspecified.
+  - name: device
+    type: text
+    optional: true
+    description: The type of device the content is targeting.
+  - name: sub
+    type: text
+    optional: true
+    description: The active subscription code.
+  - name: segments
+    type: text
+    optional: true
+    description: The list of segments to filter the response by.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rocket Services/profile
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account/profile/watched/list
+    query:
+      completed: "{{completed}}"
+      device: "{{device}}"
+      ff: "{{ff}}"
+      item_type: "{{item_type}}"
+      lang: "{{lang}}"
+      order: "{{order}}"
+      order_by: "{{order_by}}"
+      segments: "{{segments}}"
+      sub: "{{sub}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_item_watched_status
+  name: getItemWatchedStatus
+  description: Get the watched status info for an item under the active profile.
+  params:
+  - name: item_id
+    type: text
+    description: The id of the item to get the watched status for.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/profile
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account/profile/watched/{{item_id}}
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: set_item_watched_status
+  name: setItemWatchedStatus
+  description: Record the watched playhead position of a video under the active profile.
+  params:
+  - name: item_id
+    type: text
+    description: The id of the item being watched.
+  - name: position
+    type: integer
+    description: The playhead position to record.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/profile
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /account/profile/watched/{{item_id}}
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+      position: "{{position}}"
+- key: create_profile
+  name: createProfile
+  description: Create a new profile under the active account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: languageCode, pinEnabled, purchaseEnabled, segments."
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/profiles
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body: "{{body}}"
+- key: get_profile_with_id
+  name: getProfileWithId
+  description: Get the summary of a profile with a specific id under the active account.
+  params:
+  - name: id
+    type: text
+    description: The identifier of the profile to return.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /account/profiles/{{id}}
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: update_profile_with_id
+  name: updateProfileWithId
+  description: Update the summary of a profile with a specific id under the active account.
+  params:
+  - name: id
+    type: text
+    description: The identifier of the profile to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: heroAutoplay, heroWithAudio, languageCode, name, pinEnabled, purchaseEnabled, segments."
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /account/profiles/{{id}}
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body: "{{body}}"
+- key: delete_profile_with_id
+  name: deleteProfileWithId
+  description: Delete a profile with a specific id under the active account.
+  params:
+  - name: id
+    type: text
+    description: The identifier of the profile to delete.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /account/profiles/{{id}}
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: request_email_verification
+  name: requestEmailVerification
+  description: Request that the email address tied to an account be verified.
+  params:
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/account
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /account/request-email-verification
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: get_account_token
+  name: getAccountToken
+  description: >-
+    Request one or more `Account` level authorization tokens each with a chosen
+    scope.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: email, password, scopes. Optional: cookieType."
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/authorization
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authorization
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body: "{{body}}"
+- key: sign_out
+  name: signOut
+  description: >-
+    When a user signs out of an application we need to clear some basic cookies we
+    assigned them during token authorization.
+  params:
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/authorization
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /authorization
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+- key: get_account_token_by_code
+  name: getAccountTokenByCode
+  description: >-
+    Get Catalog tokens for an account using a device authorization code. Where a
+    Profile level token of Catalog scope exists it will also be returned.
+  params:
+  - name: code
+    type: text
+    description: The generated device authorization code.
+  - name: id
+    type: text
+    description: The unique identifier for the device e.g. serial number.
+  - name: scopes
+    type: json
+    description: The scope(s) of the token(s) required.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/authorization
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authorization/device
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body:
+      code: "{{code}}"
+      id: "{{id}}"
+      scopes: "{{scopes}}"
+- key: generate_device_authorization_code
+  name: generateDeviceAuthorizationCode
+  description: Get a generated device authorization code.
+  params:
+  - name: id
+    type: text
+    description: The unique identifier for this device e.g. serial number.
+  - name: name
+    type: text
+    description: A human recognisable name for this device.
+  - name: type
+    type: text
+    description: The device type e.g. web_browser.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/authorization
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authorization/device/code
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body:
+      id: "{{id}}"
+      name: "{{name}}"
+      type: "{{type}}"
+- key: get_profile_token
+  name: getProfileToken
+  description: >-
+    Request one or more `Profile` level authorization tokens each with a chosen
+    scope.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: profileId, scopes. Optional: cookieType, pin."
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/authorization
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authorization/profile
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body: "{{body}}"
+- key: refresh_token
+  name: refreshToken
+  description: >-
+    Refresh an account or profile level authorization token which is marked as
+    refreshable.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: token. Optional: cookieType."
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/authorization
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authorization/refresh
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body: "{{body}}"
+- key: single_sign_on
+  name: singleSignOn
+  description: Exchange a third party single-sign-on token for our own authorization tokens.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: provider, token. Optional: cookieType, linkAccounts, scopes."
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/authorization
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authorization/sso
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body: "{{body}}"
+- key: get_plan_by_token
+  name: getPlanByToken
+  description: >-
+    Returns all the plans available for BT flow including additional description
+    data.
+  params:
+  - name: token
+    type: text
+    description: The identifier of the user provided by BT in an initial URL.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/bt
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /bt/plan/{{token}}
+    query:
+      lang: "{{lang}}"
+- key: get_plans
+  name: getPlans
+  description: >-
+    Returns all the plans available for BT flow including additional description
+    data.
+  params:
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/bt
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /bt/plans
+    query:
+      lang: "{{lang}}"
+  records: /plans
+- key: assign_token
+  name: assignToken
+  description: >-
+    Assigns an UserToken to a profile on the ITV side. Currently throws an
+    exception.
+  params:
+  - name: profile_token
+    type: text
+    description: The ITV profile token
+  - name: token
+    type: text
+    description: The validated userToken.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/bt
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /bt/token/assign
+    query:
+      lang: "{{lang}}"
+    body:
+      profileToken: "{{profile_token}}"
+      token: "{{token}}"
+- key: check_user_token
+  name: checkUserToken
+  description: Checks a provided token for BT eligible user.
+  params:
+  - name: id
+    type: text
+    description: User token provided by BT.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/bt
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /bt/token/validate
+    query:
+      ff: "{{ff}}"
+      id: "{{id}}"
+      lang: "{{lang}}"
+- key: get_subscription_data
+  name: getSubscriptionData
+  description: Returns the details of subscription data for a user with specified id.
+  params:
+  - name: id
+    type: text
+    description: The identifier of the user to load.
+  folder: Rocket Services/support
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /check-subscription/{{id}}
+- key: get_app_config
+  name: getAppConfig
+  description: >-
+    Get the global configuration for an application. Should be called during app
+    statup.
+  params:
+  - name: include
+    type: text
+    optional: true
+    description: >-
+      A comma delimited list of config objects to return. If none specified then all
+      configuration is returned.
+  - name: system
+    type: text
+    optional: true
+    description: Classification system to load in case include = classification.
+  - name: device
+    type: text
+    optional: true
+    description: The type of device the content is targeting.
+  - name: sub
+    type: text
+    optional: true
+    description: The active subscription code.
+  - name: segments
+    type: text
+    optional: true
+    description: The list of segments to filter the response by.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/app
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /config
+    query:
+      device: "{{device}}"
+      ff: "{{ff}}"
+      include: "{{include}}"
+      lang: "{{lang}}"
+      segments: "{{segments}}"
+      sub: "{{sub}}"
+      system: "{{system}}"
+- key: check_ee_bt_eligibility
+  name: checkEeBtEligibility
+  description: Check whether or not a user is eligible for switching to Bt or EE offers.
+  params:
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/ee
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /ee-bt/eligibility
+    query:
+      lang: "{{lang}}"
+- key: assign_msisdn
+  name: assignMsisdn
+  description: Assigns a msisdn to a profile on ITV side.
+  params:
+  - name: ee_product_id
+    type: text
+    description: Product id from /ee/offers
+  - name: msisdn
+    type: text
+    description: The validated msisdn.
+  - name: profile_token
+    type: text
+    description: The ITV profile token
+  - name: tracking_header
+    type: text
+    description: trackingHeader
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/ee
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ee/msisdn
+    query:
+      lang: "{{lang}}"
+    body:
+      eeProductId: "{{ee_product_id}}"
+      msisdn: "{{msisdn}}"
+      profileToken: "{{profile_token}}"
+      trackingHeader: "{{tracking_header}}"
+- key: get_eligible_offers
+  name: getEligibleOffers
+  description: >-
+    Returns eligible partner specific offers for the querying partner for an EE
+    MSISDN. This call is supposed to be called after we have MSISDN accired. This call
+    should be followed by POST /ee/msisdn.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: accessToken, msisdn. Optional: trackingHeader."
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/ee
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ee/offers
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body: "{{body}}"
+- key: validate_pin_request
+  name: validatePinRequest
+  description: >-
+    Validate PIN request created by calling POST /ee/pin This call is to validate
+    MSISDN entered by a user not comming through EE network. This call should be
+    called after PUT /ee/pin. This call should be followed by POST /ee/offers.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: accessToken, pin, pinReference. Optional: trackingHeader."
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/ee
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ee/pin
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body: "{{body}}"
+- key: create_pin_request
+  name: createPinRequest
+  description: >-
+    Creates a PIN request that will send an SMS to the given msisdn. This call is
+    to validate MSISDN entered by a user not comming through EE network. This call
+    should be followed by POST ee/pin.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: accessToken, msisdn. Optional: trackingHeader."
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/ee
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ee/pin
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body: "{{body}}"
+- key: get_ee_plans
+  name: get_ee_plans
+  description: >-
+    Returns all the plans available for EE flow including additional description
+    data.
+  params:
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/ee
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /ee/plans
+    query:
+      lang: "{{lang}}"
+  records: /plans
+- key: get_plan
+  name: getPlan
+  description: Returns the plan description for EE flow including additional description data.
+  params:
+  - name: id
+    type: text
+    description: The identifier of the plan received from ee/offers.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/ee
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /ee/plans/{{id}}
+    query:
+      lang: "{{lang}}"
+- key: create_token
+  name: createToken
+  description: >-
+    Returns a token for later calls to EE API. TTL is one hour. Recommended is FE
+    refreshes this token before each call.
+  folder: Rocket Services/ee
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /ee/token/create
+- key: get_item
+  name: getItem
+  description: Returns the details of an item with the specified id.
+  params:
+  - name: id
+    type: text
+    description: The identifier of the item to load.
+  - name: max_rating
+    type: text
+    optional: true
+    description: The maximum rating (inclusive) of items returned, e.g. 'auoflc-pg'.
+  - name: expand
+    type: choice
+    values:
+    - all
+    - children
+    - ancestors
+    - parent
+    optional: true
+    description: If no value is specified no dependencies are expanded.
+  - name: select_season
+    type: choice
+    values:
+    - first
+    - latest
+    optional: true
+    description: >-
+      Given a provided show id, it can be useful to get the details of a child
+      season. This option provides a means to return the `first` or `latest` season of a show
+      given the show id.
+  - name: use_custom_id
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to true when passing a custom Id as the `id` path parameter.
+  - name: device
+    type: text
+    optional: true
+    description: The type of device the content is targeting.
+  - name: sub
+    type: text
+    optional: true
+    description: The active subscription code.
+  - name: segments
+    type: text
+    optional: true
+    description: The list of segments to filter the response by.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/content
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /items/{{id}}
+    query:
+      device: "{{device}}"
+      expand: "{{expand}}"
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+      max_rating: "{{max_rating}}"
+      segments: "{{segments}}"
+      select_season: "{{select_season}}"
+      sub: "{{sub}}"
+      use_custom_id: "{{use_custom_id}}"
+- key: get_item_children_list
+  name: getItemChildrenList
+  description: Returns the List of child summary items under an item.
+  params:
+  - name: id
+    type: text
+    description: The identifier of the item whose children to load.
+  - name: max_rating
+    type: text
+    optional: true
+    description: The maximum rating (inclusive) of items returned, e.g. 'auoflc-pg'.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The list sort order, either 'asc' or 'desc'.
+  - name: device
+    type: text
+    optional: true
+    description: The type of device the content is targeting.
+  - name: sub
+    type: text
+    optional: true
+    description: The active subscription code.
+  - name: segments
+    type: text
+    optional: true
+    description: The list of segments to filter the response by.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rocket Services/content
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /items/{{id}}/children
+    query:
+      device: "{{device}}"
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+      max_rating: "{{max_rating}}"
+      order: "{{order}}"
+      segments: "{{segments}}"
+      sub: "{{sub}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_item_related_list
+  name: getItemRelatedList
+  description: Returns the list of items related to the parent item.
+  params:
+  - name: id
+    type: text
+    description: The identifier of the item to based related items off.
+  - name: max_rating
+    type: text
+    optional: true
+    description: The maximum rating (inclusive) of items returned, e.g. 'auoflc-pg'.
+  - name: device
+    type: text
+    optional: true
+    description: The type of device the content is targeting.
+  - name: sub
+    type: text
+    optional: true
+    description: The active subscription code.
+  - name: segments
+    type: text
+    optional: true
+    description: The list of segments to filter the response by.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rocket Services/content
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /items/{{id}}/related
+    query:
+      device: "{{device}}"
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+      max_rating: "{{max_rating}}"
+      segments: "{{segments}}"
+      sub: "{{sub}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_public_item_media_files
+  name: getPublicItemMediaFiles
+  description: >-
+    Get the free / public video files associated with an item given maximum
+    resolution, device type and one or more delivery types.
+  params:
+  - name: id
+    type: text
+    description: The identifier of the item whose video files to load.
+  - name: delivery
+    type: text
+    description: The video delivery type you require.
+  - name: resolution
+    type: choice
+    values:
+    - HD-4K
+    - HD-1080
+    - HD-720
+    - SD
+    - External
+    description: The maximum resolution the device to playback the media can present.
+  - name: formats
+    type: text
+    optional: true
+    description: >-
+      The set of media file formats that the device supports, in the order of
+      preference.
+  - name: device
+    type: text
+    optional: true
+    description: The type of device the content is targeting.
+  - name: sub
+    type: text
+    optional: true
+    description: The active subscription code.
+  - name: segments
+    type: text
+    optional: true
+    description: The list of segments to filter the response by.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/content
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /items/{{id}}/videos
+    query:
+      delivery: "{{delivery}}"
+      device: "{{device}}"
+      ff: "{{ff}}"
+      formats: "{{formats}}"
+      lang: "{{lang}}"
+      resolution: "{{resolution}}"
+      segments: "{{segments}}"
+      sub: "{{sub}}"
+- key: get_anon_next_playback_item
+  name: getAnonNextPlaybackItem
+  description: >-
+    Identical to GET /account/profile/items/{itemId}/next route but for users that
+    are not logged in i.e. this endpoint does not require authorisation
+  params:
+  - name: item_id
+    type: text
+    description: The identifier of the source item to base the next to watch item off.
+  - name: max_rating
+    type: text
+    optional: true
+    description: The maximum rating (inclusive) of an item returned, e.g. 'auoflc-pg'.
+  - name: expand
+    type: choice
+    values:
+    - parent
+    - ancestors
+    optional: true
+    description: If no value is specified no dependencies are expanded.
+  - name: device
+    type: text
+    optional: true
+    description: The type of device the content is targeting.
+  - name: segments
+    type: text
+    optional: true
+    description: The list of segments to filter the response by.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/content
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /items/{{item_id}}/next
+    query:
+      device: "{{device}}"
+      expand: "{{expand}}"
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+      max_rating: "{{max_rating}}"
+      segments: "{{segments}}"
+- key: get_billing_history
+  name: getBillingHistory
+  description: Returns the list of billing records for specified payment platform.
+  params:
+  - name: platform
+    type: text
+    description: The identifier of the payment platform (stripe/itunes).
+  - name: profile_token
+    type: text
+    description: The ITV profile token.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /itv/billinghistory/{{platform}}
+    query:
+      lang: "{{lang}}"
+    body:
+      profileToken: "{{profile_token}}"
+- key: get_card_details
+  name: getCardDetails
+  description: Get payment card details.
+  params:
+  - name: platform
+    type: text
+    description: The identifier of the payment platform (stripe/itunes).
+  - name: profile_token
+    type: text
+    description: The ITV profile token.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /itv/cards/{{platform}}
+    query:
+      lang: "{{lang}}"
+    body:
+      profileToken: "{{profile_token}}"
+- key: change_card_details
+  name: changeCardDetails
+  description: Change payment card details.
+  params:
+  - name: platform
+    type: text
+    description: The identifier of the payment platform (stripe/itunes).
+  - name: card_token
+    type: text
+    description: The credit card token.
+  - name: profile_token
+    type: text
+    description: The ITV profile token.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /itv/cards/{{platform}}
+    query:
+      lang: "{{lang}}"
+    body:
+      cardToken: "{{card_token}}"
+      profileToken: "{{profile_token}}"
+- key: change_email
+  name: changeEmail
+  description: Change email address related to account/profile.
+  params:
+  - name: email
+    type: text
+    description: New email address for account/profile.
+  - name: profile_token
+    type: text
+    description: The ITV profile token.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /itv/changeemail
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body:
+      email: "{{email}}"
+      profileToken: "{{profile_token}}"
+- key: change_marketing
+  name: changeMarketing
+  description: Change marketing preferences related to account/profile.
+  params:
+  - name: email_opt_in
+    type: json
+    description: Updated marketing preferences for account/profile.
+  - name: profile_token
+    type: text
+    description: The ITV profile token.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /itv/changemarketing
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body:
+      emailOptIn: "{{email_opt_in}}"
+      profileToken: "{{profile_token}}"
+- key: delete_account
+  name: deleteAccount
+  description: Delete account in compliance with GDPR.
+  params:
+  - name: profile_token
+    type: text
+    description: The ITV profile token.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /itv/deleteaccount
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body:
+      profileToken: "{{profile_token}}"
+- key: get_current_entitlement
+  name: getCurrentEntitlement
+  description: Returns current entitlement.
+  params:
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /itv/entitlements/current
+    query:
+      lang: "{{lang}}"
+- key: get_entitlements_history
+  name: getEntitlementsHistory
+  description: Returns the state of subscription for any payment platform.
+  params:
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /itv/entitlements/history
+    query:
+      lang: "{{lang}}"
+- key: get_feature_flag
+  name: getFeatureFlag
+  description: >-
+    Gets info whether or not a feature is enabled or disabled using a feature flag.
+    Feature flags are set as a custom field within PM. It also supports custom
+    feature flag data if needed. Such data can be return as well.
+  params:
+  - name: feature
+    type: text
+    description: The identifier of the feature to check for feature flag.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /itv/featureFlag/{{feature}}
+    query:
+      lang: "{{lang}}"
+- key: google_pay_subscription
+  name: googlePaySubscription
+  description: Get the list of recommended items under the active profile.
+  params:
+  - name: purchase_token
+    type: text
+    description: the unique identifier for this purchase
+  - name: subscription_item
+    type: text
+    description: the SKU of the item from the play console
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /itv/googlepay/subscription
+    query:
+      lang: "{{lang}}"
+    body:
+      purchaseToken: "{{purchase_token}}"
+      subscriptionItem: "{{subscription_item}}"
+- key: check_previous_entitlements
+  name: checkPreviousEntitlements
+  description: Check whether the user has been previously entitled.
+  params:
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /itv/had/entitlements
+    query:
+      lang: "{{lang}}"
+- key: get_items_media_clip_files
+  name: getItemsMediaClipFiles
+  description: Get the media clip files associated with items.
+  params:
+  - name: ids
+    type: text
+    description: Comma-separated list of AXIS item ids.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/content
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /itv/items/clips
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body:
+      ids: "{{ids}}"
+- key: get_item_downloadables
+  name: getItemDownloadables
+  description: Returns the details of an item with the specified id.
+  params:
+  - name: ids
+    type: text
+    description: Comma-separated list of AXIS item ids.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/content
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /itv/items/downloadable
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body:
+      ids: "{{ids}}"
+- key: get_itv_itemsummary_external_id
+  name: get_itv_itemsummary_external_id
+  description: Redirects to corresponding Axis Item details page.
+  params:
+  - name: external_id
+    type: text
+    description: The external identifier of the item.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /itv/itemsummary/{{external_id}}
+- key: get_itv_page
+  name: getItvPage
+  description: Returns a page with the specified id.
+  params:
+  - name: path
+    type: text
+    description: The path of the page to load, e.g. '/movies'.
+  - name: list_page_size
+    type: integer
+    optional: true
+    description: >-
+      The number of items to load when prefetching and paging each list in the page
+      row.
+  - name: list_page_size_large
+    type: integer
+    optional: true
+    description: >-
+      The number of items to load when prefetching a continuous scroll list entry in
+      a page.
+  - name: max_list_prefetch
+    type: integer
+    optional: true
+    description: The maximum number of lists to prefetch in the page.
+  - name: item_detail_expand
+    type: choice
+    values:
+    - all
+    - children
+    - ancestors
+    optional: true
+    description: >-
+      Only relevant when loading item detail pages as these embed a detailed item in
+      the main page entry.
+  - name: item_detail_select_season
+    type: choice
+    values:
+    - first
+    - latest
+    optional: true
+    description: >-
+      Only relevant when loading show detail pages as these embed a detailed item in
+      the main page entry.
+  - name: text_entry_format
+    type: choice
+    values:
+    - markdown
+    - html
+    optional: true
+    description: Only relevant to page entries of type `TextEntry`.
+  - name: max_rating
+    type: text
+    optional: true
+    description: The maximum rating (inclusive) of items returned, e.g. 'auoflc-pg'.
+  - name: device
+    type: text
+    optional: true
+    description: The type of device the content is targeting.
+  - name: sub
+    type: text
+    optional: true
+    description: The active subscription code.
+  - name: segments
+    type: text
+    optional: true
+    description: The list of segments to filter the response by.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  folder: Rocket Services/app
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /itv/page
+    query:
+      device: "{{device}}"
+      ff: "{{ff}}"
+      item_detail_expand: "{{item_detail_expand}}"
+      item_detail_select_season: "{{item_detail_select_season}}"
+      list_page_size: "{{list_page_size}}"
+      list_page_size_large: "{{list_page_size_large}}"
+      max_list_prefetch: "{{max_list_prefetch}}"
+      max_rating: "{{max_rating}}"
+      path: "{{path}}"
+      segments: "{{segments}}"
+      sub: "{{sub}}"
+      text_entry_format: "{{text_entry_format}}"
+  records: /entries
+- key: get_account_token_with_pin
+  name: getAccountTokenWithPin
+  description: Provides authorization with parental control pin.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: pin. Optional: cookieType, scopes."
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /itv/pinauthorization
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body: "{{body}}"
+- key: upgrade_plan
+  name: upgradePlan
+  description: Upgrades the plan for the current user.
+  params:
+  - name: platform
+    type: text
+    description: The identifier of the payment platform (stripe/itunes). Only Stripe is supported
+  - name: plan_id
+    type: text
+    description: The identifier of the plan to purchase.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /itv/plan/{{platform}}
+    query:
+      lang: "{{lang}}"
+    body:
+      planId: "{{plan_id}}"
+- key: get_itv_plans_platform
+  name: get_itv_plans_platform
+  description: Returns the plans available for specified payment platform.
+  params:
+  - name: platform
+    type: text
+    description: The identifier of the payment platform (stripe/itunes).
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /itv/plans/{{platform}}
+    query:
+      lang: "{{lang}}"
+- key: get_itv_profile
+  name: get_itv_profile
+  description: Returns the ITV profile object.
+  params:
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /itv/profile
+    query:
+      lang: "{{lang}}"
+- key: update_profile
+  name: updateProfile
+  description: Update ITV profile.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: profileToken. Optional: dateOfBirth, email, firstName, lastName, postcode, title."
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /itv/profile
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body: "{{body}}"
+- key: get_recommended_list
+  name: getRecommendedList
+  description: Get the list of recommended items under the active profile.
+  params:
+  - name: item_types
+    type: text
+    optional: true
+    description: List of item types to filter the recommendation list
+  - name: device
+    type: text
+    optional: true
+    description: The type of device the content is targeting.
+  - name: sub
+    type: text
+    optional: true
+    description: The active subscription code.
+  - name: segments
+    type: text
+    optional: true
+    description: The list of segments to filter the response by.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /itv/profile/recommendation/list
+    query:
+      device: "{{device}}"
+      ff: "{{ff}}"
+      item_types: "{{item_types}}"
+      lang: "{{lang}}"
+      segments: "{{segments}}"
+      sub: "{{sub}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_itv_profile_token
+  name: getItvProfileToken
+  description: Returns the ITV profile token.
+  params:
+  - name: password
+    type: text
+    description: The password.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /itv/profiletoken
+    query:
+      lang: "{{lang}}"
+    body:
+      password: "{{password}}"
+- key: get_current_subscription
+  name: getCurrentSubscription
+  description: Returns the details of current subscription for specified payment platform.
+  params:
+  - name: platform
+    type: text
+    description: The identifier of the payment platform (stripe/itunes).
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /itv/purchase/{{platform}}
+    query:
+      lang: "{{lang}}"
+- key: confirm_purchase
+  name: confirmPurchase
+  description: >-
+    Confirms purchase and returns the details of purchased subscription for
+    specified payment platform.
+  params:
+  - name: platform
+    type: text
+    description: The identifier of the payment platform (stripe/itunes).
+  - name: body
+    type: json
+    description: "JSON body. Required: cardToken, planId, profileToken. Optional: voucher."
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /itv/purchase/{{platform}}
+    query:
+      lang: "{{lang}}"
+    body: "{{body}}"
+- key: delete_itv_purchase_platform
+  name: delete_itv_purchase_platform
+  description: Cancel a plan subscription.
+  params:
+  - name: platform
+    type: text
+    description: The identifier of the payment platform (stripe/itunes).
+  - name: profile_token
+    type: text
+    description: The ITV profile token.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /itv/purchase/{{platform}}
+    query:
+      lang: "{{lang}}"
+    body:
+      profileToken: "{{profile_token}}"
+- key: confirm_purchase_strong
+  name: confirmPurchaseStrong
+  description: >-
+    Confirms purchase and returns the details of purchased subscription for
+    specified payment platform.
+  params:
+  - name: platform
+    type: text
+    description: The identifier of the payment platform (stripe/itunes).
+  - name: body
+    type: json
+    description: "JSON body. Required: planId, profileToken. Optional: paymentMethodFromToken, paymentMethodId, voucher."
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /itv/purchase/{{platform}}/strong
+    query:
+      lang: "{{lang}}"
+    body: "{{body}}"
+- key: confirm_purchase_with_offer
+  name: confirmPurchaseWithOffer
+  description: >-
+    Confirms purchase and returns the details of purchased subscription for
+    specified payment platform.
+  params:
+  - name: platform
+    type: text
+    description: The identifier of the payment platform (stripe/itunes).
+  - name: body
+    type: json
+    description: "JSON body. Required: couponId, planId, profileToken. Optional: paymentMethodFromToken, paymentMethodId."
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /itv/purchase/{{platform}}/withoffer
+    query:
+      lang: "{{lang}}"
+    body: "{{body}}"
+- key: resubscribe
+  name: resubscribe
+  description: Resubscription for a user.
+  params:
+  - name: platform
+    type: text
+    description: >-
+      The identifier of the payment platform (stripe/itunes). Only stripe is
+      currently supported.
+  - name: plan_id
+    type: text
+    description: The id of the plan to renew.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /itv/resubscribe/{{platform}}
+    query:
+      lang: "{{lang}}"
+      planId: "{{plan_id}}"
+- key: get_itv_roku_plans
+  name: get_itv_roku_plans
+  description: Gets available Roku plans.
+  params:
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /itv/roku/plans
+    query:
+      lang: "{{lang}}"
+  records: /plans
+- key: execute_transaction
+  name: executeTransaction
+  description: Sends request to execute specified transaction.
+  params:
+  - name: transactionid
+    type: text
+    description: >-
+      The identifier of the Roku transaction
+      (subscribe/upgrade/downgrade/cancellation).
+  - name: profile_token
+    type: text
+    description: The ITV profile token.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /itv/roku/transaction/{{transactionid}}
+    query:
+      lang: "{{lang}}"
+    body:
+      profileToken: "{{profile_token}}"
+- key: get_save_offer
+  name: getSaveOffer
+  description: >-
+    Checks the provided coupon id for a user. Only Stripe platform is currently
+    supported.
+  params:
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /itv/save-offer
+    query:
+      lang: "{{lang}}"
+- key: activate_save_offer
+  name: activateSaveOffer
+  description: Activates the discount for a user. Only Stripe platform is currently supported.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /itv/save-offer
+    query:
+      lang: "{{lang}}"
+    body: "{{body}}"
+- key: get_full_price_renewal
+  name: getFullPriceRenewal
+  description: Returns full price renewal state and reason for specific user.
+  params:
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /itv/subscription/fullpricerenewal
+    query:
+      lang: "{{lang}}"
+- key: get_subscription_status
+  name: getSubscriptionStatus
+  description: Returns status of latest payment intent.
+  params:
+  - name: platform
+    type: text
+    description: The identifier of the payment platform (stripe/itunes).
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /itv/subscription/status/{{platform}}
+    query:
+      lang: "{{lang}}"
+- key: get_subscription_state
+  name: getSubscriptionState
+  description: Returns the state of subscription for any payment platform.
+  params:
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /itv/subscriptionstate
+    query:
+      lang: "{{lang}}"
+- key: get_upcoming_invoice
+  name: getUpcomingInvoice
+  description: Returns an upcoming invoice
+  params:
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /itv/upcominginvoice
+    query:
+      lang: "{{lang}}"
+- key: update_payment_intent_strong
+  name: updatePaymentIntentStrong
+  description: Change payment method details.
+  params:
+  - name: platform
+    type: text
+    description: The identifier of the payment platform (stripe only is currently supported).
+  - name: body
+    type: json
+    description: "JSON body. Required: profileToken. Optional: paymentMethodFromToken, paymentMethodId."
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /itv/updateIntent/strong/{{platform}}
+    query:
+      lang: "{{lang}}"
+    body: "{{body}}"
+- key: update_payment_method_strong
+  name: updatePaymentMethodStrong
+  description: Change payment method details.
+  params:
+  - name: platform
+    type: text
+    description: The identifier of the payment platform (stripe only is currently supported).
+  - name: body
+    type: json
+    description: "JSON body. Required: profileToken. Optional: paymentMethodFromToken, paymentMethodId."
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /itv/updatePayment/strong/{{platform}}
+    query:
+      lang: "{{lang}}"
+    body: "{{body}}"
+- key: get_voucher_by_id
+  name: getVoucherById
+  description: >-
+    Checks the provided coupon id for a user. Only Stripe platform is currently
+    supported.
+  params:
+  - name: plan_id
+    type: text
+    description: The identifier of the plan.
+  - name: voucher_id
+    type: text
+    description: The identifier of the voucher.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /itv/voucher/{{plan_id}}/{{voucher_id}}
+    query:
+      lang: "{{lang}}"
+- key: check_voucher
+  name: checkVoucher
+  description: Validates the coupon/voucher for specified payment platform.
+  params:
+  - name: platform
+    type: text
+    description: The identifier of the payment platform (stripe/itunes).
+  - name: voucher
+    type: text
+    description: The voucher.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /itv/voucher/{{platform}}
+    query:
+      lang: "{{lang}}"
+    body:
+      voucher: "{{voucher}}"
+- key: get_lists
+  name: getLists
+  description: Returns an array of item lists with their first page of content resolved.
+  params:
+  - name: ids
+    type: text
+    description: A comma delimited list of item list identifiers.
+  - name: page_size
+    type: integer
+    optional: true
+    description: The number of items to return in a page.
+  - name: max_rating
+    type: text
+    optional: true
+    description: The maximum rating (inclusive) of items returned, e.g. 'auoflc-pg'.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The list sort order, either 'asc' or 'desc'.
+  - name: order_by
+    type: choice
+    values:
+    - a-z
+    - release-year
+    - date-added
+    optional: true
+    description: What to order by.
+  - name: item_type
+    type: choice
+    values:
+    - movie
+    - show
+    - season
+    - episode
+    - program
+    - link
+    - trailer
+    - channel
+    - customAsset
+    optional: true
+    description: The item type to filter by. Defaults to unspecified.
+  - name: device
+    type: text
+    optional: true
+    description: The type of device the content is targeting.
+  - name: sub
+    type: text
+    optional: true
+    description: The active subscription code.
+  - name: segments
+    type: text
+    optional: true
+    description: The list of segments to filter the response by.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/content
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /lists
+    query:
+      device: "{{device}}"
+      ff: "{{ff}}"
+      ids: "{{ids}}"
+      item_type: "{{item_type}}"
+      lang: "{{lang}}"
+      max_rating: "{{max_rating}}"
+      order: "{{order}}"
+      order_by: "{{order_by}}"
+      page_size: "{{page_size}}"
+      segments: "{{segments}}"
+      sub: "{{sub}}"
+- key: get_list
+  name: getList
+  description: Returns a list of items under the specified item list
+  params:
+  - name: id
+    type: text
+    description: The identifier of the list to load.
+  - name: max_rating
+    type: text
+    optional: true
+    description: The maximum rating (inclusive) of items returned, e.g. 'auoflc-pg'.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: The list sort order, either 'asc' or 'desc'.
+  - name: order_by
+    type: choice
+    values:
+    - a-z
+    - release-year
+    - date-added
+    optional: true
+    description: What to order by.
+  - name: param
+    type: text
+    optional: true
+    description: The list parameter in format 'key:value', e.g. 'genre:action'.
+  - name: item_type
+    type: choice
+    values:
+    - movie
+    - show
+    - season
+    - episode
+    - program
+    - link
+    - trailer
+    - channel
+    - customAsset
+    optional: true
+    description: The item type to filter by. Defaults to unspecified.
+  - name: device
+    type: text
+    optional: true
+    description: The type of device the content is targeting.
+  - name: sub
+    type: text
+    optional: true
+    description: The active subscription code.
+  - name: segments
+    type: text
+    optional: true
+    description: The list of segments to filter the response by.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Rocket Services/content
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /lists/{{id}}
+    query:
+      device: "{{device}}"
+      ff: "{{ff}}"
+      item_type: "{{item_type}}"
+      max_rating: "{{max_rating}}"
+      order: "{{order}}"
+      order_by: "{{order_by}}"
+      param: "{{param}}"
+      segments: "{{segments}}"
+      sub: "{{sub}}"
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_page
+  name: getPage
+  description: Returns a page with the specified id.
+  params:
+  - name: path
+    type: text
+    description: The path of the page to load, e.g. '/movies'.
+  - name: list_page_size
+    type: integer
+    optional: true
+    description: >-
+      The number of items to load when prefetching and paging each list in the page
+      row.
+  - name: list_page_size_large
+    type: integer
+    optional: true
+    description: >-
+      The number of items to load when prefetching a continuous scroll list entry in
+      a page.
+  - name: max_list_prefetch
+    type: integer
+    optional: true
+    description: The maximum number of lists to prefetch in the page.
+  - name: item_detail_expand
+    type: choice
+    values:
+    - all
+    - children
+    - ancestors
+    optional: true
+    description: >-
+      Only relevant when loading item detail pages as these embed a detailed item in
+      the main page entry.
+  - name: item_detail_select_season
+    type: choice
+    values:
+    - first
+    - latest
+    optional: true
+    description: >-
+      Only relevant when loading show detail pages as these embed a detailed item in
+      the main page entry.
+  - name: text_entry_format
+    type: choice
+    values:
+    - markdown
+    - html
+    optional: true
+    description: Only relevant to page entries of type `TextEntry`.
+  - name: max_rating
+    type: text
+    optional: true
+    description: The maximum rating (inclusive) of items returned, e.g. 'auoflc-pg'.
+  - name: device
+    type: text
+    optional: true
+    description: The type of device the content is targeting.
+  - name: sub
+    type: text
+    optional: true
+    description: The active subscription code.
+  - name: segments
+    type: text
+    optional: true
+    description: The list of segments to filter the response by.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  folder: Rocket Services/app
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /page
+    query:
+      device: "{{device}}"
+      ff: "{{ff}}"
+      item_detail_expand: "{{item_detail_expand}}"
+      item_detail_select_season: "{{item_detail_select_season}}"
+      list_page_size: "{{list_page_size}}"
+      list_page_size_large: "{{list_page_size_large}}"
+      max_list_prefetch: "{{max_list_prefetch}}"
+      max_rating: "{{max_rating}}"
+      path: "{{path}}"
+      segments: "{{segments}}"
+      sub: "{{sub}}"
+      text_entry_format: "{{text_entry_format}}"
+  records: /entries
+- key: get_plans_id
+  name: get_plans_id
+  description: Returns the details of a Plan with the specified id.
+  params:
+  - name: id
+    type: text
+    description: The identifier of the Plan to load.
+  - name: device
+    type: text
+    optional: true
+    description: The type of device the content is targeting.
+  - name: sub
+    type: text
+    optional: true
+    description: The active subscription code.
+  - name: segments
+    type: text
+    optional: true
+    description: The list of segments to filter the response by.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/content
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /plans/{{id}}
+    query:
+      device: "{{device}}"
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+      segments: "{{segments}}"
+      sub: "{{sub}}"
+- key: register
+  name: register
+  description: Register a new user, creating them an account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: email, password. Optional: firstName, languageCode, lastName, marketing, pin, segments."
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/registration
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /register
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body: "{{body}}"
+- key: forgot_password
+  name: forgotPassword
+  description: Request the password of an account's primary profile be reset.
+  params:
+  - name: email
+    type: text
+    description: The email address of the primary account profile to reset the password for.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/support
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /request-password-reset
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body:
+      email: "{{email}}"
+- key: reset_password
+  name: resetPassword
+  description: >-
+    When a user requests to reset their password via the /request-password-reset
+    endpoint, an email is sent to the email address of the primary profile of the
+    account. This email contains a link with a reset token as query parameter. The link
+    should take the user to the "reset-password" page of the website.
+  params:
+  - name: password
+    type: text
+    description: The new password for the account.
+  - name: reset_token
+    type: text
+    description: The ITV reset token.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/support
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reset-password
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"
+    body:
+      password: "{{password}}"
+      resetToken: "{{reset_token}}"
+- key: get_public_preview
+  name: getPublicPreview
+  description: >-
+    Returns public preview for Samsung based on the page '/samsung-preview'
+    configured in PresentationManager. There is a hard limit of max 40 items to be returned.
+    It splits evenly items count into the page rows, remaining items are added into
+    the first row.
+  folder: Rocket Services/itv
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /samsung-preview
+  records: /sections
+- key: get_schedules
+  name: getSchedules
+  description: Returns schedules for a defined set of channels over a requested period.
+  params:
+  - name: channels
+    type: text
+    description: The list of channel ids to get schedules for.
+  - name: date
+    type: date
+    description: >-
+      The date to target in ISO format, e.g. `2017-05-23` (converted to UTC - see
+      main description).
+  - name: hour
+    type: integer
+    description: >-
+      The base hour in the day, defined by the `date` parameter, you wish to load
+      schedules for (converted to UTC - see main description).
+  - name: duration
+    type: integer
+    description: The number of hours of schedules to load from the base `hour` parameter.
+  - name: intersect
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Flag indicating whether schedules should intersect or be contained in the
+      provided interval.
+  - name: device
+    type: text
+    optional: true
+    description: The type of device the content is targeting.
+  - name: sub
+    type: text
+    optional: true
+    description: The active subscription code.
+  - name: segments
+    type: text
+    optional: true
+    description: The list of segments to filter the response by.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/content
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /schedules
+    query:
+      channels: "{{channels}}"
+      date: "{{date}}"
+      device: "{{device}}"
+      duration: "{{duration}}"
+      ff: "{{ff}}"
+      hour: "{{hour}}"
+      intersect: "{{intersect}}"
+      lang: "{{lang}}"
+      segments: "{{segments}}"
+      sub: "{{sub}}"
+- key: search
+  name: search
+  description: Search the catalog of items and people.
+  params:
+  - name: term
+    type: text
+    description: The search term to query.
+  - name: include
+    type: text
+    optional: true
+    description: >-
+      By default people, movies and tv (shows + programs) will be included in the
+      search results.
+  - name: group
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When this option is set, instead of all search result items being returned in a
+      single list, they will instead be returned under two lists. One for movies and
+      another for tv (shows + programs).
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return.
+  - name: max_rating
+    type: text
+    optional: true
+    description: The maximum rating (inclusive) of items returned, e.g. 'auoflc-pg'.
+  - name: device
+    type: text
+    optional: true
+    description: The type of device the content is targeting.
+  - name: sub
+    type: text
+    optional: true
+    description: The active subscription code.
+  - name: segments
+    type: text
+    optional: true
+    description: The list of segments to filter the response by.
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/content
+  connector: britbox_co_uk
+  kind: http
+  request:
+    method: get
+    path: /search
+    query:
+      device: "{{device}}"
+      ff: "{{ff}}"
+      group: "{{group}}"
+      include: "{{include}}"
+      lang: "{{lang}}"
+      max_rating: "{{max_rating}}"
+      max_results: "{{max_results}}"
+      segments: "{{segments}}"
+      sub: "{{sub}}"
+      term: "{{term}}"
+  records: /people
+- key: verify_email
+  name: verifyEmail
+  description: >-
+    When an account is created an email is sent to the email address of the new
+    account. This contains a link, which once clicked, verifies the email address of the
+    account is correct.
+  params:
+  - name: ff
+    type: text
+    optional: true
+    description: The set of opt in feature flags which cause breaking changes to responses.
+  - name: lang
+    type: text
+    optional: true
+    description: Language code for the preferred language to be returned in the response.
+  folder: Rocket Services/support
+  connector: britbox_co_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /verify-email
+    query:
+      ff: "{{ff}}"
+      lang: "{{lang}}"

@@ -1,0 +1,992 @@
+key: twilio_com_twilio_ip_messaging_v2
+name: twilio.com:twilio_ip_messaging_v2
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_ip_messaging_v2
+  kind: rest
+  host: ip-messaging.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_credential
+  name: ListCredential
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Credentials
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /credentials
+- key: create_credential
+  name: CreateCredential
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Credentials
+- key: fetch_credential
+  name: FetchCredential
+  params:
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Credentials/{{sid}}
+- key: update_credential
+  name: UpdateCredential
+  params:
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Credentials/{{sid}}
+- key: delete_credential
+  name: DeleteCredential
+  params:
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/Credentials/{{sid}}
+- key: list_service
+  name: ListService
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /services
+- key: create_service
+  name: CreateService
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services
+- key: list_binding
+  name: ListBinding
+  params:
+  - name: service_sid
+    type: text
+  - name: binding_type
+    type: text
+    optional: true
+  - name: identity
+    type: text
+    optional: true
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Bindings
+    query:
+      BindingType: "{{binding_type}}"
+      Identity: "{{identity}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /bindings
+- key: fetch_binding
+  name: FetchBinding
+  params:
+  - name: service_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Bindings/{{sid}}
+- key: delete_binding
+  name: DeleteBinding
+  params:
+  - name: service_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/Services/{{service_sid}}/Bindings/{{sid}}
+- key: list_channel
+  name: ListChannel
+  params:
+  - name: service_sid
+    type: text
+  - name: type
+    type: text
+    optional: true
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Channels
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Type: "{{type}}"
+  records: /channels
+- key: create_channel
+  name: CreateChannel
+  params:
+  - name: service_sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Channels
+- key: list_invite
+  name: ListInvite
+  params:
+  - name: service_sid
+    type: text
+  - name: channel_sid
+    type: text
+  - name: identity
+    type: text
+    optional: true
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Channels/{{channel_sid}}/Invites
+    query:
+      Identity: "{{identity}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /invites
+- key: create_invite
+  name: CreateInvite
+  params:
+  - name: service_sid
+    type: text
+  - name: channel_sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Channels/{{channel_sid}}/Invites
+- key: fetch_invite
+  name: FetchInvite
+  params:
+  - name: service_sid
+    type: text
+  - name: channel_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Channels/{{channel_sid}}/Invites/{{sid}}
+- key: delete_invite
+  name: DeleteInvite
+  params:
+  - name: service_sid
+    type: text
+  - name: channel_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/Services/{{service_sid}}/Channels/{{channel_sid}}/Invites/{{sid}}
+- key: list_member
+  name: ListMember
+  params:
+  - name: service_sid
+    type: text
+  - name: channel_sid
+    type: text
+  - name: identity
+    type: text
+    optional: true
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Channels/{{channel_sid}}/Members
+    query:
+      Identity: "{{identity}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /members
+- key: create_member
+  name: CreateMember
+  params:
+  - name: service_sid
+    type: text
+  - name: channel_sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Channels/{{channel_sid}}/Members
+- key: fetch_member
+  name: FetchMember
+  params:
+  - name: service_sid
+    type: text
+  - name: channel_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Channels/{{channel_sid}}/Members/{{sid}}
+- key: update_member
+  name: UpdateMember
+  params:
+  - name: service_sid
+    type: text
+  - name: channel_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Channels/{{channel_sid}}/Members/{{sid}}
+- key: delete_member
+  name: DeleteMember
+  params:
+  - name: service_sid
+    type: text
+  - name: channel_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/Services/{{service_sid}}/Channels/{{channel_sid}}/Members/{{sid}}
+- key: list_message
+  name: ListMessage
+  params:
+  - name: service_sid
+    type: text
+  - name: channel_sid
+    type: text
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Channels/{{channel_sid}}/Messages
+    query:
+      Order: "{{order}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /messages
+- key: create_message
+  name: CreateMessage
+  params:
+  - name: service_sid
+    type: text
+  - name: channel_sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Channels/{{channel_sid}}/Messages
+- key: fetch_message
+  name: FetchMessage
+  params:
+  - name: service_sid
+    type: text
+  - name: channel_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Channels/{{channel_sid}}/Messages/{{sid}}
+- key: update_message
+  name: UpdateMessage
+  params:
+  - name: service_sid
+    type: text
+  - name: channel_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Channels/{{channel_sid}}/Messages/{{sid}}
+- key: delete_message
+  name: DeleteMessage
+  params:
+  - name: service_sid
+    type: text
+  - name: channel_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/Services/{{service_sid}}/Channels/{{channel_sid}}/Messages/{{sid}}
+- key: list_channel_webhook
+  name: ListChannelWebhook
+  params:
+  - name: service_sid
+    type: text
+  - name: channel_sid
+    type: text
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Channels/{{channel_sid}}/Webhooks
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /webhooks
+- key: create_channel_webhook
+  name: CreateChannelWebhook
+  params:
+  - name: service_sid
+    type: text
+  - name: channel_sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Channels/{{channel_sid}}/Webhooks
+- key: fetch_channel_webhook
+  name: FetchChannelWebhook
+  params:
+  - name: service_sid
+    type: text
+  - name: channel_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Channels/{{channel_sid}}/Webhooks/{{sid}}
+- key: update_channel_webhook
+  name: UpdateChannelWebhook
+  params:
+  - name: service_sid
+    type: text
+  - name: channel_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Channels/{{channel_sid}}/Webhooks/{{sid}}
+- key: delete_channel_webhook
+  name: DeleteChannelWebhook
+  params:
+  - name: service_sid
+    type: text
+  - name: channel_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/Services/{{service_sid}}/Channels/{{channel_sid}}/Webhooks/{{sid}}
+- key: fetch_channel
+  name: FetchChannel
+  params:
+  - name: service_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Channels/{{sid}}
+- key: update_channel
+  name: UpdateChannel
+  params:
+  - name: service_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Channels/{{sid}}
+- key: delete_channel
+  name: DeleteChannel
+  params:
+  - name: service_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/Services/{{service_sid}}/Channels/{{sid}}
+- key: list_role
+  name: ListRole
+  params:
+  - name: service_sid
+    type: text
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Roles
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /roles
+- key: create_role
+  name: CreateRole
+  params:
+  - name: service_sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Roles
+- key: fetch_role
+  name: FetchRole
+  params:
+  - name: service_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Roles/{{sid}}
+- key: update_role
+  name: UpdateRole
+  params:
+  - name: service_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Roles/{{sid}}
+- key: delete_role
+  name: DeleteRole
+  params:
+  - name: service_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/Services/{{service_sid}}/Roles/{{sid}}
+- key: list_user
+  name: ListUser
+  params:
+  - name: service_sid
+    type: text
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Users
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /users
+- key: create_user
+  name: CreateUser
+  params:
+  - name: service_sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Users
+- key: fetch_user
+  name: FetchUser
+  params:
+  - name: service_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Users/{{sid}}
+- key: update_user
+  name: UpdateUser
+  params:
+  - name: service_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Users/{{sid}}
+- key: delete_user
+  name: DeleteUser
+  params:
+  - name: service_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/Services/{{service_sid}}/Users/{{sid}}
+- key: list_user_binding
+  name: ListUserBinding
+  params:
+  - name: service_sid
+    type: text
+  - name: user_sid
+    type: text
+  - name: binding_type
+    type: text
+    optional: true
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Users/{{user_sid}}/Bindings
+    query:
+      BindingType: "{{binding_type}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /bindings
+- key: fetch_user_binding
+  name: FetchUserBinding
+  params:
+  - name: service_sid
+    type: text
+  - name: user_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Users/{{user_sid}}/Bindings/{{sid}}
+- key: delete_user_binding
+  name: DeleteUserBinding
+  params:
+  - name: service_sid
+    type: text
+  - name: user_sid
+    type: text
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/Services/{{service_sid}}/Users/{{user_sid}}/Bindings/{{sid}}
+- key: list_user_channel
+  name: ListUserChannel
+  params:
+  - name: service_sid
+    type: text
+  - name: user_sid
+    type: text
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Users/{{user_sid}}/Channels
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /channels
+- key: fetch_user_channel
+  name: FetchUserChannel
+  params:
+  - name: service_sid
+    type: text
+  - name: user_sid
+    type: text
+  - name: channel_sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{service_sid}}/Users/{{user_sid}}/Channels/{{channel_sid}}
+- key: update_user_channel
+  name: UpdateUserChannel
+  params:
+  - name: service_sid
+    type: text
+  - name: user_sid
+    type: text
+  - name: channel_sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{service_sid}}/Users/{{user_sid}}/Channels/{{channel_sid}}
+- key: delete_user_channel
+  name: DeleteUserChannel
+  params:
+  - name: service_sid
+    type: text
+  - name: user_sid
+    type: text
+  - name: channel_sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/Services/{{service_sid}}/Users/{{user_sid}}/Channels/{{channel_sid}}
+- key: fetch_service
+  name: FetchService
+  params:
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  request:
+    method: get
+    path: /v2/Services/{{sid}}
+- key: update_service
+  name: UpdateService
+  params:
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/Services/{{sid}}
+- key: delete_service
+  name: DeleteService
+  params:
+  - name: sid
+    type: text
+  folder: Twilio - Ip_messaging
+  connector: twilio_com_twilio_ip_messaging_v2
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/Services/{{sid}}

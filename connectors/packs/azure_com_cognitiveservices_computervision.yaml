@@ -1,0 +1,353 @@
+key: azure_com_cognitiveservices_computervision
+name: azure.com:cognitiveservices-ComputerVision
+version: "0.1.0"
+connectors:
+- name: azure_com_cognitiveservices_computervision
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: /vision/v1.0
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: analyze_image
+  name: AnalyzeImage
+  description: >-
+    This operation extracts a rich set of visual features based on the image
+    content. Two input methods are supported -- (1) Uploading an image or (2) specifying an
+    image URL. Within your request, there is an optional parameter to allow you to
+    choose which features to return. By default, image categories are returned in the
+    response.
+  params:
+  - name: url
+    type: text
+    description: Publicly reachable URL of an image
+  - name: visual_features
+    type: text
+    optional: true
+    description: >-
+      A string indicating what visual feature types to return. Multiple values should
+      be comma-separated. Valid visual feature types include:Categories - categorizes
+      image content according to a taxonomy defined in documentation. Tags - tags the
+      image with a detailed list of words related to the image co…
+  - name: details
+    type: text
+    optional: true
+    description: >-
+      A string indicating which domain-specific details to return. Multiple values
+      should be comma-separated. Valid visual feature types include:Celebrities -
+      identifies celebrities if detected in the image.
+  - name: language
+    type: choice
+    values:
+    - en
+    - es
+    - ja
+    - pt
+    - zh
+    optional: true
+    description: >-
+      The desired language for output generation. If this parameter is not specified,
+      the default value is &quot;en&quot;.Supported languages:en - English, Default.
+      es - Spanish, ja - Japanese, pt - Portuguese, zh - Simplified Chinese.
+  folder: Computer Vision
+  connector: azure_com_cognitiveservices_computervision
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /analyze
+    query:
+      details: "{{details}}"
+      language: "{{language}}"
+      visualFeatures: "{{visual_features}}"
+    body:
+      url: "{{url}}"
+- key: describe_image
+  name: DescribeImage
+  description: >-
+    This operation generates a description of an image in human readable language
+    with complete sentences. The description is based on a collection of content tags,
+    which are also returned by the operation. More than one description can be
+    generated for each image. Descriptions are ordered by their confidence score. All
+    descriptions are in English. Two input methods are supported -- (1) Uploading an
+    image or (2) specifying an image URL.A successful response will be returned in JSON.
+    If the request…
+  params:
+  - name: url
+    type: text
+    description: Publicly reachable URL of an image
+  - name: max_candidates
+    type: text
+    optional: true
+    description: Maximum number of candidate descriptions to be returned. The default is 1.
+  - name: language
+    type: choice
+    values:
+    - en
+    - es
+    - ja
+    - pt
+    - zh
+    optional: true
+    description: >-
+      The desired language for output generation. If this parameter is not specified,
+      the default value is &quot;en&quot;.Supported languages:en - English, Default.
+      es - Spanish, ja - Japanese, pt - Portuguese, zh - Simplified Chinese.
+  folder: Computer Vision
+  connector: azure_com_cognitiveservices_computervision
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /describe
+    query:
+      language: "{{language}}"
+      maxCandidates: "{{max_candidates}}"
+    body:
+      url: "{{url}}"
+- key: generate_thumbnail
+  name: GenerateThumbnail
+  description: >-
+    This operation generates a thumbnail image with the user-specified width and
+    height. By default, the service analyzes the image, identifies the region of
+    interest (ROI), and generates smart cropping coordinates based on the ROI. Smart
+    cropping helps when you specify an aspect ratio that differs from that of the input
+    image. A successful response contains the thumbnail image binary. If the request
+    failed, the response contains an error code and a message to help determine what
+    went wrong.
+  params:
+  - name: url
+    type: text
+    description: Publicly reachable URL of an image
+  - name: width
+    type: integer
+    description: >-
+      Width of the thumbnail. It must be between 1 and 1024. Recommended minimum of
+      50.
+  - name: height
+    type: integer
+    description: >-
+      Height of the thumbnail. It must be between 1 and 1024. Recommended minimum of
+      50.
+  - name: smart_cropping
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Boolean flag for enabling smart cropping.
+  folder: Computer Vision
+  connector: azure_com_cognitiveservices_computervision
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /generateThumbnail
+    query:
+      height: "{{height}}"
+      smartCropping: "{{smart_cropping}}"
+      width: "{{width}}"
+    body:
+      url: "{{url}}"
+- key: list_models
+  name: ListModels
+  description: "This operation returns the list of domain-specific models that are supported by the Computer Vision API. Currently, the API only supports one domain-specific model: a celebrity recognizer. A successful response will be returned in JSON. If the request failed, the response will contain an error code and a message to help understand what went wrong."
+  folder: Computer Vision
+  connector: azure_com_cognitiveservices_computervision
+  kind: http
+  request:
+    method: get
+    path: /models
+  records: /models
+- key: analyze_image_by_domain
+  name: AnalyzeImageByDomain
+  description: "This operation recognizes content within an image by applying a domain-specific model. The list of domain-specific models that are supported by the Computer Vision API can be retrieved using the /models GET request. Currently, the API only provides a single domain-specific model: celebrities. Two input methods are supported -- (1) Uploading an image or (2) specifying an image URL. A successful response will be returned in JSON. If the request failed, the response will contain an error code and…"
+  params:
+  - name: model
+    type: text
+    description: The domain-specific content to recognize.
+  - name: url
+    type: text
+    description: Publicly reachable URL of an image
+  - name: language
+    type: choice
+    values:
+    - en
+    - es
+    - ja
+    - pt
+    - zh
+    optional: true
+    description: >-
+      The desired language for output generation. If this parameter is not specified,
+      the default value is &quot;en&quot;.Supported languages:en - English, Default.
+      es - Spanish, ja - Japanese, pt - Portuguese, zh - Simplified Chinese.
+  folder: Computer Vision
+  connector: azure_com_cognitiveservices_computervision
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /models/{{model}}/analyze
+    query:
+      language: "{{language}}"
+    body:
+      url: "{{url}}"
+- key: recognize_printed_text
+  name: RecognizePrintedText
+  description: >-
+    Optical Character Recognition (OCR) detects printed text in an image and
+    extracts the recognized characters into a machine-usable character stream. Upon
+    success, the OCR results will be returned. Upon failure, the error code together with an
+    error message will be returned. The error code can be one of InvalidImageUrl,
+    InvalidImageFormat, InvalidImageSize, NotSupportedImage, NotSupportedLanguage, or
+    InternalServerError.
+  params:
+  - name: url
+    type: text
+    description: Publicly reachable URL of an image
+  - name: detect_orientation
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: >-
+      Whether detect the text orientation in the image. With detectOrientation=true
+      the OCR service tries to detect the image orientation and correct it before
+      further processing (e.g. if it's upside-down).
+  - name: language
+    type: choice
+    values:
+    - unk
+    - zh-Hans
+    - zh-Hant
+    - cs
+    - da
+    - nl
+    - en
+    - fi
+    - fr
+    - de
+    - el
+    - hu
+    - it
+    - ja
+    - ko
+    - nb
+    - pl
+    - pt
+    - ru
+    - es
+    - sv
+    - tr
+    - ar
+    - ro
+    - sr-Cyrl
+    - sr-Latn
+    - sk
+    optional: true
+    description: >-
+      The BCP-47 language code of the text to be detected in the image. The default
+      value is 'unk'
+  folder: Computer Vision
+  connector: azure_com_cognitiveservices_computervision
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocr
+    query:
+      detectOrientation: "{{detect_orientation}}"
+      language: "{{language}}"
+    body:
+      url: "{{url}}"
+- key: recognize_text
+  name: RecognizeText
+  description: >-
+    Recognize Text operation. When you use the Recognize Text interface, the
+    response contains a field called 'Operation-Location'. The 'Operation-Location' field
+    contains the URL that you must use for your Get Handwritten Text Operation Result
+    operation.
+  params:
+  - name: url
+    type: text
+    description: Publicly reachable URL of an image
+  - name: detect_handwriting
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If 'true' is specified, handwriting recognition is performed. If this parameter
+      is set to 'false' or is not specified, printed text recognition is performed.
+  folder: Computer Vision
+  connector: azure_com_cognitiveservices_computervision
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /recognizeText
+    query:
+      detectHandwriting: "{{detect_handwriting}}"
+    body:
+      url: "{{url}}"
+- key: tag_image
+  name: TagImage
+  description: >-
+    This operation generates a list of words, or tags, that are relevant to the
+    content of the supplied image. The Computer Vision API can return tags based on
+    objects, living beings, scenery or actions found in images. Unlike categories, tags
+    are not organized according to a hierarchical classification system, but
+    correspond to image content. Tags may contain hints to avoid ambiguity or provide context,
+    for example the tag 'cello' may be accompanied by the hint 'musical instrument'.
+    All tags are i…
+  params:
+  - name: url
+    type: text
+    description: Publicly reachable URL of an image
+  - name: language
+    type: choice
+    values:
+    - en
+    - es
+    - ja
+    - pt
+    - zh
+    optional: true
+    description: >-
+      The desired language for output generation. If this parameter is not specified,
+      the default value is &quot;en&quot;.Supported languages:en - English, Default.
+      es - Spanish, ja - Japanese, pt - Portuguese, zh - Simplified Chinese.
+  folder: Computer Vision
+  connector: azure_com_cognitiveservices_computervision
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tag
+    query:
+      language: "{{language}}"
+    body:
+      url: "{{url}}"
+- key: get_text_operation_result
+  name: GetTextOperationResult
+  description: >-
+    This interface is used for getting text operation result. The URL to this
+    interface should be retrieved from 'Operation-Location' field returned from Recognize
+    Text interface.
+  params:
+  - name: operation_id
+    type: text
+    description: >-
+      Id of the text operation returned in the response of the 'Recognize Handwritten
+      Text'
+  folder: Computer Vision
+  connector: azure_com_cognitiveservices_computervision
+  kind: http
+  request:
+    method: get
+    path: /textOperations/{{operation_id}}

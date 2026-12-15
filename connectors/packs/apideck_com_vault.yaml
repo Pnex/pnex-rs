@@ -1,0 +1,220 @@
+key: apideck_com_vault
+name: apideck.com:vault
+version: "0.1.0"
+connectors:
+- name: apideck_com_vault
+  kind: rest
+  host: unify.apideck.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: connections_authorize
+  name: Authorize
+  description: >-
+    __In most cases the authorize link is provided in the ``/connections``
+    endpoint. Normally you don't need to manually generate these links.__
+  params:
+  - name: service_id
+    type: text
+    description: Service ID of the resource to return
+  - name: application_id
+    type: text
+    description: Application ID of the resource to return
+  - name: state
+    type: text
+    description: >-
+      An opaque value the applications adds to the initial request that the
+      authorization server includes when redirecting the back to the application. This value
+      must be used by the application to prevent CSRF attacks.
+  - name: redirect_uri
+    type: text
+    description: >-
+      URL to redirect back to after authorization. When left empty the default
+      configured redirect uri will be used.
+  - name: scope
+    type: text
+    optional: true
+    description: >-
+      One or more OAuth scopes to request from the connector. OAuth scopes control
+      the set of resources and operations that are allowed after authorization. Refer to
+      the connector's documentation for the available scopes.
+  folder: Vault API/Connections
+  connector: apideck_com_vault
+  kind: http
+  request:
+    method: get
+    path: /vault/authorize/{{service_id}}/{{application_id}}
+    query:
+      redirect_uri: "{{redirect_uri}}"
+      scope: "{{scope}}"
+      state: "{{state}}"
+- key: connections_callback
+  name: Callback
+  description: This endpoint gets called after the triggering the authorize flow.
+  params:
+  - name: state
+    type: text
+    description: >-
+      An opaque value the applications adds to the initial request that the
+      authorization server includes when redirecting the back to the application. This value
+      must be used by the application to prevent CSRF attacks.
+  - name: code
+    type: text
+    description: >-
+      An authorization code from the connector which Apideck Vault will later
+      exchange for an access token.
+  folder: Vault API/Connections
+  connector: apideck_com_vault
+  kind: http
+  request:
+    method: get
+    path: /vault/callback
+    query:
+      code: "{{code}}"
+      state: "{{state}}"
+- key: consumers_all
+  name: Get all consumers
+  description: >-
+    This endpoint includes all application consumers, along with an aggregated
+    count of requests made.
+  params:
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Cursor to start from. You can find cursors for next/previous pages in the
+      meta.cursors property of the response.
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of results to return. Minimum 1, Maximum 200, Default 20
+  folder: Vault API/Consumers
+  connector: apideck_com_vault
+  kind: http
+  request:
+    method: get
+    path: /vault/consumers
+    query:
+      cursor: "{{cursor}}"
+      limit: "{{limit}}"
+  records: /data
+- key: consumers_add
+  name: Create consumer
+  description: Create a consumer
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: consumer_id. Optional: aggregated_request_count, application_id, connections, created, metadata, modified, request_count_updated, request_counts, services."
+  folder: Vault API/Consumers
+  connector: apideck_com_vault
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /vault/consumers
+    body: "{{body}}"
+- key: consumers_one
+  name: Get consumer
+  description: >-
+    Consumer detail including their aggregated counts with the connections they
+    have authorized.
+  params:
+  - name: consumer_id
+    type: text
+    description: ID of the consumer to return
+  folder: Vault API/Consumers
+  connector: apideck_com_vault
+  kind: http
+  request:
+    method: get
+    path: /vault/consumers/{{consumer_id}}
+- key: consumers_update
+  name: Update consumer
+  description: Update consumer metadata such as name and email.
+  params:
+  - name: consumer_id
+    type: text
+    description: ID of the consumer to return
+  - name: body
+    type: json
+    description: "JSON body. Optional: metadata."
+  folder: Vault API/Consumers
+  connector: apideck_com_vault
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /vault/consumers/{{consumer_id}}
+    body: "{{body}}"
+- key: consumers_delete
+  name: Delete consumer
+  description: Delete consumer and all their connections, including credentials.
+  params:
+  - name: consumer_id
+    type: text
+    description: ID of the consumer to return
+  folder: Vault API/Consumers
+  connector: apideck_com_vault
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /vault/consumers/{{consumer_id}}
+- key: consumer_request_counts_all
+  name: Consumer request counts
+  description: Get consumer request counts within a given datetime range.
+  params:
+  - name: consumer_id
+    type: text
+    description: ID of the consumer to return
+  - name: start_datetime
+    type: text
+    description: Scopes results to requests that happened after datetime
+  - name: end_datetime
+    type: text
+    description: Scopes results to requests that happened before datetime
+  folder: Vault API/Consumers
+  connector: apideck_com_vault
+  kind: http
+  request:
+    method: get
+    path: /vault/consumers/{{consumer_id}}/stats
+    query:
+      end_datetime: "{{end_datetime}}"
+      start_datetime: "{{start_datetime}}"
+- key: connections_revoke
+  name: Revoke connection
+  description: >-
+    __In most cases the authorize link is provided in the ``/connections``
+    endpoint. Normally you don't need to manually generate these links.__
+  params:
+  - name: service_id
+    type: text
+    description: Service ID of the resource to return
+  - name: application_id
+    type: text
+    description: Application ID of the resource to return
+  - name: state
+    type: text
+    description: >-
+      An opaque value the applications adds to the initial request that the
+      authorization server includes when redirecting the back to the application. This value
+      must be used by the application to prevent CSRF attacks.
+  - name: redirect_uri
+    type: text
+    description: >-
+      URL to redirect back to after authorization. When left empty the default
+      configured redirect uri will be used.
+  folder: Vault API/Connections
+  connector: apideck_com_vault
+  kind: http
+  request:
+    method: get
+    path: /vault/revoke/{{service_id}}/{{application_id}}
+    query:
+      redirect_uri: "{{redirect_uri}}"
+      state: "{{state}}"

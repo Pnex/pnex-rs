@@ -1,0 +1,1847 @@
+key: tfl_gov_uk
+name: tfl.gov.uk
+version: "0.1.0"
+connectors:
+- name: tfl_gov_uk
+  kind: rest
+  host: api.digital.tfl.gov.uk
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: accident_stats_get
+  name: Gets all accident details for accidents occuring in the specified year
+  params:
+  - name: year
+    type: integer
+    description: The year for which to filter the accidents on.
+  folder: Transport for London Unified API/AccidentStats
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /AccidentStats/{{year}}
+- key: air_quality_get
+  name: Gets air quality data feed
+  folder: Transport for London Unified API/AirQuality
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /AirQuality
+- key: bike_point_get_all
+  name: >-
+    Gets all bike point locations. The Place object has an addtionalProperties
+    array which contains the nbBikes, nbDocks and nbSpaces numbers which give…
+  folder: Transport for London Unified API/BikePoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /BikePoint
+- key: bike_point_search
+  name: >-
+    Search for bike stations by their name, a bike point's name often contains
+    information about the name of the street or nearby landmarks, for example.…
+  params:
+  - name: query
+    type: text
+    description: The search term e.g. "St. James"
+  folder: Transport for London Unified API/BikePoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /BikePoint/Search
+    query:
+      query: "{{query}}"
+- key: bike_point_get
+  name: Gets the bike point with the given id.
+  params:
+  - name: id
+    type: text
+    description: A bike point id (a list of ids can be obtained from the above BikePoint call)
+  folder: Transport for London Unified API/BikePoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /BikePoint/{{id}}
+- key: cabwise_get
+  name: Gets taxis and minicabs contact information
+  params:
+  - name: lat
+    type: number
+    description: Latitude
+  - name: lon
+    type: number
+    description: Longitude
+  - name: optype
+    type: text
+    optional: true
+    description: Operator Type e.g Minicab, Executive, Limousine
+  - name: wc
+    type: text
+    optional: true
+    description: Wheelchair accessible
+  - name: radius
+    type: number
+    optional: true
+    description: The radius of the bounding circle in metres
+  - name: name
+    type: text
+    optional: true
+    description: Trading name of operating company
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      An optional parameter to limit the number of results return. Default and
+      maximum is 20.
+  - name: legacy_format
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Legacy Format
+  - name: force_xml
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Force Xml
+  - name: twenty_four_seven_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Twenty Four Seven Only
+  folder: Transport for London Unified API/Cabwise
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Cabwise/search
+    query:
+      forceXml: "{{force_xml}}"
+      lat: "{{lat}}"
+      legacyFormat: "{{legacy_format}}"
+      lon: "{{lon}}"
+      maxResults: "{{max_results}}"
+      name: "{{name}}"
+      optype: "{{optype}}"
+      radius: "{{radius}}"
+      twentyFourSevenOnly: "{{twenty_four_seven_only}}"
+      wc: "{{wc}}"
+- key: journey_journey_results
+  name: Perform a Journey Planner search from the parameters specified in simple types
+  params:
+  - name: from
+    type: text
+    description: >-
+      Origin of the journey. Can be WGS84 coordinates expressed as "lat,long", a UK
+      postcode, a Naptan (StopPoint) id, an ICS StopId, or a free-text string (will
+      cause disambiguation unless it exactly matches a point of interest name).
+  - name: to
+    type: text
+    description: >-
+      Destination of the journey. Can be WGS84 coordinates expressed as "lat,long", a
+      UK postcode, a Naptan (StopPoint) id, an ICS StopId, or a free-text string (will
+      cause disambiguation unless it exactly matches a point of interest name).
+  - name: via
+    type: text
+    optional: true
+    description: >-
+      Travel through point on the journey. Can be WGS84 coordinates expressed as
+      "lat,long", a UK postcode, a Naptan (StopPoint) id, an ICS StopId, or a free-text
+      string (will cause disambiguation unless it exactly matches a point of interest
+      name).
+  - name: national_search
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Does the journey cover stops outside London? eg. "nationalSearch=true"
+  - name: date
+    type: text
+    optional: true
+    description: The date must be in yyyyMMdd format
+  - name: time
+    type: text
+    optional: true
+    description: The time must be in HHmm format
+  - name: time_is
+    type: choice
+    values:
+    - Arriving
+    - Departing
+    optional: true
+    description: "Does the time given relate to arrival or leaving time? Possible options: \"departing\" | \"arriving\""
+  - name: journey_preference
+    type: choice
+    values:
+    - LeastInterchange
+    - LeastTime
+    - LeastWalking
+    optional: true
+    description: "The journey preference eg possible options: \"leastinterchange\" | \"leasttime\" | \"leastwalking\""
+  - name: mode
+    type: text
+    optional: true
+    description: "The mode must be a comma separated list of modes. eg possible options: \"public-bus,overground,train,tube,coach,dlr,cablecar,tram,river,walking,cycle\""
+  - name: accessibility_preference
+    type: text
+    optional: true
+    description: >-
+      The accessibility preference must be a comma separated list eg.
+      "noSolidStairs,noEscalators,noElevators,stepFreeToVehicle,stepFreeToPlatform"
+  - name: from_name
+    type: text
+    optional: true
+    description: An optional name to associate with the origin of the journey in the results.
+  - name: to_name
+    type: text
+    optional: true
+    description: >-
+      An optional name to associate with the destination of the journey in the
+      results.
+  folder: Transport for London Unified API/Journey
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Journey/JourneyResults/{{from}}/to/{{to}}
+    query:
+      accessibilityPreference: "{{accessibility_preference}}"
+      date: "{{date}}"
+      fromName: "{{from_name}}"
+      journeyPreference: "{{journey_preference}}"
+      mode: "{{mode}}"
+      nationalSearch: "{{national_search}}"
+      time: "{{time}}"
+      timeIs: "{{time_is}}"
+      toName: "{{to_name}}"
+      via: "{{via}}"
+- key: journey_meta
+  name: Gets a list of all of the available journey planner modes
+  folder: Transport for London Unified API/Journey
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Journey/Meta/Modes
+- key: line_meta_disruption_categories
+  name: Gets a list of valid disruption categories
+  folder: Transport for London Unified API/Line
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Line/Meta/DisruptionCategories
+- key: line_meta_modes
+  name: Gets a list of valid modes
+  folder: Transport for London Unified API/Line
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Line/Meta/Modes
+- key: line_meta_service_types
+  name: Gets a list of valid ServiceTypes to filter on
+  folder: Transport for London Unified API/Line
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Line/Meta/ServiceTypes
+- key: line_meta_severity
+  name: Gets a list of valid severity codes
+  folder: Transport for London Unified API/Line
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Line/Meta/Severity
+- key: line_get_by_mode
+  name: Gets lines that serve the given modes.
+  params:
+  - name: modes
+    type: text
+    description: A comma-separated list of modes e.g. tube,dlr
+  folder: Transport for London Unified API/Line
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Line/Mode/{{modes}}
+- key: line_disruption_by_mode
+  name: Get disruptions for all lines of the given modes.
+  params:
+  - name: modes
+    type: text
+    description: A comma-separated list of modes e.g. tube,dlr
+  folder: Transport for London Unified API/Line
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Line/Mode/{{modes}}/Disruption
+- key: line_route_by_mode
+  name: >-
+    Gets all lines and their valid routes for given modes, including the name and
+    id of the originating and terminating stops for each route
+  params:
+  - name: modes
+    type: text
+    description: A comma-separated list of modes e.g. tube,dlr
+  - name: service_types
+    type: text
+    optional: true
+    description: "A comma seperated list of service types to filter on. Supported values: Regular, Night. Defaulted to 'Regular' if not specified"
+  folder: Transport for London Unified API/Line
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Line/Mode/{{modes}}/Route
+    query:
+      serviceTypes: "{{service_types}}"
+- key: line_status_by_mode
+  name: Gets the line status of for all lines for the given modes
+  params:
+  - name: modes
+    type: text
+    description: A comma-separated list of modes to filter by. e.g. tube,dlr
+  - name: detail
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Include details of the disruptions that are causing the line status including
+      the affected stops and routes
+  - name: severity_level
+    type: text
+    optional: true
+    description: >-
+      If specified, ensures that only those line status(es) are returned within the
+      lines that have disruptions with the matching severity level.
+  folder: Transport for London Unified API/Line
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Line/Mode/{{modes}}/Status
+    query:
+      detail: "{{detail}}"
+      severityLevel: "{{severity_level}}"
+- key: line_route
+  name: >-
+    Get all valid routes for all lines, including the name and id of the
+    originating and terminating stops for each route.
+  params:
+  - name: service_types
+    type: text
+    optional: true
+    description: "A comma seperated list of service types to filter on. Supported values: Regular, Night. Defaulted to 'Regular' if not specified"
+  folder: Transport for London Unified API/Line
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Line/Route
+    query:
+      serviceTypes: "{{service_types}}"
+- key: line_search
+  name: Search for lines or routes matching the query string
+  params:
+  - name: query
+    type: text
+    description: Search term e.g victoria
+  - name: modes
+    type: text
+    optional: true
+    description: Optionally filter by the specified modes
+  - name: service_types
+    type: text
+    optional: true
+    description: "A comma seperated list of service types to filter on. Supported values: Regular, Night. Defaulted to 'Regular' if not specified"
+  folder: Transport for London Unified API/Line
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Line/Search/{{query}}
+    query:
+      modes: "{{modes}}"
+      serviceTypes: "{{service_types}}"
+- key: line_status_by_severity
+  name: >-
+    Gets the line status for all lines with a given severity A list of valid
+    severity codes can be obtained from a call to Line/Meta/Severity
+  params:
+  - name: severity
+    type: integer
+    description: "The level of severity (eg: a number from 0 to 14)"
+  folder: Transport for London Unified API/Line
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Line/Status/{{severity}}
+- key: line_get
+  name: Gets lines that match the specified line ids.
+  params:
+  - name: ids
+    type: text
+    description: >-
+      A comma-separated list of line ids e.g. victoria,circle,N133. Max. approx. 20
+      ids.
+  folder: Transport for London Unified API/Line
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Line/{{ids}}
+- key: line_arrivals
+  name: Get the list of arrival predictions for given line ids based at the given stop
+  params:
+  - name: ids
+    type: text
+    description: >-
+      A comma-separated list of line ids e.g. victoria,circle,N133. Max. approx. 20
+      ids.
+  - name: stop_point_id
+    type: text
+    description: >-
+      Optional. Id of stop to get arrival predictions for (station naptan code e.g.
+      940GZZLUASL, you can use /StopPoint/Search/{query} endpoint to find a stop point
+      id from a station name)
+  - name: direction
+    type: choice
+    values:
+    - inbound
+    - outbound
+    - all
+    optional: true
+    description: >-
+      Optional. The direction of travel. Can be inbound or outbound or all. If left
+      blank, and destinationStopId is set, will default to all
+  - name: destination_station_id
+    type: text
+    optional: true
+    description: Optional. Id of destination stop
+  folder: Transport for London Unified API/Line
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Line/{{ids}}/Arrivals/{{stop_point_id}}
+    query:
+      destinationStationId: "{{destination_station_id}}"
+      direction: "{{direction}}"
+- key: line_disruption
+  name: Get disruptions for the given line ids
+  params:
+  - name: ids
+    type: text
+    description: >-
+      A comma-separated list of line ids e.g. victoria,circle,N133. Max. approx. 20
+      ids.
+  folder: Transport for London Unified API/Line
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Line/{{ids}}/Disruption
+- key: line_line_routes_by_ids
+  name: >-
+    Get all valid routes for given line ids, including the name and id of the
+    originating and terminating stops for each route.
+  params:
+  - name: ids
+    type: text
+    description: >-
+      A comma-separated list of line ids e.g. victoria,circle,N133. Max. approx. 20
+      ids.
+  - name: service_types
+    type: text
+    optional: true
+    description: "A comma seperated list of service types to filter on. Supported values: Regular, Night. Defaulted to 'Regular' if not specified"
+  folder: Transport for London Unified API/Line
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Line/{{ids}}/Route
+    query:
+      serviceTypes: "{{service_types}}"
+- key: line_status_by_ids
+  name: Gets the line status of for given line ids e.g Minor Delays
+  params:
+  - name: ids
+    type: text
+    description: >-
+      A comma-separated list of line ids e.g. victoria,circle,N133. Max. approx. 20
+      ids.
+  - name: detail
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Include details of the disruptions that are causing the line status including
+      the affected stops and routes
+  folder: Transport for London Unified API/Line
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Line/{{ids}}/Status
+    query:
+      detail: "{{detail}}"
+- key: line_status
+  name: >-
+    Gets the line status for given line ids during the provided dates e.g Minor
+    Delays
+  params:
+  - name: ids
+    type: text
+    description: >-
+      A comma-separated list of line ids e.g. victoria,circle,N133. Max. approx. 20
+      ids.
+  - name: start_date
+    type: text
+    description: Automatically added
+  - name: end_date
+    type: text
+    description: Automatically added
+  - name: start_date_2
+    type: text
+  - name: end_date_2
+    type: text
+  - name: detail
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Include details of the disruptions that are causing the line status including
+      the affected stops and routes
+  - name: date_range_start_date
+    type: timestamp
+    optional: true
+  - name: date_range_end_date
+    type: timestamp
+    optional: true
+  folder: Transport for London Unified API/Line
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Line/{{ids}}/Status/{{start_date}}/to/{{end_date}}
+    query:
+      dateRange.endDate: "{{date_range_end_date}}"
+      dateRange.startDate: "{{date_range_start_date}}"
+      detail: "{{detail}}"
+      endDate: "{{end_date_2}}"
+      startDate: "{{start_date_2}}"
+- key: line_route_sequence
+  name: >-
+    Gets all valid routes for given line id, including the sequence of stops on
+    each route.
+  params:
+  - name: id
+    type: text
+    description: A single line id e.g. victoria
+  - name: direction
+    type: choice
+    values:
+    - inbound
+    - outbound
+    - all
+    description: The direction of travel. Can be inbound or outbound.
+  - name: service_types
+    type: text
+    optional: true
+    description: "A comma seperated list of service types to filter on. Supported values: Regular, Night. Defaulted to 'Regular' if not specified"
+  - name: exclude_crowding
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: That excludes crowding from line disruptions. Can be true or false.
+  folder: Transport for London Unified API/Line
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Line/{{id}}/Route/Sequence/{{direction}}
+    query:
+      excludeCrowding: "{{exclude_crowding}}"
+      serviceTypes: "{{service_types}}"
+- key: line_stop_points
+  name: Gets a list of the stations that serve the given line id
+  params:
+  - name: id
+    type: text
+    description: A single line id e.g. victoria
+  - name: tfl_operated_national_rail_stations_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If the national-rail line is requested, this flag will filter the national rail
+      stations so that only those operated by TfL are returned
+  folder: Transport for London Unified API/Line
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Line/{{id}}/StopPoints
+    query:
+      tflOperatedNationalRailStationsOnly: "{{tfl_operated_national_rail_stations_only}}"
+- key: line_timetable
+  name: Gets the timetable for a specified station on the give line
+  params:
+  - name: id
+    type: text
+    description: A single line id e.g. victoria
+  - name: from_stop_point_id
+    type: text
+    description: >-
+      The originating station's stop point id (station naptan code e.g. 940GZZLUASL,
+      you can use /StopPoint/Search/{query} endpoint to find a stop point id from a
+      station name)
+  folder: Transport for London Unified API/Line
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Line/{{id}}/Timetable/{{from_stop_point_id}}
+- key: line_timetable_to
+  name: >-
+    Gets the timetable for a specified station on the give line with specified
+    destination
+  params:
+  - name: id
+    type: text
+    description: A single line id e.g. victoria
+  - name: from_stop_point_id
+    type: text
+    description: >-
+      The originating station's stop point id (station naptan code e.g. 940GZZLUASL,
+      you can use /StopPoint/Search/{query} endpoint to find a stop point id from a
+      station name)
+  - name: to_stop_point_id
+    type: text
+    description: The destination stations's Naptan code
+  folder: Transport for London Unified API/Line
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Line/{{id}}/Timetable/{{from_stop_point_id}}/to/{{to_stop_point_id}}
+- key: mode_get_active_service_types
+  name: Returns the service type active for a mode. Currently only supports tube
+  folder: Transport for London Unified API/Mode
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Mode/ActiveServiceTypes
+- key: mode_arrivals
+  name: Gets the next arrival predictions for all stops of a given mode
+  params:
+  - name: mode
+    type: text
+    description: A mode name e.g. tube, dlr
+  - name: count
+    type: integer
+    optional: true
+    description: A number of arrivals to return for each stop, -1 to return all available.
+  folder: Transport for London Unified API/Mode
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Mode/{{mode}}/Arrivals
+    query:
+      count: "{{count}}"
+- key: occupancy_get_bike_points_occupancies
+  name: Get the occupancy for bike points.
+  params:
+  - name: ids
+    type: text
+  folder: Transport for London Unified API/Occupancy
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Occupancy/BikePoints/{{ids}}
+- key: get_occupancy_car_park
+  name: Gets the occupancy for all car parks that have occupancy data
+  folder: Transport for London Unified API/Occupancy
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Occupancy/CarPark
+- key: occupancy_get
+  name: Gets the occupancy for a car park with a given id
+  params:
+  - name: id
+    type: text
+  folder: Transport for London Unified API/Occupancy
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Occupancy/CarPark/{{id}}
+- key: occupancy_get_all_charge_connector_status
+  name: Gets the occupancy for all charge connectors
+  folder: Transport for London Unified API/Occupancy
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Occupancy/ChargeConnector
+- key: occupancy_get_charge_connector_status
+  name: Gets the occupancy for a charge connectors with a given id (sourceSystemPlaceId)
+  params:
+  - name: ids
+    type: text
+  folder: Transport for London Unified API/Occupancy
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Occupancy/ChargeConnector/{{ids}}
+- key: place_get_by_geo
+  name: >-
+    Gets the places that lie within a geographic region. The geographic region of
+    interest can either be specified by using a lat/lon geo-point and a rad…
+  params:
+  - name: radius
+    type: number
+    optional: true
+    description: The radius of the bounding circle in metres when only lat/lon are specified.
+  - name: categories
+    type: text
+    optional: true
+    description: >-
+      An optional list of comma separated property categories to return in the
+      Place's property bag. If null or empty, all categories of property are returned. Pass
+      the keyword "none" to return no properties (a valid list of categories can be
+      obtained from the /Place/Meta/categories endpoint)
+  - name: include_children
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Defaults to false. If true child places e.g. individual charging stations at a
+      charge point while be included, otherwise just the URLs of any child places will
+      be returned
+  - name: type
+    type: text
+    optional: true
+    description: Place types to filter on, or null to return all types
+  - name: active_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      An optional parameter to limit the results to active records only (Currently
+      only the 'VariableMessageSign' place type is supported)
+  - name: number_of_places_to_return
+    type: integer
+    optional: true
+    description: If specified, limits the number of returned places equal to the given value
+  - name: place_geo_sw_lat
+    type: number
+    optional: true
+  - name: place_geo_sw_lon
+    type: number
+    optional: true
+  - name: place_geo_ne_lat
+    type: number
+    optional: true
+  - name: place_geo_ne_lon
+    type: number
+    optional: true
+  - name: place_geo_lat
+    type: number
+    optional: true
+  - name: place_geo_lon
+    type: number
+    optional: true
+  folder: Transport for London Unified API/Place
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Place
+    query:
+      activeOnly: "{{active_only}}"
+      categories: "{{categories}}"
+      includeChildren: "{{include_children}}"
+      numberOfPlacesToReturn: "{{number_of_places_to_return}}"
+      placeGeo.lat: "{{place_geo_lat}}"
+      placeGeo.lon: "{{place_geo_lon}}"
+      placeGeo.neLat: "{{place_geo_ne_lat}}"
+      placeGeo.neLon: "{{place_geo_ne_lon}}"
+      placeGeo.swLat: "{{place_geo_sw_lat}}"
+      placeGeo.swLon: "{{place_geo_sw_lon}}"
+      radius: "{{radius}}"
+      type: "{{type}}"
+- key: place_get_streets_by_post_code
+  name: Gets the set of streets associated with a post code.
+  params:
+  - name: postcode
+    type: text
+    description: Automatically added
+  - name: postcode_2
+    type: text
+  - name: postcode_input_postcode
+    type: text
+    optional: true
+  folder: Transport for London Unified API/Place
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Place/Address/Streets/{{postcode}}
+    query:
+      postcode: "{{postcode_2}}"
+      postcodeInput.postcode: "{{postcode_input_postcode}}"
+- key: place_meta_categories
+  name: Gets a list of all of the available place property categories and keys.
+  folder: Transport for London Unified API/Place
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Place/Meta/Categories
+- key: place_meta_place_types
+  name: Gets a list of the available types of Place.
+  folder: Transport for London Unified API/Place
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Place/Meta/PlaceTypes
+- key: place_search
+  name: Gets all places that matches the given query
+  params:
+  - name: name
+    type: text
+    description: >-
+      The name of the place, you can use the /Place/Types/{types} endpoint to get a
+      list of places for a given type including their names.
+  - name: types
+    type: text
+    optional: true
+    description: A comma-separated list of the types to return. Max. approx 12 types.
+  folder: Transport for London Unified API/Place
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Place/Search
+    query:
+      name: "{{name}}"
+      types: "{{types}}"
+- key: place_get_by_type
+  name: Gets all places of a given type
+  params:
+  - name: types
+    type: text
+    description: >-
+      A comma-separated list of the types to return. Max. approx 12 types. A valid
+      list of place types can be obtained from the /Place/Meta/placeTypes endpoint.
+  - name: active_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      An optional parameter to limit the results to active records only (Currently
+      only the 'VariableMessageSign' place type is supported)
+  folder: Transport for London Unified API/Place
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Place/Type/{{types}}
+    query:
+      activeOnly: "{{active_only}}"
+- key: place_get
+  name: Gets the place with the given id.
+  params:
+  - name: id
+    type: text
+    description: >-
+      The id of the place, you can use the /Place/Types/{types} endpoint to get a
+      list of places for a given type including their ids
+  - name: include_children
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Defaults to false. If true child places e.g. individual charging stations at a
+      charge point while be included, otherwise just the URLs of any child places will
+      be returned
+  folder: Transport for London Unified API/Place
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Place/{{id}}
+    query:
+      includeChildren: "{{include_children}}"
+- key: place_get_at
+  name: >-
+    Gets any places of the given type whose geography intersects the given latitude
+    and longitude. In practice this means the Place must be polygonal e.g…
+  params:
+  - name: type
+    type: text
+    description: >-
+      The place type (a valid list of place types can be obtained from the
+      /Place/Meta/placeTypes endpoint)
+  - name: lat
+    type: text
+    description: Automatically added
+  - name: lon
+    type: text
+    description: Automatically added
+  - name: lat_2
+    type: text
+  - name: lon_2
+    type: text
+  - name: location_lat
+    type: number
+  - name: location_lon
+    type: number
+  folder: Transport for London Unified API/Place
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Place/{{type}}/At/{{lat}}/{{lon}}
+    query:
+      lat: "{{lat_2}}"
+      location.lat: "{{location_lat}}"
+      location.lon: "{{location_lon}}"
+      lon: "{{lon_2}}"
+- key: place_get_overlay
+  name: Gets the place overlay for a given set of co-ordinates and a given width/height.
+  params:
+  - name: type
+    type: text
+    description: >-
+      The place type (a valid list of place types can be obtained from the
+      /Place/Meta/placeTypes endpoint)
+  - name: z
+    type: integer
+    description: The zoom level
+  - name: lat
+    type: text
+    description: Automatically added
+  - name: lon
+    type: text
+    description: Automatically added
+  - name: width
+    type: integer
+    description: The width of the requested overlay.
+  - name: height
+    type: integer
+    description: The height of the requested overlay.
+  - name: lat_2
+    type: text
+  - name: lon_2
+    type: text
+  - name: location_lat
+    type: number
+  - name: location_lon
+    type: number
+  folder: Transport for London Unified API/Place
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Place/{{type}}/overlay/{{z}}/{{lat}}/{{lon}}/{{width}}/{{height}}
+    query:
+      lat: "{{lat_2}}"
+      location.lat: "{{location_lat}}"
+      location.lon: "{{location_lon}}"
+      lon: "{{lon_2}}"
+- key: road_get
+  name: Gets all roads managed by TfL
+  folder: Transport for London Unified API/Road
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Road
+- key: road_meta_categories
+  name: Gets a list of valid RoadDisruption categories
+  folder: Transport for London Unified API/Road
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Road/Meta/Categories
+- key: road_meta_severities
+  name: Gets a list of valid RoadDisruption severity codes
+  folder: Transport for London Unified API/Road
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Road/Meta/Severities
+- key: road_disruption_by_id
+  name: Gets a list of active disruptions filtered by disruption Ids.
+  params:
+  - name: disruption_ids
+    type: text
+    description: Comma-separated list of disruption identifiers to filter by.
+  - name: strip_content
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional, defaults to false. When true, removes every property/node except for
+      id, point, severity, severityDescription, startDate, endDate, corridor details,
+      location and comments.
+  folder: Transport for London Unified API/Road
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Road/all/Disruption/{{disruption_ids}}
+    query:
+      stripContent: "{{strip_content}}"
+- key: road_disrupted_streets
+  name: >-
+    Gets a list of disrupted streets. If no date filters are provided, current
+    disruptions are returned.
+  params:
+  - name: start_date
+    type: timestamp
+    description: Optional, the start time to filter on.
+  - name: end_date
+    type: timestamp
+    description: Optional, The end time to filter on.
+  folder: Transport for London Unified API/Road
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Road/all/Street/Disruption
+    query:
+      endDate: "{{end_date}}"
+      startDate: "{{start_date}}"
+- key: get_road_ids
+  name: Gets the road with the specified id (e.g. A1)
+  params:
+  - name: ids
+    type: text
+    description: >-
+      Comma-separated list of road identifiers e.g. "A406, A2" (a full list of
+      supported road identifiers can be found at the /Road/ endpoint)
+  folder: Transport for London Unified API/Road
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Road/{{ids}}
+- key: road_disruption
+  name: Get active disruptions, filtered by road ids
+  params:
+  - name: ids
+    type: text
+    description: >-
+      Comma-separated list of road identifiers e.g. "A406, A2" use all for all to
+      ignore id filter (a full list of supported road identifiers can be found at the
+      /Road/ endpoint)
+  - name: strip_content
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional, defaults to false. When true, removes every property/node except for
+      id, point, severity, severityDescription, startDate, endDate, corridor details,
+      location, comments and streets
+  - name: severities
+    type: text
+    optional: true
+    description: >-
+      an optional list of Severity names to filter on (a valid list of severities can
+      be obtained from the /Road/Meta/severities endpoint)
+  - name: categories
+    type: text
+    optional: true
+    description: >-
+      an optional list of category names to filter on (a valid list of categories can
+      be obtained from the /Road/Meta/categories endpoint)
+  - name: closures
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional, defaults to true. When true, always includes disruptions that have
+      road closures, regardless of the severity filter. When false, the severity filter
+      works as normal.
+  folder: Transport for London Unified API/Road
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Road/{{ids}}/Disruption
+    query:
+      categories: "{{categories}}"
+      closures: "{{closures}}"
+      severities: "{{severities}}"
+      stripContent: "{{strip_content}}"
+- key: road_status
+  name: >-
+    Gets the specified roads with the status aggregated over the date range
+    specified, or now until the end of today if no dates are passed.
+  params:
+  - name: ids
+    type: text
+    description: >-
+      Comma-separated list of road identifiers e.g. "A406, A2" or use "all" to ignore
+      id filter (a full list of supported road identifiers can be found at the /Road/
+      endpoint)
+  - name: date_range_nullable_start_date
+    type: timestamp
+    optional: true
+  - name: date_range_nullable_end_date
+    type: timestamp
+    optional: true
+  folder: Transport for London Unified API/Road
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Road/{{ids}}/Status
+    query:
+      dateRangeNullable.endDate: "{{date_range_nullable_end_date}}"
+      dateRangeNullable.startDate: "{{date_range_nullable_start_date}}"
+- key: search_get
+  name: >-
+    Search the site for occurrences of the query string. The maximum number of
+    results returned is equal to the maximum page size of 100. To return subse…
+  params:
+  - name: query
+    type: text
+    description: The search query
+  folder: Transport for London Unified API/Search
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Search
+    query:
+      query: "{{query}}"
+  records: /matches
+- key: search_bus_schedules
+  name: Searches the bus schedules folder on S3 for a given bus number.
+  params:
+  - name: query
+    type: text
+    description: The search query
+  folder: Transport for London Unified API/Search
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Search/BusSchedules
+    query:
+      query: "{{query}}"
+  records: /matches
+- key: search_meta_categories
+  name: Gets the available search categories.
+  folder: Transport for London Unified API/Search
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Search/Meta/Categories
+- key: search_meta_search_providers
+  name: Gets the available searchProvider names.
+  folder: Transport for London Unified API/Search
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Search/Meta/SearchProviders
+- key: search_meta_sorts
+  name: Gets the available sorting options.
+  folder: Transport for London Unified API/Search
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Search/Meta/Sorts
+- key: stop_point_get_by_geo_point
+  name: Gets a list of StopPoints within {radius} by the specified criteria
+  params:
+  - name: stop_types
+    type: text
+    description: >-
+      a list of stopTypes that should be returned (a list of valid stop types can be
+      obtained from the StopPoint/meta/stoptypes endpoint)
+  - name: location_lat
+    type: number
+  - name: location_lon
+    type: number
+  - name: radius
+    type: integer
+    optional: true
+    description: "the radius of the bounding circle in metres (default : 200)"
+  - name: use_stop_point_hierarchy
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Re-arrange the output into a parent/child hierarchy
+  - name: modes
+    type: text
+    optional: true
+    description: the list of modes to search (comma separated mode names e.g. tube,dlr)
+  - name: categories
+    type: text
+    optional: true
+    description: >-
+      an optional list of comma separated property categories to return in the
+      StopPoint's property bag. If null or empty, all categories of property are returned.
+      Pass the keyword "none" to return no properties (a valid list of categories can be
+      obtained from the /StopPoint/Meta/categories endpoint)
+  - name: return_lines
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: true to return the lines that each stop point serves as a nested resource
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint
+    query:
+      categories: "{{categories}}"
+      location.lat: "{{location_lat}}"
+      location.lon: "{{location_lon}}"
+      modes: "{{modes}}"
+      radius: "{{radius}}"
+      returnLines: "{{return_lines}}"
+      stopTypes: "{{stop_types}}"
+      useStopPointHierarchy: "{{use_stop_point_hierarchy}}"
+- key: stop_point_meta_categories
+  name: Gets the list of available StopPoint additional information categories
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint/Meta/Categories
+- key: stop_point_meta_modes
+  name: Gets the list of available StopPoint modes
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint/Meta/Modes
+- key: stop_point_meta_stop_types
+  name: Gets the list of available StopPoint types
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint/Meta/StopTypes
+- key: stop_point_get_by_mode
+  name: Gets a list of StopPoints filtered by the modes available at that StopPoint.
+  params:
+  - name: modes
+    type: text
+    description: A comma-seperated list of modes e.g. tube,dlr
+  - name: page
+    type: integer
+    optional: true
+    description: >-
+      The data set page to return. Page 1 equates to the first 1000 stop points, page
+      2 equates to 1001-2000 etc. Must be entered for bus mode as data set is too
+      large.
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint/Mode/{{modes}}
+    query:
+      page: "{{page}}"
+- key: stop_point_disruption_by_mode
+  name: Gets a distinct list of disrupted stop points for the given modes
+  params:
+  - name: modes
+    type: text
+    description: A comma-seperated list of modes e.g. tube,dlr
+  - name: include_route_blocked_stops
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint/Mode/{{modes}}/Disruption
+    query:
+      includeRouteBlockedStops: "{{include_route_blocked_stops}}"
+- key: get_stop_point_search
+  name: >-
+    Search StopPoints by their common name, or their 5-digit Countdown Bus Stop
+    Code.
+  params:
+  - name: query
+    type: text
+    description: >-
+      The query string, case-insensitive. Leading and trailing wildcards are applied
+      automatically.
+  - name: modes
+    type: text
+    optional: true
+    description: An optional, parameter separated list of the modes to filter by
+  - name: fares_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      True to only return stations in that have Fares data available for single fares
+      to another station.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      An optional result limit, defaulting to and with a maximum of 50. Since
+      children of the stop point heirarchy are returned for matches, it is possible that the
+      flattened result set will contain more than 50 items.
+  - name: lines
+    type: text
+    optional: true
+    description: An optional, parameter separated list of the lines to filter by
+  - name: include_hubs
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, returns results including HUBs.
+  - name: tfl_operated_national_rail_stations_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If the national-rail mode is included, this flag will filter the national rail
+      stations so that only those operated by TfL are returned
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint/Search
+    query:
+      faresOnly: "{{fares_only}}"
+      includeHubs: "{{include_hubs}}"
+      lines: "{{lines}}"
+      maxResults: "{{max_results}}"
+      modes: "{{modes}}"
+      query: "{{query}}"
+      tflOperatedNationalRailStationsOnly: "{{tfl_operated_national_rail_stations_only}}"
+  records: /matches
+- key: stop_point_search
+  name: >-
+    Search StopPoints by their common name, or their 5-digit Countdown Bus Stop
+    Code. (stop_point_search)
+  params:
+  - name: query
+    type: text
+    description: >-
+      The query string, case-insensitive. Leading and trailing wildcards are applied
+      automatically.
+  - name: modes
+    type: text
+    optional: true
+    description: An optional, parameter separated list of the modes to filter by
+  - name: fares_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      True to only return stations in that have Fares data available for single fares
+      to another station.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      An optional result limit, defaulting to and with a maximum of 50. Since
+      children of the stop point heirarchy are returned for matches, it is possible that the
+      flattened result set will contain more than 50 items.
+  - name: lines
+    type: text
+    optional: true
+    description: An optional, parameter separated list of the lines to filter by
+  - name: include_hubs
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If true, returns results including HUBs.
+  - name: tfl_operated_national_rail_stations_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If the national-rail mode is included, this flag will filter the national rail
+      stations so that only those operated by TfL are returned
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint/Search/{{query}}
+    query:
+      faresOnly: "{{fares_only}}"
+      includeHubs: "{{include_hubs}}"
+      lines: "{{lines}}"
+      maxResults: "{{max_results}}"
+      modes: "{{modes}}"
+      tflOperatedNationalRailStationsOnly: "{{tfl_operated_national_rail_stations_only}}"
+- key: stop_point_get_service_types
+  name: Gets the service types for a given stoppoint
+  params:
+  - name: id
+    type: text
+    description: The Naptan id of the stop
+  - name: line_ids
+    type: text
+    optional: true
+    description: >-
+      The lines which contain the given Naptan id (all lines relevant to the given
+      stoppoint if empty)
+  - name: modes
+    type: text
+    optional: true
+    description: The modes which the lines are relevant to (all if empty)
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint/ServiceTypes
+    query:
+      id: "{{id}}"
+      lineIds: "{{line_ids}}"
+      modes: "{{modes}}"
+- key: stop_point_get_by_sms
+  name: Gets a StopPoint for a given sms code.
+  params:
+  - name: id
+    type: text
+    description: A 5-digit Countdown Bus Stop Code e.g. 73241, 50435, 56334.
+  - name: output
+    type: text
+    optional: true
+    description: "If set to \"web\", a 302 redirect to relevant website bus stop page is returned. Valid values are : web. All other values are ignored."
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint/Sms/{{id}}
+    query:
+      output: "{{output}}"
+- key: stop_point_get_by_type
+  name: Gets all stop points of a given type
+  params:
+  - name: types
+    type: text
+    description: >-
+      A comma-separated list of the types to return. Max. approx. 12 types. A list of
+      valid stop types can be obtained from the StopPoint/meta/stoptypes endpoint.
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint/Type/{{types}}
+- key: stop_point_get_by_type_with_pagination
+  name: Gets all the stop points of given type(s) with a page number
+  params:
+  - name: types
+    type: text
+  - name: page
+    type: integer
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint/Type/{{types}}/page/{{page}}
+- key: stop_point_get
+  name: Gets a list of StopPoints corresponding to the given list of stop ids.
+  params:
+  - name: ids
+    type: text
+    description: >-
+      A comma-separated list of stop point ids (station naptan code e.g.
+      940GZZLUASL). Max. approx. 20 ids. You can use /StopPoint/Search/{query} endpoint to find a
+      stop point id from a station name.
+  - name: include_crowding_data
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Include the crowding data (static). To Filter further use: /StopPoint/{ids}/Crowding/{line}"
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint/{{ids}}
+    query:
+      includeCrowdingData: "{{include_crowding_data}}"
+- key: stop_point_disruption
+  name: >-
+    Gets all disruptions for the specified StopPointId, plus disruptions for any
+    child Naptan records it may have.
+  params:
+  - name: ids
+    type: text
+    description: >-
+      A comma-seperated list of stop point ids. Max. approx. 20 ids. You can use
+      /StopPoint/Search/{query} endpoint to find a stop point id from a station name.
+  - name: get_family
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify true to return disruptions for entire family, or false to return
+      disruptions for just this stop point. Defaults to false.
+  - name: include_route_blocked_stops
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: flatten_response
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Specify true to associate all disruptions with parent stop point. (Only
+      applicable when getFamily is true).
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint/{{ids}}/Disruption
+    query:
+      flattenResponse: "{{flatten_response}}"
+      getFamily: "{{get_family}}"
+      includeRouteBlockedStops: "{{include_route_blocked_stops}}"
+- key: stop_point_arrival_departures
+  name: >-
+    Gets the list of arrival and departure predictions for the given stop point id
+    (overground, Elizabeth line and thameslink only)
+  params:
+  - name: id
+    type: text
+    description: >-
+      A StopPoint id (station naptan code e.g. 940GZZLUASL, you can use
+      /StopPoint/Search/{query} endpoint to find a stop point id from a station name)
+  - name: line_ids
+    type: text
+    description: A comma-separated list of line ids e.g. elizabeth, london-overground, thameslink
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint/{{id}}/ArrivalDepartures
+    query:
+      lineIds: "{{line_ids}}"
+- key: stop_point_arrivals
+  name: Gets the list of arrival predictions for the given stop point id
+  params:
+  - name: id
+    type: text
+    description: >-
+      A StopPoint id (station naptan code e.g. 940GZZLUASL, you can use
+      /StopPoint/Search/{query} endpoint to find a stop point id from a station name)
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint/{{id}}/Arrivals
+- key: stop_point_reachable_from
+  name: Gets Stopoints that are reachable from a station/line combination.
+  params:
+  - name: id
+    type: text
+    description: >-
+      The id (station naptan code e.g. 940GZZLUASL, you can use
+      /StopPoint/Search/{query} endpoint to find a stop point id from a station name) of the stop point to
+      filter by
+  - name: line_id
+    type: text
+    description: Line id of the line to filter by (e.g. victoria)
+  - name: service_types
+    type: text
+    optional: true
+    description: "A comma-separated list of service types to filter on. If not specified. Supported values: Regular, Night. Defaulted to 'Regular' if not specified"
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint/{{id}}/CanReachOnLine/{{line_id}}
+    query:
+      serviceTypes: "{{service_types}}"
+- key: stop_point_crowding
+  name: >-
+    Gets all the Crowding data (static) for the StopPointId, plus crowding data for
+    a given line and optionally a particular direction.
+  params:
+  - name: id
+    type: text
+    description: The Naptan id of the stop
+  - name: line
+    type: text
+    description: A particular line e.g. victoria, circle, northern etc.
+  - name: direction
+    type: choice
+    values:
+    - inbound
+    - outbound
+    - all
+    description: The direction of travel. Can be inbound or outbound.
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint/{{id}}/Crowding/{{line}}
+    query:
+      direction: "{{direction}}"
+- key: stop_point_direction
+  name: >-
+    Returns the canonical direction, "inbound" or "outbound", for a given pair of
+    stop point Ids in the direction from -&gt; to.
+  params:
+  - name: id
+    type: text
+    description: >-
+      Originating stop id (station naptan code e.g. 940GZZLUASL, you can use
+      /StopPoint/Search/{query} endpoint to find a stop point id from a station name)
+  - name: to_stop_point_id
+    type: text
+    description: >-
+      Destination stop id (station naptan code e.g. 940GZZLUASL, you can use
+      /StopPoint/Search/{query} endpoint to find a stop point id from a station name)
+  - name: line_id
+    type: text
+    optional: true
+    description: Optional line id filter e.g. victoria
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint/{{id}}/DirectionTo/{{to_stop_point_id}}
+    query:
+      lineId: "{{line_id}}"
+- key: stop_point_route
+  name: >-
+    Returns the route sections for all the lines that service the given stop point
+    ids
+  params:
+  - name: id
+    type: text
+    description: >-
+      A stop point id (station naptan codes e.g. 940GZZLUASL, you can use
+      /StopPoint/Search/{query} endpoint to find a stop point id from a station name)
+  - name: service_types
+    type: text
+    optional: true
+    description: "A comma-separated list of service types to filter on. If not specified. Supported values: Regular, Night. Defaulted to 'Regular' if not specified"
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint/{{id}}/Route
+    query:
+      serviceTypes: "{{service_types}}"
+- key: get_stop_point_id_place_types
+  name: Get a list of places corresponding to a given id and place types.
+  params:
+  - name: id
+    type: text
+    description: A naptan id for a stop point (station naptan code e.g. 940GZZLUASL).
+  - name: place_types
+    type: text
+    description: A comcomma-separated value representing the place types.
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint/{{id}}/placeTypes
+    query:
+      placeTypes: "{{place_types}}"
+- key: stop_point_get_car_parks_by_id
+  name: Get car parks corresponding to the given stop point id.
+  params:
+  - name: stop_point_id
+    type: text
+    description: stopPointId is required to get the car parks.
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint/{{stop_point_id}}/CarParks
+- key: stop_point_get_taxi_ranks_by_ids
+  name: Gets a list of taxi ranks corresponding to the given stop point id.
+  params:
+  - name: stop_point_id
+    type: text
+    description: stopPointId is required to get the taxi ranks.
+  folder: Transport for London Unified API/StopPoint
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /StopPoint/{{stop_point_id}}/TaxiRanks
+- key: travel_time_get_overlay
+  name: Gets the TravelTime overlay.
+  params:
+  - name: z
+    type: integer
+    description: The zoom level.
+  - name: map_center_lat
+    type: number
+    description: The map center latitude.
+  - name: map_center_lon
+    type: number
+    description: The map center longitude.
+  - name: pin_lat
+    type: number
+    description: The latitude of the pin.
+  - name: pin_lon
+    type: number
+    description: The longitude of the pin.
+  - name: width
+    type: integer
+    description: The width of the requested overlay.
+  - name: height
+    type: integer
+    description: The height of the requested overlay.
+  - name: scenario_title
+    type: text
+    description: The title of the scenario.
+  - name: time_of_day_id
+    type: text
+    description: The id for the time of day (AM/INTER/PM)
+  - name: mode_id
+    type: text
+    description: The id of the mode.
+  - name: direction
+    type: choice
+    values:
+    - Average
+    - From
+    - To
+    description: The direction of travel.
+  - name: travel_time_interval
+    type: integer
+    description: The total minutes between the travel time bands
+  folder: Transport for London Unified API/TravelTime
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: >-
+      /TravelTimes/overlay/{{z}}/mapcenter/{{map_center_lat}}/{{map_center_lon}}/pinlocation/{{pin_lat}}/{{pin_lon}}/dimensions/{{width}}/{{height}}
+    query:
+      direction: "{{direction}}"
+      modeId: "{{mode_id}}"
+      scenarioTitle: "{{scenario_title}}"
+      timeOfDayId: "{{time_of_day_id}}"
+      travelTimeInterval: "{{travel_time_interval}}"
+- key: vehicle_get
+  name: Gets the predictions for a given list of vehicle Id's.
+  params:
+  - name: ids
+    type: text
+    description: >-
+      A comma-separated list of vehicle ids e.g. LX58CFV,LX11AZB,LX58CFE. Max approx.
+      25 ids.
+  folder: Transport for London Unified API/Vehicle
+  connector: tfl_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /Vehicle/{{ids}}/Arrivals

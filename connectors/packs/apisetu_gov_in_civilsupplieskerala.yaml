@@ -1,0 +1,30 @@
+key: apisetu_gov_in_civilsupplieskerala
+name: apisetu.gov.in:civilsupplieskerala
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_civilsupplieskerala
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /civilsupplieskerala/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: ratcr
+  name: Ration Card
+  description: API to verify Ration Card.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Civil Supplies Department, Kerala/APIs
+  connector: apisetu_gov_in_civilsupplieskerala
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ratcr/certificate
+    body: "{{body}}"

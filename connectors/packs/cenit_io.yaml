@@ -1,0 +1,533 @@
+key: cenit_io
+name: cenit.io
+version: "0.1.0"
+connectors:
+- name: cenit_io
+  kind: rest
+  host: cenit.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: header
+    header_name: X-User-Access-Key
+queries:
+- key: get_setup_connection
+  name: Returns a list of connections
+  description: >-
+    Returns a list of connections you've previously created. The connections are
+    returned in sorted order, with the most recent connection appearing first.
+  folder: Cenit IO - REST API Specification/Connection
+  connector: cenit_io
+  kind: http
+  request:
+    method: get
+    path: /setup/connection
+- key: post_setup_connection
+  name: Create or update a connection
+  description: >-
+    Creates or updates the specified connection by setting the values of the
+    parameters passed. Any parameters not provided will be left unchanged.
+  folder: Cenit IO - REST API Specification/Connection
+  connector: cenit_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setup/connection
+- key: get_setup_connection_id
+  name: Retrieve an existing connection
+  description: >-
+    Retrieves the details of an existing connection. You need only supply the
+    unique connection identifier that was returned upon connection creation.
+  params:
+  - name: id
+    type: text
+    description: Connection ID
+  folder: Cenit IO - REST API Specification/Connection
+  connector: cenit_io
+  kind: http
+  request:
+    method: get
+    path: /setup/connection/{{id}}
+- key: delete_setup_connection_id
+  name: Delete a connection
+  description: Permanently deletes a connection. It cannot be undone.
+  params:
+  - name: id
+    type: text
+    description: Connection ID
+  folder: Cenit IO - REST API Specification/Connection
+  connector: cenit_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /setup/connection/{{id}}
+- key: get_setup_connection_role
+  name: Returns a list of connection roles
+  description: >-
+    Returns a list of connection roles you've previously created. The connection
+    roles are returned in sorted order, with the most recent connection role appearing
+    first.
+  folder: Cenit IO - REST API Specification/Connection Role
+  connector: cenit_io
+  kind: http
+  request:
+    method: get
+    path: /setup/connection_role
+- key: post_setup_connection_role
+  name: Create or update a connection role
+  description: >-
+    Creates or updates the specified connection role by setting the values of the
+    parameters passed. Any parameters not provided will be left unchanged.
+  folder: Cenit IO - REST API Specification/Connection Role
+  connector: cenit_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setup/connection_role
+- key: get_setup_connection_role_id
+  name: Return a connection role
+  description: Returns a connection role
+  params:
+  - name: id
+    type: text
+    description: Connection role ID
+  folder: Cenit IO - REST API Specification/Connection Role
+  connector: cenit_io
+  kind: http
+  request:
+    method: get
+    path: /setup/connection_role/{{id}}
+- key: delete_setup_connection_role_id
+  name: Delete a connection role.
+  description: Deletes the specified connection role.
+  params:
+  - name: id
+    type: text
+    description: Connection role ID
+  folder: Cenit IO - REST API Specification/Connection Role
+  connector: cenit_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /setup/connection_role/{{id}}
+- key: get_setup_data_type
+  name: Returns a list of data types
+  description: >-
+    Returns a list of data types you've previously created. The data types are
+    returned in sorted order, with the most recent DataType appearing first.
+  folder: Cenit IO - REST API Specification/Data Type
+  connector: cenit_io
+  kind: http
+  request:
+    method: get
+    path: /setup/data_type/
+- key: post_setup_data_type
+  name: Create or update a data type
+  description: >-
+    Creates or updates the specified data type by setting the values of the
+    parameters passed. Any parameters not provided will be left unchanged.
+  folder: Cenit IO - REST API Specification/Data Type
+  connector: cenit_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setup/data_type/
+- key: get_setup_data_type_id
+  name: Retrieve a data type
+  description: >-
+    Retrieves the details of an existing data type. You need only supply the unique
+    data type identifier that was returned upon DataType creation.
+  params:
+  - name: id
+    type: text
+    description: data type ID
+  folder: Cenit IO - REST API Specification/Data Type
+  connector: cenit_io
+  kind: http
+  request:
+    method: get
+    path: /setup/data_type/{{id}}
+- key: delete_setup_data_type_id
+  name: Delete a data type
+  description: Deletes the specified data type.
+  params:
+  - name: id
+    type: text
+    description: data type ID
+  folder: Cenit IO - REST API Specification/Data Type
+  connector: cenit_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /setup/data_type/{{id}}
+- key: get_setup_flow
+  name: Returns a list of flows
+  description: >-
+    Returns a list of flows you've previously created. The flows are returned in
+    sorted order, with the most recent flow appearing first.
+  folder: Cenit IO - REST API Specification/Flow
+  connector: cenit_io
+  kind: http
+  request:
+    method: get
+    path: /setup/flow/
+- key: post_setup_flow
+  name: Create or update a flow
+  description: >-
+    Creates or updates the specified flow. Any parameters not provided will be left
+    unchanged.
+  folder: Cenit IO - REST API Specification/Flow
+  connector: cenit_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setup/flow/
+- key: get_setup_flow_id
+  name: Retrieve an existing flow
+  description: >-
+    Retrieves the details of an existing flow. You need only supply the unique flow
+    identifier that was returned upon flow creation.
+  params:
+  - name: id
+    type: text
+    description: Flow ID
+  folder: Cenit IO - REST API Specification/Flow
+  connector: cenit_io
+  kind: http
+  request:
+    method: get
+    path: /setup/flow/{{id}}
+- key: delete_setup_flow_id
+  name: Delete a flow.
+  description: Deletes the specified flow.
+  params:
+  - name: id
+    type: text
+    description: Flow ID
+  folder: Cenit IO - REST API Specification/Flow
+  connector: cenit_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /setup/flow/{{id}}
+- key: get_setup_namespace
+  name: Returns a list of namespaces
+  description: >-
+    Returns a list of namespaces you've previously created. The namespaces are
+    returned in sorted order, with the most recent namespace appearing first.
+  folder: Cenit IO - REST API Specification/Namespace
+  connector: cenit_io
+  kind: http
+  request:
+    method: get
+    path: /setup/namespace/
+- key: post_setup_namespace
+  name: Create or update a namespace
+  description: >-
+    Creates or updates the specified namespace. Any parameters not provided will be
+    left unchanged.
+  folder: Cenit IO - REST API Specification/Namespace
+  connector: cenit_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setup/namespace/
+- key: get_setup_namespace_id
+  name: Retrieve an existing namespace
+  description: >-
+    Retrieves the details of an existing namespace. You need only supply the unique
+    webhook namespace that was returned upon namespace creation.
+  params:
+  - name: id
+    type: text
+    description: Namespace ID.
+  folder: Cenit IO - REST API Specification/Namespace
+  connector: cenit_io
+  kind: http
+  request:
+    method: get
+    path: /setup/namespace/{{id}}
+- key: delete_setup_namespace_id
+  name: Delete a namespace
+  description: Deletes the specified namespace.
+  params:
+  - name: id
+    type: text
+    description: Namespace ID.
+  folder: Cenit IO - REST API Specification/Namespace
+  connector: cenit_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /setup/namespace/{{id}}
+- key: get_setup_observer
+  name: Returns a list of events
+  description: >-
+    Returns a list of events you've previously created. The events are returned in
+    sorted order, with the most recent event appearing first.
+  folder: Cenit IO - REST API Specification/Data Event
+  connector: cenit_io
+  kind: http
+  request:
+    method: get
+    path: /setup/observer/
+- key: post_setup_observer
+  name: Create or update an event
+  description: >-
+    Creates or updates the specified event observer. Any parameters not provided
+    will be left unchanged.
+  folder: Cenit IO - REST API Specification/Data Event
+  connector: cenit_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setup/observer/
+- key: get_setup_observer_id
+  name: Retrieve an existing event
+  description: >-
+    Retrieves the details of an existing event. You need only supply the unique
+    event identifier that was returned upon event creation.
+  params:
+  - name: id
+    type: text
+    description: Observer ID
+  folder: Cenit IO - REST API Specification/Data Event
+  connector: cenit_io
+  kind: http
+  request:
+    method: get
+    path: /setup/observer/{{id}}
+- key: delete_setup_observer_id
+  name: Delete an event
+  description: Deletes the specified event observer.
+  params:
+  - name: id
+    type: text
+    description: Observer ID
+  folder: Cenit IO - REST API Specification/Data Event
+  connector: cenit_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /setup/observer/{{id}}
+- key: get_setup_scheduler
+  name: Returns a list of schedulers
+  description: >-
+    Returns a list of schedulers you've previously created. The schedulers are
+    returned in sorted order, with the most recent scheduler appearing first.
+  folder: Cenit IO - REST API Specification/Scheduler
+  connector: cenit_io
+  kind: http
+  request:
+    method: get
+    path: /setup/scheduler/
+- key: post_setup_scheduler
+  name: Create or update an scheduler
+  description: >-
+    Creates or updates the specified scheduler. Any parameters not provided will be
+    left unchanged.
+  folder: Cenit IO - REST API Specification/Scheduler
+  connector: cenit_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setup/scheduler/
+- key: get_setup_scheduler_id
+  name: Retrieve an existing schedule
+  description: >-
+    Retrieves the details of an existing scheduler. You need only supply the unique
+    scheduler identifier that was returned upon scheduler creation.
+  params:
+  - name: id
+    type: text
+    description: Scheduler ID
+  folder: Cenit IO - REST API Specification/Scheduler
+  connector: cenit_io
+  kind: http
+  request:
+    method: get
+    path: /setup/scheduler/{{id}}
+- key: delete_setup_scheduler_id
+  name: Delete an schedule
+  description: Deletes the specified scheduler.
+  params:
+  - name: id
+    type: text
+    description: Scheduler ID
+  folder: Cenit IO - REST API Specification/Scheduler
+  connector: cenit_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /setup/scheduler/{{id}}
+- key: get_setup_schema
+  name: Returns a list of schemas
+  description: >-
+    Returns a list of schemas you've previously created. The schemas are returned
+    in sorted order, with the most recent schema appearing first.
+  folder: Cenit IO - REST API Specification/Schema
+  connector: cenit_io
+  kind: http
+  request:
+    method: get
+    path: /setup/schema/
+- key: post_setup_schema
+  name: Create or update an schema
+  description: >-
+    Creates or updates the specified schema. Any parameters not provided will be
+    left unchanged.
+  folder: Cenit IO - REST API Specification/Schema
+  connector: cenit_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setup/schema/
+- key: get_setup_schema_id
+  name: Retrieve an existing schema
+  description: >-
+    Retrieves the details of an existing schema. You need only supply the unique
+    schema identifier that was returned upon schema creation.
+  params:
+  - name: id
+    type: text
+    description: Schema ID
+  folder: Cenit IO - REST API Specification/Schema
+  connector: cenit_io
+  kind: http
+  request:
+    method: get
+    path: /setup/schema/{{id}}
+- key: delete_setup_schema_id
+  name: Delete an schema.
+  description: Deletes the specified schema.
+  params:
+  - name: id
+    type: text
+    description: Schema ID
+  folder: Cenit IO - REST API Specification/Schema
+  connector: cenit_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /setup/schema/{{id}}
+- key: get_setup_translator
+  name: Returns a list of translators
+  description: >-
+    Returns a list of translators you've previously created. The translators are
+    returned in sorted order, with the most recent translator appearing first.
+  folder: Cenit IO - REST API Specification/Translator
+  connector: cenit_io
+  kind: http
+  request:
+    method: get
+    path: /setup/translator/
+- key: post_setup_translator
+  name: Create or update a translator
+  description: >-
+    Creates or updates the specified translator. Any parameters not provided will
+    be left unchanged.
+  folder: Cenit IO - REST API Specification/Translator
+  connector: cenit_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setup/translator/
+- key: get_setup_translator_id
+  name: Retrieve an existing translator
+  description: >-
+    Retrieves the details of an existing translator. You need only supply the
+    unique translator identifier that was returned upon translator creation.
+  params:
+  - name: id
+    type: text
+    description: Translator ID.
+  folder: Cenit IO - REST API Specification/Translator
+  connector: cenit_io
+  kind: http
+  request:
+    method: get
+    path: /setup/translator/{{id}}
+- key: delete_setup_translator_id
+  name: Delete a translator
+  description: Deletes the specified translator.
+  params:
+  - name: id
+    type: text
+    description: Translator ID.
+  folder: Cenit IO - REST API Specification/Translator
+  connector: cenit_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /setup/translator/{{id}}
+- key: get_setup_webhook
+  name: Returns a list of webhooks
+  description: >-
+    Returns a list of webhooks you've previously created. The webhooks are returned
+    in sorted order, with the most recent webhook appearing first.
+  folder: Cenit IO - REST API Specification/Webhook
+  connector: cenit_io
+  kind: http
+  request:
+    method: get
+    path: /setup/webhook/
+- key: post_setup_webhook
+  name: Create or update a webhook
+  description: >-
+    Creates or updates the specified webhook. Any parameters not provided will be
+    left unchanged.
+  folder: Cenit IO - REST API Specification/Webhook
+  connector: cenit_io
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setup/webhook/
+- key: get_setup_webhook_id
+  name: Retrieve an existing webhook
+  description: >-
+    Retrieves the details of an existing webhook. You need only supply the unique
+    webhook identifier that was returned upon webhook creation.
+  params:
+  - name: id
+    type: text
+    description: Webhook ID.
+  folder: Cenit IO - REST API Specification/Webhook
+  connector: cenit_io
+  kind: http
+  request:
+    method: get
+    path: /setup/webhook/{{id}}
+- key: delete_setup_webhook_id
+  name: Delete a webhook
+  description: Deletes the specified webhook.
+  params:
+  - name: id
+    type: text
+    description: Webhook ID.
+  folder: Cenit IO - REST API Specification/Webhook
+  connector: cenit_io
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /setup/webhook/{{id}}

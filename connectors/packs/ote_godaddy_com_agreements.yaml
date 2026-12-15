@@ -1,0 +1,25 @@
+key: ote_godaddy_com_agreements
+name: ote-godaddy.com:agreements
+version: "0.1.0"
+connectors:
+- name: ote_godaddy_com_agreements
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get
+  name: Retrieve Legal Agreements for provided agreements keys
+  params:
+  - name: keys
+    type: text
+    description: Keys for Agreements whose details are to be retrieved
+  connector: ote_godaddy_com_agreements
+  kind: http
+  request:
+    method: get
+    path: /v1/agreements
+    query:
+      keys: "{{keys}}"

@@ -1,0 +1,453 @@
+key: sms77
+name: Sms77
+version: "0.1.0"
+connectors:
+- name: sms77
+  kind: rest
+  host: gateway.sms77.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: analytics
+  name: Analytics
+  params:
+  - name: start
+    type: text
+    optional: true
+    description: >-
+      Start date of the statistics in the format YYYY-MM-DD. By default, the date of
+      30 days ago is set.
+  - name: end
+    type: text
+    optional: true
+    description: >-
+      End date of the statistics in the format YYYY-MM-DD. By default, the current
+      day.
+  - name: label
+    type: text
+    optional: true
+    description: Shows only data of a specific label.
+  - name: subaccounts
+    type: text
+    optional: true
+    description: >-
+      Receive the data only for the main account, all your (sub-)accounts or only for
+      specific subaccounts.
+  - name: group_by
+    type: choice
+    values:
+    - date
+    - label
+    - subaccount
+    - country
+    optional: true
+    description: Defines the grouping of the data.
+  folder: sms77.io API/analytics
+  connector: sms77
+  kind: http
+  request:
+    method: get
+    path: /analytics
+    query:
+      end: "{{end}}"
+      group_by: "{{group_by}}"
+      label: "{{label}}"
+      start: "{{start}}"
+      subaccounts: "{{subaccounts}}"
+- key: contacts_get
+  name: ContactsGet
+  params:
+  - name: action
+    type: choice
+    values:
+    - read
+    description: Determines the action to execute.
+  - name: json
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+    description: Defines whether to return the response as JSON or CSV separated by semicolon.
+  folder: sms77.io API/contacts
+  connector: sms77
+  kind: http
+  request:
+    method: get
+    path: /contacts
+    query:
+      action: "{{action}}"
+      json: "{{json}}"
+- key: contacts_post
+  name: ContactsPOST
+  params:
+  - name: action
+    type: choice
+    values:
+    - del
+    - write
+    description: Determines the action to execute.
+  - name: json
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+    description: Defines whether to return the response as JSON or CSV separated by semicolon.
+  - name: id
+    type: text
+    optional: true
+    description: The contact ID for editing/deletion.
+  - name: nick
+    type: text
+    optional: true
+    description: The contacts name.
+  - name: empfaenger
+    type: text
+    optional: true
+    description: The contacts phone number.
+  - name: email
+    type: text
+    optional: true
+    description: The contacts email address.
+  folder: sms77.io API/contacts
+  connector: sms77
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contacts
+    query:
+      action: "{{action}}"
+      email: "{{email}}"
+      empfaenger: "{{empfaenger}}"
+      id: "{{id}}"
+      json: "{{json}}"
+      nick: "{{nick}}"
+- key: hooks_get
+  name: HooksGet
+  params:
+  - name: action
+    type: choice
+    values:
+    - read
+    description: Determines the action to execute.
+  folder: sms77.io API/hooks
+  connector: sms77
+  kind: http
+  request:
+    method: get
+    path: /hooks
+    query:
+      action: "{{action}}"
+  records: /hooks
+- key: hooks_post
+  name: HooksPOST
+  params:
+  - name: action
+    type: choice
+    values:
+    - subscribe
+    - unsubscribe
+    description: Determines the action to execute.
+  - name: id
+    type: integer
+    optional: true
+    description: The Webhook ID you wish to unsubscribe.
+  - name: target_url
+    type: text
+    optional: true
+    description: Target URL of your Webhook.
+  - name: event_type
+    type: choice
+    values:
+    - all
+    - sms_mo
+    - dlr
+    - voice_status
+    optional: true
+    description: Type of event for which you would like to receive a webhook.
+  - name: request_method
+    type: choice
+    values:
+    - POST
+    - JSON
+    - GET
+    optional: true
+    description: Request method in which you want to receive the webhook.
+  folder: sms77.io API/hooks
+  connector: sms77
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hooks
+    query:
+      action: "{{action}}"
+      event_type: "{{event_type}}"
+      id: "{{id}}"
+      request_method: "{{request_method}}"
+      target_url: "{{target_url}}"
+- key: lookup
+  name: Lookup
+  params:
+  - name: type
+    type: text
+    description: Allowed values are "cnam", "format", "hlr" and "mnp".
+  - name: number
+    type: text
+    description: The phone number to look up.
+  - name: json
+    type: text
+    optional: true
+    description: >-
+      Determines whether the response shall be returned in JSON format. Does not work
+      with type "format".
+  folder: sms77.io API/lookup
+  connector: sms77
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lookup
+    query:
+      json: "{{json}}"
+      number: "{{number}}"
+      type: "{{type}}"
+- key: lookup_cnam
+  name: LookupCnam
+  params:
+  - name: number
+    type: text
+    description: The phone number to look up.
+  folder: sms77.io API/lookup
+  connector: sms77
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lookup/cnam
+    query:
+      number: "{{number}}"
+- key: lookup_format
+  name: LookupFormat
+  params:
+  - name: number
+    type: text
+    description: The phone number to look up.
+  folder: sms77.io API/lookup
+  connector: sms77
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lookup/format
+    query:
+      number: "{{number}}"
+- key: lookup_hlr
+  name: LookupHlr
+  params:
+  - name: number
+    type: text
+    description: The phone number to look up.
+  folder: sms77.io API/lookup
+  connector: sms77
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lookup/hlr
+    query:
+      number: "{{number}}"
+- key: lookup_mnp
+  name: LookupMnp
+  params:
+  - name: number
+    type: text
+    description: The phone number to look up.
+  - name: json
+    type: text
+    optional: true
+    description: Determines whether the response shall be returned in JSON format.
+  folder: sms77.io API/lookup
+  connector: sms77
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lookup/mnp
+    query:
+      json: "{{json}}"
+      number: "{{number}}"
+- key: pricing
+  name: Pricing
+  params:
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      The countries ISO code to get pricings for. Allowed values are de, fr, at. Omit
+      to show pricings for all channels.
+  - name: format
+    type: text
+    optional: true
+    description: >-
+      Determines the response format. Allowed values are json and csv. The default
+      value is json.
+  folder: sms77.io API/pricing
+  connector: sms77
+  kind: http
+  request:
+    method: get
+    path: /pricing
+    query:
+      country: "{{country}}"
+      format: "{{format}}"
+- key: sms
+  name: Sms
+  params:
+  - name: text
+    type: text
+    description: The actual text message to send.
+  - name: to
+    type: text
+    description: The recipient number or group name.
+  - name: from
+    type: text
+    optional: true
+    description: Set a custom sender name.
+  - name: foreign_id
+    type: text
+    optional: true
+    description: Identifier to return in callbacks.
+  - name: label
+    type: text
+    optional: true
+    description: A custom label.
+  - name: udh
+    type: text
+    optional: true
+    description: A custom User Data Header.
+  - name: delay
+    type: text
+    optional: true
+    description: Date/Time for delayed dispatch.
+  - name: debug
+    type: choice
+    values:
+    - "1"
+    - "0"
+    optional: true
+    description: Disable message sending.
+  - name: no_reload
+    type: choice
+    values:
+    - "1"
+    - "0"
+    optional: true
+    description: Enable sending of duplicated messages within 180 seconds.
+  - name: unicode
+    type: choice
+    values:
+    - "1"
+    - "0"
+    optional: true
+    description: Force unicode encoding. Reduces sms length to 70 chars.
+  - name: flash
+    type: choice
+    values:
+    - "1"
+    - "0"
+    optional: true
+    description: Send as flash.
+  - name: utf8
+    type: choice
+    values:
+    - "1"
+    - "0"
+    optional: true
+    description: Force UTF8 encoding.
+  folder: sms77.io API/sms
+  connector: sms77
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sms
+    query:
+      debug: "{{debug}}"
+      delay: "{{delay}}"
+      flash: "{{flash}}"
+      foreign_id: "{{foreign_id}}"
+      from: "{{from}}"
+      label: "{{label}}"
+      no_reload: "{{no_reload}}"
+      text: "{{text}}"
+      to: "{{to}}"
+      udh: "{{udh}}"
+      unicode: "{{unicode}}"
+      utf8: "{{utf8}}"
+- key: validate_for_voice
+  name: ValidateForVoice
+  params:
+  - name: number
+    type: text
+    description: >-
+      Determines the recipient. Can only be a number, not a contact from your address
+      book.
+  - name: callback
+    type: text
+    optional: true
+    description: The callback URL which gets queried right after validation.
+  folder: sms77.io API/validate_for_voice
+  connector: sms77
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /validate_for_voice
+    query:
+      callback: "{{callback}}"
+      number: "{{number}}"
+- key: voice
+  name: Voice
+  params:
+  - name: to
+    type: text
+    description: >-
+      Determines the receiver. Must be a valid phone number or contact from the
+      address book.
+  - name: text
+    type: text
+    description: The text to convert to a voice message. Accepts valid XML too.
+  - name: xml
+    type: choice
+    values:
+    - "1"
+    - "0"
+    optional: true
+    description: >-
+      Decides whether the parameter "text" is plain text or XML. The default value is
+      0.
+  - name: from
+    type: text
+    optional: true
+    description: >-
+      Sets the sender. Must be a verified sender. Use an inbound number of yours or
+      one of ours.
+  folder: sms77.io API/voice
+  connector: sms77
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /voice
+    query:
+      from: "{{from}}"
+      text: "{{text}}"
+      to: "{{to}}"
+      xml: "{{xml}}"

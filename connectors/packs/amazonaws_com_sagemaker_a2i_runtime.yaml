@@ -1,0 +1,77 @@
+key: amazonaws_com_sagemaker_a2i_runtime
+name: amazonaws.com:sagemaker-a2i-runtime
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_sagemaker_a2i_runtime
+  kind: rest
+  host: a2i-runtime.sagemaker.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: start_human_loop
+  name: StartHumanLoop
+  description: Starts a human loop, provided that at least one activation condition is met.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: FlowDefinitionArn, HumanLoopInput, HumanLoopName. Optional: DataAttributes."
+  folder: Amazon Augmented AI Runtime
+  connector: amazonaws_com_sagemaker_a2i_runtime
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /human-loops
+    body: "{{body}}"
+- key: stop_human_loop
+  name: StopHumanLoop
+  description: Stops the specified human loop.
+  params:
+  - name: human_loop_name
+    type: text
+    description: The name of the human loop that you want to stop.
+  folder: Amazon Augmented AI Runtime
+  connector: amazonaws_com_sagemaker_a2i_runtime
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /human-loops/stop
+    body:
+      HumanLoopName: "{{human_loop_name}}"
+- key: describe_human_loop
+  name: DescribeHumanLoop
+  description: >-
+    Returns information about the specified human loop. If the human loop was
+    deleted, this operation will return a <code>ResourceNotFoundException</code> error.
+  params:
+  - name: human_loop_name
+    type: text
+    description: The name of the human loop that you want information about.
+  folder: Amazon Augmented AI Runtime
+  connector: amazonaws_com_sagemaker_a2i_runtime
+  kind: http
+  request:
+    method: get
+    path: /human-loops/{{human_loop_name}}
+- key: delete_human_loop
+  name: DeleteHumanLoop
+  description: >-
+    <p>Deletes the specified human loop for a flow definition.</p> <p>If the human
+    loop was deleted, this operation will return a
+    <code>ResourceNotFoundException</code>. </p>
+  params:
+  - name: human_loop_name
+    type: text
+    description: The name of the human loop that you want to delete.
+  folder: Amazon Augmented AI Runtime
+  connector: amazonaws_com_sagemaker_a2i_runtime
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /human-loops/{{human_loop_name}}

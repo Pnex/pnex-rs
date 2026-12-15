@@ -1,0 +1,100 @@
+key: nytimes_com_geo_api
+name: nytimes.com:geo_api
+version: "0.1.0"
+connectors:
+- name: nytimes_com_geo_api
+  kind: rest
+  host: api.nytimes.com
+  port: 80
+  tls: false
+  rest:
+    base_path: /svc/semantic/v2/geocodes
+    auth: none
+queries:
+- key: get_query_json
+  name: Geographic API
+  description: Geographic API
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: A displayable name for the specified place.
+  - name: latitude
+    type: text
+    optional: true
+    description: The latitude of the specified place.
+  - name: longitude
+    type: text
+    optional: true
+    description: The longitude of the specified place.
+  - name: elevation
+    type: integer
+    optional: true
+    description: The elevation of the specified place, in meters.
+  - name: sw
+    type: text
+    optional: true
+    description: >-
+      Along with ne, forms a bounded box using the longitude and latitude coordinates
+      specified as the southwest corner. The search results are limited to the
+      resulting box. Two float values, separated by a comma `latitude,longitude` <br/> The ne
+      parameter is required to use this parameter.
+  - name: query
+    type: text
+    optional: true
+    description: "Search keywords to perform a text search on the fields: web_description, event_name and venue_name. 'AND' searches can be performed by wrapping query terms in quotes. If you do not specify a query, all results will be returned."
+  - name: filter
+    type: text
+    optional: true
+    description: >-
+      Filters search results based on the facets provided. For more information on
+      the values you can filter on, see Facets.
+  - name: date_range
+    type: text
+    optional: true
+    description: Start date to end date in the following format- YYYY-MM-DD:YYYY-MM-DD
+  - name: facets
+    type: choice
+    values:
+    - "0"
+    - "1"
+    optional: true
+    description: When facets is set to 1, a count of all facets will be included in the response.
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Sorts your results on the fields specified. <br/> `sort_value1+[asc |
+      desc],sort_value2+[asc|desc],[...]`<br/> Appending +asc to a facet or response will sort
+      results on that value in ascending order. Appending +desc to a facet or response
+      will sort results in descending order. You can sort on mult…
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Geographic API/Events
+  connector: nytimes_com_geo_api
+  kind: http
+  request:
+    method: get
+    path: /query.json
+    query:
+      date_range: "{{date_range}}"
+      elevation: "{{elevation}}"
+      facets: "{{facets}}"
+      filter: "{{filter}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      name: "{{name}}"
+      query: "{{query}}"
+      sort: "{{sort}}"
+      sw: "{{sw}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"

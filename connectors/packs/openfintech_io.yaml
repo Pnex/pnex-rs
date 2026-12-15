@@ -1,0 +1,575 @@
+key: openfintech_io
+name: openfintech.io
+version: "0.1.0"
+connectors:
+- name: openfintech_io
+  kind: rest
+  host: api.openfintech.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_banks
+  name: List of banks
+  description: >-
+    Returns list of banks. Each object contains general information about bank such
+    as name and status, also information about bank details and related link to main
+    organization.
+  params:
+  - name: filter_sort_code
+    type: text
+    optional: true
+    description: Filtering by banks code.
+  - name: filter_code
+    type: text
+    optional: true
+    description: Filtering by code.
+  - name: filter_status
+    type: text
+    optional: true
+    description: Filtration by status.
+  - name: sort
+    type: text
+    optional: true
+    description: Sort params:<br>
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenFinTech.io/Banks
+  connector: openfintech_io
+  kind: http
+  request:
+    method: get
+    path: /banks
+    query:
+      "filter[code]": "{{filter_code}}"
+      "filter[sort_code]": "{{filter_sort_code}}"
+      "filter[status]": "{{filter_status}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_banks_id
+  name: Bank by ID
+  description: Returns bank with specific ID.
+  params:
+  - name: id
+    type: text
+    description: Unique ID.
+  folder: OpenFinTech.io/Banks
+  connector: openfintech_io
+  kind: http
+  request:
+    method: get
+    path: /banks/{{id}}
+- key: get_countries
+  name: List of countries
+  description: Returns all available countries.
+  params:
+  - name: filter_region
+    type: text
+    optional: true
+    description: Filtration by region.
+  - name: filter_sub_region
+    type: text
+    optional: true
+    description: Filtration by sub region.
+  - name: sort
+    type: text
+    optional: true
+    description: Sort params:<br>
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenFinTech.io/Countries
+  connector: openfintech_io
+  kind: http
+  request:
+    method: get
+    path: /countries
+    query:
+      "filter[region]": "{{filter_region}}"
+      "filter[sub_region]": "{{filter_sub_region}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_countries_id
+  name: Country by ID
+  description: Returns country with specific ID.
+  params:
+  - name: id
+    type: text
+    description: Unique ID.
+  folder: OpenFinTech.io/Countries
+  connector: openfintech_io
+  kind: http
+  request:
+    method: get
+    path: /countries/{{id}}
+- key: get_currencies
+  name: List of currencies
+  description: Returns all available currencies.
+  params:
+  - name: filter_search
+    type: text
+    optional: true
+    description: >-
+      Full text search with name, code, type, code_iso_alpha3, code_jsons_alpha,
+      code_estandards_alpha, category.
+  - name: filter_code_iso_alpha3
+    type: text
+    optional: true
+    description: Filtering by ISO code.
+  - name: filter_code_iso_numeric3
+    type: integer
+    optional: true
+    description: Filtering by ISO number.
+  - name: filter_code_estandards_alpha
+    type: text
+    optional: true
+    description: Filtering by estandards code.
+  - name: filter_currency_type
+    type: text
+    optional: true
+    description: Filtration by currency type.
+  - name: filter_category
+    type: text
+    optional: true
+    description: Filtration by category.
+  - name: sort
+    type: text
+    optional: true
+    description: Sort params:<br>
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenFinTech.io/Currencies
+  connector: openfintech_io
+  kind: http
+  request:
+    method: get
+    path: /currencies
+    query:
+      "filter[category]": "{{filter_category}}"
+      "filter[code_estandards_alpha]": "{{filter_code_estandards_alpha}}"
+      "filter[code_iso_alpha3]": "{{filter_code_iso_alpha3}}"
+      "filter[code_iso_numeric3]": "{{filter_code_iso_numeric3}}"
+      "filter[currency_type]": "{{filter_currency_type}}"
+      "filter[search]": "{{filter_search}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_currencies_id
+  name: Currency by ID
+  description: Returns currency with specific ID.
+  params:
+  - name: id
+    type: text
+    description: Unique ID.
+  folder: OpenFinTech.io/Currencies
+  connector: openfintech_io
+  kind: http
+  request:
+    method: get
+    path: /currencies/{{id}}
+- key: get_deposit_methods
+  name: List of deposit methods
+  description: >-
+    Returns list of deposit methods. Each object contains information about deposit
+    method such as name and category, also related link to deposit method issuer
+    (which processing it).
+  params:
+  - name: filter_search
+    type: text
+    optional: true
+    description: Full text search with id, name, code, category.
+  - name: filter_name
+    type: text
+    optional: true
+    description: Filtering by name.
+  - name: filter_code
+    type: text
+    optional: true
+    description: Filtering by code.
+  - name: filter_processor_name
+    type: text
+    optional: true
+    description: Filtering by processor_name.
+  - name: filter_category
+    type: text
+    optional: true
+    description: Filtering by category.
+  - name: sort
+    type: text
+    optional: true
+    description: Sort params:<br>
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenFinTech.io/Deposit methods
+  connector: openfintech_io
+  kind: http
+  request:
+    method: get
+    path: /deposit-methods
+    query:
+      "filter[category]": "{{filter_category}}"
+      "filter[code]": "{{filter_code}}"
+      "filter[name]": "{{filter_name}}"
+      "filter[processor_name]": "{{filter_processor_name}}"
+      "filter[search]": "{{filter_search}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_deposit_methods_id
+  name: Deposit method by ID
+  description: Returns deposit method with specific ID.
+  params:
+  - name: id
+    type: text
+    description: Unique ID.
+  folder: OpenFinTech.io/Deposit methods
+  connector: openfintech_io
+  kind: http
+  request:
+    method: get
+    path: /deposit-methods/{{id}}
+- key: get_exchangers
+  name: List of exchangers
+  description: "Returns list of exchange markets. Each object contains general information about exchanger such as name and status, also information about rates export and related link to main organization.<br> Rates export standards is represented by: * [estandards](http://estandards.info) * [jsons](http://jsons.info) * ratex - our internal standard"
+  params:
+  - name: filter_name
+    type: text
+    optional: true
+    description: Filtering by name.
+  - name: filter_status
+    type: text
+    optional: true
+    description: Filtration by status.
+  - name: sort
+    type: text
+    optional: true
+    description: Sort params:<br>
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenFinTech.io/Exchangers
+  connector: openfintech_io
+  kind: http
+  request:
+    method: get
+    path: /exchangers
+    query:
+      "filter[name]": "{{filter_name}}"
+      "filter[status]": "{{filter_status}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_exchangers_id
+  name: Exchanger by ID
+  description: Returns exchanger with specific ID.
+  params:
+  - name: id
+    type: text
+    description: Unique ID.
+  folder: OpenFinTech.io/Exchangers
+  connector: openfintech_io
+  kind: http
+  request:
+    method: get
+    path: /exchangers/{{id}}
+- key: get_merchant_industries
+  name: List of merchant industries
+  description: Returns all available merchant fields of activity.
+  params:
+  - name: filter_name
+    type: text
+    optional: true
+    description: Filtering by name.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenFinTech.io/Merchant industries
+  connector: openfintech_io
+  kind: http
+  request:
+    method: get
+    path: /merchant-industries
+    query:
+      "filter[name]": "{{filter_name}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_merchant_industries_id
+  name: Merchant industry by ID
+  description: Returns merchant industry with specific ID.
+  params:
+  - name: id
+    type: text
+    description: Unique ID.
+  folder: OpenFinTech.io/Merchant industries
+  connector: openfintech_io
+  kind: http
+  request:
+    method: get
+    path: /merchant-industries/{{id}}
+- key: get_organizations
+  name: List of organizations
+  description: >-
+    This endpoint retrievs the list of organizations present in the system. The
+    data displays general, public information, without reference to the type of activity
+    (for example - name, address, contacts, etc.).
+  params:
+  - name: filter_search
+    type: text
+    optional: true
+    description: Full text search with id, name, code.
+  - name: filter_name
+    type: text
+    optional: true
+    description: Filtering by name.
+  - name: filter_code
+    type: text
+    optional: true
+    description: Filtering by code.
+  - name: filter_status
+    type: text
+    optional: true
+    description: Filtration by status.
+  - name: filter_industries
+    type: text
+    optional: true
+    description: Filtering by industries.
+  - name: sort
+    type: text
+    optional: true
+    description: Sort params:<br>
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenFinTech.io/Organizations
+  connector: openfintech_io
+  kind: http
+  request:
+    method: get
+    path: /organizations
+    query:
+      "filter[code]": "{{filter_code}}"
+      "filter[industries]": "{{filter_industries}}"
+      "filter[name]": "{{filter_name}}"
+      "filter[search]": "{{filter_search}}"
+      "filter[status]": "{{filter_status}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_organizations_id
+  name: Organization by ID
+  description: Returns organization with specific ID.
+  params:
+  - name: id
+    type: text
+    description: Unique ID.
+  folder: OpenFinTech.io/Organizations
+  connector: openfintech_io
+  kind: http
+  request:
+    method: get
+    path: /organizations/{{id}}
+- key: get_payment_methods
+  name: List of payment methods
+  description: >-
+    Returns list of payment methods. Each object contains information about payment
+    method such as name and category, also related link to payment method issuer
+    (which processing it).
+  params:
+  - name: filter_search
+    type: text
+    optional: true
+    description: Full text search with id, name, code, category.
+  - name: filter_name
+    type: text
+    optional: true
+    description: Filtering by name.
+  - name: filter_code
+    type: text
+    optional: true
+    description: Filtering by code.
+  - name: filter_processor_name
+    type: text
+    optional: true
+    description: Filtering by processor_name.
+  - name: filter_category
+    type: text
+    optional: true
+    description: Filtering by category.
+  - name: sort
+    type: text
+    optional: true
+    description: Sort params:<br>
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenFinTech.io/Payment methods
+  connector: openfintech_io
+  kind: http
+  request:
+    method: get
+    path: /payment-methods
+    query:
+      "filter[category]": "{{filter_category}}"
+      "filter[code]": "{{filter_code}}"
+      "filter[name]": "{{filter_name}}"
+      "filter[processor_name]": "{{filter_processor_name}}"
+      "filter[search]": "{{filter_search}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_payment_methods_id
+  name: Payment method by ID
+  description: Returns payment method with specific ID.
+  params:
+  - name: id
+    type: text
+    description: Unique ID.
+  folder: OpenFinTech.io/Payment methods
+  connector: openfintech_io
+  kind: http
+  request:
+    method: get
+    path: /payment-methods/{{id}}
+- key: get_payment_providers
+  name: List of payment providers
+  description: "A payment service provider (PSP) offers shops online services for accepting electronic payments by a variety of payment methods.<br> Endpoint returns list of PSPs. Each object contains: name, type, supported features and sales channels, also related link to available payment methods and main organization."
+  params:
+  - name: filter_search
+    type: text
+    optional: true
+    description: Full text search with id, code, name.
+  - name: filter_name
+    type: text
+    optional: true
+    description: Filtering by name.
+  - name: filter_code
+    type: text
+    optional: true
+    description: Filtering by code.
+  - name: filter_types
+    type: text
+    optional: true
+    description: Filtering by types.
+  - name: filter_sales_channels
+    type: text
+    optional: true
+    description: Filtering by sales channels.
+  - name: filter_features
+    type: text
+    optional: true
+    description: Filtering by features.
+  - name: sort
+    type: text
+    optional: true
+    description: Sort params:<br>
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: OpenFinTech.io/Payment providers
+  connector: openfintech_io
+  kind: http
+  request:
+    method: get
+    path: /payment-providers
+    query:
+      "filter[code]": "{{filter_code}}"
+      "filter[features]": "{{filter_features}}"
+      "filter[name]": "{{filter_name}}"
+      "filter[sales_channels]": "{{filter_sales_channels}}"
+      "filter[search]": "{{filter_search}}"
+      "filter[types]": "{{filter_types}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page[number]
+    size_param: page[size]
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_payment_providers_id
+  name: Payment provider by ID
+  description: Returns payment provider with specific ID.
+  params:
+  - name: id
+    type: text
+    description: Unique ID.
+  folder: OpenFinTech.io/Payment providers
+  connector: openfintech_io
+  kind: http
+  request:
+    method: get
+    path: /payment-providers/{{id}}

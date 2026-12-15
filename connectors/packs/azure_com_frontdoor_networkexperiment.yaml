@@ -1,0 +1,472 @@
+key: azure_com_frontdoor_networkexperiment
+name: azure.com:frontdoor-networkexperiment
+version: "0.1.0"
+connectors:
+- name: azure_com_frontdoor_networkexperiment
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: network_experiment_profiles_list
+  name: Gets a list of Network Experiment Profiles under a subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkExperiments/NetworkExperimentProfiles
+  connector: azure_com_frontdoor_networkexperiment
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/NetworkExperimentProfiles
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: network_experiment_profiles_list_by_resource_group
+  name: >-
+    Gets a list of Network Experiment Profiles within a resource group under a
+    subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkExperiments/NetworkExperimentProfiles
+  connector: azure_com_frontdoor_networkexperiment
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/NetworkExperimentProfiles
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: network_experiment_profiles_get
+  name: Gets an NetworkExperiment Profile by ProfileName
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: The Profile identifier associated with the Tenant and Partner
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkExperiments/NetworkExperimentProfiles
+  connector: azure_com_frontdoor_networkexperiment
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/NetworkExperimentProfiles/{{profile_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: network_experiment_profiles_create_or_update
+  name: Creates an NetworkExperiment Profile
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: The Profile identifier associated with the Tenant and Partner
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkExperiments/NetworkExperimentProfiles
+  connector: azure_com_frontdoor_networkexperiment
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/NetworkExperimentProfiles/{{profile_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: network_experiment_profiles_update
+  name: Updates an NetworkExperimentProfiles by NetworkExperimentProfile name
+  description: Updates an NetworkExperimentProfiles
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: The Profile identifier associated with the Tenant and Partner
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkExperiments/NetworkExperimentProfiles
+  connector: azure_com_frontdoor_networkexperiment
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/NetworkExperimentProfiles/{{profile_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: network_experiment_profiles_delete
+  name: Deletes an NetworkExperiment Profile by ProfileName
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: The Profile identifier associated with the Tenant and Partner
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkExperiments/NetworkExperimentProfiles
+  connector: azure_com_frontdoor_networkexperiment
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/NetworkExperimentProfiles/{{profile_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: experiments_list_by_profile
+  name: Gets a list of Experiments
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: The Profile identifier associated with the Tenant and Partner
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkExperiments/Experiments
+  connector: azure_com_frontdoor_networkexperiment
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/NetworkExperimentProfiles/{{profile_name}}/Experiments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: experiments_get
+  name: Gets an Experiment by ExperimentName
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: The Profile identifier associated with the Tenant and Partner
+  - name: experiment_name
+    type: text
+    description: The Experiment identifier associated with the Experiment
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkExperiments/Experiments
+  connector: azure_com_frontdoor_networkexperiment
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/NetworkExperimentProfiles/{{profile_name}}/Experiments/{{experiment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: experiments_create_or_update
+  name: Creates or updates an Experiment
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: The Profile identifier associated with the Tenant and Partner
+  - name: experiment_name
+    type: text
+    description: The Experiment identifier associated with the Experiment
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkExperiments/Experiments
+  connector: azure_com_frontdoor_networkexperiment
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/NetworkExperimentProfiles/{{profile_name}}/Experiments/{{experiment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: experiments_update
+  name: Updates an Experiment by Experiment id
+  description: Updates an Experiment
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: The Profile identifier associated with the Tenant and Partner
+  - name: experiment_name
+    type: text
+    description: The Experiment identifier associated with the Experiment
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties, tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkExperiments/Experiments
+  connector: azure_com_frontdoor_networkexperiment
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/NetworkExperimentProfiles/{{profile_name}}/Experiments/{{experiment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: experiments_delete
+  name: Deletes an Experiment
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: The Profile identifier associated with the Tenant and Partner
+  - name: experiment_name
+    type: text
+    description: The Experiment identifier associated with the Experiment
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkExperiments/Experiments
+  connector: azure_com_frontdoor_networkexperiment
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/NetworkExperimentProfiles/{{profile_name}}/Experiments/{{experiment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: reports_get_latency_scorecards
+  name: Gets a Latency Scorecard for a given Experiment
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: The Profile identifier associated with the Tenant and Partner
+  - name: experiment_name
+    type: text
+    description: The Experiment identifier associated with the Experiment
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: aggregation_interval
+    type: choice
+    values:
+    - Daily
+    - Weekly
+    - Monthly
+    description: The aggregation interval of the Latency Scorecard
+  - name: end_date_time_utc
+    type: text
+    optional: true
+    description: The end DateTime of the Latency Scorecard in UTC
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      The country associated with the Latency Scorecard. Values are country ISO codes
+      as specified here- https://www.iso.org/iso-3166-country-codes.html
+  folder: NetworkExperiments/Reports
+  connector: azure_com_frontdoor_networkexperiment
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/NetworkExperimentProfiles/{{profile_name}}/Experiments/{{experiment_name}}/LatencyScorecard
+    query:
+      aggregationInterval: "{{aggregation_interval}}"
+      api-version: "{{api_version}}"
+      country: "{{country}}"
+      endDateTimeUTC: "{{end_date_time_utc}}"
+- key: reports_get_timeseries
+  name: Gets a Timeseries for a given Experiment
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: The Profile identifier associated with the Tenant and Partner
+  - name: experiment_name
+    type: text
+    description: The Experiment identifier associated with the Experiment
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: start_date_time_utc
+    type: timestamp
+    description: The start DateTime of the Timeseries in UTC
+  - name: end_date_time_utc
+    type: timestamp
+    description: The end DateTime of the Timeseries in UTC
+  - name: aggregation_interval
+    type: choice
+    values:
+    - Hourly
+    - Daily
+    description: The aggregation interval of the Timeseries
+  - name: timeseries_type
+    type: choice
+    values:
+    - MeasurementCounts
+    - LatencyP50
+    - LatencyP75
+    - LatencyP95
+    description: The type of Timeseries
+  - name: endpoint
+    type: text
+    optional: true
+    description: The specific endpoint
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      The country associated with the Timeseries. Values are country ISO codes as
+      specified here- https://www.iso.org/iso-3166-country-codes.html
+  folder: NetworkExperiments/Reports
+  connector: azure_com_frontdoor_networkexperiment
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/NetworkExperimentProfiles/{{profile_name}}/Experiments/{{experiment_name}}/Timeseries
+    query:
+      aggregationInterval: "{{aggregation_interval}}"
+      api-version: "{{api_version}}"
+      country: "{{country}}"
+      endDateTimeUTC: "{{end_date_time_utc}}"
+      endpoint: "{{endpoint}}"
+      startDateTimeUTC: "{{start_date_time_utc}}"
+      timeseriesType: "{{timeseries_type}}"
+- key: preconfigured_endpoints_list
+  name: Gets a list of Preconfigured Endpoints
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the Resource group within the Azure subscription.
+  - name: profile_name
+    type: text
+    description: The Profile identifier associated with the Tenant and Partner
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkExperiments/PreconfiguredEndpoints
+  connector: azure_com_frontdoor_networkexperiment
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/NetworkExperimentProfiles/{{profile_name}}/PreconfiguredEndpoints
+    query:
+      api-version: "{{api_version}}"
+  records: /value

@@ -1,0 +1,846 @@
+key: amazonaws_com_kafka
+name: amazonaws.com:kafka
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_kafka
+  kind: rest
+  host: kafka.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_clusters_v2
+  name: ListClustersV2
+  description: <p>Returns a list of all the MSK clusters in the current Region.</p>
+  params:
+  - name: cluster_name_filter
+    type: text
+    optional: true
+    description: >-
+      <p>Specify a prefix of the names of the clusters that you want to list. The
+      service lists all the clusters whose names start with this prefix.</p>
+  - name: cluster_type_filter
+    type: text
+    optional: true
+    description: <p>Specify either PROVISIONED or SERVERLESS.</p>
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      <p>The maximum number of results to return in the response. If there are more
+      results, the response includes a NextToken parameter.</p>
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <p>The paginated results marker. When the result of the operation is truncated,
+      the call returns NextToken in the response. To get the next batch, provide this
+      token in your next request.</p>
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  request:
+    method: get
+    path: /api/v2/clusters
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      clusterNameFilter: "{{cluster_name_filter}}"
+      clusterTypeFilter: "{{cluster_type_filter}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_cluster_v2
+  name: CreateClusterV2
+  description: <p>Creates a new MSK cluster.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clusterName. Optional: provisioned, serverless, tags."
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v2/clusters
+    body: "{{body}}"
+- key: describe_cluster_v2
+  name: DescribeClusterV2
+  description: >-
+    <p>Returns a description of the MSK cluster whose Amazon Resource Name (ARN) is
+    specified in the request.</p>
+  params:
+  - name: cluster_arn
+    type: text
+    description: <p>The Amazon Resource Name (ARN) that uniquely identifies the cluster.</p>
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  request:
+    method: get
+    path: /api/v2/clusters/{{cluster_arn}}
+- key: list_clusters
+  name: ListClusters
+  description: <p>Returns a list of all the MSK clusters in the current Region.</p>
+  params:
+  - name: cluster_name_filter
+    type: text
+    optional: true
+    description: >-
+      <p>Specify a prefix of the name of the clusters that you want to list. The
+      service lists all the clusters whose names start with this prefix.</p>
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      <p>The maximum number of results to return in the response. If there are more
+      results, the response includes a NextToken parameter.</p>
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <p>The paginated results marker. When the result of the operation is truncated,
+      the call returns NextToken in the response. To get the next batch, provide this
+      token in your next request.</p>
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  request:
+    method: get
+    path: /v1/clusters
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      clusterNameFilter: "{{cluster_name_filter}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_cluster
+  name: CreateCluster
+  description: <p>Creates a new MSK cluster.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: brokerNodeGroupInfo, clusterName, kafkaVersion, numberOfBrokerNodes. Optional: clientAuthentication, configurationInfo, encryptionInfo, enhancedMonitoring, loggingInfo, openMonitoring, storageMode, tags."
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/clusters
+    body: "{{body}}"
+- key: describe_cluster
+  name: DescribeCluster
+  description: >-
+    <p>Returns a description of the MSK cluster whose Amazon Resource Name (ARN) is
+    specified in the request.</p>
+  params:
+  - name: cluster_arn
+    type: text
+    description: <p>The Amazon Resource Name (ARN) that uniquely identifies the cluster.</p>
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  request:
+    method: get
+    path: /v1/clusters/{{cluster_arn}}
+- key: delete_cluster
+  name: DeleteCluster
+  description: >-
+    <p>Deletes the MSK cluster specified by the Amazon Resource Name (ARN) in the
+    request.</p>
+  params:
+  - name: cluster_arn
+    type: text
+    description: <p>The Amazon Resource Name (ARN) that uniquely identifies the cluster.</p>
+  - name: current_version
+    type: text
+    optional: true
+    description: <p>The current version of the MSK cluster.</p>
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/clusters/{{cluster_arn}}
+    query:
+      currentVersion: "{{current_version}}"
+- key: get_bootstrap_brokers
+  name: GetBootstrapBrokers
+  description: <p>A list of brokers that a client application can use to bootstrap.</p>
+  params:
+  - name: cluster_arn
+    type: text
+    description: <p>The Amazon Resource Name (ARN) that uniquely identifies the cluster.</p>
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  request:
+    method: get
+    path: /v1/clusters/{{cluster_arn}}/bootstrap-brokers
+- key: update_cluster_configuration
+  name: UpdateClusterConfiguration
+  description: >-
+    <p>Updates the cluster with the configuration that is specified in the request
+    body.</p>
+  params:
+  - name: cluster_arn
+    type: text
+    description: <p>The Amazon Resource Name (ARN) that uniquely identifies the cluster.</p>
+  - name: configuration_info
+    type: json
+    description: <p>Specifies the configuration to use for the brokers.</p>
+  - name: current_version
+    type: text
+    description: <p>The version of the cluster that needs to be updated.</p>
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/clusters/{{cluster_arn}}/configuration
+    body:
+      configurationInfo: "{{configuration_info}}"
+      currentVersion: "{{current_version}}"
+- key: update_connectivity
+  name: UpdateConnectivity
+  description: <p>Updates the cluster's connectivity configuration.</p>
+  params:
+  - name: cluster_arn
+    type: text
+    description: <p>The Amazon Resource Name (ARN) of the configuration.</p>
+  - name: connectivity_info
+    type: json
+    description: <p>Information about the broker access configuration.</p>
+  - name: current_version
+    type: text
+    description: >-
+      <p>The version of the MSK cluster to update. Cluster versions aren't simple
+      numbers. You can describe an MSK cluster to find its version. When this update
+      operation is successful, it generates a new cluster version.</p>
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/clusters/{{cluster_arn}}/connectivity
+    body:
+      connectivityInfo: "{{connectivity_info}}"
+      currentVersion: "{{current_version}}"
+- key: update_monitoring
+  name: UpdateMonitoring
+  description: >-
+    <p>Updates the monitoring settings for the cluster. You can use this operation
+    to specify which Apache Kafka metrics you want Amazon MSK to send to Amazon
+    CloudWatch. You can also specify settings for open monitoring with Prometheus.</p>
+  params:
+  - name: cluster_arn
+    type: text
+    description: <p>The Amazon Resource Name (ARN) that uniquely identifies the cluster.</p>
+  - name: body
+    type: json
+    description: "JSON body. Required: currentVersion. Optional: enhancedMonitoring, loggingInfo, openMonitoring."
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/clusters/{{cluster_arn}}/monitoring
+    body: "{{body}}"
+- key: list_nodes
+  name: ListNodes
+  description: <p>Returns a list of the broker nodes in the cluster.</p>
+  params:
+  - name: cluster_arn
+    type: text
+    description: <p>The Amazon Resource Name (ARN) that uniquely identifies the cluster.</p>
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      <p>The maximum number of results to return in the response. If there are more
+      results, the response includes a NextToken parameter.</p>
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <p>The paginated results marker. When the result of the operation is truncated,
+      the call returns NextToken in the response. To get the next batch, provide this
+      token in your next request.</p>
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  request:
+    method: get
+    path: /v1/clusters/{{cluster_arn}}/nodes
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: update_broker_count
+  name: UpdateBrokerCount
+  description: <p>Updates the number of broker nodes in the cluster.</p>
+  params:
+  - name: cluster_arn
+    type: text
+    description: <p>The Amazon Resource Name (ARN) that uniquely identifies the cluster.</p>
+  - name: current_version
+    type: text
+    description: >-
+      <p>The version of cluster to update from. A successful operation will then
+      generate a new version.</p>
+  - name: target_number_of_broker_nodes
+    type: integer
+    description: >-
+      <p>The number of broker nodes that you want the cluster to have after this
+      operation completes successfully.</p>
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/clusters/{{cluster_arn}}/nodes/count
+    body:
+      currentVersion: "{{current_version}}"
+      targetNumberOfBrokerNodes: "{{target_number_of_broker_nodes}}"
+- key: update_broker_storage
+  name: UpdateBrokerStorage
+  description: <p>Updates the EBS storage associated with MSK brokers.</p>
+  params:
+  - name: cluster_arn
+    type: text
+    description: <p>The Amazon Resource Name (ARN) that uniquely identifies the cluster.</p>
+  - name: current_version
+    type: text
+    description: >-
+      <p>The version of cluster to update from. A successful operation will then
+      generate a new version.</p>
+  - name: target_broker_ebsvolume_info
+    type: json
+    description: >-
+      <p>Describes the target volume size and the ID of the broker to apply the
+      update to.</p>
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/clusters/{{cluster_arn}}/nodes/storage
+    body:
+      currentVersion: "{{current_version}}"
+      targetBrokerEBSVolumeInfo: "{{target_broker_ebsvolume_info}}"
+- key: update_broker_type
+  name: UpdateBrokerType
+  description: <p>Updates EC2 instance type.</p>
+  params:
+  - name: cluster_arn
+    type: text
+    description: <p>The Amazon Resource Name (ARN) that uniquely identifies the cluster.</p>
+  - name: current_version
+    type: text
+    description: >-
+      <p>The cluster version that you want to change. After this operation completes
+      successfully, the cluster will have a new version.</p>
+  - name: target_instance_type
+    type: text
+    description: >-
+      <p>The Amazon MSK broker type that you want all of the brokers in this cluster
+      to be.</p>
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/clusters/{{cluster_arn}}/nodes/type
+    body:
+      currentVersion: "{{current_version}}"
+      targetInstanceType: "{{target_instance_type}}"
+- key: list_cluster_operations
+  name: ListClusterOperations
+  description: >-
+    <p>Returns a list of all the operations that have been performed on the
+    specified MSK cluster.</p>
+  params:
+  - name: cluster_arn
+    type: text
+    description: <p>The Amazon Resource Name (ARN) that uniquely identifies the cluster.</p>
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      <p>The maximum number of results to return in the response. If there are more
+      results, the response includes a NextToken parameter.</p>
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <p>The paginated results marker. When the result of the operation is truncated,
+      the call returns NextToken in the response. To get the next batch, provide this
+      token in your next request.</p>
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  request:
+    method: get
+    path: /v1/clusters/{{cluster_arn}}/operations
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: reboot_broker
+  name: RebootBroker
+  description: Reboots brokers.
+  params:
+  - name: cluster_arn
+    type: text
+    description: <p>The Amazon Resource Name (ARN) of the cluster to be updated.</p>
+  - name: broker_ids
+    type: json
+    description: >-
+      <p>The list of broker IDs to be rebooted. The reboot-broker operation supports
+      rebooting one broker at a time.</p>
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/clusters/{{cluster_arn}}/reboot-broker
+    body:
+      brokerIds: "{{broker_ids}}"
+- key: list_scram_secrets
+  name: ListScramSecrets
+  description: >-
+    <p>Returns a list of the Scram Secrets associated with an Amazon MSK
+    cluster.</p>
+  params:
+  - name: cluster_arn
+    type: text
+    description: <p>The arn of the cluster.</p>
+  - name: max_results
+    type: integer
+    optional: true
+    description: <p>The maxResults of the query.</p>
+  - name: next_token
+    type: text
+    optional: true
+    description: <p>The nextToken of the query.</p>
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  request:
+    method: get
+    path: /v1/clusters/{{cluster_arn}}/scram-secrets
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: batch_associate_scram_secret
+  name: BatchAssociateScramSecret
+  description: <p>Associates one or more Scram Secrets with an Amazon MSK cluster.</p>
+  params:
+  - name: cluster_arn
+    type: text
+    description: <p>The Amazon Resource Name (ARN) of the cluster to be updated.</p>
+  - name: secret_arn_list
+    type: json
+    description: <p>List of AWS Secrets Manager secret ARNs.</p>
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/clusters/{{cluster_arn}}/scram-secrets
+    body:
+      secretArnList: "{{secret_arn_list}}"
+- key: batch_disassociate_scram_secret
+  name: BatchDisassociateScramSecret
+  description: <p>Disassociates one or more Scram Secrets from an Amazon MSK cluster.</p>
+  params:
+  - name: cluster_arn
+    type: text
+    description: <p>The Amazon Resource Name (ARN) of the cluster to be updated.</p>
+  - name: secret_arn_list
+    type: json
+    description: <p>List of AWS Secrets Manager secret ARNs.</p>
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/clusters/{{cluster_arn}}/scram-secrets
+    body:
+      secretArnList: "{{secret_arn_list}}"
+- key: update_security
+  name: UpdateSecurity
+  description: >-
+    <p>Updates the security settings for the cluster. You can use this operation to
+    specify encryption and authentication on existing clusters.</p>
+  params:
+  - name: cluster_arn
+    type: text
+    description: <p>The Amazon Resource Name (ARN) that uniquely identifies the cluster.</p>
+  - name: body
+    type: json
+    description: "JSON body. Required: currentVersion. Optional: clientAuthentication, encryptionInfo."
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/clusters/{{cluster_arn}}/security
+    body: "{{body}}"
+- key: update_storage
+  name: UpdateStorage
+  description: Updates cluster broker volume size (or) sets cluster storage mode to TIERED.
+  params:
+  - name: cluster_arn
+    type: text
+    description: <p>The Amazon Resource Name (ARN) of the cluster to be updated.</p>
+  - name: body
+    type: json
+    description: "JSON body. Required: currentVersion. Optional: provisionedThroughput, storageMode, volumeSizeGB."
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/clusters/{{cluster_arn}}/storage
+    body: "{{body}}"
+- key: update_cluster_kafka_version
+  name: UpdateClusterKafkaVersion
+  description: <p>Updates the Apache Kafka version for the cluster.</p>
+  params:
+  - name: cluster_arn
+    type: text
+    description: <p>The Amazon Resource Name (ARN) of the cluster to be updated.</p>
+  - name: body
+    type: json
+    description: "JSON body. Required: currentVersion, targetKafkaVersion. Optional: configurationInfo."
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/clusters/{{cluster_arn}}/version
+    body: "{{body}}"
+- key: get_compatible_kafka_versions
+  name: GetCompatibleKafkaVersions
+  description: <p>Gets the Apache Kafka versions to which you can update the MSK cluster.</p>
+  params:
+  - name: cluster_arn
+    type: text
+    optional: true
+    description: <p>The Amazon Resource Name (ARN) of the cluster check.</p>
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  request:
+    method: get
+    path: /v1/compatible-kafka-versions
+    query:
+      clusterArn: "{{cluster_arn}}"
+- key: list_configurations
+  name: ListConfigurations
+  description: <p>Returns a list of all the MSK configurations in this Region.</p>
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      <p>The maximum number of results to return in the response. If there are more
+      results, the response includes a NextToken parameter.</p>
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <p>The paginated results marker. When the result of the operation is truncated,
+      the call returns NextToken in the response. To get the next batch, provide this
+      token in your next request.</p>
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  request:
+    method: get
+    path: /v1/configurations
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_configuration
+  name: CreateConfiguration
+  description: <p>Creates a new MSK configuration.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, serverProperties. Optional: description, kafkaVersions."
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/configurations
+    body: "{{body}}"
+- key: describe_configuration
+  name: DescribeConfiguration
+  description: <p>Returns a description of this MSK configuration.</p>
+  params:
+  - name: arn
+    type: text
+    description: >-
+      <p>The Amazon Resource Name (ARN) that uniquely identifies an MSK configuration
+      and all of its revisions.</p>
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  request:
+    method: get
+    path: /v1/configurations/{{arn}}
+- key: update_configuration
+  name: UpdateConfiguration
+  description: <p>Updates an MSK configuration.</p>
+  params:
+  - name: arn
+    type: text
+    description: <p>The Amazon Resource Name (ARN) of the configuration.</p>
+  - name: body
+    type: json
+    description: "JSON body. Required: serverProperties. Optional: description."
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/configurations/{{arn}}
+    body: "{{body}}"
+- key: delete_configuration
+  name: DeleteConfiguration
+  description: <p>Deletes an MSK Configuration.</p>
+  params:
+  - name: arn
+    type: text
+    description: >-
+      <p>The Amazon Resource Name (ARN) that uniquely identifies an MSK
+      configuration.</p>
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/configurations/{{arn}}
+- key: list_configuration_revisions
+  name: ListConfigurationRevisions
+  description: <p>Returns a list of all the MSK configurations in this Region.</p>
+  params:
+  - name: arn
+    type: text
+    description: >-
+      <p>The Amazon Resource Name (ARN) that uniquely identifies an MSK configuration
+      and all of its revisions.</p>
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      <p>The maximum number of results to return in the response. If there are more
+      results, the response includes a NextToken parameter.</p>
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <p>The paginated results marker. When the result of the operation is truncated,
+      the call returns NextToken in the response. To get the next batch, provide this
+      token in your next request.</p>
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  request:
+    method: get
+    path: /v1/configurations/{{arn}}/revisions
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: describe_configuration_revision
+  name: DescribeConfigurationRevision
+  description: <p>Returns a description of this revision of the configuration.</p>
+  params:
+  - name: arn
+    type: text
+    description: >-
+      <p>The Amazon Resource Name (ARN) that uniquely identifies an MSK configuration
+      and all of its revisions.</p>
+  - name: revision
+    type: integer
+    description: <p>A string that uniquely identifies a revision of an MSK configuration.</p>
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  request:
+    method: get
+    path: /v1/configurations/{{arn}}/revisions/{{revision}}
+- key: list_kafka_versions
+  name: ListKafkaVersions
+  description: <p>Returns a list of Apache Kafka versions.</p>
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      <p>The maximum number of results to return in the response. If there are more
+      results, the response includes a NextToken parameter.</p>
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      <p>The paginated results marker. When the result of the operation is truncated,
+      the call returns NextToken in the response. To get the next batch, provide this
+      token in your next request.</p>
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  request:
+    method: get
+    path: /v1/kafka-versions
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: describe_cluster_operation
+  name: DescribeClusterOperation
+  description: <p>Returns a description of the cluster operation specified by the ARN.</p>
+  params:
+  - name: cluster_operation_arn
+    type: text
+    description: >-
+      <p>The Amazon Resource Name (ARN) that uniquely identifies the MSK cluster
+      operation.</p>
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  request:
+    method: get
+    path: /v1/operations/{{cluster_operation_arn}}
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: <p>Returns a list of the tags associated with the specified resource.</p>
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      <p>The Amazon Resource Name (ARN) that uniquely identifies the resource that's
+      associated with the tags.</p>
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  request:
+    method: get
+    path: /v1/tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: <p>Adds tags to the specified MSK resource.</p>
+  params:
+  - name: resource_arn
+    type: text
+    description: >-
+      <p>The Amazon Resource Name (ARN) that uniquely identifies the resource that's
+      associated with the tags.</p>
+  - name: tags
+    type: json
+    description: <p>The key-value pair for the resource tag.</p>
+  folder: Managed Streaming for Kafka
+  connector: amazonaws_com_kafka
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"

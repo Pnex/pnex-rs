@@ -1,0 +1,1241 @@
+key: nba_com
+name: nba.com
+version: "0.1.0"
+connectors:
+- name: nba_com
+  kind: rest
+  host: stats.nba.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /stats
+    auth: none
+queries:
+- key: get_allstarballotpredictor
+  name: get_allstarballotpredictor
+  params:
+  - name: west_player1
+    type: text
+  - name: west_player2
+    type: text
+  - name: west_player3
+    type: text
+  - name: west_player4
+    type: text
+  - name: west_player5
+    type: text
+  - name: east_player1
+    type: text
+  - name: east_player2
+    type: text
+  - name: east_player3
+    type: text
+  - name: east_player4
+    type: text
+  - name: east_player5
+    type: text
+  - name: point_cap
+    type: text
+    optional: true
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /allstarballotpredictor
+    query:
+      EastPlayer1: "{{east_player1}}"
+      EastPlayer2: "{{east_player2}}"
+      EastPlayer3: "{{east_player3}}"
+      EastPlayer4: "{{east_player4}}"
+      EastPlayer5: "{{east_player5}}"
+      PointCap: "{{point_cap}}"
+      WestPlayer1: "{{west_player1}}"
+      WestPlayer2: "{{west_player2}}"
+      WestPlayer3: "{{west_player3}}"
+      WestPlayer4: "{{west_player4}}"
+      WestPlayer5: "{{west_player5}}"
+- key: get_boxscore
+  name: get_boxscore
+  params:
+  - name: game_id
+    type: text
+    optional: true
+  - name: start_period
+    type: text
+    optional: true
+  - name: end_period
+    type: text
+    optional: true
+  - name: start_range
+    type: text
+    optional: true
+  - name: end_range
+    type: text
+    optional: true
+  - name: range_type
+    type: text
+    optional: true
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /boxscore
+    query:
+      EndPeriod: "{{end_period}}"
+      EndRange: "{{end_range}}"
+      GameID: "{{game_id}}"
+      RangeType: "{{range_type}}"
+      StartPeriod: "{{start_period}}"
+      StartRange: "{{start_range}}"
+- key: get_boxscoreadvanced
+  name: get_boxscoreadvanced
+  params:
+  - name: game_id
+    type: text
+    optional: true
+  - name: start_period
+    type: text
+    optional: true
+  - name: end_period
+    type: text
+    optional: true
+  - name: start_range
+    type: text
+    optional: true
+  - name: end_range
+    type: text
+    optional: true
+  - name: range_type
+    type: text
+    optional: true
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /boxscoreadvanced
+    query:
+      EndPeriod: "{{end_period}}"
+      EndRange: "{{end_range}}"
+      GameID: "{{game_id}}"
+      RangeType: "{{range_type}}"
+      StartPeriod: "{{start_period}}"
+      StartRange: "{{start_range}}"
+- key: get_boxscoreadvancedv2
+  name: get_boxscoreadvancedv2
+  params:
+  - name: game_id
+    type: text
+  - name: start_period
+    type: text
+  - name: end_period
+    type: text
+  - name: start_range
+    type: text
+  - name: end_range
+    type: text
+  - name: range_type
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /boxscoreadvancedv2
+    query:
+      EndPeriod: "{{end_period}}"
+      EndRange: "{{end_range}}"
+      GameID: "{{game_id}}"
+      RangeType: "{{range_type}}"
+      StartPeriod: "{{start_period}}"
+      StartRange: "{{start_range}}"
+- key: get_boxscorefourfactors
+  name: get_boxscorefourfactors
+  params:
+  - name: game_id
+    type: text
+    optional: true
+  - name: start_period
+    type: text
+    optional: true
+  - name: end_period
+    type: text
+    optional: true
+  - name: start_range
+    type: text
+    optional: true
+  - name: end_range
+    type: text
+    optional: true
+  - name: range_type
+    type: text
+    optional: true
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /boxscorefourfactors
+    query:
+      EndPeriod: "{{end_period}}"
+      EndRange: "{{end_range}}"
+      GameID: "{{game_id}}"
+      RangeType: "{{range_type}}"
+      StartPeriod: "{{start_period}}"
+      StartRange: "{{start_range}}"
+- key: get_boxscorefourfactorsv2
+  name: get_boxscorefourfactorsv2
+  params:
+  - name: game_id
+    type: text
+  - name: start_period
+    type: text
+  - name: end_period
+    type: text
+  - name: start_range
+    type: text
+  - name: end_range
+    type: text
+  - name: range_type
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /boxscorefourfactorsv2
+    query:
+      EndPeriod: "{{end_period}}"
+      EndRange: "{{end_range}}"
+      GameID: "{{game_id}}"
+      RangeType: "{{range_type}}"
+      StartPeriod: "{{start_period}}"
+      StartRange: "{{start_range}}"
+- key: get_boxscoremisc
+  name: get_boxscoremisc
+  params:
+  - name: game_id
+    type: text
+    optional: true
+  - name: start_period
+    type: text
+    optional: true
+  - name: end_period
+    type: text
+    optional: true
+  - name: start_range
+    type: text
+    optional: true
+  - name: end_range
+    type: text
+    optional: true
+  - name: range_type
+    type: text
+    optional: true
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /boxscoremisc
+    query:
+      EndPeriod: "{{end_period}}"
+      EndRange: "{{end_range}}"
+      GameID: "{{game_id}}"
+      RangeType: "{{range_type}}"
+      StartPeriod: "{{start_period}}"
+      StartRange: "{{start_range}}"
+- key: get_boxscoremiscv2
+  name: get_boxscoremiscv2
+  params:
+  - name: game_id
+    type: text
+  - name: start_period
+    type: text
+  - name: end_period
+    type: text
+  - name: start_range
+    type: text
+  - name: end_range
+    type: text
+  - name: range_type
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /boxscoremiscv2
+    query:
+      EndPeriod: "{{end_period}}"
+      EndRange: "{{end_range}}"
+      GameID: "{{game_id}}"
+      RangeType: "{{range_type}}"
+      StartPeriod: "{{start_period}}"
+      StartRange: "{{start_range}}"
+- key: get_boxscoreplayertrackv2
+  name: get_boxscoreplayertrackv2
+  params:
+  - name: game_id
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /boxscoreplayertrackv2
+    query:
+      GameID: "{{game_id}}"
+- key: get_boxscorescoring
+  name: get_boxscorescoring
+  params:
+  - name: game_id
+    type: text
+    optional: true
+  - name: start_period
+    type: text
+    optional: true
+  - name: end_period
+    type: text
+    optional: true
+  - name: start_range
+    type: text
+    optional: true
+  - name: end_range
+    type: text
+    optional: true
+  - name: range_type
+    type: text
+    optional: true
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /boxscorescoring
+    query:
+      EndPeriod: "{{end_period}}"
+      EndRange: "{{end_range}}"
+      GameID: "{{game_id}}"
+      RangeType: "{{range_type}}"
+      StartPeriod: "{{start_period}}"
+      StartRange: "{{start_range}}"
+- key: get_boxscorescoringv2
+  name: get_boxscorescoringv2
+  params:
+  - name: game_id
+    type: text
+  - name: start_period
+    type: text
+  - name: end_period
+    type: text
+  - name: start_range
+    type: text
+  - name: end_range
+    type: text
+  - name: range_type
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /boxscorescoringv2
+    query:
+      EndPeriod: "{{end_period}}"
+      EndRange: "{{end_range}}"
+      GameID: "{{game_id}}"
+      RangeType: "{{range_type}}"
+      StartPeriod: "{{start_period}}"
+      StartRange: "{{start_range}}"
+- key: get_boxscoresummaryv2
+  name: get_boxscoresummaryv2
+  params:
+  - name: game_id
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /boxscoresummaryv2
+    query:
+      GameID: "{{game_id}}"
+- key: get_boxscoretraditionalv2
+  name: get_boxscoretraditionalv2
+  params:
+  - name: game_id
+    type: text
+  - name: start_period
+    type: text
+  - name: end_period
+    type: text
+  - name: start_range
+    type: text
+  - name: end_range
+    type: text
+  - name: range_type
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /boxscoretraditionalv2
+    query:
+      EndPeriod: "{{end_period}}"
+      EndRange: "{{end_range}}"
+      GameID: "{{game_id}}"
+      RangeType: "{{range_type}}"
+      StartPeriod: "{{start_period}}"
+      StartRange: "{{start_range}}"
+- key: get_boxscoreusage
+  name: get_boxscoreusage
+  params:
+  - name: game_id
+    type: text
+    optional: true
+  - name: start_period
+    type: text
+    optional: true
+  - name: end_period
+    type: text
+    optional: true
+  - name: start_range
+    type: text
+    optional: true
+  - name: end_range
+    type: text
+    optional: true
+  - name: range_type
+    type: text
+    optional: true
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /boxscoreusage
+    query:
+      EndPeriod: "{{end_period}}"
+      EndRange: "{{end_range}}"
+      GameID: "{{game_id}}"
+      RangeType: "{{range_type}}"
+      StartPeriod: "{{start_period}}"
+      StartRange: "{{start_range}}"
+- key: get_boxscoreusagev2
+  name: get_boxscoreusagev2
+  params:
+  - name: game_id
+    type: text
+  - name: start_period
+    type: text
+  - name: end_period
+    type: text
+  - name: start_range
+    type: text
+  - name: end_range
+    type: text
+  - name: range_type
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /boxscoreusagev2
+    query:
+      EndPeriod: "{{end_period}}"
+      EndRange: "{{end_range}}"
+      GameID: "{{game_id}}"
+      RangeType: "{{range_type}}"
+      StartPeriod: "{{start_period}}"
+      StartRange: "{{start_range}}"
+- key: get_common_team_years
+  name: get_common_team_years
+  params:
+  - name: league_id
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /commonTeamYears
+    query:
+      LeagueID: "{{league_id}}"
+- key: get_commonallplayers
+  name: get_commonallplayers
+  params:
+  - name: league_id
+    type: text
+  - name: season
+    type: text
+  - name: is_only_current_season
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /commonallplayers
+    query:
+      IsOnlyCurrentSeason: "{{is_only_current_season}}"
+      LeagueID: "{{league_id}}"
+      Season: "{{season}}"
+- key: get_commonplayerinfo
+  name: get_commonplayerinfo
+  params:
+  - name: player_id
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /commonplayerinfo
+    query:
+      PlayerID: "{{player_id}}"
+- key: get_commonplayoffseries
+  name: get_commonplayoffseries
+  params:
+  - name: league_id
+    type: text
+  - name: season
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /commonplayoffseries
+    query:
+      LeagueID: "{{league_id}}"
+      Season: "{{season}}"
+- key: get_commonteamroster
+  name: get_commonteamroster
+  params:
+  - name: season
+    type: text
+  - name: team_id
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /commonteamroster
+    query:
+      Season: "{{season}}"
+      TeamID: "{{team_id}}"
+- key: get_draftcombinedrillresults
+  name: get_draftcombinedrillresults
+  params:
+  - name: league_id
+    type: text
+  - name: season_year
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /draftcombinedrillresults
+    query:
+      LeagueID: "{{league_id}}"
+      SeasonYear: "{{season_year}}"
+- key: get_draftcombinenonstationaryshooting
+  name: get_draftcombinenonstationaryshooting
+  params:
+  - name: league_id
+    type: text
+  - name: season_year
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /draftcombinenonstationaryshooting
+    query:
+      LeagueID: "{{league_id}}"
+      SeasonYear: "{{season_year}}"
+- key: get_draftcombineplayeranthro
+  name: get_draftcombineplayeranthro
+  params:
+  - name: league_id
+    type: text
+  - name: season_year
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /draftcombineplayeranthro
+    query:
+      LeagueID: "{{league_id}}"
+      SeasonYear: "{{season_year}}"
+- key: get_draftcombinespotshooting
+  name: get_draftcombinespotshooting
+  params:
+  - name: league_id
+    type: text
+  - name: season_year
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /draftcombinespotshooting
+    query:
+      LeagueID: "{{league_id}}"
+      SeasonYear: "{{season_year}}"
+- key: get_draftcombinestats
+  name: get_draftcombinestats
+  params:
+  - name: league_id
+    type: text
+  - name: season_year
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /draftcombinestats
+    query:
+      LeagueID: "{{league_id}}"
+      SeasonYear: "{{season_year}}"
+- key: get_drafthistory
+  name: get_drafthistory
+  params:
+  - name: league_id
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /drafthistory
+    query:
+      LeagueID: "{{league_id}}"
+- key: get_franchisehistory
+  name: get_franchisehistory
+  params:
+  - name: league_id
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /franchisehistory
+    query:
+      LeagueID: "{{league_id}}"
+- key: get_homepageleaders
+  name: get_homepageleaders
+  params:
+  - name: stat_category
+    type: text
+  - name: league_id
+    type: text
+  - name: season
+    type: text
+  - name: season_type
+    type: text
+  - name: player_or_team
+    type: text
+  - name: player_scope
+    type: text
+  - name: game_scope
+    type: text
+  - name: game
+    type: text
+    optional: true
+  - name: player
+    type: text
+    optional: true
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /homepageleaders
+    query:
+      Game: "{{game}}"
+      GameScope: "{{game_scope}}"
+      LeagueID: "{{league_id}}"
+      Player: "{{player}}"
+      PlayerOrTeam: "{{player_or_team}}"
+      PlayerScope: "{{player_scope}}"
+      Season: "{{season}}"
+      SeasonType: "{{season_type}}"
+      StatCategory: "{{stat_category}}"
+- key: get_homepagev2
+  name: get_homepagev2
+  params:
+  - name: stat_type
+    type: text
+  - name: league_id
+    type: text
+  - name: season
+    type: text
+  - name: season_type
+    type: text
+  - name: player_or_team
+    type: text
+  - name: player_scope
+    type: text
+  - name: game_scope
+    type: text
+  - name: game
+    type: text
+    optional: true
+  - name: player
+    type: text
+    optional: true
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /homepagev2
+    query:
+      Game: "{{game}}"
+      GameScope: "{{game_scope}}"
+      LeagueID: "{{league_id}}"
+      Player: "{{player}}"
+      PlayerOrTeam: "{{player_or_team}}"
+      PlayerScope: "{{player_scope}}"
+      Season: "{{season}}"
+      SeasonType: "{{season_type}}"
+      StatType: "{{stat_type}}"
+- key: get_leaderstiles
+  name: get_leaderstiles
+  params:
+  - name: stat
+    type: text
+  - name: league_id
+    type: text
+  - name: season
+    type: text
+  - name: season_type
+    type: text
+  - name: player_or_team
+    type: text
+  - name: player_scope
+    type: text
+  - name: game_scope
+    type: text
+  - name: game
+    type: text
+    optional: true
+  - name: player
+    type: text
+    optional: true
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /leaderstiles
+    query:
+      Game: "{{game}}"
+      GameScope: "{{game_scope}}"
+      LeagueID: "{{league_id}}"
+      Player: "{{player}}"
+      PlayerOrTeam: "{{player_or_team}}"
+      PlayerScope: "{{player_scope}}"
+      Season: "{{season}}"
+      SeasonType: "{{season_type}}"
+      Stat: "{{stat}}"
+- key: get_leaguedashplayerbiostats
+  name: get_leaguedashplayerbiostats
+  params:
+  - name: per_mode
+    type: text
+  - name: league_id
+    type: text
+  - name: season
+    type: text
+  - name: season_type
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /leaguedashplayerbiostats
+    query:
+      LeagueID: "{{league_id}}"
+      PerMode: "{{per_mode}}"
+      Season: "{{season}}"
+      SeasonType: "{{season_type}}"
+- key: get_leaguedashplayerptshot
+  name: get_leaguedashplayerptshot
+  params:
+  - name: league_id
+    type: text
+  - name: per_mode
+    type: text
+  - name: season
+    type: text
+  - name: season_type
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /leaguedashplayerptshot
+    query:
+      LeagueID: "{{league_id}}"
+      PerMode: "{{per_mode}}"
+      Season: "{{season}}"
+      SeasonType: "{{season_type}}"
+- key: get_leaguedashptdefend
+  name: get_leaguedashptdefend
+  params:
+  - name: league_id
+    type: text
+  - name: per_mode
+    type: text
+  - name: season
+    type: text
+  - name: season_type
+    type: text
+  - name: defense_category
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /leaguedashptdefend
+    query:
+      DefenseCategory: "{{defense_category}}"
+      LeagueID: "{{league_id}}"
+      PerMode: "{{per_mode}}"
+      Season: "{{season}}"
+      SeasonType: "{{season_type}}"
+- key: get_leaguedashptteamdefend
+  name: get_leaguedashptteamdefend
+  params:
+  - name: league_id
+    type: text
+  - name: per_mode
+    type: text
+  - name: season
+    type: text
+  - name: season_type
+    type: text
+  - name: defense_category
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /leaguedashptteamdefend
+    query:
+      DefenseCategory: "{{defense_category}}"
+      LeagueID: "{{league_id}}"
+      PerMode: "{{per_mode}}"
+      Season: "{{season}}"
+      SeasonType: "{{season_type}}"
+- key: get_leaguedashteamptshot
+  name: get_leaguedashteamptshot
+  params:
+  - name: league_id
+    type: text
+  - name: per_mode
+    type: text
+  - name: season
+    type: text
+  - name: season_type
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /leaguedashteamptshot
+    query:
+      LeagueID: "{{league_id}}"
+      PerMode: "{{per_mode}}"
+      Season: "{{season}}"
+      SeasonType: "{{season_type}}"
+- key: get_leagueleaders
+  name: get_leagueleaders
+  params:
+  - name: league_id
+    type: text
+  - name: per_mode
+    type: text
+  - name: season
+    type: text
+  - name: season_type
+    type: text
+  - name: scope
+    type: text
+  - name: stat_category
+    type: text
+    optional: true
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /leagueleaders
+    query:
+      LeagueID: "{{league_id}}"
+      PerMode: "{{per_mode}}"
+      Scope: "{{scope}}"
+      Season: "{{season}}"
+      SeasonType: "{{season_type}}"
+      StatCategory: "{{stat_category}}"
+- key: get_playbyplay
+  name: get_playbyplay
+  params:
+  - name: game_id
+    type: text
+  - name: start_period
+    type: text
+  - name: end_period
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /playbyplay
+    query:
+      EndPeriod: "{{end_period}}"
+      GameID: "{{game_id}}"
+      StartPeriod: "{{start_period}}"
+- key: get_playbyplayv2
+  name: get_playbyplayv2
+  params:
+  - name: game_id
+    type: text
+  - name: start_period
+    type: text
+  - name: end_period
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /playbyplayv2
+    query:
+      EndPeriod: "{{end_period}}"
+      GameID: "{{game_id}}"
+      StartPeriod: "{{start_period}}"
+- key: get_playercareerstats
+  name: get_playercareerstats
+  params:
+  - name: per_mode
+    type: text
+  - name: player_id
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /playercareerstats
+    query:
+      PerMode: "{{per_mode}}"
+      PlayerID: "{{player_id}}"
+- key: get_playerdashptreboundlogs
+  name: get_playerdashptreboundlogs
+  params:
+  - name: season
+    type: text
+    optional: true
+  - name: season_type
+    type: text
+    optional: true
+  - name: player_id
+    type: text
+    optional: true
+  - name: team_id
+    type: text
+    optional: true
+  - name: outcome
+    type: text
+    optional: true
+  - name: location
+    type: text
+    optional: true
+  - name: month
+    type: text
+    optional: true
+  - name: season_segment
+    type: text
+    optional: true
+  - name: date_from
+    type: text
+    optional: true
+  - name: date_to
+    type: text
+    optional: true
+  - name: opponent_team_id
+    type: text
+    optional: true
+  - name: vs_conference
+    type: text
+    optional: true
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /playerdashptreboundlogs
+    query:
+      DateFrom: "{{date_from}}"
+      DateTo: "{{date_to}}"
+      Location: "{{location}}"
+      Month: "{{month}}"
+      OpponentTeamID: "{{opponent_team_id}}"
+      Outcome: "{{outcome}}"
+      PlayerID: "{{player_id}}"
+      Season: "{{season}}"
+      SeasonSegment: "{{season_segment}}"
+      SeasonType: "{{season_type}}"
+      TeamID: "{{team_id}}"
+      VsConference: "{{vs_conference}}"
+- key: get_playerdashptshotlog
+  name: get_playerdashptshotlog
+  params:
+  - name: league_id
+    type: text
+    optional: true
+  - name: season
+    type: text
+    optional: true
+  - name: season_type
+    type: text
+    optional: true
+  - name: player_id
+    type: text
+    optional: true
+  - name: team_id
+    type: text
+    optional: true
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /playerdashptshotlog
+    query:
+      LeagueID: "{{league_id}}"
+      PlayerID: "{{player_id}}"
+      Season: "{{season}}"
+      SeasonType: "{{season_type}}"
+      TeamID: "{{team_id}}"
+- key: get_playergamelog
+  name: get_playergamelog
+  params:
+  - name: player_id
+    type: text
+  - name: season
+    type: text
+  - name: season_type
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /playergamelog
+    query:
+      PlayerID: "{{player_id}}"
+      Season: "{{season}}"
+      SeasonType: "{{season_type}}"
+- key: get_playerprofile
+  name: get_playerprofile
+  params:
+  - name: league_id
+    type: text
+  - name: player_id
+    type: text
+  - name: season
+    type: text
+  - name: season_type
+    type: text
+  - name: graph_start_season
+    type: text
+  - name: graph_end_season
+    type: text
+  - name: graph_stat
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /playerprofile
+    query:
+      GraphEndSeason: "{{graph_end_season}}"
+      GraphStartSeason: "{{graph_start_season}}"
+      GraphStat: "{{graph_stat}}"
+      LeagueID: "{{league_id}}"
+      PlayerID: "{{player_id}}"
+      Season: "{{season}}"
+      SeasonType: "{{season_type}}"
+- key: get_playerprofilev2
+  name: get_playerprofilev2
+  params:
+  - name: per_mode
+    type: text
+  - name: player_id
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /playerprofilev2
+    query:
+      PerMode: "{{per_mode}}"
+      PlayerID: "{{player_id}}"
+- key: get_playoffpicture
+  name: get_playoffpicture
+  params:
+  - name: league_id
+    type: text
+  - name: season_id
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /playoffpicture
+    query:
+      LeagueID: "{{league_id}}"
+      SeasonID: "{{season_id}}"
+- key: get_scoreboard
+  name: get_scoreboard
+  params:
+  - name: game_date
+    type: text
+  - name: league_id
+    type: text
+  - name: day_offset
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /scoreboard
+    query:
+      DayOffset: "{{day_offset}}"
+      GameDate: "{{game_date}}"
+      LeagueID: "{{league_id}}"
+- key: get_scoreboard_v2
+  name: get_scoreboard_v2
+  params:
+  - name: game_date
+    type: text
+  - name: league_id
+    type: text
+  - name: day_offset
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /scoreboardV2
+    query:
+      DayOffset: "{{day_offset}}"
+      GameDate: "{{game_date}}"
+      LeagueID: "{{league_id}}"
+- key: get_teamgamelog
+  name: get_teamgamelog
+  params:
+  - name: team_id
+    type: text
+  - name: season
+    type: text
+  - name: season_type
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /teamgamelog
+    query:
+      Season: "{{season}}"
+      SeasonType: "{{season_type}}"
+      TeamID: "{{team_id}}"
+- key: get_teaminfocommon
+  name: get_teaminfocommon
+  params:
+  - name: season
+    type: text
+  - name: team_id
+    type: text
+  - name: league_id
+    type: text
+  - name: season_type
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /teaminfocommon
+    query:
+      LeagueID: "{{league_id}}"
+      Season: "{{season}}"
+      SeasonType: "{{season_type}}"
+      TeamID: "{{team_id}}"
+- key: get_teamyearbyyearstats
+  name: get_teamyearbyyearstats
+  params:
+  - name: league_id
+    type: text
+  - name: season_type
+    type: text
+  - name: per_mode
+    type: text
+  - name: team_id
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /teamyearbyyearstats
+    query:
+      LeagueID: "{{league_id}}"
+      PerMode: "{{per_mode}}"
+      SeasonType: "{{season_type}}"
+      TeamID: "{{team_id}}"
+- key: get_video_status
+  name: get_video_status
+  params:
+  - name: league_id
+    type: text
+  - name: game_date
+    type: text
+  folder: NBA Stats API
+  connector: nba_com
+  kind: http
+  request:
+    method: get
+    path: /videoStatus
+    query:
+      GameDate: "{{game_date}}"
+      LeagueID: "{{league_id}}"

@@ -1,0 +1,249 @@
+key: azure_com_mediaservices_mediagraphs
+name: azure.com:mediaservices-MediaGraphs
+version: "0.1.0"
+connectors:
+- name: azure_com_mediaservices_mediagraphs
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: media_graphs_list
+  name: List Media Graphs
+  description: Lists Media Graphs in the Media Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_mediagraphs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/mediaGraphs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: media_graphs_get
+  name: Get a Media Graph
+  description: Get the details of a Media Graph in the Media Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: media_graph_name
+    type: text
+    description: The Media Graph name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_mediagraphs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/mediaGraphs/{{media_graph_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: media_graphs_create_or_update
+  name: Create or update a Media Graph
+  description: Create or update a Media Graph in the Media Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: media_graph_name
+    type: text
+    description: The Media Graph name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_mediagraphs
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/mediaGraphs/{{media_graph_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: media_graphs_delete
+  name: Delete a Media Graph
+  description: Deletes a Media Graph in the Media Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: media_graph_name
+    type: text
+    description: The Media Graph name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_mediagraphs
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/mediaGraphs/{{media_graph_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: operation_results_get
+  name: Get the operation result
+  description: Get the operation result of a Media Graph in the Media Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: media_graph_name
+    type: text
+    description: The Media Graph name.
+  - name: operation_id
+    type: text
+    description: The operation ID
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_mediagraphs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/mediaGraphs/{{media_graph_name}}/operationResults/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: operations_status_get
+  name: Get the operation status
+  description: Get the operation status of a Media Graph in the media services account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: media_graph_name
+    type: text
+    description: The Media Graph name.
+  - name: operation_id
+    type: text
+    description: The operation ID
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_mediagraphs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/mediaGraphs/{{media_graph_name}}/operationsStatus/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: media_graphs_start
+  name: Start a Media Graph
+  description: Start a Media Graph in the Media Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: media_graph_name
+    type: text
+    description: The Media Graph name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_mediagraphs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/mediaGraphs/{{media_graph_name}}/start
+    query:
+      api-version: "{{api_version}}"
+- key: media_graphs_stop
+  name: Stop a Media Graph
+  description: Stop a Media Graph in the Media Services account
+  params:
+  - name: subscription_id
+    type: text
+    description: The unique identifier for a Microsoft Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group within the Azure subscription.
+  - name: account_name
+    type: text
+    description: The Media Services account name.
+  - name: media_graph_name
+    type: text
+    description: The Media Graph name.
+  - name: api_version
+    type: text
+    description: The Version of the API to be used with the client request.
+  folder: Azure Media Services
+  connector: azure_com_mediaservices_mediagraphs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Media/mediaServices/{{account_name}}/mediaGraphs/{{media_graph_name}}/stop
+    query:
+      api-version: "{{api_version}}"

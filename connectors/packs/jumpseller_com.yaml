@@ -1,0 +1,3415 @@
+key: jumpseller_com
+name: jumpseller.com
+version: "0.1.0"
+connectors:
+- name: jumpseller_com
+  kind: rest
+  host: api.jumpseller.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_categories_json
+  name: Retrieve all Categories.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Categories
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /categories.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: post_categories_json
+  name: Create a new Category.
+  description: Category's permalink is automatically generated from the given category's name.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: category."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Categories
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /categories.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_categories_count_json
+  name: Count all Categories.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Categories
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /categories/count.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_categories_id_json
+  name: Retrieve a single Category.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Category
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Categories
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /categories/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: put_categories_id_json
+  name: Modify an existing Category.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Category
+  - name: body
+    type: json
+    description: "JSON body. Optional: category."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Categories
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /categories/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: delete_categories_id_json
+  name: Delete an existing Category.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Category
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Categories
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /categories/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_checkout_custom_fields_json
+  name: Retrieve all Checkout Custom Fields.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Jumpseller API/Checkout Custom Fields
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /checkout_custom_fields.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_checkout_custom_fields_json
+  name: Create a new CheckoutCustomField.
+  description: "Type values can be: input, selection, checkbox, date or text. Area values can be: contact, billing_shipping or other."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: checkout_custom_field."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Checkout Custom Fields
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /checkout_custom_fields.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_checkout_custom_fields_id_json
+  name: Retrieve a single CheckoutCustomField.
+  params:
+  - name: id
+    type: integer
+    description: Id of the CheckoutCustomField
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Checkout Custom Fields
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /checkout_custom_fields/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: put_checkout_custom_fields_id_json
+  name: Update a CheckoutCustomField.
+  params:
+  - name: id
+    type: integer
+    description: Id of the CheckoutCustomField
+  - name: body
+    type: json
+    description: "JSON body. Optional: checkout_custom_field."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Checkout Custom Fields
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /checkout_custom_fields/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: delete_checkout_custom_fields_id_json
+  name: Delete an existing CheckoutCustomField.
+  params:
+  - name: id
+    type: integer
+    description: Id of the CheckoutCustomField
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Checkout Custom Fields
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /checkout_custom_fields/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_countries_json
+  name: Retrieve all Countries.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Countries
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /countries.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_countries_country_code_json
+  name: Retrieve a single Country information.
+  params:
+  - name: country_code
+    type: text
+    description: ISO3166 Country Code
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Countries
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /countries/{{country_code}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_countries_country_code_regions_json
+  name: Retrieve all Regions from a single Country.
+  params:
+  - name: country_code
+    type: text
+    description: ISO3166 Country Code
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Countries
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /countries/{{country_code}}/regions.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_countries_country_code_regions_region_code_json
+  name: Retrieve a single Region information object.
+  params:
+  - name: country_code
+    type: text
+    description: ISO3166 Country Code
+  - name: region_code
+    type: text
+    description: Region Code
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Countries
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /countries/{{country_code}}/regions/{{region_code}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_custom_fields_json
+  name: Retrieve all Store's Custom Fields.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Custom Fields
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /custom_fields.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: post_custom_fields_json
+  name: Create a new Custom Field.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom_field."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Custom Fields
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /custom_fields.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_custom_fields_id_json
+  name: Retrieve a single CustomField.
+  params:
+  - name: id
+    type: integer
+    description: Id of the CustomField
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Custom Fields
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /custom_fields/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: put_custom_fields_id_json
+  name: Update a CustomField.
+  params:
+  - name: id
+    type: integer
+    description: Id of the CustomField
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom_field."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Custom Fields
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /custom_fields/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: delete_custom_fields_id_json
+  name: Delete an existing CustomField.
+  params:
+  - name: id
+    type: integer
+    description: Id of the CustomField
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Custom Fields
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /custom_fields/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_custom_fields_id_select_options_json
+  name: Retrieve all Store's Custom Fields. (get_custom_fields_id_select_options_json)
+  params:
+  - name: id
+    type: integer
+    description: Id of the CustomField
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Custom Field Select Options
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /custom_fields/{{id}}/select_options.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: post_custom_fields_id_select_options_json
+  name: Create a new Custom Field Select Option.
+  params:
+  - name: id
+    type: text
+    description: Automatically added
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom_field_select_option."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Custom Field Select Options
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /custom_fields/{{id}}/select_options.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_custom_fields_id_select_options_custom_field_select_option_i
+  name: Retrieve a single SelectOption from a CustomField.
+  params:
+  - name: id
+    type: integer
+    description: Id of the CustomField
+  - name: custom_field_select_option_id
+    type: integer
+    description: Id of the CustomFieldSelectOption
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Custom Field Select Options
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /custom_fields/{{id}}/select_options/{{custom_field_select_option_id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: put_custom_fields_id_select_options_custom_field_select_option_i
+  name: Update a SelectOption from a CustomField.
+  params:
+  - name: id
+    type: integer
+    description: Id of the CustomField
+  - name: custom_field_select_option_id
+    type: integer
+    description: Id of the CustomFieldSelectOption
+  - name: body
+    type: json
+    description: "JSON body. Optional: custom_field_select_option."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Custom Field Select Options
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /custom_fields/{{id}}/select_options/{{custom_field_select_option_id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: delete_custom_fields_id_select_options_custom_field_select_optio
+  name: Delete an existing CustomFieldSelectOption.
+  params:
+  - name: id
+    type: integer
+    description: Id of the CustomField
+  - name: custom_field_select_option_id
+    type: integer
+    description: Id of the CustomFieldSelectOption
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Custom Fields
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /custom_fields/{{id}}/select_options/{{custom_field_select_option_id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_customer_categories_json
+  name: Retrieve all Customer Categories.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Jumpseller API/Customer Categories
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /customer_categories.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_customer_categories_json
+  name: Create a new CustomerCategory.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: category."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Customer Categories
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /customer_categories.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_customer_categories_id_json
+  name: Retrieve a single CustomerCategory.
+  params:
+  - name: id
+    type: integer
+    description: Id of the CustomerCategory
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Customer Categories
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /customer_categories/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: put_customer_categories_id_json
+  name: Update a CustomerCategory.
+  params:
+  - name: id
+    type: integer
+    description: Id of the CustomerCategory
+  - name: body
+    type: json
+    description: "JSON body. Optional: category."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Customer Categories
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /customer_categories/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: delete_customer_categories_id_json
+  name: Delete an existing CustomerCategory.
+  params:
+  - name: id
+    type: integer
+    description: Id of the CustomerCategory
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Customer Categories
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /customer_categories/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_customer_categories_id_customers_json
+  name: Retrieves the customers in a CustomerCategory.
+  params:
+  - name: id
+    type: integer
+    description: Id of the CustomerCategory
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Customer Categories
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /customer_categories/{{id}}/customers.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: post_customer_categories_id_customers_json
+  name: Adds Customers to a CustomerCategory.
+  params:
+  - name: id
+    type: integer
+    description: Id of the CustomerCategory
+  - name: body
+    type: json
+    description: "JSON body. Optional: customers."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Customer Categories
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /customer_categories/{{id}}/customers.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: delete_customer_categories_id_customers_json
+  name: Delete Customers from an existing CustomerCategory.
+  params:
+  - name: id
+    type: integer
+    description: Id of the CustomerCategory
+  - name: body
+    type: json
+    description: "JSON body. Optional: customers."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Customer Categories
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /customer_categories/{{id}}/customers.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_customers_json
+  name: Retrieve all Customers.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Jumpseller API/Customers
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /customers.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_customers_json
+  name: Create a new Customer.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: customer."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Customers
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /customers.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_customers_count_json
+  name: Count all Customers.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Customers
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /customers/count.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_customers_email_email_json
+  name: Retrieve a single Customer by email.
+  params:
+  - name: email
+    type: text
+    description: Email of the Customer
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Customers
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /customers/email/{{email}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_customers_id_json
+  name: Retrieve a single Customer by id.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Customer
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Customers
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /customers/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: put_customers_id_json
+  name: Update a new Customer.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Customer
+  - name: body
+    type: json
+    description: "JSON body. Optional: customer."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Customers
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /customers/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: delete_customers_id_json
+  name: Delete an existing Customer.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Customer
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Customers
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /customers/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_customers_id_fields
+  name: Retrieves the Customer Additional Field of a Customer.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Customer
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Customer Additional Fields
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /customers/{{id}}/fields
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: post_customers_id_fields
+  name: Adds Customer Additional Fields to a Customer.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Customer
+  - name: body
+    type: json
+    description: "JSON body. Optional: customer_additional_field."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Customer Additional Fields
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /customers/{{id}}/fields
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_customers_id_fields_field_id
+  name: Retrieve a single Customer Additional Field.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Customer
+  - name: field_id
+    type: integer
+    description: Id of the Customer Additional Field
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Customer Additional Fields
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /customers/{{id}}/fields/{{field_id}}
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: put_customers_id_fields_field_id
+  name: Update a Customer Additional Field.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Customer
+  - name: field_id
+    type: integer
+    description: Id of the Customer Additional Field
+  - name: body
+    type: json
+    description: "JSON body. Optional: customer_additional_field."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Customer Additional Fields
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /customers/{{id}}/fields/{{field_id}}
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: delete_customers_id_fields_field_id
+  name: Delete a Customer Additional Field.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Customer
+  - name: field_id
+    type: integer
+    description: Id of the Customer Additional Field
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Customer Additional Fields
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /customers/{{id}}/fields/{{field_id}}
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_fulfillments_json
+  name: Retrieve all Fulfillments.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Jumpseller API/Fulfillments
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /fulfillments.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_fulfillments_count_json
+  name: Count all Fulfillments.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Fulfillments
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /fulfillments/count.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_fulfillments_id_json
+  name: Retrieve a single Fulfillment.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Fulfillment
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Fulfillments
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /fulfillments/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_hooks_json
+  name: Retrieve all Hooks.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Jumpseller API/Hooks
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /hooks.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_hooks_json
+  name: Create a new Hook.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: hook."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Hooks
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hooks.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_hooks_id_json
+  name: Retrieve a single Hook.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Hook
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Hooks
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /hooks/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: put_hooks_id_json
+  name: Update a Hook.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Hook
+  - name: body
+    type: json
+    description: "JSON body. Optional: hook."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Hooks
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /hooks/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: delete_hooks_id_json
+  name: Delete an existing Hook.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Hook
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Hooks
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /hooks/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_jsapps_json
+  name: Retrieve all the Store's JSApps.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Apps
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /jsapps.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+  records: /apps
+- key: post_jsapps_json
+  name: Create a Store JSApp.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: app."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Apps
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /jsapps.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_jsapps_code_json
+  name: Retrieve a JSApp.
+  params:
+  - name: code
+    type: text
+    description: Code of the App
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Apps
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /jsapps/{{code}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: delete_jsapps_code_json
+  name: Delete an existing JSApp.
+  params:
+  - name: code
+    type: text
+    description: Code of the App
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Apps
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /jsapps/{{code}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_order_id_fulfillments_json
+  name: Retrieve the Fulfillments associated with the Order.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Order
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Fulfillments
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /order/{{id}}/fulfillments.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_orders_json
+  name: Retrieve all Orders.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Jumpseller API/Orders
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /orders.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_orders_json
+  name: Create a new Order.
+  description: >-
+    Orders created externally keep the given order product's values (bypassing
+    internal promotion or product amounts).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: order."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Orders
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_orders_after_id_json
+  name: Retrieve orders filtered by Order Id.
+  description: For example the GET /orders/after/5000 will return Order 5001, 5002, 5003, etc.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Order
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Orders
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /orders/after/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_orders_count_json
+  name: Count all Orders.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Orders
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /orders/count.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_orders_status_status_json
+  name: Retrieve orders filtered by status.
+  params:
+  - name: status
+    type: choice
+    values:
+    - Abandoned
+    - Canceled
+    - Pending Payment
+    - Paid
+    description: Status of the Order used as filter
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Orders
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /orders/status/{{status}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_orders_id_json
+  name: Retrieve a single Order.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Order
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Orders
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /orders/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: put_orders_id_json
+  name: Modify an existing Order.
+  description: >-
+    Only `status`, `shipment_status`, `tracking_number`, `tracking_company`,
+    `tracking_url`, `additional_information` and `additional_fields` are available for
+    update. An email is send if `shipment_status` changes.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Order
+  - name: body
+    type: json
+    description: "JSON body. Optional: order."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Orders
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /orders/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_orders_id_history_json
+  name: Retrieve all Order History.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Order
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Orders
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /orders/{{id}}/history.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: post_orders_id_history_json
+  name: Create a new Order History Entry.
+  params:
+  - name: id
+    type: integer
+    description: Id of the OrderHistory
+  - name: body
+    type: json
+    description: "JSON body. Optional: order_history."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Orders
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders/{{id}}/history.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_pages_json
+  name: Retrieve all Pages.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Jumpseller API/Pages
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /pages.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_pages_json
+  name: Create a new Page.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: page."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Pages
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pages.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_pages_count_json
+  name: Count all Pages.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Pages
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /pages/count.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_pages_id_json
+  name: Retrieve a single Page by id.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Page
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Pages
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /pages/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: put_pages_id_json
+  name: Update a Page.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Page
+  - name: body
+    type: json
+    description: "JSON body. Optional: page."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Pages
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /pages/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: delete_pages_id_json
+  name: Delete an existing Page.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Page
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Pages
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /pages/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_partners_stores_json
+  name: Retrieve statistics.
+  params:
+  - name: partner_code
+    type: text
+    description: Partner code.
+  - name: auth_token
+    type: text
+    description: Partner authentication token.
+  - name: from
+    type: text
+    description: Statistics start date. Should be in format 'Y-m-d'.
+  - name: to
+    type: text
+    description: Statistics end date. Should be in format 'Y-m-d'.
+  - name: pages
+    type: integer
+    default: 5
+  folder: Jumpseller API/Partners
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /partners/stores.json
+    query:
+      auth_token: "{{auth_token}}"
+      from: "{{from}}"
+      partner_code: "{{partner_code}}"
+      to: "{{to}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_payment_methods_json
+  name: Retrieve all Store's Payment Methods.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Payment Methods
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /payment_methods.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_payment_methods_id_json
+  name: Retrieve a single Payment Method.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Payment Method
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Payment Methods
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /payment_methods/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_products_json
+  name: Retrieve all Products.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  - name: locale
+    type: text
+    optional: true
+    description: Locale code of the translation
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Jumpseller API/Products
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products.json
+    query:
+      authtoken: "{{authtoken}}"
+      locale: "{{locale}}"
+      login: "{{login}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_products_json
+  name: Create a new Product.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: product."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  - name: locale
+    type: text
+    optional: true
+    description: Locale code of the translation
+  folder: Jumpseller API/Products
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /products.json
+    query:
+      authtoken: "{{authtoken}}"
+      locale: "{{locale}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_products_after_id_json
+  name: Retrieves Products after the given id.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  - name: locale
+    type: text
+    optional: true
+    description: Locale code of the translation
+  folder: Jumpseller API/Products
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/after/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      locale: "{{locale}}"
+      login: "{{login}}"
+- key: get_products_category_category_id_json
+  name: Retrieve Products filtered by category.
+  params:
+  - name: category_id
+    type: integer
+    description: Category ID of the Product used as filter
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  - name: locale
+    type: text
+    optional: true
+    description: Locale code of the translation
+  folder: Jumpseller API/Products
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/category/{{category_id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      locale: "{{locale}}"
+      login: "{{login}}"
+- key: get_products_category_category_id_count_json
+  name: Count Products filtered by category.
+  params:
+  - name: category_id
+    type: integer
+    description: Category ID of the Product used as filter
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  - name: locale
+    type: text
+    optional: true
+    description: Locale code of the translation
+  folder: Jumpseller API/Products
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/category/{{category_id}}/count.json
+    query:
+      authtoken: "{{authtoken}}"
+      locale: "{{locale}}"
+      login: "{{login}}"
+- key: get_products_count_json
+  name: Count all Products.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Products
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/count.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_products_search_json
+  name: Retrieve a Product List from a query.
+  description: "Endpoint example:"
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  - name: query
+    type: text
+    description: Text to query for the Product
+  - name: locale
+    type: text
+    optional: true
+    description: Locale code of the translation
+  - name: fields
+    type: choice
+    values:
+    - sku
+    - barcode
+    - brand
+    - name
+    - description
+    - variants
+    - option_name
+    - custom_fields
+    - custom_fields_selects
+    optional: true
+    description: Comma separated values of the fields to query for the Product
+  folder: Jumpseller API/Products
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/search.json
+    query:
+      authtoken: "{{authtoken}}"
+      fields: "{{fields}}"
+      locale: "{{locale}}"
+      login: "{{login}}"
+      query: "{{query}}"
+- key: get_products_status_status_json
+  name: Retrieve Products filtered by status.
+  params:
+  - name: status
+    type: choice
+    values:
+    - available
+    - not-available
+    - disabled
+    description: Status of the Product used as filter
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  - name: locale
+    type: text
+    optional: true
+    description: Locale code of the translation
+  folder: Jumpseller API/Products
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/status/{{status}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      locale: "{{locale}}"
+      login: "{{login}}"
+- key: get_products_status_status_count_json
+  name: Count Products filtered by status.
+  params:
+  - name: status
+    type: choice
+    values:
+    - available
+    - not-available
+    - disabled
+    description: Status of the Product used as filter
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  - name: locale
+    type: text
+    optional: true
+    description: Locale code of the translation
+  folder: Jumpseller API/Products
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/status/{{status}}/count.json
+    query:
+      authtoken: "{{authtoken}}"
+      locale: "{{locale}}"
+      login: "{{login}}"
+- key: get_products_id_json
+  name: Retrieve a single Product.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Product
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  - name: locale
+    type: text
+    optional: true
+    description: Locale code of the translation
+  folder: Jumpseller API/Products
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      locale: "{{locale}}"
+      login: "{{login}}"
+- key: put_products_id_json
+  name: Modify an existing Product.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: body
+    type: json
+    description: "JSON body. Optional: product."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  - name: locale
+    type: text
+    optional: true
+    description: Locale code of the translation
+  folder: Jumpseller API/Products
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /products/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      locale: "{{locale}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: delete_products_id_json
+  name: Delete an existing Product.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Products
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /products/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_products_id_attachments_json
+  name: Retrieve all Product Attachments.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Product
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Attachments
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}/attachments.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: post_products_id_attachments_json
+  name: Create a new Product Attachment.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: body
+    type: json
+    description: "JSON body. Optional: attachment."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Attachments
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /products/{{id}}/attachments.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_products_id_attachments_count_json
+  name: Count all Product Attachments.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Product
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Attachments
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}/attachments/count.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_products_id_attachments_attachment_id_json
+  name: Retrieve a single Product Attachment.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: attachment_id
+    type: integer
+    description: Id of the Product Attachment
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Attachments
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}/attachments/{{attachment_id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: delete_products_id_attachments_attachment_id_json
+  name: Delete a Product Attachment.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: attachment_id
+    type: integer
+    description: Id of the Product Attachment
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Attachments
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /products/{{id}}/attachments/{{attachment_id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_products_id_digital_products_json
+  name: Retrieve all Product DigitalProducts.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Product
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product DigitalProducts
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}/digital_products.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: post_products_id_digital_products_json
+  name: Create a new Product DigitalProduct.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: body
+    type: json
+    description: "JSON body. Optional: digital_product."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product DigitalProducts
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /products/{{id}}/digital_products.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_products_id_digital_products_count_json
+  name: Count all Product DigitalProducts.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Product
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product DigitalProducts
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}/digital_products/count.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_products_id_digital_products_digital_product_id_json
+  name: Retrieve a single Product DigitalProduct.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: digital_product_id
+    type: integer
+    description: Id of the Product DigitalProduct
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product DigitalProducts
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}/digital_products/{{digital_product_id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: delete_products_id_digital_products_digital_product_id_json
+  name: Delete a Product DigitalProduct.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: digital_product_id
+    type: integer
+    description: Id of the Product DigitalProduct
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product DigitalProducts
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /products/{{id}}/digital_products/{{digital_product_id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_products_id_fields_json
+  name: Retrieve all Product Custom Fields
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Custom Fields
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}/fields.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: post_products_id_fields_json
+  name: Add an existing Custom Field to a Product.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: body
+    type: json
+    description: "JSON body. Optional: field."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Custom Fields
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /products/{{id}}/fields.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_products_id_fields_count_json
+  name: Count all Product Custom Fields.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Product
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Custom Fields
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}/fields/count.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_products_id_images_json
+  name: Retrieve all Product Images.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Product
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Images
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}/images.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: post_products_id_images_json
+  name: Create a new Product Image.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: body
+    type: json
+    description: "JSON body. Optional: image."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Images
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /products/{{id}}/images.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_products_id_images_count_json
+  name: Count all Product Images.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Product
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Images
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}/images/count.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_products_id_images_image_id_json
+  name: Retrieve a single Product Image.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: image_id
+    type: integer
+    description: Id of the Product Image
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Images
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}/images/{{image_id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: delete_products_id_images_image_id_json
+  name: Delete a Product Image.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: image_id
+    type: integer
+    description: Id of the Product Image
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Images
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /products/{{id}}/images/{{image_id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_products_id_options_json
+  name: Retrieve all Product Options.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Product
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Options
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}/options.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: post_products_id_options_json
+  name: Create a new Product Option.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: body
+    type: json
+    description: "JSON body. Optional: option."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Options
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /products/{{id}}/options.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_products_id_options_count_json
+  name: Count all Product Options.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Product
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Options
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}/options/count.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_products_id_options_option_id_json
+  name: Retrieve a single Product Option.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: option_id
+    type: integer
+    description: Id of the Product Option
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Options
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}/options/{{option_id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: put_products_id_options_option_id_json
+  name: Modify an existing Product Option.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: option_id
+    type: integer
+    description: Id of the Product Option
+  - name: body
+    type: json
+    description: "JSON body. Optional: option."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Options
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /products/{{id}}/options/{{option_id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: delete_products_id_options_option_id_json
+  name: Delete a Product Option.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: option_id
+    type: integer
+    description: Id of the Product Option
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Options
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /products/{{id}}/options/{{option_id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_products_id_options_option_id_values_json
+  name: Retrieve all Product Option Values.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Product
+  - name: option_id
+    type: integer
+    description: ID of the Product Option
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Option Values
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}/options/{{option_id}}/values.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: post_products_id_options_option_id_values_json
+  name: Create a new Product Option Value.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: option_id
+    type: integer
+    description: Id of the Product Option
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Option Values
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /products/{{id}}/options/{{option_id}}/values.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_products_id_options_option_id_values_count_json
+  name: Count all Product Option Values.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Product
+  - name: option_id
+    type: integer
+    description: ID of the Product Option
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Option Values
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}/options/{{option_id}}/values/count.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_products_id_options_option_id_values_value_id_json
+  name: Retrieve a single Product Option Value.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: option_id
+    type: integer
+    description: Id of the Product Option
+  - name: value_id
+    type: integer
+    description: ID of the Product Option Value
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Option Values
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}/options/{{option_id}}/values/{{value_id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: put_products_id_options_option_id_values_value_id_json
+  name: Modify an existing Product Option Value.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: option_id
+    type: integer
+    description: Id of the Product Option
+  - name: value_id
+    type: integer
+    description: Id of the Product Option Value
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Option Values
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /products/{{id}}/options/{{option_id}}/values/{{value_id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: delete_products_id_options_option_id_values_value_id_json
+  name: Delete a Product Option Value.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: option_id
+    type: integer
+    description: Id of the Product Option
+  - name: value_id
+    type: integer
+    description: ID of the Product Option Value
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Option Values
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /products/{{id}}/options/{{option_id}}/values/{{value_id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_products_id_variants_json
+  name: Retrieve all Product Variants.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Product
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Variants
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}/variants.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: post_products_id_variants_json
+  name: Create a new Product Variant.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: body
+    type: json
+    description: "JSON body. Optional: variant."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Variants
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /products/{{id}}/variants.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_products_id_variants_count_json
+  name: Count all Product Variants.
+  params:
+  - name: id
+    type: integer
+    description: ID of the Product
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Variants
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}/variants/count.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_products_id_variants_variant_id_json
+  name: Retrieve a single Product Variant.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: variant_id
+    type: integer
+    description: Id of the Product Variant
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Variants
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{id}}/variants/{{variant_id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: put_products_id_variants_variant_id_json
+  name: Modify an existing Product Variant.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Product
+  - name: variant_id
+    type: integer
+    description: Id of the Product Variant
+  - name: body
+    type: json
+    description: "JSON body. Optional: variant."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Variants
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /products/{{id}}/variants/{{variant_id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: put_products_product_id_fields_field_id_json
+  name: Update value of Product Custom Field
+  params:
+  - name: product_id
+    type: integer
+    description: Id of the Product.
+  - name: field_id
+    type: integer
+    description: Id of the Custom Field Value.
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Custom Fields
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /products/{{product_id}}/fields/{{field_id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: delete_products_product_id_fields_field_id_json
+  name: Delete value of Product Custom Field
+  params:
+  - name: product_id
+    type: integer
+    description: Id of the Product.
+  - name: field_id
+    type: integer
+    description: Id of the Custom Field Value.
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Product Custom Fields
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /products/{{product_id}}/fields/{{field_id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_promotions_json
+  name: Retrieve all Promotions.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Jumpseller API/Promotions
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /promotions.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_promotions_json
+  name: Create a new Promotion.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: promotion."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Promotions
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /promotions.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_promotions_id_json
+  name: Retrieve a single Promotion.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Promotion
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Promotions
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /promotions/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: put_promotions_id_json
+  name: Update a Promotion.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Promotion
+  - name: body
+    type: json
+    description: "JSON body. Optional: promotion."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Promotions
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /promotions/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: delete_promotions_id_json
+  name: Delete an existing Promotion.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Promotion
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Promotions
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /promotions/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_shipping_methods_json
+  name: Retrieve all Store's Shipping Methods.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Shipping Methods
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /shipping_methods.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: post_shipping_methods_json
+  name: Creates a Shipping Method.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: shipping_method."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Shipping Methods
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shipping_methods.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_shipping_methods_id_json
+  name: Retrieve a single Shipping Method.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Shipping Method
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Shipping Methods
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /shipping_methods/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: put_shipping_methods_id_json
+  name: Update a Shipping Method.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Shipping Method
+  - name: body
+    type: json
+    description: "JSON body. Optional: shipping_method."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Shipping Methods
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /shipping_methods/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: delete_shipping_methods_id_json
+  name: Delete an existing Shipping Method.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Shipping Method
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Shipping Methods
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /shipping_methods/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_store_check_status_json
+  name: Retrive store creation status.
+  params:
+  - name: partner_code
+    type: text
+    description: Partner code.
+  - name: auth_token
+    type: text
+    description: Partner authentication token.
+  - name: store_code
+    type: text
+    description: Store Code
+  - name: locale
+    type: text
+    optional: true
+    description: ISO 3166-2 code of the language used in the response messages.
+  folder: Jumpseller API/Partners
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /store/check_status.json
+    query:
+      auth_token: "{{auth_token}}"
+      locale: "{{locale}}"
+      partner_code: "{{partner_code}}"
+      store_code: "{{store_code}}"
+- key: post_store_create_json
+  name: Create a Partnered Store
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: aff, email, locale, password, plan_name, reject_duplicates, store_name."
+  - name: partner_code
+    type: text
+    description: Partner code.
+  - name: auth_token
+    type: text
+    description: Partner authentication token.
+  folder: Jumpseller API/Partners
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /store/create.json
+    query:
+      auth_token: "{{auth_token}}"
+      partner_code: "{{partner_code}}"
+    body: "{{body}}"
+- key: get_store_info_json
+  name: Retrieve Store Information.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Stores
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /store/info.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_store_languages_json
+  name: Retrieve Store Languages.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Stores
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /store/languages.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: get_taxes_json
+  name: Retrieve all Taxes.
+  params:
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Taxes
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /taxes.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+- key: post_taxes_json
+  name: Create a new Tax.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: tax."
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Taxes
+  connector: jumpseller_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /taxes.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"
+    body: "{{body}}"
+- key: get_taxes_id_json
+  name: Retrieve a single Tax information.
+  params:
+  - name: id
+    type: integer
+    description: Id of the Tax
+  - name: login
+    type: text
+    description: API OAuth login.
+  - name: authtoken
+    type: text
+    description: API OAuth token.
+  folder: Jumpseller API/Taxes
+  connector: jumpseller_com
+  kind: http
+  request:
+    method: get
+    path: /taxes/{{id}}.json
+    query:
+      authtoken: "{{authtoken}}"
+      login: "{{login}}"

@@ -1,0 +1,34 @@
+key: datasette_local
+name: datasette.local
+version: "0.1.0"
+connectors:
+- name: datasette_local
+  kind: rest
+  host: datasette.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: query
+  name: Execute a SQLite SQL query against the content database
+  description: Accepts SQLite SQL query, returns JSON. Does not allow PRAGMA statements.
+  params:
+  - name: sql
+    type: text
+    description: The SQL query to be executed
+  - name: shape
+    type: choice
+    values:
+    - array
+    description: The shape of the response data. Must be "array"
+  folder: Datasette API
+  connector: datasette_local
+  kind: http
+  request:
+    method: get
+    path: /content.json
+    query:
+      _shape: "{{shape}}"
+      sql: "{{sql}}"

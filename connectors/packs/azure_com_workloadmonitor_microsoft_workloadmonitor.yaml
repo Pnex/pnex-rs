@@ -1,0 +1,428 @@
+key: azure_com_workloadmonitor_microsoft_workloadmonitor
+name: azure.com:workloadmonitor-Microsoft.WorkloadMonitor
+version: "0.1.0"
+connectors:
+- name: azure_com_workloadmonitor_microsoft_workloadmonitor
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Gets the details of all operations possible on the resource provider.
+  params:
+  - name: api_version
+    type: choice
+    values:
+    - 2018-08-31-preview
+    description: The API version to use for this operation.
+  folder: Workload Monitor/WorkloadInsights
+  connector: azure_com_workloadmonitor_microsoft_workloadmonitor
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.WorkloadMonitor/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: components_summary_list
+  name: Get subscription wide details of components.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-08-31-preview
+    description: The API version to use for this operation.
+  folder: Workload Monitor/WorkloadInsights
+  connector: azure_com_workloadmonitor_microsoft_workloadmonitor
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.WorkloadMonitor/componentsSummary
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: monitor_instances_summary_list
+  name: Get subscription wide health instances.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-08-31-preview
+    description: The API version to use for this operation.
+  folder: Workload Monitor/WorkloadInsights
+  connector: azure_com_workloadmonitor_microsoft_workloadmonitor
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.WorkloadMonitor/monitorInstancesSummary
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: components_list_by_resource
+  name: Get list of components for a resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_namespace
+    type: text
+    description: The Namespace of the resource.
+  - name: resource_type
+    type: text
+    description: The type of the resource.
+  - name: resource_name
+    type: text
+    description: Name of the resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-08-31-preview
+    description: The API version to use for this operation.
+  folder: Workload Monitor/WLIExtension
+  connector: azure_com_workloadmonitor_microsoft_workloadmonitor
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/{{resource_namespace}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.WorkloadMonitor/components
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: components_get
+  name: Get details of a component.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_namespace
+    type: text
+    description: The Namespace of the resource.
+  - name: resource_type
+    type: text
+    description: The type of the resource.
+  - name: resource_name
+    type: text
+    description: Name of the resource.
+  - name: component_id
+    type: uuid
+    description: Component Id.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-08-31-preview
+    description: The API version to use for this operation.
+  folder: Workload Monitor/WLIExtension
+  connector: azure_com_workloadmonitor_microsoft_workloadmonitor
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/{{resource_namespace}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.WorkloadMonitor/components/{{component_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: monitor_instances_list_by_resource
+  name: Get list of monitor instances for a resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_namespace
+    type: text
+    description: The Namespace of the resource.
+  - name: resource_type
+    type: text
+    description: The type of the resource.
+  - name: resource_name
+    type: text
+    description: Name of the resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-08-31-preview
+    description: The API version to use for this operation.
+  folder: Workload Monitor/WLIExtension
+  connector: azure_com_workloadmonitor_microsoft_workloadmonitor
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/{{resource_namespace}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.WorkloadMonitor/monitorInstances
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: monitor_instances_get
+  name: Get details of a monitorInstance.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_namespace
+    type: text
+    description: The Namespace of the resource.
+  - name: resource_type
+    type: text
+    description: The type of the resource.
+  - name: resource_name
+    type: text
+    description: Name of the resource.
+  - name: monitor_instance_id
+    type: uuid
+    description: MonitorInstance Id.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-08-31-preview
+    description: The API version to use for this operation.
+  folder: Workload Monitor/WLIExtension
+  connector: azure_com_workloadmonitor_microsoft_workloadmonitor
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/{{resource_namespace}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.WorkloadMonitor/monitorInstances/{{monitor_instance_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: monitors_list_by_resource
+  name: Get list of a monitors of a resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_namespace
+    type: text
+    description: The Namespace of the resource.
+  - name: resource_type
+    type: text
+    description: The type of the resource.
+  - name: resource_name
+    type: text
+    description: Name of the resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-08-31-preview
+    description: The API version to use for this operation.
+  folder: Workload Monitor/WLIExtension
+  connector: azure_com_workloadmonitor_microsoft_workloadmonitor
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/{{resource_namespace}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.WorkloadMonitor/monitors
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: monitors_get
+  name: Get details of a single monitor.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_namespace
+    type: text
+    description: The Namespace of the resource.
+  - name: resource_type
+    type: text
+    description: The type of the resource.
+  - name: resource_name
+    type: text
+    description: Name of the resource.
+  - name: monitor_id
+    type: text
+    description: Monitor Id.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-08-31-preview
+    description: The API version to use for this operation.
+  folder: Workload Monitor/WLIExtension
+  connector: azure_com_workloadmonitor_microsoft_workloadmonitor
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/{{resource_namespace}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.WorkloadMonitor/monitors/{{monitor_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: monitors_update
+  name: Update a Monitor's configuration.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_namespace
+    type: text
+    description: The Namespace of the resource.
+  - name: resource_type
+    type: text
+    description: The type of the resource.
+  - name: resource_name
+    type: text
+    description: Name of the resource.
+  - name: monitor_id
+    type: text
+    description: Monitor Id.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2018-08-31-preview
+    description: The API version to use for this operation.
+  folder: Workload Monitor/WLIExtension
+  connector: azure_com_workloadmonitor_microsoft_workloadmonitor
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/{{resource_namespace}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.WorkloadMonitor/monitors/{{monitor_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: notification_settings_list_by_resource
+  name: Get list of notification settings for a resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_namespace
+    type: text
+    description: The Namespace of the resource.
+  - name: resource_type
+    type: text
+    description: The type of the resource.
+  - name: resource_name
+    type: text
+    description: Name of the resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-08-31-preview
+    description: The API version to use for this operation.
+  folder: Workload Monitor/WLIExtension
+  connector: azure_com_workloadmonitor_microsoft_workloadmonitor
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/{{resource_namespace}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.WorkloadMonitor/notificationSettings
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: notification_settings_get
+  name: Get a of notification setting for a resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_namespace
+    type: text
+    description: The Namespace of the resource.
+  - name: resource_type
+    type: text
+    description: The type of the resource.
+  - name: resource_name
+    type: text
+    description: Name of the resource.
+  - name: notification_setting_name
+    type: choice
+    values:
+    - default
+    description: Default string modeled as parameter for URL to work correctly.
+  - name: api_version
+    type: choice
+    values:
+    - 2018-08-31-preview
+    description: The API version to use for this operation.
+  folder: Workload Monitor/WLIExtension
+  connector: azure_com_workloadmonitor_microsoft_workloadmonitor
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/{{resource_namespace}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.WorkloadMonitor/notificationSettings/{{notification_setting_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: notification_settings_update
+  name: Update notification settings for a resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: resource_namespace
+    type: text
+    description: The Namespace of the resource.
+  - name: resource_type
+    type: text
+    description: The type of the resource.
+  - name: resource_name
+    type: text
+    description: Name of the resource.
+  - name: notification_setting_name
+    type: choice
+    values:
+    - default
+    description: Default string modeled as parameter for URL to work correctly.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2018-08-31-preview
+    description: The API version to use for this operation.
+  folder: Workload Monitor/WLIExtension
+  connector: azure_com_workloadmonitor_microsoft_workloadmonitor
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/{{resource_namespace}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.WorkloadMonitor/notificationSettings/{{notification_setting_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

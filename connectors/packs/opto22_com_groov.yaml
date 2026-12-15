@@ -1,0 +1,199 @@
+key: opto22_com_groov
+name: opto22.com:groov
+version: "0.1.0"
+connectors:
+- name: opto22_com_groov
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: groov_info
+  name: groovInfo
+  description: Get information about groov View. No authorization required.
+  folder: groov View Public API/info
+  connector: opto22_com_groov
+  kind: http
+  request:
+    method: get
+    path: /info
+- key: list_devices
+  name: listDevices
+  description: List devices available in the data store. Authorized for admins and editors.
+  folder: groov View Public API/data-store
+  connector: opto22_com_groov
+  kind: http
+  request:
+    method: get
+    path: /v1/data-store/devices
+- key: list_device_tags
+  name: listDeviceTags
+  description: List tags of the given device. Authorized for admins and editors.
+  params:
+  - name: id
+    type: number
+    description: ID of the device to use.
+  folder: groov View Public API/data-store
+  connector: opto22_com_groov
+  kind: http
+  request:
+    method: get
+    path: /v1/data-store/devices/{{id}}/tags
+- key: batch_read_tags
+  name: batchReadTags
+  description: Read selected tags from the data store. Authorized for admins and editors.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: groov View Public API/data-store
+  connector: opto22_com_groov
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/data-store/read
+    body: "{{body}}"
+- key: read_tag
+  name: readTag
+  description: Read the current value of a single tag. Authorized for admins and editors.
+  params:
+  - name: id
+    type: number
+    description: ID of the tag to read.
+  - name: index
+    type: number
+    optional: true
+    description: Table index to start reading at.
+  - name: count
+    type: number
+    optional: true
+    description: Number of elements to read from a table.
+  folder: groov View Public API/data-store
+  connector: opto22_com_groov
+  kind: http
+  request:
+    method: get
+    path: /v1/data-store/read/{{id}}
+    query:
+      count: "{{count}}"
+      index: "{{index}}"
+- key: list_all_tags
+  name: listAllTags
+  description: >-
+    List all data store tags defined in the project. Authorized for admins and
+    editors.
+  folder: groov View Public API/data-store
+  connector: opto22_com_groov
+  kind: http
+  request:
+    method: get
+    path: /v1/data-store/tags
+- key: write_tag
+  name: writeTag
+  description: Writes a new value to the given tag. Authorized for admins and editors.
+  params:
+  - name: id
+    type: number
+    description: ID of the tag to write.
+  - name: value
+    type: text
+    description: Value to write to the tag. Must be a string, number, or boolean.
+  - name: index
+    type: number
+    optional: true
+    description: For array tags, the index to write the value to.
+  folder: groov View Public API/data-store
+  connector: opto22_com_groov
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/data-store/write/{{id}}
+    query:
+      index: "{{index}}"
+      value: "{{value}}"
+- key: download_log_json
+  name: downloadLogJson
+  description: Downloads the complete groov View log in JSON format. Added in groov View R4.2a.
+  params:
+  - name: minimum_log_level
+    type: choice
+    values:
+    - TRACE
+    - DEBUG
+    - INFO
+    - WARN
+    - ERROR
+    - FATAL
+    optional: true
+    description: How verbose the log should be.
+  - name: last_timestamp
+    type: number
+    optional: true
+    description: >-
+      The earliest time to include in the log. Value is milliseconds since January 1,
+      1970 UTC.
+  - name: filter
+    type: text
+    optional: true
+    description: Optional string to search for in the log.
+  folder: groov View Public API/logging
+  connector: opto22_com_groov
+  kind: http
+  request:
+    method: get
+    path: /v1/logging/groovLogs.json
+    query:
+      filter: "{{filter}}"
+      last-timestamp: "{{last_timestamp}}"
+      minimum-log-level: "{{minimum_log_level}}"
+- key: download_log_text
+  name: downloadLogText
+  description: Downloads the complete groov View log. Added in groov View R4.2a.
+  params:
+  - name: minimum_log_level
+    type: choice
+    values:
+    - TRACE
+    - DEBUG
+    - INFO
+    - WARN
+    - ERROR
+    - FATAL
+    optional: true
+    description: How verbose the log should be.
+  - name: last_timestamp
+    type: number
+    optional: true
+    description: >-
+      The earliest time to include in the log. Value is milliseconds since January 1,
+      1970 UTC.
+  - name: filter
+    type: text
+    optional: true
+    description: Optional string to search for in the log.
+  folder: groov View Public API/logging
+  connector: opto22_com_groov
+  kind: http
+  request:
+    method: get
+    path: /v1/logging/groovLogs.txt
+    query:
+      filter: "{{filter}}"
+      last-timestamp: "{{last_timestamp}}"
+      minimum-log-level: "{{minimum_log_level}}"
+- key: who_am_i
+  name: whoAmI
+  description: >-
+    Get information about the user you are authenticated as. Authorized for admins,
+    editors, operators, and kiosk.
+  folder: groov View Public API/whoami
+  connector: opto22_com_groov
+  kind: http
+  request:
+    method: get
+    path: /whoami
+  records: /groups

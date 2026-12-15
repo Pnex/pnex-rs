@@ -1,0 +1,849 @@
+key: core_ac_uk
+name: core.ac.uk
+version: "0.1.0"
+connectors:
+- name: core_ac_uk
+  kind: rest
+  host: core.ac.uk
+  port: 80
+  tls: false
+  rest:
+    base_path: /api-v2
+    auth: none
+queries:
+- key: near_duplicate_articles
+  name: Get all near duplicate articles
+  description: >-
+    Method accepts values for several parameters and retrieves a JSON array of
+    articles which have near duplicate content matching the input parameters' values. The
+    response array contains ids of the near duplicate articles along with their
+    relevance scores.
+  params:
+  - name: doi
+    type: text
+    optional: true
+    description: The DOI for which the duplicates will be identified
+  - name: title
+    type: text
+    optional: true
+    description: >-
+      Title to match when looking for duplicate articles. Only useful when either
+      value for @year or @description is supplied.
+  - name: year
+    type: text
+    optional: true
+    description: Year the article was published. Only useful when value for @title is supplied.
+  - name: description
+    type: text
+    optional: true
+    description: >-
+      Abstract for an article based on which its duplicates will be found. Only
+      useful when value for @title is supplied.
+  - name: fulltext
+    type: text
+    optional: true
+    description: Full text for an article based on which its duplicates will be found.
+  - name: identifier
+    type: text
+    optional: true
+    description: >-
+      Article identifier for which the duplicates will be identified. Only useful
+      when either values for @doi or (@title and @year) or (@title and @abstract) or
+      @fulltext are supplied.
+  - name: repository_id
+    type: text
+    optional: true
+    description: Limit the duplicates search to particular repository id.
+  folder: CORE API v2/articles
+  connector: core_ac_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /articles/dedup
+    query:
+      description: "{{description}}"
+      doi: "{{doi}}"
+      fulltext: "{{fulltext}}"
+      identifier: "{{identifier}}"
+      repositoryId: "{{repository_id}}"
+      title: "{{title}}"
+      year: "{{year}}"
+- key: get_article_by_core_id_batch
+  name: Batch operation for retrieving articles by CORE ID
+  description: >-
+    Method accepts a JSON array of CORE IDs and retrieves a list of articles. The
+    response array is ordered based on the order of the IDs in the request array.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: metadata
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve the full article metadata or only the IDs. The default
+      value is true
+  - name: fulltext
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to retrieve fulltexts of the articles. The default value is false
+  - name: citations
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to retrieve citations found in the articles. The default value is false
+  - name: similar
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve lists of similar articles. The default value is false.
+      Because the similar articles are calculated on demand, setting this parameter to true
+      might slightly slow down the response time
+  - name: duplicate
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve CORE IDs of different versions of the articles. The default
+      value is false
+  - name: urls
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve lists of URLs of the article fulltexts. The default value
+      is false
+  - name: faithful_metadata
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Returns the records raw XML metadata from the original repository. The default
+      value is false
+  folder: CORE API v2/articles
+  connector: core_ac_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /articles/get
+    query:
+      citations: "{{citations}}"
+      duplicate: "{{duplicate}}"
+      faithfulMetadata: "{{faithful_metadata}}"
+      fulltext: "{{fulltext}}"
+      metadata: "{{metadata}}"
+      similar: "{{similar}}"
+      urls: "{{urls}}"
+    body: "{{body}}"
+- key: get_article_by_core_id
+  name: Get article by CORE ID
+  description: Method will retrieve an article based on given CORE ID.
+  params:
+  - name: core_id
+    type: integer
+    description: CORE ID of the article that needs to be fetched.
+  - name: metadata
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve the full article metadata or only the ID. The default value
+      is true.
+  - name: fulltext
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to retrieve full text of the article. The default value is false
+  - name: citations
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to retrieve citations found in the article. The default value is false
+  - name: similar
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve a list of similar articles. The default value is false.
+      Because the similar articles are calculated on demand, setting this parameter to
+      true might slightly slow down the response time
+  - name: duplicate
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve a list of CORE IDs of different versions of the article.
+      The default value is false
+  - name: urls
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve a list of URLs from which the article can be downloaded.
+      This can include links to PDFs as well as HTML pages. The default value is false
+  - name: faithful_metadata
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Returns the records raw XML metadata from the original repository. The default
+      value is false
+  folder: CORE API v2/articles
+  connector: core_ac_uk
+  kind: http
+  request:
+    method: get
+    path: /articles/get/{{core_id}}
+    query:
+      citations: "{{citations}}"
+      duplicate: "{{duplicate}}"
+      faithfulMetadata: "{{faithful_metadata}}"
+      fulltext: "{{fulltext}}"
+      metadata: "{{metadata}}"
+      similar: "{{similar}}"
+      urls: "{{urls}}"
+- key: get_article_history_by_core_id
+  name: Get article history by CORE ID
+  description: >-
+    Method accepts a single CORE ID and returns a list of all historical versions
+    of the article, which are stored in CORE database. The results are ordered from
+    the newest one to the oldest one.
+  params:
+  - name: core_id
+    type: text
+    description: CORE ID of the article which history should be fetched
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CORE API v2/articles
+  connector: core_ac_uk
+  kind: http
+  request:
+    method: get
+    path: /articles/get/{{core_id}}/history
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: search_articles_batch
+  name: Batch operation for search through articles
+  description: >-
+    Method accepts a JSON array of search queries and parameters. It then searches
+    through all articles and returns a JSON array of search results for each of the
+    queries. Method searches through all article fields (title, authors, subjects,
+    identifiers, etc.).
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: metadata
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve the full article metadata or only the ID. The default value
+      is true.
+  - name: fulltext
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to retrieve full text of the article. The default value is false
+  - name: citations
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to retrieve citations found in the article. The default value is false
+  - name: similar
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve a list of similar articles. The default value is false.
+      Because the similar articles are calculated on demand, setting this parameter to
+      true might slightly slow down the response time
+  - name: duplicate
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve a list of CORE IDs of different versions of the article.
+      The default value is false
+  - name: urls
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve a list of URLs from which the article can be downloaded.
+      This can include links to PDFs as well as HTML pages. The default value is false
+  - name: faithful_metadata
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve the raw XML metadata of the article. The default value is
+      false
+  folder: CORE API v2/articles
+  connector: core_ac_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /articles/search
+    query:
+      citations: "{{citations}}"
+      duplicate: "{{duplicate}}"
+      faithfulMetadata: "{{faithful_metadata}}"
+      fulltext: "{{fulltext}}"
+      metadata: "{{metadata}}"
+      similar: "{{similar}}"
+      urls: "{{urls}}"
+    body: "{{body}}"
+- key: search_articles
+  name: Search through all documents
+  description: >-
+    Searches through all articles and returns a JSON array with search results.
+    Method searches through all article fields.
+  params:
+  - name: query
+    type: integer
+    description: The search query
+  - name: metadata
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve the full article metadata or only the ID. The default value
+      is true.
+  - name: fulltext
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to retrieve full text of the article. The default value is false
+  - name: citations
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to retrieve citations found in the article. The default value is false
+  - name: similar
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve a list of similar articles. The default value is false.
+      Because the similar articles are calculated on demand, setting this parameter to
+      true might slightly slow down the response time
+  - name: duplicate
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve a list of CORE IDs of different versions of the article.
+      The default value is false
+  - name: urls
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve a list of URLs from which the article can be downloaded.
+      This can include links to PDFs as well as HTML pages. The default value is false
+  - name: faithful_metadata
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Returns the records raw XML metadata from the original repository. The default
+      value is false
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CORE API v2/articles
+  connector: core_ac_uk
+  kind: http
+  request:
+    method: get
+    path: /articles/search/{{query}}
+    query:
+      citations: "{{citations}}"
+      duplicate: "{{duplicate}}"
+      faithfulMetadata: "{{faithful_metadata}}"
+      fulltext: "{{fulltext}}"
+      metadata: "{{metadata}}"
+      similar: "{{similar}}"
+      urls: "{{urls}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: similar_articles
+  name: Get articles by similarity to a text
+  description: >-
+    Method accepts a text and retrieves a JSON array of articles which are similar
+    to the given text. The response array is ordered based on similarity score,
+    starting from the most similar.
+  params:
+  - name: text
+    type: text
+    description: Find Similar articles based on this string
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      How many similar articles to retrieve at most. Can be any number betwen 1 and
+      100, default is 10
+  - name: metadata
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve the full article metadata or only the IDs of the similar
+      articles. The default value is true
+  - name: fulltext
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve fulltexts of the similar articles. The default value is
+      false
+  - name: citations
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to retrieve citations found in the articles. The default value is false
+  - name: similar
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve lists of similar articles. The default value is false.
+      Because the similar articles are calculated on demand, setting this parameter to true
+      might slightly slow down the response time
+  - name: duplicate
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve CORE IDs of different versions of the articles. The default
+      value is false
+  - name: urls
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve lists of URLs of the article fulltexts. The default value
+      is false
+  - name: faithful_metadata
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to retrieve the raw XML metadata of the articles. The default value is
+      false
+  folder: CORE API v2/articles
+  connector: core_ac_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /articles/similar
+    query:
+      citations: "{{citations}}"
+      duplicate: "{{duplicate}}"
+      faithfulMetadata: "{{faithful_metadata}}"
+      fulltext: "{{fulltext}}"
+      limit: "{{limit}}"
+      metadata: "{{metadata}}"
+      similar: "{{similar}}"
+      urls: "{{urls}}"
+    body:
+      text: "{{text}}"
+- key: get_journal_by_issn_batch
+  name: Batch operation for retrieving journals by ISSN
+  description: Method accepts a JSON array of ISSNs and retrieves a list of journals.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: CORE API v2/journals
+  connector: core_ac_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /journals/get
+    body: "{{body}}"
+- key: get_journal_by_issn
+  name: Find journal by ISSN
+  description: Returns a journal with given ISSN identifier.
+  params:
+  - name: issn
+    type: text
+    description: ISSN identifier of journal that needs to be fetched.
+  folder: CORE API v2/journals
+  connector: core_ac_uk
+  kind: http
+  request:
+    method: get
+    path: /journals/get/{{issn}}
+- key: post_journals_search
+  name: Batch operation for search through journals
+  description: >-
+    Method accepts a JSON array of search queries and parameters. It then searches
+    through all journals and returns a JSON array of search results for each of the
+    queries. Method searches through all journal fields (title, identifiers, subjects,
+    language, rights and publisher).
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: CORE API v2/journals
+  connector: core_ac_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /journals/search
+    body: "{{body}}"
+- key: get_journals_search_query
+  name: Search through journals
+  description: >-
+    Searches through all journals and returns a JSON array of search results.
+    Method searches through all journal fields (title, identifiers, subjects, language,
+    rights and publisher).
+  params:
+  - name: query
+    type: text
+    description: Search query
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CORE API v2/journals
+  connector: core_ac_uk
+  kind: http
+  request:
+    method: get
+    path: /journals/search/{{query}}
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_repository_by_id_batch
+  name: Batch operation for retrieving repositories by CORE repository ID
+  description: >-
+    Method accepts a JSON array of CORE repository IDs and retrieves a list of
+    repositories. The response array is ordered based on the order of the IDs in the
+    request array. The maximum number of IDs in request is 100.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: stats
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to retrieve statistics about the repository. The default value is false
+  - name: deposit_history
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns deposit history over time
+  - name: deposit_history_cumulative
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns deposit history over time
+  folder: CORE API v2/repositories
+  connector: core_ac_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /repositories/get
+    query:
+      depositHistory: "{{deposit_history}}"
+      depositHistoryCumulative: "{{deposit_history_cumulative}}"
+      stats: "{{stats}}"
+    body: "{{body}}"
+- key: get_repository_by_id
+  name: Get repository by CORE repository ID
+  description: Method will retrieve a repository based on given CORE repository ID.
+  params:
+  - name: repository_id
+    type: integer
+    description: CORE repository ID of the article that needs to be fetched.
+  - name: stats
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to retrieve statistics about the repository. The default value is false
+  - name: deposit_history
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns deposit history over time
+  - name: deposit_history_cumulative
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns deposit history over time
+  folder: CORE API v2/repositories
+  connector: core_ac_uk
+  kind: http
+  request:
+    method: get
+    path: /repositories/get/{{repository_id}}
+    query:
+      depositHistory: "{{deposit_history}}"
+      depositHistoryCumulative: "{{deposit_history_cumulative}}"
+      stats: "{{stats}}"
+- key: post_repositories_search
+  name: Batch operation for searching through repositories
+  description: >-
+    Method accepts a JSON array of search queries and parameters. It then searches
+    through all repositories and returns a JSON array of search results for each of
+    the queries. Method searches through all repository fields.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: stats
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to retrieve statistics about the repository. The default value is false
+  - name: deposit_history
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns deposit history over time
+  - name: deposit_history_cumulative
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns deposit history over time
+  folder: CORE API v2/repositories
+  connector: core_ac_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /repositories/search
+    query:
+      depositHistory: "{{deposit_history}}"
+      depositHistoryCumulative: "{{deposit_history_cumulative}}"
+      stats: "{{stats}}"
+    body: "{{body}}"
+- key: get_repositories_search_query
+  name: Search through all repositories
+  description: >-
+    Searches through all repositories and returns a JSON array with search results.
+    Method searches through all repository fields.
+  params:
+  - name: query
+    type: text
+    description: The search query
+  - name: stats
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to retrieve statistics about the repository. The default value is false
+  - name: deposit_history
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns deposit history over time
+  - name: deposit_history_cumulative
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Returns deposit history over time
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CORE API v2/repositories
+  connector: core_ac_uk
+  kind: http
+  request:
+    method: get
+    path: /repositories/search/{{query}}
+    query:
+      depositHistory: "{{deposit_history}}"
+      depositHistoryCumulative: "{{deposit_history_cumulative}}"
+      stats: "{{stats}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_search
+  name: Batch operation for search through all resources
+  description: >-
+    Method accepts a JSON array of search queries. It searches through all
+    resources and returns a JSON array with search results for each of the queries. Method
+    searches through all resources and all fields. The results are ordered by relevance
+    score and contain type of the relevant resource and its ID. Furthermore, the
+    responses are oredered based on the order of the request items. The metadata of each
+    resource need to be obtained through an appropriate method.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: CORE API v2/all
+  connector: core_ac_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search
+    body: "{{body}}"
+- key: get_search_query
+  name: Search through all resources
+  description: >-
+    Searches through all resources and returns a JSON array with search results.
+    Method searches through all resources and all fields. The results are ordered by
+    relevance score and contain type of the relevant resource and its ID. The metadata
+    of each resource need to be obtained through an appropriate method.
+  params:
+  - name: query
+    type: text
+    description: The search query
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: CORE API v2/all
+  connector: core_ac_uk
+  kind: http
+  request:
+    method: get
+    path: /search/{{query}}
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"

@@ -1,0 +1,253 @@
+key: idtbeyond_com
+name: idtbeyond.com
+version: "0.1.0"
+connectors:
+- name: idtbeyond_com
+  kind: rest
+  host: api.idtbeyond.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_iatu_balance
+  name: Account balance
+  description: Returns a JSON of the account balance.
+  folder: Active Documentation for v1/account
+  connector: idtbeyond_com
+  kind: http
+  request:
+    method: get
+    path: /iatu/balance
+    headers:
+      x-idt-beyond-app-id: APP_ID
+      x-idt-beyond-app-key: APP_KEY
+- key: get_iatu_charges_reports_all
+  name: List of account charges in JSON
+  description: Returns charges by date range.
+  params:
+  - name: date_from
+    type: text
+    description: >-
+      The beginning date of the search IN YYYY-MM-DD format (America/New_York
+      timezone). '2016-01-28'
+  - name: date_to
+    type: text
+    description: >-
+      The ending date of the search IN YYYY-MM-DD format (America/New_York timezone).
+      '2016-01-28'
+  folder: Active Documentation for v1/charges
+  connector: idtbeyond_com
+  kind: http
+  request:
+    method: get
+    path: /iatu/charges/reports/all
+    query:
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+    headers:
+      x-idt-beyond-app-id: APP_ID
+      x-idt-beyond-app-key: APP_KEY
+- key: get_iatu_number_validator
+  name: Mobile number validation
+  description: Checks to verify if the phone number is valid for the country supplied.
+  params:
+  - name: country_code
+    type: text
+    description: 2-digit code of the country in ISO 3166 format. 'BR'
+  - name: mobile_number
+    type: text
+    description: The mobile number you would like to validate. '5521983115555'
+  folder: Active Documentation for v1/utilities
+  connector: idtbeyond_com
+  kind: http
+  request:
+    method: get
+    path: /iatu/number-validator
+    query:
+      country_code: "{{country_code}}"
+      mobile_number: "{{mobile_number}}"
+    headers:
+      x-idt-beyond-app-id: APP_ID
+      x-idt-beyond-app-key: APP_KEY
+- key: get_iatu_products_promotions
+  name: Current promotions
+  description: Returns a JSON of the current promotions.
+  folder: Active Documentation for v1/utilities
+  connector: idtbeyond_com
+  kind: http
+  request:
+    method: get
+    path: /iatu/products/promotions
+    headers:
+      x-idt-beyond-app-id: APP_ID
+      x-idt-beyond-app-key: APP_KEY
+- key: get_iatu_products_reports_all
+  name: Get a list of products in JSON format
+  description: Returns a JSON list of products, ranges, and their commissions percentages.
+  folder: Active Documentation for v1/products
+  connector: idtbeyond_com
+  kind: http
+  request:
+    method: get
+    path: /iatu/products/reports/all
+    headers:
+      x-idt-beyond-app-id: APP_ID
+      x-idt-beyond-app-key: APP_KEY
+- key: get_iatu_products_reports_local_value
+  name: Get the estimated Local Value of a product
+  description: Returns a CSV of products, ranges, and their commissions percentages.
+  params:
+  - name: country_code
+    type: text
+    description: 2-digit code of the country in ISO 3166 format. 'GT'
+  - name: carrier_code
+    type: text
+    description: Name of the mobile carrier. 'Claro'
+  - name: amount
+    type: integer
+    description: This is the amount, in cents, of the product you are purchasing. '500' = $5.00
+  - name: currency_code
+    type: text
+    description: The currency code (ISO 4217) on the product you are querying. 'USD'
+  folder: Active Documentation for v1/products
+  connector: idtbeyond_com
+  kind: http
+  request:
+    method: get
+    path: /iatu/products/reports/local-value
+    query:
+      amount: "{{amount}}"
+      carrier_code: "{{carrier_code}}"
+      country_code: "{{country_code}}"
+      currency_code: "{{currency_code}}"
+    headers:
+      x-idt-beyond-app-id: APP_ID
+      x-idt-beyond-app-key: APP_KEY
+- key: post_iatu_topups
+  name: Topup a mobile phone
+  description: Submits an IATU transaction request.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: amount, carrier_code, client_transaction_id, country_code, mobile_number, plan, product_code, terminal_id."
+  folder: Active Documentation for v1/topups
+  connector: idtbeyond_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /iatu/topups
+    headers:
+      x-idt-beyond-app-id: APP_ID
+      x-idt-beyond-app-key: APP_KEY
+    body: "{{body}}"
+- key: post_iatu_topups_reports
+  name: Search topups transactions
+  description: >-
+    Search topups transactions, by date, with client_transaction_id or
+    to_service_number. Use 'client_transaction_id' to search by transaction number, or
+    'to_service_number' to get transaction status.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_transaction_id, date_from, date_to, to_service_number, type_of_report."
+  folder: Active Documentation for v1/topups
+  connector: idtbeyond_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /iatu/topups/reports
+    headers:
+      x-idt-beyond-app-id: APP_ID
+      x-idt-beyond-app-key: APP_KEY
+    body: "{{body}}"
+- key: get_iatu_topups_reports_all
+  name: List of account topups in JSON
+  description: Returns topups by date range.
+  params:
+  - name: date_from
+    type: text
+    description: >-
+      The beginning date of the search IN YYYY-MM-DD format (America/New_York
+      timezone). '2016-01-28'
+  - name: date_to
+    type: text
+    description: >-
+      The ending date of the search IN YYYY-MM-DD format (America/New_York timezone).
+      '2016-01-28'
+  folder: Active Documentation for v1/topups
+  connector: idtbeyond_com
+  kind: http
+  request:
+    method: get
+    path: /iatu/topups/reports/all
+    query:
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+    headers:
+      x-idt-beyond-app-id: APP_ID
+      x-idt-beyond-app-key: APP_KEY
+- key: get_iatu_topups_reports_totals
+  name: Summary of account topups in JSON
+  description: Returns topups totals by date range.
+  params:
+  - name: date_from
+    type: text
+    description: >-
+      The beginning date of the search IN YYYY-MM-DD format (America/New_York
+      timezone). '2016-01-28'
+  - name: date_to
+    type: text
+    description: >-
+      The ending date of the search IN YYYY-MM-DD format (America/New_York timezone).
+      '2016-01-28'
+  folder: Active Documentation for v1/topups
+  connector: idtbeyond_com
+  kind: http
+  request:
+    method: get
+    path: /iatu/topups/reports/totals
+    query:
+      date_from: "{{date_from}}"
+      date_to: "{{date_to}}"
+    headers:
+      x-idt-beyond-app-id: APP_ID
+      x-idt-beyond-app-key: APP_KEY
+- key: post_iatu_topups_reverse
+  name: Reversal of a Topup
+  description: >-
+    Occasionally, a carrier will not be able to successfully complete a topup
+    request. In this case, we will attempt to automatically reverse the transaction for
+    you, and return the money into your account. In the case when this is not possible,
+    you may need to request a reverse on the transaction that has a status of
+    'transaction_status' 'notredeemed'.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: client_transaction_id, to_service_number."
+  folder: Active Documentation for v1/topups
+  connector: idtbeyond_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /iatu/topups/reverse
+    headers:
+      x-idt-beyond-app-id: APP_ID
+      x-idt-beyond-app-key: APP_KEY
+    body: "{{body}}"
+- key: get_status
+  name: Status check
+  description: Returns a JSON of the API status.
+  folder: Active Documentation for v1/utilities
+  connector: idtbeyond_com
+  kind: http
+  request:
+    method: get
+    path: /status
+    headers:
+      x-idt-beyond-app-id: APP_ID
+      x-idt-beyond-app-key: APP_KEY

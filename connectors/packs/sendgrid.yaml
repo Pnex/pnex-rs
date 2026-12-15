@@ -1,0 +1,54 @@
+key: sendgrid
+name: SendGrid
+version: "0.1.0"
+connectors:
+- name: sendgrid
+  kind: rest
+  host: api.sendgrid.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: create_mail_batch
+  name: Create a batch ID.
+  description: "**This operation allows you to generate a new mail batch ID.**"
+  folder: Twilio SendGrid Mail API/Mail Batch
+  connector: sendgrid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/mail/batch
+- key: get_mail_batch
+  name: Validate a batch ID.
+  description: "**This operation allows you to validate a mail batch ID.**"
+  params:
+  - name: batch_id
+    type: text
+    description: >-
+      Set this parameter to the batch ID that's associated with the mail send you
+      want to retrieve.
+  folder: Twilio SendGrid Mail API/Mail Batch
+  connector: sendgrid
+  kind: http
+  request:
+    method: get
+    path: /v3/mail/batch/{{batch_id}}
+- key: send_mail
+  name: Send Email with Twilio SendGrid.
+  description: "*The Mail Send operation allows you to send email over SendGrid's v3 Web API*"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: from, personalizations. Optional: asm, attachments, batch_id, categories, content, custom_args, headers, ip_pool_name, mail_settings, reply_to, reply_to_list, send_at, subject, template_id, tracking_settings."
+  folder: Twilio SendGrid Mail API/Mail Send
+  connector: sendgrid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v3/mail/send
+    body: "{{body}}"

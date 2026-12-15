@@ -1,0 +1,183 @@
+key: azure_com_sql_replicationlinks
+name: azure.com:sql-replicationLinks
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_replicationlinks
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: replication_links_list_by_database
+  name: ReplicationLinks_ListByDatabase
+  description: Lists a database's replication links.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database to retrieve links for.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database replication links/DatabaseReplicationLinks
+  connector: azure_com_sql_replicationlinks
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/replicationLinks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: replication_links_get
+  name: ReplicationLinks_Get
+  description: Gets a database replication link.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database to get the link for.
+  - name: link_id
+    type: text
+    description: The replication link ID to be retrieved.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database replication links/DatabaseReplicationLinks
+  connector: azure_com_sql_replicationlinks
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/replicationLinks/{{link_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_links_delete
+  name: ReplicationLinks_Delete
+  description: Deletes a database replication link. Cannot be done during failover.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database that has the replication link to be dropped.
+  - name: link_id
+    type: text
+    description: The ID of the replication link to be deleted.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database replication links/DatabaseReplicationLinks
+  connector: azure_com_sql_replicationlinks
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/replicationLinks/{{link_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: replication_links_failover
+  name: ReplicationLinks_Failover
+  description: >-
+    Sets which replica database is primary by failing over from the current primary
+    replica database.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database that has the replication link to be failed over.
+  - name: link_id
+    type: text
+    description: The ID of the replication link to be failed over.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database replication links/DatabaseReplicationLinks
+  connector: azure_com_sql_replicationlinks
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/replicationLinks/{{link_id}}/failover
+    query:
+      api-version: "{{api_version}}"
+- key: replication_links_failover_allow_data_loss
+  name: ReplicationLinks_FailoverAllowDataLoss
+  description: >-
+    Sets which replica database is primary by failing over from the current primary
+    replica database. This operation might result in data loss.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database that has the replication link to be failed over.
+  - name: link_id
+    type: text
+    description: The ID of the replication link to be failed over.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database replication links/DatabaseReplicationLinks
+  connector: azure_com_sql_replicationlinks
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/replicationLinks/{{link_id}}/forceFailoverAllowDataLoss
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,130 @@
+key: tisane_ai
+name: tisane.ai
+version: "0.1.0"
+connectors:
+- name: tisane_ai
+  kind: rest
+  host: api.tisane.ai
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: list_hypernyms
+  name: List hypernyms
+  description: >-
+    Lists all hypernyms related to a family. A hypernym is a parent concent. E.g.
+    "vehicle" is a hypernym of "truck".
+  params:
+  - name: family
+    type: text
+    optional: true
+    description: (Required) a numeric identifier of the family
+  - name: max_level
+    type: text
+    optional: true
+    description: (Required) maximum distance from the family
+  folder: Tisane API Documentation/Language Model Direct Access
+  connector: tisane_ai
+  kind: http
+  request:
+    method: get
+    path: /hypernyms
+    query:
+      family: "{{family}}"
+      maxLevel: "{{max_level}}"
+- key: list_inflected_forms
+  name: List inflected forms
+  description: List inflected forms
+  params:
+  - name: language
+    type: text
+    optional: true
+    description: (Required) The language code
+  - name: lexeme
+    type: text
+    optional: true
+    description: (Required) The lexeme to inspect
+  - name: family
+    type: text
+    optional: true
+    description: (Required) The family to inspect
+  folder: Tisane API Documentation/Language Model Direct Access
+  connector: tisane_ai
+  kind: http
+  request:
+    method: get
+    path: /inflections
+    query:
+      family: "{{family}}"
+      language: "{{language}}"
+      lexeme: "{{lexeme}}"
+- key: get_family_details
+  name: Get family details
+  description: Fetches and outputs metadata for a family from the Tisane language models.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: (Required) a numeric identifier of the family
+  folder: Tisane API Documentation/Language Model Direct Access
+  connector: tisane_ai
+  kind: http
+  request:
+    method: get
+    path: /lm/family
+    query:
+      id: "{{id}}"
+  records: /hypernyms
+- key: list_word_senses
+  name: List word senses
+  description: Fetches and outputs all senses related to a word.
+  params:
+  - name: language
+    type: text
+    optional: true
+    description: >-
+      (Required) a standard culture code (ISO-639 language code with an optional
+      country extension)
+  - name: word
+    type: text
+    optional: true
+    description: (Required) the word to inspect
+  folder: Tisane API Documentation/Language Model Direct Access
+  connector: tisane_ai
+  kind: http
+  request:
+    method: get
+    path: /senses
+    query:
+      language: "{{language}}"
+      word: "{{word}}"
+- key: list_feature_values
+  name: List feature values
+  description: >-
+    Lists feature values for a particular category of features. This allows
+    obtaining all the values such as entity types, subtypes, abuse types and tags, and more.
+  params:
+  - name: language
+    type: text
+    optional: true
+    description: (Required) Language code
+  - name: type
+    type: text
+    optional: true
+    description: (Required) Feature type
+  - name: description
+    type: text
+    optional: true
+    description: (Required) Feature list name (localized)
+  folder: Tisane API Documentation/Language Model Direct Access
+  connector: tisane_ai
+  kind: http
+  request:
+    method: get
+    path: /values
+    query:
+      description: "{{description}}"
+      language: "{{language}}"
+      type: "{{type}}"

@@ -1,0 +1,96 @@
+key: amadeus_com_amadeus_safe_place
+name: amadeus.com:amadeus-safe-place-
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_safe_place
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_safety_ranking
+  name: Returns safety rating for a given location and radius.
+  params:
+  - name: latitude
+    type: number
+    description: Latitude (decimal coordinates)
+  - name: longitude
+    type: number
+    description: Longitude (decimal coordinates)
+  - name: radius
+    type: integer
+    optional: true
+    description: radius of the search in Kilometer. Can be from 0 to 20, default value is 1 Km.
+  - name: page_limit
+    type: integer
+    optional: true
+    description: maximum items in one page
+  - name: page_offset
+    type: integer
+    optional: true
+    description: start index of the requested page
+  folder: Safe Place/Search
+  connector: amadeus_com_amadeus_safe_place
+  kind: http
+  request:
+    method: get
+    path: /safety/safety-rated-locations
+    query:
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      "page[limit]": "{{page_limit}}"
+      "page[offset]": "{{page_offset}}"
+      radius: "{{radius}}"
+  records: /data
+- key: get_safety_rank_by_square
+  name: Returns the safety rating of a given area
+  params:
+  - name: north
+    type: number
+    description: Latitude north of bounding box (decimal coordinates)
+  - name: west
+    type: number
+    description: Longitude west of bounding box (decimal coordinates)
+  - name: south
+    type: number
+    description: Latitude south of bounding box (decimal coordinates)
+  - name: east
+    type: number
+    description: Longitude east of bounding box (decimal coordinates)
+  - name: page_limit
+    type: integer
+    optional: true
+    description: maximum items in one page
+  - name: page_offset
+    type: integer
+    optional: true
+    description: start index of the requested page
+  folder: Safe Place/Search
+  connector: amadeus_com_amadeus_safe_place
+  kind: http
+  request:
+    method: get
+    path: /safety/safety-rated-locations/by-square
+    query:
+      east: "{{east}}"
+      north: "{{north}}"
+      "page[limit]": "{{page_limit}}"
+      "page[offset]": "{{page_offset}}"
+      south: "{{south}}"
+      west: "{{west}}"
+  records: /data
+- key: get_location_safety_ranking
+  name: Retieve safety information of a location by its Id.
+  params:
+  - name: safety_rated_location_id
+    type: text
+    description: identifier of the location
+  folder: Safe Place/Retrieve
+  connector: amadeus_com_amadeus_safe_place
+  kind: http
+  request:
+    method: get
+    path: /safety/safety-rated-locations/{{safety_rated_location_id}}

@@ -1,0 +1,90 @@
+key: azure_com_security_externalsecuritysolutions
+name: azure.com:security-externalSecuritySolutions
+version: "0.1.0"
+connectors:
+- name: azure_com_security_externalsecuritysolutions
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: external_security_solutions_list
+  name: ExternalSecuritySolutions_List
+  description: Gets a list of external security solutions for the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/ExternalSecuritySolutions
+  connector: azure_com_security_externalsecuritysolutions
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/externalSecuritySolutions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: external_security_solutions_list_by_home_region
+  name: ExternalSecuritySolutions_ListByHomeRegion
+  description: Gets a list of external Security Solutions for the subscription and location.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: asc_location
+    type: text
+    description: >-
+      The location where ASC stores the data of the subscription. can be retrieved
+      from Get locations
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/ExternalSecuritySolutions
+  connector: azure_com_security_externalsecuritysolutions
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Security/locations/{{asc_location}}/ExternalSecuritySolutions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: external_security_solutions_get
+  name: ExternalSecuritySolutions_Get
+  description: Gets a specific external Security Solution.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: asc_location
+    type: text
+    description: >-
+      The location where ASC stores the data of the subscription. can be retrieved
+      from Get locations
+  - name: external_security_solutions_name
+    type: text
+    description: Name of an external security solution.
+  - name: api_version
+    type: text
+    description: API version for the operation
+  folder: Security Center/ExternalSecuritySolutions
+  connector: azure_com_security_externalsecuritysolutions
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Security/locations/{{asc_location}}/ExternalSecuritySolutions/{{external_security_solutions_name}}
+    query:
+      api-version: "{{api_version}}"

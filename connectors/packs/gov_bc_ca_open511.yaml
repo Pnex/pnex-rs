@@ -1,0 +1,158 @@
+key: gov_bc_ca_open511
+name: gov.bc.ca:open511
+version: "0.1.0"
+connectors:
+- name: gov_bc_ca_open511
+  kind: rest
+  host: api.open511.gov.bc.ca
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_areas
+  name: Lists the geographical areas (e.g. districts) that can be used to filter events.
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: The format of the response
+  folder: DriveBC's Open511 API/resources
+  connector: gov_bc_ca_open511
+  kind: http
+  request:
+    method: get
+    path: /areas
+    query:
+      format: "{{format}}"
+- key: get_events
+  name: Lists road events
+  description: >-
+    The events resource provides information about road events (e.g. accidents,
+    construction, special events). The response is a list of event elements matching the
+    filtering parameters if any are provided.
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: The format of the response
+  - name: status
+    type: choice
+    values:
+    - ALL
+    - ACTIVE
+    - ARCHIVED
+    optional: true
+    description: Limits the response to events having a given status.
+  - name: severity
+    type: text
+    optional: true
+    description: "Limits the response to events tagged with one of the listed severity values. The possible values are: [MINOR, MODERATE, MAJOR]. Multiple values may be listed, and should be separated by a comma. The default is to return events of any severity."
+  - name: jurisdiction
+    type: text
+    optional: true
+    description: >-
+      Limits the response to events reported by a given jurisdiction. The value given
+      must be specified as the ID of a jurisdiction returned by the /jurisdiction
+      resource. The default is to return events from all jurisdictions.
+  - name: event_type
+    type: choice
+    values:
+    - CONSTRUCTION
+    - SPECIAL_EVENT
+    - INCIDENT
+    - WEATHER_CONDITION
+    - ROAD_CONDITION
+    optional: true
+    description: "Limits the response to events tagged with one of the listed event types. The possible values include: [CONSTRUCTION, INCIDENT, SPECIAL_EVENT, WEATHER_CONDITION]. Multiple values may be listed, and should be separated by a comma. The default is to return events of all types."
+  - name: created
+    type: text
+    optional: true
+    description: >-
+      Limits the response to events based on the date and time that the event was
+      created (first recorded). The date/time must be specified in ISO 8601 format, and
+      may be prefixed by one of the following operators [<, <=, >, >=] to indicate
+      'before', 'before or equal to', 'after' or 'after or equal to' r…
+  - name: updated
+    type: text
+    optional: true
+    description: >-
+      Limits the response to events based on the date and time that the event was
+      last updated. The date/time must be specified in ISO 8601 format, and may be
+      prefixed by one of the following operators [<, <=, >, >=] to indicate 'before', 'before
+      or equal to', 'after' or 'after or equal to' respectively.…
+  - name: road_name
+    type: text
+    optional: true
+    description: >-
+      Limits the response to events on a given road as specified by the road name. An
+      example of a valid road name is 'Highway 1'. The default is to return events on
+      all roads.
+  - name: area_id
+    type: text
+    optional: true
+    description: "Limits the response to events within one of the specified areas. An area must be specified as the ID of an item returned by the /areas resource. For example: an area_id of 'drivebc.ca/1' limits events to those within the Lower Mainland District. The default is to return events in all areas."
+  - name: bbox
+    type: text
+    optional: true
+    description: "Limits the response to events that fall within the specified geographical bounding box. The bbox format must be '[min longitude],[min latitude],[max longitude],[max latitude]' with WGS84 coordinates. For example: -123.45,48.99,-122.45,49.49. The default is to return events in all geographical locat…"
+  folder: DriveBC's Open511 API/resources
+  connector: gov_bc_ca_open511
+  kind: http
+  request:
+    method: get
+    path: /events
+    query:
+      area_id: "{{area_id}}"
+      bbox: "{{bbox}}"
+      created: "{{created}}"
+      event_type: "{{event_type}}"
+      format: "{{format}}"
+      jurisdiction: "{{jurisdiction}}"
+      road_name: "{{road_name}}"
+      severity: "{{severity}}"
+      status: "{{status}}"
+      updated: "{{updated}}"
+- key: get_jurisdiction
+  name: Lists the jurisdictions publishing data through this Open511 API implementation
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: The format of the response
+  folder: DriveBC's Open511 API/resources
+  connector: gov_bc_ca_open511
+  kind: http
+  request:
+    method: get
+    path: /jurisdiction
+    query:
+      format: "{{format}}"
+- key: get_jurisdictiongeography
+  name: Provides the geographical boundaries for all the jurisdictions.
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: The format of the response
+  folder: DriveBC's Open511 API/resources
+  connector: gov_bc_ca_open511
+  kind: http
+  request:
+    method: get
+    path: /jurisdictiongeography
+    query:
+      format: "{{format}}"

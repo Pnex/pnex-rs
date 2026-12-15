@@ -1,0 +1,3074 @@
+key: azure_com_logic
+name: azure.com:logic
+version: "0.1.0"
+connectors:
+- name: azure_com_logic
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available Logic REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/Operations
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Logic/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: integration_accounts_list_by_subscription
+  name: IntegrationAccounts_ListBySubscription
+  description: Gets a list of integration accounts by subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccounts
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Logic/integrationAccounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: integration_service_environments_list_by_subscription
+  name: IntegrationServiceEnvironments_ListBySubscription
+  description: Gets a list of integration service environments by subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/integrationServiceEnvironments
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Logic/integrationServiceEnvironments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workflows_list_by_subscription
+  name: Workflows_ListBySubscription
+  description: Gets a list of workflows by subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/Workflows
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Logic/workflows
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: integration_accounts_list_by_resource_group
+  name: IntegrationAccounts_ListByResourceGroup
+  description: Gets a list of integration accounts by resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccounts
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: integration_accounts_get
+  name: IntegrationAccounts_Get
+  description: Gets an integration account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccounts
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_accounts_create_or_update
+  name: IntegrationAccounts_CreateOrUpdate
+  description: Creates or updates an integration account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccounts
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_accounts_update
+  name: IntegrationAccounts_Update
+  description: Updates an integration account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccounts
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_accounts_delete
+  name: IntegrationAccounts_Delete
+  description: Deletes an integration account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccounts
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_account_agreements_list
+  name: IntegrationAccountAgreements_List
+  description: Gets a list of integration account agreements.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountAgreements
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/agreements
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: integration_account_agreements_get
+  name: IntegrationAccountAgreements_Get
+  description: Gets an integration account agreement.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: agreement_name
+    type: text
+    description: The integration account agreement name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountAgreements
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/agreements/{{agreement_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_account_agreements_create_or_update
+  name: IntegrationAccountAgreements_CreateOrUpdate
+  description: Creates or updates an integration account agreement.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: agreement_name
+    type: text
+    description: The integration account agreement name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountAgreements
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/agreements/{{agreement_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_account_agreements_delete
+  name: IntegrationAccountAgreements_Delete
+  description: Deletes an integration account agreement.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: agreement_name
+    type: text
+    description: The integration account agreement name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountAgreements
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/agreements/{{agreement_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_account_agreements_list_content_callback_url
+  name: IntegrationAccountAgreements_ListContentCallbackUrl
+  description: Get the content callback url.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: agreement_name
+    type: text
+    description: The integration account agreement name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: keyType, notAfter."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountAgreements
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/agreements/{{agreement_name}}/listContentCallbackUrl
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_account_assemblies_list
+  name: IntegrationAccountAssemblies_List
+  description: List the assemblies for an integration account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountAssemblies
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/assemblies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: integration_account_assemblies_get
+  name: IntegrationAccountAssemblies_Get
+  description: Get an assembly for an integration account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: assembly_artifact_name
+    type: text
+    description: The assembly artifact name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountAssemblies
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/assemblies/{{assembly_artifact_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_account_assemblies_create_or_update
+  name: IntegrationAccountAssemblies_CreateOrUpdate
+  description: Create or update an assembly for an integration account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: assembly_artifact_name
+    type: text
+    description: The assembly artifact name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountAssemblies
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/assemblies/{{assembly_artifact_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_account_assemblies_delete
+  name: IntegrationAccountAssemblies_Delete
+  description: Delete an assembly for an integration account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: assembly_artifact_name
+    type: text
+    description: The assembly artifact name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountAssemblies
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/assemblies/{{assembly_artifact_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_account_assemblies_list_content_callback_url
+  name: IntegrationAccountAssemblies_ListContentCallbackUrl
+  description: Get the content callback url for an integration account assembly.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: assembly_artifact_name
+    type: text
+    description: The assembly artifact name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountAssemblies
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/assemblies/{{assembly_artifact_name}}/listContentCallbackUrl
+    query:
+      api-version: "{{api_version}}"
+- key: integration_account_batch_configurations_list
+  name: IntegrationAccountBatchConfigurations_List
+  description: List the batch configurations for an integration account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountBatchConfigurations
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/batchConfigurations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: integration_account_batch_configurations_get
+  name: IntegrationAccountBatchConfigurations_Get
+  description: Get a batch configuration for an integration account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: batch_configuration_name
+    type: text
+    description: The batch configuration name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountBatchConfigurations
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/batchConfigurations/{{batch_configuration_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_account_batch_configurations_create_or_update
+  name: IntegrationAccountBatchConfigurations_CreateOrUpdate
+  description: Create or update a batch configuration for an integration account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: batch_configuration_name
+    type: text
+    description: The batch configuration name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountBatchConfigurations
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/batchConfigurations/{{batch_configuration_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_account_batch_configurations_delete
+  name: IntegrationAccountBatchConfigurations_Delete
+  description: Delete a batch configuration for an integration account.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: batch_configuration_name
+    type: text
+    description: The batch configuration name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountBatchConfigurations
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/batchConfigurations/{{batch_configuration_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_account_certificates_list
+  name: IntegrationAccountCertificates_List
+  description: Gets a list of integration account certificates.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountCertificates
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/certificates
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: integration_account_certificates_get
+  name: IntegrationAccountCertificates_Get
+  description: Gets an integration account certificate.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: certificate_name
+    type: text
+    description: The integration account certificate name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountCertificates
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/certificates/{{certificate_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_account_certificates_create_or_update
+  name: IntegrationAccountCertificates_CreateOrUpdate
+  description: Creates or updates an integration account certificate.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: certificate_name
+    type: text
+    description: The integration account certificate name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountCertificates
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/certificates/{{certificate_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_account_certificates_delete
+  name: IntegrationAccountCertificates_Delete
+  description: Deletes an integration account certificate.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: certificate_name
+    type: text
+    description: The integration account certificate name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountCertificates
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/certificates/{{certificate_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_accounts_list_callback_url
+  name: IntegrationAccounts_ListCallbackUrl
+  description: Gets the integration account callback URL.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: keyType, notAfter."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccounts
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/listCallbackUrl
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_accounts_list_key_vault_keys
+  name: IntegrationAccounts_ListKeyVaultKeys
+  description: Gets the integration account's Key Vault keys.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: body
+    type: json
+    description: "JSON body. Required: keyVault. Optional: skipToken."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccounts
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/listKeyVaultKeys
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_accounts_log_tracking_events
+  name: IntegrationAccounts_LogTrackingEvents
+  description: Logs the integration account's tracking events.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: body
+    type: json
+    description: "JSON body. Required: events, sourceType. Optional: trackEventsOptions."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccounts
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/logTrackingEvents
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_account_maps_list
+  name: IntegrationAccountMaps_List
+  description: Gets a list of integration account maps.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountMaps
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/maps
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: integration_account_maps_get
+  name: IntegrationAccountMaps_Get
+  description: Gets an integration account map.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: map_name
+    type: text
+    description: The integration account map name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountMaps
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/maps/{{map_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_account_maps_create_or_update
+  name: IntegrationAccountMaps_CreateOrUpdate
+  description: Creates or updates an integration account map.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: map_name
+    type: text
+    description: The integration account map name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountMaps
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/maps/{{map_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_account_maps_delete
+  name: IntegrationAccountMaps_Delete
+  description: Deletes an integration account map.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: map_name
+    type: text
+    description: The integration account map name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountMaps
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/maps/{{map_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_account_maps_list_content_callback_url
+  name: IntegrationAccountMaps_ListContentCallbackUrl
+  description: Get the content callback url.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: map_name
+    type: text
+    description: The integration account map name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: keyType, notAfter."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountMaps
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/maps/{{map_name}}/listContentCallbackUrl
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_account_partners_list
+  name: IntegrationAccountPartners_List
+  description: Gets a list of integration account partners.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountPartners
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/partners
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: integration_account_partners_get
+  name: IntegrationAccountPartners_Get
+  description: Gets an integration account partner.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: partner_name
+    type: text
+    description: The integration account partner name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountPartners
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/partners/{{partner_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_account_partners_create_or_update
+  name: IntegrationAccountPartners_CreateOrUpdate
+  description: Creates or updates an integration account partner.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: partner_name
+    type: text
+    description: The integration account partner name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountPartners
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/partners/{{partner_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_account_partners_delete
+  name: IntegrationAccountPartners_Delete
+  description: Deletes an integration account partner.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: partner_name
+    type: text
+    description: The integration account partner name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountPartners
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/partners/{{partner_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_account_partners_list_content_callback_url
+  name: IntegrationAccountPartners_ListContentCallbackUrl
+  description: Get the content callback url.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: partner_name
+    type: text
+    description: The integration account partner name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: keyType, notAfter."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountPartners
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/partners/{{partner_name}}/listContentCallbackUrl
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_accounts_regenerate_access_key
+  name: IntegrationAccounts_RegenerateAccessKey
+  description: Regenerates the integration account access key.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: keyType."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccounts
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/regenerateAccessKey
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_account_schemas_list
+  name: IntegrationAccountSchemas_List
+  description: Gets a list of integration account schemas.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountSchemas
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/schemas
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: integration_account_schemas_get
+  name: IntegrationAccountSchemas_Get
+  description: Gets an integration account schema.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: schema_name
+    type: text
+    description: The integration account schema name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountSchemas
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/schemas/{{schema_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_account_schemas_create_or_update
+  name: IntegrationAccountSchemas_CreateOrUpdate
+  description: Creates or updates an integration account schema.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: schema_name
+    type: text
+    description: The integration account schema name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountSchemas
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/schemas/{{schema_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_account_schemas_delete
+  name: IntegrationAccountSchemas_Delete
+  description: Deletes an integration account schema.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: schema_name
+    type: text
+    description: The integration account schema name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountSchemas
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/schemas/{{schema_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_account_schemas_list_content_callback_url
+  name: IntegrationAccountSchemas_ListContentCallbackUrl
+  description: Get the content callback url.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: schema_name
+    type: text
+    description: The integration account schema name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: keyType, notAfter."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountSchemas
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/schemas/{{schema_name}}/listContentCallbackUrl
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_account_sessions_list
+  name: IntegrationAccountSessions_List
+  description: Gets a list of integration account sessions.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountSessions
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/sessions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: integration_account_sessions_get
+  name: IntegrationAccountSessions_Get
+  description: Gets an integration account session.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: session_name
+    type: text
+    description: The integration account session name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountSessions
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/sessions/{{session_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_account_sessions_create_or_update
+  name: IntegrationAccountSessions_CreateOrUpdate
+  description: Creates or updates an integration account session.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: session_name
+    type: text
+    description: The integration account session name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountSessions
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/sessions/{{session_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_account_sessions_delete
+  name: IntegrationAccountSessions_Delete
+  description: Deletes an integration account session.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: integration_account_name
+    type: text
+    description: The integration account name.
+  - name: session_name
+    type: text
+    description: The integration account session name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationAccountSessions
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/integrationAccounts/{{integration_account_name}}/sessions/{{session_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workflows_validate_by_location
+  name: Workflows_ValidateByLocation
+  description: Validates the workflow definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: location
+    type: text
+    description: The workflow location.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/Workflows
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/locations/{{location}}/workflows/{{workflow_name}}/validate
+    query:
+      api-version: "{{api_version}}"
+- key: workflows_list_by_resource_group
+  name: Workflows_ListByResourceGroup
+  description: Gets a list of workflows by resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/Workflows
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workflows_get
+  name: Workflows_Get
+  description: Gets a workflow.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/Workflows
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workflows_create_or_update
+  name: Workflows_CreateOrUpdate
+  description: Creates or updates a workflow.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/Workflows
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workflows_update
+  name: Workflows_Update
+  description: Updates a workflow.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/Workflows
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workflows_delete
+  name: Workflows_Delete
+  description: Deletes a workflow.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/Workflows
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workflows_disable
+  name: Workflows_Disable
+  description: Disables a workflow.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/Workflows
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/disable
+    query:
+      api-version: "{{api_version}}"
+- key: workflows_enable
+  name: Workflows_Enable
+  description: Enables a workflow.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/Workflows
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/enable
+    query:
+      api-version: "{{api_version}}"
+- key: workflows_generate_upgraded_definition
+  name: Workflows_GenerateUpgradedDefinition
+  description: Generates the upgraded definition for a workflow.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: targetSchemaVersion."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/Workflows
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/generateUpgradedDefinition
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workflows_list_callback_url
+  name: Workflows_ListCallbackUrl
+  description: Get the workflow callback Url.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: keyType, notAfter."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/Workflows
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/listCallbackUrl
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workflows_list_swagger
+  name: Workflows_ListSwagger
+  description: Gets an OpenAPI definition for the workflow.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/Workflows
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/listSwagger
+    query:
+      api-version: "{{api_version}}"
+- key: workflows_move
+  name: Workflows_Move
+  description: Moves an existing workflow.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/Workflows
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/move
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workflows_regenerate_access_key
+  name: Workflows_RegenerateAccessKey
+  description: Regenerates the callback URL access key for request triggers.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: keyType."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/Workflows
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/regenerateAccessKey
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workflow_runs_list
+  name: WorkflowRuns_List
+  description: Gets a list of workflow runs.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowRuns
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/runs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workflow_runs_get
+  name: WorkflowRuns_Get
+  description: Gets a workflow run.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: run_name
+    type: text
+    description: The workflow run name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowRuns
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/runs/{{run_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workflow_run_actions_list
+  name: WorkflowRunActions_List
+  description: Gets a list of workflow run actions.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: run_name
+    type: text
+    description: The workflow run name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowRunActions
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/runs/{{run_name}}/actions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workflow_run_actions_get
+  name: WorkflowRunActions_Get
+  description: Gets a workflow run action.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: run_name
+    type: text
+    description: The workflow run name.
+  - name: action_name
+    type: text
+    description: The workflow action name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowRunActions
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/runs/{{run_name}}/actions/{{action_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workflow_run_actions_list_expression_traces
+  name: WorkflowRunActions_ListExpressionTraces
+  description: Lists a workflow run expression trace.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: run_name
+    type: text
+    description: The workflow run name.
+  - name: action_name
+    type: text
+    description: The workflow action name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowRunActions
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/runs/{{run_name}}/actions/{{action_name}}/listExpressionTraces
+    query:
+      api-version: "{{api_version}}"
+- key: workflow_run_action_repetitions_list
+  name: WorkflowRunActionRepetitions_List
+  description: Get all of a workflow run action repetitions.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: run_name
+    type: text
+    description: The workflow run name.
+  - name: action_name
+    type: text
+    description: The workflow action name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowRunActions
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/runs/{{run_name}}/actions/{{action_name}}/repetitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workflow_run_action_repetitions_get
+  name: WorkflowRunActionRepetitions_Get
+  description: Get a workflow run action repetition.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: run_name
+    type: text
+    description: The workflow run name.
+  - name: action_name
+    type: text
+    description: The workflow action name.
+  - name: repetition_name
+    type: text
+    description: The workflow repetition.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowRunActions
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/runs/{{run_name}}/actions/{{action_name}}/repetitions/{{repetition_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workflow_run_action_repetitions_list_expression_traces
+  name: WorkflowRunActionRepetitions_ListExpressionTraces
+  description: Lists a workflow run expression trace.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: run_name
+    type: text
+    description: The workflow run name.
+  - name: action_name
+    type: text
+    description: The workflow action name.
+  - name: repetition_name
+    type: text
+    description: The workflow repetition.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowRunActions
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/runs/{{run_name}}/actions/{{action_name}}/repetitions/{{repetition_name}}/listExpressionTraces
+    query:
+      api-version: "{{api_version}}"
+- key: workflow_run_action_repetitions_request_histories_list
+  name: WorkflowRunActionRepetitionsRequestHistories_List
+  description: List a workflow run repetition request history.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: run_name
+    type: text
+    description: The workflow run name.
+  - name: action_name
+    type: text
+    description: The workflow action name.
+  - name: repetition_name
+    type: text
+    description: The workflow repetition.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowRunActions
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/runs/{{run_name}}/actions/{{action_name}}/repetitions/{{repetition_name}}/requestHistories
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workflow_run_action_repetitions_request_histories_get
+  name: WorkflowRunActionRepetitionsRequestHistories_Get
+  description: Gets a workflow run repetition request history.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: run_name
+    type: text
+    description: The workflow run name.
+  - name: action_name
+    type: text
+    description: The workflow action name.
+  - name: repetition_name
+    type: text
+    description: The workflow repetition.
+  - name: request_history_name
+    type: text
+    description: The request history name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowRunActions
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/runs/{{run_name}}/actions/{{action_name}}/repetitions/{{repetition_name}}/requestHistories/{{request_history_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workflow_run_action_request_histories_list
+  name: WorkflowRunActionRequestHistories_List
+  description: List a workflow run request history.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: run_name
+    type: text
+    description: The workflow run name.
+  - name: action_name
+    type: text
+    description: The workflow action name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowRunActions
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/runs/{{run_name}}/actions/{{action_name}}/requestHistories
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workflow_run_action_request_histories_get
+  name: WorkflowRunActionRequestHistories_Get
+  description: Gets a workflow run request history.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: run_name
+    type: text
+    description: The workflow run name.
+  - name: action_name
+    type: text
+    description: The workflow action name.
+  - name: request_history_name
+    type: text
+    description: The request history name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowRunActions
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/runs/{{run_name}}/actions/{{action_name}}/requestHistories/{{request_history_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workflow_run_action_scope_repetitions_list
+  name: WorkflowRunActionScopeRepetitions_List
+  description: List the workflow run action scoped repetitions.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: run_name
+    type: text
+    description: The workflow run name.
+  - name: action_name
+    type: text
+    description: The workflow action name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowRunActions
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/runs/{{run_name}}/actions/{{action_name}}/scopeRepetitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workflow_run_action_scope_repetitions_get
+  name: WorkflowRunActionScopeRepetitions_Get
+  description: Get a workflow run action scoped repetition.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: run_name
+    type: text
+    description: The workflow run name.
+  - name: action_name
+    type: text
+    description: The workflow action name.
+  - name: repetition_name
+    type: text
+    description: The workflow repetition.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowRunActions
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/runs/{{run_name}}/actions/{{action_name}}/scopeRepetitions/{{repetition_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workflow_runs_cancel
+  name: WorkflowRuns_Cancel
+  description: Cancels a workflow run.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: run_name
+    type: text
+    description: The workflow run name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowRuns
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/runs/{{run_name}}/cancel
+    query:
+      api-version: "{{api_version}}"
+- key: workflow_run_operations_get
+  name: WorkflowRunOperations_Get
+  description: Gets an operation for a run.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: run_name
+    type: text
+    description: The workflow run name.
+  - name: operation_id
+    type: text
+    description: The workflow operation id.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowRunOperations
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/runs/{{run_name}}/operations/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: workflow_triggers_list
+  name: WorkflowTriggers_List
+  description: Gets a list of workflow triggers.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowTriggers
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/triggers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workflow_triggers_get
+  name: WorkflowTriggers_Get
+  description: Gets a workflow trigger.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: trigger_name
+    type: text
+    description: The workflow trigger name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowTriggers
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/triggers/{{trigger_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workflow_trigger_histories_list
+  name: WorkflowTriggerHistories_List
+  description: Gets a list of workflow trigger histories.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: trigger_name
+    type: text
+    description: The workflow trigger name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowTriggerHistories
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/triggers/{{trigger_name}}/histories
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workflow_trigger_histories_get
+  name: WorkflowTriggerHistories_Get
+  description: Gets a workflow trigger history.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: trigger_name
+    type: text
+    description: The workflow trigger name.
+  - name: history_name
+    type: text
+    description: >-
+      The workflow trigger history name. Corresponds to the run name for triggers
+      that resulted in a run.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowTriggerHistories
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/triggers/{{trigger_name}}/histories/{{history_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: workflow_trigger_histories_resubmit
+  name: WorkflowTriggerHistories_Resubmit
+  description: Resubmits a workflow run based on the trigger history.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: trigger_name
+    type: text
+    description: The workflow trigger name.
+  - name: history_name
+    type: text
+    description: >-
+      The workflow trigger history name. Corresponds to the run name for triggers
+      that resulted in a run.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowTriggerHistories
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/triggers/{{trigger_name}}/histories/{{history_name}}/resubmit
+    query:
+      api-version: "{{api_version}}"
+- key: workflow_triggers_list_callback_url
+  name: WorkflowTriggers_ListCallbackUrl
+  description: Get the callback URL for a workflow trigger.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: trigger_name
+    type: text
+    description: The workflow trigger name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowTriggers
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/triggers/{{trigger_name}}/listCallbackUrl
+    query:
+      api-version: "{{api_version}}"
+- key: workflow_triggers_reset
+  name: WorkflowTriggers_Reset
+  description: Resets a workflow trigger.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: trigger_name
+    type: text
+    description: The workflow trigger name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowTriggers
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/triggers/{{trigger_name}}/reset
+    query:
+      api-version: "{{api_version}}"
+- key: workflow_triggers_run
+  name: WorkflowTriggers_Run
+  description: Runs a workflow trigger.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: trigger_name
+    type: text
+    description: The workflow trigger name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowTriggers
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/triggers/{{trigger_name}}/run
+    query:
+      api-version: "{{api_version}}"
+- key: workflow_triggers_get_schema_json
+  name: WorkflowTriggers_GetSchemaJson
+  description: Get the trigger schema as JSON.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: trigger_name
+    type: text
+    description: The workflow trigger name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowTriggers
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/triggers/{{trigger_name}}/schemas/json
+    query:
+      api-version: "{{api_version}}"
+- key: workflow_triggers_set_state
+  name: WorkflowTriggers_SetState
+  description: Sets the state of a workflow trigger.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: trigger_name
+    type: text
+    description: The workflow trigger name.
+  - name: source
+    type: json
+    description: The workflow trigger.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowTriggers
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/triggers/{{trigger_name}}/setState
+    query:
+      api-version: "{{api_version}}"
+    body:
+      source: "{{source}}"
+- key: workflows_validate_by_resource_group
+  name: Workflows_ValidateByResourceGroup
+  description: Validates the workflow.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/Workflows
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/validate
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: workflow_versions_list
+  name: WorkflowVersions_List
+  description: Gets a list of workflow versions.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowVersions
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/versions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: workflow_versions_get
+  name: WorkflowVersions_Get
+  description: Gets a workflow version.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: version_id
+    type: text
+    description: The workflow versionId.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowVersions
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/versions/{{version_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: workflow_version_triggers_list_callback_url
+  name: WorkflowVersionTriggers_ListCallbackUrl
+  description: Get the callback url for a trigger of a workflow version.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group_name
+    type: text
+    description: The resource group name.
+  - name: workflow_name
+    type: text
+    description: The workflow name.
+  - name: version_id
+    type: text
+    description: The workflow versionId.
+  - name: trigger_name
+    type: text
+    description: The workflow trigger name.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: keyType, notAfter."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/WorkflowTriggers
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Logic/workflows/{{workflow_name}}/versions/{{version_id}}/triggers/{{trigger_name}}/listCallbackUrl
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_service_environments_list_by_resource_group
+  name: IntegrationServiceEnvironments_ListByResourceGroup
+  description: Gets a list of integration service environments by resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group
+    type: text
+    description: The resource group.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationServiceEnvironments
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Logic/integrationServiceEnvironments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: integration_service_environments_get
+  name: IntegrationServiceEnvironments_Get
+  description: Gets an integration service environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group
+    type: text
+    description: The resource group.
+  - name: integration_service_environment_name
+    type: text
+    description: The integration service environment name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationServiceEnvironments
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Logic/integrationServiceEnvironments/{{integration_service_environment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_service_environments_create_or_update
+  name: IntegrationServiceEnvironments_CreateOrUpdate
+  description: Creates or updates an integration service environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group
+    type: text
+    description: The resource group.
+  - name: integration_service_environment_name
+    type: text
+    description: The integration service environment name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationServiceEnvironments
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Logic/integrationServiceEnvironments/{{integration_service_environment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_service_environments_update
+  name: IntegrationServiceEnvironments_Update
+  description: Updates an integration service environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group
+    type: text
+    description: The resource group.
+  - name: integration_service_environment_name
+    type: text
+    description: The integration service environment name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationServiceEnvironments
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Logic/integrationServiceEnvironments/{{integration_service_environment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: integration_service_environments_delete
+  name: IntegrationServiceEnvironments_Delete
+  description: Deletes an integration service environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group
+    type: text
+    description: The resource group.
+  - name: integration_service_environment_name
+    type: text
+    description: The integration service environment name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/IntegrationServiceEnvironments
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Logic/integrationServiceEnvironments/{{integration_service_environment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_service_environment_network_health_get
+  name: IntegrationServiceEnvironmentNetworkHealth_Get
+  description: Gets the integration service environment network health.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group
+    type: text
+    description: The resource group.
+  - name: integration_service_environment_name
+    type: text
+    description: The integration service environment name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/integrationServiceEnvironmentNetworkHealth
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Logic/integrationServiceEnvironments/{{integration_service_environment_name}}/health/network
+    query:
+      api-version: "{{api_version}}"
+- key: integration_service_environment_managed_apis_list
+  name: IntegrationServiceEnvironmentManagedApis_List
+  description: Gets the integration service environment managed Apis.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group
+    type: text
+    description: The resource group.
+  - name: integration_service_environment_name
+    type: text
+    description: The integration service environment name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/integrationServiceEnvironmentManagedApis
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Logic/integrationServiceEnvironments/{{integration_service_environment_name}}/managedApis
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: integration_service_environment_managed_apis_get
+  name: IntegrationServiceEnvironmentManagedApis_Get
+  description: Gets the integration service environment managed Api.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group
+    type: text
+    description: The resource group name.
+  - name: integration_service_environment_name
+    type: text
+    description: The integration service environment name.
+  - name: api_name
+    type: text
+    description: The api name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/integrationServiceEnvironmentManagedApi
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Logic/integrationServiceEnvironments/{{integration_service_environment_name}}/managedApis/{{api_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_service_environment_managed_apis_put
+  name: IntegrationServiceEnvironmentManagedApis_Put
+  description: Puts the integration service environment managed Api.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group
+    type: text
+    description: The resource group name.
+  - name: integration_service_environment_name
+    type: text
+    description: The integration service environment name.
+  - name: api_name
+    type: text
+    description: The api name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/integrationServiceEnvironmentManagedApi
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Logic/integrationServiceEnvironments/{{integration_service_environment_name}}/managedApis/{{api_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_service_environment_managed_apis_delete
+  name: IntegrationServiceEnvironmentManagedApis_Delete
+  description: Deletes the integration service environment managed Api.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group
+    type: text
+    description: The resource group.
+  - name: integration_service_environment_name
+    type: text
+    description: The integration service environment name.
+  - name: api_name
+    type: text
+    description: The api name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/integrationServiceEnvironmentManagedApi
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Logic/integrationServiceEnvironments/{{integration_service_environment_name}}/managedApis/{{api_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: integration_service_environment_managed_api_operations_list
+  name: IntegrationServiceEnvironmentManagedApiOperations_List
+  description: Gets the managed Api operations.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group
+    type: text
+    description: The resource group.
+  - name: integration_service_environment_name
+    type: text
+    description: The integration service environment name.
+  - name: api_name
+    type: text
+    description: The api name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/integrationServiceEnvironmentManagedApis
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Logic/integrationServiceEnvironments/{{integration_service_environment_name}}/managedApis/{{api_name}}/apiOperations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: integration_service_environments_restart
+  name: IntegrationServiceEnvironments_Restart
+  description: Restarts an integration service environment.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group
+    type: text
+    description: The resource group.
+  - name: integration_service_environment_name
+    type: text
+    description: The integration service environment name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/integrationServiceEnvironmentRestart
+  connector: azure_com_logic
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Logic/integrationServiceEnvironments/{{integration_service_environment_name}}/restart
+    query:
+      api-version: "{{api_version}}"
+- key: integration_service_environment_skus_list
+  name: IntegrationServiceEnvironmentSkus_List
+  description: Gets a list of integration service environment Skus.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription id.
+  - name: resource_group
+    type: text
+    description: The resource group.
+  - name: integration_service_environment_name
+    type: text
+    description: The integration service environment name.
+  - name: api_version
+    type: text
+    description: The API version.
+  folder: LogicManagementClient/integrationServiceEnvironmentSkus
+  connector: azure_com_logic
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group}}/providers/Microsoft.Logic/integrationServiceEnvironments/{{integration_service_environment_name}}/skus
+    query:
+      api-version: "{{api_version}}"
+  records: /value

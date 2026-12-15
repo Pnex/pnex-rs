@@ -1,0 +1,923 @@
+key: azure_com_hybriddatamanager_hybriddata
+name: azure.com:hybriddatamanager-hybriddata
+version: "0.1.0"
+connectors:
+- name: azure_com_hybriddatamanager_hybriddata
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: This method gets all the operations.
+  params:
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/Operations
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.HybridData/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: data_managers_list
+  name: DataManagers_List
+  description: Lists all the data manager resources available under the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/DataManagers
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.HybridData/dataManagers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: data_managers_list_by_resource_group
+  name: DataManagers_ListByResourceGroup
+  description: Lists all the data manager resources available under the given resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/DataManagers
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: data_managers_get
+  name: DataManagers_Get
+  description: Gets information about the specified data manager resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/DataManagers
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: data_managers_create
+  name: DataManagers_Create
+  description: >-
+    Creates a new data manager resource with the specified parameters. Existing
+    resources cannot be updated with this API and should instead be updated with the
+    Update data manager resource API.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: etag, id, name, sku, tags, type."
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/DataManagers
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: data_managers_update
+  name: DataManagers_Update
+  description: Updates the properties of an existing data manager resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: body
+    type: json
+    description: "JSON body. Optional: sku, tags."
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/DataManagers
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: data_managers_delete
+  name: DataManagers_Delete
+  description: Deletes a data manager resource in Microsoft Azure.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/DataManagers
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: data_services_list_by_data_manager
+  name: DataServices_ListByDataManager
+  description: This method gets all the data services.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/DataServices
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}/dataServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: data_services_get
+  name: DataServices_Get
+  description: Gets the data service that match the data service name given.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: data_service_name
+    type: text
+    description: The name of the data service that is being queried.
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/DataServices
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}/dataServices/{{data_service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_definitions_list_by_data_service
+  name: JobDefinitions_ListByDataService
+  description: This method gets all the job definitions of the given data service name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: data_service_name
+    type: text
+    description: The data service type of interest.
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/JobDefinitions
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}/dataServices/{{data_service_name}}/jobDefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: job_definitions_get
+  name: JobDefinitions_Get
+  description: This method gets job definition object by name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: data_service_name
+    type: text
+    description: The data service name of the job definition
+  - name: job_definition_name
+    type: text
+    description: The job definition name that is being queried.
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/JobDefinitions
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}/dataServices/{{data_service_name}}/jobDefinitions/{{job_definition_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_definitions_create_or_update
+  name: JobDefinitions_CreateOrUpdate
+  description: Creates or updates a job definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: data_service_name
+    type: text
+    description: The data service type of the job definition.
+  - name: job_definition_name
+    type: text
+    description: The job definition name to be created or updated.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/JobDefinitions
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}/dataServices/{{data_service_name}}/jobDefinitions/{{job_definition_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: job_definitions_delete
+  name: JobDefinitions_Delete
+  description: This method deletes the given job definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: data_service_name
+    type: text
+    description: The data service type of the job definition.
+  - name: job_definition_name
+    type: text
+    description: The job definition name to be deleted.
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/JobDefinitions
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}/dataServices/{{data_service_name}}/jobDefinitions/{{job_definition_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: jobs_list_by_job_definition
+  name: Jobs_ListByJobDefinition
+  description: This method gets all the jobs of a given job definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: data_service_name
+    type: text
+    description: The name of the data service of the job definition.
+  - name: job_definition_name
+    type: text
+    description: The name of the job definition for which jobs are needed.
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/Jobs
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}/dataServices/{{data_service_name}}/jobDefinitions/{{job_definition_name}}/jobs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: jobs_get
+  name: Jobs_Get
+  description: This method gets a data manager job given the jobId.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: data_service_name
+    type: text
+    description: The name of the data service of the job definition.
+  - name: job_definition_name
+    type: text
+    description: The name of the job definition of the job.
+  - name: job_id
+    type: text
+    description: The job id of the job queried.
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/Jobs
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}/dataServices/{{data_service_name}}/jobDefinitions/{{job_definition_name}}/jobs/{{job_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: jobs_cancel
+  name: Jobs_Cancel
+  description: Cancels the given job.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: data_service_name
+    type: text
+    description: The name of the data service of the job definition.
+  - name: job_definition_name
+    type: text
+    description: The name of the job definition of the job.
+  - name: job_id
+    type: text
+    description: The job id of the job queried.
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/Jobs
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}/dataServices/{{data_service_name}}/jobDefinitions/{{job_definition_name}}/jobs/{{job_id}}/cancel
+    query:
+      api-version: "{{api_version}}"
+- key: jobs_resume
+  name: Jobs_Resume
+  description: Resumes the given job.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: data_service_name
+    type: text
+    description: The name of the data service of the job definition.
+  - name: job_definition_name
+    type: text
+    description: The name of the job definition of the job.
+  - name: job_id
+    type: text
+    description: The job id of the job queried.
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/Jobs
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}/dataServices/{{data_service_name}}/jobDefinitions/{{job_definition_name}}/jobs/{{job_id}}/resume
+    query:
+      api-version: "{{api_version}}"
+- key: job_definitions_run
+  name: JobDefinitions_Run
+  description: This method runs a job instance of the given job definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: data_service_name
+    type: text
+    description: The data service type of the job definition.
+  - name: job_definition_name
+    type: text
+    description: Name of the job definition.
+  - name: body
+    type: json
+    description: "JSON body. Optional: customerSecrets, dataServiceInput, userConfirmation."
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/JobDefinitions
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}/dataServices/{{data_service_name}}/jobDefinitions/{{job_definition_name}}/run
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: jobs_list_by_data_service
+  name: Jobs_ListByDataService
+  description: This method gets all the jobs of a data service type in a given resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: data_service_name
+    type: text
+    description: The name of the data service of interest.
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/Jobs
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}/dataServices/{{data_service_name}}/jobs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: data_store_types_list_by_data_manager
+  name: DataStoreTypes_ListByDataManager
+  description: Gets all the data store/repository types that the resource supports.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/DataStoreTypes
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}/dataStoreTypes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: data_store_types_get
+  name: DataStoreTypes_Get
+  description: Gets the data store/repository type given its name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: data_store_type_name
+    type: text
+    description: The data store/repository type name for which details are needed.
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/DataStoreTypes
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}/dataStoreTypes/{{data_store_type_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: data_stores_list_by_data_manager
+  name: DataStores_ListByDataManager
+  description: Gets all the data stores/repositories in the given resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/DataStores
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}/dataStores
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: data_stores_get
+  name: DataStores_Get
+  description: This method gets the data store/repository by name.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: data_store_name
+    type: text
+    description: The data store/repository name queried.
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/DataStores
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}/dataStores/{{data_store_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: data_stores_create_or_update
+  name: DataStores_CreateOrUpdate
+  description: Creates or updates the data store/repository in the data manager.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: data_store_name
+    type: text
+    description: The data store/repository name to be created or updated.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, name, type."
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/DataStores
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}/dataStores/{{data_store_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: data_stores_delete
+  name: DataStores_Delete
+  description: This method deletes the given data store/repository.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: data_store_name
+    type: text
+    description: The data store/repository name to be deleted.
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/DataStores
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}/dataStores/{{data_store_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: job_definitions_list_by_data_manager
+  name: JobDefinitions_ListByDataManager
+  description: This method gets all the job definitions of the given data manager resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/JobDefinitions
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}/jobDefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: jobs_list_by_data_manager
+  name: Jobs_ListByDataManager
+  description: This method gets all the jobs at the data manager resource level.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/Jobs
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}/jobs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: public_keys_list_by_data_manager
+  name: PublicKeys_ListByDataManager
+  description: >-
+    This method gets the list view of public keys, however it will only have one
+    element.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/PublicKeys
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}/publicKeys
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: public_keys_get
+  name: PublicKeys_Get
+  description: This method gets the public keys.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Subscription Id
+  - name: resource_group_name
+    type: text
+    description: The Resource Group Name
+  - name: data_manager_name
+    type: text
+    description: >-
+      The name of the DataManager Resource within the specified resource group.
+      DataManager names must be between 3 and 24 characters in length and use any
+      alphanumeric and underscore only
+  - name: public_key_name
+    type: text
+    description: Name of the public key.
+  - name: api_version
+    type: text
+    description: The API Version
+  folder: HybridDataManagementClient/PublicKeys
+  connector: azure_com_hybriddatamanager_hybriddata
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HybridData/dataManagers/{{data_manager_name}}/publicKeys/{{public_key_name}}
+    query:
+      api-version: "{{api_version}}"

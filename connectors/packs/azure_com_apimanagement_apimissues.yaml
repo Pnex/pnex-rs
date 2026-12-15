@@ -1,0 +1,71 @@
+key: azure_com_apimanagement_apimissues
+name: azure.com:apimanagement-apimissues
+version: "0.1.0"
+connectors:
+- name: azure_com_apimanagement_apimissues
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: issue_list_by_service
+  name: Issue_ListByService
+  description: Lists a collection of issues in the specified service instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/Issue
+  connector: azure_com_apimanagement_apimissues
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/issues
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: issue_get
+  name: Issue_Get
+  description: Gets API Management issue details
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: issue_id
+    type: text
+    description: Issue identifier. Must be unique in the current API Management service instance.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/Issue
+  connector: azure_com_apimanagement_apimissues
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/issues/{{issue_id}}
+    query:
+      api-version: "{{api_version}}"

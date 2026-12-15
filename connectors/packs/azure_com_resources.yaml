@@ -1,0 +1,2016 @@
+key: azure_com_resources
+name: azure.com:resources
+version: "0.1.0"
+connectors:
+- name: azure_com_resources
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: providers_list_at_tenant_scope
+  name: Providers_ListAtTenantScope
+  description: Gets all resource providers for the tenant.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Providers
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: /providers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: deployments_list_at_management_group_scope
+  name: Deployments_ListAtManagementGroupScope
+  description: Get all the deployments for a management group.
+  params:
+  - name: group_id
+    type: text
+    description: The management group ID.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Management/managementGroups/{{group_id}}/providers/Microsoft.Resources/deployments/
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: deployments_get_at_management_group_scope
+  name: Deployments_GetAtManagementGroupScope
+  description: Gets a deployment.
+  params:
+  - name: group_id
+    type: text
+    description: The management group ID.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Management/managementGroups/{{group_id}}/providers/Microsoft.Resources/deployments/{{deployment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_create_or_update_at_management_group_scope
+  name: Deploys resources at management group scope.
+  description: >-
+    You can provide the template and parameters directly in the request or link to
+    JSON files.
+  params:
+  - name: group_id
+    type: text
+    description: The management group ID.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: location
+    type: text
+    description: The location to store the deployment data.
+  - name: properties
+    type: json
+    description: Deployment properties.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /providers/Microsoft.Management/managementGroups/{{group_id}}/providers/Microsoft.Resources/deployments/{{deployment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      location: "{{location}}"
+      properties: "{{properties}}"
+- key: deployments_delete_at_management_group_scope
+  name: Deletes a deployment from the deployment history.
+  description: >-
+    A template deployment that is currently running cannot be deleted. Deleting a
+    template deployment removes the associated deployment operations. This is an
+    asynchronous operation that returns a status of 202 until the template deployment is
+    successfully deleted. The Location response header contains the URI that is used
+    to obtain the status of the process. While the process is running, a call to the
+    URI in the Location header returns a status of 202. When the process finishes, the
+    URI in the Loc…
+  params:
+  - name: group_id
+    type: text
+    description: The management group ID.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /providers/Microsoft.Management/managementGroups/{{group_id}}/providers/Microsoft.Resources/deployments/{{deployment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_cancel_at_management_group_scope
+  name: Cancels a currently running template deployment.
+  description: >-
+    You can cancel a deployment only if the provisioningState is Accepted or
+    Running. After the deployment is canceled, the provisioningState is set to Canceled.
+    Canceling a template deployment stops the currently running template deployment and
+    leaves the resources partially deployed.
+  params:
+  - name: group_id
+    type: text
+    description: The management group ID.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.Management/managementGroups/{{group_id}}/providers/Microsoft.Resources/deployments/{{deployment_name}}/cancel
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_export_template_at_management_group_scope
+  name: Deployments_ExportTemplateAtManagementGroupScope
+  description: Exports the template used for specified deployment.
+  params:
+  - name: group_id
+    type: text
+    description: The management group ID.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.Management/managementGroups/{{group_id}}/providers/Microsoft.Resources/deployments/{{deployment_name}}/exportTemplate
+    query:
+      api-version: "{{api_version}}"
+- key: deployment_operations_list_at_management_group_scope
+  name: DeploymentOperations_ListAtManagementGroupScope
+  description: Gets all deployments operations for a deployment.
+  params:
+  - name: group_id
+    type: text
+    description: The management group ID.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/DeploymentOperations
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Management/managementGroups/{{group_id}}/providers/Microsoft.Resources/deployments/{{deployment_name}}/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: deployment_operations_get_at_management_group_scope
+  name: DeploymentOperations_GetAtManagementGroupScope
+  description: Gets a deployments operation.
+  params:
+  - name: group_id
+    type: text
+    description: The management group ID.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: operation_id
+    type: text
+    description: The ID of the operation to get.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/DeploymentOperations
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Management/managementGroups/{{group_id}}/providers/Microsoft.Resources/deployments/{{deployment_name}}/operations/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_validate_at_management_group_scope
+  name: Deployments_ValidateAtManagementGroupScope
+  description: >-
+    Validates whether the specified template is syntactically correct and will be
+    accepted by Azure Resource Manager..
+  params:
+  - name: group_id
+    type: text
+    description: The management group ID.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: location
+    type: text
+    description: The location to store the deployment data.
+  - name: properties
+    type: json
+    description: Deployment properties.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/Microsoft.Management/managementGroups/{{group_id}}/providers/Microsoft.Resources/deployments/{{deployment_name}}/validate
+    query:
+      api-version: "{{api_version}}"
+    body:
+      location: "{{location}}"
+      properties: "{{properties}}"
+- key: deployments_calculate_template_hash
+  name: Deployments_CalculateTemplateHash
+  description: Calculate the hash of the given template.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.Resources/calculateTemplateHash
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: deployments_list_at_tenant_scope
+  name: Deployments_ListAtTenantScope
+  description: Get all the deployments at the tenant scope.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Resources/deployments/
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: deployments_get_at_tenant_scope
+  name: Deployments_GetAtTenantScope
+  description: Gets a deployment.
+  params:
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Resources/deployments/{{deployment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_create_or_update_at_tenant_scope
+  name: Deploys resources at tenant scope.
+  description: >-
+    You can provide the template and parameters directly in the request or link to
+    JSON files.
+  params:
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: location
+    type: text
+    description: The location to store the deployment data.
+  - name: properties
+    type: json
+    description: Deployment properties.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /providers/Microsoft.Resources/deployments/{{deployment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body:
+      location: "{{location}}"
+      properties: "{{properties}}"
+- key: deployments_delete_at_tenant_scope
+  name: >-
+    Deletes a deployment from the deployment history.
+    (deployments_delete_at_tenant_scope)
+  description: >-
+    A template deployment that is currently running cannot be deleted. Deleting a
+    template deployment removes the associated deployment operations. This is an
+    asynchronous operation that returns a status of 202 until the template deployment is
+    successfully deleted. The Location response header contains the URI that is used
+    to obtain the status of the process. While the process is running, a call to the
+    URI in the Location header returns a status of 202. When the process finishes, the
+    URI in the Loc…
+  params:
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /providers/Microsoft.Resources/deployments/{{deployment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_cancel_at_tenant_scope
+  name: >-
+    Cancels a currently running template deployment.
+    (deployments_cancel_at_tenant_scope)
+  description: >-
+    You can cancel a deployment only if the provisioningState is Accepted or
+    Running. After the deployment is canceled, the provisioningState is set to Canceled.
+    Canceling a template deployment stops the currently running template deployment and
+    leaves the resources partially deployed.
+  params:
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.Resources/deployments/{{deployment_name}}/cancel
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_export_template_at_tenant_scope
+  name: Deployments_ExportTemplateAtTenantScope
+  description: Exports the template used for specified deployment.
+  params:
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.Resources/deployments/{{deployment_name}}/exportTemplate
+    query:
+      api-version: "{{api_version}}"
+- key: deployment_operations_list_at_tenant_scope
+  name: DeploymentOperations_ListAtTenantScope
+  description: Gets all deployments operations for a deployment.
+  params:
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/DeploymentOperations
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Resources/deployments/{{deployment_name}}/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: deployment_operations_get_at_tenant_scope
+  name: DeploymentOperations_GetAtTenantScope
+  description: Gets a deployments operation.
+  params:
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: operation_id
+    type: text
+    description: The ID of the operation to get.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/DeploymentOperations
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Resources/deployments/{{deployment_name}}/operations/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_validate_at_tenant_scope
+  name: Deployments_ValidateAtTenantScope
+  description: >-
+    Validates whether the specified template is syntactically correct and will be
+    accepted by Azure Resource Manager..
+  params:
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: location
+    type: text
+    description: The location to store the deployment data.
+  - name: properties
+    type: json
+    description: Deployment properties.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.Resources/deployments/{{deployment_name}}/validate
+    query:
+      api-version: "{{api_version}}"
+    body:
+      location: "{{location}}"
+      properties: "{{properties}}"
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available Microsoft.Resources REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Operations
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Resources/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: providers_get_at_tenant_scope
+  name: Providers_GetAtTenantScope
+  description: Gets the specified resource provider at the tenant level.
+  params:
+  - name: resource_provider_namespace
+    type: text
+    description: The namespace of the resource provider.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Providers
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: /providers/{{resource_provider_namespace}}
+    query:
+      api-version: "{{api_version}}"
+- key: providers_list
+  name: Providers_List
+  description: Gets all resource providers for a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Providers
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: deployments_list_at_subscription_scope
+  name: Deployments_ListAtSubscriptionScope
+  description: Get all the deployments for a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Resources/deployments/
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: deployments_get_at_subscription_scope
+  name: Deployments_GetAtSubscriptionScope
+  description: Gets a deployment.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Resources/deployments/{{deployment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_create_or_update_at_subscription_scope
+  name: Deploys resources at subscription scope.
+  description: >-
+    You can provide the template and parameters directly in the request or link to
+    JSON files.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: location."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Resources/deployments/{{deployment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: deployments_delete_at_subscription_scope
+  name: >-
+    Deletes a deployment from the deployment history.
+    (deployments_delete_at_subscription_scope)
+  description: >-
+    A template deployment that is currently running cannot be deleted. Deleting a
+    template deployment removes the associated deployment operations. This is an
+    asynchronous operation that returns a status of 202 until the template deployment is
+    successfully deleted. The Location response header contains the URI that is used
+    to obtain the status of the process. While the process is running, a call to the
+    URI in the Location header returns a status of 202. When the process finishes, the
+    URI in the Loc…
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Resources/deployments/{{deployment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_cancel_at_subscription_scope
+  name: >-
+    Cancels a currently running template deployment.
+    (deployments_cancel_at_subscription_scope)
+  description: >-
+    You can cancel a deployment only if the provisioningState is Accepted or
+    Running. After the deployment is canceled, the provisioningState is set to Canceled.
+    Canceling a template deployment stops the currently running template deployment and
+    leaves the resources partially deployed.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Resources/deployments/{{deployment_name}}/cancel
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_export_template_at_subscription_scope
+  name: Deployments_ExportTemplateAtSubscriptionScope
+  description: Exports the template used for specified deployment.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Resources/deployments/{{deployment_name}}/exportTemplate
+    query:
+      api-version: "{{api_version}}"
+- key: deployment_operations_list_at_subscription_scope
+  name: DeploymentOperations_ListAtSubscriptionScope
+  description: Gets all deployments operations for a deployment.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/DeploymentOperations
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Resources/deployments/{{deployment_name}}/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: deployment_operations_get_at_subscription_scope
+  name: DeploymentOperations_GetAtSubscriptionScope
+  description: Gets a deployments operation.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: operation_id
+    type: text
+    description: The ID of the operation to get.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/DeploymentOperations
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Resources/deployments/{{deployment_name}}/operations/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_validate_at_subscription_scope
+  name: Deployments_ValidateAtSubscriptionScope
+  description: >-
+    Validates whether the specified template is syntactically correct and will be
+    accepted by Azure Resource Manager..
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: location."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Resources/deployments/{{deployment_name}}/validate
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: deployments_what_if_at_subscription_scope
+  name: Deployments_WhatIfAtSubscriptionScope
+  description: >-
+    Returns changes that will be made by the deployment if executed at the scope of
+    the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: location."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Resources/deployments/{{deployment_name}}/whatIf
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: providers_get
+  name: Providers_Get
+  description: Gets the specified resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_provider_namespace
+    type: text
+    description: The namespace of the resource provider.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Providers
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/{{resource_provider_namespace}}
+    query:
+      api-version: "{{api_version}}"
+- key: providers_register
+  name: Providers_Register
+  description: Registers a subscription with a resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_provider_namespace
+    type: text
+    description: The namespace of the resource provider to register.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Providers
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/{{resource_provider_namespace}}/register
+    query:
+      api-version: "{{api_version}}"
+- key: providers_unregister
+  name: Providers_Unregister
+  description: Unregisters a subscription from a resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_provider_namespace
+    type: text
+    description: The namespace of the resource provider to unregister.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Providers
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/{{resource_provider_namespace}}/unregister
+    query:
+      api-version: "{{api_version}}"
+- key: resources_list_by_resource_group
+  name: Resources_ListByResourceGroup
+  description: Get all the resources for a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The resource group with the resources to get.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/ResourceGroups
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/resources
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: resources_move_resources
+  name: Moves resources from one resource group to another resource group.
+  description: >-
+    The resources to move must be in the same source resource group. The target
+    resource group may be in a different subscription. When moving resources, both the
+    source group and the target group are locked for the duration of the operation.
+    Write and delete operations are blocked on the groups until the move completes.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: source_resource_group_name
+    type: text
+    description: The name of the resource group containing the resources to move.
+  - name: body
+    type: json
+    description: "JSON body. Optional: resources, targetResourceGroup."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Resources
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{source_resource_group_name}}/moveResources
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: resources_validate_move_resources
+  name: >-
+    Validates whether resources can be moved from one resource group to another
+    resource group.
+  description: >-
+    This operation checks whether the specified resources can be moved to the
+    target. The resources to move must be in the same source resource group. The target
+    resource group may be in a different subscription. If validation succeeds, it
+    returns HTTP response code 204 (no content). If validation fails, it returns HTTP
+    response code 409 (Conflict) with an error message. Retrieve the URL in the Location
+    header value to check the result of the long-running operation.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: source_resource_group_name
+    type: text
+    description: The name of the resource group containing the resources to validate for move.
+  - name: body
+    type: json
+    description: "JSON body. Optional: resources, targetResourceGroup."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Resources
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{source_resource_group_name}}/validateMoveResources
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: resource_groups_list
+  name: ResourceGroups_List
+  description: Gets all the resource groups for a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/ResourceGroups
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/resourcegroups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: resource_groups_get
+  name: ResourceGroups_Get
+  description: Gets a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to get. The name is case insensitive.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/ResourceGroups
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: resource_groups_create_or_update
+  name: ResourceGroups_CreateOrUpdate
+  description: Creates or updates a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group to create or update. Can include alphanumeric,
+      underscore, parentheses, hyphen, period (except at end), and Unicode characters
+      that match the allowed characters.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, managedBy, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/ResourceGroups
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: resource_groups_update
+  name: Updates a resource group.
+  description: >-
+    Resource groups can be updated through a simple PATCH operation to a group
+    address. The format of the request is the same as that for creating a resource group.
+    If a field is unspecified, the current value is retained.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to update. The name is case insensitive.
+  - name: body
+    type: json
+    description: "JSON body. Optional: managedBy, name, properties, tags."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/ResourceGroups
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: resource_groups_delete
+  name: Deletes a resource group.
+  description: >-
+    When you delete a resource group, all of its resources are also deleted.
+    Deleting a resource group deletes all of its template deployments and currently stored
+    operations.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to delete. The name is case insensitive.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/ResourceGroups
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: deployment_operations_list
+  name: DeploymentOperations_List
+  description: Gets all deployments operations for a deployment.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/DeploymentOperations
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/deployments/{{deployment_name}}/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: deployment_operations_get
+  name: DeploymentOperations_Get
+  description: Gets a deployments operation.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: operation_id
+    type: text
+    description: The ID of the operation to get.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/DeploymentOperations
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/deployments/{{deployment_name}}/operations/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: resource_groups_export_template
+  name: ResourceGroups_ExportTemplate
+  description: Captures the specified resource group as a template.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: body
+    type: json
+    description: "JSON body. Optional: options, resources."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/ResourceGroups
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/exportTemplate
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: deployments_list_by_resource_group
+  name: Deployments_ListByResourceGroup
+  description: Get all the deployments for a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group with the deployments to get. The name is case
+      insensitive.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Resources/deployments/
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: deployments_get
+  name: Deployments_Get
+  description: Gets a deployment.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Resources/deployments/{{deployment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_create_or_update
+  name: Deploys resources to a resource group.
+  description: >-
+    You can provide the template and parameters directly in the request or link to
+    JSON files.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group to deploy the resources to. The name is case
+      insensitive. The resource group must already exist.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: location."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Resources/deployments/{{deployment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: deployments_delete
+  name: Deletes a deployment from the deployment history. (deployments_delete)
+  description: >-
+    A template deployment that is currently running cannot be deleted. Deleting a
+    template deployment removes the associated deployment operations. Deleting a
+    template deployment does not affect the state of the resource group. This is an
+    asynchronous operation that returns a status of 202 until the template deployment is
+    successfully deleted. The Location response header contains the URI that is used to
+    obtain the status of the process. While the process is running, a call to the
+    URI in the Locati…
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group with the deployment to delete. The name is case
+      insensitive.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Resources/deployments/{{deployment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_cancel
+  name: Cancels a currently running template deployment. (deployments_cancel)
+  description: >-
+    You can cancel a deployment only if the provisioningState is Accepted or
+    Running. After the deployment is canceled, the provisioningState is set to Canceled.
+    Canceling a template deployment stops the currently running template deployment and
+    leaves the resource group partially deployed.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Resources/deployments/{{deployment_name}}/cancel
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_export_template
+  name: Deployments_ExportTemplate
+  description: Exports the template used for specified deployment.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Resources/deployments/{{deployment_name}}/exportTemplate
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_validate
+  name: Deployments_Validate
+  description: >-
+    Validates whether the specified template is syntactically correct and will be
+    accepted by Azure Resource Manager..
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group the template will be deployed to. The name is
+      case insensitive.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: location."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Resources/deployments/{{deployment_name}}/validate
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: deployments_what_if
+  name: Deployments_WhatIf
+  description: >-
+    Returns changes that will be made by the deployment if executed at the scope of
+    the resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group the template will be deployed to. The name is
+      case insensitive.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: location."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Resources/deployments/{{deployment_name}}/whatIf
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: resources_get
+  name: Resources_Get
+  description: Gets a resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group containing the resource to get. The name is case
+      insensitive.
+  - name: resource_provider_namespace
+    type: text
+    description: The namespace of the resource provider.
+  - name: parent_resource_path
+    type: text
+    description: The parent resource identity.
+  - name: resource_type
+    type: text
+    description: The resource type of the resource.
+  - name: resource_name
+    type: text
+    description: The name of the resource to get.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Resources
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{resource_provider_namespace}}/{{parent_resource_path}}/{{resource_type}}/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: resources_create_or_update
+  name: Resources_CreateOrUpdate
+  description: Creates a resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group for the resource. The name is case insensitive.
+  - name: resource_provider_namespace
+    type: text
+    description: The namespace of the resource provider.
+  - name: parent_resource_path
+    type: text
+    description: The parent resource identity.
+  - name: resource_type
+    type: text
+    description: The resource type of the resource to create.
+  - name: resource_name
+    type: text
+    description: The name of the resource to create.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, identity, kind, location, managedBy, name, plan, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Resources
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{resource_provider_namespace}}/{{parent_resource_path}}/{{resource_type}}/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: resources_update
+  name: Resources_Update
+  description: Updates a resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group for the resource. The name is case insensitive.
+  - name: resource_provider_namespace
+    type: text
+    description: The namespace of the resource provider.
+  - name: parent_resource_path
+    type: text
+    description: The parent resource identity.
+  - name: resource_type
+    type: text
+    description: The resource type of the resource to update.
+  - name: resource_name
+    type: text
+    description: The name of the resource to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, identity, kind, location, managedBy, name, plan, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Resources
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{resource_provider_namespace}}/{{parent_resource_path}}/{{resource_type}}/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: resources_delete
+  name: Resources_Delete
+  description: Deletes a resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource to delete. The name
+      is case insensitive.
+  - name: resource_provider_namespace
+    type: text
+    description: The namespace of the resource provider.
+  - name: parent_resource_path
+    type: text
+    description: The parent resource identity.
+  - name: resource_type
+    type: text
+    description: The resource type.
+  - name: resource_name
+    type: text
+    description: The name of the resource to delete.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Resources
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{resource_provider_namespace}}/{{parent_resource_path}}/{{resource_type}}/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: resources_list
+  name: Resources_List
+  description: Get all the resources in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Resources
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/resources
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: tags_list
+  name: Tags_List
+  description: >-
+    Gets the names and values of all resource tags that are defined in a
+    subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Tags
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/tagNames
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: tags_create_or_update
+  name: Creates a tag in the subscription.
+  description: >-
+    The tag name can have a maximum of 512 characters and is case insensitive. Tag
+    names created by Azure have prefixes of microsoft, azure, or windows. You cannot
+    create tags with one of these prefixes.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: tag_name
+    type: text
+    description: The name of the tag to create.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Tags
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /subscriptions/{{subscription_id}}/tagNames/{{tag_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: tags_delete
+  name: Deletes a tag from the subscription.
+  description: You must remove all values from a resource tag before you can delete it.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: tag_name
+    type: text
+    description: The name of the tag.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Tags
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /subscriptions/{{subscription_id}}/tagNames/{{tag_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: tags_create_or_update_value
+  name: Tags_CreateOrUpdateValue
+  description: Creates a tag value. The name of the tag must already exist.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: tag_name
+    type: text
+    description: The name of the tag.
+  - name: tag_value
+    type: text
+    description: The value of the tag to create.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Tags
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /subscriptions/{{subscription_id}}/tagNames/{{tag_name}}/tagValues/{{tag_value}}
+    query:
+      api-version: "{{api_version}}"
+- key: tags_delete_value
+  name: Tags_DeleteValue
+  description: Deletes a tag value.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: tag_name
+    type: text
+    description: The name of the tag.
+  - name: tag_value
+    type: text
+    description: The value of the tag to delete.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Tags
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /subscriptions/{{subscription_id}}/tagNames/{{tag_name}}/tagValues/{{tag_value}}
+    query:
+      api-version: "{{api_version}}"
+- key: resources_get_by_id
+  name: Resources_GetById
+  description: Gets a resource by ID.
+  params:
+  - name: resource_id
+    type: text
+    description: >-
+      The fully qualified ID of the resource, including the resource name and
+      resource type. Use the format,
+      /subscriptions/{guid}/resourceGroups/{resource-group-name}/{resource-provider-namespace}/{resource-type}/{resource-name}
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Resources
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: /{{resource_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: resources_create_or_update_by_id
+  name: Resources_CreateOrUpdateById
+  description: Create a resource by ID.
+  params:
+  - name: resource_id
+    type: text
+    description: >-
+      The fully qualified ID of the resource, including the resource name and
+      resource type. Use the format,
+      /subscriptions/{guid}/resourceGroups/{resource-group-name}/{resource-provider-namespace}/{resource-type}/{resource-name}
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, identity, kind, location, managedBy, name, plan, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Resources
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{resource_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: resources_update_by_id
+  name: Resources_UpdateById
+  description: Updates a resource by ID.
+  params:
+  - name: resource_id
+    type: text
+    description: >-
+      The fully qualified ID of the resource, including the resource name and
+      resource type. Use the format,
+      /subscriptions/{guid}/resourceGroups/{resource-group-name}/{resource-provider-namespace}/{resource-type}/{resource-name}
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, identity, kind, location, managedBy, name, plan, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Resources
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{resource_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: resources_delete_by_id
+  name: Resources_DeleteById
+  description: Deletes a resource by ID.
+  params:
+  - name: resource_id
+    type: text
+    description: >-
+      The fully qualified ID of the resource, including the resource name and
+      resource type. Use the format,
+      /subscriptions/{guid}/resourceGroups/{resource-group-name}/{resource-provider-namespace}/{resource-type}/{resource-name}
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Resources
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{resource_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_list_at_scope
+  name: Deployments_ListAtScope
+  description: Get all the deployments at the given scope.
+  params:
+  - name: scope
+    type: text
+    description: The scope of a deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Resources/deployments/
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: deployments_get_at_scope
+  name: Deployments_GetAtScope
+  description: Gets a deployment.
+  params:
+  - name: scope
+    type: text
+    description: The scope of a deployment.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Resources/deployments/{{deployment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_create_or_update_at_scope
+  name: Deploys resources at a given scope.
+  description: >-
+    You can provide the template and parameters directly in the request or link to
+    JSON files.
+  params:
+  - name: scope
+    type: text
+    description: The scope of a deployment.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: location."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{scope}}/providers/Microsoft.Resources/deployments/{{deployment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: deployments_delete_at_scope
+  name: Deletes a deployment from the deployment history. (deployments_delete_at_scope)
+  description: >-
+    A template deployment that is currently running cannot be deleted. Deleting a
+    template deployment removes the associated deployment operations. This is an
+    asynchronous operation that returns a status of 202 until the template deployment is
+    successfully deleted. The Location response header contains the URI that is used
+    to obtain the status of the process. While the process is running, a call to the
+    URI in the Location header returns a status of 202. When the process finishes, the
+    URI in the Loc…
+  params:
+  - name: scope
+    type: text
+    description: The scope of a deployment.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{scope}}/providers/Microsoft.Resources/deployments/{{deployment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_cancel_at_scope
+  name: Cancels a currently running template deployment. (deployments_cancel_at_scope)
+  description: >-
+    You can cancel a deployment only if the provisioningState is Accepted or
+    Running. After the deployment is canceled, the provisioningState is set to Canceled.
+    Canceling a template deployment stops the currently running template deployment and
+    leaves the resources partially deployed.
+  params:
+  - name: scope
+    type: text
+    description: The scope of a deployment.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{scope}}/providers/Microsoft.Resources/deployments/{{deployment_name}}/cancel
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_export_template_at_scope
+  name: Deployments_ExportTemplateAtScope
+  description: Exports the template used for specified deployment.
+  params:
+  - name: scope
+    type: text
+    description: The scope of a deployment.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /{{scope}}/providers/Microsoft.Resources/deployments/{{deployment_name}}/exportTemplate
+    query:
+      api-version: "{{api_version}}"
+- key: deployment_operations_list_at_scope
+  name: DeploymentOperations_ListAtScope
+  description: Gets all deployments operations for a deployment.
+  params:
+  - name: scope
+    type: text
+    description: The scope of a deployment.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/DeploymentOperations
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{scope}}/providers/Microsoft.Resources/deployments/{{deployment_name}}/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: deployment_operations_get_at_scope
+  name: DeploymentOperations_GetAtScope
+  description: Gets a deployments operation.
+  params:
+  - name: scope
+    type: text
+    description: The scope of a deployment.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: operation_id
+    type: text
+    description: The ID of the operation to get.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/DeploymentOperations
+  connector: azure_com_resources
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{scope}}/providers/Microsoft.Resources/deployments/{{deployment_name}}/operations/{{operation_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: deployments_validate_at_scope
+  name: Deployments_ValidateAtScope
+  description: >-
+    Validates whether the specified template is syntactically correct and will be
+    accepted by Azure Resource Manager..
+  params:
+  - name: scope
+    type: text
+    description: The scope of a deployment.
+  - name: deployment_name
+    type: text
+    description: The name of the deployment.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: location."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ResourceManagementClient/Deployments
+  connector: azure_com_resources
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /{{scope}}/providers/Microsoft.Resources/deployments/{{deployment_name}}/validate
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

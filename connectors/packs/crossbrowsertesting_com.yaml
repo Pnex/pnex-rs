@@ -1,0 +1,145 @@
+key: crossbrowsertesting_com
+name: crossbrowsertesting.com
+version: "0.1.0"
+connectors:
+- name: crossbrowsertesting_com
+  kind: rest
+  host: crossbrowsertesting.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v3
+    auth: basic
+queries:
+- key: get_screenshots_target_screenshot_test_id_target_version_id_comp
+  name: Compare Screenshot Test Versions
+  description: >-
+    Get comparison results for all browsers in target screenshot test against the
+    same browser in the base screenshot test. This is a good method for regression
+    testing. For example, you've run a screenshot test against a set of browsers that is
+    "good". Then, after some changes, you run a new screenshot test against the same
+    set of browsers. This method will compare each of the same browsers against each
+    other. For example, IE9 will be compared to IE9 from an earlier test. This is a
+    many-to-many co…
+  params:
+  - name: target_screenshot_test_id
+    type: integer
+    description: test id of the target Screenshot Test
+  - name: target_version_id
+    type: integer
+    description: version id of the target Screenshot Test
+  - name: base_version_id
+    type: integer
+    description: version id of the base Screenshot Test
+  - name: format
+    type: text
+    optional: true
+    description: The format of the returned data. Possible values are "json" or "jsonp".
+  - name: callback
+    type: text
+    optional: true
+    description: Name of callback method for JSONP requests.
+  - name: tolerance
+    type: number
+    optional: true
+    description: >-
+      Used as the basis for detecting box model differences in element positioning
+      and dimensions that should be flagged and reported back to the comparison results.
+      The default is 30px which is a good basis for finding notable layout differences.
+  folder: Crossbrowsertesting.com Screenshot Comparisons API
+  connector: crossbrowsertesting_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /screenshots/{{target_screenshot_test_id}}/{{target_version_id}}/comparison/parallel/{{base_version_id}}
+    query:
+      callback: "{{callback}}"
+      format: "{{format}}"
+      tolerance: "{{tolerance}}"
+- key: get_screenshots_target_screenshot_test_id_target_version_id_co_2
+  name: Compare Full Screenshot Test
+  description: >-
+    Get comparison results for all browsers in target screenshot test against a
+    base screenshot result. The base result can be from the same test or from another
+    test run at an earlier time. This is a one-to-many comparison.
+  params:
+  - name: target_screenshot_test_id
+    type: integer
+    description: test id of the target Screenshot Test
+  - name: target_version_id
+    type: integer
+    description: version id of the target Screenshot Test
+  - name: base_result_id
+    type: integer
+    description: result id of the base Screenshot Test
+  - name: format
+    type: text
+    optional: true
+    description: The format of the returned data. Possible values are "json" or "jsonp".
+  - name: callback
+    type: text
+    optional: true
+    description: Name of callback method for JSONP requests.
+  - name: tolerance
+    type: number
+    optional: true
+    description: >-
+      Used as the basis for detecting box model differences in element positioning
+      and dimensions that should be flagged and reported back to the comparison results.
+      The default is 30px which is a good basis for finding notable layout differences.
+  folder: Crossbrowsertesting.com Screenshot Comparisons API
+  connector: crossbrowsertesting_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /screenshots/{{target_screenshot_test_id}}/{{target_version_id}}/comparison/{{base_result_id}}
+    query:
+      callback: "{{callback}}"
+      format: "{{format}}"
+      tolerance: "{{tolerance}}"
+- key: get_screenshots_target_screenshot_test_id_target_version_id_targ
+  name: Compare Single Screenshot
+  description: >-
+    Get comparison results for a single target screenshot result against a base
+    screenshot result. This is a one-to-one comparison.
+  params:
+  - name: target_screenshot_test_id
+    type: integer
+    description: test id of the target Screenshot Test
+  - name: target_version_id
+    type: integer
+    description: version id of the target Screenshot Test
+  - name: target_result_id
+    type: integer
+    description: result id of the target Screenshot Test
+  - name: base_result_id
+    type: integer
+    description: result id of the base Screenshot Test
+  - name: format
+    type: text
+    optional: true
+    description: The format of the returned data. Possible values are "json" or "jsonp".
+  - name: callback
+    type: text
+    optional: true
+    description: Name of callback method for JSONP requests.
+  - name: tolerance
+    type: number
+    optional: true
+    description: >-
+      Used as the basis for detecting box model differences in element positioning
+      and dimensions that should be flagged and reported back to the comparison results.
+      The default is 30px which is a good basis for finding notable layout differences.
+  folder: Crossbrowsertesting.com Screenshot Comparisons API
+  connector: crossbrowsertesting_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /screenshots/{{target_screenshot_test_id}}/{{target_version_id}}/{{target_result_id}}/comparison/{{base_result_id}}
+    query:
+      callback: "{{callback}}"
+      format: "{{format}}"
+      tolerance: "{{tolerance}}"

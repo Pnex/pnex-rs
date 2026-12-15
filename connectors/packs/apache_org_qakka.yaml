@@ -1,0 +1,132 @@
+key: apache_org_qakka
+name: apache.org:qakka
+version: "0.1.0"
+connectors:
+- name: apache_org_qakka
+  kind: rest
+  host: apache.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_list_of_queues
+  name: Get list of all Queues.
+  folder: Qakka/queues
+  connector: apache_org_qakka
+  kind: http
+  request:
+    method: get
+    path: /queues
+  records: /queues
+- key: create_queue
+  name: Create new queue.
+  folder: Qakka/queues
+  connector: apache_org_qakka
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /queues
+- key: delete_queue
+  name: Delete Queue.
+  params:
+  - name: queue_name
+    type: text
+  - name: confirm
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Qakka/queues
+  connector: apache_org_qakka
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /queues/{{queue_name}}
+    query:
+      confirm: "{{confirm}}"
+- key: get_queue_config
+  name: Get Queue config.
+  params:
+  - name: queue_name
+    type: text
+    description: Name of Queue
+  folder: Qakka/queues
+  connector: apache_org_qakka
+  kind: http
+  request:
+    method: get
+    path: /queues/{{queue_name}}/config
+- key: update_queue_config
+  name: Update Queue configuration.
+  params:
+  - name: queue_name
+    type: text
+  folder: Qakka/queues
+  connector: apache_org_qakka
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /queues/{{queue_name}}/config
+- key: get_message_data
+  name: Get data associated with a Queue Message.
+  params:
+  - name: queue_name
+    type: text
+    description: Name of Queue
+  - name: queue_message_id
+    type: text
+    description: ID of Queue Message for which data is to be returned
+  folder: Qakka/queues
+  connector: apache_org_qakka
+  kind: http
+  request:
+    method: get
+    path: /queues/{{queue_name}}/data/{{queue_message_id}}
+- key: get_next_messages
+  name: Get next Queue Messages from a Queue
+  params:
+  - name: queue_name
+    type: text
+    description: Name of Queue
+  - name: count
+    type: text
+    optional: true
+    description: Number of messages to get
+  folder: Qakka/queues
+  connector: apache_org_qakka
+  kind: http
+  request:
+    method: get
+    path: /queues/{{queue_name}}/messages
+    query:
+      count: "{{count}}"
+- key: ack_message
+  name: Acknowledge that Queue Message has been processed.
+  params:
+  - name: queue_name
+    type: text
+    description: Name of Queue
+  - name: queue_message_id
+    type: text
+    description: ID of Queue Message to be acknowledged
+  folder: Qakka/queues
+  connector: apache_org_qakka
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /queues/{{queue_name}}/messages/{{queue_message_id}}
+- key: status
+  name: Status of webapp.
+  folder: Qakka/status
+  connector: apache_org_qakka
+  kind: http
+  request:
+    method: get
+    path: /status

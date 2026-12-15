@@ -1,0 +1,78 @@
+key: apisetu_gov_in_municipaladmin
+name: apisetu.gov.in:municipaladmin
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_municipaladmin
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /municipaladmin/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: kecer
+  name: Khatha Extract / Certificate
+  description: API to verify Khatha Extract / Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Municipal Administration, Karnataka/APIs
+  connector: apisetu_gov_in_municipaladmin
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /kecer/certificate
+    body: "{{body}}"
+- key: tapcn
+  name: New Tap Connection
+  description: API to verify New Tap Connection.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Municipal Administration, Karnataka/APIs
+  connector: apisetu_gov_in_municipaladmin
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tapcn/certificate
+    body: "{{body}}"
+- key: tdlcs
+  name: Trade License/ Certificate
+  description: API to verify Trade License/ Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Municipal Administration, Karnataka/APIs
+  connector: apisetu_gov_in_municipaladmin
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tdlcs/certificate
+    body: "{{body}}"
+- key: ugdcn
+  name: Jalanidhi - New UGD Connection
+  description: API to verify Jalanidhi - New UGD Connection.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Directorate of Municipal Administration, Karnataka/APIs
+  connector: apisetu_gov_in_municipaladmin
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ugdcn/certificate
+    body: "{{body}}"

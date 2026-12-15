@@ -1,0 +1,163 @@
+key: amazonaws_com_kinesis_video_archived_media
+name: amazonaws.com:kinesis-video-archived-media
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_kinesis_video_archived_media
+  kind: rest
+  host: kinesisvideo.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_clip
+  name: GetClip
+  description: >-
+    <p>Downloads an MP4 file (clip) containing the archived, on-demand media from
+    the specified video stream over the specified time range. </p> <p>Both the
+    StreamName and the StreamARN parameters are optional, but you must specify either the
+    StreamName or the StreamARN when invoking this API operation. </p> <p>As a
+    prerequisite to using GetCLip API, you must obtain an endpoint using
+    <code>GetDataEndpoint</code>, specifying GET_CLIP for<code/> the <code>APIName</code> parameter. </p>
+    <p>An Amazon K…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ClipFragmentSelector. Optional: StreamARN, StreamName."
+  folder: Amazon Kinesis Video Streams Archived Media
+  connector: amazonaws_com_kinesis_video_archived_media
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getClip
+    body: "{{body}}"
+- key: get_dashstreaming_session_url
+  name: GetDASHStreamingSessionURL
+  description: >-
+    <p>Retrieves an MPEG Dynamic Adaptive Streaming over HTTP (DASH) URL for the
+    stream. You can then open the URL in a media player to view the stream
+    contents.</p> <p>Both the <code>StreamName</code> and the <code>StreamARN</code> parameters
+    are optional, but you must specify either the <code>StreamName</code> or the
+    <code>StreamARN</code> when invoking this API operation.</p> <p>An Amazon Kinesis
+    video stream has the following requirements for providing data through MPEG-DASH:</p>
+    <ul> <li> <p>T…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: DASHFragmentSelector, DisplayFragmentNumber, DisplayFragmentTimestamp, Expires, MaxManifestFragmentResults, PlaybackMode, StreamARN, StreamName."
+  folder: Amazon Kinesis Video Streams Archived Media
+  connector: amazonaws_com_kinesis_video_archived_media
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getDASHStreamingSessionURL
+    body: "{{body}}"
+- key: get_hlsstreaming_session_url
+  name: GetHLSStreamingSessionURL
+  description: >-
+    <p>Retrieves an HTTP Live Streaming (HLS) URL for the stream. You can then open
+    the URL in a browser or media player to view the stream contents.</p> <p>Both
+    the <code>StreamName</code> and the <code>StreamARN</code> parameters are optional,
+    but you must specify either the <code>StreamName</code> or the
+    <code>StreamARN</code> when invoking this API operation.</p> <p>An Amazon Kinesis video stream has
+    the following requirements for providing data through HLS:</p> <ul> <li> <p>The
+    media must cont…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: ContainerFormat, DiscontinuityMode, DisplayFragmentTimestamp, Expires, HLSFragmentSelector, MaxMediaPlaylistFragmentResults, PlaybackMode, StreamARN, StreamName."
+  folder: Amazon Kinesis Video Streams Archived Media
+  connector: amazonaws_com_kinesis_video_archived_media
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getHLSStreamingSessionURL
+    body: "{{body}}"
+- key: get_images
+  name: GetImages
+  description: >-
+    Retrieves a list of Images corresponding to each timestamp for a given time
+    range, sampling interval, and image format configuration.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: EndTimestamp, Format, ImageSelectorType, SamplingInterval, StartTimestamp. Optional: FormatConfig, HeightPixels, MaxResults, NextToken, StreamARN, StreamName, WidthPixels."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Kinesis Video Streams Archived Media
+  connector: amazonaws_com_kinesis_video_archived_media
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getImages
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: get_media_for_fragment_list
+  name: GetMediaForFragmentList
+  description: >-
+    <p>Gets media for a list of fragments (specified by fragment number) from the
+    archived data in an Amazon Kinesis video stream.</p> <note> <p>You must first call
+    the <code>GetDataEndpoint</code> API to get an endpoint. Then send the
+    <code>GetMediaForFragmentList</code> requests to this endpoint using the <a
+    href="https://docs.aws.amazon.com/cli/latest/reference/">--endpoint-url parameter</a>. </p>
+    </note> <p>For limits, see <a
+    href="http://docs.aws.amazon.com/kinesisvideostreams/latest/dg/limits…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Fragments. Optional: StreamARN, StreamName."
+  folder: Amazon Kinesis Video Streams Archived Media
+  connector: amazonaws_com_kinesis_video_archived_media
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getMediaForFragmentList
+    body: "{{body}}"
+- key: list_fragments
+  name: ListFragments
+  description: >-
+    <p>Returns a list of <a>Fragment</a> objects from the specified stream and
+    timestamp range within the archived data.</p> <p>Listing fragments is eventually
+    consistent. This means that even if the producer receives an acknowledgment that a
+    fragment is persisted, the result might not be returned immediately from a request
+    to <code>ListFragments</code>. However, results are typically available in less
+    than one second.</p> <note> <p>You must first call the
+    <code>GetDataEndpoint</code> API to get an…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: FragmentSelector, MaxResults, NextToken, StreamARN, StreamName."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon Kinesis Video Streams Archived Media
+  connector: amazonaws_com_kinesis_video_archived_media
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listFragments
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"

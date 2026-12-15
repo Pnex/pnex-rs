@@ -1,0 +1,126 @@
+key: apisetu_gov_in_bajajallianz
+name: apisetu.gov.in:bajajallianz
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_bajajallianz
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /bajajallianz/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: cripc
+  name: Insurance Policy - Car
+  description: API to verify Insurance Policy - Car.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Bajaj Allianz General Insurance Company Ltd. (BAGIC)/APIs
+  connector: apisetu_gov_in_bajajallianz
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cripc/certificate
+    body: "{{body}}"
+- key: cvipc
+  name: Insurance Policy - Commercial Vehicle
+  description: API to verify Insurance Policy - Commercial Vehicle.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Bajaj Allianz General Insurance Company Ltd. (BAGIC)/APIs
+  connector: apisetu_gov_in_bajajallianz
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cvipc/certificate
+    body: "{{body}}"
+- key: cyipc
+  name: Insurance Policy - Cyber
+  description: API to verify Insurance Policy - Cyber.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Bajaj Allianz General Insurance Company Ltd. (BAGIC)/APIs
+  connector: apisetu_gov_in_bajajallianz
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cyipc/certificate
+    body: "{{body}}"
+- key: hlipc
+  name: Insurance Policy - Health
+  description: API to verify Insurance Policy - Health.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Bajaj Allianz General Insurance Company Ltd. (BAGIC)/APIs
+  connector: apisetu_gov_in_bajajallianz
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hlipc/certificate
+    body: "{{body}}"
+- key: hmipc
+  name: Insurance Policy - Home
+  description: API to verify Insurance Policy - Home.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Bajaj Allianz General Insurance Company Ltd. (BAGIC)/APIs
+  connector: apisetu_gov_in_bajajallianz
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hmipc/certificate
+    body: "{{body}}"
+- key: tripc
+  name: Insurance Policy - Travel
+  description: API to verify Insurance Policy - Travel.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Bajaj Allianz General Insurance Company Ltd. (BAGIC)/APIs
+  connector: apisetu_gov_in_bajajallianz
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tripc/certificate
+    body: "{{body}}"
+- key: twipc
+  name: Insurance Policy - Two Wheeler
+  description: API to verify Insurance Policy - Two Wheeler.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Bajaj Allianz General Insurance Company Ltd. (BAGIC)/APIs
+  connector: apisetu_gov_in_bajajallianz
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /twipc/certificate
+    body: "{{body}}"

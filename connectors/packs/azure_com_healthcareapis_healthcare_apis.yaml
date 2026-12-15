@@ -1,0 +1,236 @@
+key: azure_com_healthcareapis_healthcare_apis
+name: azure.com:healthcareapis-healthcare-apis
+version: "0.1.0"
+connectors:
+- name: azure_com_healthcareapis_healthcare_apis
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available Healthcare service REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: HealthcareApisClient/Proxy
+  connector: azure_com_healthcareapis_healthcare_apis
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.HealthcareApis/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_check_name_availability
+  name: Services_CheckNameAvailability
+  description: Check if a service instance name is available.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: name
+    type: text
+    description: The name of the service instance to check.
+  - name: type
+    type: text
+    description: The fully qualified resource type which includes provider namespace.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: HealthcareApisClient/Proxy
+  connector: azure_com_healthcareapis_healthcare_apis
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.HealthcareApis/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: operation_results_get
+  name: OperationResults_Get
+  description: Get the operation result for a long running operation.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: location_name
+    type: text
+    description: The location of the operation.
+  - name: operation_result_id
+    type: text
+    description: The ID of the operation result to get.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: HealthcareApisClient/Resource
+  connector: azure_com_healthcareapis_healthcare_apis
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.HealthcareApis/locations/{{location_name}}/operationresults/{{operation_result_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: services_list
+  name: Services_List
+  description: Get all the service instances in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: HealthcareApisClient/Collection
+  connector: azure_com_healthcareapis_healthcare_apis
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.HealthcareApis/services
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_list_by_resource_group
+  name: Services_ListByResourceGroup
+  description: Get all the service instances in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the service instance.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: HealthcareApisClient/Collection
+  connector: azure_com_healthcareapis_healthcare_apis
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HealthcareApis/services
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: services_get
+  name: Services_Get
+  description: Get the metadata of a service instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the service instance.
+  - name: resource_name
+    type: text
+    description: The name of the service instance.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: HealthcareApisClient/Resource
+  connector: azure_com_healthcareapis_healthcare_apis
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HealthcareApis/services/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: services_create_or_update
+  name: Services_CreateOrUpdate
+  description: Create or update the metadata of a service instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the service instance.
+  - name: resource_name
+    type: text
+    description: The name of the service instance.
+  - name: body
+    type: json
+    description: "JSON body. Required: kind, location. Optional: etag, id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: HealthcareApisClient/Resource
+  connector: azure_com_healthcareapis_healthcare_apis
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HealthcareApis/services/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: services_update
+  name: Services_Update
+  description: Update the metadata of a service instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the service instance.
+  - name: resource_name
+    type: text
+    description: The name of the service instance.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: HealthcareApisClient/Resource
+  connector: azure_com_healthcareapis_healthcare_apis
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HealthcareApis/services/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: services_delete
+  name: Services_Delete
+  description: Delete a service instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the service instance.
+  - name: resource_name
+    type: text
+    description: The name of the service instance.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: HealthcareApisClient/Resource
+  connector: azure_com_healthcareapis_healthcare_apis
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HealthcareApis/services/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"

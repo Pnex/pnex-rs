@@ -1,0 +1,2480 @@
+key: reverb_com
+name: reverb.com
+version: "0.1.0"
+connectors:
+- name: reverb_com
+  kind: rest
+  host: api.reverb.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: oauth2_client_credentials
+    token_url: https://reverb.com/oauth/token
+queries:
+- key: get_articles
+  name: get_articles
+  params:
+  - name: page
+    type: integer
+    optional: true
+  - name: per_page
+    type: integer
+    optional: true
+  - name: offset
+    type: integer
+    optional: true
+  - name: query
+    type: text
+    optional: true
+    description: What's being searched for
+  - name: exclude_featured
+    type: integer
+    optional: true
+    description: Number of featured articles to exclude
+  folder: reverb/articles
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /articles
+    query:
+      exclude_featured: "{{exclude_featured}}"
+      offset: "{{offset}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+      query: "{{query}}"
+- key: get_articles_categories
+  name: List of all article categories
+  description: List of all article categories
+  folder: reverb/articles
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /articles/categories
+- key: get_categories
+  name: List of supported product categories
+  description: List of supported product categories
+  folder: reverb/categories
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /categories
+- key: get_categories_flat
+  name: get_categories_flat
+  folder: reverb/categories
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /categories/flat
+- key: get_categories_taxonomy
+  name: Full taxonomy tree of categories including middle categories
+  description: Full taxonomy tree of categories including middle categories
+  folder: reverb/categories
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /categories/taxonomy
+- key: get_categories_product_type_category
+  name: Get subcategory details
+  description: Get subcategory details
+  params:
+  - name: product_type
+    type: text
+  - name: category
+    type: text
+  folder: reverb/categories
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /categories/{{product_type}}/{{category}}
+- key: get_categories_uuid
+  name: Get category details
+  description: Get category details
+  params:
+  - name: uuid
+    type: text
+  folder: reverb/categories
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /categories/{{uuid}}
+- key: get_comparison_shopping_pages
+  name: Returns a set of comparison shopping pages based on the current params
+  description: Returns a set of comparison shopping pages based on the current params
+  folder: reverb/comparison_shopping_pages
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /comparison_shopping_pages
+- key: get_comparison_shopping_pages_find
+  name: Show comparison shopping page
+  description: Show comparison shopping page
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: ID of the comparison shopping page
+  - name: slug
+    type: text
+    optional: true
+    description: Slug of the comparison shopping page
+  folder: reverb/comparison_shopping_pages
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /comparison_shopping_pages/find
+    query:
+      id: "{{id}}"
+      slug: "{{slug}}"
+- key: get_comparison_shopping_pages_id
+  name: get_comparison_shopping_pages_id
+  params:
+  - name: id
+    type: text
+  folder: reverb/comparison_shopping_pages
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /comparison_shopping_pages/{{id}}
+- key: get_comparison_shopping_pages_id_listings
+  name: Return new or used listings for a comparison shopping page
+  description: Return new or used listings for a comparison shopping page
+  params:
+  - name: id
+    type: text
+  - name: condition
+    type: text
+    description: Condition of the listing
+  - name: page
+    type: integer
+    optional: true
+  - name: per_page
+    type: integer
+    optional: true
+  - name: offset
+    type: integer
+    optional: true
+  folder: reverb/comparison_shopping_pages
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /comparison_shopping_pages/{{id}}/listings
+    query:
+      condition: "{{condition}}"
+      offset: "{{offset}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+- key: get_comparison_shopping_pages_id_reviews
+  name: View reviews of a comparison shopping page
+  description: View reviews of a comparison shopping page
+  params:
+  - name: id
+    type: text
+  folder: reverb/comparison_shopping_pages
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /comparison_shopping_pages/{{id}}/reviews
+- key: post_conversations_conversation_id_offer
+  name: Make an offer to the other participant in the conversation
+  description: Make an offer to the other participant in the conversation
+  params:
+  - name: conversation_id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: country_code, layaway_terms_slug, message, offer_items, price, quantity, recipient_id, region_code, shipping_price."
+  folder: reverb/conversations
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /conversations/{{conversation_id}}/offer
+    body: "{{body}}"
+- key: post_conversations_id_offer
+  name: >-
+    Make an offer to the other participant in the conversation
+    (post_conversations_id_offer)
+  description: Make an offer to the other participant in the conversation
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: price. Optional: message, shipping_price."
+  folder: reverb/conversations
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /conversations/{{id}}/offer
+    body: "{{body}}"
+- key: get_countries
+  name: Retrieve a list of country codes with corresponding subregions
+  description: Retrieve a list of country codes with corresponding subregions
+  folder: reverb/countries
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /countries
+- key: get_csps
+  name: >-
+    Returns a set of comparison shopping pages based on the current params
+    (get_csps)
+  description: Returns a set of comparison shopping pages based on the current params
+  folder: reverb/csps
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /csps
+- key: get_csps_categories
+  name: get_csps_categories
+  folder: reverb/csps
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /csps/categories
+- key: get_csps_find
+  name: Show comparison shopping page (get_csps_find)
+  description: Show comparison shopping page
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: ID of the comparison shopping page
+  - name: slug
+    type: text
+    optional: true
+    description: Slug of the comparison shopping page
+  folder: reverb/csps
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /csps/find
+    query:
+      id: "{{id}}"
+      slug: "{{slug}}"
+- key: get_csps_id
+  name: get_csps_id
+  params:
+  - name: id
+    type: text
+  folder: reverb/csps
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /csps/{{id}}
+- key: get_curated_sets_slug
+  name: get_curated_sets_slug
+  params:
+  - name: slug
+    type: text
+  folder: reverb/curated_sets
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /curated_sets/{{slug}}
+- key: get_currencies_display
+  name: List of supported display currencies for browsing listings
+  description: List of supported display currencies for browsing listings
+  folder: reverb/currencies
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /currencies/display
+- key: get_currencies_listing
+  name: List of supported listing currencies for shops
+  description: List of supported listing currencies for shops
+  folder: reverb/currencies
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /currencies/listing
+- key: get_feedback_feedback_id
+  name: Feedback details
+  description: Feedback details
+  params:
+  - name: feedback_id
+    type: text
+  folder: reverb/feedback
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /feedback/{{feedback_id}}
+- key: get_handpicked_slug
+  name: Get results from a handpicked collection
+  description: Get results from a handpicked collection
+  params:
+  - name: slug
+    type: text
+  - name: query
+    type: text
+    optional: true
+    description: Search query.
+  - name: auction_price_max
+    type: number
+    optional: true
+    description: Maximum current auction price
+  - name: category
+    type: text
+    optional: true
+    description: Category slug from /api/categories
+  - name: product_type
+    type: text
+    optional: true
+    description: Product type slug from /api/categories
+  - name: conditions
+    type: text
+    optional: true
+    description: "Condition: all,new,b-stock,used,non-functioning,all-but-new,poor,fair,good,very-good,excellent,mint"
+  - name: decade
+    type: text
+    optional: true
+    description: "Decade: e.g. 1970s, early 70s"
+  - name: finish
+    type: text
+    optional: true
+    description: Visual finish of the item, common for guitars
+  - name: handmade
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Handmade items only
+  - name: item_city
+    type: text
+    optional: true
+    description: City where item is located
+  - name: item_country
+    type: text
+    optional: true
+    description: DEPRECATED - Country code where item is located
+  - name: item_region
+    type: text
+    optional: true
+    description: Country code where item is located
+  folder: reverb/handpicked
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /handpicked/{{slug}}
+    query:
+      auction_price_max: "{{auction_price_max}}"
+      category: "{{category}}"
+      conditions: "{{conditions}}"
+      decade: "{{decade}}"
+      finish: "{{finish}}"
+      handmade: "{{handmade}}"
+      item_city: "{{item_city}}"
+      item_country: "{{item_country}}"
+      item_region: "{{item_region}}"
+      product_type: "{{product_type}}"
+      query: "{{query}}"
+- key: get_listing_conditions
+  name: List of supported product conditions
+  description: List of supported product conditions
+  folder: reverb/listing_conditions
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /listing_conditions
+- key: get_listings
+  name: >-
+    Default search of listings includes only used & handmade. Add a filter to view
+    all listings or use the /listings/all endpoint.
+  description: >-
+    Default search of listings includes only used & handmade. Add a filter to view
+    all listings or use the /listings/all endpoint.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: Search query.
+  - name: auction_price_max
+    type: number
+    optional: true
+    description: Maximum current auction price
+  - name: category
+    type: text
+    optional: true
+    description: Category slug from /api/categories
+  - name: product_type
+    type: text
+    optional: true
+    description: Product type slug from /api/categories
+  - name: conditions
+    type: text
+    optional: true
+    description: "Condition: all,new,b-stock,used,non-functioning,all-but-new,poor,fair,good,very-good,excellent,mint"
+  - name: decade
+    type: text
+    optional: true
+    description: "Decade: e.g. 1970s, early 70s"
+  - name: finish
+    type: text
+    optional: true
+    description: Visual finish of the item, common for guitars
+  - name: handmade
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Handmade items only
+  - name: item_city
+    type: text
+    optional: true
+    description: City where item is located
+  - name: item_country
+    type: text
+    optional: true
+    description: DEPRECATED - Country code where item is located
+  - name: item_region
+    type: text
+    optional: true
+    description: Country code where item is located
+  - name: item_state
+    type: text
+    optional: true
+    description: State or region code where item is located
+  folder: reverb/listings
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /listings
+    query:
+      auction_price_max: "{{auction_price_max}}"
+      category: "{{category}}"
+      conditions: "{{conditions}}"
+      decade: "{{decade}}"
+      finish: "{{finish}}"
+      handmade: "{{handmade}}"
+      item_city: "{{item_city}}"
+      item_country: "{{item_country}}"
+      item_region: "{{item_region}}"
+      item_state: "{{item_state}}"
+      product_type: "{{product_type}}"
+      query: "{{query}}"
+- key: post_listings
+  name: Create a listing
+  description: Create a listing
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: categories, condition, description, exclusive_channel, finish, has_inventory, inventory, location, make, model, multi_item, offers_enabled, origin_country_code, photos, preorder_info, price, prop_65_warning, publish, seller, seller_cost, shipping, shipping_profile_id, shipping_profile_name, sku, sold_as_is, storage_location, tax_exempt, title, upc, upc_does_not_apply, videos, year."
+  folder: reverb/listings
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listings
+    body: "{{body}}"
+- key: get_listings_all
+  name: All listings including used, handmade, and brand new
+  description: All listings including used, handmade, and brand new
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: Search query.
+  - name: auction_price_max
+    type: number
+    optional: true
+    description: Maximum current auction price
+  - name: category
+    type: text
+    optional: true
+    description: Category slug from /api/categories
+  - name: product_type
+    type: text
+    optional: true
+    description: Product type slug from /api/categories
+  - name: conditions
+    type: text
+    optional: true
+    description: "Condition: all,new,b-stock,used,non-functioning,all-but-new,poor,fair,good,very-good,excellent,mint"
+  - name: decade
+    type: text
+    optional: true
+    description: "Decade: e.g. 1970s, early 70s"
+  - name: finish
+    type: text
+    optional: true
+    description: Visual finish of the item, common for guitars
+  - name: handmade
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Handmade items only
+  - name: item_city
+    type: text
+    optional: true
+    description: City where item is located
+  - name: item_country
+    type: text
+    optional: true
+    description: DEPRECATED - Country code where item is located
+  - name: item_region
+    type: text
+    optional: true
+    description: Country code where item is located
+  - name: item_state
+    type: text
+    optional: true
+    description: State or region code where item is located
+  folder: reverb/listings
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /listings/all
+    query:
+      auction_price_max: "{{auction_price_max}}"
+      category: "{{category}}"
+      conditions: "{{conditions}}"
+      decade: "{{decade}}"
+      finish: "{{finish}}"
+      handmade: "{{handmade}}"
+      item_city: "{{item_city}}"
+      item_country: "{{item_country}}"
+      item_region: "{{item_region}}"
+      item_state: "{{item_state}}"
+      product_type: "{{product_type}}"
+      query: "{{query}}"
+- key: get_listings_facets_seller_location
+  name: Individual facets
+  description: Individual facets
+  folder: reverb/listings
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /listings/facets/seller_location
+- key: get_listings_id_negotiation
+  name: Returns the latest negotiation for the requesting user given a listing id
+  description: Returns the latest negotiation for the requesting user given a listing id
+  params:
+  - name: id
+    type: text
+  folder: reverb/listings
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /listings/{{id}}/negotiation
+- key: post_listings_id_offer
+  name: Make an offer to the seller of a listing
+  description: Make an offer to the seller of a listing
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: price. Optional: message, shipping_price."
+  folder: reverb/listings
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listings/{{id}}/offer
+    body: "{{body}}"
+- key: get_listings_listing_id_bump
+  name: View available bump tiers and stats for a listing
+  description: View available bump tiers and stats for a listing
+  params:
+  - name: listing_id
+    type: text
+  folder: reverb/listings
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /listings/{{listing_id}}/bump
+- key: post_listings_listing_id_bump_budget_type
+  name: Bump a listing
+  description: Bump a listing
+  params:
+  - name: listing_id
+    type: text
+  - name: budget_type
+    type: text
+  folder: reverb/listings
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listings/{{listing_id}}/bump/{{budget_type}}
+- key: post_listings_listing_id_conversations
+  name: Start a conversation with a seller
+  description: Start a conversation with a seller
+  params:
+  - name: listing_id
+    type: text
+  - name: body
+    type: text
+  folder: reverb/listings
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listings/{{listing_id}}/conversations
+    body:
+      body: "{{body}}"
+- key: get_listings_listing_id_images
+  name: View the images associated with a particular listing
+  description: View the images associated with a particular listing
+  params:
+  - name: listing_id
+    type: text
+  folder: reverb/listings
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /listings/{{listing_id}}/images
+- key: delete_listings_listing_id_images_image_id
+  name: Delete an image from a listing
+  description: Delete an image from a listing
+  params:
+  - name: listing_id
+    type: text
+  - name: image_id
+    type: text
+  folder: reverb/listings
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /listings/{{listing_id}}/images/{{image_id}}
+- key: get_listings_listing_id_sales
+  name: See all sales that include a listing.
+  description: See all sales that include a listing.
+  params:
+  - name: listing_id
+    type: text
+  folder: reverb/listings
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /listings/{{listing_id}}/sales
+- key: get_listings_slug
+  name: Listing details
+  description: Listing details
+  params:
+  - name: slug
+    type: text
+  folder: reverb/listings
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /listings/{{slug}}
+- key: put_listings_slug
+  name: Update a listing
+  description: Update a listing
+  params:
+  - name: slug
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: categories, condition, description, exclusive_channel, finish, has_inventory, inventory, location, make, model, multi_item, offers_enabled, origin_country_code, photos, preorder_info, price, prop_65_warning, publish, seller, seller_cost, shipping, shipping_profile_id, shipping_profile_name, sku, sold_as_is, storage_location, tax_exempt, title, upc, upc_does_not_apply, videos, year."
+  folder: reverb/listings
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /listings/{{slug}}
+    body: "{{body}}"
+- key: delete_listings_slug
+  name: Delete a draft listing. Cannot be used on non-drafts.
+  description: Delete a draft listing. Cannot be used on non-drafts.
+  params:
+  - name: slug
+    type: text
+  folder: reverb/listings
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /listings/{{slug}}
+- key: get_listings_slug_edit
+  name: Edit listing.
+  description: Edit listing.
+  params:
+  - name: slug
+    type: text
+  folder: reverb/listings
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /listings/{{slug}}/edit
+- key: post_listings_slug_flag
+  name: Flag a listing for inappropriate content or fraud
+  description: Flag a listing for inappropriate content or fraud
+  params:
+  - name: slug
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: reason. Optional: description."
+  folder: reverb/listings
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listings/{{slug}}/flag
+    body: "{{body}}"
+- key: get_listings_slug_reviews
+  name: View reviews of a listing
+  description: View reviews of a listing
+  params:
+  - name: slug
+    type: text
+  folder: reverb/listings
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /listings/{{slug}}/reviews
+- key: post_listings_slug_reviews
+  name: Create a review for a listing
+  description: Create a review for a listing
+  params:
+  - name: slug
+    type: text
+  folder: reverb/listings
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listings/{{slug}}/reviews
+- key: get_listings_slug_similar_listings
+  name: Listing details (get_listings_slug_similar_listings)
+  description: Listing details
+  params:
+  - name: slug
+    type: text
+  folder: reverb/listings
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /listings/{{slug}}/similar_listings
+- key: get_my_account
+  name: Get account details
+  description: Get account details
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/account
+- key: put_my_account
+  name: Update account details
+  description: Update account details
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: currency, first_name, last_name, locale_code, shipping_region_code, third_party_ad_data_consent."
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /my/account
+    body: "{{body}}"
+- key: get_my_addresses
+  name: See all addresses in your address book
+  description: See all addresses in your address book
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/addresses
+- key: post_my_addresses
+  name: Create a new address in your address book
+  description: Create a new address in your address book
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /my/addresses
+- key: put_my_addresses_address_id
+  name: Update an existing address in your address book
+  description: Update an existing address in your address book
+  params:
+  - name: address_id
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /my/addresses/{{address_id}}
+- key: delete_my_addresses_address_id
+  name: Delete an existing address in your address book
+  description: Delete an existing address in your address book
+  params:
+  - name: address_id
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /my/addresses/{{address_id}}
+- key: get_my_conversations
+  name: Get a list of your conversations
+  description: Get a list of your conversations
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: Query string to search conversations by
+  - name: unread_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show unread conversations only
+  - name: page
+    type: integer
+    optional: true
+  - name: per_page
+    type: integer
+    optional: true
+  - name: offset
+    type: integer
+    optional: true
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/conversations
+    query:
+      offset: "{{offset}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+      search: "{{search}}"
+      unread_only: "{{unread_only}}"
+- key: post_my_conversations
+  name: Start a conversation
+  description: Start a conversation
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: body. Optional: cloudinary_photos, listing_id, recipient_id, recipient_uuid, shop_id."
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /my/conversations
+    body: "{{body}}"
+- key: post_my_conversations_conversation_id_messages
+  name: Send a message
+  description: Send a message
+  params:
+  - name: conversation_id
+    type: text
+  - name: body
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /my/conversations/{{conversation_id}}/messages
+    body:
+      body: "{{body}}"
+- key: get_my_conversations_id
+  name: >-
+    Display conversation details with messages in natural time order (oldest to
+    newest)
+  description: >-
+    Display conversation details with messages in natural time order (oldest to
+    newest)
+  params:
+  - name: id
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/conversations/{{id}}
+- key: put_my_conversations_id
+  name: Mark a conversation read/unread
+  description: Mark a conversation read/unread
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: read."
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /my/conversations/{{id}}
+    body: "{{body}}"
+- key: get_my_counts
+  name: Get your actionable status counts
+  description: Get your actionable status counts
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/counts
+- key: post_my_curated_set_product_product_id
+  name: post_my_curated_set_product_product_id
+  params:
+  - name: product_id
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /my/curated_set/product/{{product_id}}
+- key: delete_my_curated_set_product_product_id
+  name: delete_my_curated_set_product_product_id
+  params:
+  - name: product_id
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /my/curated_set/product/{{product_id}}
+- key: get_my_feed
+  name: Get listings from your feed
+  description: Get listings from your feed
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/feed
+- key: get_my_feed_customize
+  name: get your feed customization options
+  description: get your feed customization options
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/feed/customize
+- key: get_my_feed_grid
+  name: get your feed
+  description: get your feed
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/feed/grid
+- key: get_my_feedback_received
+  name: List of received feedback
+  description: List of received feedback
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/feedback/received
+- key: get_my_feedback_sent
+  name: List of sent feedback
+  description: List of sent feedback
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/feedback/sent
+- key: get_my_follows
+  name: See what the user is following
+  description: See what the user is following
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/follows
+- key: get_my_follows_articles
+  name: Returns a user's ArticleCategoryFollows
+  description: Returns a user's ArticleCategoryFollows
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/follows/articles
+- key: post_my_follows_articles
+  name: Set a user's ArticleCategoryFollows
+  description: Set a user's ArticleCategoryFollows
+  params:
+  - name: category_uuids
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /my/follows/articles
+    body:
+      category_uuids: "{{category_uuids}}"
+- key: get_my_follows_brands_slug
+  name: Follow status for a brand
+  description: Follow status for a brand
+  params:
+  - name: slug
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/follows/brands/{{slug}}
+- key: post_my_follows_brands_slug
+  name: Follow a brand
+  description: Follow a brand
+  params:
+  - name: slug
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /my/follows/brands/{{slug}}
+- key: delete_my_follows_brands_slug
+  name: Unfollow a brand
+  description: Unfollow a brand
+  params:
+  - name: slug
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /my/follows/brands/{{slug}}
+- key: get_my_follows_categories_category_subcategory
+  name: Follow status for a subcategory
+  description: Follow status for a subcategory
+  params:
+  - name: category
+    type: text
+  - name: subcategory
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/follows/categories/{{category}}/{{subcategory}}
+- key: post_my_follows_categories_category_subcategory
+  name: Follow a subcategory
+  description: Follow a subcategory
+  params:
+  - name: category
+    type: text
+  - name: subcategory
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /my/follows/categories/{{category}}/{{subcategory}}
+- key: delete_my_follows_categories_category_subcategory
+  name: Unfollow a subcategory
+  description: Unfollow a subcategory
+  params:
+  - name: category
+    type: text
+  - name: subcategory
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /my/follows/categories/{{category}}/{{subcategory}}
+- key: get_my_follows_categories_identifier
+  name: Follow status for a category
+  description: Follow status for a category
+  params:
+  - name: identifier
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/follows/categories/{{identifier}}
+- key: post_my_follows_categories_identifier
+  name: Follow a category
+  description: Follow a category
+  params:
+  - name: identifier
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /my/follows/categories/{{identifier}}
+- key: delete_my_follows_categories_identifier
+  name: Unfollow a category
+  description: Unfollow a category
+  params:
+  - name: identifier
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /my/follows/categories/{{identifier}}
+- key: post_my_follows_categories_uuid
+  name: Follow a category (post_my_follows_categories_uuid)
+  description: Follow a category
+  params:
+  - name: uuid
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /my/follows/categories/{{uuid}}
+- key: get_my_follows_collections_slug
+  name: Follow status for a collection
+  description: Follow status for a collection
+  params:
+  - name: slug
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/follows/collections/{{slug}}
+- key: post_my_follows_collections_slug
+  name: Follow a collection
+  description: Follow a collection
+  params:
+  - name: slug
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /my/follows/collections/{{slug}}
+- key: delete_my_follows_collections_slug
+  name: Unfollow a collection
+  description: Unfollow a collection
+  params:
+  - name: slug
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /my/follows/collections/{{slug}}
+- key: get_my_follows_handpicked_slug
+  name: Follow status for a handpicked collection
+  description: Follow status for a handpicked collection
+  params:
+  - name: slug
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/follows/handpicked/{{slug}}
+- key: post_my_follows_handpicked_slug
+  name: Follow a handpicked collection
+  description: Follow a handpicked collection
+  params:
+  - name: slug
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /my/follows/handpicked/{{slug}}
+- key: delete_my_follows_handpicked_slug
+  name: Unfollow a handpicked collection
+  description: Unfollow a handpicked collection
+  params:
+  - name: slug
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /my/follows/handpicked/{{slug}}
+- key: get_my_follows_search
+  name: Follow status for a search
+  description: Follow status for a search
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/follows/search
+- key: post_my_follows_search
+  name: Follow a search
+  description: Follow a search
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: accepts_gift_cards, accepts_payment_plans, auction_price_max, category, conditions, currency, decade, exclude_auctions, finish, handmade, item_city, item_country, item_region, item_state, listing_type, local_pickup, make, model, must_not, not_ids, preferred_seller, price_max, price_min, product_type, query, ships_to, shop, shop_id, watchers_count_min, year_max, year_min."
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /my/follows/search
+    body: "{{body}}"
+- key: get_my_follows_shops_slug
+  name: Follow status for a shop
+  description: Follow status for a shop
+  params:
+  - name: slug
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/follows/shops/{{slug}}
+- key: post_my_follows_shops_slug
+  name: Follow a shop
+  description: Follow a shop
+  params:
+  - name: slug
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /my/follows/shops/{{slug}}
+- key: delete_my_follows_shops_slug
+  name: Unfollow a shop
+  description: Unfollow a shop
+  params:
+  - name: slug
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /my/follows/shops/{{slug}}
+- key: delete_my_follows_follow_id
+  name: Delete a follow
+  description: Delete a follow
+  params:
+  - name: follow_id
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /my/follows/{{follow_id}}
+- key: post_my_follows_follow_id_alert
+  name: post_my_follows_follow_id_alert
+  params:
+  - name: follow_id
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /my/follows/{{follow_id}}/alert
+- key: delete_my_follows_follow_id_alert
+  name: delete_my_follows_follow_id_alert
+  params:
+  - name: follow_id
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /my/follows/{{follow_id}}/alert
+- key: get_my_listings
+  name: >-
+    Retrieve a list of live listings for the seller. To search all listings specify
+    state=all
+  description: >-
+    Retrieve a list of live listings for the seller. To search all listings specify
+    state=all
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: Search query.
+  - name: auction_price_max
+    type: number
+    optional: true
+    description: Maximum current auction price
+  - name: category
+    type: text
+    optional: true
+    description: Category slug from /api/categories
+  - name: product_type
+    type: text
+    optional: true
+    description: Product type slug from /api/categories
+  - name: conditions
+    type: text
+    optional: true
+    description: "Condition: all,new,b-stock,used,non-functioning,all-but-new,poor,fair,good,very-good,excellent,mint"
+  - name: decade
+    type: text
+    optional: true
+    description: "Decade: e.g. 1970s, early 70s"
+  - name: finish
+    type: text
+    optional: true
+    description: Visual finish of the item, common for guitars
+  - name: handmade
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Handmade items only
+  - name: item_city
+    type: text
+    optional: true
+    description: City where item is located
+  - name: item_country
+    type: text
+    optional: true
+    description: DEPRECATED - Country code where item is located
+  - name: item_region
+    type: text
+    optional: true
+    description: Country code where item is located
+  - name: item_state
+    type: text
+    optional: true
+    description: State or region code where item is located
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/listings
+    query:
+      auction_price_max: "{{auction_price_max}}"
+      category: "{{category}}"
+      conditions: "{{conditions}}"
+      decade: "{{decade}}"
+      finish: "{{finish}}"
+      handmade: "{{handmade}}"
+      item_city: "{{item_city}}"
+      item_country: "{{item_country}}"
+      item_region: "{{item_region}}"
+      item_state: "{{item_state}}"
+      product_type: "{{product_type}}"
+      query: "{{query}}"
+- key: get_my_listings_drafts
+  name: Retrieve a list your draft listings
+  description: Retrieve a list your draft listings
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: Search query.
+  - name: auction_price_max
+    type: number
+    optional: true
+    description: Maximum current auction price
+  - name: category
+    type: text
+    optional: true
+    description: Category slug from /api/categories
+  - name: product_type
+    type: text
+    optional: true
+    description: Product type slug from /api/categories
+  - name: conditions
+    type: text
+    optional: true
+    description: "Condition: all,new,b-stock,used,non-functioning,all-but-new,poor,fair,good,very-good,excellent,mint"
+  - name: decade
+    type: text
+    optional: true
+    description: "Decade: e.g. 1970s, early 70s"
+  - name: finish
+    type: text
+    optional: true
+    description: Visual finish of the item, common for guitars
+  - name: handmade
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Handmade items only
+  - name: item_city
+    type: text
+    optional: true
+    description: City where item is located
+  - name: item_country
+    type: text
+    optional: true
+    description: DEPRECATED - Country code where item is located
+  - name: item_region
+    type: text
+    optional: true
+    description: Country code where item is located
+  - name: item_state
+    type: text
+    optional: true
+    description: State or region code where item is located
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/listings/drafts
+    query:
+      auction_price_max: "{{auction_price_max}}"
+      category: "{{category}}"
+      conditions: "{{conditions}}"
+      decade: "{{decade}}"
+      finish: "{{finish}}"
+      handmade: "{{handmade}}"
+      item_city: "{{item_city}}"
+      item_country: "{{item_country}}"
+      item_region: "{{item_region}}"
+      item_state: "{{item_state}}"
+      product_type: "{{product_type}}"
+      query: "{{query}}"
+- key: get_my_listings_negotiations
+  name: Get a list of active negotiations as a seller
+  description: Get a list of active negotiations as a seller
+  params:
+  - name: page
+    type: integer
+    optional: true
+  - name: per_page
+    type: integer
+    optional: true
+  - name: offset
+    type: integer
+    optional: true
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/listings/negotiations
+    query:
+      offset: "{{offset}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+- key: put_my_listings_slug_state_end
+  name: End a listing
+  description: End a listing
+  params:
+  - name: slug
+    type: text
+  - name: reason
+    type: choice
+    values:
+    - not_sold
+    - reverb_sale
+    description: "The reason this listing is being ended. Valid reasons: [\"not_sold\", \"reverb_sale\"]."
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /my/listings/{{slug}}/state/end
+    body:
+      reason: "{{reason}}"
+- key: get_my_lists
+  name: Get a list of your lists (wishlist, watch list, etc)
+  description: Get a list of your lists (wishlist, watch list, etc)
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/lists
+- key: get_my_negotiations_buying
+  name: Get a list of active negotiations as a buyer
+  description: Get a list of active negotiations as a buyer
+  params:
+  - name: page
+    type: integer
+    optional: true
+  - name: per_page
+    type: integer
+    optional: true
+  - name: offset
+    type: integer
+    optional: true
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/negotiations/buying
+    query:
+      offset: "{{offset}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+- key: get_my_negotiations_id
+  name: Get offer details
+  description: Get offer details
+  params:
+  - name: id
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/negotiations/{{id}}
+- key: post_my_negotiations_id_accept
+  name: Accept an offer
+  description: Accept an offer
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: message."
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /my/negotiations/{{id}}/accept
+    body: "{{body}}"
+- key: post_my_negotiations_id_counter
+  name: Counter an offer
+  description: Counter an offer
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: country_code, layaway_terms_slug, message, offer_items, price, quantity, recipient_id, region_code, shipping_price."
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /my/negotiations/{{id}}/counter
+    body: "{{body}}"
+- key: post_my_negotiations_id_decline
+  name: Decline an offer
+  description: Decline an offer
+  params:
+  - name: id
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /my/negotiations/{{id}}/decline
+- key: get_my_orders_awaiting_feedback
+  name: List of orders that need feedback
+  description: List of orders that need feedback
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/orders/awaiting_feedback
+- key: get_my_orders_buying_all
+  name: Returns all orders, newest first.
+  description: Returns all orders, newest first.
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/orders/buying/all
+- key: get_my_orders_buying_by_uuid_uuid
+  name: get_my_orders_buying_by_uuid_uuid
+  params:
+  - name: uuid
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/orders/buying/by_uuid/{{uuid}}
+- key: get_my_orders_buying_unpaid
+  name: Returns unpaid orders, newest first.
+  description: Returns unpaid orders, newest first.
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/orders/buying/unpaid
+- key: get_my_orders_buying_id
+  name: Returns order details for a buyer
+  description: Returns order details for a buyer
+  params:
+  - name: id
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/orders/buying/{{id}}
+- key: post_my_orders_buying_id_mark_received
+  name: Marks an order as received by the buyer
+  description: Marks an order as received by the buyer
+  params:
+  - name: id
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /my/orders/buying/{{id}}/mark_received
+- key: get_my_orders_selling_all
+  name: Get all seller orders, newest first.
+  description: Get all seller orders, newest first.
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/orders/selling/all
+- key: get_my_orders_selling_awaiting_shipment
+  name: Get unpaid seller orders, newest first.
+  description: Get unpaid seller orders, newest first.
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/orders/selling/awaiting_shipment
+- key: get_my_orders_selling_buyer_history_buyer_id
+  name: See previous orders from buyer
+  description: See previous orders from buyer
+  params:
+  - name: buyer_id
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/orders/selling/buyer_history/{{buyer_id}}
+- key: get_my_orders_selling_by_uuid_uuid
+  name: get_my_orders_selling_by_uuid_uuid
+  params:
+  - name: uuid
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/orders/selling/by_uuid/{{uuid}}
+- key: get_my_orders_selling_unpaid
+  name: Get unpaid seller orders, newest first. (get_my_orders_selling_unpaid)
+  description: Get unpaid seller orders, newest first.
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/orders/selling/unpaid
+- key: get_my_orders_selling_id
+  name: Returns order details for a seller
+  description: Returns order details for a seller
+  params:
+  - name: id
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/orders/selling/{{id}}
+- key: post_my_orders_selling_id_mark_picked_up
+  name: Marks an order as picked up
+  description: Marks an order as picked up
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: date."
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /my/orders/selling/{{id}}/mark_picked_up
+    body: "{{body}}"
+- key: post_my_orders_selling_id_ship
+  name: Marks an order as shipped
+  description: Marks an order as shipped
+  params:
+  - name: id
+    type: text
+  - name: provider
+    type: text
+    description: "Shipping provider: One of UPS, USPS, FedEx, DHL Deutschland, DHLExpress, DHLGlobalMail, DHL, Canada Post, CanPar, Royal Mail, PostNL, Australia Post, EMS, La Poste - Colissimo, China Post, GLS, Parcelforce, Purolator, Interlogistica, Correos España, Ukraine Post, DPD Germany, DPD UK, DPD France, He…"
+  - name: send_notification
+    type: json
+    description: Should we send an email notification to the buyer
+  - name: tracking_number
+    type: text
+    description: Tracking number provided by the shipping provider
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /my/orders/selling/{{id}}/ship
+    body:
+      provider: "{{provider}}"
+      send_notification: "{{send_notification}}"
+      tracking_number: "{{tracking_number}}"
+- key: post_my_orders_selling_order_id_refund_requests
+  name: Initiate a refund for a sold order
+  description: Initiate a refund for a sold order
+  params:
+  - name: order_id
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /my/orders/selling/{{order_id}}/refund_requests
+- key: get_my_payments_selling
+  name: Get payments
+  description: Get payments
+  params:
+  - name: page
+    type: integer
+    optional: true
+  - name: per_page
+    type: integer
+    optional: true
+  - name: offset
+    type: integer
+    optional: true
+  - name: created_start_date
+    type: text
+    optional: true
+    description: "Filter by date created in ISO8601 format - e.g: 2015-04-09T10:52:23-00:00"
+  - name: created_end_date
+    type: text
+    optional: true
+    description: "Filter by date created in ISO8601 format - e.g: 2015-04-09T10:52:23-00:00"
+  - name: updated_start_date
+    type: text
+    optional: true
+    description: "Filter by date modified in ISO8601 format - e.g: 2015-04-09T10:52:23-00:00"
+  - name: updated_end_date
+    type: text
+    optional: true
+    description: "Filter by date modified in ISO8601 format - e.g: 2015-04-09T10:52:23-00:00"
+  - name: order_id
+    type: text
+    optional: true
+    description: Look up payments by order id
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/payments/selling
+    query:
+      created_end_date: "{{created_end_date}}"
+      created_start_date: "{{created_start_date}}"
+      offset: "{{offset}}"
+      order_id: "{{order_id}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+      updated_end_date: "{{updated_end_date}}"
+      updated_start_date: "{{updated_start_date}}"
+- key: get_my_payments_selling_id
+  name: Get payment
+  description: Get payment
+  params:
+  - name: id
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/payments/selling/{{id}}
+- key: get_my_payouts
+  name: Get a list of payouts
+  description: Get a list of payouts
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/payouts
+- key: get_my_payouts_id_line_items
+  name: Read the line items of a payout
+  description: Read the line items of a payout
+  params:
+  - name: id
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/payouts/{{id}}/line_items
+- key: get_my_refund_requests_selling
+  name: Get a list of refund requests as a seller
+  description: Get a list of refund requests as a seller
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/refund_requests/selling
+- key: put_my_refund_requests_selling_id
+  name: Update a refund request for a sold order
+  description: Update a refund request for a sold order
+  params:
+  - name: id
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /my/refund_requests/selling/{{id}}
+- key: get_my_viewed_listings
+  name: Get a list of your recently viewed listings.
+  description: Get a list of your recently viewed listings.
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/viewed_listings
+- key: get_my_wishlist
+  name: Get a list of wishlisted items
+  description: Get a list of wishlisted items
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /my/wishlist
+- key: put_my_wishlist_id
+  name: Add a listing to your wishlist
+  description: Add a listing to your wishlist
+  params:
+  - name: id
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /my/wishlist/{{id}}
+- key: delete_my_wishlist_id
+  name: Remove a listing from your wishlist
+  description: Remove a listing from your wishlist
+  params:
+  - name: id
+    type: text
+  folder: reverb/my
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /my/wishlist/{{id}}
+- key: get_orders_order_id_feedback_buyer
+  name: Feedback details for an order's buyer
+  description: Feedback details for an order's buyer
+  params:
+  - name: order_id
+    type: text
+  folder: reverb/orders
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /orders/{{order_id}}/feedback/buyer
+- key: post_orders_order_id_feedback_buyer
+  name: Add feedback about an order's buyer
+  description: Add feedback about an order's buyer
+  params:
+  - name: order_id
+    type: text
+  folder: reverb/orders
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders/{{order_id}}/feedback/buyer
+- key: get_orders_order_id_feedback_seller
+  name: Feedback details for an order's seller
+  description: Feedback details for an order's seller
+  params:
+  - name: order_id
+    type: text
+  folder: reverb/orders
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /orders/{{order_id}}/feedback/seller
+- key: post_orders_order_id_feedback_seller
+  name: Add feedback about an order's seller
+  description: Add feedback about an order's seller
+  params:
+  - name: order_id
+    type: text
+  folder: reverb/orders
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /orders/{{order_id}}/feedback/seller
+- key: get_payment_methods
+  name: Get list of payment methods
+  description: Get list of payment methods
+  folder: reverb/payment_methods
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /payment_methods
+- key: get_priceguide_id_transactions_summary
+  name: Get a summary of transactions for a given price guide
+  description: Get a summary of transactions for a given price guide
+  params:
+  - name: id
+    type: text
+  - name: number_of_months
+    type: integer
+    optional: true
+  - name: condition
+    type: text
+    optional: true
+  folder: reverb/priceguide
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /priceguide/{{id}}/transactions/summary
+    query:
+      condition: "{{condition}}"
+      number_of_months: "{{number_of_months}}"
+- key: get_products_reviews_id
+  name: View a review
+  description: View a review
+  params:
+  - name: id
+    type: text
+  folder: reverb/products
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /products/reviews/{{id}}
+- key: put_products_reviews_id
+  name: Update a review
+  description: Update a review
+  params:
+  - name: id
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: body, rating, title."
+  folder: reverb/products
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /products/reviews/{{id}}
+    body: "{{body}}"
+- key: get_products_slug_reviews
+  name: View reviews of a comparison shopping page (get_products_slug_reviews)
+  description: View reviews of a comparison shopping page
+  params:
+  - name: slug
+    type: text
+  folder: reverb/products
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /products/{{slug}}/reviews
+- key: post_products_slug_reviews
+  name: Create a review for a product
+  description: Create a review for a product
+  params:
+  - name: slug
+    type: text
+  folder: reverb/products
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /products/{{slug}}/reviews
+- key: get_sales_reverb
+  name: View upcoming and live Reverb official sales.
+  description: View upcoming and live Reverb official sales.
+  folder: reverb/sales
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /sales/reverb
+- key: get_sales_seller
+  name: View your created sales.
+  description: View your created sales.
+  folder: reverb/sales
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /sales/seller
+- key: post_sales_sale_id_listings
+  name: Add listings to a sale
+  description: Add listings to a sale
+  params:
+  - name: sale_id
+    type: text
+  folder: reverb/sales
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sales/{{sale_id}}/listings
+- key: delete_sales_sale_id_listings
+  name: Remove a listing from a sale
+  description: Remove a listing from a sale
+  params:
+  - name: sale_id
+    type: text
+  folder: reverb/sales
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /sales/{{sale_id}}/listings
+- key: get_sales_slug
+  name: get_sales_slug
+  params:
+  - name: slug
+    type: text
+  folder: reverb/sales
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /sales/{{slug}}
+- key: get_shipping_providers
+  name: List of supported shipping providers
+  description: List of supported shipping providers
+  folder: reverb/shipping
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /shipping/providers
+- key: get_shipping_regions
+  name: get_shipping_regions
+  folder: reverb/shipping
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /shipping/regions
+- key: get_shop
+  name: Get your own shop details
+  description: Get your own shop details
+  folder: reverb/shop
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /shop
+- key: put_shop
+  name: Update your shop profile
+  description: Update your shop profile
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, currency, description, legal_country_code, legal_country_code_confirmed, name, payment_policy, return_policy, shipping_policy, shop_type, website."
+  folder: reverb/shop
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /shop
+    body: "{{body}}"
+- key: get_shop_listing_conditions
+  name: List of supported product conditions (get_shop_listing_conditions)
+  description: List of supported product conditions
+  folder: reverb/shop
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /shop/listing_conditions
+- key: get_shop_payment_methods
+  name: Get accepted payment methods
+  description: Get accepted payment methods
+  folder: reverb/shop
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /shop/payment_methods
+- key: get_shop_vacation
+  name: Returns shop vacation status
+  description: Returns shop vacation status
+  folder: reverb/shop
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /shop/vacation
+- key: post_shop_vacation
+  name: >-
+    Enable vacation mode. All listings will be unavailable until vacation mode is
+    turned off.
+  description: >-
+    Enable vacation mode. All listings will be unavailable until vacation mode is
+    turned off.
+  folder: reverb/shop
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shop/vacation
+- key: delete_shop_vacation
+  name: Disable vacation mode. All listings will be re-enabled.
+  description: Disable vacation mode. All listings will be re-enabled.
+  folder: reverb/shop
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /shop/vacation
+- key: get_shops_id_storefronts
+  name: Get storefront details on a shop.
+  description: Get storefront details on a shop.
+  params:
+  - name: id
+    type: text
+  folder: reverb/shops
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /shops/{{id}}/storefronts
+- key: get_shops_shop_id_shipping_profiles
+  name: List of shipping profiles for your shop
+  description: List of shipping profiles for your shop
+  params:
+  - name: shop_id
+    type: text
+  folder: reverb/shops
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /shops/{{shop_id}}/shipping_profiles
+- key: get_shops_slug
+  name: Get details on a shop.
+  description: Get details on a shop.
+  params:
+  - name: slug
+    type: text
+  - name: include_listing_count
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include the live listing count in the response.
+  folder: reverb/shops
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /shops/{{slug}}
+    query:
+      include_listing_count: "{{include_listing_count}}"
+- key: get_shops_slug_feedback
+  name: Get seller's feedback
+  description: Get seller's feedback
+  params:
+  - name: slug
+    type: text
+  folder: reverb/shops
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /shops/{{slug}}/feedback
+- key: get_shops_slug_feedback_buyer
+  name: Get seller's feedback as a buyer
+  description: Get seller's feedback as a buyer
+  params:
+  - name: slug
+    type: text
+  folder: reverb/shops
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /shops/{{slug}}/feedback/buyer
+- key: get_shops_slug_feedback_seller
+  name: Get seller's feedback as a seller
+  description: Get seller's feedback as a seller
+  params:
+  - name: slug
+    type: text
+  folder: reverb/shops
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /shops/{{slug}}/feedback/seller
+- key: get_wants
+  name: A list of wanted items by the user
+  description: A list of wanted items by the user
+  folder: reverb/wants
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /wants
+- key: put_wants_id
+  name: Mark an item wanted. Returns 200 on success or 422 on failure.
+  description: Mark an item wanted. Returns 200 on success or 422 on failure.
+  params:
+  - name: id
+    type: text
+  folder: reverb/wants
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /wants/{{id}}
+- key: delete_wants_id
+  name: Unmark an item wanted.
+  description: Unmark an item wanted.
+  params:
+  - name: id
+    type: text
+  folder: reverb/wants
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /wants/{{id}}
+- key: get_webhooks_registrations
+  name: Get webhook registrations
+  description: Get webhook registrations
+  folder: reverb/webhooks
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /webhooks/registrations
+- key: post_webhooks_registrations
+  name: Register a webhook
+  description: Register a webhook
+  params:
+  - name: topic
+    type: choice
+    values:
+    - listings/update
+    - listings/publish
+    - listings/bumps-ran-out
+    - orders/create
+    - orders/update
+    - payments/create
+    - payments/update
+    - app/uninstalled
+    description: "Valid values: listings/update, listings/publish, listings/bumps-ran-out, orders/create, orders/update, payments/create, payments/update, app/uninstalled"
+  - name: url
+    type: text
+  folder: reverb/webhooks
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /webhooks/registrations
+    body:
+      topic: "{{topic}}"
+      url: "{{url}}"
+- key: get_webhooks_registrations_id
+  name: Get details of a webhook registration
+  description: Get details of a webhook registration
+  params:
+  - name: id
+    type: text
+  folder: reverb/webhooks
+  connector: reverb_com
+  kind: http
+  request:
+    method: get
+    path: /webhooks/registrations/{{id}}
+- key: delete_webhooks_registrations_id
+  name: Remove a webhook
+  description: Remove a webhook
+  params:
+  - name: id
+    type: text
+  folder: reverb/webhooks
+  connector: reverb_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /webhooks/registrations/{{id}}

@@ -1,0 +1,112 @@
+key: rev_ai
+name: rev.ai
+version: "0.1.0"
+connectors:
+- name: rev_ai
+  kind: rest
+  host: api.rev.ai
+  port: 443
+  tls: true
+  rest:
+    base_path: /speechtotext/v1
+    auth: bearer
+queries:
+- key: get_account
+  name: Get Account
+  description: Get the developer's account information
+  folder: Asynchronous Speech-To-Text API Documentation/Account
+  connector: rev_ai
+  kind: http
+  request:
+    method: get
+    path: /account
+- key: get_list_of_jobs
+  name: Get List of Jobs
+  description: >-
+    Gets a list of transcription jobs submitted within the last 30 days in reverse
+    chronological order up to the provided `limit` number of jobs per call. **Note:**
+    Jobs older than 30 days will not be listed. Pagination is supported via passing
+    the last job `id` from a previous call into `starting_after`.
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: Limits the number of jobs returned, default is 100, max is 1000
+  - name: starting_after
+    type: text
+    optional: true
+    description: >-
+      If specified, returns transcription jobs submitted before the job with this id,
+      exclusive (job with this id is not included)
+  folder: Asynchronous Speech-To-Text API Documentation/Jobs
+  connector: rev_ai
+  kind: http
+  request:
+    method: get
+    path: /jobs
+    query:
+      limit: "{{limit}}"
+      starting_after: "{{starting_after}}"
+- key: submit_transcription_job
+  name: Submit Transcription Job
+  description: >-
+    Starts an asynchronous job to transcribe speech-to-text for a media file. Media
+    files can be specified in two ways, either by including a public url to the
+    media in the transcription job `options` or by uploading a local file as part of a
+    multipart/form request.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: media_url. Optional: callback_url, custom_vocabularies, custom_vocabulary_id, delete_after_seconds, filter_profanity, language, metadata, remove_disfluencies, skip_diarization, skip_punctuation, speaker_channels_count."
+  folder: Asynchronous Speech-To-Text API Documentation/Jobs
+  connector: rev_ai
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /jobs
+    body: "{{body}}"
+- key: get_job_by_id
+  name: Get Job By Id
+  description: Returns information about a transcription job
+  params:
+  - name: id
+    type: text
+    description: Rev.ai API Job Id
+  folder: Asynchronous Speech-To-Text API Documentation/Jobs
+  connector: rev_ai
+  kind: http
+  request:
+    method: get
+    path: /jobs/{{id}}
+- key: delete_job_by_id
+  name: Delete Job by Id
+  description: >-
+    Deletes a transcription job. All data related to the job, such as input media
+    and transcript, will be permanently deleted. A job can only be deleted once it's
+    completed (either with success or failure).
+  params:
+  - name: id
+    type: text
+    description: Rev.ai API Job Id
+  folder: Asynchronous Speech-To-Text API Documentation/Jobs
+  connector: rev_ai
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /jobs/{{id}}
+- key: get_transcript_by_id
+  name: Get Transcript By Id
+  description: "Returns the transcript for a completed transcription job. Transcript can be returned as either JSON or plaintext format. Transcript output format can be specified in the `Accept` header. Returns JSON by default. *** Note: For streaming jobs, transient failure of our storage during a live session may prevent the final hypothesis elements from saving properly, resulting in an incomplete transcript. This is rare, but not impossible. To guarantee 100% completeness, we recommend capturing all final…"
+  params:
+  - name: id
+    type: text
+    description: Rev.ai API Job Id
+  folder: Asynchronous Speech-To-Text API Documentation/Transcript
+  connector: rev_ai
+  kind: http
+  request:
+    method: get
+    path: /jobs/{{id}}/transcript
+  records: /monologues

@@ -1,0 +1,179 @@
+key: cycat_org
+name: cycat.org
+version: "0.1.0"
+connectors:
+- name: cycat_org
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_child
+  name: get_child
+  description: Get child UUID(s) from a specified project or publisher UUID.
+  params:
+  - name: uuid
+    type: text
+  folder: CyCAT.org API/default
+  connector: cycat_org
+  kind: http
+  request:
+    method: get
+    path: /child/{{uuid}}
+- key: get_generate_uuid
+  name: get_generate_uuid
+  description: Generate an UUID version 4 RFC4122-compliant.
+  folder: CyCAT.org API/default
+  connector: cycat_org
+  kind: http
+  request:
+    method: get
+    path: /generate/uuid
+- key: get_info
+  name: get_info
+  description: >-
+    Get information about the CyCAT backend services including status, overall
+    statistics and version.
+  folder: CyCAT.org API/default
+  connector: cycat_org
+  kind: http
+  request:
+    method: get
+    path: /info
+- key: get_list_project
+  name: get_list_project
+  description: List projects registered in CyCAT by pagination (start,end).
+  params:
+  - name: start
+    type: integer
+  - name: end
+    type: integer
+  folder: CyCAT.org API/default
+  connector: cycat_org
+  kind: http
+  request:
+    method: get
+    path: /list/project/{{start}}/{{end}}
+- key: get_list_publisher
+  name: get_list_publisher
+  description: List publishers registered in CyCAT by pagination (start,end).
+  params:
+  - name: start
+    type: integer
+  - name: end
+    type: integer
+  folder: CyCAT.org API/default
+  connector: cycat_org
+  kind: http
+  request:
+    method: get
+    path: /list/publisher/{{start}}/{{end}}
+- key: get_lookup
+  name: get_lookup
+  description: Lookup UUID registered in CyCAT.
+  params:
+  - name: uuid
+    type: text
+  folder: CyCAT.org API/default
+  connector: cycat_org
+  kind: http
+  request:
+    method: get
+    path: /lookup/{{uuid}}
+- key: get_namespacefinduuid
+  name: get_namespacefinduuid
+  description: Get all known UUID for a given namespace id.
+  params:
+  - name: namespace
+    type: text
+  - name: namespaceid
+    type: text
+  folder: CyCAT.org API/default
+  connector: cycat_org
+  kind: http
+  request:
+    method: get
+    path: /namespace/finduuid/{{namespace}}/{{namespaceid}}
+- key: get_namespacegetall
+  name: get_namespacegetall
+  description: List all known namespaces.
+  folder: CyCAT.org API/default
+  connector: cycat_org
+  kind: http
+  request:
+    method: get
+    path: /namespace/getall
+- key: get_namespacegetid
+  name: get_namespacegetid
+  description: Get all ID from a given namespace.
+  params:
+  - name: namespace
+    type: text
+  folder: CyCAT.org API/default
+  connector: cycat_org
+  kind: http
+  request:
+    method: get
+    path: /namespace/getid/{{namespace}}
+- key: get_parent
+  name: get_parent
+  description: Get parent UUID(s) from a specified project or item UUID.
+  params:
+  - name: uuid
+    type: text
+  folder: CyCAT.org API/default
+  connector: cycat_org
+  kind: http
+  request:
+    method: get
+    path: /parent/{{uuid}}
+- key: post_propose
+  name: post_propose
+  description: Propose new resource to CyCAT.
+  folder: CyCAT.org API/default
+  connector: cycat_org
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /propose
+- key: get_relationshipsexpanded
+  name: get_relationshipsexpanded
+  description: >-
+    Get relationship(s) UUID from a specified UUID including the relationships meta
+    information.
+  params:
+  - name: uuid
+    type: text
+  folder: CyCAT.org API/default
+  connector: cycat_org
+  kind: http
+  request:
+    method: get
+    path: /relationships/expanded/{{uuid}}
+- key: get_relationships
+  name: get_relationships
+  description: Get relationship(s) UUID from a specified UUID.
+  params:
+  - name: uuid
+    type: text
+  folder: CyCAT.org API/default
+  connector: cycat_org
+  kind: http
+  request:
+    method: get
+    path: /relationships/{{uuid}}
+- key: get_search
+  name: get_search
+  description: Full-text search in CyCAT and return matching UUID.
+  params:
+  - name: searchquery
+    type: text
+  folder: CyCAT.org API/default
+  connector: cycat_org
+  kind: http
+  request:
+    method: get
+    path: /search/{{searchquery}}

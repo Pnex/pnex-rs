@@ -1,0 +1,196 @@
+key: azure_com_datacatalog
+name: azure.com:datacatalog
+version: "0.1.0"
+connectors:
+- name: azure_com_datacatalog
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: adcoperations_list
+  name: ADCOperations_List
+  description: Lists all the available Azure Data Catalog service operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Data Catalog Resource Provider/AzureDataCatalog
+  connector: azure_com_datacatalog
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.DataCatalog/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: adccatalogs_listt_by_resource_group
+  name: List catalogs in Resource Group (GET Resources)
+  description: >-
+    The List catalogs in Resource Group operation lists all the Azure Data Catalogs
+    available under the given resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Data Catalog Resource Provider/AzureDataCatalog
+  connector: azure_com_datacatalog
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataCatalog/catalogs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: adccatalogs_get
+  name: Get Azure Data Catalog service (GET Resources)
+  description: >-
+    The Get Azure Data Catalog Service operation retrieves a json representation of
+    the data catalog.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: catalog_name
+    type: text
+    description: The name of the data catalog in the specified subscription and resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Data Catalog Resource Provider/AzureDataCatalog
+  connector: azure_com_datacatalog
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataCatalog/catalogs/{{catalog_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: adccatalogs_create_or_update
+  name: Create or Update Azure Data Catalog service (PUT Resource)
+  description: >-
+    The Create Azure Data Catalog service operation creates a new data catalog
+    service with the specified parameters. If the specific service already exists, then
+    any patchable properties will be updated and any immutable properties will remain
+    unchanged.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: catalog_name
+    type: text
+    description: The name of the data catalog in the specified subscription and resource group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Data Catalog Resource Provider/AzureDataCatalog
+  connector: azure_com_datacatalog
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataCatalog/catalogs/{{catalog_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: adccatalogs_update
+  name: Update Azure Data Catalog Service (PATCH Resource)
+  description: >-
+    The Update Azure Data Catalog Service operation can be used to update the
+    existing deployment. The update call only supports the properties listed in the PATCH
+    body.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: catalog_name
+    type: text
+    description: The name of the data catalog in the specified subscription and resource group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Data Catalog Resource Provider/AzureDataCatalog
+  connector: azure_com_datacatalog
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataCatalog/catalogs/{{catalog_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: adccatalogs_delete
+  name: Delete Azure Data Catalog Service (DELETE Resource)
+  description: >-
+    The Delete Azure Data Catalog Service operation deletes an existing data
+    catalog.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group within the user's subscription. The name is case
+      insensitive.
+  - name: catalog_name
+    type: text
+    description: The name of the data catalog in the specified subscription and resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Data Catalog Resource Provider/AzureDataCatalog
+  connector: azure_com_datacatalog
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DataCatalog/catalogs/{{catalog_name}}
+    query:
+      api-version: "{{api_version}}"

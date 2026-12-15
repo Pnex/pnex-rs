@@ -1,0 +1,650 @@
+key: rawg_io
+name: rawg.io
+version: "0.1.0"
+connectors:
+- name: rawg_io
+  kind: rest
+  host: api.rawg.io
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: creator_roles_list
+  name: Get a list of creator positions (jobs).
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: RAWG Video Games Database API/creator-roles
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /creator-roles
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: creators_list
+  name: Get a list of game creators.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: RAWG Video Games Database API/creators
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /creators
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: creators_read
+  name: Get details of the creator.
+  params:
+  - name: id
+    type: text
+  folder: RAWG Video Games Database API/creators
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /creators/{{id}}
+- key: developers_list
+  name: Get a list of game developers.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: RAWG Video Games Database API/developers
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /developers
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: developers_read
+  name: Get details of the developer.
+  params:
+  - name: id
+    type: integer
+    description: A unique integer value identifying this Developer.
+  folder: RAWG Video Games Database API/developers
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /developers/{{id}}
+- key: games_list
+  name: Get a list of games.
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: Search query.
+  - name: search_precise
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Disable fuzziness for the search query.
+  - name: search_exact
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Mark the search query as exact.
+  - name: parent_platforms
+    type: text
+    optional: true
+    description: "Filter by parent platforms, for example: `1,2,3`."
+  - name: platforms
+    type: text
+    optional: true
+    description: "Filter by platforms, for example: `4,5`."
+  - name: stores
+    type: text
+    optional: true
+    description: "Filter by stores, for example: `5,6`."
+  - name: developers
+    type: text
+    optional: true
+    description: "Filter by developers, for example: `1612,18893` or `valve-software,feral-interactive`."
+  - name: publishers
+    type: text
+    optional: true
+    description: "Filter by publishers, for example: `354,20987` or `electronic-arts,microsoft-studios`."
+  - name: genres
+    type: text
+    optional: true
+    description: "Filter by genres, for example: `4,51` or `action,indie`."
+  - name: tags
+    type: text
+    optional: true
+    description: "Filter by tags, for example: `31,7` or `singleplayer,multiplayer`."
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: RAWG Video Games Database API/games
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /games
+    query:
+      developers: "{{developers}}"
+      genres: "{{genres}}"
+      parent_platforms: "{{parent_platforms}}"
+      platforms: "{{platforms}}"
+      publishers: "{{publishers}}"
+      search: "{{search}}"
+      search_exact: "{{search_exact}}"
+      search_precise: "{{search_precise}}"
+      stores: "{{stores}}"
+      tags: "{{tags}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: games_additions_list
+  name: Get a list of DLC's for the game, GOTY and other editions, companion apps, etc.
+  params:
+  - name: game_pk
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: RAWG Video Games Database API/games
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /games/{{game_pk}}/additions
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: games_development_team_list
+  name: Get a list of individual creators that were part of the development team.
+  params:
+  - name: game_pk
+    type: text
+  - name: ordering
+    type: text
+    optional: true
+    description: Which field to use when ordering the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: RAWG Video Games Database API/games
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /games/{{game_pk}}/development-team
+    query:
+      ordering: "{{ordering}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: games_game_series_list
+  name: Get a list of games that are part of the same series.
+  params:
+  - name: game_pk
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: RAWG Video Games Database API/games
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /games/{{game_pk}}/game-series
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: games_parent_games_list
+  name: Get a list of parent games for DLC's and editions.
+  params:
+  - name: game_pk
+    type: text
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: RAWG Video Games Database API/games
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /games/{{game_pk}}/parent-games
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: games_screenshots_list
+  name: Get screenshots for the game.
+  params:
+  - name: game_pk
+    type: text
+  - name: ordering
+    type: text
+    optional: true
+    description: Which field to use when ordering the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: RAWG Video Games Database API/games
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /games/{{game_pk}}/screenshots
+    query:
+      ordering: "{{ordering}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: games_stores_list
+  name: Get links to the stores that sell the game.
+  params:
+  - name: game_pk
+    type: text
+  - name: ordering
+    type: text
+    optional: true
+    description: Which field to use when ordering the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: RAWG Video Games Database API/games
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /games/{{game_pk}}/stores
+    query:
+      ordering: "{{ordering}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: games_read
+  name: Get details of the game.
+  params:
+  - name: id
+    type: text
+    description: An ID or a slug identifying this Game.
+  folder: RAWG Video Games Database API/games
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /games/{{id}}
+- key: games_achievements_read
+  name: Get a list of game achievements.
+  params:
+  - name: id
+    type: text
+    description: An ID or a slug identifying this Game.
+  folder: RAWG Video Games Database API/games
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /games/{{id}}/achievements
+- key: games_movies_read
+  name: Get a list of game trailers.
+  params:
+  - name: id
+    type: text
+    description: An ID or a slug identifying this Game.
+  folder: RAWG Video Games Database API/games
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /games/{{id}}/movies
+- key: games_reddit_read
+  name: Get a list of most recent posts from the game's subreddit.
+  params:
+  - name: id
+    type: text
+    description: An ID or a slug identifying this Game.
+  folder: RAWG Video Games Database API/games
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /games/{{id}}/reddit
+- key: games_suggested_read
+  name: >-
+    Get a list of visually similar games, available only for business and
+    enterprise API users.
+  params:
+  - name: id
+    type: text
+    description: An ID or a slug identifying this Game.
+  folder: RAWG Video Games Database API/games
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /games/{{id}}/suggested
+- key: games_twitch_read
+  name: >-
+    Get streams on Twitch associated with the game, available only for business and
+    enterprise API users.
+  params:
+  - name: id
+    type: text
+    description: An ID or a slug identifying this Game.
+  folder: RAWG Video Games Database API/games
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /games/{{id}}/twitch
+- key: games_youtube_read
+  name: >-
+    Get videos from YouTube associated with the game, available only for business
+    and enterprise API users.
+  params:
+  - name: id
+    type: text
+    description: An ID or a slug identifying this Game.
+  folder: RAWG Video Games Database API/games
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /games/{{id}}/youtube
+- key: genres_list
+  name: Get a list of video game genres.
+  params:
+  - name: ordering
+    type: text
+    optional: true
+    description: Which field to use when ordering the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: RAWG Video Games Database API/genres
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /genres
+    query:
+      ordering: "{{ordering}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: genres_read
+  name: Get details of the genre.
+  params:
+  - name: id
+    type: integer
+    description: A unique integer value identifying this Genre.
+  folder: RAWG Video Games Database API/genres
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /genres/{{id}}
+- key: platforms_list
+  name: Get a list of video game platforms.
+  params:
+  - name: ordering
+    type: text
+    optional: true
+    description: Which field to use when ordering the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: RAWG Video Games Database API/platforms
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /platforms
+    query:
+      ordering: "{{ordering}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: platforms_lists_parents_list
+  name: Get a list of parent platforms.
+  description: For instance, for PS2 and PS4 the “parent platform” is PlayStation.
+  params:
+  - name: ordering
+    type: text
+    optional: true
+    description: Which field to use when ordering the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: RAWG Video Games Database API/platforms
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /platforms/lists/parents
+    query:
+      ordering: "{{ordering}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: platforms_read
+  name: Get details of the platform.
+  params:
+  - name: id
+    type: integer
+    description: A unique integer value identifying this Platform.
+  folder: RAWG Video Games Database API/platforms
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /platforms/{{id}}
+- key: publishers_list
+  name: Get a list of video game publishers.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: RAWG Video Games Database API/publishers
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /publishers
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: publishers_read
+  name: Get details of the publisher.
+  params:
+  - name: id
+    type: integer
+    description: A unique integer value identifying this Publisher.
+  folder: RAWG Video Games Database API/publishers
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /publishers/{{id}}
+- key: stores_list
+  name: Get a list of video game storefronts.
+  params:
+  - name: ordering
+    type: text
+    optional: true
+    description: Which field to use when ordering the results.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: RAWG Video Games Database API/stores
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /stores
+    query:
+      ordering: "{{ordering}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: stores_read
+  name: Get details of the store.
+  params:
+  - name: id
+    type: integer
+    description: A unique integer value identifying this Store.
+  folder: RAWG Video Games Database API/stores
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /stores/{{id}}
+- key: tags_list
+  name: Get a list of tags.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: RAWG Video Games Database API/tags
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /tags
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: tags_read
+  name: Get details of the tag.
+  params:
+  - name: id
+    type: integer
+    description: A unique integer value identifying this Tag.
+  folder: RAWG Video Games Database API/tags
+  connector: rawg_io
+  kind: http
+  request:
+    method: get
+    path: /tags/{{id}}

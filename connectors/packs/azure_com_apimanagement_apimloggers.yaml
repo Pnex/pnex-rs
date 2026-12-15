@@ -1,0 +1,106 @@
+key: azure_com_apimanagement_apimloggers
+name: azure.com:apimanagement-apimloggers
+version: "0.1.0"
+connectors:
+- name: azure_com_apimanagement_apimloggers
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: logger_list_by_service
+  name: Logger_ListByService
+  description: Lists a collection of loggers in the specified service instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/Logger
+  connector: azure_com_apimanagement_apimloggers
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/loggers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: logger_get
+  name: Logger_Get
+  description: Gets the details of the logger specified by its identifier.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: logger_id
+    type: text
+    description: Logger identifier. Must be unique in the API Management service instance.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/Logger
+  connector: azure_com_apimanagement_apimloggers
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/loggers/{{logger_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: logger_create_or_update
+  name: Logger_CreateOrUpdate
+  description: Creates or Updates a logger.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: logger_id
+    type: text
+    description: Logger identifier. Must be unique in the API Management service instance.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/Logger
+  connector: azure_com_apimanagement_apimloggers
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/loggers/{{logger_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

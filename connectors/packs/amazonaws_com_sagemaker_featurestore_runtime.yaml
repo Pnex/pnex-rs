@@ -1,0 +1,57 @@
+key: amazonaws_com_sagemaker_featurestore_runtime
+name: amazonaws.com:sagemaker-featurestore-runtime
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_sagemaker_featurestore_runtime
+  kind: rest
+  host: featurestore-runtime.sagemaker.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: batch_get_record
+  name: BatchGetRecord
+  description: Retrieves a batch of <code>Records</code> from a <code>FeatureGroup</code>.
+  params:
+  - name: identifiers
+    type: json
+    description: >-
+      A list of <code>FeatureGroup</code> names, with their corresponding
+      <code>RecordIdentifier</code> value, and Feature name that have been requested to be
+      retrieved in batch.
+  folder: Amazon SageMaker Feature Store Runtime
+  connector: amazonaws_com_sagemaker_featurestore_runtime
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /BatchGetRecord
+    body:
+      Identifiers: "{{identifiers}}"
+- key: put_record
+  name: PutRecord
+  description: >-
+    Used for data ingestion into the <code>FeatureStore</code>. The
+    <code>PutRecord</code> API writes to both the <code>OnlineStore</code> and
+    <code>OfflineStore</code>. If the record is the latest record for the <code>recordIdentifier</code>,
+    the record is written to both the <code>OnlineStore</code> and
+    <code>OfflineStore</code>. If the record is a historic record, it is written only to the
+    <code>OfflineStore</code>.
+  params:
+  - name: feature_group_name
+    type: text
+    description: The name of the feature group that you want to insert the record into.
+  - name: body
+    type: json
+    description: "JSON body. Required: Record. Optional: TargetStores."
+  folder: Amazon SageMaker Feature Store Runtime
+  connector: amazonaws_com_sagemaker_featurestore_runtime
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /FeatureGroup/{{feature_group_name}}
+    body: "{{body}}"

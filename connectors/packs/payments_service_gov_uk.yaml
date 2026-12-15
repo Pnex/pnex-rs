@@ -1,0 +1,273 @@
+key: payments_service_gov_uk
+name: payments.service.gov.uk
+version: "0.1.0"
+connectors:
+- name: payments_service_gov_uk
+  kind: rest
+  host: publicapi.payments.service.gov.uk
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: search_payments
+  name: Search payments
+  description: "Search payments by reference, state, 'from' and 'to' date. The Authorisation token needs to be specified in the 'authorization' header as 'authorization: Bearer YOUR_API_KEY_HERE'"
+  params:
+  - name: reference
+    type: text
+    optional: true
+    description: Your payment reference to search (exact match, case insensitive)
+  - name: email
+    type: text
+    optional: true
+    description: The user email used in the payment to be searched
+  - name: state
+    type: choice
+    values:
+    - created
+    - started
+    - submitted
+    - success
+    - failed
+    - cancelled
+    - error
+    optional: true
+    description: State of payments to be searched. Example=success
+  - name: card_brand
+    type: text
+    optional: true
+    description: Card brand used for payment. Example=master-card
+  - name: from_date
+    type: text
+    optional: true
+    description: >-
+      From date of payments to be searched (this date is inclusive).
+      Example=2015-08-13T12:35:00Z
+  - name: to_date
+    type: text
+    optional: true
+    description: >-
+      To date of payments to be searched (this date is exclusive).
+      Example=2015-08-14T12:35:00Z
+  - name: page
+    type: text
+    optional: true
+    description: >-
+      Page number requested for the search, should be a positive integer (optional,
+      defaults to 1)
+  - name: display_size
+    type: text
+    optional: true
+    description: >-
+      Number of results to be shown per page, should be a positive integer (optional,
+      defaults to 500, max 500)
+  - name: cardholder_name
+    type: text
+    optional: true
+    description: Name on card used to make payment
+  - name: first_digits_card_number
+    type: text
+    optional: true
+    description: First six digits of the card used to make payment
+  - name: last_digits_card_number
+    type: text
+    optional: true
+    description: Last four digits of the card used to make payment
+  - name: from_settled_date
+    type: text
+    optional: true
+    description: >-
+      From settled date of payment to be searched (this date is inclusive).
+      Example=2015-08-13
+  folder: GOV.UK Pay API/Card payments
+  connector: payments_service_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /v1/payments
+    query:
+      card_brand: "{{card_brand}}"
+      cardholder_name: "{{cardholder_name}}"
+      display_size: "{{display_size}}"
+      email: "{{email}}"
+      first_digits_card_number: "{{first_digits_card_number}}"
+      from_date: "{{from_date}}"
+      from_settled_date: "{{from_settled_date}}"
+      last_digits_card_number: "{{last_digits_card_number}}"
+      page: "{{page}}"
+      reference: "{{reference}}"
+      state: "{{state}}"
+      to_date: "{{to_date}}"
+  records: /results
+- key: create_a_payment
+  name: Create new payment
+  description: "Create a new payment for the account associated to the Authorisation token. The Authorisation token needs to be specified in the 'authorization' header as 'authorization: Bearer YOUR_API_KEY_HERE'"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: amount, description, reference, return_url. Optional: delayed_capture, email, language, metadata, moto, prefilled_cardholder_details."
+  folder: GOV.UK Pay API/Card payments
+  connector: payments_service_gov_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/payments
+    body: "{{body}}"
+- key: get_a_payment
+  name: Find payment by ID
+  description: "Return information about the payment The Authorisation token needs to be specified in the 'authorization' header as 'authorization: Bearer YOUR_API_KEY_HERE'"
+  params:
+  - name: payment_id
+    type: text
+    description: Payment identifier
+  folder: GOV.UK Pay API/Card payments
+  connector: payments_service_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /v1/payments/{{payment_id}}
+- key: cancel_a_payment
+  name: Cancel payment
+  description: "Cancel a payment based on the provided payment ID and the Authorisation token. The Authorisation token needs to be specified in the 'authorization' header as 'authorization: Bearer YOUR_API_KEY_HERE'. A payment can only be cancelled if it's in a state that isn't finished."
+  params:
+  - name: payment_id
+    type: text
+    description: Payment identifier
+  folder: GOV.UK Pay API/Card payments
+  connector: payments_service_gov_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/payments/{{payment_id}}/cancel
+- key: capture_a_payment
+  name: Capture payment
+  description: "Capture a payment based on the provided payment ID and the Authorisation token. The Authorisation token needs to be specified in the 'authorization' header as 'authorization: Bearer YOUR_API_KEY_HERE'. A payment can only be captured if it's in 'submitted' state"
+  params:
+  - name: payment_id
+    type: text
+    description: Payment identifier
+  folder: GOV.UK Pay API/Card payments
+  connector: payments_service_gov_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/payments/{{payment_id}}/capture
+- key: get_events_for_a_payment
+  name: Return payment events by ID
+  description: "Return payment events information about a certain payment The Authorisation token needs to be specified in the 'authorization' header as 'authorization: Bearer YOUR_API_KEY_HERE'"
+  params:
+  - name: payment_id
+    type: text
+    description: Payment identifier
+  folder: GOV.UK Pay API/Card payments
+  connector: payments_service_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /v1/payments/{{payment_id}}/events
+  records: /events
+- key: get_all_refunds_for_a_payment
+  name: Get all refunds for a payment
+  description: "Return refunds for a payment. The Authorisation token needs to be specified in the 'authorization' header as 'authorization: Bearer YOUR_API_KEY_HERE'"
+  params:
+  - name: payment_id
+    type: text
+  folder: GOV.UK Pay API/Refunding card payments
+  connector: payments_service_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /v1/payments/{{payment_id}}/refunds
+  records: /_embedded/refunds
+- key: submit_a_refund_for_a_payment
+  name: Submit a refund for a payment
+  description: "Return issued refund information. The Authorisation token needs to be specified in the 'authorization' header as 'authorization: Bearer YOUR_API_KEY_HERE'"
+  params:
+  - name: payment_id
+    type: text
+    description: paymentId
+  - name: body
+    type: json
+    description: "JSON body. Required: amount. Optional: refund_amount_available."
+  folder: GOV.UK Pay API/Refunding card payments
+  connector: payments_service_gov_uk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/payments/{{payment_id}}/refunds
+    body: "{{body}}"
+- key: get_a_payment_refund
+  name: Find payment refund by ID
+  description: "Return payment refund information by Refund ID The Authorisation token needs to be specified in the 'authorization' header as 'authorization: Bearer YOUR_API_KEY_HERE'"
+  params:
+  - name: payment_id
+    type: text
+  - name: refund_id
+    type: text
+  folder: GOV.UK Pay API/Refunding card payments
+  connector: payments_service_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /v1/payments/{{payment_id}}/refunds/{{refund_id}}
+- key: search_refunds
+  name: Search refunds
+  description: "Search refunds by 'from' and 'to' date. The Authorisation token needs to be specified in the 'authorization' header as 'authorization: Bearer YOUR_API_KEY_HERE'"
+  params:
+  - name: from_date
+    type: text
+    optional: true
+    description: >-
+      From date of refunds to be searched (this date is inclusive).
+      Example=2015-08-13T12:35:00Z
+  - name: to_date
+    type: text
+    optional: true
+    description: >-
+      To date of refunds to be searched (this date is exclusive).
+      Example=2015-08-14T12:35:00Z
+  - name: from_settled_date
+    type: text
+    optional: true
+    description: >-
+      From settled date of refund to be searched (this date is inclusive).
+      Example=2015-08-13
+  - name: to_settled_date
+    type: text
+    optional: true
+    description: >-
+      To settled date of refund to be searched (this date is inclusive).
+      Example=2015-08-13
+  - name: page
+    type: text
+    optional: true
+    description: >-
+      Page number requested for the search, should be a positive integer (optional,
+      defaults to 1)
+  - name: display_size
+    type: text
+    optional: true
+    description: >-
+      Number of results to be shown per page, should be a positive integer (optional,
+      defaults to 500, max 500)
+  folder: GOV.UK Pay API/Refunding card payments
+  connector: payments_service_gov_uk
+  kind: http
+  request:
+    method: get
+    path: /v1/refunds
+    query:
+      display_size: "{{display_size}}"
+      from_date: "{{from_date}}"
+      from_settled_date: "{{from_settled_date}}"
+      page: "{{page}}"
+      to_date: "{{to_date}}"
+      to_settled_date: "{{to_settled_date}}"
+  records: /results

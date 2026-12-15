@@ -1,0 +1,150 @@
+key: letmc_com_reporting
+name: letmc.com:reporting
+version: "0.1.0"
+connectors:
+- name: letmc_com_reporting
+  kind: rest
+  host: live-api.letmc.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: ApiKey
+queries:
+- key: reporting_controller_mortgages_by_created_date
+  name: Return a collection of mortgages by created date from a specific date
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: branch_id
+    type: text
+    description: The unique ID of the Branch
+  - name: start_date
+    type: timestamp
+    description: The date to search from.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V3, reporting/ReportingController
+  connector: letmc_com_reporting
+  kind: http
+  request:
+    method: get
+    path: /v3/reporting/{{short_name}}/mortgagesbycreateddate
+    query:
+      branchID: "{{branch_id}}"
+      startDate: "{{start_date}}"
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: reporting_controller_mortgages_by_updated_date
+  name: Return a collection of all mortgages updated from a specific date
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: branch_id
+    type: text
+    description: The unique ID of the Branch
+  - name: start_date
+    type: timestamp
+    description: The date to search from.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V3, reporting/ReportingController
+  connector: letmc_com_reporting
+  kind: http
+  request:
+    method: get
+    path: /v3/reporting/{{short_name}}/mortgagesbyupdateddate
+    query:
+      branchID: "{{branch_id}}"
+      startDate: "{{start_date}}"
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: reporting_controller_repossessions_by_created_date
+  name: Return a collection of repossessions by created date from a specific date
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: branch_id
+    type: text
+    description: The unique ID of the Branch
+  - name: start_date
+    type: timestamp
+    description: The date to search from.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V3, reporting/ReportingController
+  connector: letmc_com_reporting
+  kind: http
+  request:
+    method: get
+    path: /v3/reporting/{{short_name}}/repossesionsbycreateddate
+    query:
+      branchID: "{{branch_id}}"
+      startDate: "{{start_date}}"
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: reporting_controller_repossessions_by_updated_date
+  name: Return a collection of all reposessions updated from a specific date
+  params:
+  - name: short_name
+    type: text
+    description: The unique client short-name
+  - name: branch_id
+    type: text
+    description: The unique ID of the Branch
+  - name: start_date
+    type: timestamp
+    description: The date to search from.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LetMC Api V3, reporting/ReportingController
+  connector: letmc_com_reporting
+  kind: http
+  request:
+    method: get
+    path: /v3/reporting/{{short_name}}/repossesionsbyupdateddate
+    query:
+      branchID: "{{branch_id}}"
+      startDate: "{{start_date}}"
+  records: /Data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: count
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"

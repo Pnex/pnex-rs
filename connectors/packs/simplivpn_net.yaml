@@ -1,0 +1,123 @@
+key: simplivpn_net
+name: simplivpn.net
+version: "0.1.0"
+connectors:
+- name: simplivpn_net
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: disable_user
+  name: DisableUser
+  description: This route allows you to disable a user's vpn access.
+  params:
+  - name: username
+    type: text
+  folder: SimpliVPNAPI/SimpliVPNAPI
+  connector: simplivpn_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /disable-user
+    body:
+      username: "{{username}}"
+- key: enable_user
+  name: EnableUser
+  description: >-
+    This route allows you to enable a user's vpn access. This route can only be
+    called using your user's Bearer Auth token.
+  params:
+  - name: username
+    type: text
+  folder: SimpliVPNAPI/SimpliVPNAPI
+  connector: simplivpn_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /enable-user
+    body:
+      username: "{{username}}"
+- key: login
+  name: Login
+  description: >-
+    This route allows you to login a user. The response will give you a Bearer auth
+    token to use with all rquests pertaining to the user. This token expires in 7
+    days, so for every request you should check if you get an unauthorized responsve
+    and re-validate the login if needed.
+  params:
+  - name: password
+    type: text
+  - name: username
+    type: text
+  folder: SimpliVPNAPI/SimpliVPNAPI
+  connector: simplivpn_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /login
+    body:
+      password: "{{password}}"
+      username: "{{username}}"
+- key: register
+  name: Register
+  description: >-
+    This route allows VPN Admin user's with an api key to register a vpn user
+    account. This route can only be called using your api key supplied to you from
+    SimpliVPN. Before calling this you should use your api key to call the
+    /UsernameAvailable route to make sure the username you want is available first. All subsequent
+    user requests following can be done using the user's api token, their token's expire
+    every 7 days, so you should occasionally check them and if you get unauthorized,
+    refresh their…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: password, username. Optional: await."
+  folder: SimpliVPNAPI/SimpliVPNAPI
+  connector: simplivpn_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /register
+    body: "{{body}}"
+- key: get_server_summaries
+  name: GetServerSummaries
+  folder: SimpliVPNAPI/SimpliVPNAPI
+  connector: simplivpn_net
+  kind: http
+  request:
+    method: get
+    path: /server-summaries
+- key: get_servers
+  name: GetServers
+  folder: SimpliVPNAPI/SimpliVPNAPI
+  connector: simplivpn_net
+  kind: http
+  request:
+    method: get
+    path: /servers
+- key: username_available
+  name: UsernameAvailable
+  description: >-
+    This route allows VPN Admin user's to check if a specific username is available
+    before registering an account username. This route can only be called using your
+    api key supplied to you from SimpliVPN.
+  params:
+  - name: username
+    type: text
+  folder: SimpliVPNAPI/SimpliVPNAPI
+  connector: simplivpn_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /username-available
+    body:
+      username: "{{username}}"

@@ -1,0 +1,1072 @@
+key: azure_com_azure_kusto
+name: azure.com:azure-kusto
+version: "0.1.0"
+connectors:
+- name: azure_com_azure_kusto
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists available operations for the Microsoft.Kusto provider.
+  params:
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/Operations
+  connector: azure_com_azure_kusto
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Kusto/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: clusters_list
+  name: Clusters_List
+  description: Lists all Kusto clusters within a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/Clusters
+  connector: azure_com_azure_kusto
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Kusto/clusters
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: clusters_check_name_availability
+  name: Clusters_CheckNameAvailability
+  description: Checks that the cluster name is valid and is not already in use.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: Azure location.
+  - name: name
+    type: text
+    description: Cluster name.
+  - name: type
+    type: choice
+    values:
+    - Microsoft.Kusto/clusters
+    description: The type of resource, Microsoft.Kusto/clusters.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/Clusters
+  connector: azure_com_azure_kusto
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Kusto/locations/{{location}}/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: clusters_list_skus
+  name: Clusters_ListSkus
+  description: Lists eligible SKUs for Kusto resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient
+  connector: azure_com_azure_kusto
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Kusto/skus
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: clusters_list_by_resource_group
+  name: Clusters_ListByResourceGroup
+  description: Lists all Kusto clusters within a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/Clusters
+  connector: azure_com_azure_kusto
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: clusters_get
+  name: Clusters_Get
+  description: Gets a Kusto cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/Clusters
+  connector: azure_com_azure_kusto
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: clusters_create_or_update
+  name: Clusters_CreateOrUpdate
+  description: Create or update a Kusto cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, sku. Optional: id, identity, name, properties, tags, type, zones."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/Clusters
+  connector: azure_com_azure_kusto
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: clusters_update
+  name: Clusters_Update
+  description: Update a Kusto cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, identity, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/Clusters
+  connector: azure_com_azure_kusto
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: clusters_delete
+  name: Clusters_Delete
+  description: Deletes a Kusto cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/Clusters
+  connector: azure_com_azure_kusto
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: attached_database_configurations_list_by_cluster
+  name: AttachedDatabaseConfigurations_ListByCluster
+  description: Returns the list of attached database configurations of the given Kusto cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/AttachedDatabaseConfigurations
+  connector: azure_com_azure_kusto
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/attachedDatabaseConfigurations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: attached_database_configurations_get
+  name: AttachedDatabaseConfigurations_Get
+  description: Returns an attached database configuration.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: attached_database_configuration_name
+    type: text
+    description: The name of the attached database configuration.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/AttachedDatabaseConfigurations
+  connector: azure_com_azure_kusto
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/attachedDatabaseConfigurations/{{attached_database_configuration_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: attached_database_configurations_create_or_update
+  name: AttachedDatabaseConfigurations_CreateOrUpdate
+  description: Creates or updates an attached database configuration.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: attached_database_configuration_name
+    type: text
+    description: The name of the attached database configuration.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/AttachedDatabaseConfigurations
+  connector: azure_com_azure_kusto
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/attachedDatabaseConfigurations/{{attached_database_configuration_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: attached_database_configurations_delete
+  name: AttachedDatabaseConfigurations_Delete
+  description: Deletes the attached database configuration with the given name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: attached_database_configuration_name
+    type: text
+    description: The name of the attached database configuration.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/AttachedDatabaseConfigurations
+  connector: azure_com_azure_kusto
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/attachedDatabaseConfigurations/{{attached_database_configuration_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: databases_check_name_availability
+  name: Databases_CheckNameAvailability
+  description: Checks that the database name is valid and is not already in use.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: name
+    type: text
+    description: Resource name.
+  - name: type
+    type: choice
+    values:
+    - Microsoft.Kusto/clusters/databases
+    - Microsoft.Kusto/clusters/attachedDatabaseConfigurations
+    description: The type of resource, for instance Microsoft.Kusto/clusters/databases.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/Databases
+  connector: azure_com_azure_kusto
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: databases_list_by_cluster
+  name: Databases_ListByCluster
+  description: Returns the list of databases of the given Kusto cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/Databases
+  connector: azure_com_azure_kusto
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/databases
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: databases_get
+  name: Databases_Get
+  description: Returns a database.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: database_name
+    type: text
+    description: The name of the database in the Kusto cluster.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/Databases
+  connector: azure_com_azure_kusto
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/databases/{{database_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: databases_create_or_update
+  name: Databases_CreateOrUpdate
+  description: Creates or updates a database.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: database_name
+    type: text
+    description: The name of the database in the Kusto cluster.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, location, name, type."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/Databases
+  connector: azure_com_azure_kusto
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/databases/{{database_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: databases_update
+  name: Databases_Update
+  description: Updates a database.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: database_name
+    type: text
+    description: The name of the database in the Kusto cluster.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, location, name, type."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/Databases
+  connector: azure_com_azure_kusto
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/databases/{{database_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: databases_delete
+  name: Databases_Delete
+  description: Deletes the database with the given name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: database_name
+    type: text
+    description: The name of the database in the Kusto cluster.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/Databases
+  connector: azure_com_azure_kusto
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/databases/{{database_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: databases_add_principals
+  name: Databases_AddPrincipals
+  description: Add Database principals permissions.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: database_name
+    type: text
+    description: The name of the database in the Kusto cluster.
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/Databases
+  connector: azure_com_azure_kusto
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/databases/{{database_name}}/addPrincipals
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: data_connections_check_name_availability
+  name: DataConnections_CheckNameAvailability
+  description: Checks that the data connection name is valid and is not already in use.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: database_name
+    type: text
+    description: The name of the database in the Kusto cluster.
+  - name: name
+    type: text
+    description: Data Connection name.
+  - name: type
+    type: choice
+    values:
+    - Microsoft.Kusto/clusters/databases/dataConnections
+    description: The type of resource, Microsoft.Kusto/clusters/databases/dataConnections.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/DataConnections
+  connector: azure_com_azure_kusto
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/databases/{{database_name}}/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: data_connections_data_connection_validation
+  name: DataConnections_dataConnectionValidation
+  description: Checks that the data connection parameters are valid.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: database_name
+    type: text
+    description: The name of the database in the Kusto cluster.
+  - name: body
+    type: json
+    description: "JSON body. Optional: dataConnectionName, properties."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/DataConnections
+  connector: azure_com_azure_kusto
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/databases/{{database_name}}/dataConnectionValidation
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: data_connections_list_by_database
+  name: DataConnections_ListByDatabase
+  description: Returns the list of data connections of the given Kusto database.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: database_name
+    type: text
+    description: The name of the database in the Kusto cluster.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/DataConnections
+  connector: azure_com_azure_kusto
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/databases/{{database_name}}/dataConnections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: data_connections_get
+  name: DataConnections_Get
+  description: Returns a data connection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: database_name
+    type: text
+    description: The name of the database in the Kusto cluster.
+  - name: data_connection_name
+    type: text
+    description: The name of the data connection.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/DataConnections
+  connector: azure_com_azure_kusto
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/databases/{{database_name}}/dataConnections/{{data_connection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: data_connections_create_or_update
+  name: DataConnections_CreateOrUpdate
+  description: Creates or updates a data connection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: database_name
+    type: text
+    description: The name of the database in the Kusto cluster.
+  - name: data_connection_name
+    type: text
+    description: The name of the data connection.
+  - name: body
+    type: json
+    description: "JSON body. Required: kind. Optional: id, location, name, type."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/DataConnections
+  connector: azure_com_azure_kusto
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/databases/{{database_name}}/dataConnections/{{data_connection_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: data_connections_update
+  name: DataConnections_Update
+  description: Updates a data connection.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: database_name
+    type: text
+    description: The name of the database in the Kusto cluster.
+  - name: data_connection_name
+    type: text
+    description: The name of the data connection.
+  - name: body
+    type: json
+    description: "JSON body. Required: kind. Optional: id, location, name, type."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/DataConnections
+  connector: azure_com_azure_kusto
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/databases/{{database_name}}/dataConnections/{{data_connection_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: data_connections_delete
+  name: DataConnections_Delete
+  description: Deletes the data connection with the given name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: database_name
+    type: text
+    description: The name of the database in the Kusto cluster.
+  - name: data_connection_name
+    type: text
+    description: The name of the data connection.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/DataConnections
+  connector: azure_com_azure_kusto
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/databases/{{database_name}}/dataConnections/{{data_connection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: databases_list_principals
+  name: Databases_ListPrincipals
+  description: Returns a list of database principals of the given Kusto cluster and database.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: database_name
+    type: text
+    description: The name of the database in the Kusto cluster.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/Databases
+  connector: azure_com_azure_kusto
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/databases/{{database_name}}/listPrincipals
+    query:
+      api-version: "{{api_version}}"
+- key: databases_remove_principals
+  name: Databases_RemovePrincipals
+  description: Remove Database principals permissions.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: database_name
+    type: text
+    description: The name of the database in the Kusto cluster.
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/Databases
+  connector: azure_com_azure_kusto
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/databases/{{database_name}}/removePrincipals
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: clusters_detach_follower_databases
+  name: Clusters_DetachFollowerDatabases
+  description: Detaches all followers of a database owned by this cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: body
+    type: json
+    description: "JSON body. Required: attachedDatabaseConfigurationName, clusterResourceId. Optional: databaseName."
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/Clusters
+  connector: azure_com_azure_kusto
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/detachFollowerDatabases
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: clusters_list_follower_databases
+  name: Clusters_ListFollowerDatabases
+  description: >-
+    Returns a list of databases that are owned by this cluster and were followed by
+    another cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/Clusters
+  connector: azure_com_azure_kusto
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/listFollowerDatabases
+    query:
+      api-version: "{{api_version}}"
+- key: clusters_list_skus_by_resource
+  name: Clusters_ListSkusByResource
+  description: Returns the SKUs available for the provided resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/Clusters
+  connector: azure_com_azure_kusto
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/skus
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: clusters_start
+  name: Clusters_Start
+  description: Starts a Kusto cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/Clusters
+  connector: azure_com_azure_kusto
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/start
+    query:
+      api-version: "{{api_version}}"
+- key: clusters_stop
+  name: Clusters_Stop
+  description: Stops a Kusto cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group containing the Kusto cluster.
+  - name: cluster_name
+    type: text
+    description: The name of the Kusto cluster.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: KustoManagementClient/Clusters
+  connector: azure_com_azure_kusto
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Kusto/clusters/{{cluster_name}}/stop
+    query:
+      api-version: "{{api_version}}"

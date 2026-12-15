@@ -1,0 +1,249 @@
+key: azure_com_devspaces
+name: azure.com:devspaces
+version: "0.1.0"
+connectors:
+- name: azure_com_devspaces
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Lists operations for the resource provider.
+  description: >-
+    Lists all the supported operations by the Microsoft.DevSpaces resource provider
+    along with their description.
+  params:
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevSpacesManagement/Operations
+  connector: azure_com_devspaces
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.DevSpaces/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: controllers_list
+  name: Lists the Azure Dev Spaces Controllers in a subscription.
+  description: >-
+    Lists all the Azure Dev Spaces Controllers with their properties in the
+    subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevSpacesManagement/Controllers
+  connector: azure_com_devspaces
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.DevSpaces/controllers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: controllers_list_by_resource_group
+  name: Lists the Azure Dev Spaces Controllers in a resource group.
+  description: >-
+    Lists all the Azure Dev Spaces Controllers with their properties in the
+    specified resource group and subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Resource group to which the resource belongs.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevSpacesManagement/Controllers
+  connector: azure_com_devspaces
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevSpaces/controllers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: controllers_get
+  name: Gets an Azure Dev Spaces Controller.
+  description: Gets the properties for an Azure Dev Spaces Controller.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the resource.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevSpacesManagement/Controllers
+  connector: azure_com_devspaces
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevSpaces/controllers/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: controllers_create
+  name: Creates an Azure Dev Spaces Controller.
+  description: Creates an Azure Dev Spaces Controller with the specified create parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the resource.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, properties, sku. Optional: id, name, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevSpacesManagement/Controllers
+  connector: azure_com_devspaces
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevSpaces/controllers/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: controllers_update
+  name: Updates an Azure Dev Spaces Controller.
+  description: >-
+    Updates the properties of an existing Azure Dev Spaces Controller with the
+    specified update parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevSpacesManagement/Controllers
+  connector: azure_com_devspaces
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevSpaces/controllers/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: controllers_delete
+  name: Deletes an Azure Dev Spaces Controller.
+  description: Deletes an existing Azure Dev Spaces Controller.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the resource.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevSpacesManagement/Controllers
+  connector: azure_com_devspaces
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevSpaces/controllers/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: controllers_list_connection_details
+  name: Lists connection details for an Azure Dev Spaces Controller.
+  description: >-
+    Lists connection details for the underlying container resources of an Azure Dev
+    Spaces Controller.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the resource.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevSpacesManagement/Controllers
+  connector: azure_com_devspaces
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevSpaces/controllers/{{name}}/listConnectionDetails
+    query:
+      api-version: "{{api_version}}"
+- key: container_host_mappings_get_container_host_mapping
+  name: >-
+    Returns container host mapping object for a container host resource ID if an
+    associated controller exists.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Resource group to which the resource belongs.
+  - name: location
+    type: text
+    description: Location of the container host.
+  - name: body
+    type: json
+    description: "JSON body. Optional: containerHostResourceId, mappedControllerResourceId."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: DevSpacesManagement/ContainerHostMappings
+  connector: azure_com_devspaces
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DevSpaces/locations/{{location}}/checkContainerHostMapping
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

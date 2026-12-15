@@ -1,0 +1,935 @@
+key: uebermaps_com
+name: uebermaps.com
+version: "0.1.0"
+connectors:
+- name: uebermaps_com
+  kind: rest
+  host: uebermaps.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v2
+    auth: none
+queries:
+- key: patch_account
+  name: Update account
+  description: Update account. Wrap map parameters in [user].
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: about, header, language, location, name, picture, screen_name, time_zone, url."
+  folder: uebermaps API endpoints/Account
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /account
+    body: "{{body}}"
+- key: delete_attachments_id
+  name: Delete attachment
+  description: Delete attachment.
+  params:
+  - name: id
+    type: integer
+    description: Attachment id
+  folder: uebermaps API endpoints/Attachments
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /attachments/{{id}}
+- key: post_authentication
+  name: Sign in user
+  description: Sign in user. Wrap authentication parameters in [user].
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, password."
+  folder: uebermaps API endpoints/Authentication
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /authentication
+    body: "{{body}}"
+- key: get_collaborator_invitations
+  name: List your collaborator invitations
+  description: List your collaborator invitations.
+  folder: uebermaps API endpoints/CollaboratorInvitations
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /collaborator_invitations
+- key: post_collaborator_invitations
+  name: Invite user to collaborate on map
+  description: Invite user to collaborate on map.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: emails, is_admin, map_id, user_ids."
+  folder: uebermaps API endpoints/CollaboratorInvitations
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /collaborator_invitations
+    body: "{{body}}"
+- key: get_collaborator_invitations_id
+  name: Show collaborator invitation
+  description: Show collaborator invitation
+  params:
+  - name: id
+    type: integer
+    description: Collaborator invitation id
+  folder: uebermaps API endpoints/CollaboratorInvitations
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /collaborator_invitations/{{id}}
+- key: patch_collaborator_invitations_id
+  name: Accept collaborator invitation.
+  description: Accept collaborator invitation.
+  params:
+  - name: id
+    type: integer
+    description: Collaborator invitation id
+  folder: uebermaps API endpoints/CollaboratorInvitations
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /collaborator_invitations/{{id}}
+- key: delete_collaborator_invitations_id
+  name: Delete collaborator invitation
+  description: Delete collaborator invitation.
+  params:
+  - name: id
+    type: integer
+    description: Collaborator invitation id
+  folder: uebermaps API endpoints/CollaboratorInvitations
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /collaborator_invitations/{{id}}
+- key: patch_comments_id
+  name: Update comment
+  description: Update comment. Wrap comment parameters in [comment].
+  params:
+  - name: id
+    type: integer
+    description: Comment id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: body."
+  folder: uebermaps API endpoints/Comments
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /comments/{{id}}
+    body: "{{body}}"
+- key: delete_comments_id
+  name: Delete comment
+  description: Delete comment.
+  params:
+  - name: id
+    type: integer
+    description: Comment id
+  folder: uebermaps API endpoints/Comments
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /comments/{{id}}
+- key: get_events
+  name: List your own events
+  description: List your own events.
+  params:
+  - name: timeframe_start
+    type: text
+    optional: true
+    description: Begin of time range of event (ISO 8601 date format).
+  - name: timeframe_end
+    type: text
+    optional: true
+    description: End of time range of event (ISO 8601 date format).
+  - name: bounds
+    type: text
+    optional: true
+    description: "To refine your event index request to contain only events within a geographical box pass the followng bounds parameters. F. e. to get events within 'Hamburg, St. Pauli': bounds[sw_lat]=53.54831449741324 bounds[sw_lon]=9.943227767944336 bounds[ne_lat]=53.5571103674878 bounds[ne_lon]=9.9776029586792"
+  folder: uebermaps API endpoints/Events
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /events
+    query:
+      bounds: "{{bounds}}"
+      timeframe_end: "{{timeframe_end}}"
+      timeframe_start: "{{timeframe_start}}"
+- key: get_events_id
+  name: Get event
+  description: Get basic information about an event
+  params:
+  - name: id
+    type: integer
+    description: Id of event
+  folder: uebermaps API endpoints/Events
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /events/{{id}}
+- key: patch_events_id
+  name: Update event
+  description: Update event. Wrap event parameters in [event].
+  params:
+  - name: id
+    type: integer
+    description: Event id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, ends_at, lat, lon, picture, starts_at, time_zone, title, user_id."
+  folder: uebermaps API endpoints/Events
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /events/{{id}}
+    body: "{{body}}"
+- key: delete_events_id
+  name: Delete event
+  description: Delete event.
+  params:
+  - name: id
+    type: integer
+    description: Event id
+  folder: uebermaps API endpoints/Events
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /events/{{id}}
+- key: get_maps
+  name: List your own maps
+  description: List your own maps.
+  folder: uebermaps API endpoints/Maps
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /maps
+- key: post_maps
+  name: Create map
+  description: >-
+    Create map. Wrap map parameters in [map]. To add a map header picture pass a
+    base64 encoded string to [map][picture].
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, map_settings, picture, title, visibility."
+  folder: uebermaps API endpoints/Maps
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /maps
+    body: "{{body}}"
+- key: get_maps_search
+  name: Search maps
+  description: Search maps
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: Query
+  - name: d
+    type: integer
+    optional: true
+    description: "Distance. Diameter of search radius in meter (default: 2000 meter)"
+  - name: lat
+    type: number
+    optional: true
+    description: "Latitude for search radius (default distance: 2000 meter)"
+  - name: lon
+    type: number
+    optional: true
+    description: "Longitude for search radius (default distance: 2000 meter)"
+  folder: uebermaps API endpoints/Search
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /maps/search
+    query:
+      d: "{{d}}"
+      lat: "{{lat}}"
+      lon: "{{lon}}"
+      q: "{{q}}"
+- key: get_maps_id
+  name: Get map
+  description: Get basic information about a map
+  params:
+  - name: id
+    type: integer
+    description: Id of map
+  folder: uebermaps API endpoints/Maps
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /maps/{{id}}
+- key: patch_maps_id
+  name: Update map
+  description: >-
+    Update map. Wrap map parameters in [map]. To update the map header picture pass
+    a base64 encoded string to [map][picture].
+  params:
+  - name: id
+    type: integer
+    description: map id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, map_settings, picture, title, visibility."
+  folder: uebermaps API endpoints/Maps
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /maps/{{id}}
+    body: "{{body}}"
+- key: delete_maps_id
+  name: Delete map
+  description: Delete map.
+  params:
+  - name: id
+    type: integer
+    description: map id
+  folder: uebermaps API endpoints/Maps
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /maps/{{id}}
+- key: get_maps_id_attachments
+  name: List attachments for a given map
+  description: List attachments for a given map.
+  params:
+  - name: id
+    type: integer
+    description: Map id
+  folder: uebermaps API endpoints/Attachments
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /maps/{{id}}/attachments
+- key: post_maps_id_attachments
+  name: Upload map attachment
+  description: Upload map attachment. Wrap attachment parameters in [attachment]
+  params:
+  - name: id
+    type: integer
+    description: Map id
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uebermaps API endpoints/Attachments
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /maps/{{id}}/attachments
+    body: "{{body}}"
+- key: get_maps_id_collaborators
+  name: List collaborators of a map
+  description: List collaborators of a map.
+  params:
+  - name: id
+    type: integer
+    description: Map id
+  folder: uebermaps API endpoints/Collaborators
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /maps/{{id}}/collaborators/
+- key: patch_maps_id_collaborators_user_id
+  name: Update collaborator
+  description: Update collaborator. Wrap collaborator parameters in [collaborator]
+  params:
+  - name: id
+    type: integer
+    description: map id
+  - name: user_id
+    type: integer
+    description: user id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: group."
+  folder: uebermaps API endpoints/Collaborators
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /maps/{{id}}/collaborators/{{user_id}}
+    body: "{{body}}"
+- key: delete_maps_id_collaborators_user_id
+  name: Delete collaboration
+  description: Delete collaboration.
+  params:
+  - name: id
+    type: integer
+    description: map id
+  - name: user_id
+    type: integer
+    description: user id
+  folder: uebermaps API endpoints/Collaborators
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /maps/{{id}}/collaborators/{{user_id}}
+- key: get_maps_id_comments
+  name: List comments for a given map
+  description: List comments for a given map.
+  params:
+  - name: id
+    type: integer
+    description: Id of map
+  folder: uebermaps API endpoints/Comments
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /maps/{{id}}/comments
+- key: post_maps_id_comments
+  name: Create map comment
+  description: Create map comment. Wrap comment parameters in [comment].
+  params:
+  - name: id
+    type: integer
+    description: map id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: body."
+  folder: uebermaps API endpoints/Comments
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /maps/{{id}}/comments
+    body: "{{body}}"
+- key: get_maps_id_respots
+  name: List respots of a map
+  description: List respots of a map.
+  params:
+  - name: id
+    type: integer
+    description: Map Id
+  folder: uebermaps API endpoints/Respots
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /maps/{{id}}/respots
+- key: get_maps_id_spots
+  name: List spots for a given map
+  description: List spots for a given map.
+  params:
+  - name: id
+    type: integer
+    description: Id of map
+  - name: order
+    type: choice
+    values:
+    - created_at_asc
+    - created_at_desc
+    - updated_at_asc
+    - updated_at_desc
+    - title_asc
+    - title_desc
+    optional: true
+    description: Order of spots
+  folder: uebermaps API endpoints/Spots
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /maps/{{id}}/spots
+    query:
+      order: "{{order}}"
+- key: post_maps_id_spots
+  name: Create spot
+  description: >-
+    Create spot. Wrap parameters in [spot]. To add a spot picture pass a base64
+    encoded string to [spot][picture].
+  params:
+  - name: id
+    type: integer
+    description: Id of map
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, lat, lon, picture, time_zone, title."
+  folder: uebermaps API endpoints/Spots
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /maps/{{id}}/spots
+    body: "{{body}}"
+- key: get_maps_id_subscriptions
+  name: List subscriptions for a given map
+  description: List subscriptions for a given map.
+  params:
+  - name: id
+    type: integer
+    description: Id of map
+  folder: uebermaps API endpoints/Subscriptions
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /maps/{{id}}/subscriptions
+- key: delete_maps_id_subscriptions
+  name: Unsubscribe from map
+  description: Unsubscribe from map.
+  params:
+  - name: id
+    type: integer
+    description: map id
+  folder: uebermaps API endpoints/Subscriptions
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /maps/{{id}}/subscriptions
+- key: get_maps_map_id_spots_id
+  name: Get spot
+  description: Get basic information about a spot
+  params:
+  - name: map_id
+    type: integer
+    description: Id of map
+  - name: id
+    type: integer
+    description: Id of spot
+  folder: uebermaps API endpoints/Spots
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /maps/{{map_id}}/spots/{{id}}
+- key: delete_maps_map_id_spots_spot_id_respot
+  name: Delete respot from map by spot id
+  description: Delete respot from map by spot id.
+  params:
+  - name: map_id
+    type: integer
+    description: Map Id
+  - name: spot_id
+    type: integer
+    description: Spot Id
+  folder: uebermaps API endpoints/Respots
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /maps/{{map_id}}/spots/{{spot_id}}/respot
+- key: get_respot_maps
+  name: List maps that user can respot to
+  description: List maps that user can respot to.
+  folder: uebermaps API endpoints/Respots
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /respot_maps
+- key: get_respots_id
+  name: Get respot
+  description: Get basic information about a respot
+  params:
+  - name: id
+    type: integer
+    description: Id of respot
+  folder: uebermaps API endpoints/Respots
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /respots/{{id}}
+- key: delete_respots_id
+  name: Delete respot
+  description: Delete respot.
+  params:
+  - name: id
+    type: integer
+    description: Respot Id
+  folder: uebermaps API endpoints/Respots
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /respots/{{id}}
+- key: get_share_map_id
+  name: Get secret access token to share map
+  description: >-
+    Get secret access token of an uebermap with access set to 'Secret link'. Pass
+    the 'token' on every request you make to access this uebermap and its resources.
+    F.e. token=1-x_gqu7eLBe3uKoAGAGXy
+  params:
+  - name: id
+    type: integer
+    description: Id of map
+  folder: uebermaps API endpoints/Share
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /share/map/{{id}}
+- key: get_spots
+  name: List your own spots
+  description: List your own spots.
+  params:
+  - name: order
+    type: choice
+    values:
+    - created_at_asc
+    - created_at_desc
+    - updated_at_asc
+    - updated_at_desc
+    - title_asc
+    - title_desc
+    optional: true
+    description: Order of spots
+  folder: uebermaps API endpoints/Spots
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /spots
+    query:
+      order: "{{order}}"
+- key: get_spots_search
+  name: Search spots
+  description: Search spots
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: Query
+  - name: d
+    type: integer
+    optional: true
+    description: "Distance. Diameter of search radius in meter (default: 2000 meter)"
+  - name: lat
+    type: number
+    optional: true
+    description: Latitude for search radius (2 km)
+  - name: lon
+    type: number
+    optional: true
+    description: Longitude for search radius (2 km)
+  folder: uebermaps API endpoints/Search
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /spots/search
+    query:
+      d: "{{d}}"
+      lat: "{{lat}}"
+      lon: "{{lon}}"
+      q: "{{q}}"
+- key: patch_spots_id
+  name: Update spot
+  description: >-
+    Update spot. Wrap parameters in [spot]. To update the spot picture pass a
+    base64 encoded string to [spot][picture].
+  params:
+  - name: id
+    type: integer
+    description: spot id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, lat, lon, picture, time_zone, title."
+  folder: uebermaps API endpoints/Spots
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /spots/{{id}}
+    body: "{{body}}"
+- key: delete_spots_id
+  name: Delete spot
+  description: Delete spot.
+  params:
+  - name: id
+    type: integer
+    description: spot id
+  folder: uebermaps API endpoints/Spots
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /spots/{{id}}
+- key: get_spots_id_attachments
+  name: List attachments for a given spot
+  description: List attachments for a given spot.
+  params:
+  - name: id
+    type: integer
+    description: Spot id
+  folder: uebermaps API endpoints/Attachments
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /spots/{{id}}/attachments
+- key: post_spots_id_attachments
+  name: Upload spot attachment
+  description: Upload spot attachment. Wrap attachment parameters in [attachment]
+  params:
+  - name: id
+    type: integer
+    description: Spot id
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uebermaps API endpoints/Attachments
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spots/{{id}}/attachments
+    body: "{{body}}"
+- key: get_spots_id_comments
+  name: List comments for a given spot
+  description: List comments for a given spot.
+  params:
+  - name: id
+    type: integer
+    description: Id of spot
+  folder: uebermaps API endpoints/Comments
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /spots/{{id}}/comments
+- key: post_spots_id_comments
+  name: Create spot comment
+  description: Create spot comment. Wrap comment parameters in [comment].
+  params:
+  - name: id
+    type: integer
+    description: spot id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: body."
+  folder: uebermaps API endpoints/Comments
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spots/{{id}}/comments
+    body: "{{body}}"
+- key: get_spots_id_events
+  name: List events for a given spot
+  description: List maps for a given spot.
+  params:
+  - name: id
+    type: integer
+    description: Id of spot
+  - name: timeframe_start
+    type: text
+    optional: true
+    description: Begin of time range of event (ISO 8601 date format).
+  - name: timeframe_end
+    type: text
+    optional: true
+    description: End of time range of event (ISO 8601 date format).
+  - name: bounds
+    type: text
+    optional: true
+    description: "To refine your event index request to contain only events within a geographical box pass the followng bounds parameters. F. e. to get events within 'Hamburg, St. Pauli': bounds[sw_lat]=53.54831449741324 bounds[sw_lon]=9.943227767944336 bounds[ne_lat]=53.5571103674878 bounds[ne_lon]=9.9776029586792"
+  folder: uebermaps API endpoints/Events
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /spots/{{id}}/events
+    query:
+      bounds: "{{bounds}}"
+      timeframe_end: "{{timeframe_end}}"
+      timeframe_start: "{{timeframe_start}}"
+- key: post_spots_id_events
+  name: Create event
+  description: Create event. Wrap map parameters in [event].
+  params:
+  - name: id
+    type: integer
+    description: Spot id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, ends_at, lat, lon, picture, starts_at, time_zone, title, user_id."
+  folder: uebermaps API endpoints/Events
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spots/{{id}}/events
+    body: "{{body}}"
+- key: post_spots_id_respots
+  name: Respot a spot onto a map
+  description: Respot a spot onto a map.
+  params:
+  - name: id
+    type: integer
+    description: Spot Id
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uebermaps API endpoints/Respots
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /spots/{{id}}/respots
+    body: "{{body}}"
+- key: get_subscriptions
+  name: List subscriptions. Pass no parameters to get own subscriptions
+  description: List subscriptions.
+  params:
+  - name: user_id
+    type: integer
+    optional: true
+    description: Id of user
+  - name: map_id
+    type: integer
+    optional: true
+    description: Id of map
+  folder: uebermaps API endpoints/Subscriptions
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /subscriptions
+    query:
+      map_id: "{{map_id}}"
+      user_id: "{{user_id}}"
+- key: post_subscriptions
+  name: Create map subscription
+  description: Create map subscription.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: uebermaps API endpoints/Subscriptions
+  connector: uebermaps_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions
+    body: "{{body}}"
+- key: get_trends_latest
+  name: List latest maps
+  description: List latest maps.
+  folder: uebermaps API endpoints/Trends
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /trends/latest
+- key: get_trends_recommended
+  name: List recommended maps
+  description: List recommended maps.
+  folder: uebermaps API endpoints/Trends
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /trends/recommended
+- key: get_users_search
+  name: Search users
+  description: Search users
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: Query
+  folder: uebermaps API endpoints/Search
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /users/search
+    query:
+      q: "{{q}}"
+- key: get_users_id
+  name: Get user profile
+  description: Get profile a user
+  params:
+  - name: id
+    type: integer
+    description: Id of user
+  folder: uebermaps API endpoints/Users
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}
+- key: get_users_user_id_maps
+  name: List maps for a given user
+  description: List maps for a given user.
+  params:
+  - name: user_id
+    type: integer
+    description: Id of user
+  folder: uebermaps API endpoints/Maps
+  connector: uebermaps_com
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/maps

@@ -1,0 +1,289 @@
+key: azure_com_network_expressrouteport
+name: azure.com:network-expressRoutePort
+version: "0.1.0"
+connectors:
+- name: azure_com_network_expressrouteport
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: express_route_ports_list
+  name: ExpressRoutePorts_List
+  description: List all the ExpressRoutePort resources in the specified subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRoutePorts
+  connector: azure_com_network_expressrouteport
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Network/ExpressRoutePorts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: express_route_ports_locations_list
+  name: ExpressRoutePortsLocations_List
+  description: >-
+    Retrieves all ExpressRoutePort peering locations. Does not return available
+    bandwidths for each location. Available bandwidths can only be obtained when
+    retrieving a specific peering location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRoutePortsLocations
+  connector: azure_com_network_expressrouteport
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/ExpressRoutePortsLocations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: express_route_ports_locations_get
+  name: ExpressRoutePortsLocations_Get
+  description: >-
+    Retrieves a single ExpressRoutePort peering location, including the list of
+    available bandwidths available at said peering location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: location_name
+    type: text
+    description: Name of the requested ExpressRoutePort peering location.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRoutePortsLocations
+  connector: azure_com_network_expressrouteport
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/ExpressRoutePortsLocations/{{location_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_ports_list_by_resource_group
+  name: ExpressRoutePorts_ListByResourceGroup
+  description: List all the ExpressRoutePort resources in the specified resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRoutePorts
+  connector: azure_com_network_expressrouteport
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/ExpressRoutePorts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: express_route_ports_get
+  name: ExpressRoutePorts_Get
+  description: Retrieves the requested ExpressRoutePort resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: express_route_port_name
+    type: text
+    description: The name of ExpressRoutePort.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRoutePorts
+  connector: azure_com_network_expressrouteport
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/ExpressRoutePorts/{{express_route_port_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_ports_create_or_update
+  name: ExpressRoutePorts_CreateOrUpdate
+  description: Creates or updates the specified ExpressRoutePort resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: express_route_port_name
+    type: text
+    description: The name of the ExpressRoutePort resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, identity, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRoutePorts
+  connector: azure_com_network_expressrouteport
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/ExpressRoutePorts/{{express_route_port_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: express_route_ports_update_tags
+  name: ExpressRoutePorts_UpdateTags
+  description: Update ExpressRoutePort tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: express_route_port_name
+    type: text
+    description: The name of the ExpressRoutePort resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRoutePorts
+  connector: azure_com_network_expressrouteport
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/ExpressRoutePorts/{{express_route_port_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: express_route_ports_delete
+  name: ExpressRoutePorts_Delete
+  description: Deletes the specified ExpressRoutePort resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: express_route_port_name
+    type: text
+    description: The name of the ExpressRoutePort resource.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRoutePorts
+  connector: azure_com_network_expressrouteport
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/ExpressRoutePorts/{{express_route_port_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: express_route_links_list
+  name: ExpressRouteLinks_List
+  description: >-
+    Retrieve the ExpressRouteLink sub-resources of the specified ExpressRoutePort
+    resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: express_route_port_name
+    type: text
+    description: The name of the ExpressRoutePort resource.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteLinks
+  connector: azure_com_network_expressrouteport
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/ExpressRoutePorts/{{express_route_port_name}}/links
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: express_route_links_get
+  name: ExpressRouteLinks_Get
+  description: Retrieves the specified ExpressRouteLink resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: express_route_port_name
+    type: text
+    description: The name of the ExpressRoutePort resource.
+  - name: link_name
+    type: text
+    description: The name of the ExpressRouteLink resource.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/ExpressRouteLinks
+  connector: azure_com_network_expressrouteport
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/ExpressRoutePorts/{{express_route_port_name}}/links/{{link_name}}
+    query:
+      api-version: "{{api_version}}"

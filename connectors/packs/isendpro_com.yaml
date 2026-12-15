@@ -1,0 +1,315 @@
+key: isendpro_com
+name: isendpro.com
+version: "0.1.0"
+connectors:
+- name: isendpro_com
+  kind: rest
+  host: apirest.isendpro.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /cgi-bin
+    auth: none
+queries:
+- key: get_campagne
+  name: Retourne les SMS envoyés sur une période donnée
+  description: >-
+    Retourne les SMS envoyés sur une période donnée en fonction d'une date de début
+    et d'une date de fin.
+  params:
+  - name: keyid
+    type: text
+    description: Clé API
+  - name: rapport_campagne
+    type: choice
+    values:
+    - "1"
+    description: Doit valoir "1"
+  - name: date_deb
+    type: text
+    description: date de debut au format YYYY-MM-DD hh:mm
+  - name: date_fin
+    type: text
+    description: date de fin au format YYYY-MM-DD hh:mm
+  folder: API iSendPro/campagne
+  connector: isendpro_com
+  kind: http
+  request:
+    method: get
+    path: /campagne
+    query:
+      date_deb: "{{date_deb}}"
+      date_fin: "{{date_fin}}"
+      keyid: "{{keyid}}"
+      rapportCampagne: "{{rapport_campagne}}"
+- key: comptage
+  name: Compter le nombre de caractère
+  description: Compte le nombre de SMS necessaire à un envoi
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: comptage, keyid, num, sms. Optional: date_envoi, emetteur, gmt_zone, nostop, numAzur, smslong, tracker, ucs2."
+  folder: API iSendPro/comptage
+  connector: isendpro_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /comptage
+    body: "{{body}}"
+- key: get_credit
+  name: Interrogation credit
+  description: Retourne le credit existant associe au compte.
+  params:
+  - name: keyid
+    type: text
+    description: Clé API
+  - name: credit
+    type: choice
+    values:
+    - "1"
+    - "2"
+    description: Type de reponse demandée, 1 pour euro, 2 pour euro + estimation quantité
+  folder: API iSendPro/credit
+  connector: isendpro_com
+  kind: http
+  request:
+    method: get
+    path: /credit
+    query:
+      credit: "{{credit}}"
+      keyid: "{{keyid}}"
+- key: del_liste_noire
+  name: Ajoute un numero en liste noire
+  description: Supprime un numero en liste noire
+  params:
+  - name: keyid
+    type: text
+    description: Clé API
+  - name: del_liste_noire
+    type: choice
+    values:
+    - "1"
+    description: Doit valoir "1"
+  - name: num
+    type: text
+    description: numéro de mobile à supprimer
+  folder: API iSendPro/delListeNoire
+  connector: isendpro_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dellistenoire
+    query:
+      delListeNoire: "{{del_liste_noire}}"
+      keyid: "{{keyid}}"
+      num: "{{num}}"
+- key: get_liste_noire
+  name: Retourne le liste noire
+  description: Retourne un fichier csv zippé contenant la liste noire
+  params:
+  - name: keyid
+    type: text
+    description: Clé API
+  - name: get_liste_noire
+    type: choice
+    values:
+    - "1"
+    description: Doit valoir "1"
+  folder: API iSendPro/getListeNoire
+  connector: isendpro_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getlistenoire
+    query:
+      getListeNoire: "{{get_liste_noire}}"
+      keyid: "{{keyid}}"
+- key: get_hlr
+  name: Vérifier la validité d'un numéro
+  description: Réalise un lookup HLR sur les numéros
+  params:
+  - name: get_hlr
+    type: choice
+    values:
+    - "1"
+    description: Doit valoir "1"
+  - name: keyid
+    type: text
+    description: Clé API
+  - name: num
+    type: json
+    description: liste de numéros de téléphone
+  folder: API iSendPro/hlr
+  connector: isendpro_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hlr
+    body:
+      getHLR: "{{get_hlr}}"
+      keyid: "{{keyid}}"
+      num: "{{num}}"
+- key: repertoire_crea
+  name: Gestion repertoire (creation)
+  description: >-
+    Cree un nouveau répertoire et retourne son identifiant. Cet identifiant pourra
+    être utilisé pour ajouter ou supprimer des numéros via l'API.
+  params:
+  - name: keyid
+    type: text
+    description: Clé API
+  - name: repertoire_edit
+    type: choice
+    values:
+    - create
+    description: Action à réaliser doit valoir "create" ici.
+  - name: repertoire_nom
+    type: text
+    description: Nom du répertoire (libellé) à créer
+  folder: API iSendPro/repertoire
+  connector: isendpro_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /repertoire
+    body:
+      keyid: "{{keyid}}"
+      repertoireEdit: "{{repertoire_edit}}"
+      repertoireNom: "{{repertoire_nom}}"
+- key: repertoire
+  name: Gestion repertoire (modification)
+  description: Ajoute ou supprime une liste de numéros à un répertoire existant.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: keyid, num, repertoireEdit, repertoireId. Optional: champ1, champ10, champ11, champ12, champ13, champ14, champ15, champ16, champ17, champ18, champ19, champ2, champ20, champ21, champ22, champ23, champ24, champ25, champ26, champ27, champ3, champ4, champ5, champ6, champ7, champ8, champ9."
+  folder: API iSendPro/repertoire
+  connector: isendpro_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /repertoire
+    body: "{{body}}"
+- key: set_liste_noire
+  name: Ajoute un numero en liste noire (set_liste_noire)
+  description: >-
+    Ajoute un numero en liste noire. Une fois ajouté, les requêtes d'envoi de SMS
+    marketing vers ce numéro seront refusées.
+  params:
+  - name: keyid
+    type: text
+    description: Clé API
+  - name: setliste_noire
+    type: choice
+    values:
+    - "1"
+    description: Doit valoir "1"
+  - name: num
+    type: text
+    description: numéro de mobile à insérer en liste noire
+  folder: API iSendPro/setListeNoire
+  connector: isendpro_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /setlistenoire
+    query:
+      keyid: "{{keyid}}"
+      num: "{{num}}"
+      setlisteNoire: "{{setliste_noire}}"
+- key: add_shortlink
+  name: add a shortlink
+  description: add a shortlink
+  params:
+  - name: keyid
+    type: text
+  - name: shortlink
+    type: text
+  folder: API iSendPro/add shortlink
+  connector: isendpro_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shortlink
+    body:
+      keyid: "{{keyid}}"
+      shortlink: "{{shortlink}}"
+- key: send_sms
+  name: Envoyer un sms
+  description: Envoi un sms vers un unique destinataire
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: keyid, num, sms. Optional: date_envoi, emetteur, gmt_zone, nostop, numAzur, smslong, tracker, ucs2."
+  folder: API iSendPro/sms
+  connector: isendpro_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sms
+    body: "{{body}}"
+- key: send_sms_multi
+  name: Envoyer des SMS
+  description: Envoi de SMS vers 1 ou plusieurs destinataires
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: keyid, num, sms. Optional: date_envoi, emetteur, gmt_zone, nostop, numAzur, repertoireId, smslong, tracker, ucs2."
+  folder: API iSendPro/sms
+  connector: isendpro_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /smsmulti
+    body: "{{body}}"
+- key: subaccount_add
+  name: Ajoute un sous compte
+  description: Ajoute un sous compte
+  params:
+  - name: keyid
+    type: text
+  - name: sub_account_edit
+    type: choice
+    values:
+    - addAccount
+  - name: sub_account_login
+    type: text
+  - name: sub_account_password
+    type: text
+  folder: API iSendPro/add subaccount
+  connector: isendpro_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subaccount
+    body:
+      keyid: "{{keyid}}"
+      subAccountEdit: "{{sub_account_edit}}"
+      subAccountLogin: "{{sub_account_login}}"
+      subAccountPassword: "{{sub_account_password}}"
+- key: subaccount_edit
+  name: Edit a subaccount
+  description: Edit a subaccount
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: keyid, subAccountEdit. Optional: subAccountAddCredit, subAccountCountryCode, subAccountKeyId, subAccountPrice, subAccountRestrictionStop, subAccountRestrictionTime."
+  folder: API iSendPro/edit subaccount
+  connector: isendpro_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /subaccount
+    body: "{{body}}"

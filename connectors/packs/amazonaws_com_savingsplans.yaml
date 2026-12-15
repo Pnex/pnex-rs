@@ -1,0 +1,161 @@
+key: amazonaws_com_savingsplans
+name: amazonaws.com:savingsplans
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_savingsplans
+  kind: rest
+  host: savingsplans.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: create_savings_plan
+  name: CreateSavingsPlan
+  description: Creates a Savings Plan.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: commitment, savingsPlanOfferingId. Optional: clientToken, purchaseTime, tags, upfrontPaymentAmount."
+  folder: AWS Savings Plans
+  connector: amazonaws_com_savingsplans
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /CreateSavingsPlan
+    body: "{{body}}"
+- key: delete_queued_savings_plan
+  name: DeleteQueuedSavingsPlan
+  description: Deletes the queued purchase for the specified Savings Plan.
+  params:
+  - name: savings_plan_id
+    type: text
+    description: The ID of the Savings Plan.
+  folder: AWS Savings Plans
+  connector: amazonaws_com_savingsplans
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DeleteQueuedSavingsPlan
+    body:
+      savingsPlanId: "{{savings_plan_id}}"
+- key: describe_savings_plan_rates
+  name: DescribeSavingsPlanRates
+  description: Describes the specified Savings Plans rates.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: savingsPlanId. Optional: filters, maxResults, nextToken."
+  folder: AWS Savings Plans
+  connector: amazonaws_com_savingsplans
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DescribeSavingsPlanRates
+    body: "{{body}}"
+- key: describe_savings_plans
+  name: DescribeSavingsPlans
+  description: Describes the specified Savings Plans.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken, savingsPlanArns, savingsPlanIds, states."
+  folder: AWS Savings Plans
+  connector: amazonaws_com_savingsplans
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DescribeSavingsPlans
+    body: "{{body}}"
+- key: describe_savings_plans_offering_rates
+  name: DescribeSavingsPlansOfferingRates
+  description: Describes the specified Savings Plans offering rates.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: filters, maxResults, nextToken, operations, products, savingsPlanOfferingIds, savingsPlanPaymentOptions, savingsPlanTypes, serviceCodes, usageTypes."
+  folder: AWS Savings Plans
+  connector: amazonaws_com_savingsplans
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DescribeSavingsPlansOfferingRates
+    body: "{{body}}"
+- key: describe_savings_plans_offerings
+  name: DescribeSavingsPlansOfferings
+  description: Describes the specified Savings Plans offerings.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: currencies, descriptions, durations, filters, maxResults, nextToken, offeringIds, operations, paymentOptions, planTypes, productType, serviceCodes, usageTypes."
+  folder: AWS Savings Plans
+  connector: amazonaws_com_savingsplans
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /DescribeSavingsPlansOfferings
+    body: "{{body}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Lists the tags for the specified resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource.
+  folder: AWS Savings Plans
+  connector: amazonaws_com_savingsplans
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ListTagsForResource
+    body:
+      resourceArn: "{{resource_arn}}"
+- key: tag_resource
+  name: TagResource
+  description: Adds the specified tags to the specified resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource.
+  - name: tags
+    type: json
+    description: "One or more tags. For example, { \"tags\": {\"key1\":\"value1\", \"key2\":\"value2\"} }."
+  folder: AWS Savings Plans
+  connector: amazonaws_com_savingsplans
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /TagResource
+    body:
+      resourceArn: "{{resource_arn}}"
+      tags: "{{tags}}"
+- key: untag_resource
+  name: UntagResource
+  description: Removes the specified tags from the specified resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource.
+  - name: tag_keys
+    type: json
+    description: The tag keys.
+  folder: AWS Savings Plans
+  connector: amazonaws_com_savingsplans
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /UntagResource
+    body:
+      resourceArn: "{{resource_arn}}"
+      tagKeys: "{{tag_keys}}"

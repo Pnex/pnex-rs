@@ -1,0 +1,29 @@
+key: sheetlabs_com_vedic_society
+name: sheetlabs.com:vedic-society
+version: "0.1.0"
+connectors:
+- name: sheetlabs_com_vedic_society
+  kind: rest
+  host: api-vs.herokuapp.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /vs/v1
+    auth: none
+queries:
+- key: get_resources
+  name: Fetch all meanings that contain a specific English string
+  params:
+  - name: description
+    type: text
+    description: >-
+      The string you are looking for in the word meaning, for example, chariot.
+      Wildcards are allowed, for example, char\*.
+  folder: vs API
+  connector: sheetlabs_com_vedic_society
+  kind: http
+  request:
+    method: get
+    path: /resources
+    query:
+      description: "{{description}}"

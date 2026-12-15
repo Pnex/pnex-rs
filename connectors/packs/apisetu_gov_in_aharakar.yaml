@@ -1,0 +1,30 @@
+key: apisetu_gov_in_aharakar
+name: apisetu.gov.in:aharakar
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_aharakar
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /aharakar/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: ratcr
+  name: Ration Card
+  description: API to verify Ration Card.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Food, Civil Supplies and Consumer Affairs Department, Karna…/APIs
+  connector: apisetu_gov_in_aharakar
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ratcr/certificate
+    body: "{{body}}"

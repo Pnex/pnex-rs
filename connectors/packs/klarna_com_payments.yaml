@@ -1,0 +1,141 @@
+key: klarna_com_payments
+name: klarna.com:payments
+version: "0.1.0"
+connectors:
+- name: klarna_com_payments
+  kind: rest
+  host: api.klarna.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: cancel_authorization
+  name: Cancel an existing authorization
+  description: >-
+    Use this API call to cancel/release an authorization. If the
+    `authorization_token` received during a Klarna Payments won’t be used to place an order immediately
+    you could release the authorization. Read more on **[Cancel an existing
+    authorization](https://docs.klarna.com/klarna-payments/other-actions/cancel-an-authorization/)**.
+  params:
+  - name: authorization_token
+    type: text
+  folder: Klarna Payments API V1/orders
+  connector: klarna_com_payments
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /payments/v1/authorizations/{{authorization_token}}
+- key: purchase_token
+  name: Generate a consumer token
+  description: >-
+    Use this API call to create a Klarna Customer Token.<br/>After having obtained
+    an `authorization_token` for a successful authorization, this can be used to
+    create a purchase token instead of placing the order. Creating a Klarna Customer
+    Token results in Klarna storing customer and payment method details. Read more on
+    **[Generate a consumer
+    token](https://docs.klarna.com/klarna-payments/in-depth-knowledge/customer-token/)**.
+  params:
+  - name: authorization_token
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: description, intended_use, locale, purchase_country, purchase_currency. Optional: billing_address, customer."
+  folder: Klarna Payments API V1/orders
+  connector: klarna_com_payments
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payments/v1/authorizations/{{authorization_token}}/customer-token
+    body: "{{body}}"
+- key: create_order
+  name: Create a new order
+  description: >-
+    Use this API call to create a new order. Placing an order towards Klarna means
+    that the Klarna Payments session will be closed and that an order will be created
+    in Klarna's system.<br/>When you have received the `authorization_token` for a
+    successful authorization you can place the order. Among the other order details in
+    this request, you include a URL to the confirmation page for the
+    customer.<br/>When the Order has been successfully placed at Klarna, you need to handle it
+    either through the M…
+  params:
+  - name: authorization_token
+    type: text
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: order_amount, order_lines, purchase_country, purchase_currency. Optional: authorization_token, auto_capture, billing_address, custom_payment_method_ids, customer, locale, merchant_data, merchant_reference1, merchant_reference2, merchant_urls, order_tax_amount, payment_method_categories, shipping_address, status."
+  folder: Klarna Payments API V1/orders
+  connector: klarna_com_payments
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payments/v1/authorizations/{{authorization_token}}/order
+    body: "{{body}}"
+- key: create_credit_session
+  name: Create a new payment session
+  description: >-
+    Use this API call to create a Klarna Payments session.<br/>When a session is
+    created you will receive the available `payment_method_categories` for the session,
+    a `session_id` and a `client_token`. The `session_id` can be used to read or
+    update the session using the REST API. The `client_token` should be passed to the
+    browser. Read more on **[Create a new payment
+    session](https://docs.klarna.com/klarna-payments/integrate-with-klarna-payments/step-1-initiate-a-payment/)**.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: order_amount, order_lines, purchase_country, purchase_currency. Optional: acquiring_channel, attachment, authorization_token, billing_address, client_token, custom_payment_method_ids, customer, design, expires_at, intent, locale, merchant_data, merchant_reference1, merchant_reference2, merchant_urls, options, order_tax_amount, payment_method_categories, shipping_address, status."
+  folder: Klarna Payments API V1/sessions
+  connector: klarna_com_payments
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payments/v1/sessions
+    body: "{{body}}"
+- key: read_credit_session
+  name: Read an existing payment session
+  description: >-
+    Use this API call to read a Klarna Payments session. You can read the Klarna
+    Payments session at any time after it has been created, to get information about
+    it. This will return all data that has been collected during the session. Read more
+    on **[Read an existing payment
+    session](https://docs.klarna.com/klarna-payments/other-actions/check-the-details-of-a-payment-session/)**.
+  params:
+  - name: session_id
+    type: text
+    description: session_id
+  folder: Klarna Payments API V1/sessions
+  connector: klarna_com_payments
+  kind: http
+  request:
+    method: get
+    path: /payments/v1/sessions/{{session_id}}
+- key: update_credit_session
+  name: Update an existing payment session
+  description: >-
+    Use this API call to update a Klarna Payments session with new details, in case
+    something in the order has changed and the checkout has been reloaded. Including
+    if the consumer adds a new item to the cart or if consumer details are updated.
+    Read more on **[Update an existing payment
+    session](https://docs.klarna.com/klarna-payments/other-actions/update-the-cart/)**.
+  params:
+  - name: session_id
+    type: text
+    description: session_id
+  - name: body
+    type: json
+    description: "JSON body. Optional: acquiring_channel, attachment, authorization_token, billing_address, client_token, custom_payment_method_ids, customer, design, expires_at, intent, locale, merchant_data, merchant_reference1, merchant_reference2, merchant_urls, options, order_amount, order_lines, order_tax_amount, payment_method_categories, purchase_country, purchase_currency, shipping_address, status."
+  folder: Klarna Payments API V1/sessions
+  connector: klarna_com_payments
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payments/v1/sessions/{{session_id}}
+    body: "{{body}}"

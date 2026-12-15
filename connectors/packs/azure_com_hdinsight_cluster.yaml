@@ -1,0 +1,307 @@
+key: azure_com_hdinsight_cluster
+name: azure.com:hdinsight-cluster
+version: "0.1.0"
+connectors:
+- name: azure_com_hdinsight_cluster
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: clusters_list
+  name: Clusters_List
+  description: Lists all the HDInsight clusters under the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: The HDInsight client API Version.
+  folder: HDInsightManagementClient/Clusters
+  connector: azure_com_hdinsight_cluster
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.HDInsight/clusters
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: clusters_list_by_resource_group
+  name: Clusters_ListByResourceGroup
+  description: Lists the HDInsight clusters in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: The HDInsight client API Version.
+  folder: HDInsightManagementClient/Clusters
+  connector: azure_com_hdinsight_cluster
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HDInsight/clusters
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: clusters_get
+  name: Clusters_Get
+  description: Gets the specified cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster.
+  - name: api_version
+    type: text
+    description: The HDInsight client API Version.
+  folder: HDInsightManagementClient/Clusters
+  connector: azure_com_hdinsight_cluster
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HDInsight/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: clusters_create
+  name: Clusters_Create
+  description: Creates a new HDInsight cluster with the specified parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster.
+  - name: body
+    type: json
+    description: "JSON body. Optional: identity, location, properties, tags."
+  - name: api_version
+    type: text
+    description: The HDInsight client API Version.
+  folder: HDInsightManagementClient/Clusters
+  connector: azure_com_hdinsight_cluster
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HDInsight/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: clusters_update
+  name: Clusters_Update
+  description: Patch HDInsight cluster with the specified parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: The HDInsight client API Version.
+  folder: HDInsightManagementClient/Clusters
+  connector: azure_com_hdinsight_cluster
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HDInsight/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: clusters_delete
+  name: Clusters_Delete
+  description: Deletes the specified HDInsight cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster.
+  - name: api_version
+    type: text
+    description: The HDInsight client API Version.
+  folder: HDInsightManagementClient/Clusters
+  connector: azure_com_hdinsight_cluster
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HDInsight/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: clusters_get_gateway_settings
+  name: Clusters_GetGatewaySettings
+  description: Gets the gateway settings for the specified cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster.
+  - name: api_version
+    type: text
+    description: The HDInsight client API Version.
+  folder: HDInsightManagementClient/Clusters
+  connector: azure_com_hdinsight_cluster
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HDInsight/clusters/{{cluster_name}}/getGatewaySettings
+    query:
+      api-version: "{{api_version}}"
+- key: clusters_resize
+  name: Clusters_Resize
+  description: Resizes the specified HDInsight cluster to the specified size.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster.
+  - name: role_name
+    type: choice
+    values:
+    - workernode
+    description: The constant value for the roleName
+  - name: body
+    type: json
+    description: "JSON body. Optional: targetInstanceCount."
+  - name: api_version
+    type: text
+    description: The HDInsight client API Version.
+  folder: HDInsightManagementClient/Clusters
+  connector: azure_com_hdinsight_cluster
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HDInsight/clusters/{{cluster_name}}/roles/{{role_name}}/resize
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: clusters_rotate_disk_encryption_key
+  name: Clusters_RotateDiskEncryptionKey
+  description: Rotate disk encryption key of the specified HDInsight cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster.
+  - name: body
+    type: json
+    description: "JSON body. Optional: keyName, keyVersion, vaultUri."
+  - name: api_version
+    type: text
+    description: The HDInsight client API Version.
+  folder: HDInsightManagementClient/Clusters
+  connector: azure_com_hdinsight_cluster
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HDInsight/clusters/{{cluster_name}}/rotatediskencryptionkey
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: clusters_update_gateway_settings
+  name: Clusters_UpdateGatewaySettings
+  description: Configures the gateway settings on the specified cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster.
+  - name: body
+    type: json
+    description: "JSON body. Optional: restAuthCredential.isEnabled, restAuthCredential.password, restAuthCredential.username."
+  - name: api_version
+    type: text
+    description: The HDInsight client API Version.
+  folder: HDInsightManagementClient/Clusters
+  connector: azure_com_hdinsight_cluster
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HDInsight/clusters/{{cluster_name}}/updateGatewaySettings
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

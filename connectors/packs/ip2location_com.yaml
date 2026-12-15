@@ -1,0 +1,108 @@
+key: ip2location_com
+name: ip2location.com
+version: "0.1.0"
+connectors:
+- name: ip2location_com
+  kind: rest
+  host: api.ip2location.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: none
+queries:
+- key: get
+  name: get
+  description: Get geolocation information via IP address
+  params:
+  - name: ip
+    type: text
+    description: >-
+      IP address (IPv4 or IPv6) for reverse IP location lookup purpose. If not
+      present, the server IP address will be used for the location lookup.
+  - name: key
+    type: text
+    description: API Key. Please sign up free trial license key at ip2location.com
+  - name: package
+    type: choice
+    values:
+    - WS1
+    - WS2
+    - WS3
+    - WS4
+    - WS5
+    - WS6
+    - WS7
+    - WS8
+    - WS9
+    - WS10
+    - WS11
+    - WS12
+    - WS13
+    - WS14
+    - WS15
+    - WS16
+    - WS17
+    - WS18
+    - WS19
+    - WS20
+    - WS21
+    - WS22
+    - WS23
+    - WS24
+    - WS25
+    optional: true
+    description: Web service package of different granularity of return information.
+  - name: addon
+    type: text
+    optional: true
+    description: Extra information in addition to the above selected package.
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: Format of the response message.
+  - name: lang
+    type: choice
+    values:
+    - ar
+    - cs
+    - da
+    - de
+    - en
+    - es
+    - et
+    - fi
+    - fr
+    - ga
+    - it
+    - ja
+    - ko
+    - ms
+    - nl
+    - pt
+    - ru
+    - sv
+    - tr
+    - vi
+    - zh-cn
+    - zh-tw
+    optional: true
+    description: >-
+      Translation information. The translation only applicable for continent,
+      country, region and city name for the addon package.
+  folder: IP2Location IP Geolocation
+  connector: ip2location_com
+  kind: http
+  request:
+    method: get
+    path: /
+    query:
+      addon: "{{addon}}"
+      format: "{{format}}"
+      ip: "{{ip}}"
+      key: "{{key}}"
+      lang: "{{lang}}"
+      package: "{{package}}"

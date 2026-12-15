@@ -1,0 +1,387 @@
+key: peoplegeneratorapi_live
+name: peoplegeneratorapi.live
+version: "0.1.0"
+connectors:
+- name: peoplegeneratorapi_live
+  kind: rest
+  host: peoplegeneratorapi.live
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: generate_address
+  name: generateAddress
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/address
+- key: generate_address_1
+  name: generateAddress_1
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/address/
+- key: generate_life_story_1
+  name: generateLifeStory_1
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/lifestory
+- key: generate_life_story
+  name: generateLifeStory
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/lifestory/
+- key: get_person_1
+  name: getPerson_1
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person
+- key: get_person
+  name: getPerson
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/
+- key: age_1
+  name: age_1
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/age
+- key: age
+  name: age
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/age/
+- key: bloodtype_1
+  name: bloodtype_1
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/bloodtype
+- key: bloodtype
+  name: bloodtype
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/bloodtype/
+- key: creditcardnumber
+  name: creditcardnumber
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/creditcardnumber
+- key: creditcardnumber_1
+  name: creditcardnumber_1
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/creditcardnumber/
+- key: creditscore_1
+  name: creditscore_1
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/creditscore
+- key: creditscore
+  name: creditscore
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/creditscore/
+- key: email
+  name: email
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/email
+- key: email_1
+  name: email_1
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/email/
+- key: eyecolor_1
+  name: eyecolor_1
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/eyecolor
+- key: eyecolor
+  name: eyecolor
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/eyecolor/
+- key: gender
+  name: gender
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/gender
+- key: gender_1
+  name: gender_1
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/gender/
+- key: gpa
+  name: gpa
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/gpa
+- key: gpa_1
+  name: gpa_1
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/gpa/
+- key: haschildren_1
+  name: haschildren_1
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/haschildren
+- key: haschildren
+  name: haschildren
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/haschildren/
+- key: hasdegree
+  name: hasdegree
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/hasdegree
+- key: hasdegree_1
+  name: hasdegree_1
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/hasdegree/
+- key: height
+  name: height
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/height
+- key: height_1
+  name: height_1
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/height/
+- key: income
+  name: income
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/income
+- key: income_1
+  name: income_1
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/income/
+- key: job
+  name: job
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/job
+- key: job_1
+  name: job_1
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/job/
+- key: maritalstatus_1
+  name: maritalstatus_1
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/maritalstatus
+- key: maritalstatus
+  name: maritalstatus
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/maritalstatus/
+- key: name_1
+  name: name_1
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/name
+- key: name
+  name: name
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/name/
+- key: political_leaning
+  name: politicalLeaning
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/politicalleaning
+- key: political_leaning_1
+  name: politicalLeaning_1
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/politicalleaning/
+- key: religion_1
+  name: religion_1
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/religion
+- key: religion
+  name: religion
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/religion/
+- key: username_1
+  name: username_1
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/username
+- key: username
+  name: username
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/username/
+- key: weight
+  name: weight
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/weight
+- key: weight_1
+  name: weight_1
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/weight/
+- key: get_compressed_person_1
+  name: getCompressedPerson_1
+  params:
+  - name: number
+    type: integer
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/{{number}}
+- key: get_compressed_person
+  name: getCompressedPerson
+  params:
+  - name: number
+    type: integer
+  folder: OpenAPI definition/peoplegeneratorapi-application
+  connector: peoplegeneratorapi_live
+  kind: http
+  request:
+    method: get
+    path: /api/person/{{number}}/

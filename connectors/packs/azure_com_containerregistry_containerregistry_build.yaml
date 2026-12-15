@@ -1,0 +1,541 @@
+key: azure_com_containerregistry_containerregistry_build
+name: azure.com:containerregistry-containerregistry_build
+version: "0.1.0"
+connectors:
+- name: azure_com_containerregistry_containerregistry_build
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: registries_get_build_source_upload_url
+  name: Registries_GetBuildSourceUploadUrl
+  description: Get the upload location for the user to be able to upload the source.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/Registries
+  connector: azure_com_containerregistry_containerregistry_build
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/listBuildSourceUploadUrl
+    query:
+      api-version: "{{api_version}}"
+- key: runs_list
+  name: Runs_List
+  description: Gets all the runs for a registry.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/Runs
+  connector: azure_com_containerregistry_containerregistry_build
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/runs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: runs_get
+  name: Runs_Get
+  description: Gets the detailed information for a given run.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: run_id
+    type: text
+    description: The run ID.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/Runs
+  connector: azure_com_containerregistry_containerregistry_build
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/runs/{{run_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: runs_update
+  name: Runs_Update
+  description: Patch the run properties.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: run_id
+    type: text
+    description: The run ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: isArchiveEnabled."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/Runs
+  connector: azure_com_containerregistry_containerregistry_build
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/runs/{{run_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: runs_cancel
+  name: Runs_Cancel
+  description: Cancel an existing run.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: run_id
+    type: text
+    description: The run ID.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/Runs
+  connector: azure_com_containerregistry_containerregistry_build
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/runs/{{run_id}}/cancel
+    query:
+      api-version: "{{api_version}}"
+- key: runs_get_log_sas_url
+  name: Runs_GetLogSasUrl
+  description: Gets a link to download the run logs.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: run_id
+    type: text
+    description: The run ID.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/Runs
+  connector: azure_com_containerregistry_containerregistry_build
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/runs/{{run_id}}/listLogSasUrl
+    query:
+      api-version: "{{api_version}}"
+- key: registries_schedule_run
+  name: Registries_ScheduleRun
+  description: Schedules a new run based on the request parameters and add it to the run queue.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: body
+    type: json
+    description: "JSON body. Required: type. Optional: isArchiveEnabled."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/Registries
+  connector: azure_com_containerregistry_containerregistry_build
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/scheduleRun
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: task_runs_list
+  name: TaskRuns_List
+  description: Lists all the task runs for a specified container registry.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/TaskRuns
+  connector: azure_com_containerregistry_containerregistry_build
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/taskRuns
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: task_runs_get
+  name: TaskRuns_Get
+  description: Gets the detailed information for a given task run.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: task_run_name
+    type: text
+    description: The run request name.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/TaskRuns
+  connector: azure_com_containerregistry_containerregistry_build
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/taskRuns/{{task_run_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: task_runs_create
+  name: TaskRuns_Create
+  description: Creates a task run for a container registry with the specified parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: task_run_name
+    type: text
+    description: The name of task run.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, identity, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/TaskRuns
+  connector: azure_com_containerregistry_containerregistry_build
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/taskRuns/{{task_run_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: task_runs_update
+  name: TaskRuns_Update
+  description: Updates a task run with the specified parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: task_run_name
+    type: text
+    description: The task run name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: identity, properties, tags."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/TaskRuns
+  connector: azure_com_containerregistry_containerregistry_build
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/taskRuns/{{task_run_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: task_runs_delete
+  name: TaskRuns_Delete
+  description: Deletes a specified task run resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: task_run_name
+    type: text
+    description: The task run name.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/TaskRuns
+  connector: azure_com_containerregistry_containerregistry_build
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/taskRuns/{{task_run_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: tasks_list
+  name: Tasks_List
+  description: Lists all the tasks for a specified container registry.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/Tasks
+  connector: azure_com_containerregistry_containerregistry_build
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/tasks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: tasks_get
+  name: Tasks_Get
+  description: Get the properties of a specified task.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: task_name
+    type: text
+    description: The name of the container registry task.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/Tasks
+  connector: azure_com_containerregistry_containerregistry_build
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/tasks/{{task_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: tasks_create
+  name: Tasks_Create
+  description: Creates a task for a container registry with the specified parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: task_name
+    type: text
+    description: The name of the container registry task.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, identity, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/Tasks
+  connector: azure_com_containerregistry_containerregistry_build
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/tasks/{{task_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: tasks_update
+  name: Tasks_Update
+  description: Updates a task with the specified parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: task_name
+    type: text
+    description: The name of the container registry task.
+  - name: body
+    type: json
+    description: "JSON body. Optional: identity, properties, tags."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/Tasks
+  connector: azure_com_containerregistry_containerregistry_build
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/tasks/{{task_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: tasks_delete
+  name: Tasks_Delete
+  description: Deletes a specified task.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: task_name
+    type: text
+    description: The name of the container registry task.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/Tasks
+  connector: azure_com_containerregistry_containerregistry_build
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/tasks/{{task_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: tasks_get_details
+  name: Tasks_GetDetails
+  description: Returns a task with extended information that includes all secrets.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: task_name
+    type: text
+    description: The name of the container registry task.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/Tasks
+  connector: azure_com_containerregistry_containerregistry_build
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/tasks/{{task_name}}/listDetails
+    query:
+      api-version: "{{api_version}}"

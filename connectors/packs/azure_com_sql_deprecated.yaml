@@ -1,0 +1,113 @@
+key: azure_com_sql_deprecated
+name: azure.com:sql-deprecated
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_deprecated
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: extensions_list_by_database
+  name: Extensions_ListByDatabase
+  description: Gets database extensions. This API is deprecated and should not be used.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database to import into
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/ImportExport
+  connector: azure_com_sql_deprecated
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/extensions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: extensions_get
+  name: Extensions_Get
+  description: Gets a database extension. This API is deprecated and should not be used.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database to import into
+  - name: extension_name
+    type: choice
+    values:
+    - import
+    description: The name of the extension to get
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/ImportExport
+  connector: azure_com_sql_deprecated
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/extensions/{{extension_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: transparent_data_encryption_configurations_list_by_database
+  name: TransparentDataEncryptionConfigurations_ListByDatabase
+  description: >-
+    Gets a list of a database's transparent data encryption configurations. There
+    is only ever one element, named 'current', so
+    GetTransparentDataEncryptionConfiguration should be used instead.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database for which the transparent data encryption applies.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: Azure SQL Database/TransparentDataEncryption
+  connector: azure_com_sql_deprecated
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/transparentDataEncryption
+    query:
+      api-version: "{{api_version}}"
+  records: /value

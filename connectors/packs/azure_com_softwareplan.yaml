@@ -1,0 +1,202 @@
+key: azure_com_softwareplan
+name: azure.com:softwareplan
+version: "0.1.0"
+connectors:
+- name: azure_com_softwareplan
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: software_plan_register
+  name: SoftwarePlan_Register
+  description: Register to Microsoft.SoftwarePlan resource provider.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The api-version to be used by the service
+  folder: Software Plan RP/Software plan
+  connector: azure_com_softwareplan
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.SoftwarePlan/register
+    query:
+      api-version: "{{api_version}}"
+- key: hybrid_use_benefit_list
+  name: HybridUseBenefit_List
+  description: Get all hybrid use benefits associated with an ARM resource.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope at which the operation is performed. This is limited to
+      Microsoft.Compute/virtualMachines and Microsoft.Compute/hostGroups/hosts for now
+  - name: api_version
+    type: text
+    description: The api-version to be used by the service
+  folder: Software Plan RP/Hybrid use benefits
+  connector: azure_com_softwareplan
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.SoftwarePlan/hybridUseBenefits
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: hybrid_use_benefit_get
+  name: HybridUseBenefit_Get
+  description: Gets a given plan ID
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope at which the operation is performed. This is limited to
+      Microsoft.Compute/virtualMachines and Microsoft.Compute/hostGroups/hosts for now
+  - name: plan_id
+    type: text
+    description: This is a unique identifier for a plan. Should be a guid.
+  - name: api_version
+    type: text
+    description: The api-version to be used by the service
+  folder: Software Plan RP/Hybrid use benefit
+  connector: azure_com_softwareplan
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.SoftwarePlan/hybridUseBenefits/{{plan_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: hybrid_use_benefit_create
+  name: HybridUseBenefit_Create
+  description: Create a new hybrid use benefit under a given scope
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope at which the operation is performed. This is limited to
+      Microsoft.Compute/virtualMachines and Microsoft.Compute/hostGroups/hosts for now
+  - name: plan_id
+    type: text
+    description: This is a unique identifier for a plan. Should be a guid.
+  - name: body
+    type: json
+    description: "JSON body. Required: sku. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The api-version to be used by the service
+  folder: Software Plan RP/Hybrid use benefit
+  connector: azure_com_softwareplan
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /{{scope}}/providers/Microsoft.SoftwarePlan/hybridUseBenefits/{{plan_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: hybrid_use_benefit_update
+  name: HybridUseBenefit_Update
+  description: Updates an existing hybrid use benefit
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope at which the operation is performed. This is limited to
+      Microsoft.Compute/virtualMachines and Microsoft.Compute/hostGroups/hosts for now
+  - name: plan_id
+    type: text
+    description: This is a unique identifier for a plan. Should be a guid.
+  - name: body
+    type: json
+    description: "JSON body. Required: sku. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The api-version to be used by the service
+  folder: Software Plan RP/Hybrid use benefit
+  connector: azure_com_softwareplan
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /{{scope}}/providers/Microsoft.SoftwarePlan/hybridUseBenefits/{{plan_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: hybrid_use_benefit_delete
+  name: HybridUseBenefit_Delete
+  description: Deletes a given plan ID
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope at which the operation is performed. This is limited to
+      Microsoft.Compute/virtualMachines and Microsoft.Compute/hostGroups/hosts for now
+  - name: plan_id
+    type: text
+    description: This is a unique identifier for a plan. Should be a guid.
+  - name: api_version
+    type: text
+    description: The api-version to be used by the service
+  folder: Software Plan RP/Hybrid use benefit
+  connector: azure_com_softwareplan
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{scope}}/providers/Microsoft.SoftwarePlan/hybridUseBenefits/{{plan_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: hybrid_use_benefit_revision_list
+  name: HybridUseBenefitRevision_List
+  description: Gets the version history of a hybrid use benefit
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope at which the operation is performed. This is limited to
+      Microsoft.Compute/virtualMachines and Microsoft.Compute/hostGroups/hosts for now
+  - name: plan_id
+    type: text
+    description: This is a unique identifier for a plan. Should be a guid.
+  - name: api_version
+    type: text
+    description: The api-version to be used by the service
+  folder: Software Plan RP/Hybrid use benefit revisions
+  connector: azure_com_softwareplan
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{scope}}/providers/Microsoft.SoftwarePlan/hybridUseBenefits/{{plan_id}}/revisions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: operations_list
+  name: Get operations.
+  description: List all the operations.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope at which the operation is performed. This is limited to
+      Microsoft.Compute/virtualMachines and Microsoft.Compute/hostGroups/hosts for now
+  - name: api_version
+    type: text
+    description: The api-version to be used by the service
+  folder: Software Plan RP/Software plan operations
+  connector: azure_com_softwareplan
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.SoftwarePlan/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value

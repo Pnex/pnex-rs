@@ -1,0 +1,908 @@
+key: azure_com_compute_gallery
+name: azure.com:compute-gallery
+version: "0.1.0"
+connectors:
+- name: azure_com_compute_gallery
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: galleries_list
+  name: Galleries_List
+  description: List galleries under a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/Galleries
+  connector: azure_com_compute_gallery
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Compute/galleries
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: galleries_list_by_resource_group
+  name: Galleries_ListByResourceGroup
+  description: List galleries under a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/Galleries
+  connector: azure_com_compute_gallery
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: galleries_get
+  name: Galleries_Get
+  description: Retrieves information about a Shared Image Gallery.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: The name of the Shared Image Gallery.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/Galleries
+  connector: azure_com_compute_gallery
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: galleries_create_or_update
+  name: Galleries_CreateOrUpdate
+  description: Create or update a Shared Image Gallery.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: >-
+      The name of the Shared Image Gallery. The allowed characters are alphabets and
+      numbers with dots and periods allowed in the middle. The maximum length is 80
+      characters.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/Galleries
+  connector: azure_com_compute_gallery
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: galleries_update
+  name: Galleries_Update
+  description: Update a Shared Image Gallery.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: >-
+      The name of the Shared Image Gallery. The allowed characters are alphabets and
+      numbers with dots and periods allowed in the middle. The maximum length is 80
+      characters.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/Galleries
+  connector: azure_com_compute_gallery
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: galleries_delete
+  name: Galleries_Delete
+  description: Delete a Shared Image Gallery.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: The name of the Shared Image Gallery to be deleted.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/Galleries
+  connector: azure_com_compute_gallery
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: gallery_applications_list_by_gallery
+  name: GalleryApplications_ListByGallery
+  description: List gallery Application Definitions in a gallery.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: >-
+      The name of the Shared Application Gallery from which Application Definitions
+      are to be listed.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/GalleryApplications
+  connector: azure_com_compute_gallery
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}/applications
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: gallery_applications_get
+  name: GalleryApplications_Get
+  description: Retrieves information about a gallery Application Definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: >-
+      The name of the Shared Application Gallery from which the Application
+      Definitions are to be retrieved.
+  - name: gallery_application_name
+    type: text
+    description: The name of the gallery Application Definition to be retrieved.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/GalleryApplications
+  connector: azure_com_compute_gallery
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}/applications/{{gallery_application_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: gallery_applications_create_or_update
+  name: GalleryApplications_CreateOrUpdate
+  description: Create or update a gallery Application Definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: >-
+      The name of the Shared Application Gallery in which the Application Definition
+      is to be created.
+  - name: gallery_application_name
+    type: text
+    description: >-
+      The name of the gallery Application Definition to be created or updated. The
+      allowed characters are alphabets and numbers with dots, dashes, and periods allowed
+      in the middle. The maximum length is 80 characters.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/GalleryApplications
+  connector: azure_com_compute_gallery
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}/applications/{{gallery_application_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: gallery_applications_update
+  name: GalleryApplications_Update
+  description: Update a gallery Application Definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: >-
+      The name of the Shared Application Gallery in which the Application Definition
+      is to be updated.
+  - name: gallery_application_name
+    type: text
+    description: >-
+      The name of the gallery Application Definition to be updated. The allowed
+      characters are alphabets and numbers with dots, dashes, and periods allowed in the
+      middle. The maximum length is 80 characters.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/GalleryApplications
+  connector: azure_com_compute_gallery
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}/applications/{{gallery_application_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: gallery_applications_delete
+  name: GalleryApplications_Delete
+  description: Delete a gallery Application.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: >-
+      The name of the Shared Application Gallery in which the Application Definition
+      is to be deleted.
+  - name: gallery_application_name
+    type: text
+    description: The name of the gallery Application Definition to be deleted.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/GalleryApplications
+  connector: azure_com_compute_gallery
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}/applications/{{gallery_application_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: gallery_application_versions_list_by_gallery_application
+  name: GalleryApplicationVersions_ListByGalleryApplication
+  description: List gallery Application Versions in a gallery Application Definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: >-
+      The name of the Shared Application Gallery in which the Application Definition
+      resides.
+  - name: gallery_application_name
+    type: text
+    description: >-
+      The name of the Shared Application Gallery Application Definition from which
+      the Application Versions are to be listed.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/GalleryApplicationVersions
+  connector: azure_com_compute_gallery
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}/applications/{{gallery_application_name}}/versions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: gallery_application_versions_get
+  name: GalleryApplicationVersions_Get
+  description: Retrieves information about a gallery Application Version.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: >-
+      The name of the Shared Application Gallery in which the Application Definition
+      resides.
+  - name: gallery_application_name
+    type: text
+    description: >-
+      The name of the gallery Application Definition in which the Application Version
+      resides.
+  - name: gallery_application_version_name
+    type: text
+    description: The name of the gallery Application Version to be retrieved.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/GalleryApplicationVersions
+  connector: azure_com_compute_gallery
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}/applications/{{gallery_application_name}}/versions/{{gallery_application_version_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: gallery_application_versions_create_or_update
+  name: GalleryApplicationVersions_CreateOrUpdate
+  description: Create or update a gallery Application Version.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: >-
+      The name of the Shared Application Gallery in which the Application Definition
+      resides.
+  - name: gallery_application_name
+    type: text
+    description: >-
+      The name of the gallery Application Definition in which the Application Version
+      is to be created.
+  - name: gallery_application_version_name
+    type: text
+    description: "The name of the gallery Application Version to be created. Needs to follow semantic version name pattern: The allowed characters are digit and period. Digits must be within the range of a 32-bit integer. Format: <MajorVersion>.<MinorVersion>.<Patch>"
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/GalleryApplicationVersions
+  connector: azure_com_compute_gallery
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}/applications/{{gallery_application_name}}/versions/{{gallery_application_version_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: gallery_application_versions_update
+  name: GalleryApplicationVersions_Update
+  description: Update a gallery Application Version.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: >-
+      The name of the Shared Application Gallery in which the Application Definition
+      resides.
+  - name: gallery_application_name
+    type: text
+    description: >-
+      The name of the gallery Application Definition in which the Application Version
+      is to be updated.
+  - name: gallery_application_version_name
+    type: text
+    description: "The name of the gallery Application Version to be updated. Needs to follow semantic version name pattern: The allowed characters are digit and period. Digits must be within the range of a 32-bit integer. Format: <MajorVersion>.<MinorVersion>.<Patch>"
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/GalleryApplicationVersions
+  connector: azure_com_compute_gallery
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}/applications/{{gallery_application_name}}/versions/{{gallery_application_version_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: gallery_application_versions_delete
+  name: GalleryApplicationVersions_Delete
+  description: Delete a gallery Application Version.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: >-
+      The name of the Shared Application Gallery in which the Application Definition
+      resides.
+  - name: gallery_application_name
+    type: text
+    description: >-
+      The name of the gallery Application Definition in which the Application Version
+      resides.
+  - name: gallery_application_version_name
+    type: text
+    description: The name of the gallery Application Version to be deleted.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/GalleryApplicationVersions
+  connector: azure_com_compute_gallery
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}/applications/{{gallery_application_name}}/versions/{{gallery_application_version_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: gallery_images_list_by_gallery
+  name: GalleryImages_ListByGallery
+  description: List gallery Image Definitions in a gallery.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: >-
+      The name of the Shared Image Gallery from which Image Definitions are to be
+      listed.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/GalleryImages
+  connector: azure_com_compute_gallery
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}/images
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: gallery_images_get
+  name: GalleryImages_Get
+  description: Retrieves information about a gallery Image Definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: >-
+      The name of the Shared Image Gallery from which the Image Definitions are to be
+      retrieved.
+  - name: gallery_image_name
+    type: text
+    description: The name of the gallery Image Definition to be retrieved.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/GalleryImages
+  connector: azure_com_compute_gallery
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}/images/{{gallery_image_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: gallery_images_create_or_update
+  name: GalleryImages_CreateOrUpdate
+  description: Create or update a gallery Image Definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: >-
+      The name of the Shared Image Gallery in which the Image Definition is to be
+      created.
+  - name: gallery_image_name
+    type: text
+    description: >-
+      The name of the gallery Image Definition to be created or updated. The allowed
+      characters are alphabets and numbers with dots, dashes, and periods allowed in
+      the middle. The maximum length is 80 characters.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/GalleryImages
+  connector: azure_com_compute_gallery
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}/images/{{gallery_image_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: gallery_images_update
+  name: GalleryImages_Update
+  description: Update a gallery Image Definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: >-
+      The name of the Shared Image Gallery in which the Image Definition is to be
+      updated.
+  - name: gallery_image_name
+    type: text
+    description: >-
+      The name of the gallery Image Definition to be updated. The allowed characters
+      are alphabets and numbers with dots, dashes, and periods allowed in the middle.
+      The maximum length is 80 characters.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/GalleryImages
+  connector: azure_com_compute_gallery
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}/images/{{gallery_image_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: gallery_images_delete
+  name: GalleryImages_Delete
+  description: Delete a gallery image.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: >-
+      The name of the Shared Image Gallery in which the Image Definition is to be
+      deleted.
+  - name: gallery_image_name
+    type: text
+    description: The name of the gallery Image Definition to be deleted.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/GalleryImages
+  connector: azure_com_compute_gallery
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}/images/{{gallery_image_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: gallery_image_versions_list_by_gallery_image
+  name: GalleryImageVersions_ListByGalleryImage
+  description: List gallery Image Versions in a gallery Image Definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: The name of the Shared Image Gallery in which the Image Definition resides.
+  - name: gallery_image_name
+    type: text
+    description: >-
+      The name of the Shared Image Gallery Image Definition from which the Image
+      Versions are to be listed.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/GalleryImageVersions
+  connector: azure_com_compute_gallery
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}/images/{{gallery_image_name}}/versions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: gallery_image_versions_get
+  name: GalleryImageVersions_Get
+  description: Retrieves information about a gallery Image Version.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: The name of the Shared Image Gallery in which the Image Definition resides.
+  - name: gallery_image_name
+    type: text
+    description: The name of the gallery Image Definition in which the Image Version resides.
+  - name: gallery_image_version_name
+    type: text
+    description: The name of the gallery Image Version to be retrieved.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/GalleryImageVersions
+  connector: azure_com_compute_gallery
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}/images/{{gallery_image_name}}/versions/{{gallery_image_version_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: gallery_image_versions_create_or_update
+  name: GalleryImageVersions_CreateOrUpdate
+  description: Create or update a gallery Image Version.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: The name of the Shared Image Gallery in which the Image Definition resides.
+  - name: gallery_image_name
+    type: text
+    description: >-
+      The name of the gallery Image Definition in which the Image Version is to be
+      created.
+  - name: gallery_image_version_name
+    type: text
+    description: "The name of the gallery Image Version to be created. Needs to follow semantic version name pattern: The allowed characters are digit and period. Digits must be within the range of a 32-bit integer. Format: <MajorVersion>.<MinorVersion>.<Patch>"
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/GalleryImageVersions
+  connector: azure_com_compute_gallery
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}/images/{{gallery_image_name}}/versions/{{gallery_image_version_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: gallery_image_versions_update
+  name: GalleryImageVersions_Update
+  description: Update a gallery Image Version.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: The name of the Shared Image Gallery in which the Image Definition resides.
+  - name: gallery_image_name
+    type: text
+    description: >-
+      The name of the gallery Image Definition in which the Image Version is to be
+      updated.
+  - name: gallery_image_version_name
+    type: text
+    description: "The name of the gallery Image Version to be updated. Needs to follow semantic version name pattern: The allowed characters are digit and period. Digits must be within the range of a 32-bit integer. Format: <MajorVersion>.<MinorVersion>.<Patch>"
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/GalleryImageVersions
+  connector: azure_com_compute_gallery
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}/images/{{gallery_image_name}}/versions/{{gallery_image_version_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: gallery_image_versions_delete
+  name: GalleryImageVersions_Delete
+  description: Delete a gallery Image Version.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: gallery_name
+    type: text
+    description: The name of the Shared Image Gallery in which the Image Definition resides.
+  - name: gallery_image_name
+    type: text
+    description: The name of the gallery Image Definition in which the Image Version resides.
+  - name: gallery_image_version_name
+    type: text
+    description: The name of the gallery Image Version to be deleted.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: SharedImageGalleryServiceClient/GalleryImageVersions
+  connector: azure_com_compute_gallery
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Compute/galleries/{{gallery_name}}/images/{{gallery_image_name}}/versions/{{gallery_image_version_name}}
+    query:
+      api-version: "{{api_version}}"

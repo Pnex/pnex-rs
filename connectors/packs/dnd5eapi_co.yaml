@@ -1,0 +1,1123 @@
+key: dnd5eapi_co
+name: dnd5eapi.co
+version: "0.1.0"
+connectors:
+- name: dnd5eapi_co
+  kind: rest
+  host: www.dnd5eapi.co
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_api
+  name: Get all resource URLs.
+  description: >-
+    Making a request to the API's base URL returns an object containing available
+    endpoints.
+  folder: D&D 5e API/Common
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api
+- key: get_api_ability_scores_index
+  name: Get an ability score by index.
+  description: "# Ability Score"
+  params:
+  - name: index
+    type: choice
+    values:
+    - cha
+    - con
+    - dex
+    - int
+    - str
+    - wis
+    description: The `index` of the ability score to get.
+  folder: D&D 5e API/Character Data
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/ability-scores/{{index}}
+- key: get_api_alignments_index
+  name: Get an alignment by index.
+  description: "# Alignment"
+  params:
+  - name: index
+    type: choice
+    values:
+    - chaotic-neutral
+    - chaotic-evil
+    - chaotic-good
+    - lawful-neutral
+    - lawful-evil
+    - lawful-good
+    - neutral
+    - neutral-evil
+    - neutral-good
+    description: The `index` of the alignment to get.
+  folder: D&D 5e API/Character Data
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/alignments/{{index}}
+- key: get_api_backgrounds_index
+  name: Get a background by index.
+  description: "# Background"
+  params:
+  - name: index
+    type: choice
+    values:
+    - acolyte
+    description: The `index` of the background to get.
+  folder: D&D 5e API/Character Data
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/backgrounds/{{index}}
+- key: get_api_classes_index
+  name: Get a class by index.
+  description: "# Class"
+  params:
+  - name: index
+    type: choice
+    values:
+    - barbarian
+    - bard
+    - cleric
+    - druid
+    - fighter
+    - monk
+    - paladin
+    - ranger
+    - rogue
+    - sorcerer
+    - warlock
+    - wizard
+    description: The `index` of the class to get.
+  folder: D&D 5e API/Class
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/classes/{{index}}
+- key: get_api_classes_index_features
+  name: Get features available for a class.
+  params:
+  - name: index
+    type: choice
+    values:
+    - barbarian
+    - bard
+    - cleric
+    - druid
+    - fighter
+    - monk
+    - paladin
+    - ranger
+    - rogue
+    - sorcerer
+    - warlock
+    - wizard
+    description: The `index` of the class to get.
+  folder: D&D 5e API/Class Resource Lists
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/classes/{{index}}/features
+  records: /results
+- key: get_api_classes_index_levels
+  name: Get all level resources for a class.
+  params:
+  - name: index
+    type: choice
+    values:
+    - barbarian
+    - bard
+    - cleric
+    - druid
+    - fighter
+    - monk
+    - paladin
+    - ranger
+    - rogue
+    - sorcerer
+    - warlock
+    - wizard
+    description: The `index` of the class to get.
+  - name: subclass
+    type: text
+    optional: true
+    description: Adds subclasses for class to the response
+  folder: D&D 5e API/Class Levels
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/classes/{{index}}/levels
+    query:
+      subclass: "{{subclass}}"
+- key: get_api_classes_index_levels_class_level
+  name: Get level resource for a class and level.
+  params:
+  - name: index
+    type: choice
+    values:
+    - barbarian
+    - bard
+    - cleric
+    - druid
+    - fighter
+    - monk
+    - paladin
+    - ranger
+    - rogue
+    - sorcerer
+    - warlock
+    - wizard
+    description: The `index` of the class to get.
+  - name: class_level
+    type: number
+  folder: D&D 5e API/Class Levels
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/classes/{{index}}/levels/{{class_level}}
+  records: /features
+- key: get_api_classes_index_levels_class_level_features
+  name: Get features available to a class at the requested level.
+  params:
+  - name: index
+    type: choice
+    values:
+    - barbarian
+    - bard
+    - cleric
+    - druid
+    - fighter
+    - monk
+    - paladin
+    - ranger
+    - rogue
+    - sorcerer
+    - warlock
+    - wizard
+    description: The `index` of the class to get.
+  - name: class_level
+    type: number
+  folder: D&D 5e API/Class Levels
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/classes/{{index}}/levels/{{class_level}}/features
+  records: /results
+- key: get_api_classes_index_levels_spell_level_spells
+  name: Get spells of the requested level available to the class.
+  params:
+  - name: index
+    type: choice
+    values:
+    - barbarian
+    - bard
+    - cleric
+    - druid
+    - fighter
+    - monk
+    - paladin
+    - ranger
+    - rogue
+    - sorcerer
+    - warlock
+    - wizard
+    description: The `index` of the class to get.
+  - name: spell_level
+    type: number
+  folder: D&D 5e API/Class Levels
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/classes/{{index}}/levels/{{spell_level}}/spells
+  records: /results
+- key: get_api_classes_index_multi_classing
+  name: Get multiclassing resource for a class.
+  params:
+  - name: index
+    type: choice
+    values:
+    - barbarian
+    - bard
+    - cleric
+    - druid
+    - fighter
+    - monk
+    - paladin
+    - ranger
+    - rogue
+    - sorcerer
+    - warlock
+    - wizard
+    description: The `index` of the class to get.
+  folder: D&D 5e API/Class
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/classes/{{index}}/multi-classing
+- key: get_api_classes_index_proficiencies
+  name: Get proficiencies available for a class.
+  params:
+  - name: index
+    type: choice
+    values:
+    - barbarian
+    - bard
+    - cleric
+    - druid
+    - fighter
+    - monk
+    - paladin
+    - ranger
+    - rogue
+    - sorcerer
+    - warlock
+    - wizard
+    description: The `index` of the class to get.
+  folder: D&D 5e API/Class Resource Lists
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/classes/{{index}}/proficiencies
+  records: /results
+- key: get_api_classes_index_spellcasting
+  name: Get spellcasting info for a class.
+  params:
+  - name: index
+    type: choice
+    values:
+    - barbarian
+    - bard
+    - cleric
+    - druid
+    - fighter
+    - monk
+    - paladin
+    - ranger
+    - rogue
+    - sorcerer
+    - warlock
+    - wizard
+    description: The `index` of the class to get.
+  folder: D&D 5e API/Class
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/classes/{{index}}/spellcasting
+  records: /info
+- key: get_api_classes_index_spells
+  name: Get spells available for a class.
+  params:
+  - name: index
+    type: choice
+    values:
+    - barbarian
+    - bard
+    - cleric
+    - druid
+    - fighter
+    - monk
+    - paladin
+    - ranger
+    - rogue
+    - sorcerer
+    - warlock
+    - wizard
+    description: The `index` of the class to get.
+  folder: D&D 5e API/Class Resource Lists
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/classes/{{index}}/spells
+  records: /results
+- key: get_api_classes_index_subclasses
+  name: Get subclasses available for a class.
+  params:
+  - name: index
+    type: choice
+    values:
+    - barbarian
+    - bard
+    - cleric
+    - druid
+    - fighter
+    - monk
+    - paladin
+    - ranger
+    - rogue
+    - sorcerer
+    - warlock
+    - wizard
+    description: The `index` of the class to get.
+  folder: D&D 5e API/Class Resource Lists
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/classes/{{index}}/subclasses
+  records: /results
+- key: get_api_conditions_index
+  name: Get a condition by index.
+  description: "# Condition"
+  params:
+  - name: index
+    type: choice
+    values:
+    - blinded
+    - charmed
+    - deafened
+    - exhaustion
+    - frightened
+    - grappled
+    - incapacitated
+    - invisible
+    - paralyzed
+    - petrified
+    - poisoned
+    - prone
+    - restrained
+    - stunned
+    - unconscious
+    description: The `index` of the condition to get.
+  folder: D&D 5e API/Game Mechanics
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/conditions/{{index}}
+- key: get_api_damage_types_index
+  name: Get a damage type by index.
+  description: "# Damage type"
+  params:
+  - name: index
+    type: choice
+    values:
+    - acid
+    - bludgeoning
+    - cold
+    - fire
+    - force
+    - lightning
+    - necrotic
+    - piercing
+    - poison
+    - psychic
+    - radiant
+    - slashing
+    - thunder
+    description: The `index` of the damage type to get.
+  folder: D&D 5e API/Game Mechanics
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/damage-types/{{index}}
+- key: get_api_equipment_categories_index
+  name: Get an equipment category by index.
+  description: These are the categories that various equipment fall under.
+  params:
+  - name: index
+    type: text
+    description: The `index` of the equipment category score to get.
+  folder: D&D 5e API/Equipment
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/equipment-categories/{{index}}
+- key: get_api_equipment_index
+  name: Get an equipment item by index.
+  description: "# Equipment"
+  params:
+  - name: index
+    type: text
+    description: The `index` of the equipment to get.
+  folder: D&D 5e API/Equipment
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/equipment/{{index}}
+- key: get_api_feats_index
+  name: Get a feat by index.
+  description: "# Feat"
+  params:
+  - name: index
+    type: choice
+    values:
+    - grappler
+    description: The `index` of the feat to get.
+  folder: D&D 5e API/Feats
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/feats/{{index}}
+- key: get_api_features_index
+  name: Get a feature by index.
+  description: "# Feature"
+  params:
+  - name: index
+    type: text
+    description: The `index` of the feature to get.
+  folder: D&D 5e API/Features
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/features/{{index}}
+- key: get_api_languages_index
+  name: Get a language by index.
+  description: "# Language"
+  params:
+  - name: index
+    type: choice
+    values:
+    - abyssal
+    - celestial
+    - common
+    - deep-speech
+    - draconic
+    - dwarvish
+    - elvish
+    - giant
+    - gnomish
+    - goblin
+    - halfling
+    - infernal
+    - orc
+    - primordial
+    - sylvan
+    - undercommon
+    description: The `index` of the language to get.
+  folder: D&D 5e API/Character Data
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/languages/{{index}}
+- key: get_api_magic_items_index
+  name: Get a magic item by index.
+  description: These are the various magic items you can find in the game.
+  params:
+  - name: index
+    type: text
+    description: The `index` of the magic item to get.
+  folder: D&D 5e API/Equipment
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/magic-items/{{index}}
+- key: get_api_magic_schools_index
+  name: Get a magic school by index.
+  description: "# Magic School"
+  params:
+  - name: index
+    type: choice
+    values:
+    - abjuration
+    - conjuration
+    - divination
+    - enchantment
+    - evocation
+    - illusion
+    - necromancy
+    - transmutation
+    description: The `index` of the magic school to get.
+  folder: D&D 5e API/Game Mechanics
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/magic-schools/{{index}}
+- key: get_api_monsters
+  name: Get list of monsters with optional filtering
+  params:
+  - name: challenge_rating
+    type: text
+    optional: true
+    description: The challenge rating or ratings to filter on.
+  folder: D&D 5e API/Monsters
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/monsters
+    query:
+      challenge_rating: "{{challenge_rating}}"
+  records: /results
+- key: get_api_monsters_index
+  name: Get monster by index.
+  params:
+  - name: index
+    type: text
+    description: The `index` of the `Monster` to get.
+  folder: D&D 5e API/Monsters
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/monsters/{{index}}
+- key: get_api_proficiencies_index
+  name: Get a proficiency by index.
+  description: "# Proficiency"
+  params:
+  - name: index
+    type: text
+    description: The `index` of the proficiency to get.
+  folder: D&D 5e API/Character Data
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/proficiencies/{{index}}
+- key: get_api_races_index
+  name: Get a race by index.
+  description: >-
+    Each race grants your character ability and skill bonuses as well as racial
+    traits.
+  params:
+  - name: index
+    type: choice
+    values:
+    - dragonborn
+    - dwarf
+    - elf
+    - gnome
+    - half-elf
+    - half-orc
+    - halfling
+    - human
+    - tiefling
+    description: The `index` of the race to get.
+  folder: D&D 5e API/Races
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/races/{{index}}
+- key: get_api_races_index_proficiencies
+  name: Get proficiencies available for a race.
+  params:
+  - name: index
+    type: choice
+    values:
+    - dragonborn
+    - dwarf
+    - elf
+    - gnome
+    - half-elf
+    - half-orc
+    - halfling
+    - human
+    - tiefling
+    description: The `index` of the race to get.
+  folder: D&D 5e API/Races
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/races/{{index}}/proficiencies
+  records: /results
+- key: get_api_races_index_subraces
+  name: Get subraces available for a race.
+  params:
+  - name: index
+    type: choice
+    values:
+    - dragonborn
+    - dwarf
+    - elf
+    - gnome
+    - half-elf
+    - half-orc
+    - halfling
+    - human
+    - tiefling
+    description: The `index` of the race to get.
+  folder: D&D 5e API/Races
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/races/{{index}}/subraces
+  records: /results
+- key: get_api_races_index_traits
+  name: Get traits available for a race.
+  params:
+  - name: index
+    type: choice
+    values:
+    - dragonborn
+    - dwarf
+    - elf
+    - gnome
+    - half-elf
+    - half-orc
+    - halfling
+    - human
+    - tiefling
+    description: The `index` of the race to get.
+  folder: D&D 5e API/Races
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/races/{{index}}/traits
+  records: /results
+- key: get_api_rule_sections_index
+  name: Get a rule section by index.
+  description: >-
+    Rule sections represent a sub-heading and text that can be found underneath a
+    rule heading in the SRD.
+  params:
+  - name: index
+    type: choice
+    values:
+    - ability-checks
+    - ability-scores-and-modifiers
+    - actions-in-combat
+    - advantage-and-disadvantage
+    - between-adventures
+    - casting-a-spell
+    - cover
+    - damage-and-healing
+    - diseases
+    - fantasy-historical-pantheons
+    - madness
+    - making-an-attack
+    - mounted-combat
+    - movement
+    - movement-and-position
+    - objects
+    - poisons
+    - proficiency-bonus
+    - resting
+    - saving-throws
+    - sentient-magic-items
+    - standard-exchange-rates
+    - the-environment
+    - the-order-of-combat
+    - the-planes-of-existence
+    - time
+    - traps
+    - underwater-combat
+    - using-each-ability
+    - what-is-a-spell
+    description: The `index` of the rule section to get.
+  folder: D&D 5e API/Rules
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/rule-sections/{{index}}
+- key: get_api_rules_index
+  name: Get a rule by index.
+  description: "# Rule"
+  params:
+  - name: index
+    type: choice
+    values:
+    - adventuring
+    - appendix
+    - combat
+    - equipment
+    - spellcasting
+    - using-ability-scores
+    description: The `index` of the rule to get.
+  folder: D&D 5e API/Rules
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/rules/{{index}}
+- key: get_api_skills_index
+  name: Get a skill by index.
+  description: "# Skill"
+  params:
+  - name: index
+    type: choice
+    values:
+    - acrobatics
+    - animal-handling
+    - arcana
+    - athletics
+    - deception
+    - history
+    - insight
+    - intimidation
+    - investigation
+    - medicine
+    - nature
+    - perception
+    - performance
+    - persuasion
+    - religion
+    - sleight-of-hand
+    - stealth
+    - survival
+    description: The `index` of the skill to get.
+  folder: D&D 5e API/Character Data
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/skills/{{index}}
+- key: get_api_spells
+  name: Get list of spells with optional filtering.
+  params:
+  - name: level
+    type: text
+    optional: true
+    description: The level or levels to filter on.
+  - name: school
+    type: text
+    optional: true
+    description: The magic school or schools to filter on.
+  folder: D&D 5e API/Spells
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/spells
+    query:
+      level: "{{level}}"
+      school: "{{school}}"
+  records: /results
+- key: get_api_spells_index
+  name: Get a spell by index.
+  params:
+  - name: index
+    type: text
+    description: The `index` of the `Spell` to get.
+  folder: D&D 5e API/Spells
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/spells/{{index}}
+- key: get_api_subclasses_index
+  name: Get a subclass by index.
+  description: Subclasses reflect the different paths a class may take as levels are gained.
+  params:
+  - name: index
+    type: choice
+    values:
+    - berserker
+    - champion
+    - devotion
+    - draconic
+    - evocation
+    - fiend
+    - hunter
+    - land
+    - life
+    - lore
+    - open-hand
+    - thief
+    description: The `index` of the subclass to get.
+  folder: D&D 5e API/Subclasses
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/subclasses/{{index}}
+- key: get_api_subclasses_index_features
+  name: Get features available for a subclass.
+  params:
+  - name: index
+    type: choice
+    values:
+    - berserker
+    - champion
+    - devotion
+    - draconic
+    - evocation
+    - fiend
+    - hunter
+    - land
+    - life
+    - lore
+    - open-hand
+    - thief
+    description: The `index` of the subclass to get.
+  folder: D&D 5e API/Subclasses
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/subclasses/{{index}}/features
+  records: /results
+- key: get_api_subclasses_index_levels
+  name: Get all level resources for a subclass.
+  params:
+  - name: index
+    type: choice
+    values:
+    - berserker
+    - champion
+    - devotion
+    - draconic
+    - evocation
+    - fiend
+    - hunter
+    - land
+    - life
+    - lore
+    - open-hand
+    - thief
+    description: The `index` of the subclass to get.
+  folder: D&D 5e API/Subclasses
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/subclasses/{{index}}/levels
+- key: get_api_subclasses_index_levels_subclass_level
+  name: Get level resources for a subclass and level.
+  params:
+  - name: index
+    type: choice
+    values:
+    - berserker
+    - champion
+    - devotion
+    - draconic
+    - evocation
+    - fiend
+    - hunter
+    - land
+    - life
+    - lore
+    - open-hand
+    - thief
+    description: The `index` of the subclass to get.
+  - name: subclass_level
+    type: integer
+  folder: D&D 5e API/Subclasses
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/subclasses/{{index}}/levels/{{subclass_level}}
+  records: /features
+- key: get_api_subclasses_index_levels_subclass_level_features
+  name: Get features of the requested spell level available to the class.
+  params:
+  - name: index
+    type: choice
+    values:
+    - berserker
+    - champion
+    - devotion
+    - draconic
+    - evocation
+    - fiend
+    - hunter
+    - land
+    - life
+    - lore
+    - open-hand
+    - thief
+    description: The `index` of the subclass to get.
+  - name: subclass_level
+    type: integer
+  folder: D&D 5e API/Subclasses
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/subclasses/{{index}}/levels/{{subclass_level}}/features
+  records: /results
+- key: get_api_subraces_index
+  name: Get a subrace by index.
+  description: Subraces reflect the different varieties of a certain parent race.
+  params:
+  - name: index
+    type: choice
+    values:
+    - high-elf
+    - hill-dwarf
+    - lightfoot-halfling
+    - rock-gnome
+    description: The `index` of the subrace to get.
+  folder: D&D 5e API/Subraces
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/subraces/{{index}}
+- key: get_api_subraces_index_proficiencies
+  name: Get proficiences available for a subrace.
+  params:
+  - name: index
+    type: choice
+    values:
+    - high-elf
+    - hill-dwarf
+    - lightfoot-halfling
+    - rock-gnome
+    description: The `index` of the subrace to get.
+  folder: D&D 5e API/Subraces
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/subraces/{{index}}/proficiencies
+  records: /results
+- key: get_api_subraces_index_traits
+  name: Get traits available for a subrace.
+  params:
+  - name: index
+    type: choice
+    values:
+    - high-elf
+    - hill-dwarf
+    - lightfoot-halfling
+    - rock-gnome
+    description: The `index` of the subrace to get.
+  folder: D&D 5e API/Subraces
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/subraces/{{index}}/traits
+  records: /results
+- key: get_api_traits_index
+  name: Get a trait by index.
+  params:
+  - name: index
+    type: choice
+    values:
+    - artificers-lore
+    - brave
+    - breath-weapon
+    - damage-resistance
+    - darkvision
+    - draconic-ancestry
+    - draconic-ancestry-black
+    - draconic-ancestry-blue
+    - draconic-ancestry-brass
+    - draconic-ancestry-bronze
+    - draconic-ancestry-copper
+    - draconic-ancestry-gold
+    - draconic-ancestry-green
+    - draconic-ancestry-red
+    - draconic-ancestry-silver
+    - draconic-ancestry-white
+    - dwarven-combat-training
+    - dwarven-resilience
+    - dwarven-toughness
+    - elf-weapon-training
+    - extra-language
+    - fey-ancestry
+    - gnome-cunning
+    - halfling-nimbleness
+    - hellish-resistance
+    - high-elf-cantrip
+    - infernal-legacy
+    - keen-senses
+    - lucky
+    - menacing
+    - naturally-stealthy
+    - relentless-endurance
+    - savage-attacks
+    - skill-versatility
+    - stonecunning
+    - tinker
+    - tool-proficiency
+    - trance
+    description: The `index` of the `Trait` to get.
+  folder: D&D 5e API/Traits
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/traits/{{index}}
+- key: get_api_weapon_properties_index
+  name: Get a weapon property by index.
+  params:
+  - name: index
+    type: choice
+    values:
+    - ammunition
+    - finesse
+    - heavy
+    - light
+    - loading
+    - monk
+    - reach
+    - special
+    - thrown
+    - two-handed
+    - versatile
+    description: The `index` of the weapon property to get.
+  folder: D&D 5e API/Equipment
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/weapon-properties/{{index}}
+- key: get_api_endpoint
+  name: Get list of all available resources for an endpoint.
+  description: >-
+    Currently only the [`/spells`](#get-/api/spells) and
+    [`/monsters`](#get-/api/monsters) endpoints support filtering with query parameters. Use of these query
+    parameters is documented under the respective [Spells](#tag--Spells) and
+    [Monsters](#tag--Monsters) sections.
+  params:
+  - name: endpoint
+    type: choice
+    values:
+    - ability-scores
+    - alignments
+    - backgrounds
+    - classes
+    - conditions
+    - damage-types
+    - equipment
+    - equipment-categories
+    - feats
+    - features
+    - languages
+    - magic-items
+    - magic-schools
+    - monsters
+    - proficiencies
+    - races
+    - rule-sections
+    - rules
+    - skills
+    - spells
+    - subclasses
+    - subraces
+    - traits
+    - weapon-properties
+  folder: D&D 5e API/Common
+  connector: dnd5eapi_co
+  kind: http
+  request:
+    method: get
+    path: /api/{{endpoint}}
+  records: /results

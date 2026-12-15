@@ -1,0 +1,239 @@
+key: contentgroove_com
+name: contentgroove.com
+version: "0.1.0"
+connectors:
+- name: contentgroove_com
+  kind: rest
+  host: api.contentgroove.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_api_v1_clips
+  name: list clips
+  params:
+  - name: sort
+    type: choice
+    values:
+    - created_at
+    - -created_at
+    - original_created_at
+    - -original_created_at
+    - name
+    - -name
+    optional: true
+    description: "Sorting to be applied to the query. For more info: https://jsonapi.org/format/#fetching-sorting"
+  folder: ContentGroove API
+  connector: contentgroove_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/clips
+    query:
+      sort: "{{sort}}"
+- key: post_api_v1_clips
+  name: create clip
+  params:
+  - name: data
+    type: json
+  folder: ContentGroove API
+  connector: contentgroove_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/clips
+    body:
+      data: "{{data}}"
+- key: get_api_v1_clips_id
+  name: show clip
+  params:
+  - name: id
+    type: text
+    description: The id of the clip to be retrieved
+  folder: ContentGroove API
+  connector: contentgroove_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/clips/{{id}}
+- key: put_api_v1_clips_id
+  name: update clip
+  params:
+  - name: id
+    type: text
+    description: The id of the clip to be retrieved
+  - name: data
+    type: json
+  folder: ContentGroove API
+  connector: contentgroove_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/clips/{{id}}
+    body:
+      data: "{{data}}"
+- key: delete_api_v1_clips_id
+  name: delete clip
+  params:
+  - name: id
+    type: text
+    description: The id of the clip to be retrieved
+  folder: ContentGroove API
+  connector: contentgroove_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/clips/{{id}}
+- key: get_api_v1_direct_uploads
+  name: prepare presigned upload url
+  folder: ContentGroove API
+  connector: contentgroove_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/direct_uploads
+- key: get_api_v1_medias
+  name: list medias
+  params:
+  - name: sort
+    type: choice
+    values:
+    - created_at
+    - -created_at
+    - original_created_at
+    - -original_created_at
+    - name
+    - -name
+    optional: true
+    description: "Sorting to be applied to the query. For more info: https://jsonapi.org/format/#fetching-sorting"
+  folder: ContentGroove API
+  connector: contentgroove_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/medias
+    query:
+      sort: "{{sort}}"
+- key: post_api_v1_medias
+  name: create media
+  params:
+  - name: data
+    type: json
+  folder: ContentGroove API
+  connector: contentgroove_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/medias
+    body:
+      data: "{{data}}"
+- key: get_api_v1_medias_id
+  name: show media
+  params:
+  - name: id
+    type: text
+    description: id
+  folder: ContentGroove API
+  connector: contentgroove_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/medias/{{id}}
+- key: put_api_v1_medias_id
+  name: update media
+  params:
+  - name: id
+    type: text
+    description: id
+  - name: data
+    type: json
+  folder: ContentGroove API
+  connector: contentgroove_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/v1/medias/{{id}}
+    body:
+      data: "{{data}}"
+- key: delete_api_v1_medias_id
+  name: delete media
+  params:
+  - name: id
+    type: text
+    description: id
+  folder: ContentGroove API
+  connector: contentgroove_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/medias/{{id}}
+- key: get_api_v1_webhook_subscriptions
+  name: list webhook subscriptions
+  params:
+  - name: sort
+    type: choice
+    values:
+    - created_at
+    - -created_at
+    - original_created_at
+    - -original_created_at
+    - name
+    - -name
+    optional: true
+    description: "Sorting to be applied to the query. For more info: https://jsonapi.org/format/#fetching-sorting"
+  folder: ContentGroove API
+  connector: contentgroove_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/webhook_subscriptions
+    query:
+      sort: "{{sort}}"
+- key: post_api_v1_webhook_subscriptions
+  name: create webhook subscription
+  params:
+  - name: data
+    type: json
+  folder: ContentGroove API
+  connector: contentgroove_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/webhook_subscriptions
+    body:
+      data: "{{data}}"
+- key: get_api_v1_webhook_subscriptions_id
+  name: show webhook subscription
+  params:
+  - name: id
+    type: text
+    description: The id of the webhook subscription to be retrieved
+  folder: ContentGroove API
+  connector: contentgroove_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/webhook_subscriptions/{{id}}
+- key: delete_api_v1_webhook_subscriptions_id
+  name: delete webhook subscription
+  params:
+  - name: id
+    type: text
+    description: The id of the webhook subscription to be retrieved
+  folder: ContentGroove API
+  connector: contentgroove_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/v1/webhook_subscriptions/{{id}}

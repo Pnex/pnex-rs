@@ -1,0 +1,30 @@
+key: apisetu_gov_in_licindia
+name: apisetu.gov.in:licindia
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_licindia
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /licindia/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: podoc
+  name: Policy Document
+  description: API to verify Policy Document.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Life Insurance Corporation of India/APIs
+  connector: apisetu_gov_in_licindia
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /podoc/certificate
+    body: "{{body}}"

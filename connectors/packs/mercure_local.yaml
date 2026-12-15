@@ -1,0 +1,55 @@
+key: mercure_local
+name: mercure.local
+version: "0.1.0"
+connectors:
+- name: mercure_local
+  kind: rest
+  host: mercure.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: post_well_known_mercure
+  name: Publish an update
+  folder: The Mercure protocol
+  connector: mercure_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /.well-known/mercure
+- key: get_well_known_mercure_subscriptions
+  name: Active subscriptions
+  folder: The Mercure protocol
+  connector: mercure_local
+  kind: http
+  request:
+    method: get
+    path: /.well-known/mercure/subscriptions
+  records: /subscriptions
+- key: get_well_known_mercure_subscriptions_topic
+  name: Active subscriptions for the given topic
+  params:
+  - name: topic
+    type: text
+  folder: The Mercure protocol
+  connector: mercure_local
+  kind: http
+  request:
+    method: get
+    path: /.well-known/mercure/subscriptions/{{topic}}
+- key: get_well_known_mercure_subscriptions_topic_subscriber
+  name: Active subscription for the given topic and subscriber
+  params:
+  - name: topic
+    type: text
+  - name: subscriber
+    type: text
+  folder: The Mercure protocol
+  connector: mercure_local
+  kind: http
+  request:
+    method: get
+    path: /.well-known/mercure/subscriptions/{{topic}}/{{subscriber}}

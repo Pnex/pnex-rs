@@ -1,0 +1,184 @@
+key: docker_com_dvp
+name: docker.com:dvp
+version: "0.1.0"
+connectors:
+- name: docker_com_dvp
+  kind: rest
+  host: hub.docker.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/publisher/analytics/v1
+    auth: bearer
+queries:
+- key: get_namespaces
+  name: Get namespaces and repos
+  description: Gets a list of your namespaces and repos which have data available
+  folder: DVP Data API/discovery
+  connector: docker_com_dvp
+  kind: http
+  request:
+    method: get
+    path: /
+  records: /namespaces
+- key: get_namespace
+  name: Get namespace
+  description: >-
+    Gets metadata associated with specified namespace, including extra repos
+    associated with the namespace
+  params:
+  - name: namespace
+    type: text
+    description: Namespace to fetch data for
+  folder: DVP Data API/discovery
+  connector: docker_com_dvp
+  kind: http
+  request:
+    method: get
+    path: /namespaces/{{namespace}}
+- key: get_namespace_years
+  name: Get years with data
+  description: Gets a list of years that have data for the given namespace
+  params:
+  - name: namespace
+    type: text
+    description: Namespace to fetch data for
+  folder: DVP Data API/namespaces
+  connector: docker_com_dvp
+  kind: http
+  request:
+    method: get
+    path: /namespaces/{{namespace}}/pulls/exports/years
+  records: /years
+- key: get_namespace_timespans
+  name: Get timespans with data
+  description: >-
+    Gets a list of timespans of the given type that have data for the given
+    namespace and year
+  params:
+  - name: namespace
+    type: text
+    description: Namespace to fetch data for
+  - name: year
+    type: integer
+    description: Year to fetch data for
+  - name: timespantype
+    type: choice
+    values:
+    - months
+    - weeks
+    description: Type of timespan to fetch data for
+  folder: DVP Data API/namespaces
+  connector: docker_com_dvp
+  kind: http
+  request:
+    method: get
+    path: /namespaces/{{namespace}}/pulls/exports/years/{{year}}/{{timespantype}}
+- key: get_namespace_timespan_metadata
+  name: Get namespace metadata for timespan
+  description: Gets info about data for the given namespace and timespan
+  params:
+  - name: namespace
+    type: text
+    description: Namespace to fetch data for
+  - name: year
+    type: integer
+    description: Year to fetch data for
+  - name: timespantype
+    type: choice
+    values:
+    - months
+    - weeks
+    description: Type of timespan to fetch data for
+  - name: timespan
+    type: integer
+    description: Timespan to fetch data for
+  folder: DVP Data API/namespaces
+  connector: docker_com_dvp
+  kind: http
+  request:
+    method: get
+    path: >-
+      /namespaces/{{namespace}}/pulls/exports/years/{{year}}/{{timespantype}}/{{timespan}}
+- key: get_namespace_data_by_timespan
+  name: Get namespace data for timespan
+  description: >-
+    Gets a list of URLs that can be used to download the pull data for the given
+    namespace and timespan
+  params:
+  - name: namespace
+    type: text
+    description: Namespace to fetch data for
+  - name: year
+    type: integer
+    description: Year to fetch data for
+  - name: timespantype
+    type: choice
+    values:
+    - months
+    - weeks
+    description: Type of timespan to fetch data for
+  - name: timespan
+    type: integer
+    description: Timespan to fetch data for
+  - name: dataview
+    type: choice
+    values:
+    - raw
+    - summary
+    - repo-summary
+    description: Type of data to fetch
+  folder: DVP Data API/namespaces
+  connector: docker_com_dvp
+  kind: http
+  request:
+    method: get
+    path: >-
+      /namespaces/{{namespace}}/pulls/exports/years/{{year}}/{{timespantype}}/{{timespan}}/{{dataview}}
+  records: /data
+- key: post_users2_falogin
+  name: Second factor authentication.
+  description: >-
+    When a user has 2FA enabled, this is the second call to perform after
+    `/v2/users/login` call.
+  params:
+  - name: code
+    type: text
+    description: The Time-based One-Time Password of the Docker Hub account to authenticate with.
+  - name: login_2fa_token
+    type: text
+    description: The intermediate 2FA token returned from `/v2/users/login` API.
+  folder: DVP Data API/authentication
+  connector: docker_com_dvp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/users/2fa-login
+    body:
+      code: "{{code}}"
+      login_2fa_token: "{{login_2fa_token}}"
+- key: post_users_login
+  name: Create an authentication token
+  description: >-
+    Creates and returns a bearer token in JWT format that you can use to
+    authenticate with Docker Hub APIs.
+  params:
+  - name: password
+    type: text
+    description: >-
+      The password or personal access token (PAT) of the Docker Hub account to
+      authenticate with.
+  - name: username
+    type: text
+    description: The username of the Docker Hub account to authenticate with.
+  folder: DVP Data API/authentication
+  connector: docker_com_dvp
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/users/login
+    body:
+      password: "{{password}}"
+      username: "{{username}}"

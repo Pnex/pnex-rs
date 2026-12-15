@@ -1,0 +1,154 @@
+key: azure_com_authorization_authorization_denyassignmentgetcalls
+name: azure.com:authorization-authorization-DenyAssignmentGetCalls
+version: "0.1.0"
+connectors:
+- name: azure_com_authorization_authorization_denyassignmentgetcalls
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: deny_assignments_list
+  name: DenyAssignments_List
+  description: Gets all deny assignments for the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AuthorizationManagementClient/DenyAssignments
+  connector: azure_com_authorization_authorization_denyassignmentgetcalls
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Authorization/denyAssignments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: deny_assignments_list_for_resource_group
+  name: DenyAssignments_ListForResourceGroup
+  description: Gets deny assignments for a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AuthorizationManagementClient/DenyAssignments
+  connector: azure_com_authorization_authorization_denyassignmentgetcalls
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Authorization/denyAssignments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: deny_assignments_list_for_resource
+  name: DenyAssignments_ListForResource
+  description: Gets deny assignments for a resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_provider_namespace
+    type: text
+    description: The namespace of the resource provider.
+  - name: parent_resource_path
+    type: text
+    description: The parent resource identity.
+  - name: resource_type
+    type: text
+    description: The resource type of the resource.
+  - name: resource_name
+    type: text
+    description: The name of the resource to get deny assignments for.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AuthorizationManagementClient/DenyAssignments
+  connector: azure_com_authorization_authorization_denyassignmentgetcalls
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{resource_provider_namespace}}/{{parent_resource_path}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.Authorization/denyAssignments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: deny_assignments_get_by_id
+  name: DenyAssignments_GetById
+  description: Gets a deny assignment by ID.
+  params:
+  - name: deny_assignment_id
+    type: text
+    description: >-
+      The fully qualified deny assignment ID. For example, use the format,
+      /subscriptions/{guid}/providers/Microsoft.Authorization/denyAssignments/{denyAssignmentId}
+      for subscription level deny assignments, or
+      /providers/Microsoft.Authorization/denyAssignments/{denyAssignmentId} for tenant level deny ass…
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AuthorizationManagementClient/DenyAssignments
+  connector: azure_com_authorization_authorization_denyassignmentgetcalls
+  kind: http
+  request:
+    method: get
+    path: /{{deny_assignment_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: deny_assignments_list_for_scope
+  name: DenyAssignments_ListForScope
+  description: Gets deny assignments for a scope.
+  params:
+  - name: scope
+    type: text
+    description: The scope of the deny assignments.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AuthorizationManagementClient/DenyAssignments
+  connector: azure_com_authorization_authorization_denyassignmentgetcalls
+  kind: http
+  request:
+    method: get
+    path: /{{scope}}/providers/Microsoft.Authorization/denyAssignments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: deny_assignments_get
+  name: DenyAssignments_Get
+  description: Get the specified deny assignment.
+  params:
+  - name: scope
+    type: text
+    description: The scope of the deny assignment.
+  - name: deny_assignment_id
+    type: text
+    description: The ID of the deny assignment to get.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AuthorizationManagementClient/DenyAssignments
+  connector: azure_com_authorization_authorization_denyassignmentgetcalls
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{scope}}/providers/Microsoft.Authorization/denyAssignments/{{deny_assignment_id}}
+    query:
+      api-version: "{{api_version}}"

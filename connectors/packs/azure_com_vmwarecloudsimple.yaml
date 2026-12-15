@@ -1,0 +1,728 @@
+key: azure_com_vmwarecloudsimple
+name: azure.com:vmwarecloudsimple
+version: "0.1.0"
+connectors:
+- name: azure_com_vmwarecloudsimple
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Implements list of available operations
+  description: Return list of operations
+  params:
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/Operations
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.VMwareCloudSimple/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: dedicated_cloud_nodes_list_by_subscription
+  name: Implements list of dedicated cloud nodes within subscription method
+  description: Returns list of dedicate cloud nodes within subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/DedicatedCloudNodes
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.VMwareCloudSimple/dedicatedCloudNodes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: dedicated_cloud_services_list_by_subscription
+  name: Implements list of dedicatedCloudService objects within subscription method
+  description: Returns list of dedicated cloud services within a subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/DedicatedCloudServices
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.VMwareCloudSimple/dedicatedCloudServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: skus_availability_list
+  name: Implements SkuAvailability List method
+  description: Returns list of available resources in region
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: region_id
+    type: text
+    description: The region Id (westus, eastus)
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: sku_id
+    type: text
+    optional: true
+    description: sku id, if no sku is passed availability for all skus will be returned
+  folder: VMwareCloudSimple/AvailabilityUsages
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.VMwareCloudSimple/locations/{{region_id}}/availabilities
+    query:
+      api-version: "{{api_version}}"
+      skuId: "{{sku_id}}"
+  records: /value
+- key: private_clouds_list
+  name: Implements private cloud list GET method
+  description: Returns list of private clouds in particular region
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: region_id
+    type: text
+    description: The region Id (westus, eastus)
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/PrivateClouds
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.VMwareCloudSimple/locations/{{region_id}}/privateClouds
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: private_clouds_get
+  name: Implements private cloud GET method
+  description: Returns private cloud by its name
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: region_id
+    type: text
+    description: The region Id (westus, eastus)
+  - name: pc_name
+    type: text
+    description: The private cloud name
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/PrivateClouds
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.VMwareCloudSimple/locations/{{region_id}}/privateClouds/{{pc_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: customization_policies_list
+  name: Implements get of customization policies list
+  description: Returns list of customization policies in region for private cloud
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: region_id
+    type: text
+    description: The region Id (westus, eastus)
+  - name: pc_name
+    type: text
+    description: The private cloud name
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/customizationPolicies
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.VMwareCloudSimple/locations/{{region_id}}/privateClouds/{{pc_name}}/customizationPolicies
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: customization_policies_get
+  name: Implements get of customization policy
+  description: Returns customization policy by its name
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: region_id
+    type: text
+    description: The region Id (westus, eastus)
+  - name: pc_name
+    type: text
+    description: The private cloud name
+  - name: customization_policy_name
+    type: text
+    description: customization policy name
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/customizationPolicies
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.VMwareCloudSimple/locations/{{region_id}}/privateClouds/{{pc_name}}/customizationPolicies/{{customization_policy_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: resource_pools_list
+  name: Implements get of resource pools list
+  description: Returns list of resource pools in region for private cloud
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: region_id
+    type: text
+    description: The region Id (westus, eastus)
+  - name: pc_name
+    type: text
+    description: The private cloud name
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/ResourcePools
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.VMwareCloudSimple/locations/{{region_id}}/privateClouds/{{pc_name}}/resourcePools
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: resource_pools_get
+  name: Implements get of resource pool
+  description: Returns resource pool templates by its name
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: region_id
+    type: text
+    description: The region Id (westus, eastus)
+  - name: pc_name
+    type: text
+    description: The private cloud name
+  - name: resource_pool_name
+    type: text
+    description: resource pool id (vsphereId)
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/ResourcePools
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.VMwareCloudSimple/locations/{{region_id}}/privateClouds/{{pc_name}}/resourcePools/{{resource_pool_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_machine_templates_list
+  name: Implements list of available VM templates
+  description: Returns list of virtual machine templates in region for private cloud
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: region_id
+    type: text
+    description: The region Id (westus, eastus)
+  - name: pc_name
+    type: text
+    description: The private cloud name
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: resource_pool_name
+    type: text
+    description: Resource pool used to derive vSphere cluster which contains VM templates
+  folder: VMwareCloudSimple/VirtualMachineTemplates
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.VMwareCloudSimple/locations/{{region_id}}/privateClouds/{{pc_name}}/virtualMachineTemplates
+    query:
+      api-version: "{{api_version}}"
+      resourcePoolName: "{{resource_pool_name}}"
+  records: /value
+- key: virtual_machine_templates_get
+  name: Implements virtual machine template GET method
+  description: Returns virtual machine templates by its name
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: region_id
+    type: text
+    description: The region Id (westus, eastus)
+  - name: pc_name
+    type: text
+    description: The private cloud name
+  - name: virtual_machine_template_name
+    type: text
+    description: virtual machine template id (vsphereId)
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/VirtualMachineTemplates
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.VMwareCloudSimple/locations/{{region_id}}/privateClouds/{{pc_name}}/virtualMachineTemplates/{{virtual_machine_template_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_networks_list
+  name: Implements list available virtual networks within a subscription method
+  description: Return list of virtual networks in location for private cloud
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: region_id
+    type: text
+    description: The region Id (westus, eastus)
+  - name: pc_name
+    type: text
+    description: The private cloud name
+  - name: api_version
+    type: text
+    description: Client API version.
+  - name: resource_pool_name
+    type: text
+    description: Resource pool used to derive vSphere cluster which contains virtual networks
+  folder: VMwareCloudSimple/VirtualNetworks
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.VMwareCloudSimple/locations/{{region_id}}/privateClouds/{{pc_name}}/virtualNetworks
+    query:
+      api-version: "{{api_version}}"
+      resourcePoolName: "{{resource_pool_name}}"
+  records: /value
+- key: virtual_networks_get
+  name: Implements virtual network GET method
+  description: Return virtual network by its name
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: region_id
+    type: text
+    description: The region Id (westus, eastus)
+  - name: pc_name
+    type: text
+    description: The private cloud name
+  - name: virtual_network_name
+    type: text
+    description: virtual network id (vsphereId)
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/VirtualNetworks
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.VMwareCloudSimple/locations/{{region_id}}/privateClouds/{{pc_name}}/virtualNetworks/{{virtual_network_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: usages_list
+  name: Implements Usages List method
+  description: Returns list of usage in region
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: region_id
+    type: text
+    description: The region Id (westus, eastus)
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/AvailabilityUsages
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.VMwareCloudSimple/locations/{{region_id}}/usages
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_machines_list_by_subscription
+  name: Implements list virtual machine within subscription method
+  description: Returns list virtual machine within subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/VirtualMachines
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.VMwareCloudSimple/virtualMachines
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: dedicated_cloud_nodes_list_by_resource_group
+  name: Implements list of dedicated cloud nodes within RG method
+  description: Returns list of dedicate cloud nodes within resource group
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/DedicatedCloudNodes
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.VMwareCloudSimple/dedicatedCloudNodes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: dedicated_cloud_nodes_get
+  name: Implements dedicated cloud node GET method
+  description: Returns dedicated cloud node
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group
+  - name: dedicated_cloud_node_name
+    type: text
+    description: dedicated cloud node name
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/DedicatedCloudNodes
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.VMwareCloudSimple/dedicatedCloudNodes/{{dedicated_cloud_node_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: dedicated_cloud_nodes_update
+  name: Implements dedicated cloud node PATCH method
+  description: Patches dedicated node properties
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group
+  - name: dedicated_cloud_node_name
+    type: text
+    description: dedicated cloud node name
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/DedicatedCloudNodes
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.VMwareCloudSimple/dedicatedCloudNodes/{{dedicated_cloud_node_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: dedicated_cloud_nodes_delete
+  name: Implements dedicated cloud node DELETE method
+  description: Delete dedicated cloud node
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group
+  - name: dedicated_cloud_node_name
+    type: text
+    description: dedicated cloud node name
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/DedicatedCloudNodes
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.VMwareCloudSimple/dedicatedCloudNodes/{{dedicated_cloud_node_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: dedicated_cloud_services_list_by_resource_group
+  name: Implements list of dedicatedCloudService objects within RG method
+  description: Returns list of dedicated cloud services within a resource group
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/DedicatedCloudServices
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.VMwareCloudSimple/dedicatedCloudServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: dedicated_cloud_services_get
+  name: Implements dedicatedCloudService GET method
+  description: Returns Dedicate Cloud Service
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group
+  - name: dedicated_cloud_service_name
+    type: text
+    description: dedicated cloud Service name
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/DedicatedCloudServices
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.VMwareCloudSimple/dedicatedCloudServices/{{dedicated_cloud_service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: dedicated_cloud_services_create_or_update
+  name: Implements dedicated cloud service PUT method
+  description: Create dedicate cloud service
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group
+  - name: dedicated_cloud_service_name
+    type: text
+    description: dedicated cloud Service name
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/DedicatedCloudServices
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.VMwareCloudSimple/dedicatedCloudServices/{{dedicated_cloud_service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: dedicated_cloud_services_update
+  name: Implements dedicatedCloudService PATCH method
+  description: Patch dedicated cloud service's properties
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group
+  - name: dedicated_cloud_service_name
+    type: text
+    description: dedicated cloud service name
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/DedicatedCloudServices
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.VMwareCloudSimple/dedicatedCloudServices/{{dedicated_cloud_service_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: dedicated_cloud_services_delete
+  name: Implements dedicatedCloudService DELETE method
+  description: Delete dedicate cloud service
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group
+  - name: dedicated_cloud_service_name
+    type: text
+    description: dedicated cloud service name
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/DedicatedCloudServices
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.VMwareCloudSimple/dedicatedCloudServices/{{dedicated_cloud_service_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_machines_list_by_resource_group
+  name: Implements list virtual machine within RG method
+  description: Returns list of virtual machine within resource group
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/VirtualMachines
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.VMwareCloudSimple/virtualMachines
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: virtual_machines_get
+  name: Implements virtual machine GET method
+  description: Get virtual machine
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group
+  - name: virtual_machine_name
+    type: text
+    description: virtual machine name
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/VirtualMachines
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.VMwareCloudSimple/virtualMachines/{{virtual_machine_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: virtual_machines_update
+  name: Implements virtual machine PATCH method
+  description: Patch virtual machine properties
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group
+  - name: virtual_machine_name
+    type: text
+    description: virtual machine name
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: VMwareCloudSimple/VirtualMachines
+  connector: azure_com_vmwarecloudsimple
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.VMwareCloudSimple/virtualMachines/{{virtual_machine_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

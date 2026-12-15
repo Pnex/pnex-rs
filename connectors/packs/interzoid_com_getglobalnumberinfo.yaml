@@ -1,0 +1,36 @@
+key: interzoid_com_getglobalnumberinfo
+name: interzoid.com:getglobalnumberinfo
+version: "0.1.0"
+connectors:
+- name: interzoid_com_getglobalnumberinfo
+  kind: rest
+  host: api.interzoid.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: getglobalnumberinfo
+  name: Get demographic information for a global telephone number
+  description: >-
+    Get demographic information for a global telephone number, including city and
+    country information, primary languages spoken, and mobile device identification.
+  params:
+  - name: license
+    type: text
+    description: Your Interzoid license API key. Register at www.interzoid.com/register
+  - name: intlnumber
+    type: text
+    description: International number (with country code) to retrieve information for
+  folder: >-
+    Interzoid Get Global Phone Number Information API/Global Phone Number
+    Information
+  connector: interzoid_com_getglobalnumberinfo
+  kind: http
+  request:
+    method: get
+    path: /getglobalnumberinfo
+    query:
+      intlnumber: "{{intlnumber}}"
+      license: "{{license}}"

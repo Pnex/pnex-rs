@@ -1,0 +1,762 @@
+key: paylocity_com
+name: paylocity.com
+version: "0.1.0"
+connectors:
+- name: paylocity_com
+  kind: rest
+  host: api.paylocity.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: oauth2_client_credentials
+    token_url: https://api.paylocity.com/IdentityServer/connect/token
+queries:
+- key: get_all_company_codes_and_descriptions_by_resource
+  name: Get All Company Codes
+  description: Get All Company Codes for the selected company and resource
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: code_resource
+    type: text
+    description: >-
+      Type of Company Code. Common values costcenter1, costcenter2, costcenter3,
+      deductions, earnings, taxes, paygrade, positions.
+  folder: Paylocity API/Company Codes
+  connector: paylocity_com
+  kind: http
+  request:
+    method: get
+    path: /v2/companies/{{company_id}}/codes/{{code_resource}}
+- key: get_all_custom_fields_by_category
+  name: Get All Custom Fields
+  description: Get All Custom Fields for the selected company
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: category
+    type: text
+    description: Custom Fields Category
+  folder: Paylocity API/Custom Fields
+  connector: paylocity_com
+  kind: http
+  request:
+    method: get
+    path: /v2/companies/{{company_id}}/customfields/{{category}}
+- key: add_employee
+  name: Add new employee
+  description: >-
+    New Employee API sends new employee data directly to Web Pay. Companies who use
+    the New Hire Template in Web Pay may require additional fields when hiring
+    employees. New Employee API Requests will honor these required fields.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: additionalDirectDeposit, additionalRate, benefitSetup, birthDate, coEmpCode, companyFEIN, companyName, currency, customBooleanFields, customDateFields, customDropDownFields, customNumberFields, customTextFields, departmentPosition, disabilityDescription, emergencyContacts, employeeId, ethnicity, federalTax, firstName, gender, homeAddress, isHighlyCompensated, isSmoker, lastName, localTax, mainDirectDeposit, maritalStatus, middleName, nonPrimaryStateTax, ownerPercent, preferredName, primaryPayRate, primaryStateTax, priorLastName, salutation, ssn, status, suffix, taxSetup, veteranDescription, webTime, workAddress, workEligibility."
+  folder: Paylocity API/Employee
+  connector: paylocity_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/companies/{{company_id}}/employees
+    body: "{{body}}"
+- key: get_all_employees
+  name: Get all employees
+  description: Get All Employees API will return employee data currently available in Web Pay.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: pagesize
+    type: integer
+    optional: true
+    description: Number of records per page. Default value is 25.
+  - name: includetotalcount
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include the total record count in the header's X-Pcty-Total-Count
+      property. Default value is true.
+  - name: pages
+    type: integer
+    default: 5
+  folder: Paylocity API/Employee
+  connector: paylocity_com
+  kind: http
+  request:
+    method: get
+    path: /v2/companies/{{company_id}}/employees/
+    query:
+      includetotalcount: "{{includetotalcount}}"
+      pagesize: "{{pagesize}}"
+  paging:
+    paging: page
+    page_param: pagenumber
+    max_pages: "{{pages}}"
+- key: get_employee
+  name: Get employee
+  description: Get Employee API will return employee data currently available in Web Pay.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  folder: Paylocity API/Employee
+  connector: paylocity_com
+  kind: http
+  request:
+    method: get
+    path: /v2/companies/{{company_id}}/employees/{{employee_id}}
+- key: update_employee
+  name: Update employee
+  description: Update Employee API will update existing employee data in WebPay.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: additionalDirectDeposit, additionalRate, benefitSetup, birthDate, coEmpCode, companyFEIN, companyName, currency, customBooleanFields, customDateFields, customDropDownFields, customNumberFields, customTextFields, departmentPosition, disabilityDescription, emergencyContacts, employeeId, ethnicity, federalTax, firstName, gender, homeAddress, isHighlyCompensated, isSmoker, lastName, localTax, mainDirectDeposit, maritalStatus, middleName, nonPrimaryStateTax, ownerPercent, preferredName, primaryPayRate, primaryStateTax, priorLastName, salutation, ssn, status, suffix, taxSetup, veteranDescription, webTime, workAddress, workEligibility."
+  folder: Paylocity API/Employee
+  connector: paylocity_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/companies/{{company_id}}/employees/{{employee_id}}
+    body: "{{body}}"
+- key: add_or_update_additional_rates
+  name: Add/update additional rates
+  description: Sends new or updated employee additional rates information directly to Web Pay.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: changeReason, costCenter1, costCenter2, costCenter3, effectiveDate, endCheckDate, job, rate, rateCode, rateNotes, ratePer, shift."
+  folder: Paylocity API/Additional Rates
+  connector: paylocity_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/companies/{{company_id}}/employees/{{employee_id}}/additionalRates
+    body: "{{body}}"
+- key: update_or_add_employee_benefit_setup
+  name: Add/update employee's benefit setup
+  description: Sends new or updated employee benefit setup information directly to Web Pay.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: benefitClass, benefitClassEffectiveDate, benefitSalary, benefitSalaryEffectiveDate, doNotApplyAdministrativePeriod, isMeasureAcaEligibility."
+  folder: Paylocity API/Employee Benefit Setup
+  connector: paylocity_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/companies/{{company_id}}/employees/{{employee_id}}/benefitSetup
+    body: "{{body}}"
+- key: get_all_direct_deposit
+  name: Get All Direct Deposit
+  description: >-
+    Get All Direct Deposit returns main direct deposit and all additional direct
+    depositsfor the selected employee.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  folder: Paylocity API/Direct Deposit
+  connector: paylocity_com
+  kind: http
+  request:
+    method: get
+    path: /v2/companies/{{company_id}}/employees/{{employee_id}}/directDeposit
+- key: get_all_earnings
+  name: Get All Earnings
+  description: Get All Earnings returns all earnings for the selected employee.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  folder: Paylocity API/Earnings
+  connector: paylocity_com
+  kind: http
+  request:
+    method: get
+    path: /v2/companies/{{company_id}}/employees/{{employee_id}}/earnings
+- key: add_or_update_an_employee_earning
+  name: Add/Update Earning
+  description: >-
+    Add/Update Earning API sends new or updated employee earnings information
+    directly to Web Pay.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  - name: body
+    type: json
+    description: "JSON body. Required: earningCode, startDate. Optional: agency, amount, annualMaximum, calculationCode, costCenter1, costCenter2, costCenter3, effectiveDate, endDate, frequency, goal, hoursOrUnits, isSelfInsured, jobCode, miscellaneousInfo, paidTowardsGoal, payPeriodMaximum, payPeriodMinimum, rate, rateCode."
+  folder: Paylocity API/Earnings
+  connector: paylocity_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/companies/{{company_id}}/employees/{{employee_id}}/earnings
+    body: "{{body}}"
+- key: get_earnings_by_earning_code
+  name: Get Earnings by Earning Code
+  description: >-
+    Get Earnings returns all earnings with the provided earning code for the
+    selected employee.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  - name: earning_code
+    type: text
+    description: Earning Code
+  folder: Paylocity API/Earnings
+  connector: paylocity_com
+  kind: http
+  request:
+    method: get
+    path: /v2/companies/{{company_id}}/employees/{{employee_id}}/earnings/{{earning_code}}
+- key: get_earning_by_earning_code_and_start_date
+  name: Get Earning by Earning Code and Start Date
+  description: >-
+    Get Earnings returns the single earning with the provided earning code and
+    start date for the selected employee.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  - name: earning_code
+    type: text
+    description: Earning Code
+  - name: start_date
+    type: text
+    description: Start Date
+  folder: Paylocity API/Earnings
+  connector: paylocity_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/companies/{{company_id}}/employees/{{employee_id}}/earnings/{{earning_code}}/{{start_date}}
+- key: delete_earning_by_earning_code_and_start_date
+  name: Delete Earning by Earning Code and Start Date
+  description: Delete Earning by Earning Code and Start Date
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  - name: earning_code
+    type: text
+    description: Earning Code
+  - name: start_date
+    type: text
+    description: Start Date
+  folder: Paylocity API/Earnings
+  connector: paylocity_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v2/companies/{{company_id}}/employees/{{employee_id}}/earnings/{{earning_code}}/{{start_date}}
+- key: add_or_update_emergency_contacts
+  name: Add/update emergency contacts
+  description: Sends new or updated employee emergency contacts directly to Web Pay.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  - name: body
+    type: json
+    description: "JSON body. Required: firstName, lastName. Optional: address1, address2, city, country, county, email, homePhone, mobilePhone, notes, pager, primaryPhone, priority, relationship, state, syncEmployeeInfo, workExtension, workPhone, zip."
+  folder: Paylocity API/Emergency Contacts
+  connector: paylocity_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/companies/{{company_id}}/employees/{{employee_id}}/emergencyContacts
+    body: "{{body}}"
+- key: get_all_local_taxes
+  name: Get all local taxes
+  description: Returns all local taxes for the selected employee.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  folder: Paylocity API/Local Taxes
+  connector: paylocity_com
+  kind: http
+  request:
+    method: get
+    path: /v2/companies/{{company_id}}/employees/{{employee_id}}/localTaxes
+- key: add_local_tax
+  name: Add new local tax
+  description: Sends new employee local tax information directly to Web Pay.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: exemptions, exemptions2, filingStatus, residentPSD, taxCode, workPSD."
+  folder: Paylocity API/Local Taxes
+  connector: paylocity_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/companies/{{company_id}}/employees/{{employee_id}}/localTaxes
+    body: "{{body}}"
+- key: get_local_tax_by_tax_code
+  name: Get local taxes by tax code
+  description: Returns all local taxes with the provided tax code for the selected employee.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  - name: tax_code
+    type: text
+    description: Tax Code
+  folder: Paylocity API/Local Taxes
+  connector: paylocity_com
+  kind: http
+  request:
+    method: get
+    path: /v2/companies/{{company_id}}/employees/{{employee_id}}/localTaxes/{{tax_code}}
+- key: delete_local_tax_by_tax_code
+  name: Delete local tax by tax code
+  description: Delete local tax by tax code
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  - name: tax_code
+    type: text
+    description: Tax Code
+  folder: Paylocity API/Local Taxes
+  connector: paylocity_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/companies/{{company_id}}/employees/{{employee_id}}/localTaxes/{{tax_code}}
+- key: add_or_update_non_primary_state_tax
+  name: Add/update non-primary state tax
+  description: >-
+    Sends new or updated employee non-primary state tax information directly to Web
+    Pay.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: amount, deductionsAmount, dependentsAmount, exemptions, exemptions2, filingStatus, higherRate, otherIncomeAmount, percentage, reciprocityCode, specialCheckCalc, taxCalculationCode, taxCode, w4FormYear."
+  folder: Paylocity API/Non-Primary State Tax
+  connector: paylocity_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/companies/{{company_id}}/employees/{{employee_id}}/nonprimaryStateTax
+    body: "{{body}}"
+- key: gets_employee_pay_statement_detail_data_based_on_the_specified_y
+  name: Get employee pay statement details data for the specified year.
+  description: >-
+    Get pay statement details API will return employee pay statement details data
+    currently available in Web Pay for the specified year.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  - name: year
+    type: text
+    description: The year for which to retrieve pay statement data
+  - name: pagesize
+    type: integer
+    optional: true
+    description: Number of records per page. Default value is 25.
+  - name: includetotalcount
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include the total record count in the header's X-Pcty-Total-Count
+      property. Default value is true.
+  - name: codegroup
+    type: text
+    optional: true
+    description: >-
+      Retrieve pay statement details related to specific deduction, earning or tax
+      types. Common values include 401k, Memo, Reg, OT, Cash Tips, FED and SITW.
+  - name: pages
+    type: integer
+    default: 5
+  folder: Paylocity API/PayStatements
+  connector: paylocity_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/companies/{{company_id}}/employees/{{employee_id}}/paystatement/details/{{year}}
+    query:
+      codegroup: "{{codegroup}}"
+      includetotalcount: "{{includetotalcount}}"
+      pagesize: "{{pagesize}}"
+  paging:
+    paging: page
+    page_param: pagenumber
+    max_pages: "{{pages}}"
+- key: gets_employee_pay_statement_detail_data_based_on_the_specified_2
+  name: Get employee pay statement details data for the specified year and check date.
+  description: >-
+    Get pay statement details API will return employee pay statement detail data
+    currently available in Web Pay for the specified year and check date.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  - name: year
+    type: text
+    description: The year for which to retrieve pay statement data
+  - name: check_date
+    type: text
+    description: The check date for which to retrieve pay statement data
+  - name: pagesize
+    type: integer
+    optional: true
+    description: Number of records per page. Default value is 25.
+  - name: includetotalcount
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include the total record count in the header's X-Pcty-Total-Count
+      property. Default value is true.
+  - name: codegroup
+    type: text
+    optional: true
+    description: >-
+      Retrieve pay statement details related to specific deduction, earning or tax
+      types. Common values include 401k, Memo, Reg, OT, Cash Tips, FED and SITW.
+  - name: pages
+    type: integer
+    default: 5
+  folder: Paylocity API/PayStatements
+  connector: paylocity_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/companies/{{company_id}}/employees/{{employee_id}}/paystatement/details/{{year}}/{{check_date}}
+    query:
+      codegroup: "{{codegroup}}"
+      includetotalcount: "{{includetotalcount}}"
+      pagesize: "{{pagesize}}"
+  paging:
+    paging: page
+    page_param: pagenumber
+    max_pages: "{{pages}}"
+- key: gets_employee_pay_statement_summary_data_based_on_the_specified_
+  name: Get employee pay statement summary data for the specified year.
+  description: >-
+    Get pay statement summary API will return employee pay statement summary data
+    currently available in Web Pay for the specified year.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  - name: year
+    type: text
+    description: The year for which to retrieve pay statement data
+  - name: pagesize
+    type: integer
+    optional: true
+    description: Number of records per page. Default value is 25.
+  - name: includetotalcount
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include the total record count in the header's X-Pcty-Total-Count
+      property. Default value is true.
+  - name: codegroup
+    type: text
+    optional: true
+    description: >-
+      Retrieve pay statement details related to specific deduction, earning or tax
+      types. Common values include 401k, Memo, Reg, OT, Cash Tips, FED and SITW.
+  - name: pages
+    type: integer
+    default: 5
+  folder: Paylocity API/PayStatements
+  connector: paylocity_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/companies/{{company_id}}/employees/{{employee_id}}/paystatement/summary/{{year}}
+    query:
+      codegroup: "{{codegroup}}"
+      includetotalcount: "{{includetotalcount}}"
+      pagesize: "{{pagesize}}"
+  paging:
+    paging: page
+    page_param: pagenumber
+    max_pages: "{{pages}}"
+- key: gets_employee_pay_statement_summary_data_based_on_the_specifie_2
+  name: Get employee pay statement summary data for the specified year and check date.
+  description: >-
+    Get pay statement summary API will return employee pay statement summary data
+    currently available in Web Pay for the specified year and check date.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  - name: year
+    type: text
+    description: The year for which to retrieve pay statement data
+  - name: check_date
+    type: text
+    description: The check date for which to retrieve pay statement data
+  - name: pagesize
+    type: integer
+    optional: true
+    description: Number of records per page. Default value is 25.
+  - name: includetotalcount
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include the total record count in the header's X-Pcty-Total-Count
+      property. Default value is true.
+  - name: codegroup
+    type: text
+    optional: true
+    description: >-
+      Retrieve pay statement details related to specific deduction, earning or tax
+      types. Common values include 401k, Memo, Reg, OT, Cash Tips, FED and SITW.
+  - name: pages
+    type: integer
+    default: 5
+  folder: Paylocity API/PayStatements
+  connector: paylocity_com
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/companies/{{company_id}}/employees/{{employee_id}}/paystatement/summary/{{year}}/{{check_date}}
+    query:
+      codegroup: "{{codegroup}}"
+      includetotalcount: "{{includetotalcount}}"
+      pagesize: "{{pagesize}}"
+  paging:
+    paging: page
+    page_param: pagenumber
+    max_pages: "{{pages}}"
+- key: add_or_update_primary_state_tax
+  name: Add/update primary state tax
+  description: Sends new or updated employee primary state tax information directly to Web Pay.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: amount, deductionsAmount, dependentsAmount, exemptions, exemptions2, filingStatus, higherRate, otherIncomeAmount, percentage, specialCheckCalc, taxCalculationCode, taxCode, w4FormYear."
+  folder: Paylocity API/Primary State Tax
+  connector: paylocity_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/companies/{{company_id}}/employees/{{employee_id}}/primaryStateTax
+    body: "{{body}}"
+- key: get_sensitive_data
+  name: Get sensitive data
+  description: Gets employee sensitive data information directly from Web Pay.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  folder: Paylocity API/Sensitive Data
+  connector: paylocity_com
+  kind: http
+  request:
+    method: get
+    path: /v2/companies/{{company_id}}/employees/{{employee_id}}/sensitivedata
+- key: add_or_update_sensitive_data
+  name: Add/update sensitive data
+  description: Sends new or updated employee sensitive data information directly to Web Pay.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: employee_id
+    type: text
+    description: Employee Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: disability, ethnicity, gender, veteran."
+  folder: Paylocity API/Sensitive Data
+  connector: paylocity_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/companies/{{company_id}}/employees/{{employee_id}}/sensitivedata
+    body: "{{body}}"
+- key: get_company_specific_open_api_documentation
+  name: Get Company-Specific Open API Documentation
+  description: >-
+    The company-specific Open API endpoint allows the client to GET an Open API
+    document for the Paylocity API that is customized with company-specific resource
+    schemas. These customized resource schemas define certain properties as enumerations
+    of pre-defined values that correspond to the company's setup with Web Pay. The
+    customized schemas also indicate which properties are required by the company
+    within Web Pay.<br />To learn more about Open API, click
+    [here](https://www.openapis.org/)
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  folder: Paylocity API/Company-Specific Schema
+  connector: paylocity_com
+  kind: http
+  request:
+    method: get
+    path: /v2/companies/{{company_id}}/openapi
+- key: add_client_secret
+  name: Obtain new client secret.
+  description: >-
+    Obtain new client secret for Paylocity-issued client id. See Setup section for
+    details.
+  params:
+  - name: code
+    type: text
+    description: "A value sent with the 'ACTION NEEDED: Web Link API Credentials Expiring Soon.' email notification."
+  folder: Paylocity API/Client Credentials
+  connector: paylocity_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/credentials/secrets
+    body:
+      code: "{{code}}"
+- key: add_new_employee_to_web_link
+  name: Add new employee to Web Link
+  description: >-
+    Add new employee to Web Link will send partially completed or potentially
+    erroneous new hire record to Web Link, where it can be corrected and competed by
+    company administrator or authorized Paylocity Service Bureau employee.
+  params:
+  - name: company_id
+    type: text
+    description: Company Id
+  - name: body
+    type: json
+    description: "JSON body. Optional: additionalDirectDeposit, benefitSetup, birthDate, customBooleanFields, customDateFields, customDropDownFields, customNumberFields, customTextFields, departmentPosition, disabilityDescription, employeeId, ethnicity, federalTax, firstName, fitwExemptReason, futaExemptReason, gender, homeAddress, isEmployee943, isSmoker, lastName, localTax, mainDirectDeposit, maritalStatus, medExemptReason, middleName, nonPrimaryStateTax, preferredName, primaryPayRate, primaryStateTax, priorLastName, salutation, sitwExemptReason, ssExemptReason, ssn, status, suffix, suiExemptReason, suiState, taxDistributionCode1099R, taxForm, veteranDescription, webTime, workAddress, workEligibility."
+  folder: Paylocity API/Employee Staging
+  connector: paylocity_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/weblinkstaging/companies/{{company_id}}/employees/newemployees
+    body: "{{body}}"

@@ -1,0 +1,30 @@
+key: apisetu_gov_in_fsdhr
+name: apisetu.gov.in:fsdhr
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_fsdhr
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /fsdhr/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: ratcr
+  name: Ration Card
+  description: API to verify Ration Card.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Food and Supplies Department, Haryana/APIs
+  connector: apisetu_gov_in_fsdhr
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ratcr/certificate
+    body: "{{body}}"

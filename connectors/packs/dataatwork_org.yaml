@@ -1,0 +1,252 @@
+key: dataatwork_org
+name: dataatwork.org
+version: "0.1.0"
+connectors:
+- name: dataatwork_org
+  kind: rest
+  host: api.dataatwork.org
+  port: 80
+  tls: false
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_jobs
+  name: Job Titles and Descriptions
+  description: Retrieves the names, descriptions, and UUIDs of all job titles.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Open Skills API
+  connector: dataatwork_org
+  kind: http
+  request:
+    method: get
+    path: /jobs
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_jobs_autocomplete
+  name: Job Title Autocomplete
+  description: >-
+    Retrieves the names, descriptions, and UUIDs of all job titles matching a given
+    search criteria.
+  params:
+  - name: begins_with
+    type: text
+    optional: true
+    description: Find job titles beginning with the given text fragment
+  - name: contains
+    type: text
+    optional: true
+    description: Find job titles containing the given text fragment
+  - name: ends_with
+    type: text
+    optional: true
+    description: Find job titles ending with the given text fragment
+  folder: Open Skills API
+  connector: dataatwork_org
+  kind: http
+  request:
+    method: get
+    path: /jobs/autocomplete
+    query:
+      begins_with: "{{begins_with}}"
+      contains: "{{contains}}"
+      ends_with: "{{ends_with}}"
+- key: get_jobs_normalize
+  name: Job Title Normalization
+  description: Retrieves the canonical job title for a synonymous job title
+  params:
+  - name: job_title
+    type: text
+    description: Find the canonical job title(s) for jobs matching the given text fragment
+  - name: limit
+    type: integer
+    optional: true
+    description: >-
+      Maximumn number of job title synonyms to return. Default is 1 and cannot exceed
+      10.
+  folder: Open Skills API
+  connector: dataatwork_org
+  kind: http
+  request:
+    method: get
+    path: /jobs/normalize
+    query:
+      job_title: "{{job_title}}"
+      limit: "{{limit}}"
+- key: get_jobs_unusual_titles
+  name: Unusual Job Titles
+  description: Retrieves a list of unusual job titles and the UUIDs of their canonical jobs.
+  folder: Open Skills API
+  connector: dataatwork_org
+  kind: http
+  request:
+    method: get
+    path: /jobs/unusual_titles
+- key: get_jobs_id
+  name: Job Title and Description
+  description: >-
+    Retrieves the name, description, and UUID of a job by specifying its O*NET SOC
+    Code or UUID.
+  params:
+  - name: id
+    type: text
+    description: The O*NET SOC Code or UUID of the job title to retrieve
+  - name: fips
+    type: text
+    optional: true
+    description: >-
+      The FIPS Code of a Core-Based Statistical Area. Only return the job if present
+      in this area
+  folder: Open Skills API
+  connector: dataatwork_org
+  kind: http
+  request:
+    method: get
+    path: /jobs/{{id}}
+    query:
+      fips: "{{fips}}"
+- key: get_jobs_id_related_jobs
+  name: Jobs Associated with a Job
+  description: Retrieves a collection of jobs associated with a specified job.
+  params:
+  - name: id
+    type: text
+    description: The UUID of the job to retrieve related jobs for
+  folder: Open Skills API
+  connector: dataatwork_org
+  kind: http
+  request:
+    method: get
+    path: /jobs/{{id}}/related_jobs
+  records: /related_job_titles
+- key: get_jobs_id_related_skills
+  name: Skills Associated with a Job
+  description: Retrieves a collection of skills associated with a specified job.
+  params:
+  - name: id
+    type: text
+    description: The UUID of the job to retrieve skills for
+  folder: Open Skills API
+  connector: dataatwork_org
+  kind: http
+  request:
+    method: get
+    path: /jobs/{{id}}/related_skills
+  records: /skills
+- key: get_skills
+  name: Skill Names and Descriptions
+  description: Retrieve the names, descriptions, and UUIDs of all skills.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Open Skills API
+  connector: dataatwork_org
+  kind: http
+  request:
+    method: get
+    path: /skills
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_skills_autocomplete
+  name: Skill Name Autocomplete
+  description: >-
+    Retrieves the names, descriptions, and UUIDs of all skills matching a given
+    search criteria.
+  params:
+  - name: begins_with
+    type: text
+    optional: true
+    description: Find skill names beginning with the given text fragment
+  - name: contains
+    type: text
+    optional: true
+    description: Find skill names containing the given text fragment
+  - name: ends_with
+    type: text
+    optional: true
+    description: Find skill names ending with the given text fragment
+  folder: Open Skills API
+  connector: dataatwork_org
+  kind: http
+  request:
+    method: get
+    path: /skills/autocomplete
+    query:
+      begins_with: "{{begins_with}}"
+      contains: "{{contains}}"
+      ends_with: "{{ends_with}}"
+  records: /jobs
+- key: get_skills_normalize
+  name: Skill Name Normalization
+  description: Retrieves the canonical skill name for a synonymous skill name
+  params:
+  - name: skill_name
+    type: text
+    description: Find the canonical skill name(s) for skills matching the given text fragment
+  folder: Open Skills API
+  connector: dataatwork_org
+  kind: http
+  request:
+    method: get
+    path: /skills/normalize
+    query:
+      skill_name: "{{skill_name}}"
+- key: get_skills_id
+  name: Skill Name and Description
+  description: Retrieves the name, description, and UUID of a job by specifying its UUID.
+  params:
+  - name: id
+    type: text
+    description: The UUID of the skill name to retrieve
+  folder: Open Skills API
+  connector: dataatwork_org
+  kind: http
+  request:
+    method: get
+    path: /skills/{{id}}
+- key: get_skills_id_related_jobs
+  name: Jobs Associated with a Skill
+  description: Retrieves a collection of jobs associated with a specified skill.
+  params:
+  - name: id
+    type: text
+    description: The UUID of the skill to retrieve jobs for
+  folder: Open Skills API
+  connector: dataatwork_org
+  kind: http
+  request:
+    method: get
+    path: /skills/{{id}}/related_jobs
+  records: /jobs
+- key: get_skills_id_related_skills
+  name: Skills Associated with a Skill
+  description: Retrieves a collection of skills associated with a specified skill.
+  params:
+  - name: id
+    type: text
+    description: The UUID of the skill to retrieve related skills for
+  folder: Open Skills API
+  connector: dataatwork_org
+  kind: http
+  request:
+    method: get
+    path: /skills/{{id}}/related_skills
+  records: /related_skill_name

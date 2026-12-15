@@ -1,0 +1,591 @@
+key: azure_com_policyinsights_policystates
+name: azure.com:policyinsights-policyStates
+version: "0.1.0"
+connectors:
+- name: azure_com_policyinsights_policystates
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists available operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PolicyStatesClient
+  connector: azure_com_policyinsights_policystates
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.PolicyInsights/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: policy_states_list_query_results_for_management_group
+  name: PolicyStates_ListQueryResultsForManagementGroup
+  description: Queries policy states for the resources under the management group.
+  params:
+  - name: management_groups_namespace
+    type: choice
+    values:
+    - Microsoft.Management
+    description: >-
+      The namespace for Microsoft Management RP; only "Microsoft.Management" is
+      allowed.
+  - name: management_group_name
+    type: text
+    description: Management group name.
+  - name: policy_states_resource
+    type: choice
+    values:
+    - default
+    - latest
+    description: >-
+      The virtual resource under PolicyStates resource type. In a given time range,
+      'latest' represents the latest policy state(s), whereas 'default' represents all
+      policy state(s).
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PolicyStatesClient
+  connector: azure_com_policyinsights_policystates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/{{management_groups_namespace}}/managementGroups/{{management_group_name}}/providers/Microsoft.PolicyInsights/policyStates/{{policy_states_resource}}/queryResults
+    query:
+      api-version: "{{api_version}}"
+- key: policy_states_summarize_for_management_group
+  name: PolicyStates_SummarizeForManagementGroup
+  description: Summarizes policy states for the resources under the management group.
+  params:
+  - name: management_groups_namespace
+    type: choice
+    values:
+    - Microsoft.Management
+    description: >-
+      The namespace for Microsoft Management RP; only "Microsoft.Management" is
+      allowed.
+  - name: management_group_name
+    type: text
+    description: Management group name.
+  - name: policy_states_summary_resource
+    type: choice
+    values:
+    - latest
+    description: >-
+      The virtual resource under PolicyStates resource type for summarize action. In
+      a given time range, 'latest' represents the latest policy state(s) and is the
+      only allowed value.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PolicyStatesClient
+  connector: azure_com_policyinsights_policystates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /providers/{{management_groups_namespace}}/managementGroups/{{management_group_name}}/providers/Microsoft.PolicyInsights/policyStates/{{policy_states_summary_resource}}/summarize
+    query:
+      api-version: "{{api_version}}"
+- key: policy_states_list_query_results_for_subscription
+  name: PolicyStates_ListQueryResultsForSubscription
+  description: Queries policy states for the resources under the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: policy_states_resource
+    type: choice
+    values:
+    - default
+    - latest
+    description: >-
+      The virtual resource under PolicyStates resource type. In a given time range,
+      'latest' represents the latest policy state(s), whereas 'default' represents all
+      policy state(s).
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PolicyStatesClient
+  connector: azure_com_policyinsights_policystates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.PolicyInsights/policyStates/{{policy_states_resource}}/queryResults
+    query:
+      api-version: "{{api_version}}"
+- key: policy_states_summarize_for_subscription
+  name: PolicyStates_SummarizeForSubscription
+  description: Summarizes policy states for the resources under the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: policy_states_summary_resource
+    type: choice
+    values:
+    - latest
+    description: >-
+      The virtual resource under PolicyStates resource type for summarize action. In
+      a given time range, 'latest' represents the latest policy state(s) and is the
+      only allowed value.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PolicyStatesClient
+  connector: azure_com_policyinsights_policystates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.PolicyInsights/policyStates/{{policy_states_summary_resource}}/summarize
+    query:
+      api-version: "{{api_version}}"
+- key: policy_states_list_query_results_for_subscription_level_policy_a
+  name: PolicyStates_ListQueryResultsForSubscriptionLevelPolicyAssignment
+  description: Queries policy states for the subscription level policy assignment.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: authorization_namespace
+    type: choice
+    values:
+    - Microsoft.Authorization
+    description: >-
+      The namespace for Microsoft Authorization resource provider; only
+      "Microsoft.Authorization" is allowed.
+  - name: policy_assignment_name
+    type: text
+    description: Policy assignment name.
+  - name: policy_states_resource
+    type: choice
+    values:
+    - default
+    - latest
+    description: >-
+      The virtual resource under PolicyStates resource type. In a given time range,
+      'latest' represents the latest policy state(s), whereas 'default' represents all
+      policy state(s).
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PolicyStatesClient
+  connector: azure_com_policyinsights_policystates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/{{authorization_namespace}}/policyAssignments/{{policy_assignment_name}}/providers/Microsoft.PolicyInsights/policyStates/{{policy_states_resource}}/queryResults
+    query:
+      api-version: "{{api_version}}"
+- key: policy_states_summarize_for_subscription_level_policy_assignment
+  name: PolicyStates_SummarizeForSubscriptionLevelPolicyAssignment
+  description: Summarizes policy states for the subscription level policy assignment.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: authorization_namespace
+    type: choice
+    values:
+    - Microsoft.Authorization
+    description: >-
+      The namespace for Microsoft Authorization resource provider; only
+      "Microsoft.Authorization" is allowed.
+  - name: policy_assignment_name
+    type: text
+    description: Policy assignment name.
+  - name: policy_states_summary_resource
+    type: choice
+    values:
+    - latest
+    description: >-
+      The virtual resource under PolicyStates resource type for summarize action. In
+      a given time range, 'latest' represents the latest policy state(s) and is the
+      only allowed value.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PolicyStatesClient
+  connector: azure_com_policyinsights_policystates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/{{authorization_namespace}}/policyAssignments/{{policy_assignment_name}}/providers/Microsoft.PolicyInsights/policyStates/{{policy_states_summary_resource}}/summarize
+    query:
+      api-version: "{{api_version}}"
+- key: policy_states_list_query_results_for_policy_definition
+  name: PolicyStates_ListQueryResultsForPolicyDefinition
+  description: Queries policy states for the subscription level policy definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: authorization_namespace
+    type: choice
+    values:
+    - Microsoft.Authorization
+    description: >-
+      The namespace for Microsoft Authorization resource provider; only
+      "Microsoft.Authorization" is allowed.
+  - name: policy_definition_name
+    type: text
+    description: Policy definition name.
+  - name: policy_states_resource
+    type: choice
+    values:
+    - default
+    - latest
+    description: >-
+      The virtual resource under PolicyStates resource type. In a given time range,
+      'latest' represents the latest policy state(s), whereas 'default' represents all
+      policy state(s).
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PolicyStatesClient
+  connector: azure_com_policyinsights_policystates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/{{authorization_namespace}}/policyDefinitions/{{policy_definition_name}}/providers/Microsoft.PolicyInsights/policyStates/{{policy_states_resource}}/queryResults
+    query:
+      api-version: "{{api_version}}"
+- key: policy_states_summarize_for_policy_definition
+  name: PolicyStates_SummarizeForPolicyDefinition
+  description: Summarizes policy states for the subscription level policy definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: authorization_namespace
+    type: choice
+    values:
+    - Microsoft.Authorization
+    description: >-
+      The namespace for Microsoft Authorization resource provider; only
+      "Microsoft.Authorization" is allowed.
+  - name: policy_definition_name
+    type: text
+    description: Policy definition name.
+  - name: policy_states_summary_resource
+    type: choice
+    values:
+    - latest
+    description: >-
+      The virtual resource under PolicyStates resource type for summarize action. In
+      a given time range, 'latest' represents the latest policy state(s) and is the
+      only allowed value.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PolicyStatesClient
+  connector: azure_com_policyinsights_policystates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/{{authorization_namespace}}/policyDefinitions/{{policy_definition_name}}/providers/Microsoft.PolicyInsights/policyStates/{{policy_states_summary_resource}}/summarize
+    query:
+      api-version: "{{api_version}}"
+- key: policy_states_list_query_results_for_policy_set_definition
+  name: PolicyStates_ListQueryResultsForPolicySetDefinition
+  description: Queries policy states for the subscription level policy set definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: authorization_namespace
+    type: choice
+    values:
+    - Microsoft.Authorization
+    description: >-
+      The namespace for Microsoft Authorization resource provider; only
+      "Microsoft.Authorization" is allowed.
+  - name: policy_set_definition_name
+    type: text
+    description: Policy set definition name.
+  - name: policy_states_resource
+    type: choice
+    values:
+    - default
+    - latest
+    description: >-
+      The virtual resource under PolicyStates resource type. In a given time range,
+      'latest' represents the latest policy state(s), whereas 'default' represents all
+      policy state(s).
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PolicyStatesClient
+  connector: azure_com_policyinsights_policystates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/{{authorization_namespace}}/policySetDefinitions/{{policy_set_definition_name}}/providers/Microsoft.PolicyInsights/policyStates/{{policy_states_resource}}/queryResults
+    query:
+      api-version: "{{api_version}}"
+- key: policy_states_summarize_for_policy_set_definition
+  name: PolicyStates_SummarizeForPolicySetDefinition
+  description: Summarizes policy states for the subscription level policy set definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: authorization_namespace
+    type: choice
+    values:
+    - Microsoft.Authorization
+    description: >-
+      The namespace for Microsoft Authorization resource provider; only
+      "Microsoft.Authorization" is allowed.
+  - name: policy_set_definition_name
+    type: text
+    description: Policy set definition name.
+  - name: policy_states_summary_resource
+    type: choice
+    values:
+    - latest
+    description: >-
+      The virtual resource under PolicyStates resource type for summarize action. In
+      a given time range, 'latest' represents the latest policy state(s) and is the
+      only allowed value.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PolicyStatesClient
+  connector: azure_com_policyinsights_policystates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/{{authorization_namespace}}/policySetDefinitions/{{policy_set_definition_name}}/providers/Microsoft.PolicyInsights/policyStates/{{policy_states_summary_resource}}/summarize
+    query:
+      api-version: "{{api_version}}"
+- key: policy_states_list_query_results_for_resource_group
+  name: PolicyStates_ListQueryResultsForResourceGroup
+  description: Queries policy states for the resources under the resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: policy_states_resource
+    type: choice
+    values:
+    - default
+    - latest
+    description: >-
+      The virtual resource under PolicyStates resource type. In a given time range,
+      'latest' represents the latest policy state(s), whereas 'default' represents all
+      policy state(s).
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PolicyStatesClient
+  connector: azure_com_policyinsights_policystates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PolicyInsights/policyStates/{{policy_states_resource}}/queryResults
+    query:
+      api-version: "{{api_version}}"
+- key: policy_states_summarize_for_resource_group
+  name: PolicyStates_SummarizeForResourceGroup
+  description: Summarizes policy states for the resources under the resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: policy_states_summary_resource
+    type: choice
+    values:
+    - latest
+    description: >-
+      The virtual resource under PolicyStates resource type for summarize action. In
+      a given time range, 'latest' represents the latest policy state(s) and is the
+      only allowed value.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PolicyStatesClient
+  connector: azure_com_policyinsights_policystates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.PolicyInsights/policyStates/{{policy_states_summary_resource}}/summarize
+    query:
+      api-version: "{{api_version}}"
+- key: policy_states_list_query_results_for_resource_group_level_policy
+  name: PolicyStates_ListQueryResultsForResourceGroupLevelPolicyAssignment
+  description: Queries policy states for the resource group level policy assignment.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: authorization_namespace
+    type: choice
+    values:
+    - Microsoft.Authorization
+    description: >-
+      The namespace for Microsoft Authorization resource provider; only
+      "Microsoft.Authorization" is allowed.
+  - name: policy_assignment_name
+    type: text
+    description: Policy assignment name.
+  - name: policy_states_resource
+    type: choice
+    values:
+    - default
+    - latest
+    description: >-
+      The virtual resource under PolicyStates resource type. In a given time range,
+      'latest' represents the latest policy state(s), whereas 'default' represents all
+      policy state(s).
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PolicyStatesClient
+  connector: azure_com_policyinsights_policystates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{authorization_namespace}}/policyAssignments/{{policy_assignment_name}}/providers/Microsoft.PolicyInsights/policyStates/{{policy_states_resource}}/queryResults
+    query:
+      api-version: "{{api_version}}"
+- key: policy_states_summarize_for_resource_group_level_policy_assignme
+  name: PolicyStates_SummarizeForResourceGroupLevelPolicyAssignment
+  description: Summarizes policy states for the resource group level policy assignment.
+  params:
+  - name: subscription_id
+    type: text
+    description: Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Resource group name.
+  - name: authorization_namespace
+    type: choice
+    values:
+    - Microsoft.Authorization
+    description: >-
+      The namespace for Microsoft Authorization resource provider; only
+      "Microsoft.Authorization" is allowed.
+  - name: policy_assignment_name
+    type: text
+    description: Policy assignment name.
+  - name: policy_states_summary_resource
+    type: choice
+    values:
+    - latest
+    description: >-
+      The virtual resource under PolicyStates resource type for summarize action. In
+      a given time range, 'latest' represents the latest policy state(s) and is the
+      only allowed value.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PolicyStatesClient
+  connector: azure_com_policyinsights_policystates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{authorization_namespace}}/policyAssignments/{{policy_assignment_name}}/providers/Microsoft.PolicyInsights/policyStates/{{policy_states_summary_resource}}/summarize
+    query:
+      api-version: "{{api_version}}"
+- key: policy_states_list_query_results_for_resource
+  name: PolicyStates_ListQueryResultsForResource
+  description: Queries policy states for the resource.
+  params:
+  - name: resource_id
+    type: text
+    description: Resource ID.
+  - name: policy_states_resource
+    type: choice
+    values:
+    - default
+    - latest
+    description: >-
+      The virtual resource under PolicyStates resource type. In a given time range,
+      'latest' represents the latest policy state(s), whereas 'default' represents all
+      policy state(s).
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PolicyStatesClient
+  connector: azure_com_policyinsights_policystates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /{{resource_id}}/providers/Microsoft.PolicyInsights/policyStates/{{policy_states_resource}}/queryResults
+    query:
+      api-version: "{{api_version}}"
+- key: policy_states_summarize_for_resource
+  name: PolicyStates_SummarizeForResource
+  description: Summarizes policy states for the resource.
+  params:
+  - name: resource_id
+    type: text
+    description: Resource ID.
+  - name: policy_states_summary_resource
+    type: choice
+    values:
+    - latest
+    description: >-
+      The virtual resource under PolicyStates resource type for summarize action. In
+      a given time range, 'latest' represents the latest policy state(s) and is the
+      only allowed value.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: PolicyStatesClient
+  connector: azure_com_policyinsights_policystates
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /{{resource_id}}/providers/Microsoft.PolicyInsights/policyStates/{{policy_states_summary_resource}}/summarize
+    query:
+      api-version: "{{api_version}}"

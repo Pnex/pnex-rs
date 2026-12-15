@@ -1,0 +1,22 @@
+key: twilio_com_twilio_flex_v2
+name: twilio.com:twilio_flex_v2
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_flex_v2
+  kind: rest
+  host: flex-api.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: create_web_channel
+  name: CreateWebChannel
+  folder: Twilio - Flex
+  connector: twilio_com_twilio_flex_v2
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/WebChats

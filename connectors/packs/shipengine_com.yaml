@@ -1,0 +1,1711 @@
+key: shipengine_com
+name: shipengine.com
+version: "0.1.0"
+connectors:
+- name: shipengine_com
+  kind: rest
+  host: api.shipengine.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: API-Key
+queries:
+- key: parse_address
+  name: Parse an address
+  description: >-
+    The address-recognition API makes it easy for you to extract address data from
+    unstructured text, including the recipient name, line 1, line 2, city, postal
+    code, and more.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: text. Optional: address."
+  folder: ShipEngine API/addresses
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/addresses/recognize
+    body: "{{body}}"
+- key: validate_address
+  name: Validate An Address
+  description: >-
+    Address validation ensures accurate addresses and can lead to reduced shipping
+    costs by preventing address correction surcharges. ShipEngine cross references
+    multiple databases to validate addresses and identify potential deliverability
+    issues.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: ShipEngine API/addresses
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/addresses/validate
+    body: "{{body}}"
+- key: list_batches
+  name: List Batches
+  description: List Batches associated with your Shipengine account
+  params:
+  - name: status
+    type: choice
+    values:
+    - open
+    - queued
+    - processing
+    - completed
+    - completed_with_errors
+    - archived
+    - notifying
+    - invalid
+    optional: true
+    description: The possible batch status values
+  - name: batch_number
+    type: text
+    optional: true
+    description: Batch Number
+  - name: sort_by
+    type: choice
+    values:
+    - ship_date
+    - processed_at
+    - created_at
+    optional: true
+    description: The possible batches sort by values
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ShipEngine API/batches
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/batches
+    query:
+      batch_number: "{{batch_number}}"
+      sort_by: "{{sort_by}}"
+      status: "{{status}}"
+  records: /batches
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_batch
+  name: Create A Batch
+  description: Create a Batch
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: batch_notes, external_batch_id, rate_ids, shipment_ids."
+  folder: ShipEngine API/batches
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/batches
+    body: "{{body}}"
+- key: get_batch_by_external_id
+  name: Get Batch By External ID
+  description: Get Batch By External ID
+  params:
+  - name: external_batch_id
+    type: text
+  folder: ShipEngine API/batches
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/batches/external_batch_id/{{external_batch_id}}
+- key: get_batch_by_id
+  name: Get Batch By ID
+  description: Get Batch By ID
+  params:
+  - name: batch_id
+    type: text
+    description: Batch ID
+  folder: ShipEngine API/batches
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/batches/{{batch_id}}
+- key: update_batch
+  name: Update Batch By Id
+  description: Update Batch By Id
+  params:
+  - name: batch_id
+    type: text
+    description: Batch ID
+  folder: ShipEngine API/batches
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/batches/{{batch_id}}
+- key: delete_batch
+  name: Delete Batch By Id
+  description: Delete Batch By Id
+  params:
+  - name: batch_id
+    type: text
+    description: Batch ID
+  folder: ShipEngine API/batches
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/batches/{{batch_id}}
+- key: add_to_batch
+  name: Add to a Batch
+  description: Add a Shipment or Rate to a Batch
+  params:
+  - name: batch_id
+    type: text
+    description: Batch ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: rate_ids, shipment_ids."
+  folder: ShipEngine API/batches
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/batches/{{batch_id}}/add
+    body: "{{body}}"
+- key: list_batch_errors
+  name: Get Batch Errors
+  description: >-
+    Error handling in batches are handled differently than in a single synchronous
+    request. You must retrieve the status of your batch by [getting a
+    batch](https://www.shipengine.com/docs/reference/get-batch-by-id/) and getting an overview of
+    the statuses or you can list errors directly here below to get detailed information
+    about the errors.
+  params:
+  - name: batch_id
+    type: text
+    description: Batch ID
+  - name: pagesize
+    type: integer
+    optional: true
+  - name: pages
+    type: integer
+    default: 5
+  folder: ShipEngine API/batches
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/batches/{{batch_id}}/errors
+    query:
+      pagesize: "{{pagesize}}"
+  records: /errors
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: process_batch
+  name: Process Batch ID Labels
+  description: Process Batch ID Labels
+  params:
+  - name: batch_id
+    type: text
+    description: Batch ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: display_scheme, label_format, label_layout, ship_date."
+  folder: ShipEngine API/batches
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/batches/{{batch_id}}/process/labels
+    body: "{{body}}"
+- key: remove_from_batch
+  name: Remove From Batch
+  description: Remove a shipment or rate from a batch
+  params:
+  - name: batch_id
+    type: text
+    description: Batch ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: rate_ids, shipment_ids."
+  folder: ShipEngine API/batches
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/batches/{{batch_id}}/remove
+    body: "{{body}}"
+- key: list_carriers
+  name: List Carriers
+  description: List all carriers that have been added to this account
+  folder: ShipEngine API/carriers
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/carriers
+  records: /carriers
+- key: get_carrier_by_id
+  name: Get Carrier By ID
+  description: Retrive carrier info by ID
+  params:
+  - name: carrier_id
+    type: text
+    description: Carrier ID
+  folder: ShipEngine API/carriers
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/carriers/{{carrier_id}}
+- key: add_funds_to_carrier
+  name: Add Funds To Carrier
+  description: Add Funds To A Carrier
+  params:
+  - name: carrier_id
+    type: text
+    description: Carrier ID
+  - name: amount
+    type: number
+    description: The monetary amount, in the specified currency.
+  - name: currency
+    type: json
+  folder: ShipEngine API/carriers
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/carriers/{{carrier_id}}/add_funds
+    body:
+      amount: "{{amount}}"
+      currency: "{{currency}}"
+- key: get_carrier_options
+  name: Get Carrier Options
+  description: Get a list of the options available for the carrier
+  params:
+  - name: carrier_id
+    type: text
+    description: Carrier ID
+  folder: ShipEngine API/carriers
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/carriers/{{carrier_id}}/options
+  records: /options
+- key: list_carrier_package_types
+  name: List Carrier Package Types
+  description: List the package types associated with the carrier
+  params:
+  - name: carrier_id
+    type: text
+    description: Carrier ID
+  folder: ShipEngine API/carriers
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/carriers/{{carrier_id}}/packages
+  records: /packages
+- key: list_carrier_services
+  name: List Carrier Services
+  description: List the services associated with the carrier ID
+  params:
+  - name: carrier_id
+    type: text
+    description: Carrier ID
+  folder: ShipEngine API/carriers
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/carriers/{{carrier_id}}/services
+  records: /services
+- key: connect_carrier
+  name: Connect a carrier account
+  description: Connect a carrier account
+  params:
+  - name: carrier_name
+    type: choice
+    values:
+    - access_worldwide
+    - amazon_buy_shipping
+    - amazon_shipping_uk
+    - apc
+    - asendia
+    - australia_post
+    - canada_post
+    - dhl_ecommerce
+    - dhl_express
+    - dhl_express_au
+    - dhl_express_ca
+    - dhl_express_uk
+    - dpd
+    - endicia
+    - fedex
+    - fedex_uk
+    - firstmile
+    - imex
+    - newgistics
+    - ontrac
+    - purolator_canada
+    - royal_mail
+    - rr_donnelley
+    - seko
+    - sendle
+    - stamps_com
+    - ups
+    description: The carrier name, such as `stamps_com`, `ups`, `fedex`, or `dhl_express`.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: ShipEngine API/carrier_accounts
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/connections/carriers/{{carrier_name}}
+    body: "{{body}}"
+- key: disconnect_carrier
+  name: Disconnect a carrier
+  description: Disconnect a carrier
+  params:
+  - name: carrier_name
+    type: choice
+    values:
+    - access_worldwide
+    - amazon_buy_shipping
+    - amazon_shipping_uk
+    - apc
+    - asendia
+    - australia_post
+    - canada_post
+    - dhl_ecommerce
+    - dhl_express
+    - dhl_express_au
+    - dhl_express_ca
+    - dhl_express_uk
+    - dpd
+    - endicia
+    - fedex
+    - fedex_uk
+    - firstmile
+    - imex
+    - newgistics
+    - ontrac
+    - purolator_canada
+    - royal_mail
+    - rr_donnelley
+    - seko
+    - sendle
+    - stamps_com
+    - ups
+    description: The carrier name, such as `stamps_com`, `ups`, `fedex`, or `dhl_express`.
+  - name: carrier_id
+    type: text
+    description: Carrier ID
+  folder: ShipEngine API/carrier_accounts
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/connections/carriers/{{carrier_name}}/{{carrier_id}}
+- key: get_carrier_settings
+  name: Get carrier settings
+  description: Get carrier settings
+  params:
+  - name: carrier_name
+    type: choice
+    values:
+    - dhl_express
+    - fedex
+    - newgistics
+    - ups
+    description: The carrier name, such as `ups`, `fedex`, or `dhl_express`.
+  - name: carrier_id
+    type: text
+    description: Carrier ID
+  folder: ShipEngine API/carrier_accounts
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/connections/carriers/{{carrier_name}}/{{carrier_id}}/settings
+- key: update_carrier_settings
+  name: Update carrier settings
+  description: Update carrier settings
+  params:
+  - name: carrier_name
+    type: choice
+    values:
+    - dhl_express
+    - fedex
+    - newgistics
+    - ups
+    description: The carrier name, such as `ups`, `fedex`, or `dhl_express`.
+  - name: carrier_id
+    type: text
+    description: Carrier ID
+  - name: body
+    type: json
+    description: JSON body.
+  folder: ShipEngine API/carrier_accounts
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/connections/carriers/{{carrier_name}}/{{carrier_id}}/settings
+    body: "{{body}}"
+- key: connect_insurer
+  name: Connect a Shipsurance Account
+  description: Connect a Shipsurance Account
+  params:
+  - name: email
+    type: json
+  - name: policy_id
+    type: text
+  folder: ShipEngine API/insurance
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/connections/insurance/shipsurance
+    body:
+      email: "{{email}}"
+      policy_id: "{{policy_id}}"
+- key: disconnect_insurer
+  name: Disconnect a Shipsurance Account
+  description: Disconnect a Shipsurance Account
+  folder: ShipEngine API/insurance
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/connections/insurance/shipsurance
+- key: list_webhooks
+  name: List Webhooks
+  description: List all webhooks currently enabled for the account.
+  folder: ShipEngine API/webhooks
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/environment/webhooks
+- key: create_webhook
+  name: Create a Webhook
+  description: Create a webook for specific events in the environment.
+  params:
+  - name: event
+    type: json
+  - name: url
+    type: json
+    description: The url that the webhook sends the request to
+  folder: ShipEngine API/webhooks
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/environment/webhooks
+    body:
+      event: "{{event}}"
+      url: "{{url}}"
+- key: get_webhook_by_id
+  name: Get Webhook By ID
+  description: Retrieve individual webhook by an ID
+  params:
+  - name: webhook_id
+    type: text
+    description: Webhook ID
+  folder: ShipEngine API/webhooks
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/environment/webhooks/{{webhook_id}}
+- key: update_webhook
+  name: Update a Webhook
+  description: Update the webhook url property
+  params:
+  - name: webhook_id
+    type: text
+    description: Webhook ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: url."
+  folder: ShipEngine API/webhooks
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/environment/webhooks/{{webhook_id}}
+    body: "{{body}}"
+- key: delete_webhook
+  name: Delete Webhook By ID
+  description: Delete a webhook
+  params:
+  - name: webhook_id
+    type: text
+    description: Webhook ID
+  folder: ShipEngine API/webhooks
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/environment/webhooks/{{webhook_id}}
+- key: add_funds_to_insurance
+  name: Add Funds To Insurance
+  description: >-
+    You may need to auto fund your account from time to time. For example, if you
+    don't normally ship items over $100, and may want to add funds to insurance rather
+    than keeping the account funded.
+  params:
+  - name: amount
+    type: number
+    description: The monetary amount, in the specified currency.
+  - name: currency
+    type: json
+  folder: ShipEngine API/insurance
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/insurance/shipsurance/add_funds
+    body:
+      amount: "{{amount}}"
+      currency: "{{currency}}"
+- key: get_insurance_balance
+  name: Get Insurance Funds Balance
+  description: Retrieve the balance of your Shipsurance account.
+  folder: ShipEngine API/insurance
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/insurance/shipsurance/balance
+- key: list_labels
+  name: List labels
+  description: >-
+    This endpoint returns a list of labels that you've
+    [created](https://www.shipengine.com/docs/labels/create-a-label/). You can optionally filter the results as
+    well as control their sort order and the number of results returned at a time.
+  params:
+  - name: label_status
+    type: choice
+    values:
+    - processing
+    - completed
+    - error
+    - voided
+    optional: true
+    description: Only return labels that are currently in the specified status
+  - name: service_code
+    type: text
+    optional: true
+    description: >-
+      Only return labels for a specific [carrier
+      service](https://www.shipengine.com/docs/shipping/use-a-carrier-service/)
+  - name: carrier_id
+    type: text
+    optional: true
+    description: >-
+      Only return labels for a specific [carrier
+      account](https://www.shipengine.com/docs/carriers/setup/)
+  - name: tracking_number
+    type: text
+    optional: true
+    description: Only return labels with a specific tracking number
+  - name: batch_id
+    type: text
+    optional: true
+    description: >-
+      Only return labels that were created in a specific
+      [batch](https://www.shipengine.com/docs/labels/bulk/)
+  - name: rate_id
+    type: text
+    optional: true
+    description: Rate ID
+  - name: shipment_id
+    type: text
+    optional: true
+    description: Shipment ID
+  - name: warehouse_id
+    type: text
+    optional: true
+    description: >-
+      Only return labels that originate from a specific
+      [warehouse](https://www.shipengine.com/docs/shipping/ship-from-a-warehouse/)
+  - name: created_at_start
+    type: timestamp
+    optional: true
+    description: Only return labels that were created on or after a specific date/time
+  - name: created_at_end
+    type: timestamp
+    optional: true
+    description: Only return labels that were created on or before a specific date/time
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ShipEngine API/labels
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/labels
+    query:
+      batch_id: "{{batch_id}}"
+      carrier_id: "{{carrier_id}}"
+      created_at_end: "{{created_at_end}}"
+      created_at_start: "{{created_at_start}}"
+      label_status: "{{label_status}}"
+      rate_id: "{{rate_id}}"
+      service_code: "{{service_code}}"
+      shipment_id: "{{shipment_id}}"
+      tracking_number: "{{tracking_number}}"
+      warehouse_id: "{{warehouse_id}}"
+  records: /labels
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_label
+  name: Purchase Label
+  description: Purchase and print a label for shipment
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: shipment. Optional: alternative_identifiers, batch_id, carrier_code, carrier_id, charge_event, created_at, display_scheme, form_download, insurance_claim, insurance_cost, is_international, is_return_label, label_download, label_download_type, label_format, label_id, label_image_id, label_layout, outbound_label_id, package_code, packages, rma_number, service_code, ship_date, ship_from_service_point_id, ship_to_service_point_id, shipment_cost, shipment_id, status, test_label, trackable, tracking_number, tracking_status, validate_address, voided, voided_at."
+  folder: ShipEngine API/labels
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/labels
+    body: "{{body}}"
+- key: get_label_by_external_shipment_id
+  name: Get Label By External Shipment ID
+  description: >-
+    Find a label by using the external shipment id that was used during label
+    creation
+  params:
+  - name: external_shipment_id
+    type: text
+  - name: label_download_type
+    type: choice
+    values:
+    - url
+    - inline
+    optional: true
+    description: "There are two different ways to [download a label](https://www.shipengine.com/docs/labels/downloading/):"
+  folder: ShipEngine API/labels
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/labels/external_shipment_id/{{external_shipment_id}}
+    query:
+      label_download_type: "{{label_download_type}}"
+- key: create_label_from_rate
+  name: Purchase Label with Rate ID
+  description: >-
+    When retrieving rates for shipments using the `/rates` endpoint, the returned
+    information contains a `rate_id` property that can be used to generate a label
+    without having to refill in the shipment information repeatedly.
+  params:
+  - name: rate_id
+    type: text
+    description: Rate ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: display_scheme, label_download_type, label_format, label_layout, validate_address."
+  folder: ShipEngine API/labels
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/labels/rates/{{rate_id}}
+    body: "{{body}}"
+- key: create_label_from_shipment
+  name: Purchase Label with Shipment ID
+  description: >-
+    Purchase a label using a shipment ID that has already been created with the
+    desired address and package info.
+  params:
+  - name: shipment_id
+    type: text
+    description: Shipment ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: display_scheme, label_download_type, label_format, label_layout, validate_address."
+  folder: ShipEngine API/labels
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/labels/shipment/{{shipment_id}}
+    body: "{{body}}"
+- key: get_label_by_id
+  name: Get Label By ID
+  description: Retrieve information for individual labels.
+  params:
+  - name: label_id
+    type: text
+    description: Label ID
+  - name: label_download_type
+    type: choice
+    values:
+    - url
+    - inline
+    optional: true
+    description: "There are two different ways to [download a label](https://www.shipengine.com/docs/labels/downloading/):"
+  folder: ShipEngine API/labels
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/labels/{{label_id}}
+    query:
+      label_download_type: "{{label_download_type}}"
+- key: create_return_label
+  name: Create a return label
+  description: Create a return label
+  params:
+  - name: label_id
+    type: text
+    description: Label ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: charge_event, display_scheme, label_download_type, label_format, label_image_id, label_layout."
+  folder: ShipEngine API/labels
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/labels/{{label_id}}/return
+    body: "{{body}}"
+- key: get_tracking_log_from_label
+  name: Get Label Tracking Information
+  description: Retrieve the label's tracking information
+  params:
+  - name: label_id
+    type: text
+    description: Label ID
+  folder: ShipEngine API/labels
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/labels/{{label_id}}/track
+- key: void_label
+  name: Void a Label By ID
+  description: Void a label by ID to get a refund.
+  params:
+  - name: label_id
+    type: text
+    description: Label ID
+  folder: ShipEngine API/labels
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/labels/{{label_id}}/void
+- key: list_manifests
+  name: List Manifests
+  description: >-
+    Similar to querying shipments, we allow you to query manifests since there will
+    likely be a large number over a long period of time.
+  params:
+  - name: warehouse_id
+    type: text
+    optional: true
+    description: Warehouse ID
+  - name: ship_date_start
+    type: timestamp
+    optional: true
+    description: ship date start range
+  - name: ship_date_end
+    type: timestamp
+    optional: true
+    description: ship date end range
+  - name: created_at_start
+    type: timestamp
+    optional: true
+    description: >-
+      Used to create a filter for when a resource was created (ex. A shipment that
+      was created after a certain time)
+  - name: created_at_end
+    type: timestamp
+    optional: true
+    description: >-
+      Used to create a filter for when a resource was created, (ex. A shipment that
+      was created before a certain time)
+  - name: carrier_id
+    type: text
+    optional: true
+    description: Carrier ID
+  - name: label_ids
+    type: text
+    optional: true
+    description: Array of label ids
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ShipEngine API/manifests
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/manifests
+    query:
+      carrier_id: "{{carrier_id}}"
+      created_at_end: "{{created_at_end}}"
+      created_at_start: "{{created_at_start}}"
+      label_ids: "{{label_ids}}"
+      ship_date_end: "{{ship_date_end}}"
+      ship_date_start: "{{ship_date_start}}"
+      warehouse_id: "{{warehouse_id}}"
+  records: /manifests
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_manifest
+  name: Create Manifest
+  description: >-
+    Each ShipEngine manifest is created for a specific warehouse, so you'll need to
+    provide the warehouse_id rather than the ship_from address. You can create a
+    warehouse for each location that you want to create manifests for.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: ShipEngine API/manifests
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/manifests
+    body: "{{body}}"
+- key: get_manifest_request_by_id
+  name: Get Manifest Request By Id
+  description: Get Manifest Request By Id
+  params:
+  - name: manifest_request_id
+    type: text
+    description: The Manifest Request Id
+  folder: ShipEngine API/manifests
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/manifests/requests/{{manifest_request_id}}
+- key: get_manifest_by_id
+  name: Get Manifest By Id
+  description: Get Manifest By Id
+  params:
+  - name: manifest_id
+    type: text
+    description: The Manifest Id
+  folder: ShipEngine API/manifests
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/manifests/{{manifest_id}}
+- key: list_package_types
+  name: List Custom Package Types
+  description: List the custom package types associated with the account
+  folder: ShipEngine API/package_types
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/packages
+  records: /packages
+- key: create_package_type
+  name: Create Custom Package Type
+  description: Create a custom package type to better assist in getting accurate rate estimates
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, package_code. Optional: description, dimensions, package_id."
+  folder: ShipEngine API/package_types
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/packages
+    body: "{{body}}"
+- key: get_package_type_by_id
+  name: Get Custom Package Type By ID
+  description: Get Custom Package Type by ID
+  params:
+  - name: package_id
+    type: text
+    description: Package ID
+  folder: ShipEngine API/package_types
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/packages/{{package_id}}
+- key: update_package_type
+  name: Update Custom Package Type By ID
+  description: Update the custom package type object by ID
+  params:
+  - name: package_id
+    type: text
+    description: Package ID
+  - name: body
+    type: json
+    description: "JSON body. Required: name, package_code. Optional: description, dimensions, package_id."
+  folder: ShipEngine API/package_types
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/packages/{{package_id}}
+    body: "{{body}}"
+- key: delete_package_type
+  name: Delete A Custom Package By ID
+  description: Delete a custom package using the ID
+  params:
+  - name: package_id
+    type: text
+    description: Package ID
+  folder: ShipEngine API/package_types
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/packages/{{package_id}}
+- key: list_scheduled_pickups
+  name: List Scheduled Pickups
+  description: List all pickups that have been scheduled for this carrier
+  params:
+  - name: carrier_id
+    type: text
+    optional: true
+    description: Carrier ID
+  - name: warehouse_id
+    type: text
+    optional: true
+    description: Warehouse ID
+  - name: created_at_start
+    type: timestamp
+    optional: true
+    description: Only return scheduled pickups that were created on or after a specific date/time
+  - name: created_at_end
+    type: timestamp
+    optional: true
+    description: >-
+      Only return scheduled pickups that were created on or before a specific
+      date/time
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ShipEngine API/package_pickups
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/pickups
+    query:
+      carrier_id: "{{carrier_id}}"
+      created_at_end: "{{created_at_end}}"
+      created_at_start: "{{created_at_start}}"
+      warehouse_id: "{{warehouse_id}}"
+  records: /pickups
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: schedule_pickup
+  name: Schedule a Pickup
+  description: Schedule a package pickup with a carrier
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: contact_details, label_ids, pickup_window. Optional: cancelled_at, carrier_id, confirmation_number, created_at, pickup_address, pickup_id, pickup_notes, pickup_windows, warehouse_id."
+  folder: ShipEngine API/package_pickups
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/pickups
+    body: "{{body}}"
+- key: get_pickup_by_id
+  name: Get Pickup By ID
+  description: Get Pickup By ID
+  params:
+  - name: pickup_id
+    type: text
+    description: Pickup Resource ID
+  folder: ShipEngine API/package_pickups
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/pickups/{{pickup_id}}
+- key: delete_scheduled_pickup
+  name: Delete a Scheduled Pickup
+  description: Delete a previously-scheduled pickup by ID
+  params:
+  - name: pickup_id
+    type: text
+    description: Pickup Resource ID
+  folder: ShipEngine API/package_pickups
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/pickups/{{pickup_id}}
+- key: calculate_rates
+  name: Get Shipping Rates
+  description: >-
+    It's not uncommon that you want to give your customer the choice between
+    whether they want to ship the fastest, cheapest, or the most trusted route. Most
+    companies don't solely ship things using a single shipping option; so we provide
+    functionality to show you all your options!
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: rate_options."
+  folder: ShipEngine API/rates
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/rates
+    body: "{{body}}"
+- key: compare_bulk_rates
+  name: Get Bulk Rates
+  description: Get Bulk Shipment Rates
+  params:
+  - name: rate_options
+    type: json
+    description: The rate options
+  folder: ShipEngine API/rates
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/rates/bulk
+    body:
+      rate_options: "{{rate_options}}"
+- key: estimate_rates
+  name: Estimate Rates
+  description: Get Rate Estimates
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: from_city_locality, from_country_code, from_postal_code, from_state_province, ship_date, to_city_locality, to_country_code, to_postal_code, to_state_province, weight. Optional: address_residential_indicator, confirmation, dimensions."
+  folder: ShipEngine API/rates
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/rates/estimate
+    body: "{{body}}"
+- key: get_rate_by_id
+  name: Get Rate By ID
+  description: Retrieve a previously queried rate by its ID
+  params:
+  - name: rate_id
+    type: text
+    description: Rate ID
+  folder: ShipEngine API/rates
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/rates/{{rate_id}}
+- key: service_points_list
+  name: List Service Points
+  description: List carrier service points by location
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: ShipEngine API/service_points
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/service_points/list
+    body: "{{body}}"
+- key: service_points_get_by_id
+  name: Get Service Point By ID
+  description: Returns a carrier service point by using the service_point_id
+  params:
+  - name: carrier_code
+    type: text
+    description: Carrier code
+  - name: country_code
+    type: text
+    description: A two-letter [ISO 3166-1 country code](https://en.wikipedia.org/wiki/ISO_3166-1)
+  - name: service_point_id
+    type: text
+  folder: ShipEngine API/service_points
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/service_points/{{carrier_code}}/{{country_code}}/{{service_point_id}}
+- key: list_shipments
+  name: List Shipments
+  description: Get list of Shipments
+  params:
+  - name: shipment_status
+    type: choice
+    values:
+    - pending
+    - processing
+    - label_purchased
+    - cancelled
+    optional: true
+    description: The possible shipment status values
+  - name: batch_id
+    type: text
+    optional: true
+    description: Batch ID
+  - name: tag
+    type: text
+    optional: true
+    description: Search for shipments based on the custom tag added to the shipment object
+  - name: created_at_start
+    type: timestamp
+    optional: true
+    description: >-
+      Used to create a filter for when a resource was created (ex. A shipment that
+      was created after a certain time)
+  - name: created_at_end
+    type: timestamp
+    optional: true
+    description: >-
+      Used to create a filter for when a resource was created, (ex. A shipment that
+      was created before a certain time)
+  - name: modified_at_start
+    type: timestamp
+    optional: true
+    description: >-
+      Used to create a filter for when a resource was modified (ex. A shipment that
+      was modified after a certain time)
+  - name: modified_at_end
+    type: timestamp
+    optional: true
+    description: >-
+      Used to create a filter for when a resource was modified (ex. A shipment that
+      was modified before a certain time)
+  - name: sales_order_id
+    type: text
+    optional: true
+    description: Sales Order ID
+  - name: sort_by
+    type: choice
+    values:
+    - modified_at
+    - created_at
+    optional: true
+    description: The possible shipments sort by values
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ShipEngine API/shipments
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/shipments
+    query:
+      batch_id: "{{batch_id}}"
+      created_at_end: "{{created_at_end}}"
+      created_at_start: "{{created_at_start}}"
+      modified_at_end: "{{modified_at_end}}"
+      modified_at_start: "{{modified_at_start}}"
+      sales_order_id: "{{sales_order_id}}"
+      shipment_status: "{{shipment_status}}"
+      sort_by: "{{sort_by}}"
+      tag: "{{tag}}"
+  records: /shipments
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_shipments
+  name: Create Shipments
+  description: Create one or multiple shipments.
+  params:
+  - name: shipments
+    type: json
+    description: An array of shipments to be created.
+  folder: ShipEngine API/shipments
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/shipments
+    body:
+      shipments: "{{shipments}}"
+- key: get_shipment_by_external_id
+  name: Get Shipment By External ID
+  description: Query Shipments created using your own custom ID convention using this endpint
+  params:
+  - name: external_shipment_id
+    type: text
+  folder: ShipEngine API/shipments
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/shipments/external_shipment_id/{{external_shipment_id}}
+  records: /items
+- key: parse_shipment
+  name: Parse shipping info
+  description: >-
+    The shipment-recognition API makes it easy for you to extract shipping data
+    from unstructured text, including people's names, addresses, package weights and
+    dimensions, insurance and delivery requirements, and more.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: text. Optional: shipment."
+  folder: ShipEngine API/shipments
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/shipments/recognize
+    body: "{{body}}"
+- key: get_shipment_by_id
+  name: Get Shipment By ID
+  description: Get an individual shipment based on its ID
+  params:
+  - name: shipment_id
+    type: text
+    description: Shipment ID
+  folder: ShipEngine API/shipments
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/shipments/{{shipment_id}}
+  records: /items
+- key: update_shipment
+  name: Update Shipment By ID
+  description: Update a shipment object based on its ID
+  params:
+  - name: shipment_id
+    type: text
+    description: Shipment ID
+  - name: body
+    type: json
+    description: "JSON body. Required: ship_from, ship_to. Optional: advanced_options, carrier_id, confirmation, created_at, customs, external_order_id, external_shipment_id, insurance_provider, items, modified_at, order_source_code, origin_type, packages, return_to, service_code, ship_date, shipment_id, shipment_number, shipment_status, tags, tax_identifiers, total_weight, validate_address, warehouse_id."
+  folder: ShipEngine API/shipments
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/shipments/{{shipment_id}}
+    body: "{{body}}"
+- key: cancel_shipments
+  name: Cancel a Shipment
+  description: >-
+    Mark a shipment cancelled, if it is no longer needed or being used by your
+    organized. Any label associated with the shipment needs to be voided first An example
+    use case would be if a batch label creation job is going to run at a set time
+    and only queries `pending` shipments. Marking a shipment as cancelled would remove
+    it from this process
+  params:
+  - name: shipment_id
+    type: text
+    description: Shipment ID
+  folder: ShipEngine API/shipments
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/shipments/{{shipment_id}}/cancel
+- key: list_shipment_rates
+  name: Get Shipment Rates
+  description: Get Rates for the shipment information associated with the shipment ID
+  params:
+  - name: shipment_id
+    type: text
+    description: Shipment ID
+  - name: created_at_start
+    type: timestamp
+    optional: true
+    description: >-
+      Used to create a filter for when a resource was created (ex. A shipment that
+      was created after a certain time)
+  folder: ShipEngine API/shipments
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/shipments/{{shipment_id}}/rates
+    query:
+      created_at_start: "{{created_at_start}}"
+  records: /rates
+- key: tag_shipment
+  name: Add Tag to Shipment
+  description: Add a tag to the shipment object
+  params:
+  - name: shipment_id
+    type: text
+    description: Shipment ID
+  - name: tag_name
+    type: text
+    description: >-
+      Tags are arbitrary strings that you can use to categorize shipments. For
+      example, you may want to use tags to distinguish between domestic and international
+      shipments, or between insured and uninsured shipments. Or maybe you want to create a
+      tag for each of your customers so you can easily retrieve…
+  folder: ShipEngine API/shipments
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/shipments/{{shipment_id}}/tags/{{tag_name}}
+- key: untag_shipment
+  name: Remove Tag from Shipment
+  description: Remove an existing tag from the Shipment object
+  params:
+  - name: shipment_id
+    type: text
+    description: Shipment ID
+  - name: tag_name
+    type: text
+    description: >-
+      Tags are arbitrary strings that you can use to categorize shipments. For
+      example, you may want to use tags to distinguish between domestic and international
+      shipments, or between insured and uninsured shipments. Or maybe you want to create a
+      tag for each of your customers so you can easily retrieve…
+  folder: ShipEngine API/shipments
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/shipments/{{shipment_id}}/tags/{{tag_name}}
+- key: list_tags
+  name: Get Tags
+  description: Get a list of all tags associated with an account.
+  folder: ShipEngine API/tags
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/tags
+  records: /tags
+- key: create_tag
+  name: Create a New Tag
+  description: Create a new Tag for customizing how you track your shipments
+  params:
+  - name: tag_name
+    type: text
+    description: >-
+      Tags are arbitrary strings that you can use to categorize shipments. For
+      example, you may want to use tags to distinguish between domestic and international
+      shipments, or between insured and uninsured shipments. Or maybe you want to create a
+      tag for each of your customers so you can easily retrieve…
+  folder: ShipEngine API/tags
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/tags/{{tag_name}}
+- key: delete_tag
+  name: Delete Tag
+  description: Delete a tag that is no longer needed
+  params:
+  - name: tag_name
+    type: text
+    description: >-
+      Tags are arbitrary strings that you can use to categorize shipments. For
+      example, you may want to use tags to distinguish between domestic and international
+      shipments, or between insured and uninsured shipments. Or maybe you want to create a
+      tag for each of your customers so you can easily retrieve…
+  folder: ShipEngine API/tags
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/tags/{{tag_name}}
+- key: rename_tag
+  name: Update Tag Name
+  description: Change a tag name while still keeping the relevant shipments attached to it
+  params:
+  - name: tag_name
+    type: text
+    description: >-
+      Tags are arbitrary strings that you can use to categorize shipments. For
+      example, you may want to use tags to distinguish between domestic and international
+      shipments, or between insured and uninsured shipments. Or maybe you want to create a
+      tag for each of your customers so you can easily retrieve…
+  - name: new_tag_name
+    type: text
+    description: >-
+      Tags are arbitrary strings that you can use to categorize shipments. For
+      example, you may want to use tags to distinguish between domestic and international
+      shipments, or between insured and uninsured shipments. Or maybe you want to create a
+      tag for each of your customers so you can easily retrieve…
+  folder: ShipEngine API/tags
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/tags/{{tag_name}}/{{new_tag_name}}
+- key: tokens_get_ephemeral_token
+  name: Get Ephemeral Token
+  description: >-
+    This endpoint returns a token that can be passed to an application for
+    authorized access. The lifetime of this token is 10 seconds.
+  params:
+  - name: redirect
+    type: choice
+    values:
+    - shipengine-dashboard
+    optional: true
+    description: Include a redirect url to the application formatted with the ephemeral token.
+  folder: ShipEngine API/tokens
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/tokens/ephemeral
+    query:
+      redirect: "{{redirect}}"
+- key: get_tracking_log
+  name: Get Tracking Information
+  description: Retrieve package tracking information
+  params:
+  - name: carrier_code
+    type: text
+    optional: true
+    description: Carrier code used to retrieve tracking information
+  - name: tracking_number
+    type: text
+    optional: true
+    description: The tracking number associated with a shipment
+  folder: ShipEngine API/tracking
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/tracking
+    query:
+      carrier_code: "{{carrier_code}}"
+      tracking_number: "{{tracking_number}}"
+- key: start_tracking
+  name: Start Tracking a Package
+  description: >-
+    Allows you to subscribe to tracking updates for a package. You specify the
+    carrier_code and tracking_number of the package, and receive notifications via
+    webhooks whenever the shipping status changes.
+  params:
+  - name: carrier_code
+    type: text
+    optional: true
+    description: Carrier code used to retrieve tracking information
+  - name: tracking_number
+    type: text
+    optional: true
+    description: The tracking number associated with a shipment
+  folder: ShipEngine API/tracking
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/tracking/start
+    query:
+      carrier_code: "{{carrier_code}}"
+      tracking_number: "{{tracking_number}}"
+- key: stop_tracking
+  name: Stop Tracking a Package
+  description: Unsubscribe from tracking updates for a package.
+  params:
+  - name: carrier_code
+    type: text
+    optional: true
+    description: Carrier code used to retrieve tracking information
+  - name: tracking_number
+    type: text
+    optional: true
+    description: The tracking number associated with a shipment
+  folder: ShipEngine API/tracking
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/tracking/stop
+    query:
+      carrier_code: "{{carrier_code}}"
+      tracking_number: "{{tracking_number}}"
+- key: list_warehouses
+  name: List Warehouses
+  description: Retrieve a list of warehouses associated with this account.
+  folder: ShipEngine API/warehouses
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/warehouses
+  records: /warehouses
+- key: create_warehouse
+  name: Create Warehouse
+  description: >-
+    Create a warehouse location that you can use to create shipping items by simply
+    passing in the generated warehouse id. If the return address is not supplied in
+    the request body then it is assumed that the origin address is the return address
+    as well
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, origin_address. Optional: created_at, is_default, return_address, warehouse_id."
+  folder: ShipEngine API/warehouses
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/warehouses
+    body: "{{body}}"
+- key: get_warehouse_by_id
+  name: Get Warehouse By Id
+  description: Retrieve warehouse data based on the warehouse ID
+  params:
+  - name: warehouse_id
+    type: text
+    description: Warehouse ID
+  folder: ShipEngine API/warehouses
+  connector: shipengine_com
+  kind: http
+  request:
+    method: get
+    path: /v1/warehouses/{{warehouse_id}}
+- key: update_warehouse
+  name: Update Warehouse By Id
+  description: Update Warehouse object information
+  params:
+  - name: warehouse_id
+    type: text
+    description: Warehouse ID
+  - name: body
+    type: json
+    description: "JSON body. Required: name, origin_address. Optional: created_at, is_default, return_address, warehouse_id."
+  folder: ShipEngine API/warehouses
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/warehouses/{{warehouse_id}}
+    body: "{{body}}"
+- key: delete_warehouse
+  name: Delete Warehouse By ID
+  description: Delete a warehouse by ID
+  params:
+  - name: warehouse_id
+    type: text
+    description: Warehouse ID
+  folder: ShipEngine API/warehouses
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/warehouses/{{warehouse_id}}
+- key: update_warehouse_settings
+  name: Update Warehouse Settings
+  description: Update Warehouse settings object information
+  params:
+  - name: warehouse_id
+    type: text
+    description: Warehouse ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: is_default."
+  folder: ShipEngine API/warehouses
+  connector: shipengine_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/warehouses/{{warehouse_id}}/settings
+    body: "{{body}}"

@@ -1,0 +1,209 @@
+key: digitalnz_org
+name: digitalnz.org
+version: "0.1.0"
+connectors:
+- name: digitalnz_org
+  kind: rest
+  host: api.digitalnz.org
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_records_format
+  name: Run queries against DigitalNZ metadata search service.
+  description: This is the main search endpoint allowing queries against the records database.
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    description: >-
+      Note - There is a small difference with some field names in the response
+      between JSON and XML. When a field name has more than one word, JSON format will
+      separate the words with an underscore, eg. "content_partner", whereas XML uses a
+      hyphenated naming convention, eg. "content-partner".
+  - name: text
+    type: text
+    optional: true
+    description: >-
+      This field enables queries based on one or more search terms and provides the
+      functionality of the main search box on [digitalnz.org](https://digitalnz.org).
+      Search terms can be combined with boolean operators (AND, OR). A minus sign
+      excludes certain terms, eg. "-horse". An asterisk (\*) acts as a…
+  - name: and_category
+    type: choice
+    values:
+    - Newspapers
+    - Images
+    - Books
+    - Articles
+    - Journals
+    - Archives
+    - Audio
+    - Other
+    - Manuscripts
+    - Reference sources
+    - Research papers
+    - Videos
+    - Music Score
+    - Groups
+    - Data
+    - Websites
+    - Sets
+    optional: true
+    description: >-
+      These are the same categories that are used across the tabs in
+      [digitalnz.org](https://digitalnz.org/records?text=&tab=Videos)
+  - name: and_content_partner
+    type: text
+    optional: true
+    description: "Allows filtering for records from a particular Content Partner. Examples: `\"Ministry for Culture and Heritage\"` `\"Trove\"` `\"V.C. Browne & Son\"` *Tip* - To see a list of Content Partners available for filtering use the *facets* parameter, eg. *\"&facets=content_partner\"*."
+  - name: and_primary_collection
+    type: text
+    optional: true
+    description: "Allows filtering for records from a particular *primary_collection*. Examples: `\"Puke Ariki\"` `\"NZHistory\"` `\"TAPUHI\"` *Tip* - To see a list of Primary_Collections available for filtering use the *facets* parameter, eg. *\"&facets=primary_collection\"*."
+  - name: and_collection
+    type: text
+    optional: true
+    description: "Allows filtering for records from a particular Collection. Collections can be thought of as sub-collections or groupings under Primary_Collections. Examples: `\"Music 101\"` `\"Mollusks\"` `\"Wairarapa Daily Times\"` *Tip* - To see a list of Collections available for filtering use the *facets* parameter,…"
+  - name: and_usage
+    type: choice
+    values:
+    - Share
+    - Modify
+    - Use commercially
+    - All rights reserved
+    - Unknown
+    optional: true
+  - name: and_subject
+    type: text
+    optional: true
+    description: "Examples: `\"Cats\"` `\"Weddings\"` `\"climb*\"`"
+  - name: and_dc_type
+    type: text
+    optional: true
+    description: "Examples: `\"Conference item\"` `\"Magazines\"`"
+  - name: and_format
+    type: text
+    optional: true
+    description: "Examples: `\"Photolithographs\"` `\"Glass*\"`"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: DigitalNZ API/API calls
+  connector: digitalnz_org
+  kind: http
+  request:
+    method: get
+    path: /records.{{format}}
+    query:
+      "and[category][]": "{{and_category}}"
+      "and[collection][]": "{{and_collection}}"
+      "and[content_partner][]": "{{and_content_partner}}"
+      "and[dc_type][]": "{{and_dc_type}}"
+      "and[format][]": "{{and_format}}"
+      "and[primary_collection][]": "{{and_primary_collection}}"
+      "and[subject][]": "{{and_subject}}"
+      "and[usage][]": "{{and_usage}}"
+      text: "{{text}}"
+  records: /records
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_records_record_id_format
+  name: View metadata associated with a single record.
+  description: >-
+    If you know its `record_id` you can use this endpoint to view all metadata
+    associated with that specific record.
+  params:
+  - name: record_id
+    type: integer
+    description: Every record has a unique, persistent *record_id*.
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    description: >-
+      Note - There is a small difference with some field names in the response
+      between JSON and XML. When a field name has more than one word, JSON format will
+      separate the words with an underscore, eg. "content_partner", whereas XML uses a
+      hyphenated naming convention, eg. "content-partner".
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Comma-separated whitelist of fields to be returned. The syntax
+      *"&fields=verbose"* can be used to return the bulk of the fields, or you can customise which
+      fields you are interested in, eg.
+      *"&fields=id,title,subject,collection,landing_url,locations"*.
+  folder: DigitalNZ API/API calls
+  connector: digitalnz_org
+  kind: http
+  request:
+    method: get
+    path: /records/{{record_id}}.{{format}}
+    query:
+      fields: "{{fields}}"
+- key: get_records_record_id_more_like_this_format
+  name: The "More Like This" call returns similar records to the specified ID.
+  description: >-
+    This feature returns a set of search results that are similar (ie have similar
+    metadata) to a specific record.
+  params:
+  - name: record_id
+    type: integer
+    description: Every record has a unique, persistent *record_id*.
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    description: >-
+      Note - There is a small difference with some field names in the response
+      between JSON and XML. When a field name has more than one word, JSON format will
+      separate the words with an underscore, eg. "content_partner", whereas XML uses a
+      hyphenated naming convention, eg. "content-partner".
+  - name: fields
+    type: text
+    optional: true
+    description: >-
+      Comma-separated whitelist of fields to be returned. The syntax
+      *"&fields=verbose"* can be used to return the bulk of the fields, or you can customise which
+      fields you are interested in, eg.
+      *"&fields=id,title,subject,collection,landing_url,locations"*.
+  - name: mlt_fields
+    type: text
+    optional: true
+    description: >-
+      Comma-separated list of fields used to evaluate relatedness. Available fields
+      to compare are *title* and *subject*, eg *&mlt_fields=title,subject* or
+      *&mlt_fields=title*.
+  - name: filtering
+    type: text
+    optional: true
+    description: >-
+      More Like This (MLT) queries can be filtered in the same ways as regular
+      searches, using the same syntax outined in the GET /records call above. This enables
+      things like scoping the related records to only return Images eg
+      *&and[category]=Images*, or to only show related records from a specific con…
+  folder: DigitalNZ API/API calls
+  connector: digitalnz_org
+  kind: http
+  request:
+    method: get
+    path: /records/{{record_id}}/more_like_this.{{format}}
+    query:
+      fields: "{{fields}}"
+      filtering: "{{filtering}}"
+      mlt_fields: "{{mlt_fields}}"
+  records: /records

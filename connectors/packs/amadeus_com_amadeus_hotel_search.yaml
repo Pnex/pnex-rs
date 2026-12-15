@@ -1,0 +1,136 @@
+key: amadeus_com_amadeus_hotel_search
+name: amadeus.com:amadeus-hotel-search
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_hotel_search
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v3
+    auth: none
+queries:
+- key: get_multi_hotel_offers
+  name: getMultiHotelOffers
+  params:
+  - name: hotel_ids
+    type: text
+    description: >-
+      Amadeus property codes on 8 chars. Mandatory parameter for a search by
+      predefined list of hotels.
+  - name: adults
+    type: integer
+    optional: true
+    description: Number of adult guests (1-9) per room.
+  - name: check_in_date
+    type: date
+    optional: true
+    description: >-
+      Check-in date of the stay (hotel local date). Format YYYY-MM-DD. The lowest
+      accepted value is the present date (no dates in the past). If not present, the
+      default value will be today's date in the GMT time zone.
+  - name: check_out_date
+    type: date
+    optional: true
+    description: >-
+      Check-out date of the stay (hotel local date). Format YYYY-MM-DD. The lowest
+      accepted value is checkInDate+1. If not present, it will default to checkInDate +1.
+  - name: country_of_residence
+    type: text
+    optional: true
+    description: >-
+      Code of the country of residence of the traveler expressed using ISO 3166-1
+      format.
+  - name: room_quantity
+    type: integer
+    optional: true
+    description: Number of rooms requested (1-9).
+  - name: price_range
+    type: text
+    optional: true
+    description: "Filter hotel offers by price per night interval (ex: 200-300 or -300 or 100). It is mandatory to include a currency when this field is set."
+  - name: currency
+    type: text
+    optional: true
+    description: >-
+      Use this parameter to request a specific currency. ISO currency code
+      (http://www.iso.org/iso/home/standards/currency_codes.htm). If a hotel does not support the
+      requested currency, the prices for the hotel will be returned in the local
+      currency of the hotel.
+  - name: payment_policy
+    type: choice
+    values:
+    - GUARANTEE
+    - DEPOSIT
+    - NONE
+    optional: true
+    description: >-
+      Filter the response based on a specific payment type. NONE means all types
+      (default).
+  - name: board_type
+    type: choice
+    values:
+    - ROOM_ONLY
+    - BREAKFAST
+    - HALF_BOARD
+    - FULL_BOARD
+    - ALL_INCLUSIVE
+    optional: true
+    description: "Filter response based on available meals: * ROOM_ONLY = Room Only * BREAKFAST = Breakfast * HALF_BOARD = Diner & Breakfast (only for Aggregators) * FULL_BOARD = Full Board (only for Aggregators) * ALL_INCLUSIVE = All Inclusive (only for Aggregators)"
+  - name: include_closed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Show all properties (include sold out) or available only. For sold out
+      properties, please check availability on other dates.
+  - name: best_rate_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Used to return only the cheapest offer per hotel or all available offers.
+  folder: Hotel Search API/shopping
+  connector: amadeus_com_amadeus_hotel_search
+  kind: http
+  request:
+    method: get
+    path: /shopping/hotel-offers
+    query:
+      adults: "{{adults}}"
+      bestRateOnly: "{{best_rate_only}}"
+      boardType: "{{board_type}}"
+      checkInDate: "{{check_in_date}}"
+      checkOutDate: "{{check_out_date}}"
+      countryOfResidence: "{{country_of_residence}}"
+      currency: "{{currency}}"
+      hotelIds: "{{hotel_ids}}"
+      includeClosed: "{{include_closed}}"
+      paymentPolicy: "{{payment_policy}}"
+      priceRange: "{{price_range}}"
+      roomQuantity: "{{room_quantity}}"
+  records: /data/offers
+- key: get_offer_pricing
+  name: getOfferPricing
+  params:
+  - name: offer_id
+    type: text
+    description: >-
+      Unique identifier of an offer. Either the GDS booking code or the aggregator
+      offerId with a limited lifetime.
+  - name: lang
+    type: text
+    optional: true
+    description: "Requested language of descriptive texts. Examples: FR , fr , fr-FR. If a language is not available the text will be returned in english. ISO language code (https://www.iso.org/iso-639-language-codes.html)."
+  folder: Hotel Search API/shopping
+  connector: amadeus_com_amadeus_hotel_search
+  kind: http
+  request:
+    method: get
+    path: /shopping/hotel-offers/{{offer_id}}
+    query:
+      lang: "{{lang}}"

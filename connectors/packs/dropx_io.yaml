@@ -1,0 +1,147 @@
+key: dropx_io
+name: dropx.io
+version: "0.1.0"
+connectors:
+- name: dropx_io
+  kind: rest
+  host: dropx.io
+  port: 80
+  tls: false
+  rest:
+    base_path: /api/v1
+    auth: header
+    header_name: access_token
+queries:
+- key: get_products
+  name: Get product details by providing the product IDs
+  description: Returns product details
+  params:
+  - name: pids
+    type: text
+    description: search array of ids
+  folder: DropX/Product Details
+  connector: dropx_io
+  kind: http
+  request:
+    method: get
+    path: /products/
+    query:
+      pids: "{{pids}}"
+- key: get_products_link_search
+  name: Search for similar products by providing a link to any e-commerce product.
+  description: >-
+    Returns list of e-commerce product that are close to the one provided -- one
+    from each provider
+  params:
+  - name: url
+    type: text
+    description: URL must be a url encoded value
+  - name: providers
+    type: text
+    optional: true
+    description: >-
+      A valid e commerce website link(eg. www.flipkart.com or http://www.amazon.in)
+      by a ',' seperated values to filter response by required e-commerce providers
+  folder: DropX/LookUp
+  connector: dropx_io
+  kind: http
+  request:
+    method: get
+    path: /products/link-search
+    query:
+      providers: "{{providers}}"
+      url: "{{url}}"
+- key: get_products_link_search_v2
+  name: >-
+    Search for similar products by providing a link to any e-commerce product.
+    (get_products_link_search_v2)
+  description: >-
+    Returns list of e-commerce product that are close to the one provided -- one
+    from each provider
+  params:
+  - name: url
+    type: text
+    description: URL must be a url encoded value
+  - name: providers
+    type: text
+    optional: true
+    description: >-
+      A valid e commerce website link(eg. www.flipkart.com or http://www.amazon.in)
+      by a ',' seperated values to filter response by required e-commerce providers
+  folder: DropX/LookUp
+  connector: dropx_io
+  kind: http
+  request:
+    method: get
+    path: /products/link-search-v2
+    query:
+      providers: "{{providers}}"
+      url: "{{url}}"
+- key: get_products_search
+  name: Search for any product using title
+  description: Returns one unique result from every provider that dropx.io tracks
+  params:
+  - name: term
+    type: text
+    description: search terms giving any title of products that are sold online
+  - name: providers
+    type: text
+    optional: true
+    description: >-
+      A valid e commerce website link(eg. www.flipkart.com or http://www.amazon.in)
+      by a ',' seperated values to filter response by required e-commerce providers
+  folder: DropX/LookUp
+  connector: dropx_io
+  kind: http
+  request:
+    method: get
+    path: /products/search
+    query:
+      providers: "{{providers}}"
+      term: "{{term}}"
+- key: get_products_search_v2
+  name: Search for any product using title (get_products_search_v2)
+  description: Returns one unique result from every provider that dropx.io tracks
+  params:
+  - name: term
+    type: text
+    description: search terms giving any title of products that are sold online
+  - name: providers
+    type: text
+    optional: true
+    description: >-
+      A valid e commerce website link(eg. www.flipkart.com or http://www.amazon.in)
+      by a ',' seperated values to filter response by required e-commerce providers
+  folder: DropX/LookUp
+  connector: dropx_io
+  kind: http
+  request:
+    method: get
+    path: /products/search-v2
+    query:
+      providers: "{{providers}}"
+      term: "{{term}}"
+- key: get_products_title_search
+  name: Search for any product using title (get_products_title_search)
+  description: Returns list of product ids
+  params:
+  - name: term
+    type: text
+    description: search terms giving any title of products that are sold online
+  folder: DropX/LookUp
+  connector: dropx_io
+  kind: http
+  request:
+    method: get
+    path: /products/title-search
+    query:
+      term: "{{term}}"
+- key: get_users_usage
+  name: Get API usuage details
+  description: Returns API request consumption details.
+  folder: DropX/Monitor
+  connector: dropx_io
+  kind: http
+  request:
+    method: get
+    path: /users/usage

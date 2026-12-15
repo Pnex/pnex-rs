@@ -1,0 +1,35 @@
+key: amadeus_com_amadeus_flight_check_in_links
+name: amadeus.com:amadeus-flight-check-in-links
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_flight_check_in_links
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: none
+queries:
+- key: get_checkin_urls
+  name: Lists Check-in URLs.
+  params:
+  - name: airline_code
+    type: text
+    description: Airline code following IATA or ICAO standard - e.g. 1X; AF or ESY
+  - name: language
+    type: text
+    optional: true
+    description: >-
+      Check-in page language with one of the following patterns 'languageCode' (e.g.
+      EN) or 'languageCode-IATAcountryCode' (e.g. en-GB).
+  folder: Flight Check-in Links/checkin-links
+  connector: amadeus_com_amadeus_flight_check_in_links
+  kind: http
+  request:
+    method: get
+    path: /reference-data/urls/checkin-links
+    query:
+      airlineCode: "{{airline_code}}"
+      language: "{{language}}"
+  records: /data

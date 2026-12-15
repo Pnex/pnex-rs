@@ -1,0 +1,456 @@
+key: amazonaws_com_mq
+name: amazonaws.com:mq
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_mq
+  kind: rest
+  host: mq.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: describe_broker_engine_types
+  name: DescribeBrokerEngineTypes
+  description: Describe available engine types and versions.
+  params:
+  - name: engine_type
+    type: text
+    optional: true
+    description: Filter response by engine type.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of brokers that Amazon MQ can return per page (20 by
+      default). This value must be an integer from 5 to 100.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token that specifies the next page of results Amazon MQ should return. To
+      request the first page, leave nextToken empty.
+  folder: AmazonMQ
+  connector: amazonaws_com_mq
+  kind: http
+  request:
+    method: get
+    path: /v1/broker-engine-types
+    query:
+      engineType: "{{engine_type}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: describe_broker_instance_options
+  name: DescribeBrokerInstanceOptions
+  description: Describe available broker instance options.
+  params:
+  - name: engine_type
+    type: text
+    optional: true
+    description: Filter response by engine type.
+  - name: host_instance_type
+    type: text
+    optional: true
+    description: Filter response by host instance type.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of brokers that Amazon MQ can return per page (20 by
+      default). This value must be an integer from 5 to 100.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token that specifies the next page of results Amazon MQ should return. To
+      request the first page, leave nextToken empty.
+  - name: storage_type
+    type: text
+    optional: true
+    description: Filter response by storage type.
+  folder: AmazonMQ
+  connector: amazonaws_com_mq
+  kind: http
+  request:
+    method: get
+    path: /v1/broker-instance-options
+    query:
+      engineType: "{{engine_type}}"
+      hostInstanceType: "{{host_instance_type}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      storageType: "{{storage_type}}"
+- key: list_brokers
+  name: ListBrokers
+  description: Returns a list of all brokers.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of brokers that Amazon MQ can return per page (20 by
+      default). This value must be an integer from 5 to 100.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token that specifies the next page of results Amazon MQ should return. To
+      request the first page, leave nextToken empty.
+  - name: max_results_2
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token_2
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AmazonMQ
+  connector: amazonaws_com_mq
+  kind: http
+  request:
+    method: get
+    path: /v1/brokers
+    query:
+      MaxResults: "{{max_results_2}}"
+      NextToken: "{{next_token_2}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_broker
+  name: CreateBroker
+  description: "<p>Creates a broker. Note: This API is asynchronous.</p> <p>To create a broker, you must either use the AmazonMQFullAccess IAM policy or include the following EC2 permissions in your IAM policy.</p> <ul><li><p>ec2:CreateNetworkInterface</p> <p>This permission is required to allow Amazon MQ to create an elastic network interface (ENI) on behalf of your account.</p></li> <li><p>ec2:CreateNetworkInterfacePermission</p> <p>This permission is required to attach the ENI to the broker instance.</p></l…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: autoMinorVersionUpgrade, brokerName, deploymentMode, engineType, engineVersion, hostInstanceType, publiclyAccessible, users. Optional: authenticationStrategy, configuration, creatorRequestId, encryptionOptions, ldapServerMetadata, logs, maintenanceWindowStartTime, securityGroups, storageType, subnetIds, tags."
+  folder: AmazonMQ
+  connector: amazonaws_com_mq
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/brokers
+    body: "{{body}}"
+- key: describe_broker
+  name: DescribeBroker
+  description: Returns information about the specified broker.
+  params:
+  - name: broker_id
+    type: text
+    description: The unique ID that Amazon MQ generates for the broker.
+  folder: AmazonMQ
+  connector: amazonaws_com_mq
+  kind: http
+  request:
+    method: get
+    path: /v1/brokers/{{broker_id}}
+- key: update_broker
+  name: UpdateBroker
+  description: Adds a pending configuration change to a broker.
+  params:
+  - name: broker_id
+    type: text
+    description: The unique ID that Amazon MQ generates for the broker.
+  - name: body
+    type: json
+    description: "JSON body. Optional: authenticationStrategy, autoMinorVersionUpgrade, configuration, engineVersion, hostInstanceType, ldapServerMetadata, logs, maintenanceWindowStartTime, securityGroups."
+  folder: AmazonMQ
+  connector: amazonaws_com_mq
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/brokers/{{broker_id}}
+    body: "{{body}}"
+- key: delete_broker
+  name: DeleteBroker
+  description: "Deletes a broker. Note: This API is asynchronous."
+  params:
+  - name: broker_id
+    type: text
+    description: The unique ID that Amazon MQ generates for the broker.
+  folder: AmazonMQ
+  connector: amazonaws_com_mq
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/brokers/{{broker_id}}
+- key: reboot_broker
+  name: RebootBroker
+  description: "Reboots a broker. Note: This API is asynchronous."
+  params:
+  - name: broker_id
+    type: text
+    description: The unique ID that Amazon MQ generates for the broker.
+  folder: AmazonMQ
+  connector: amazonaws_com_mq
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/brokers/{{broker_id}}/reboot
+- key: list_users
+  name: ListUsers
+  description: Returns a list of all ActiveMQ users.
+  params:
+  - name: broker_id
+    type: text
+    description: The unique ID that Amazon MQ generates for the broker.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of brokers that Amazon MQ can return per page (20 by
+      default). This value must be an integer from 5 to 100.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token that specifies the next page of results Amazon MQ should return. To
+      request the first page, leave nextToken empty.
+  folder: AmazonMQ
+  connector: amazonaws_com_mq
+  kind: http
+  request:
+    method: get
+    path: /v1/brokers/{{broker_id}}/users
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: describe_user
+  name: DescribeUser
+  description: Returns information about an ActiveMQ user.
+  params:
+  - name: broker_id
+    type: text
+    description: The unique ID that Amazon MQ generates for the broker.
+  - name: username
+    type: text
+    description: >-
+      The username of the ActiveMQ user. This value can contain only alphanumeric
+      characters, dashes, periods, underscores, and tildes (- . _ ~). This value must be
+      2-100 characters long.
+  folder: AmazonMQ
+  connector: amazonaws_com_mq
+  kind: http
+  request:
+    method: get
+    path: /v1/brokers/{{broker_id}}/users/{{username}}
+- key: create_user
+  name: CreateUser
+  description: Creates an ActiveMQ user.
+  params:
+  - name: broker_id
+    type: text
+    description: The unique ID that Amazon MQ generates for the broker.
+  - name: username
+    type: text
+    description: >-
+      The username of the ActiveMQ user. This value can contain only alphanumeric
+      characters, dashes, periods, underscores, and tildes (- . _ ~). This value must be
+      2-100 characters long.
+  - name: body
+    type: json
+    description: "JSON body. Required: password. Optional: consoleAccess, groups."
+  folder: AmazonMQ
+  connector: amazonaws_com_mq
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/brokers/{{broker_id}}/users/{{username}}
+    body: "{{body}}"
+- key: update_user
+  name: UpdateUser
+  description: Updates the information for an ActiveMQ user.
+  params:
+  - name: broker_id
+    type: text
+    description: The unique ID that Amazon MQ generates for the broker.
+  - name: username
+    type: text
+    description: >-
+      The username of the ActiveMQ user. This value can contain only alphanumeric
+      characters, dashes, periods, underscores, and tildes (- . _ ~). This value must be
+      2-100 characters long.
+  - name: body
+    type: json
+    description: "JSON body. Optional: consoleAccess, groups, password."
+  folder: AmazonMQ
+  connector: amazonaws_com_mq
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/brokers/{{broker_id}}/users/{{username}}
+    body: "{{body}}"
+- key: delete_user
+  name: DeleteUser
+  description: Deletes an ActiveMQ user.
+  params:
+  - name: broker_id
+    type: text
+    description: The unique ID that Amazon MQ generates for the broker.
+  - name: username
+    type: text
+    description: >-
+      The username of the ActiveMQ user. This value can contain only alphanumeric
+      characters, dashes, periods, underscores, and tildes (- . _ ~). This value must be
+      2-100 characters long.
+  folder: AmazonMQ
+  connector: amazonaws_com_mq
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/brokers/{{broker_id}}/users/{{username}}
+- key: list_configurations
+  name: ListConfigurations
+  description: Returns a list of all configurations.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of brokers that Amazon MQ can return per page (20 by
+      default). This value must be an integer from 5 to 100.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token that specifies the next page of results Amazon MQ should return. To
+      request the first page, leave nextToken empty.
+  folder: AmazonMQ
+  connector: amazonaws_com_mq
+  kind: http
+  request:
+    method: get
+    path: /v1/configurations
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_configuration
+  name: CreateConfiguration
+  description: >-
+    Creates a new configuration for the specified configuration name. Amazon MQ
+    uses the default configuration (the engine type and version).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: engineType, engineVersion, name. Optional: authenticationStrategy, tags."
+  folder: AmazonMQ
+  connector: amazonaws_com_mq
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/configurations
+    body: "{{body}}"
+- key: describe_configuration
+  name: DescribeConfiguration
+  description: Returns information about the specified configuration.
+  params:
+  - name: configuration_id
+    type: text
+    description: The unique ID that Amazon MQ generates for the configuration.
+  folder: AmazonMQ
+  connector: amazonaws_com_mq
+  kind: http
+  request:
+    method: get
+    path: /v1/configurations/{{configuration_id}}
+- key: update_configuration
+  name: UpdateConfiguration
+  description: Updates the specified configuration.
+  params:
+  - name: configuration_id
+    type: text
+    description: The unique ID that Amazon MQ generates for the configuration.
+  - name: body
+    type: json
+    description: "JSON body. Required: data. Optional: description."
+  folder: AmazonMQ
+  connector: amazonaws_com_mq
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/configurations/{{configuration_id}}
+    body: "{{body}}"
+- key: list_configuration_revisions
+  name: ListConfigurationRevisions
+  description: Returns a list of all revisions for the specified configuration.
+  params:
+  - name: configuration_id
+    type: text
+    description: The unique ID that Amazon MQ generates for the configuration.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      The maximum number of brokers that Amazon MQ can return per page (20 by
+      default). This value must be an integer from 5 to 100.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token that specifies the next page of results Amazon MQ should return. To
+      request the first page, leave nextToken empty.
+  folder: AmazonMQ
+  connector: amazonaws_com_mq
+  kind: http
+  request:
+    method: get
+    path: /v1/configurations/{{configuration_id}}/revisions
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: describe_configuration_revision
+  name: DescribeConfigurationRevision
+  description: Returns the specified configuration revision for the specified configuration.
+  params:
+  - name: configuration_id
+    type: text
+    description: The unique ID that Amazon MQ generates for the configuration.
+  - name: configuration_revision
+    type: text
+    description: The revision of the configuration.
+  folder: AmazonMQ
+  connector: amazonaws_com_mq
+  kind: http
+  request:
+    method: get
+    path: /v1/configurations/{{configuration_id}}/revisions/{{configuration_revision}}
+- key: list_tags
+  name: ListTags
+  description: Lists tags for a resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource tag.
+  folder: AmazonMQ
+  connector: amazonaws_com_mq
+  kind: http
+  request:
+    method: get
+    path: /v1/tags/{{resource_arn}}
+- key: create_tags
+  name: CreateTags
+  description: Add a tag to a resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource tag.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  folder: AmazonMQ
+  connector: amazonaws_com_mq
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/tags/{{resource_arn}}
+    body: "{{body}}"

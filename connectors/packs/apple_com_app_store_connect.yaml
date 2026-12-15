@@ -1,0 +1,6133 @@
+key: apple_com_app_store_connect
+name: apple.com:app-store-connect
+version: "0.1.0"
+connectors:
+- name: apple_com_app_store_connect
+  kind: rest
+  host: api.appstoreconnect.apple.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: age_rating_declarations_update_instance
+  name: ageRatingDeclarations-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/AgeRatingDeclarations
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/ageRatingDeclarations/{{id}}
+    body:
+      data: "{{data}}"
+- key: app_categories_get_collection
+  name: appCategories-get_collection
+  params:
+  - name: filter_platforms
+    type: text
+    optional: true
+    description: filter by attribute 'platforms'
+  - name: exists_parent
+    type: text
+    optional: true
+    description: filter by existence or non-existence of related 'parent'
+  - name: fields_app_categories
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appCategories
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: limit_subcategories
+    type: integer
+    optional: true
+    description: maximum number of related subcategories returned (when they are included)
+  folder: App Store Connect API/AppCategories
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appCategories
+    query:
+      "exists[parent]": "{{exists_parent}}"
+      "fields[appCategories]": "{{fields_app_categories}}"
+      "filter[platforms]": "{{filter_platforms}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+      "limit[subcategories]": "{{limit_subcategories}}"
+  records: /data
+- key: app_categories_get_instance
+  name: appCategories-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_categories
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appCategories
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: limit_subcategories
+    type: integer
+    optional: true
+    description: maximum number of related subcategories returned (when they are included)
+  folder: App Store Connect API/AppCategories
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appCategories/{{id}}
+    query:
+      "fields[appCategories]": "{{fields_app_categories}}"
+      include: "{{include}}"
+      "limit[subcategories]": "{{limit_subcategories}}"
+- key: app_categories_parent_get_to_one_related
+  name: appCategories-parent-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_categories
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appCategories
+  folder: App Store Connect API/AppCategories
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appCategories/{{id}}/parent
+    query:
+      "fields[appCategories]": "{{fields_app_categories}}"
+  records: /included
+- key: app_categories_subcategories_get_to_many_related
+  name: appCategories-subcategories-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_categories
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appCategories
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/AppCategories
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appCategories/{{id}}/subcategories
+    query:
+      "fields[appCategories]": "{{fields_app_categories}}"
+      limit: "{{limit}}"
+  records: /data
+- key: app_encryption_declarations_get_collection
+  name: appEncryptionDeclarations-get_collection
+  params:
+  - name: filter_platform
+    type: text
+    optional: true
+    description: filter by attribute 'platform'
+  - name: filter_app
+    type: text
+    optional: true
+    description: filter by id(s) of related 'app'
+  - name: filter_builds
+    type: text
+    optional: true
+    description: filter by id(s) of related 'builds'
+  - name: fields_app_encryption_declarations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appEncryptionDeclarations
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  folder: App Store Connect API/AppEncryptionDeclarations
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appEncryptionDeclarations
+    query:
+      "fields[appEncryptionDeclarations]": "{{fields_app_encryption_declarations}}"
+      "fields[apps]": "{{fields_apps}}"
+      "filter[app]": "{{filter_app}}"
+      "filter[builds]": "{{filter_builds}}"
+      "filter[platform]": "{{filter_platform}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+  records: /data
+- key: app_encryption_declarations_get_instance
+  name: appEncryptionDeclarations-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_encryption_declarations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appEncryptionDeclarations
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  folder: App Store Connect API/AppEncryptionDeclarations
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appEncryptionDeclarations/{{id}}
+    query:
+      "fields[appEncryptionDeclarations]": "{{fields_app_encryption_declarations}}"
+      "fields[apps]": "{{fields_apps}}"
+      include: "{{include}}"
+- key: app_encryption_declarations_app_get_to_one_related
+  name: appEncryptionDeclarations-app-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  folder: App Store Connect API/AppEncryptionDeclarations
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appEncryptionDeclarations/{{id}}/app
+    query:
+      "fields[apps]": "{{fields_apps}}"
+  records: /included
+- key: app_encryption_declarations_builds_create_to_many_relationship
+  name: appEncryptionDeclarations-builds-create_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/AppEncryptionDeclarations
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/appEncryptionDeclarations/{{id}}/relationships/builds
+    body:
+      data: "{{data}}"
+- key: app_info_localizations_create_instance
+  name: appInfoLocalizations-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/AppInfoLocalizations
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/appInfoLocalizations
+    body:
+      data: "{{data}}"
+- key: app_info_localizations_get_instance
+  name: appInfoLocalizations-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_info_localizations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appInfoLocalizations
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  folder: App Store Connect API/AppInfoLocalizations
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appInfoLocalizations/{{id}}
+    query:
+      "fields[appInfoLocalizations]": "{{fields_app_info_localizations}}"
+      include: "{{include}}"
+- key: app_info_localizations_update_instance
+  name: appInfoLocalizations-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/AppInfoLocalizations
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/appInfoLocalizations/{{id}}
+    body:
+      data: "{{data}}"
+- key: app_info_localizations_delete_instance
+  name: appInfoLocalizations-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/AppInfoLocalizations
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/appInfoLocalizations/{{id}}
+- key: app_infos_get_instance
+  name: appInfos-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_infos
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appInfos
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_age_rating_declarations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type ageRatingDeclarations
+  - name: fields_app_categories
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appCategories
+  - name: fields_app_info_localizations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appInfoLocalizations
+  - name: limit_app_info_localizations
+    type: integer
+    optional: true
+    description: maximum number of related appInfoLocalizations returned (when they are included)
+  folder: App Store Connect API/AppInfos
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appInfos/{{id}}
+    query:
+      "fields[ageRatingDeclarations]": "{{fields_age_rating_declarations}}"
+      "fields[appCategories]": "{{fields_app_categories}}"
+      "fields[appInfoLocalizations]": "{{fields_app_info_localizations}}"
+      "fields[appInfos]": "{{fields_app_infos}}"
+      include: "{{include}}"
+      "limit[appInfoLocalizations]": "{{limit_app_info_localizations}}"
+- key: app_infos_update_instance
+  name: appInfos-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/AppInfos
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/appInfos/{{id}}
+    body:
+      data: "{{data}}"
+- key: app_infos_age_rating_declaration_get_to_one_related
+  name: appInfos-ageRatingDeclaration-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_age_rating_declarations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type ageRatingDeclarations
+  folder: App Store Connect API/AppInfos
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appInfos/{{id}}/ageRatingDeclaration
+    query:
+      "fields[ageRatingDeclarations]": "{{fields_age_rating_declarations}}"
+- key: app_infos_app_info_localizations_get_to_many_related
+  name: appInfos-appInfoLocalizations-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: filter_locale
+    type: text
+    optional: true
+    description: filter by attribute 'locale'
+  - name: fields_app_infos
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appInfos
+  - name: fields_app_info_localizations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appInfoLocalizations
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  folder: App Store Connect API/AppInfos
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appInfos/{{id}}/appInfoLocalizations
+    query:
+      "fields[appInfoLocalizations]": "{{fields_app_info_localizations}}"
+      "fields[appInfos]": "{{fields_app_infos}}"
+      "filter[locale]": "{{filter_locale}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+  records: /data
+- key: app_infos_primary_category_get_to_one_related
+  name: appInfos-primaryCategory-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_categories
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appCategories
+  folder: App Store Connect API/AppInfos
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appInfos/{{id}}/primaryCategory
+    query:
+      "fields[appCategories]": "{{fields_app_categories}}"
+  records: /included
+- key: app_infos_primary_subcategory_one_get_to_one_related
+  name: appInfos-primarySubcategoryOne-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_categories
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appCategories
+  folder: App Store Connect API/AppInfos
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appInfos/{{id}}/primarySubcategoryOne
+    query:
+      "fields[appCategories]": "{{fields_app_categories}}"
+  records: /included
+- key: app_infos_primary_subcategory_two_get_to_one_related
+  name: appInfos-primarySubcategoryTwo-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_categories
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appCategories
+  folder: App Store Connect API/AppInfos
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appInfos/{{id}}/primarySubcategoryTwo
+    query:
+      "fields[appCategories]": "{{fields_app_categories}}"
+  records: /included
+- key: app_infos_secondary_category_get_to_one_related
+  name: appInfos-secondaryCategory-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_categories
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appCategories
+  folder: App Store Connect API/AppInfos
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appInfos/{{id}}/secondaryCategory
+    query:
+      "fields[appCategories]": "{{fields_app_categories}}"
+  records: /included
+- key: app_infos_secondary_subcategory_one_get_to_one_related
+  name: appInfos-secondarySubcategoryOne-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_categories
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appCategories
+  folder: App Store Connect API/AppInfos
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appInfos/{{id}}/secondarySubcategoryOne
+    query:
+      "fields[appCategories]": "{{fields_app_categories}}"
+  records: /included
+- key: app_infos_secondary_subcategory_two_get_to_one_related
+  name: appInfos-secondarySubcategoryTwo-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_categories
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appCategories
+  folder: App Store Connect API/AppInfos
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appInfos/{{id}}/secondarySubcategoryTwo
+    query:
+      "fields[appCategories]": "{{fields_app_categories}}"
+  records: /included
+- key: app_pre_orders_create_instance
+  name: appPreOrders-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/AppPreOrders
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/appPreOrders
+    body:
+      data: "{{data}}"
+- key: app_pre_orders_get_instance
+  name: appPreOrders-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_pre_orders
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appPreOrders
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  folder: App Store Connect API/AppPreOrders
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appPreOrders/{{id}}
+    query:
+      "fields[appPreOrders]": "{{fields_app_pre_orders}}"
+      include: "{{include}}"
+- key: app_pre_orders_update_instance
+  name: appPreOrders-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/AppPreOrders
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/appPreOrders/{{id}}
+    body:
+      data: "{{data}}"
+- key: app_pre_orders_delete_instance
+  name: appPreOrders-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/AppPreOrders
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/appPreOrders/{{id}}
+- key: app_preview_sets_create_instance
+  name: appPreviewSets-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/AppPreviewSets
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/appPreviewSets
+    body:
+      data: "{{data}}"
+- key: app_preview_sets_get_instance
+  name: appPreviewSets-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_preview_sets
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appPreviewSets
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_app_previews
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appPreviews
+  - name: limit_app_previews
+    type: integer
+    optional: true
+    description: maximum number of related appPreviews returned (when they are included)
+  folder: App Store Connect API/AppPreviewSets
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appPreviewSets/{{id}}
+    query:
+      "fields[appPreviewSets]": "{{fields_app_preview_sets}}"
+      "fields[appPreviews]": "{{fields_app_previews}}"
+      include: "{{include}}"
+      "limit[appPreviews]": "{{limit_app_previews}}"
+- key: app_preview_sets_delete_instance
+  name: appPreviewSets-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/AppPreviewSets
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/appPreviewSets/{{id}}
+- key: app_preview_sets_app_previews_get_to_many_related
+  name: appPreviewSets-appPreviews-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_previews
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appPreviews
+  - name: fields_app_preview_sets
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appPreviewSets
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  folder: App Store Connect API/AppPreviewSets
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appPreviewSets/{{id}}/appPreviews
+    query:
+      "fields[appPreviewSets]": "{{fields_app_preview_sets}}"
+      "fields[appPreviews]": "{{fields_app_previews}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+  records: /data
+- key: app_preview_sets_app_previews_get_to_many_relationship
+  name: appPreviewSets-appPreviews-get_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/AppPreviewSets
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appPreviewSets/{{id}}/relationships/appPreviews
+    query:
+      limit: "{{limit}}"
+  records: /data
+- key: app_preview_sets_app_previews_replace_to_many_relationship
+  name: appPreviewSets-appPreviews-replace_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/AppPreviewSets
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/appPreviewSets/{{id}}/relationships/appPreviews
+    body:
+      data: "{{data}}"
+- key: app_previews_create_instance
+  name: appPreviews-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/AppPreviews
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/appPreviews
+    body:
+      data: "{{data}}"
+- key: app_previews_get_instance
+  name: appPreviews-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_previews
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appPreviews
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  folder: App Store Connect API/AppPreviews
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appPreviews/{{id}}
+    query:
+      "fields[appPreviews]": "{{fields_app_previews}}"
+      include: "{{include}}"
+- key: app_previews_update_instance
+  name: appPreviews-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/AppPreviews
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/appPreviews/{{id}}
+    body:
+      data: "{{data}}"
+- key: app_previews_delete_instance
+  name: appPreviews-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/AppPreviews
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/appPreviews/{{id}}
+- key: app_price_points_get_collection
+  name: appPricePoints-get_collection
+  params:
+  - name: filter_price_tier
+    type: text
+    optional: true
+    description: filter by id(s) of related 'priceTier'
+  - name: filter_territory
+    type: text
+    optional: true
+    description: filter by id(s) of related 'territory'
+  - name: fields_app_price_points
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appPricePoints
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_territories
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type territories
+  folder: App Store Connect API/AppPricePoints
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appPricePoints
+    query:
+      "fields[appPricePoints]": "{{fields_app_price_points}}"
+      "fields[territories]": "{{fields_territories}}"
+      "filter[priceTier]": "{{filter_price_tier}}"
+      "filter[territory]": "{{filter_territory}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+  records: /data
+- key: app_price_points_get_instance
+  name: appPricePoints-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_price_points
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appPricePoints
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_territories
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type territories
+  folder: App Store Connect API/AppPricePoints
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appPricePoints/{{id}}
+    query:
+      "fields[appPricePoints]": "{{fields_app_price_points}}"
+      "fields[territories]": "{{fields_territories}}"
+      include: "{{include}}"
+- key: app_price_points_territory_get_to_one_related
+  name: appPricePoints-territory-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_territories
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type territories
+  folder: App Store Connect API/AppPricePoints
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appPricePoints/{{id}}/territory
+    query:
+      "fields[territories]": "{{fields_territories}}"
+- key: app_price_tiers_get_collection
+  name: appPriceTiers-get_collection
+  params:
+  - name: filter_id
+    type: text
+    optional: true
+    description: filter by id(s)
+  - name: fields_app_price_tiers
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appPriceTiers
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_app_price_points
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appPricePoints
+  - name: limit_price_points
+    type: integer
+    optional: true
+    description: maximum number of related pricePoints returned (when they are included)
+  folder: App Store Connect API/AppPriceTiers
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appPriceTiers
+    query:
+      "fields[appPricePoints]": "{{fields_app_price_points}}"
+      "fields[appPriceTiers]": "{{fields_app_price_tiers}}"
+      "filter[id]": "{{filter_id}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+      "limit[pricePoints]": "{{limit_price_points}}"
+  records: /data
+- key: app_price_tiers_get_instance
+  name: appPriceTiers-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_price_tiers
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appPriceTiers
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_app_price_points
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appPricePoints
+  - name: limit_price_points
+    type: integer
+    optional: true
+    description: maximum number of related pricePoints returned (when they are included)
+  folder: App Store Connect API/AppPriceTiers
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appPriceTiers/{{id}}
+    query:
+      "fields[appPricePoints]": "{{fields_app_price_points}}"
+      "fields[appPriceTiers]": "{{fields_app_price_tiers}}"
+      include: "{{include}}"
+      "limit[pricePoints]": "{{limit_price_points}}"
+- key: app_price_tiers_price_points_get_to_many_related
+  name: appPriceTiers-pricePoints-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_price_points
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appPricePoints
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/AppPriceTiers
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appPriceTiers/{{id}}/pricePoints
+    query:
+      "fields[appPricePoints]": "{{fields_app_price_points}}"
+      limit: "{{limit}}"
+  records: /data
+- key: app_prices_get_instance
+  name: appPrices-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_prices
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appPrices
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  folder: App Store Connect API/AppPrices
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appPrices/{{id}}
+    query:
+      "fields[appPrices]": "{{fields_app_prices}}"
+      include: "{{include}}"
+- key: app_screenshot_sets_create_instance
+  name: appScreenshotSets-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/AppScreenshotSets
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/appScreenshotSets
+    body:
+      data: "{{data}}"
+- key: app_screenshot_sets_get_instance
+  name: appScreenshotSets-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_screenshot_sets
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appScreenshotSets
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_app_screenshots
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appScreenshots
+  - name: limit_app_screenshots
+    type: integer
+    optional: true
+    description: maximum number of related appScreenshots returned (when they are included)
+  folder: App Store Connect API/AppScreenshotSets
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appScreenshotSets/{{id}}
+    query:
+      "fields[appScreenshotSets]": "{{fields_app_screenshot_sets}}"
+      "fields[appScreenshots]": "{{fields_app_screenshots}}"
+      include: "{{include}}"
+      "limit[appScreenshots]": "{{limit_app_screenshots}}"
+- key: app_screenshot_sets_delete_instance
+  name: appScreenshotSets-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/AppScreenshotSets
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/appScreenshotSets/{{id}}
+- key: app_screenshot_sets_app_screenshots_get_to_many_related
+  name: appScreenshotSets-appScreenshots-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_screenshot_sets
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appScreenshotSets
+  - name: fields_app_screenshots
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appScreenshots
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  folder: App Store Connect API/AppScreenshotSets
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appScreenshotSets/{{id}}/appScreenshots
+    query:
+      "fields[appScreenshotSets]": "{{fields_app_screenshot_sets}}"
+      "fields[appScreenshots]": "{{fields_app_screenshots}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+  records: /data
+- key: app_screenshot_sets_app_screenshots_get_to_many_relationship
+  name: appScreenshotSets-appScreenshots-get_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/AppScreenshotSets
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appScreenshotSets/{{id}}/relationships/appScreenshots
+    query:
+      limit: "{{limit}}"
+  records: /data
+- key: app_screenshot_sets_app_screenshots_replace_to_many_relationship
+  name: appScreenshotSets-appScreenshots-replace_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/AppScreenshotSets
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/appScreenshotSets/{{id}}/relationships/appScreenshots
+    body:
+      data: "{{data}}"
+- key: app_screenshots_create_instance
+  name: appScreenshots-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/AppScreenshots
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/appScreenshots
+    body:
+      data: "{{data}}"
+- key: app_screenshots_get_instance
+  name: appScreenshots-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_screenshots
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appScreenshots
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  folder: App Store Connect API/AppScreenshots
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appScreenshots/{{id}}
+    query:
+      "fields[appScreenshots]": "{{fields_app_screenshots}}"
+      include: "{{include}}"
+- key: app_screenshots_update_instance
+  name: appScreenshots-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/AppScreenshots
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/appScreenshots/{{id}}
+    body:
+      data: "{{data}}"
+- key: app_screenshots_delete_instance
+  name: appScreenshots-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/AppScreenshots
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/appScreenshots/{{id}}
+- key: app_store_review_attachments_create_instance
+  name: appStoreReviewAttachments-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/AppStoreReviewAttachments
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/appStoreReviewAttachments
+    body:
+      data: "{{data}}"
+- key: app_store_review_attachments_get_instance
+  name: appStoreReviewAttachments-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_store_review_attachments
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appStoreReviewAttachments
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  folder: App Store Connect API/AppStoreReviewAttachments
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appStoreReviewAttachments/{{id}}
+    query:
+      "fields[appStoreReviewAttachments]": "{{fields_app_store_review_attachments}}"
+      include: "{{include}}"
+- key: app_store_review_attachments_update_instance
+  name: appStoreReviewAttachments-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/AppStoreReviewAttachments
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/appStoreReviewAttachments/{{id}}
+    body:
+      data: "{{data}}"
+- key: app_store_review_attachments_delete_instance
+  name: appStoreReviewAttachments-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/AppStoreReviewAttachments
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/appStoreReviewAttachments/{{id}}
+- key: app_store_review_details_create_instance
+  name: appStoreReviewDetails-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/AppStoreReviewDetails
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/appStoreReviewDetails
+    body:
+      data: "{{data}}"
+- key: app_store_review_details_get_instance
+  name: appStoreReviewDetails-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_store_review_details
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appStoreReviewDetails
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_app_store_review_attachments
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appStoreReviewAttachments
+  - name: limit_app_store_review_attachments
+    type: integer
+    optional: true
+    description: >-
+      maximum number of related appStoreReviewAttachments returned (when they are
+      included)
+  folder: App Store Connect API/AppStoreReviewDetails
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appStoreReviewDetails/{{id}}
+    query:
+      "fields[appStoreReviewAttachments]": "{{fields_app_store_review_attachments}}"
+      "fields[appStoreReviewDetails]": "{{fields_app_store_review_details}}"
+      include: "{{include}}"
+      "limit[appStoreReviewAttachments]": "{{limit_app_store_review_attachments}}"
+- key: app_store_review_details_update_instance
+  name: appStoreReviewDetails-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/AppStoreReviewDetails
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/appStoreReviewDetails/{{id}}
+    body:
+      data: "{{data}}"
+- key: app_store_review_details_app_store_review_attachments_get_to_man
+  name: appStoreReviewDetails-appStoreReviewAttachments-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_store_review_details
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appStoreReviewDetails
+  - name: fields_app_store_review_attachments
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appStoreReviewAttachments
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  folder: App Store Connect API/AppStoreReviewDetails
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appStoreReviewDetails/{{id}}/appStoreReviewAttachments
+    query:
+      "fields[appStoreReviewAttachments]": "{{fields_app_store_review_attachments}}"
+      "fields[appStoreReviewDetails]": "{{fields_app_store_review_details}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+  records: /data
+- key: app_store_version_localizations_create_instance
+  name: appStoreVersionLocalizations-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/AppStoreVersionLocalizations
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/appStoreVersionLocalizations
+    body:
+      data: "{{data}}"
+- key: app_store_version_localizations_get_instance
+  name: appStoreVersionLocalizations-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_store_version_localizations
+    type: text
+    optional: true
+    description: >-
+      the fields to include for returned resources of type
+      appStoreVersionLocalizations
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_app_screenshot_sets
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appScreenshotSets
+  - name: fields_app_preview_sets
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appPreviewSets
+  - name: limit_app_preview_sets
+    type: integer
+    optional: true
+    description: maximum number of related appPreviewSets returned (when they are included)
+  - name: limit_app_screenshot_sets
+    type: integer
+    optional: true
+    description: maximum number of related appScreenshotSets returned (when they are included)
+  folder: App Store Connect API/AppStoreVersionLocalizations
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appStoreVersionLocalizations/{{id}}
+    query:
+      "fields[appPreviewSets]": "{{fields_app_preview_sets}}"
+      "fields[appScreenshotSets]": "{{fields_app_screenshot_sets}}"
+      "fields[appStoreVersionLocalizations]": "{{fields_app_store_version_localizations}}"
+      include: "{{include}}"
+      "limit[appPreviewSets]": "{{limit_app_preview_sets}}"
+      "limit[appScreenshotSets]": "{{limit_app_screenshot_sets}}"
+- key: app_store_version_localizations_update_instance
+  name: appStoreVersionLocalizations-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/AppStoreVersionLocalizations
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/appStoreVersionLocalizations/{{id}}
+    body:
+      data: "{{data}}"
+- key: app_store_version_localizations_delete_instance
+  name: appStoreVersionLocalizations-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/AppStoreVersionLocalizations
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/appStoreVersionLocalizations/{{id}}
+- key: app_store_version_localizations_app_preview_sets_get_to_many_rel
+  name: appStoreVersionLocalizations-appPreviewSets-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: filter_preview_type
+    type: text
+    optional: true
+    description: filter by attribute 'previewType'
+  - name: fields_app_store_version_localizations
+    type: text
+    optional: true
+    description: >-
+      the fields to include for returned resources of type
+      appStoreVersionLocalizations
+  - name: fields_app_previews
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appPreviews
+  - name: fields_app_preview_sets
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appPreviewSets
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  folder: App Store Connect API/AppStoreVersionLocalizations
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appStoreVersionLocalizations/{{id}}/appPreviewSets
+    query:
+      "fields[appPreviewSets]": "{{fields_app_preview_sets}}"
+      "fields[appPreviews]": "{{fields_app_previews}}"
+      "fields[appStoreVersionLocalizations]": "{{fields_app_store_version_localizations}}"
+      "filter[previewType]": "{{filter_preview_type}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+  records: /data
+- key: app_store_version_localizations_app_screenshot_sets_get_to_many_
+  name: appStoreVersionLocalizations-appScreenshotSets-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: filter_screenshot_display_type
+    type: text
+    optional: true
+    description: filter by attribute 'screenshotDisplayType'
+  - name: fields_app_store_version_localizations
+    type: text
+    optional: true
+    description: >-
+      the fields to include for returned resources of type
+      appStoreVersionLocalizations
+  - name: fields_app_screenshot_sets
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appScreenshotSets
+  - name: fields_app_screenshots
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appScreenshots
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  folder: App Store Connect API/AppStoreVersionLocalizations
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appStoreVersionLocalizations/{{id}}/appScreenshotSets
+    query:
+      "fields[appScreenshotSets]": "{{fields_app_screenshot_sets}}"
+      "fields[appScreenshots]": "{{fields_app_screenshots}}"
+      "fields[appStoreVersionLocalizations]": "{{fields_app_store_version_localizations}}"
+      "filter[screenshotDisplayType]": "{{filter_screenshot_display_type}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+  records: /data
+- key: app_store_version_phased_releases_create_instance
+  name: appStoreVersionPhasedReleases-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/AppStoreVersionPhasedReleases
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/appStoreVersionPhasedReleases
+    body:
+      data: "{{data}}"
+- key: app_store_version_phased_releases_update_instance
+  name: appStoreVersionPhasedReleases-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/AppStoreVersionPhasedReleases
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/appStoreVersionPhasedReleases/{{id}}
+    body:
+      data: "{{data}}"
+- key: app_store_version_phased_releases_delete_instance
+  name: appStoreVersionPhasedReleases-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/AppStoreVersionPhasedReleases
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/appStoreVersionPhasedReleases/{{id}}
+- key: app_store_version_submissions_create_instance
+  name: appStoreVersionSubmissions-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/AppStoreVersionSubmissions
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/appStoreVersionSubmissions
+    body:
+      data: "{{data}}"
+- key: app_store_version_submissions_delete_instance
+  name: appStoreVersionSubmissions-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/AppStoreVersionSubmissions
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/appStoreVersionSubmissions/{{id}}
+- key: app_store_versions_create_instance
+  name: appStoreVersions-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/AppStoreVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/appStoreVersions
+    body:
+      data: "{{data}}"
+- key: app_store_versions_get_instance
+  name: appStoreVersions-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_store_versions
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appStoreVersions
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_app_store_version_localizations
+    type: text
+    optional: true
+    description: >-
+      the fields to include for returned resources of type
+      appStoreVersionLocalizations
+  - name: fields_idfa_declarations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type idfaDeclarations
+  - name: fields_routing_app_coverages
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type routingAppCoverages
+  - name: fields_app_store_version_phased_releases
+    type: text
+    optional: true
+    description: >-
+      the fields to include for returned resources of type
+      appStoreVersionPhasedReleases
+  - name: fields_age_rating_declarations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type ageRatingDeclarations
+  - name: fields_app_store_review_details
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appStoreReviewDetails
+  - name: fields_builds
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type builds
+  - name: fields_app_store_version_submissions
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appStoreVersionSubmissions
+  - name: limit_app_store_version_localizations
+    type: integer
+    optional: true
+    description: >-
+      maximum number of related appStoreVersionLocalizations returned (when they are
+      included)
+  folder: App Store Connect API/AppStoreVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appStoreVersions/{{id}}
+    query:
+      "fields[ageRatingDeclarations]": "{{fields_age_rating_declarations}}"
+      "fields[appStoreReviewDetails]": "{{fields_app_store_review_details}}"
+      "fields[appStoreVersionLocalizations]": "{{fields_app_store_version_localizations}}"
+      "fields[appStoreVersionPhasedReleases]": "{{fields_app_store_version_phased_releases}}"
+      "fields[appStoreVersionSubmissions]": "{{fields_app_store_version_submissions}}"
+      "fields[appStoreVersions]": "{{fields_app_store_versions}}"
+      "fields[builds]": "{{fields_builds}}"
+      "fields[idfaDeclarations]": "{{fields_idfa_declarations}}"
+      "fields[routingAppCoverages]": "{{fields_routing_app_coverages}}"
+      include: "{{include}}"
+      "limit[appStoreVersionLocalizations]": "{{limit_app_store_version_localizations}}"
+- key: app_store_versions_update_instance
+  name: appStoreVersions-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/AppStoreVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/appStoreVersions/{{id}}
+    body:
+      data: "{{data}}"
+- key: app_store_versions_delete_instance
+  name: appStoreVersions-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/AppStoreVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/appStoreVersions/{{id}}
+- key: app_store_versions_age_rating_declaration_get_to_one_related
+  name: appStoreVersions-ageRatingDeclaration-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_age_rating_declarations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type ageRatingDeclarations
+  folder: App Store Connect API/AppStoreVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appStoreVersions/{{id}}/ageRatingDeclaration
+    query:
+      "fields[ageRatingDeclarations]": "{{fields_age_rating_declarations}}"
+- key: app_store_versions_app_store_review_detail_get_to_one_related
+  name: appStoreVersions-appStoreReviewDetail-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_store_review_details
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appStoreReviewDetails
+  - name: fields_app_store_versions
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appStoreVersions
+  - name: fields_app_store_review_attachments
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appStoreReviewAttachments
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  folder: App Store Connect API/AppStoreVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appStoreVersions/{{id}}/appStoreReviewDetail
+    query:
+      "fields[appStoreReviewAttachments]": "{{fields_app_store_review_attachments}}"
+      "fields[appStoreReviewDetails]": "{{fields_app_store_review_details}}"
+      "fields[appStoreVersions]": "{{fields_app_store_versions}}"
+      include: "{{include}}"
+  records: /included
+- key: app_store_versions_app_store_version_localizations_get_to_many_r
+  name: appStoreVersions-appStoreVersionLocalizations-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_store_version_localizations
+    type: text
+    optional: true
+    description: >-
+      the fields to include for returned resources of type
+      appStoreVersionLocalizations
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/AppStoreVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appStoreVersions/{{id}}/appStoreVersionLocalizations
+    query:
+      "fields[appStoreVersionLocalizations]": "{{fields_app_store_version_localizations}}"
+      limit: "{{limit}}"
+  records: /data
+- key: app_store_versions_app_store_version_phased_release_get_to_one_r
+  name: appStoreVersions-appStoreVersionPhasedRelease-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_store_version_phased_releases
+    type: text
+    optional: true
+    description: >-
+      the fields to include for returned resources of type
+      appStoreVersionPhasedReleases
+  folder: App Store Connect API/AppStoreVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appStoreVersions/{{id}}/appStoreVersionPhasedRelease
+    query:
+      "fields[appStoreVersionPhasedReleases]": "{{fields_app_store_version_phased_releases}}"
+- key: app_store_versions_app_store_version_submission_get_to_one_relat
+  name: appStoreVersions-appStoreVersionSubmission-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_store_versions
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appStoreVersions
+  - name: fields_app_store_version_submissions
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appStoreVersionSubmissions
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  folder: App Store Connect API/AppStoreVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appStoreVersions/{{id}}/appStoreVersionSubmission
+    query:
+      "fields[appStoreVersionSubmissions]": "{{fields_app_store_version_submissions}}"
+      "fields[appStoreVersions]": "{{fields_app_store_versions}}"
+      include: "{{include}}"
+- key: app_store_versions_build_get_to_one_related
+  name: appStoreVersions-build-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_builds
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type builds
+  folder: App Store Connect API/AppStoreVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appStoreVersions/{{id}}/build
+    query:
+      "fields[builds]": "{{fields_builds}}"
+  records: /included
+- key: app_store_versions_idfa_declaration_get_to_one_related
+  name: appStoreVersions-idfaDeclaration-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_idfa_declarations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type idfaDeclarations
+  folder: App Store Connect API/AppStoreVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appStoreVersions/{{id}}/idfaDeclaration
+    query:
+      "fields[idfaDeclarations]": "{{fields_idfa_declarations}}"
+- key: app_store_versions_build_get_to_one_relationship
+  name: appStoreVersions-build-get_to_one_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/AppStoreVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appStoreVersions/{{id}}/relationships/build
+- key: app_store_versions_build_update_to_one_relationship
+  name: appStoreVersions-build-update_to_one_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/AppStoreVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/appStoreVersions/{{id}}/relationships/build
+    body:
+      data: "{{data}}"
+- key: app_store_versions_routing_app_coverage_get_to_one_related
+  name: appStoreVersions-routingAppCoverage-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_routing_app_coverages
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type routingAppCoverages
+  folder: App Store Connect API/AppStoreVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/appStoreVersions/{{id}}/routingAppCoverage
+    query:
+      "fields[routingAppCoverages]": "{{fields_routing_app_coverages}}"
+- key: apps_get_collection
+  name: apps-get_collection
+  params:
+  - name: filter_app_store_versions_app_store_state
+    type: text
+    optional: true
+    description: filter by attribute 'appStoreVersions.appStoreState'
+  - name: filter_app_store_versions_platform
+    type: text
+    optional: true
+    description: filter by attribute 'appStoreVersions.platform'
+  - name: filter_bundle_id
+    type: text
+    optional: true
+    description: filter by attribute 'bundleId'
+  - name: filter_name
+    type: text
+    optional: true
+    description: filter by attribute 'name'
+  - name: filter_sku
+    type: text
+    optional: true
+    description: filter by attribute 'sku'
+  - name: filter_app_store_versions
+    type: text
+    optional: true
+    description: filter by id(s) of related 'appStoreVersions'
+  - name: filter_id
+    type: text
+    optional: true
+    description: filter by id(s)
+  - name: exists_game_center_enabled_versions
+    type: text
+    optional: true
+    description: filter by existence or non-existence of related 'gameCenterEnabledVersions'
+  - name: sort
+    type: text
+    optional: true
+    description: comma-separated list of sort expressions; resources will be sorted as specified
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  folder: App Store Connect API/Apps
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/apps
+    query:
+      "exists[gameCenterEnabledVersions]": "{{exists_game_center_enabled_versions}}"
+      "fields[apps]": "{{fields_apps}}"
+      "filter[appStoreVersions.appStoreState]": "{{filter_app_store_versions_app_store_state}}"
+      "filter[appStoreVersions.platform]": "{{filter_app_store_versions_platform}}"
+      "filter[appStoreVersions]": "{{filter_app_store_versions}}"
+      "filter[bundleId]": "{{filter_bundle_id}}"
+      "filter[id]": "{{filter_id}}"
+      "filter[name]": "{{filter_name}}"
+      "filter[sku]": "{{filter_sku}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+      sort: "{{sort}}"
+  records: /data
+- key: apps_get_instance
+  name: apps-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_beta_groups
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaGroups
+  - name: fields_perf_power_metrics
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type perfPowerMetrics
+  - name: fields_app_infos
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appInfos
+  - name: fields_app_pre_orders
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appPreOrders
+  - name: fields_pre_release_versions
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type preReleaseVersions
+  - name: fields_app_prices
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appPrices
+  - name: fields_in_app_purchases
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type inAppPurchases
+  - name: fields_beta_app_review_details
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaAppReviewDetails
+  - name: fields_territories
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type territories
+  folder: App Store Connect API/Apps
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{id}}
+    query:
+      "fields[appInfos]": "{{fields_app_infos}}"
+      "fields[appPreOrders]": "{{fields_app_pre_orders}}"
+      "fields[appPrices]": "{{fields_app_prices}}"
+      "fields[apps]": "{{fields_apps}}"
+      "fields[betaAppReviewDetails]": "{{fields_beta_app_review_details}}"
+      "fields[betaGroups]": "{{fields_beta_groups}}"
+      "fields[inAppPurchases]": "{{fields_in_app_purchases}}"
+      "fields[perfPowerMetrics]": "{{fields_perf_power_metrics}}"
+      "fields[preReleaseVersions]": "{{fields_pre_release_versions}}"
+      "fields[territories]": "{{fields_territories}}"
+      include: "{{include}}"
+- key: apps_update_instance
+  name: apps-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/Apps
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/apps/{{id}}
+    body:
+      data: "{{data}}"
+- key: apps_app_infos_get_to_many_related
+  name: apps-appInfos-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_age_rating_declarations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type ageRatingDeclarations
+  - name: fields_app_infos
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appInfos
+  - name: fields_app_categories
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appCategories
+  - name: fields_app_info_localizations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appInfoLocalizations
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  folder: App Store Connect API/Apps
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{id}}/appInfos
+    query:
+      "fields[ageRatingDeclarations]": "{{fields_age_rating_declarations}}"
+      "fields[appCategories]": "{{fields_app_categories}}"
+      "fields[appInfoLocalizations]": "{{fields_app_info_localizations}}"
+      "fields[appInfos]": "{{fields_app_infos}}"
+      "fields[apps]": "{{fields_apps}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+  records: /data
+- key: apps_app_store_versions_get_to_many_related
+  name: apps-appStoreVersions-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: filter_app_store_state
+    type: text
+    optional: true
+    description: filter by attribute 'appStoreState'
+  - name: filter_platform
+    type: text
+    optional: true
+    description: filter by attribute 'platform'
+  - name: filter_version_string
+    type: text
+    optional: true
+    description: filter by attribute 'versionString'
+  - name: filter_id
+    type: text
+    optional: true
+    description: filter by id(s)
+  - name: fields_idfa_declarations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type idfaDeclarations
+  - name: fields_app_store_version_localizations
+    type: text
+    optional: true
+    description: >-
+      the fields to include for returned resources of type
+      appStoreVersionLocalizations
+  - name: fields_routing_app_coverages
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type routingAppCoverages
+  - name: fields_app_store_version_phased_releases
+    type: text
+    optional: true
+    description: >-
+      the fields to include for returned resources of type
+      appStoreVersionPhasedReleases
+  - name: fields_age_rating_declarations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type ageRatingDeclarations
+  - name: fields_app_store_review_details
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appStoreReviewDetails
+  - name: fields_app_store_versions
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appStoreVersions
+  folder: App Store Connect API/Apps
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{id}}/appStoreVersions
+    query:
+      "fields[ageRatingDeclarations]": "{{fields_age_rating_declarations}}"
+      "fields[appStoreReviewDetails]": "{{fields_app_store_review_details}}"
+      "fields[appStoreVersionLocalizations]": "{{fields_app_store_version_localizations}}"
+      "fields[appStoreVersionPhasedReleases]": "{{fields_app_store_version_phased_releases}}"
+      "fields[appStoreVersions]": "{{fields_app_store_versions}}"
+      "fields[idfaDeclarations]": "{{fields_idfa_declarations}}"
+      "fields[routingAppCoverages]": "{{fields_routing_app_coverages}}"
+      "filter[appStoreState]": "{{filter_app_store_state}}"
+      "filter[id]": "{{filter_id}}"
+      "filter[platform]": "{{filter_platform}}"
+      "filter[versionString]": "{{filter_version_string}}"
+  records: /data
+- key: apps_available_territories_get_to_many_related
+  name: apps-availableTerritories-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_territories
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type territories
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/Apps
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{id}}/availableTerritories
+    query:
+      "fields[territories]": "{{fields_territories}}"
+      limit: "{{limit}}"
+  records: /data
+- key: apps_beta_app_localizations_get_to_many_related
+  name: apps-betaAppLocalizations-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_beta_app_localizations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaAppLocalizations
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/Apps
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{id}}/betaAppLocalizations
+    query:
+      "fields[betaAppLocalizations]": "{{fields_beta_app_localizations}}"
+      limit: "{{limit}}"
+  records: /data
+- key: apps_beta_app_review_detail_get_to_one_related
+  name: apps-betaAppReviewDetail-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_beta_app_review_details
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaAppReviewDetails
+  folder: App Store Connect API/Apps
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{id}}/betaAppReviewDetail
+    query:
+      "fields[betaAppReviewDetails]": "{{fields_beta_app_review_details}}"
+  records: /included
+- key: apps_beta_groups_get_to_many_related
+  name: apps-betaGroups-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_beta_groups
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaGroups
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/Apps
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{id}}/betaGroups
+    query:
+      "fields[betaGroups]": "{{fields_beta_groups}}"
+      limit: "{{limit}}"
+  records: /data
+- key: apps_beta_license_agreement_get_to_one_related
+  name: apps-betaLicenseAgreement-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_beta_license_agreements
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaLicenseAgreements
+  folder: App Store Connect API/Apps
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{id}}/betaLicenseAgreement
+    query:
+      "fields[betaLicenseAgreements]": "{{fields_beta_license_agreements}}"
+  records: /included
+- key: apps_builds_get_to_many_related
+  name: apps-builds-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_builds
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type builds
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/Apps
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{id}}/builds
+    query:
+      "fields[builds]": "{{fields_builds}}"
+      limit: "{{limit}}"
+  records: /data
+- key: apps_end_user_license_agreement_get_to_one_related
+  name: apps-endUserLicenseAgreement-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_end_user_license_agreements
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type endUserLicenseAgreements
+  folder: App Store Connect API/Apps
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{id}}/endUserLicenseAgreement
+    query:
+      "fields[endUserLicenseAgreements]": "{{fields_end_user_license_agreements}}"
+  records: /included
+- key: apps_game_center_enabled_versions_get_to_many_related
+  name: apps-gameCenterEnabledVersions-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: filter_platform
+    type: text
+    optional: true
+    description: filter by attribute 'platform'
+  - name: filter_version_string
+    type: text
+    optional: true
+    description: filter by attribute 'versionString'
+  - name: filter_id
+    type: text
+    optional: true
+    description: filter by id(s)
+  - name: sort
+    type: text
+    optional: true
+    description: comma-separated list of sort expressions; resources will be sorted as specified
+  - name: fields_game_center_enabled_versions
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type gameCenterEnabledVersions
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  folder: App Store Connect API/Apps
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{id}}/gameCenterEnabledVersions
+    query:
+      "fields[apps]": "{{fields_apps}}"
+      "fields[gameCenterEnabledVersions]": "{{fields_game_center_enabled_versions}}"
+      "filter[id]": "{{filter_id}}"
+      "filter[platform]": "{{filter_platform}}"
+      "filter[versionString]": "{{filter_version_string}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+      sort: "{{sort}}"
+  records: /data
+- key: apps_in_app_purchases_get_to_many_related
+  name: apps-inAppPurchases-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: filter_in_app_purchase_type
+    type: text
+    optional: true
+    description: filter by attribute 'inAppPurchaseType'
+  - name: filter_can_be_submitted
+    type: text
+    optional: true
+    description: filter by canBeSubmitted
+  - name: sort
+    type: text
+    optional: true
+    description: comma-separated list of sort expressions; resources will be sorted as specified
+  - name: fields_in_app_purchases
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type inAppPurchases
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  folder: App Store Connect API/Apps
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{id}}/inAppPurchases
+    query:
+      "fields[apps]": "{{fields_apps}}"
+      "fields[inAppPurchases]": "{{fields_in_app_purchases}}"
+      "filter[canBeSubmitted]": "{{filter_can_be_submitted}}"
+      "filter[inAppPurchaseType]": "{{filter_in_app_purchase_type}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+      sort: "{{sort}}"
+  records: /data
+- key: apps_perf_power_metrics_get_to_many_related
+  name: apps-perfPowerMetrics-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: filter_device_type
+    type: text
+    optional: true
+    description: filter by attribute 'deviceType'
+  - name: filter_metric_type
+    type: text
+    optional: true
+    description: filter by attribute 'metricType'
+  - name: filter_platform
+    type: text
+    optional: true
+    description: filter by attribute 'platform'
+  folder: App Store Connect API/Apps
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{id}}/perfPowerMetrics
+    query:
+      "filter[deviceType]": "{{filter_device_type}}"
+      "filter[metricType]": "{{filter_metric_type}}"
+      "filter[platform]": "{{filter_platform}}"
+  records: /data
+- key: apps_pre_order_get_to_one_related
+  name: apps-preOrder-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_pre_orders
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appPreOrders
+  folder: App Store Connect API/Apps
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{id}}/preOrder
+    query:
+      "fields[appPreOrders]": "{{fields_app_pre_orders}}"
+- key: apps_pre_release_versions_get_to_many_related
+  name: apps-preReleaseVersions-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_pre_release_versions
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type preReleaseVersions
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/Apps
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{id}}/preReleaseVersions
+    query:
+      "fields[preReleaseVersions]": "{{fields_pre_release_versions}}"
+      limit: "{{limit}}"
+  records: /data
+- key: apps_prices_get_to_many_related
+  name: apps-prices-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_prices
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appPrices
+  - name: fields_app_price_tiers
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appPriceTiers
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  folder: App Store Connect API/Apps
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/apps/{{id}}/prices
+    query:
+      "fields[appPriceTiers]": "{{fields_app_price_tiers}}"
+      "fields[appPrices]": "{{fields_app_prices}}"
+      "fields[apps]": "{{fields_apps}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+  records: /data
+- key: apps_beta_testers_delete_to_many_relationship
+  name: apps-betaTesters-delete_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/Apps
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/apps/{{id}}/relationships/betaTesters
+    body:
+      data: "{{data}}"
+- key: beta_app_localizations_get_collection
+  name: betaAppLocalizations-get_collection
+  params:
+  - name: filter_locale
+    type: text
+    optional: true
+    description: filter by attribute 'locale'
+  - name: filter_app
+    type: text
+    optional: true
+    description: filter by id(s) of related 'app'
+  - name: fields_beta_app_localizations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaAppLocalizations
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  folder: App Store Connect API/BetaAppLocalizations
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaAppLocalizations
+    query:
+      "fields[apps]": "{{fields_apps}}"
+      "fields[betaAppLocalizations]": "{{fields_beta_app_localizations}}"
+      "filter[app]": "{{filter_app}}"
+      "filter[locale]": "{{filter_locale}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+  records: /data
+- key: beta_app_localizations_create_instance
+  name: betaAppLocalizations-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/BetaAppLocalizations
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/betaAppLocalizations
+    body:
+      data: "{{data}}"
+- key: beta_app_localizations_get_instance
+  name: betaAppLocalizations-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_beta_app_localizations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaAppLocalizations
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  folder: App Store Connect API/BetaAppLocalizations
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaAppLocalizations/{{id}}
+    query:
+      "fields[apps]": "{{fields_apps}}"
+      "fields[betaAppLocalizations]": "{{fields_beta_app_localizations}}"
+      include: "{{include}}"
+- key: beta_app_localizations_update_instance
+  name: betaAppLocalizations-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/BetaAppLocalizations
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/betaAppLocalizations/{{id}}
+    body:
+      data: "{{data}}"
+- key: beta_app_localizations_delete_instance
+  name: betaAppLocalizations-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/BetaAppLocalizations
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/betaAppLocalizations/{{id}}
+- key: beta_app_localizations_app_get_to_one_related
+  name: betaAppLocalizations-app-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  folder: App Store Connect API/BetaAppLocalizations
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaAppLocalizations/{{id}}/app
+    query:
+      "fields[apps]": "{{fields_apps}}"
+  records: /included
+- key: beta_app_review_details_get_collection
+  name: betaAppReviewDetails-get_collection
+  params:
+  - name: filter_app
+    type: text
+    description: filter by id(s) of related 'app'
+  - name: fields_beta_app_review_details
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaAppReviewDetails
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  folder: App Store Connect API/BetaAppReviewDetails
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaAppReviewDetails
+    query:
+      "fields[apps]": "{{fields_apps}}"
+      "fields[betaAppReviewDetails]": "{{fields_beta_app_review_details}}"
+      "filter[app]": "{{filter_app}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+  records: /data
+- key: beta_app_review_details_get_instance
+  name: betaAppReviewDetails-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_beta_app_review_details
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaAppReviewDetails
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  folder: App Store Connect API/BetaAppReviewDetails
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaAppReviewDetails/{{id}}
+    query:
+      "fields[apps]": "{{fields_apps}}"
+      "fields[betaAppReviewDetails]": "{{fields_beta_app_review_details}}"
+      include: "{{include}}"
+- key: beta_app_review_details_update_instance
+  name: betaAppReviewDetails-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/BetaAppReviewDetails
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/betaAppReviewDetails/{{id}}
+    body:
+      data: "{{data}}"
+- key: beta_app_review_details_app_get_to_one_related
+  name: betaAppReviewDetails-app-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  folder: App Store Connect API/BetaAppReviewDetails
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaAppReviewDetails/{{id}}/app
+    query:
+      "fields[apps]": "{{fields_apps}}"
+  records: /included
+- key: beta_app_review_submissions_get_collection
+  name: betaAppReviewSubmissions-get_collection
+  params:
+  - name: filter_build
+    type: text
+    description: filter by id(s) of related 'build'
+  - name: filter_beta_review_state
+    type: text
+    optional: true
+    description: filter by attribute 'betaReviewState'
+  - name: fields_beta_app_review_submissions
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaAppReviewSubmissions
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_builds
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type builds
+  folder: App Store Connect API/BetaAppReviewSubmissions
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaAppReviewSubmissions
+    query:
+      "fields[betaAppReviewSubmissions]": "{{fields_beta_app_review_submissions}}"
+      "fields[builds]": "{{fields_builds}}"
+      "filter[betaReviewState]": "{{filter_beta_review_state}}"
+      "filter[build]": "{{filter_build}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+  records: /data
+- key: beta_app_review_submissions_create_instance
+  name: betaAppReviewSubmissions-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/BetaAppReviewSubmissions
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/betaAppReviewSubmissions
+    body:
+      data: "{{data}}"
+- key: beta_app_review_submissions_get_instance
+  name: betaAppReviewSubmissions-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_beta_app_review_submissions
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaAppReviewSubmissions
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_builds
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type builds
+  folder: App Store Connect API/BetaAppReviewSubmissions
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaAppReviewSubmissions/{{id}}
+    query:
+      "fields[betaAppReviewSubmissions]": "{{fields_beta_app_review_submissions}}"
+      "fields[builds]": "{{fields_builds}}"
+      include: "{{include}}"
+- key: beta_app_review_submissions_build_get_to_one_related
+  name: betaAppReviewSubmissions-build-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_builds
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type builds
+  folder: App Store Connect API/BetaAppReviewSubmissions
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaAppReviewSubmissions/{{id}}/build
+    query:
+      "fields[builds]": "{{fields_builds}}"
+  records: /included
+- key: beta_build_localizations_get_collection
+  name: betaBuildLocalizations-get_collection
+  params:
+  - name: filter_locale
+    type: text
+    optional: true
+    description: filter by attribute 'locale'
+  - name: filter_build
+    type: text
+    optional: true
+    description: filter by id(s) of related 'build'
+  - name: fields_beta_build_localizations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaBuildLocalizations
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_builds
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type builds
+  folder: App Store Connect API/BetaBuildLocalizations
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaBuildLocalizations
+    query:
+      "fields[betaBuildLocalizations]": "{{fields_beta_build_localizations}}"
+      "fields[builds]": "{{fields_builds}}"
+      "filter[build]": "{{filter_build}}"
+      "filter[locale]": "{{filter_locale}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+  records: /data
+- key: beta_build_localizations_create_instance
+  name: betaBuildLocalizations-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/BetaBuildLocalizations
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/betaBuildLocalizations
+    body:
+      data: "{{data}}"
+- key: beta_build_localizations_get_instance
+  name: betaBuildLocalizations-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_beta_build_localizations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaBuildLocalizations
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_builds
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type builds
+  folder: App Store Connect API/BetaBuildLocalizations
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaBuildLocalizations/{{id}}
+    query:
+      "fields[betaBuildLocalizations]": "{{fields_beta_build_localizations}}"
+      "fields[builds]": "{{fields_builds}}"
+      include: "{{include}}"
+- key: beta_build_localizations_update_instance
+  name: betaBuildLocalizations-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/BetaBuildLocalizations
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/betaBuildLocalizations/{{id}}
+    body:
+      data: "{{data}}"
+- key: beta_build_localizations_delete_instance
+  name: betaBuildLocalizations-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/BetaBuildLocalizations
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/betaBuildLocalizations/{{id}}
+- key: beta_build_localizations_build_get_to_one_related
+  name: betaBuildLocalizations-build-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_builds
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type builds
+  folder: App Store Connect API/BetaBuildLocalizations
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaBuildLocalizations/{{id}}/build
+    query:
+      "fields[builds]": "{{fields_builds}}"
+  records: /included
+- key: beta_groups_get_collection
+  name: betaGroups-get_collection
+  params:
+  - name: filter_is_internal_group
+    type: text
+    optional: true
+    description: filter by attribute 'isInternalGroup'
+  - name: filter_name
+    type: text
+    optional: true
+    description: filter by attribute 'name'
+  - name: filter_public_link
+    type: text
+    optional: true
+    description: filter by attribute 'publicLink'
+  - name: filter_public_link_enabled
+    type: text
+    optional: true
+    description: filter by attribute 'publicLinkEnabled'
+  - name: filter_public_link_limit_enabled
+    type: text
+    optional: true
+    description: filter by attribute 'publicLinkLimitEnabled'
+  - name: filter_app
+    type: text
+    optional: true
+    description: filter by id(s) of related 'app'
+  - name: filter_builds
+    type: text
+    optional: true
+    description: filter by id(s) of related 'builds'
+  - name: filter_id
+    type: text
+    optional: true
+    description: filter by id(s)
+  - name: sort
+    type: text
+    optional: true
+    description: comma-separated list of sort expressions; resources will be sorted as specified
+  - name: fields_beta_groups
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaGroups
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  folder: App Store Connect API/BetaGroups
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaGroups
+    query:
+      "fields[betaGroups]": "{{fields_beta_groups}}"
+      "filter[app]": "{{filter_app}}"
+      "filter[builds]": "{{filter_builds}}"
+      "filter[id]": "{{filter_id}}"
+      "filter[isInternalGroup]": "{{filter_is_internal_group}}"
+      "filter[name]": "{{filter_name}}"
+      "filter[publicLinkEnabled]": "{{filter_public_link_enabled}}"
+      "filter[publicLinkLimitEnabled]": "{{filter_public_link_limit_enabled}}"
+      "filter[publicLink]": "{{filter_public_link}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+      sort: "{{sort}}"
+  records: /data
+- key: beta_groups_create_instance
+  name: betaGroups-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/BetaGroups
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/betaGroups
+    body:
+      data: "{{data}}"
+- key: beta_groups_get_instance
+  name: betaGroups-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_beta_groups
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaGroups
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_builds
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type builds
+  - name: fields_beta_testers
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaTesters
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  - name: limit_beta_testers
+    type: integer
+    optional: true
+    description: maximum number of related betaTesters returned (when they are included)
+  - name: limit_builds
+    type: integer
+    optional: true
+    description: maximum number of related builds returned (when they are included)
+  folder: App Store Connect API/BetaGroups
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaGroups/{{id}}
+    query:
+      "fields[apps]": "{{fields_apps}}"
+      "fields[betaGroups]": "{{fields_beta_groups}}"
+      "fields[betaTesters]": "{{fields_beta_testers}}"
+      "fields[builds]": "{{fields_builds}}"
+      include: "{{include}}"
+      "limit[betaTesters]": "{{limit_beta_testers}}"
+      "limit[builds]": "{{limit_builds}}"
+- key: beta_groups_update_instance
+  name: betaGroups-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/BetaGroups
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/betaGroups/{{id}}
+    body:
+      data: "{{data}}"
+- key: beta_groups_delete_instance
+  name: betaGroups-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/BetaGroups
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/betaGroups/{{id}}
+- key: beta_groups_app_get_to_one_related
+  name: betaGroups-app-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  folder: App Store Connect API/BetaGroups
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaGroups/{{id}}/app
+    query:
+      "fields[apps]": "{{fields_apps}}"
+  records: /included
+- key: beta_groups_beta_testers_get_to_many_related
+  name: betaGroups-betaTesters-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_beta_testers
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaTesters
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/BetaGroups
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaGroups/{{id}}/betaTesters
+    query:
+      "fields[betaTesters]": "{{fields_beta_testers}}"
+      limit: "{{limit}}"
+  records: /data
+- key: beta_groups_builds_get_to_many_related
+  name: betaGroups-builds-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_builds
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type builds
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/BetaGroups
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaGroups/{{id}}/builds
+    query:
+      "fields[builds]": "{{fields_builds}}"
+      limit: "{{limit}}"
+  records: /data
+- key: beta_groups_beta_testers_get_to_many_relationship
+  name: betaGroups-betaTesters-get_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/BetaGroups
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaGroups/{{id}}/relationships/betaTesters
+    query:
+      limit: "{{limit}}"
+  records: /data
+- key: beta_groups_beta_testers_create_to_many_relationship
+  name: betaGroups-betaTesters-create_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/BetaGroups
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/betaGroups/{{id}}/relationships/betaTesters
+    body:
+      data: "{{data}}"
+- key: beta_groups_beta_testers_delete_to_many_relationship
+  name: betaGroups-betaTesters-delete_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/BetaGroups
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/betaGroups/{{id}}/relationships/betaTesters
+    body:
+      data: "{{data}}"
+- key: beta_groups_builds_get_to_many_relationship
+  name: betaGroups-builds-get_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/BetaGroups
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaGroups/{{id}}/relationships/builds
+    query:
+      limit: "{{limit}}"
+  records: /data
+- key: beta_groups_builds_create_to_many_relationship
+  name: betaGroups-builds-create_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/BetaGroups
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/betaGroups/{{id}}/relationships/builds
+    body:
+      data: "{{data}}"
+- key: beta_groups_builds_delete_to_many_relationship
+  name: betaGroups-builds-delete_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/BetaGroups
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/betaGroups/{{id}}/relationships/builds
+    body:
+      data: "{{data}}"
+- key: beta_license_agreements_get_collection
+  name: betaLicenseAgreements-get_collection
+  params:
+  - name: filter_app
+    type: text
+    optional: true
+    description: filter by id(s) of related 'app'
+  - name: fields_beta_license_agreements
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaLicenseAgreements
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  folder: App Store Connect API/BetaLicenseAgreements
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaLicenseAgreements
+    query:
+      "fields[apps]": "{{fields_apps}}"
+      "fields[betaLicenseAgreements]": "{{fields_beta_license_agreements}}"
+      "filter[app]": "{{filter_app}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+  records: /data
+- key: beta_license_agreements_get_instance
+  name: betaLicenseAgreements-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_beta_license_agreements
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaLicenseAgreements
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  folder: App Store Connect API/BetaLicenseAgreements
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaLicenseAgreements/{{id}}
+    query:
+      "fields[apps]": "{{fields_apps}}"
+      "fields[betaLicenseAgreements]": "{{fields_beta_license_agreements}}"
+      include: "{{include}}"
+- key: beta_license_agreements_update_instance
+  name: betaLicenseAgreements-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/BetaLicenseAgreements
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/betaLicenseAgreements/{{id}}
+    body:
+      data: "{{data}}"
+- key: beta_license_agreements_app_get_to_one_related
+  name: betaLicenseAgreements-app-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  folder: App Store Connect API/BetaLicenseAgreements
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaLicenseAgreements/{{id}}/app
+    query:
+      "fields[apps]": "{{fields_apps}}"
+  records: /included
+- key: beta_tester_invitations_create_instance
+  name: betaTesterInvitations-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/BetaTesterInvitations
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/betaTesterInvitations
+    body:
+      data: "{{data}}"
+- key: beta_testers_get_collection
+  name: betaTesters-get_collection
+  params:
+  - name: filter_email
+    type: text
+    optional: true
+    description: filter by attribute 'email'
+  - name: filter_first_name
+    type: text
+    optional: true
+    description: filter by attribute 'firstName'
+  - name: filter_invite_type
+    type: text
+    optional: true
+    description: filter by attribute 'inviteType'
+  - name: filter_last_name
+    type: text
+    optional: true
+    description: filter by attribute 'lastName'
+  - name: filter_apps
+    type: text
+    optional: true
+    description: filter by id(s) of related 'apps'
+  - name: filter_beta_groups
+    type: text
+    optional: true
+    description: filter by id(s) of related 'betaGroups'
+  - name: filter_builds
+    type: text
+    optional: true
+    description: filter by id(s) of related 'builds'
+  - name: sort
+    type: text
+    optional: true
+    description: comma-separated list of sort expressions; resources will be sorted as specified
+  - name: fields_beta_testers
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaTesters
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_beta_groups
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaGroups
+  folder: App Store Connect API/BetaTesters
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaTesters
+    query:
+      "fields[betaGroups]": "{{fields_beta_groups}}"
+      "fields[betaTesters]": "{{fields_beta_testers}}"
+      "filter[apps]": "{{filter_apps}}"
+      "filter[betaGroups]": "{{filter_beta_groups}}"
+      "filter[builds]": "{{filter_builds}}"
+      "filter[email]": "{{filter_email}}"
+      "filter[firstName]": "{{filter_first_name}}"
+      "filter[inviteType]": "{{filter_invite_type}}"
+      "filter[lastName]": "{{filter_last_name}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+      sort: "{{sort}}"
+  records: /data
+- key: beta_testers_create_instance
+  name: betaTesters-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/BetaTesters
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/betaTesters
+    body:
+      data: "{{data}}"
+- key: beta_testers_get_instance
+  name: betaTesters-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_beta_testers
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaTesters
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_beta_groups
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaGroups
+  - name: fields_builds
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type builds
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  - name: limit_apps
+    type: integer
+    optional: true
+    description: maximum number of related apps returned (when they are included)
+  - name: limit_beta_groups
+    type: integer
+    optional: true
+    description: maximum number of related betaGroups returned (when they are included)
+  - name: limit_builds
+    type: integer
+    optional: true
+    description: maximum number of related builds returned (when they are included)
+  folder: App Store Connect API/BetaTesters
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaTesters/{{id}}
+    query:
+      "fields[apps]": "{{fields_apps}}"
+      "fields[betaGroups]": "{{fields_beta_groups}}"
+      "fields[betaTesters]": "{{fields_beta_testers}}"
+      "fields[builds]": "{{fields_builds}}"
+      include: "{{include}}"
+      "limit[apps]": "{{limit_apps}}"
+      "limit[betaGroups]": "{{limit_beta_groups}}"
+      "limit[builds]": "{{limit_builds}}"
+- key: beta_testers_delete_instance
+  name: betaTesters-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/BetaTesters
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/betaTesters/{{id}}
+- key: beta_testers_apps_get_to_many_related
+  name: betaTesters-apps-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/BetaTesters
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaTesters/{{id}}/apps
+    query:
+      "fields[apps]": "{{fields_apps}}"
+      limit: "{{limit}}"
+  records: /data
+- key: beta_testers_beta_groups_get_to_many_related
+  name: betaTesters-betaGroups-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_beta_groups
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaGroups
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/BetaTesters
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaTesters/{{id}}/betaGroups
+    query:
+      "fields[betaGroups]": "{{fields_beta_groups}}"
+      limit: "{{limit}}"
+  records: /data
+- key: beta_testers_builds_get_to_many_related
+  name: betaTesters-builds-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_builds
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type builds
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/BetaTesters
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaTesters/{{id}}/builds
+    query:
+      "fields[builds]": "{{fields_builds}}"
+      limit: "{{limit}}"
+  records: /data
+- key: beta_testers_apps_get_to_many_relationship
+  name: betaTesters-apps-get_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/BetaTesters
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaTesters/{{id}}/relationships/apps
+    query:
+      limit: "{{limit}}"
+  records: /data
+- key: beta_testers_apps_delete_to_many_relationship
+  name: betaTesters-apps-delete_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/BetaTesters
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/betaTesters/{{id}}/relationships/apps
+    body:
+      data: "{{data}}"
+- key: beta_testers_beta_groups_get_to_many_relationship
+  name: betaTesters-betaGroups-get_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/BetaTesters
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaTesters/{{id}}/relationships/betaGroups
+    query:
+      limit: "{{limit}}"
+  records: /data
+- key: beta_testers_beta_groups_create_to_many_relationship
+  name: betaTesters-betaGroups-create_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/BetaTesters
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/betaTesters/{{id}}/relationships/betaGroups
+    body:
+      data: "{{data}}"
+- key: beta_testers_beta_groups_delete_to_many_relationship
+  name: betaTesters-betaGroups-delete_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/BetaTesters
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/betaTesters/{{id}}/relationships/betaGroups
+    body:
+      data: "{{data}}"
+- key: beta_testers_builds_get_to_many_relationship
+  name: betaTesters-builds-get_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/BetaTesters
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/betaTesters/{{id}}/relationships/builds
+    query:
+      limit: "{{limit}}"
+  records: /data
+- key: beta_testers_builds_create_to_many_relationship
+  name: betaTesters-builds-create_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/BetaTesters
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/betaTesters/{{id}}/relationships/builds
+    body:
+      data: "{{data}}"
+- key: beta_testers_builds_delete_to_many_relationship
+  name: betaTesters-builds-delete_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/BetaTesters
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/betaTesters/{{id}}/relationships/builds
+    body:
+      data: "{{data}}"
+- key: build_beta_details_get_collection
+  name: buildBetaDetails-get_collection
+  params:
+  - name: filter_build
+    type: text
+    optional: true
+    description: filter by id(s) of related 'build'
+  - name: filter_id
+    type: text
+    optional: true
+    description: filter by id(s)
+  - name: fields_build_beta_details
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type buildBetaDetails
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_builds
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type builds
+  folder: App Store Connect API/BuildBetaDetails
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/buildBetaDetails
+    query:
+      "fields[buildBetaDetails]": "{{fields_build_beta_details}}"
+      "fields[builds]": "{{fields_builds}}"
+      "filter[build]": "{{filter_build}}"
+      "filter[id]": "{{filter_id}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+  records: /data
+- key: build_beta_details_get_instance
+  name: buildBetaDetails-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_build_beta_details
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type buildBetaDetails
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_builds
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type builds
+  folder: App Store Connect API/BuildBetaDetails
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/buildBetaDetails/{{id}}
+    query:
+      "fields[buildBetaDetails]": "{{fields_build_beta_details}}"
+      "fields[builds]": "{{fields_builds}}"
+      include: "{{include}}"
+- key: build_beta_details_update_instance
+  name: buildBetaDetails-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/BuildBetaDetails
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/buildBetaDetails/{{id}}
+    body:
+      data: "{{data}}"
+- key: build_beta_details_build_get_to_one_related
+  name: buildBetaDetails-build-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_builds
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type builds
+  folder: App Store Connect API/BuildBetaDetails
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/buildBetaDetails/{{id}}/build
+    query:
+      "fields[builds]": "{{fields_builds}}"
+  records: /included
+- key: build_beta_notifications_create_instance
+  name: buildBetaNotifications-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/BuildBetaNotifications
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/buildBetaNotifications
+    body:
+      data: "{{data}}"
+- key: builds_get_collection
+  name: builds-get_collection
+  params:
+  - name: filter_beta_app_review_submission_beta_review_state
+    type: text
+    optional: true
+    description: filter by attribute 'betaAppReviewSubmission.betaReviewState'
+  - name: filter_expired
+    type: text
+    optional: true
+    description: filter by attribute 'expired'
+  - name: filter_pre_release_version_platform
+    type: text
+    optional: true
+    description: filter by attribute 'preReleaseVersion.platform'
+  - name: filter_pre_release_version_version
+    type: text
+    optional: true
+    description: filter by attribute 'preReleaseVersion.version'
+  - name: filter_processing_state
+    type: text
+    optional: true
+    description: filter by attribute 'processingState'
+  - name: filter_uses_non_exempt_encryption
+    type: text
+    optional: true
+    description: filter by attribute 'usesNonExemptEncryption'
+  - name: filter_version
+    type: text
+    optional: true
+    description: filter by attribute 'version'
+  - name: filter_app
+    type: text
+    optional: true
+    description: filter by id(s) of related 'app'
+  - name: filter_app_store_version
+    type: text
+    optional: true
+    description: filter by id(s) of related 'appStoreVersion'
+  - name: filter_beta_groups
+    type: text
+    optional: true
+    description: filter by id(s) of related 'betaGroups'
+  - name: filter_pre_release_version
+    type: text
+    optional: true
+    description: filter by id(s) of related 'preReleaseVersion'
+  - name: filter_id
+    type: text
+    optional: true
+    description: filter by id(s)
+  folder: App Store Connect API/Builds
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/builds
+    query:
+      "filter[appStoreVersion]": "{{filter_app_store_version}}"
+      "filter[app]": "{{filter_app}}"
+      "filter[betaAppReviewSubmission.betaReviewState]": "{{filter_beta_app_review_submission_beta_review_state}}"
+      "filter[betaGroups]": "{{filter_beta_groups}}"
+      "filter[expired]": "{{filter_expired}}"
+      "filter[id]": "{{filter_id}}"
+      "filter[preReleaseVersion.platform]": "{{filter_pre_release_version_platform}}"
+      "filter[preReleaseVersion.version]": "{{filter_pre_release_version_version}}"
+      "filter[preReleaseVersion]": "{{filter_pre_release_version}}"
+      "filter[processingState]": "{{filter_processing_state}}"
+      "filter[usesNonExemptEncryption]": "{{filter_uses_non_exempt_encryption}}"
+      "filter[version]": "{{filter_version}}"
+  records: /data
+- key: builds_get_instance
+  name: builds-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_builds
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type builds
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_app_encryption_declarations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appEncryptionDeclarations
+  - name: fields_beta_app_review_submissions
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaAppReviewSubmissions
+  - name: fields_build_beta_details
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type buildBetaDetails
+  - name: fields_build_icons
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type buildIcons
+  - name: fields_perf_power_metrics
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type perfPowerMetrics
+  - name: fields_pre_release_versions
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type preReleaseVersions
+  - name: fields_app_store_versions
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appStoreVersions
+  - name: fields_diagnostic_signatures
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type diagnosticSignatures
+  - name: fields_beta_testers
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaTesters
+  folder: App Store Connect API/Builds
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/builds/{{id}}
+    query:
+      "fields[appEncryptionDeclarations]": "{{fields_app_encryption_declarations}}"
+      "fields[appStoreVersions]": "{{fields_app_store_versions}}"
+      "fields[betaAppReviewSubmissions]": "{{fields_beta_app_review_submissions}}"
+      "fields[betaTesters]": "{{fields_beta_testers}}"
+      "fields[buildBetaDetails]": "{{fields_build_beta_details}}"
+      "fields[buildIcons]": "{{fields_build_icons}}"
+      "fields[builds]": "{{fields_builds}}"
+      "fields[diagnosticSignatures]": "{{fields_diagnostic_signatures}}"
+      "fields[perfPowerMetrics]": "{{fields_perf_power_metrics}}"
+      "fields[preReleaseVersions]": "{{fields_pre_release_versions}}"
+      include: "{{include}}"
+- key: builds_update_instance
+  name: builds-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/Builds
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/builds/{{id}}
+    body:
+      data: "{{data}}"
+- key: builds_app_get_to_one_related
+  name: builds-app-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  folder: App Store Connect API/Builds
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/builds/{{id}}/app
+    query:
+      "fields[apps]": "{{fields_apps}}"
+  records: /included
+- key: builds_app_encryption_declaration_get_to_one_related
+  name: builds-appEncryptionDeclaration-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_encryption_declarations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appEncryptionDeclarations
+  folder: App Store Connect API/Builds
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/builds/{{id}}/appEncryptionDeclaration
+    query:
+      "fields[appEncryptionDeclarations]": "{{fields_app_encryption_declarations}}"
+  records: /included
+- key: builds_app_store_version_get_to_one_related
+  name: builds-appStoreVersion-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_app_store_versions
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type appStoreVersions
+  folder: App Store Connect API/Builds
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/builds/{{id}}/appStoreVersion
+    query:
+      "fields[appStoreVersions]": "{{fields_app_store_versions}}"
+  records: /included
+- key: builds_beta_app_review_submission_get_to_one_related
+  name: builds-betaAppReviewSubmission-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_beta_app_review_submissions
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaAppReviewSubmissions
+  folder: App Store Connect API/Builds
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/builds/{{id}}/betaAppReviewSubmission
+    query:
+      "fields[betaAppReviewSubmissions]": "{{fields_beta_app_review_submissions}}"
+  records: /included
+- key: builds_beta_build_localizations_get_to_many_related
+  name: builds-betaBuildLocalizations-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_beta_build_localizations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaBuildLocalizations
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/Builds
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/builds/{{id}}/betaBuildLocalizations
+    query:
+      "fields[betaBuildLocalizations]": "{{fields_beta_build_localizations}}"
+      limit: "{{limit}}"
+  records: /data
+- key: builds_build_beta_detail_get_to_one_related
+  name: builds-buildBetaDetail-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_build_beta_details
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type buildBetaDetails
+  folder: App Store Connect API/Builds
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/builds/{{id}}/buildBetaDetail
+    query:
+      "fields[buildBetaDetails]": "{{fields_build_beta_details}}"
+  records: /included
+- key: builds_diagnostic_signatures_get_to_many_related
+  name: builds-diagnosticSignatures-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: filter_diagnostic_type
+    type: text
+    optional: true
+    description: filter by attribute 'diagnosticType'
+  - name: fields_diagnostic_signatures
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type diagnosticSignatures
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/Builds
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/builds/{{id}}/diagnosticSignatures
+    query:
+      "fields[diagnosticSignatures]": "{{fields_diagnostic_signatures}}"
+      "filter[diagnosticType]": "{{filter_diagnostic_type}}"
+      limit: "{{limit}}"
+  records: /data
+- key: builds_icons_get_to_many_related
+  name: builds-icons-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_build_icons
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type buildIcons
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/Builds
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/builds/{{id}}/icons
+    query:
+      "fields[buildIcons]": "{{fields_build_icons}}"
+      limit: "{{limit}}"
+  records: /data
+- key: builds_individual_testers_get_to_many_related
+  name: builds-individualTesters-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_beta_testers
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type betaTesters
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/Builds
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/builds/{{id}}/individualTesters
+    query:
+      "fields[betaTesters]": "{{fields_beta_testers}}"
+      limit: "{{limit}}"
+  records: /data
+- key: builds_perf_power_metrics_get_to_many_related
+  name: builds-perfPowerMetrics-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: filter_device_type
+    type: text
+    optional: true
+    description: filter by attribute 'deviceType'
+  - name: filter_metric_type
+    type: text
+    optional: true
+    description: filter by attribute 'metricType'
+  - name: filter_platform
+    type: text
+    optional: true
+    description: filter by attribute 'platform'
+  folder: App Store Connect API/Builds
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/builds/{{id}}/perfPowerMetrics
+    query:
+      "filter[deviceType]": "{{filter_device_type}}"
+      "filter[metricType]": "{{filter_metric_type}}"
+      "filter[platform]": "{{filter_platform}}"
+  records: /data
+- key: builds_pre_release_version_get_to_one_related
+  name: builds-preReleaseVersion-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_pre_release_versions
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type preReleaseVersions
+  folder: App Store Connect API/Builds
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/builds/{{id}}/preReleaseVersion
+    query:
+      "fields[preReleaseVersions]": "{{fields_pre_release_versions}}"
+  records: /included
+- key: builds_app_encryption_declaration_get_to_one_relationship
+  name: builds-appEncryptionDeclaration-get_to_one_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/Builds
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/builds/{{id}}/relationships/appEncryptionDeclaration
+- key: builds_app_encryption_declaration_update_to_one_relationship
+  name: builds-appEncryptionDeclaration-update_to_one_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/Builds
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/builds/{{id}}/relationships/appEncryptionDeclaration
+    body:
+      data: "{{data}}"
+- key: builds_beta_groups_create_to_many_relationship
+  name: builds-betaGroups-create_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/Builds
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/builds/{{id}}/relationships/betaGroups
+    body:
+      data: "{{data}}"
+- key: builds_beta_groups_delete_to_many_relationship
+  name: builds-betaGroups-delete_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/Builds
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/builds/{{id}}/relationships/betaGroups
+    body:
+      data: "{{data}}"
+- key: builds_individual_testers_get_to_many_relationship
+  name: builds-individualTesters-get_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/Builds
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/builds/{{id}}/relationships/individualTesters
+    query:
+      limit: "{{limit}}"
+  records: /data
+- key: builds_individual_testers_create_to_many_relationship
+  name: builds-individualTesters-create_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/Builds
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/builds/{{id}}/relationships/individualTesters
+    body:
+      data: "{{data}}"
+- key: builds_individual_testers_delete_to_many_relationship
+  name: builds-individualTesters-delete_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/Builds
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/builds/{{id}}/relationships/individualTesters
+    body:
+      data: "{{data}}"
+- key: bundle_id_capabilities_create_instance
+  name: bundleIdCapabilities-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/BundleIdCapabilities
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/bundleIdCapabilities
+    body:
+      data: "{{data}}"
+- key: bundle_id_capabilities_update_instance
+  name: bundleIdCapabilities-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/BundleIdCapabilities
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/bundleIdCapabilities/{{id}}
+    body:
+      data: "{{data}}"
+- key: bundle_id_capabilities_delete_instance
+  name: bundleIdCapabilities-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/BundleIdCapabilities
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/bundleIdCapabilities/{{id}}
+- key: bundle_ids_get_collection
+  name: bundleIds-get_collection
+  params:
+  - name: filter_identifier
+    type: text
+    optional: true
+    description: filter by attribute 'identifier'
+  - name: filter_name
+    type: text
+    optional: true
+    description: filter by attribute 'name'
+  - name: filter_platform
+    type: text
+    optional: true
+    description: filter by attribute 'platform'
+  - name: filter_seed_id
+    type: text
+    optional: true
+    description: filter by attribute 'seedId'
+  - name: filter_id
+    type: text
+    optional: true
+    description: filter by id(s)
+  - name: sort
+    type: text
+    optional: true
+    description: comma-separated list of sort expressions; resources will be sorted as specified
+  - name: fields_bundle_ids
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type bundleIds
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_bundle_id_capabilities
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type bundleIdCapabilities
+  - name: fields_profiles
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type profiles
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  folder: App Store Connect API/BundleIds
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/bundleIds
+    query:
+      "fields[apps]": "{{fields_apps}}"
+      "fields[bundleIdCapabilities]": "{{fields_bundle_id_capabilities}}"
+      "fields[bundleIds]": "{{fields_bundle_ids}}"
+      "fields[profiles]": "{{fields_profiles}}"
+      "filter[id]": "{{filter_id}}"
+      "filter[identifier]": "{{filter_identifier}}"
+      "filter[name]": "{{filter_name}}"
+      "filter[platform]": "{{filter_platform}}"
+      "filter[seedId]": "{{filter_seed_id}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+      sort: "{{sort}}"
+  records: /data
+- key: bundle_ids_create_instance
+  name: bundleIds-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/BundleIds
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/bundleIds
+    body:
+      data: "{{data}}"
+- key: bundle_ids_get_instance
+  name: bundleIds-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_bundle_ids
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type bundleIds
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_bundle_id_capabilities
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type bundleIdCapabilities
+  - name: fields_profiles
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type profiles
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  - name: limit_bundle_id_capabilities
+    type: integer
+    optional: true
+    description: maximum number of related bundleIdCapabilities returned (when they are included)
+  - name: limit_profiles
+    type: integer
+    optional: true
+    description: maximum number of related profiles returned (when they are included)
+  folder: App Store Connect API/BundleIds
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/bundleIds/{{id}}
+    query:
+      "fields[apps]": "{{fields_apps}}"
+      "fields[bundleIdCapabilities]": "{{fields_bundle_id_capabilities}}"
+      "fields[bundleIds]": "{{fields_bundle_ids}}"
+      "fields[profiles]": "{{fields_profiles}}"
+      include: "{{include}}"
+      "limit[bundleIdCapabilities]": "{{limit_bundle_id_capabilities}}"
+      "limit[profiles]": "{{limit_profiles}}"
+- key: bundle_ids_update_instance
+  name: bundleIds-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/BundleIds
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/bundleIds/{{id}}
+    body:
+      data: "{{data}}"
+- key: bundle_ids_delete_instance
+  name: bundleIds-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/BundleIds
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/bundleIds/{{id}}
+- key: bundle_ids_app_get_to_one_related
+  name: bundleIds-app-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  folder: App Store Connect API/BundleIds
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/bundleIds/{{id}}/app
+    query:
+      "fields[apps]": "{{fields_apps}}"
+  records: /included
+- key: bundle_ids_bundle_id_capabilities_get_to_many_related
+  name: bundleIds-bundleIdCapabilities-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_bundle_id_capabilities
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type bundleIdCapabilities
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/BundleIds
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/bundleIds/{{id}}/bundleIdCapabilities
+    query:
+      "fields[bundleIdCapabilities]": "{{fields_bundle_id_capabilities}}"
+      limit: "{{limit}}"
+  records: /data
+- key: bundle_ids_profiles_get_to_many_related
+  name: bundleIds-profiles-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_profiles
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type profiles
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/BundleIds
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/bundleIds/{{id}}/profiles
+    query:
+      "fields[profiles]": "{{fields_profiles}}"
+      limit: "{{limit}}"
+  records: /data
+- key: certificates_get_collection
+  name: certificates-get_collection
+  params:
+  - name: filter_certificate_type
+    type: text
+    optional: true
+    description: filter by attribute 'certificateType'
+  - name: filter_display_name
+    type: text
+    optional: true
+    description: filter by attribute 'displayName'
+  - name: filter_serial_number
+    type: text
+    optional: true
+    description: filter by attribute 'serialNumber'
+  - name: filter_id
+    type: text
+    optional: true
+    description: filter by id(s)
+  - name: sort
+    type: text
+    optional: true
+    description: comma-separated list of sort expressions; resources will be sorted as specified
+  - name: fields_certificates
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type certificates
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/Certificates
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/certificates
+    query:
+      "fields[certificates]": "{{fields_certificates}}"
+      "filter[certificateType]": "{{filter_certificate_type}}"
+      "filter[displayName]": "{{filter_display_name}}"
+      "filter[id]": "{{filter_id}}"
+      "filter[serialNumber]": "{{filter_serial_number}}"
+      limit: "{{limit}}"
+      sort: "{{sort}}"
+  records: /data
+- key: certificates_create_instance
+  name: certificates-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/Certificates
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/certificates
+    body:
+      data: "{{data}}"
+- key: certificates_get_instance
+  name: certificates-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_certificates
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type certificates
+  folder: App Store Connect API/Certificates
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/certificates/{{id}}
+    query:
+      "fields[certificates]": "{{fields_certificates}}"
+- key: certificates_delete_instance
+  name: certificates-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/Certificates
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/certificates/{{id}}
+- key: devices_get_collection
+  name: devices-get_collection
+  params:
+  - name: filter_name
+    type: text
+    optional: true
+    description: filter by attribute 'name'
+  - name: filter_platform
+    type: text
+    optional: true
+    description: filter by attribute 'platform'
+  - name: filter_status
+    type: text
+    optional: true
+    description: filter by attribute 'status'
+  - name: filter_udid
+    type: text
+    optional: true
+    description: filter by attribute 'udid'
+  - name: filter_id
+    type: text
+    optional: true
+    description: filter by id(s)
+  - name: sort
+    type: text
+    optional: true
+    description: comma-separated list of sort expressions; resources will be sorted as specified
+  - name: fields_devices
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type devices
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/Devices
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/devices
+    query:
+      "fields[devices]": "{{fields_devices}}"
+      "filter[id]": "{{filter_id}}"
+      "filter[name]": "{{filter_name}}"
+      "filter[platform]": "{{filter_platform}}"
+      "filter[status]": "{{filter_status}}"
+      "filter[udid]": "{{filter_udid}}"
+      limit: "{{limit}}"
+      sort: "{{sort}}"
+  records: /data
+- key: devices_create_instance
+  name: devices-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/Devices
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/devices
+    body:
+      data: "{{data}}"
+- key: devices_get_instance
+  name: devices-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_devices
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type devices
+  folder: App Store Connect API/Devices
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/devices/{{id}}
+    query:
+      "fields[devices]": "{{fields_devices}}"
+- key: devices_update_instance
+  name: devices-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/Devices
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/devices/{{id}}
+    body:
+      data: "{{data}}"
+- key: diagnostic_signatures_logs_get_to_many_related
+  name: diagnosticSignatures-logs-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/DiagnosticSignatures
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/diagnosticSignatures/{{id}}/logs
+    query:
+      limit: "{{limit}}"
+  records: /data
+- key: end_user_license_agreements_create_instance
+  name: endUserLicenseAgreements-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/EndUserLicenseAgreements
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/endUserLicenseAgreements
+    body:
+      data: "{{data}}"
+- key: end_user_license_agreements_get_instance
+  name: endUserLicenseAgreements-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_end_user_license_agreements
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type endUserLicenseAgreements
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_territories
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type territories
+  - name: limit_territories
+    type: integer
+    optional: true
+    description: maximum number of related territories returned (when they are included)
+  folder: App Store Connect API/EndUserLicenseAgreements
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/endUserLicenseAgreements/{{id}}
+    query:
+      "fields[endUserLicenseAgreements]": "{{fields_end_user_license_agreements}}"
+      "fields[territories]": "{{fields_territories}}"
+      include: "{{include}}"
+      "limit[territories]": "{{limit_territories}}"
+- key: end_user_license_agreements_update_instance
+  name: endUserLicenseAgreements-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/EndUserLicenseAgreements
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/endUserLicenseAgreements/{{id}}
+    body:
+      data: "{{data}}"
+- key: end_user_license_agreements_delete_instance
+  name: endUserLicenseAgreements-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/EndUserLicenseAgreements
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/endUserLicenseAgreements/{{id}}
+- key: end_user_license_agreements_territories_get_to_many_related
+  name: endUserLicenseAgreements-territories-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_territories
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type territories
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/EndUserLicenseAgreements
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/endUserLicenseAgreements/{{id}}/territories
+    query:
+      "fields[territories]": "{{fields_territories}}"
+      limit: "{{limit}}"
+  records: /data
+- key: game_center_enabled_versions_compatible_versions_get_to_many_rel
+  name: gameCenterEnabledVersions-compatibleVersions-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: filter_platform
+    type: text
+    optional: true
+    description: filter by attribute 'platform'
+  - name: filter_version_string
+    type: text
+    optional: true
+    description: filter by attribute 'versionString'
+  - name: filter_app
+    type: text
+    optional: true
+    description: filter by id(s) of related 'app'
+  - name: filter_id
+    type: text
+    optional: true
+    description: filter by id(s)
+  - name: sort
+    type: text
+    optional: true
+    description: comma-separated list of sort expressions; resources will be sorted as specified
+  - name: fields_game_center_enabled_versions
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type gameCenterEnabledVersions
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  folder: App Store Connect API/GameCenterEnabledVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/gameCenterEnabledVersions/{{id}}/compatibleVersions
+    query:
+      "fields[apps]": "{{fields_apps}}"
+      "fields[gameCenterEnabledVersions]": "{{fields_game_center_enabled_versions}}"
+      "filter[app]": "{{filter_app}}"
+      "filter[id]": "{{filter_id}}"
+      "filter[platform]": "{{filter_platform}}"
+      "filter[versionString]": "{{filter_version_string}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+      sort: "{{sort}}"
+  records: /data
+- key: game_center_enabled_versions_compatible_versions_get_to_many_r_2
+  name: gameCenterEnabledVersions-compatibleVersions-get_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/GameCenterEnabledVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/gameCenterEnabledVersions/{{id}}/relationships/compatibleVersions
+    query:
+      limit: "{{limit}}"
+  records: /data
+- key: game_center_enabled_versions_compatible_versions_create_to_many_
+  name: gameCenterEnabledVersions-compatibleVersions-create_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/GameCenterEnabledVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/gameCenterEnabledVersions/{{id}}/relationships/compatibleVersions
+    body:
+      data: "{{data}}"
+- key: game_center_enabled_versions_compatible_versions_replace_to_many
+  name: gameCenterEnabledVersions-compatibleVersions-replace_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/GameCenterEnabledVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/gameCenterEnabledVersions/{{id}}/relationships/compatibleVersions
+    body:
+      data: "{{data}}"
+- key: game_center_enabled_versions_compatible_versions_delete_to_many_
+  name: gameCenterEnabledVersions-compatibleVersions-delete_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/GameCenterEnabledVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/gameCenterEnabledVersions/{{id}}/relationships/compatibleVersions
+    body:
+      data: "{{data}}"
+- key: idfa_declarations_create_instance
+  name: idfaDeclarations-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/IdfaDeclarations
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/idfaDeclarations
+    body:
+      data: "{{data}}"
+- key: idfa_declarations_update_instance
+  name: idfaDeclarations-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/IdfaDeclarations
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/idfaDeclarations/{{id}}
+    body:
+      data: "{{data}}"
+- key: idfa_declarations_delete_instance
+  name: idfaDeclarations-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/IdfaDeclarations
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/idfaDeclarations/{{id}}
+- key: in_app_purchases_get_instance
+  name: inAppPurchases-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_in_app_purchases
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type inAppPurchases
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: limit_apps
+    type: integer
+    optional: true
+    description: maximum number of related apps returned (when they are included)
+  folder: App Store Connect API/InAppPurchases
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/inAppPurchases/{{id}}
+    query:
+      "fields[inAppPurchases]": "{{fields_in_app_purchases}}"
+      include: "{{include}}"
+      "limit[apps]": "{{limit_apps}}"
+- key: pre_release_versions_get_collection
+  name: preReleaseVersions-get_collection
+  params:
+  - name: filter_builds_expired
+    type: text
+    optional: true
+    description: filter by attribute 'builds.expired'
+  - name: filter_builds_processing_state
+    type: text
+    optional: true
+    description: filter by attribute 'builds.processingState'
+  - name: filter_platform
+    type: text
+    optional: true
+    description: filter by attribute 'platform'
+  - name: filter_version
+    type: text
+    optional: true
+    description: filter by attribute 'version'
+  - name: filter_app
+    type: text
+    optional: true
+    description: filter by id(s) of related 'app'
+  - name: filter_builds
+    type: text
+    optional: true
+    description: filter by id(s) of related 'builds'
+  - name: sort
+    type: text
+    optional: true
+    description: comma-separated list of sort expressions; resources will be sorted as specified
+  - name: fields_pre_release_versions
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type preReleaseVersions
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_builds
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type builds
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  folder: App Store Connect API/PreReleaseVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/preReleaseVersions
+    query:
+      "fields[apps]": "{{fields_apps}}"
+      "fields[builds]": "{{fields_builds}}"
+      "fields[preReleaseVersions]": "{{fields_pre_release_versions}}"
+      "filter[app]": "{{filter_app}}"
+      "filter[builds.expired]": "{{filter_builds_expired}}"
+      "filter[builds.processingState]": "{{filter_builds_processing_state}}"
+      "filter[builds]": "{{filter_builds}}"
+      "filter[platform]": "{{filter_platform}}"
+      "filter[version]": "{{filter_version}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+      sort: "{{sort}}"
+  records: /data
+- key: pre_release_versions_get_instance
+  name: preReleaseVersions-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_pre_release_versions
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type preReleaseVersions
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_builds
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type builds
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  - name: limit_builds
+    type: integer
+    optional: true
+    description: maximum number of related builds returned (when they are included)
+  folder: App Store Connect API/PreReleaseVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/preReleaseVersions/{{id}}
+    query:
+      "fields[apps]": "{{fields_apps}}"
+      "fields[builds]": "{{fields_builds}}"
+      "fields[preReleaseVersions]": "{{fields_pre_release_versions}}"
+      include: "{{include}}"
+      "limit[builds]": "{{limit_builds}}"
+- key: pre_release_versions_app_get_to_one_related
+  name: preReleaseVersions-app-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  folder: App Store Connect API/PreReleaseVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/preReleaseVersions/{{id}}/app
+    query:
+      "fields[apps]": "{{fields_apps}}"
+  records: /included
+- key: pre_release_versions_builds_get_to_many_related
+  name: preReleaseVersions-builds-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_builds
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type builds
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/PreReleaseVersions
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/preReleaseVersions/{{id}}/builds
+    query:
+      "fields[builds]": "{{fields_builds}}"
+      limit: "{{limit}}"
+  records: /data
+- key: profiles_get_collection
+  name: profiles-get_collection
+  params:
+  - name: filter_name
+    type: text
+    optional: true
+    description: filter by attribute 'name'
+  - name: filter_profile_state
+    type: text
+    optional: true
+    description: filter by attribute 'profileState'
+  - name: filter_profile_type
+    type: text
+    optional: true
+    description: filter by attribute 'profileType'
+  - name: filter_id
+    type: text
+    optional: true
+    description: filter by id(s)
+  - name: sort
+    type: text
+    optional: true
+    description: comma-separated list of sort expressions; resources will be sorted as specified
+  - name: fields_profiles
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type profiles
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_certificates
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type certificates
+  - name: fields_devices
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type devices
+  - name: fields_bundle_ids
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type bundleIds
+  - name: limit_certificates
+    type: integer
+    optional: true
+    description: maximum number of related certificates returned (when they are included)
+  folder: App Store Connect API/Profiles
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/profiles
+    query:
+      "fields[bundleIds]": "{{fields_bundle_ids}}"
+      "fields[certificates]": "{{fields_certificates}}"
+      "fields[devices]": "{{fields_devices}}"
+      "fields[profiles]": "{{fields_profiles}}"
+      "filter[id]": "{{filter_id}}"
+      "filter[name]": "{{filter_name}}"
+      "filter[profileState]": "{{filter_profile_state}}"
+      "filter[profileType]": "{{filter_profile_type}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+      "limit[certificates]": "{{limit_certificates}}"
+      sort: "{{sort}}"
+  records: /data
+- key: profiles_create_instance
+  name: profiles-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/Profiles
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/profiles
+    body:
+      data: "{{data}}"
+- key: profiles_get_instance
+  name: profiles-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_profiles
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type profiles
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_certificates
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type certificates
+  - name: fields_devices
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type devices
+  - name: fields_bundle_ids
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type bundleIds
+  - name: limit_certificates
+    type: integer
+    optional: true
+    description: maximum number of related certificates returned (when they are included)
+  - name: limit_devices
+    type: integer
+    optional: true
+    description: maximum number of related devices returned (when they are included)
+  folder: App Store Connect API/Profiles
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/profiles/{{id}}
+    query:
+      "fields[bundleIds]": "{{fields_bundle_ids}}"
+      "fields[certificates]": "{{fields_certificates}}"
+      "fields[devices]": "{{fields_devices}}"
+      "fields[profiles]": "{{fields_profiles}}"
+      include: "{{include}}"
+      "limit[certificates]": "{{limit_certificates}}"
+      "limit[devices]": "{{limit_devices}}"
+- key: profiles_delete_instance
+  name: profiles-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/Profiles
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/profiles/{{id}}
+- key: profiles_bundle_id_get_to_one_related
+  name: profiles-bundleId-get_to_one_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_bundle_ids
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type bundleIds
+  folder: App Store Connect API/Profiles
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/profiles/{{id}}/bundleId
+    query:
+      "fields[bundleIds]": "{{fields_bundle_ids}}"
+  records: /included
+- key: profiles_certificates_get_to_many_related
+  name: profiles-certificates-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_certificates
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type certificates
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/Profiles
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/profiles/{{id}}/certificates
+    query:
+      "fields[certificates]": "{{fields_certificates}}"
+      limit: "{{limit}}"
+  records: /data
+- key: profiles_devices_get_to_many_related
+  name: profiles-devices-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_devices
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type devices
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/Profiles
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/profiles/{{id}}/devices
+    query:
+      "fields[devices]": "{{fields_devices}}"
+      limit: "{{limit}}"
+  records: /data
+- key: routing_app_coverages_create_instance
+  name: routingAppCoverages-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/RoutingAppCoverages
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/routingAppCoverages
+    body:
+      data: "{{data}}"
+- key: routing_app_coverages_get_instance
+  name: routingAppCoverages-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_routing_app_coverages
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type routingAppCoverages
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  folder: App Store Connect API/RoutingAppCoverages
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/routingAppCoverages/{{id}}
+    query:
+      "fields[routingAppCoverages]": "{{fields_routing_app_coverages}}"
+      include: "{{include}}"
+- key: routing_app_coverages_update_instance
+  name: routingAppCoverages-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/RoutingAppCoverages
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/routingAppCoverages/{{id}}
+    body:
+      data: "{{data}}"
+- key: routing_app_coverages_delete_instance
+  name: routingAppCoverages-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/RoutingAppCoverages
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/routingAppCoverages/{{id}}
+- key: territories_get_collection
+  name: territories-get_collection
+  params:
+  - name: fields_territories
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type territories
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/Territories
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/territories
+    query:
+      "fields[territories]": "{{fields_territories}}"
+      limit: "{{limit}}"
+  records: /data
+- key: user_invitations_get_collection
+  name: userInvitations-get_collection
+  params:
+  - name: filter_email
+    type: text
+    optional: true
+    description: filter by attribute 'email'
+  - name: filter_roles
+    type: text
+    optional: true
+    description: filter by attribute 'roles'
+  - name: filter_visible_apps
+    type: text
+    optional: true
+    description: filter by id(s) of related 'visibleApps'
+  - name: sort
+    type: text
+    optional: true
+    description: comma-separated list of sort expressions; resources will be sorted as specified
+  - name: fields_user_invitations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type userInvitations
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  - name: limit_visible_apps
+    type: integer
+    optional: true
+    description: maximum number of related visibleApps returned (when they are included)
+  folder: App Store Connect API/UserInvitations
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/userInvitations
+    query:
+      "fields[apps]": "{{fields_apps}}"
+      "fields[userInvitations]": "{{fields_user_invitations}}"
+      "filter[email]": "{{filter_email}}"
+      "filter[roles]": "{{filter_roles}}"
+      "filter[visibleApps]": "{{filter_visible_apps}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+      "limit[visibleApps]": "{{limit_visible_apps}}"
+      sort: "{{sort}}"
+  records: /data
+- key: user_invitations_create_instance
+  name: userInvitations-create_instance
+  params:
+  - name: data
+    type: json
+  folder: App Store Connect API/UserInvitations
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/userInvitations
+    body:
+      data: "{{data}}"
+- key: user_invitations_get_instance
+  name: userInvitations-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_user_invitations
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type userInvitations
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  - name: limit_visible_apps
+    type: integer
+    optional: true
+    description: maximum number of related visibleApps returned (when they are included)
+  folder: App Store Connect API/UserInvitations
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/userInvitations/{{id}}
+    query:
+      "fields[apps]": "{{fields_apps}}"
+      "fields[userInvitations]": "{{fields_user_invitations}}"
+      include: "{{include}}"
+      "limit[visibleApps]": "{{limit_visible_apps}}"
+- key: user_invitations_delete_instance
+  name: userInvitations-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/UserInvitations
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/userInvitations/{{id}}
+- key: user_invitations_visible_apps_get_to_many_related
+  name: userInvitations-visibleApps-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/UserInvitations
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/userInvitations/{{id}}/visibleApps
+    query:
+      "fields[apps]": "{{fields_apps}}"
+      limit: "{{limit}}"
+  records: /data
+- key: users_get_collection
+  name: users-get_collection
+  params:
+  - name: filter_roles
+    type: text
+    optional: true
+    description: filter by attribute 'roles'
+  - name: filter_username
+    type: text
+    optional: true
+    description: filter by attribute 'username'
+  - name: filter_visible_apps
+    type: text
+    optional: true
+    description: filter by id(s) of related 'visibleApps'
+  - name: sort
+    type: text
+    optional: true
+    description: comma-separated list of sort expressions; resources will be sorted as specified
+  - name: fields_users
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type users
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  - name: limit_visible_apps
+    type: integer
+    optional: true
+    description: maximum number of related visibleApps returned (when they are included)
+  folder: App Store Connect API/Users
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/users
+    query:
+      "fields[apps]": "{{fields_apps}}"
+      "fields[users]": "{{fields_users}}"
+      "filter[roles]": "{{filter_roles}}"
+      "filter[username]": "{{filter_username}}"
+      "filter[visibleApps]": "{{filter_visible_apps}}"
+      include: "{{include}}"
+      limit: "{{limit}}"
+      "limit[visibleApps]": "{{limit_visible_apps}}"
+      sort: "{{sort}}"
+  records: /data
+- key: users_get_instance
+  name: users-get_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_users
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type users
+  - name: include
+    type: text
+    optional: true
+    description: comma-separated list of relationships to include
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  - name: limit_visible_apps
+    type: integer
+    optional: true
+    description: maximum number of related visibleApps returned (when they are included)
+  folder: App Store Connect API/Users
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/users/{{id}}
+    query:
+      "fields[apps]": "{{fields_apps}}"
+      "fields[users]": "{{fields_users}}"
+      include: "{{include}}"
+      "limit[visibleApps]": "{{limit_visible_apps}}"
+- key: users_update_instance
+  name: users-update_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/Users
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/users/{{id}}
+    body:
+      data: "{{data}}"
+- key: users_delete_instance
+  name: users-delete_instance
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  folder: App Store Connect API/Users
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/users/{{id}}
+- key: users_visible_apps_get_to_many_relationship
+  name: users-visibleApps-get_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/Users
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/users/{{id}}/relationships/visibleApps
+    query:
+      limit: "{{limit}}"
+  records: /data
+- key: users_visible_apps_create_to_many_relationship
+  name: users-visibleApps-create_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/Users
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/users/{{id}}/relationships/visibleApps
+    body:
+      data: "{{data}}"
+- key: users_visible_apps_replace_to_many_relationship
+  name: users-visibleApps-replace_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/Users
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/users/{{id}}/relationships/visibleApps
+    body:
+      data: "{{data}}"
+- key: users_visible_apps_delete_to_many_relationship
+  name: users-visibleApps-delete_to_many_relationship
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: data
+    type: json
+  folder: App Store Connect API/Users
+  connector: apple_com_app_store_connect
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/users/{{id}}/relationships/visibleApps
+    body:
+      data: "{{data}}"
+- key: users_visible_apps_get_to_many_related
+  name: users-visibleApps-get_to_many_related
+  params:
+  - name: id
+    type: text
+    description: the id of the requested resource
+  - name: fields_apps
+    type: text
+    optional: true
+    description: the fields to include for returned resources of type apps
+  - name: limit
+    type: integer
+    optional: true
+    description: maximum resources per page
+  folder: App Store Connect API/Users
+  connector: apple_com_app_store_connect
+  kind: http
+  request:
+    method: get
+    path: /v1/users/{{id}}/visibleApps
+    query:
+      "fields[apps]": "{{fields_apps}}"
+      limit: "{{limit}}"
+  records: /data

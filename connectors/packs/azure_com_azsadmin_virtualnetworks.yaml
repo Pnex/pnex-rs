@@ -1,0 +1,35 @@
+key: azure_com_azsadmin_virtualnetworks
+name: azure.com:azsadmin-VirtualNetworks
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_virtualnetworks
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: virtual_networks_list
+  name: VirtualNetworks_List
+  description: Get a list of all virtual networks.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: NetworkAdminManagementClient/VirtualNetworks
+  connector: azure_com_azsadmin_virtualnetworks
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network.Admin/adminVirtualNetworks
+    query:
+      api-version: "{{api_version}}"
+  records: /value

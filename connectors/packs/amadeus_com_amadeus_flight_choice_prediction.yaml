@@ -1,0 +1,29 @@
+key: amadeus_com_amadeus_flight_choice_prediction
+name: amadeus.com:amadeus-flight-choice-prediction
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_flight_choice_prediction
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: none
+queries:
+- key: get_flight_choice_predict
+  name: Predict the choice of flight offers.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: data. Optional: dictionaries, meta, warnings."
+  folder: Flight Choice Prediction/flight-choice-prediction
+  connector: amadeus_com_amadeus_flight_choice_prediction
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /shopping/flight-offers/prediction
+    headers:
+      X-HTTP-Method-Override: GET
+    body: "{{body}}"

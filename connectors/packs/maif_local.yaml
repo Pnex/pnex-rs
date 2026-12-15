@@ -1,0 +1,1702 @@
+key: maif_local
+name: maif.local
+version: "0.1.0"
+connectors:
+- name: maif_local
+  kind: rest
+  host: otoroshi-api.oto.tools
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: all_api_keys
+  name: Get all api keys
+  description: Get all api keys
+  folder: Otoroshi Admin API/apikeys
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/apikeys
+- key: find_all_global_auth_modules
+  name: Get all global auth. module configs
+  description: Get all global auth. module configs
+  folder: Otoroshi Admin API/auth-config
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/auths
+- key: create_global_auth_module
+  name: Create one global auth. module config
+  description: Create one global auth. module config
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Otoroshi Admin API/auth-config
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/auths
+    body: "{{body}}"
+- key: find_global_auth_module_by_id
+  name: Get one global auth. module configs
+  description: Get one global auth. module configs
+  params:
+  - name: id
+    type: text
+    description: The auth. config id
+  folder: Otoroshi Admin API/auth-config
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/auths/{{id}}
+- key: update_global_auth_module
+  name: Update one global auth. module config
+  description: Update one global auth. module config
+  params:
+  - name: id
+    type: text
+    description: The auth. config id
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Otoroshi Admin API/auth-config
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/auths/{{id}}
+    body: "{{body}}"
+- key: patch_global_auth_module
+  name: Update one global auth. module config (patch_global_auth_module)
+  description: Update one global auth. module config
+  params:
+  - name: id
+    type: text
+    description: The auth. config id
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Otoroshi Admin API/auth-config
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/auths/{{id}}
+    body: "{{body}}"
+- key: delete_global_auth_module
+  name: Delete one global auth. module config
+  description: Delete one global auth. module config
+  params:
+  - name: id
+    type: text
+    description: The auth. config id id
+  folder: Otoroshi Admin API/auth-config
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/auths/{{id}}
+- key: all_certs
+  name: Get all certificates
+  description: Get all certificates
+  folder: Otoroshi Admin API/certificates
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/certificates
+- key: create_cert
+  name: Create one certificate
+  description: Create one certificate
+  params:
+  - name: auto_renew
+    type: text
+    description: Allow Otoroshi to renew the certificate (if self signed)
+  - name: ca
+    type: text
+    description: Certificate is a CA (read only)
+  - name: ca_ref
+    type: text
+    description: Reference for a CA certificate in otoroshi
+  - name: chain
+    type: text
+    description: Certificate chain of trust in PEM format
+  - name: domain
+    type: text
+    description: Domain of the certificate (read only)
+  - name: from
+    type: text
+    description: Start date of validity
+  - name: id
+    type: text
+    description: Id of the certificate
+  - name: private_key
+    type: text
+    description: PKCS8 private key in PEM format
+  - name: self_signed
+    type: text
+    description: Certificate is self signed read only)
+  - name: subject
+    type: text
+    description: Subject of the certificate (read only)
+  - name: to
+    type: text
+    description: End date of validity
+  - name: valid
+    type: text
+    description: Certificate is valid (read only)
+  folder: Otoroshi Admin API/certificates
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/certificates
+    body:
+      autoRenew: "{{auto_renew}}"
+      ca: "{{ca}}"
+      caRef: "{{ca_ref}}"
+      chain: "{{chain}}"
+      domain: "{{domain}}"
+      from: "{{from}}"
+      id: "{{id}}"
+      privateKey: "{{private_key}}"
+      selfSigned: "{{self_signed}}"
+      subject: "{{subject}}"
+      to: "{{to}}"
+      valid: "{{valid}}"
+- key: one_cert
+  name: Get one certificate by id
+  description: Get one certificate by id
+  params:
+  - name: id
+    type: text
+    description: The auth. config id
+  folder: Otoroshi Admin API/certificates
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/certificates/{{id}}
+- key: put_cert
+  name: Update one certificate by id
+  description: Update one certificate by id
+  params:
+  - name: id
+    type: text
+    description: The certificate id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: autoRenew, ca, caRef, chain, domain, from, id, privateKey, selfSigned, subject, to, valid."
+  folder: Otoroshi Admin API/certificates
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/certificates/{{id}}
+    body: "{{body}}"
+- key: patch_cert
+  name: Update one certificate by id (patch_cert)
+  description: Update one certificate by id
+  params:
+  - name: id
+    type: text
+    description: The certificate id
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Otoroshi Admin API/certificates
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/certificates/{{id}}
+    body: "{{body}}"
+- key: delete_cert
+  name: Delete one certificate by id
+  description: Delete one certificate by id
+  params:
+  - name: id
+    type: text
+    description: The certificate id
+  folder: Otoroshi Admin API/certificates
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/certificates/{{id}}
+- key: find_all_client_validators
+  name: Get all validation authoritiess
+  description: Get all validation authoritiess
+  folder: Otoroshi Admin API/validation-authorities
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/client-validators
+- key: create_client_validator
+  name: Create one validation authorities
+  description: Create one validation authorities
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: alwaysValid, badTtl, description, goodTtl, headers, host, id, method, name, noCache, path, timeout, url."
+  folder: Otoroshi Admin API/validation-authorities
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/client-validators
+    body: "{{body}}"
+- key: find_client_validator_by_id
+  name: Get one validation authorities by id
+  description: Get one validation authorities by id
+  params:
+  - name: id
+    type: text
+    description: The auth. config id
+  folder: Otoroshi Admin API/validation-authorities
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/client-validators/{{id}}
+- key: update_client_validator
+  name: Update one validation authorities by id
+  description: Update one validation authorities by id
+  params:
+  - name: id
+    type: text
+    description: The validation authorities id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: alwaysValid, badTtl, description, goodTtl, headers, host, id, method, name, noCache, path, timeout, url."
+  folder: Otoroshi Admin API/validation-authorities
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/client-validators/{{id}}
+    body: "{{body}}"
+- key: patch_client_validator
+  name: Update one validation authorities by id (patch_client_validator)
+  description: Update one validation authorities by id
+  params:
+  - name: id
+    type: text
+    description: The validation authorities id
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Otoroshi Admin API/validation-authorities
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/client-validators/{{id}}
+    body: "{{body}}"
+- key: delete_client_validator
+  name: Delete one validation authorities by id
+  description: Delete one validation authorities by id
+  params:
+  - name: id
+    type: text
+    description: The validation authorities id
+  folder: Otoroshi Admin API/validation-authorities
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/client-validators/{{id}}
+- key: find_all_data_exporters
+  name: Get all data exporter configs
+  description: Get all data exporter configs
+  folder: Otoroshi Admin API/data-exporter-configs
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/data-exporter-configs
+- key: create_data_exporter_config
+  name: Create a new data exporter config
+  description: Create a new data exporter config
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bufferSize, config, desc, enabled, filtering, groupDuration, groupSize, id, jsonWorkers, location, metadata, name, projection, sendWorkers, typ."
+  folder: Otoroshi Admin API/data-exporter-configs
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/data-exporter-configs
+    body: "{{body}}"
+- key: create_bulk_data_exporter_configs
+  name: Create a new data exporter configs
+  description: Create a new data exporter configs
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bufferSize, config, desc, enabled, filtering, groupDuration, groupSize, id, jsonWorkers, location, metadata, name, projection, sendWorkers, typ."
+  folder: Otoroshi Admin API/data-exporter-configs
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/data-exporter-configs/_bulk
+    body: "{{body}}"
+- key: update_bulk_data_exporter_config
+  name: Update a data exporter configs
+  description: Update a data exporter configs
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bufferSize, config, desc, enabled, filtering, groupDuration, groupSize, id, jsonWorkers, location, metadata, name, projection, sendWorkers, typ."
+  folder: Otoroshi Admin API/data-exporter-configs
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/data-exporter-configs/_bulk
+    body: "{{body}}"
+- key: patch_bulk_data_exporter_config
+  name: Update a data exporter configs with a diff
+  description: Update a data exporter configs with a diff
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Otoroshi Admin API/data-exporter-configs
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/data-exporter-configs/_bulk
+    body: "{{body}}"
+- key: deletebulk_data_exporter_config
+  name: Delete a data exporter config
+  description: Delete a data exporter config
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Otoroshi Admin API/data-exporter-configs
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/data-exporter-configs/_bulk
+    body: "{{body}}"
+- key: data_exporter_template
+  name: Get all data exporter configs (data_exporter_template)
+  description: Get all data exporter configs
+  params:
+  - name: type
+    type: text
+    optional: true
+    description: The data exporter config type
+  folder: Otoroshi Admin API/data-exporter-configs
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/data-exporter-configs/_template
+    query:
+      type: "{{type}}"
+- key: find_data_exporter_config_by_id
+  name: Get a data exporter config
+  description: Get a data exporter config
+  params:
+  - name: data_exporter_config_id
+    type: text
+    description: The data exporter config id
+  folder: Otoroshi Admin API/data-exporter-configs
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/data-exporter-configs/{{data_exporter_config_id}}
+- key: update_data_exporter_config
+  name: Update a data exporter config
+  description: Update a data exporter config
+  params:
+  - name: data_exporter_config_id
+    type: text
+    description: The data exporter config id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bufferSize, config, desc, enabled, filtering, groupDuration, groupSize, id, jsonWorkers, location, metadata, name, projection, sendWorkers, typ."
+  folder: Otoroshi Admin API/data-exporter-configs
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/data-exporter-configs/{{data_exporter_config_id}}
+    body: "{{body}}"
+- key: patch_data_exporter_config
+  name: Update a data exporter config with a diff
+  description: Update a data exporter config with a diff
+  params:
+  - name: data_exporter_config_id
+    type: text
+    description: The data exporter config id
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Otoroshi Admin API/data-exporter-configs
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/data-exporter-configs/{{data_exporter_config_id}}
+    body: "{{body}}"
+- key: delete_data_exporter_config
+  name: Delete a data exporter config (delete_data_exporter_config)
+  description: Delete a data exporter config
+  params:
+  - name: data_exporter_config_id
+    type: text
+    description: The data exporter config id
+  folder: Otoroshi Admin API/data-exporter-configs
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/data-exporter-configs/{{data_exporter_config_id}}
+- key: global_config
+  name: Get the full configuration of Otoroshi
+  description: Get the full configuration of Otoroshi
+  folder: Otoroshi Admin API/configuration
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/globalconfig
+- key: put_global_config
+  name: Update the global configuration
+  description: Update the global configuration
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: alertsEmails, alertsWebhooks, analyticsWebhooks, apiReadOnly, autoLinkToDefaultGroup, endlessIpAddresses, ipFiltering, limitConcurrentRequests, maxConcurrentRequests, perIpThrottlingQuota, streamEntityOnly, throttlingQuota, u2fLoginOnly, useCircuitBreakers. Optional: backofficeAuth0Config, cleverSettings, elasticReadsConfig, elasticWritesConfigs, lines, mailerSettings, maxHttp10ResponseSize, maxLogsSize, middleFingers, privateAppsAuth0Config."
+  folder: Otoroshi Admin API/configuration
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/globalconfig
+    body: "{{body}}"
+- key: patch_global_config
+  name: Update the global configuration with a diff
+  description: Update the global configuration with a diff
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Otoroshi Admin API/configuration
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/globalconfig
+    body: "{{body}}"
+- key: all_service_groups
+  name: Get all service groups
+  description: Get all service groups
+  folder: Otoroshi Admin API/groups
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/groups
+- key: create_group
+  name: Create a new service group
+  description: Create a new service group
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: id, name. Optional: description."
+  folder: Otoroshi Admin API/groups
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/groups
+    body: "{{body}}"
+- key: api_keys_from_group
+  name: Get all api keys for the group of a service
+  description: Get all api keys for the group of a service
+  params:
+  - name: group_id
+    type: text
+    description: The api key group id
+  folder: Otoroshi Admin API/apikeys
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/groups/{{group_id}}/apikeys
+- key: create_api_key_from_group
+  name: Create a new api key for a group
+  description: Create a new api key for a group
+  params:
+  - name: group_id
+    type: text
+    description: The api key group id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: authorizedEntities, clientId, clientName, clientSecret, enabled. Optional: dailyQuota, metadata, monthlyQuota, throttlingQuota."
+  folder: Otoroshi Admin API/apikeys
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/groups/{{group_id}}/apikeys
+    body: "{{body}}"
+- key: api_key_from_group
+  name: Get an api key
+  description: Get an api key for a specified service group
+  params:
+  - name: group_id
+    type: text
+    description: The api key group id
+  - name: client_id
+    type: text
+    description: the api key id
+  folder: Otoroshi Admin API/apikeys
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/groups/{{group_id}}/apikeys/{{client_id}}
+- key: update_api_key_from_group
+  name: Update an api key
+  description: Update an api key for a specified service group
+  params:
+  - name: group_id
+    type: text
+    description: The api key group id
+  - name: client_id
+    type: text
+    description: the api key id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: authorizedEntities, clientId, clientName, clientSecret, enabled. Optional: dailyQuota, metadata, monthlyQuota, throttlingQuota."
+  folder: Otoroshi Admin API/apikeys
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/groups/{{group_id}}/apikeys/{{client_id}}
+    body: "{{body}}"
+- key: patch_api_key_from_group
+  name: Update an api key with a diff
+  description: Update an api key for a specified service descriptor with a diff
+  params:
+  - name: group_id
+    type: text
+    description: The api key group id
+  - name: client_id
+    type: text
+    description: the api key id
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Otoroshi Admin API/apikeys
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/groups/{{group_id}}/apikeys/{{client_id}}
+    body: "{{body}}"
+- key: delete_api_key_from_group
+  name: Delete an api key
+  description: Delete an api key for a specified service group
+  params:
+  - name: group_id
+    type: text
+    description: The api key group id
+  - name: client_id
+    type: text
+    description: the api key id
+  folder: Otoroshi Admin API/apikeys
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/groups/{{group_id}}/apikeys/{{client_id}}
+- key: api_key_from_group_quotas
+  name: Get the quota state of an api key
+  description: Get the quota state of an api key
+  params:
+  - name: group_id
+    type: text
+    description: The api key group id
+  - name: client_id
+    type: text
+    description: the api key id
+  folder: Otoroshi Admin API/apikeys
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/groups/{{group_id}}/apikeys/{{client_id}}/quotas
+- key: reset_api_key_from_group_quotas
+  name: Reset the quota state of an api key
+  description: Reset the quota state of an api key
+  params:
+  - name: group_id
+    type: text
+    description: The api key group id
+  - name: client_id
+    type: text
+    description: the api key id
+  folder: Otoroshi Admin API/apikeys
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/groups/{{group_id}}/apikeys/{{client_id}}/quotas
+- key: service_group
+  name: Get a service group
+  description: Get a service group
+  params:
+  - name: service_group_id
+    type: text
+    description: The service group id
+  folder: Otoroshi Admin API/groups
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/groups/{{service_group_id}}
+- key: update_group
+  name: Update a service group
+  description: Update a service group
+  params:
+  - name: service_group_id
+    type: text
+    description: The service group id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: id, name. Optional: description."
+  folder: Otoroshi Admin API/groups
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/groups/{{service_group_id}}
+    body: "{{body}}"
+- key: patch_group
+  name: Update a service group with a diff
+  description: Update a service group with a diff
+  params:
+  - name: service_group_id
+    type: text
+    description: The service group id
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Otoroshi Admin API/groups
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/groups/{{service_group_id}}
+    body: "{{body}}"
+- key: delete_group
+  name: Delete a service group
+  description: Delete a service group
+  params:
+  - name: service_group_id
+    type: text
+    description: The service group id
+  folder: Otoroshi Admin API/groups
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/groups/{{service_group_id}}
+- key: service_group_services
+  name: Get all services descriptor for a group
+  description: Get all services descriptor for a group
+  params:
+  - name: service_group_id
+    type: text
+    description: The service group id
+  folder: Otoroshi Admin API/services
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/groups/{{service_group_id}}/services
+- key: full_import_from_file
+  name: Import the full state of Otoroshi as a file
+  description: Import the full state of Otoroshi as a file
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: admins, apiKeys, config, date, dateRaw, errorTemplates, label, serviceDescriptors, serviceGroups, simpleAdmins, stats. Optional: appConfig."
+  folder: Otoroshi Admin API/import
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/import
+    body: "{{body}}"
+- key: global_live_stats
+  name: Get global otoroshi stats
+  description: Get global otoroshi stats
+  folder: Otoroshi Admin API/stats
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/live
+- key: service_live_stats
+  name: Get live feed of otoroshi stats
+  description: Get live feed of global otoroshi stats (global) or for a service {id}
+  params:
+  - name: id
+    type: text
+    description: The service id or global for otoroshi stats
+  folder: Otoroshi Admin API/stats
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/live/{{id}}
+- key: full_export
+  name: Export the full state of Otoroshi
+  description: Export the full state of Otoroshi
+  folder: Otoroshi Admin API/import
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/otoroshi.json
+- key: full_import
+  name: Import the full state of Otoroshi
+  description: Import the full state of Otoroshi
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: admins, apiKeys, config, date, dateRaw, errorTemplates, label, serviceDescriptors, serviceGroups, simpleAdmins, stats. Optional: appConfig."
+  folder: Otoroshi Admin API/import
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/otoroshi.json
+    body: "{{body}}"
+- key: find_all_scripts
+  name: Get all scripts
+  description: Get all scripts
+  folder: Otoroshi Admin API/scripts
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/scripts
+- key: create_script
+  name: Create a new script
+  description: Create a new script
+  params:
+  - name: code
+    type: json
+    description: The code of the script
+  - name: desc
+    type: json
+    description: The description of the script
+  - name: id
+    type: text
+    description: The id of the script
+  - name: name
+    type: text
+    description: The name of the script
+  folder: Otoroshi Admin API/scripts
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/scripts
+    body:
+      code: "{{code}}"
+      desc: "{{desc}}"
+      id: "{{id}}"
+      name: "{{name}}"
+- key: compile_script
+  name: Compile a script
+  description: Compile a script
+  params:
+  - name: code
+    type: json
+    description: The code of the script
+  - name: desc
+    type: json
+    description: The description of the script
+  - name: id
+    type: text
+    description: The id of the script
+  - name: name
+    type: text
+    description: The name of the script
+  folder: Otoroshi Admin API/scripts
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/scripts/_compile
+    body:
+      code: "{{code}}"
+      desc: "{{desc}}"
+      id: "{{id}}"
+      name: "{{name}}"
+- key: find_script_by_id
+  name: Get a script
+  description: Get a script
+  params:
+  - name: script_id
+    type: text
+    description: The script id
+  folder: Otoroshi Admin API/scripts
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/scripts/{{script_id}}
+- key: update_script
+  name: Update a script
+  description: Update a script
+  params:
+  - name: script_id
+    type: text
+    description: The script id
+  - name: code
+    type: json
+    description: The code of the script
+  - name: desc
+    type: json
+    description: The description of the script
+  - name: id
+    type: text
+    description: The id of the script
+  - name: name
+    type: text
+    description: The name of the script
+  folder: Otoroshi Admin API/scripts
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/scripts/{{script_id}}
+    body:
+      code: "{{code}}"
+      desc: "{{desc}}"
+      id: "{{id}}"
+      name: "{{name}}"
+- key: patch_script
+  name: Update a script with a diff
+  description: Update a script with a diff
+  params:
+  - name: script_id
+    type: text
+    description: The script id
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Otoroshi Admin API/scripts
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/scripts/{{script_id}}
+    body: "{{body}}"
+- key: delete_script
+  name: Delete a script
+  description: Delete a script
+  params:
+  - name: script_id
+    type: text
+    description: The script id
+  folder: Otoroshi Admin API/scripts
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/scripts/{{script_id}}
+- key: all_services
+  name: Get all services
+  description: Get all services
+  folder: Otoroshi Admin API/services
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/services
+- key: create_service
+  name: Create a new service descriptor
+  description: Create a new service descriptor
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: buildMode, domain, enabled, enforceSecureCommunication, env, forceHttps, groups, id, maintenanceMode, name, privateApp, root, subdomain, targets. Optional: Canary, additionalHeaders, api, authConfigRef, chaosConfig, clientConfig, clientValidatorRef, cors, gzip, headersVerification, healthCheck, ipFiltering, jwtVerifier, localHost, localScheme, matchingHeaders, matchingRoot, metadata, overrideHost, privatePatterns, publicPatterns, redirectToLocal, redirection, secComExcludedPatterns, secComSettings, sendOtoroshiHeadersBack, statsdConfig, transformerRef, userFacing, xForwardedHeaders."
+  folder: Otoroshi Admin API/services
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/services
+    body: "{{body}}"
+- key: service
+  name: Get a service descriptor
+  description: Get a service descriptor
+  params:
+  - name: service_id
+    type: text
+    description: The service id
+  folder: Otoroshi Admin API/services
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/services/{{service_id}}
+- key: update_service
+  name: Update a service descriptor
+  description: Update a service descriptor
+  params:
+  - name: service_id
+    type: text
+    description: The service id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: buildMode, domain, enabled, enforceSecureCommunication, env, forceHttps, groups, id, maintenanceMode, name, privateApp, root, subdomain, targets. Optional: Canary, additionalHeaders, api, authConfigRef, chaosConfig, clientConfig, clientValidatorRef, cors, gzip, headersVerification, healthCheck, ipFiltering, jwtVerifier, localHost, localScheme, matchingHeaders, matchingRoot, metadata, overrideHost, privatePatterns, publicPatterns, redirectToLocal, redirection, secComExcludedPatterns, secComSettings, sendOtoroshiHeadersBack, statsdConfig, transformerRef, userFacing, xForwardedHeaders."
+  folder: Otoroshi Admin API/services
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/services/{{service_id}}
+    body: "{{body}}"
+- key: patch_service
+  name: Update a service descriptor with a diff
+  description: Update a service descriptor with a diff
+  params:
+  - name: service_id
+    type: text
+    description: The service id
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Otoroshi Admin API/services
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/services/{{service_id}}
+    body: "{{body}}"
+- key: delete_service
+  name: Delete a service descriptor
+  description: Delete a service descriptor
+  params:
+  - name: service_id
+    type: text
+    description: The service id
+  folder: Otoroshi Admin API/services
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/services/{{service_id}}
+- key: api_keys
+  name: Get all api keys for the group of a service (api_keys)
+  description: Get all api keys for the group of a service
+  params:
+  - name: service_id
+    type: text
+    description: The api key service id
+  folder: Otoroshi Admin API/apikeys
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/services/{{service_id}}/apikeys
+- key: create_api_key
+  name: Create a new api key for a service
+  params:
+  - name: service_id
+    type: text
+    description: The api key service id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: authorizedEntities, clientId, clientName, clientSecret, enabled. Optional: dailyQuota, metadata, monthlyQuota, throttlingQuota."
+  folder: Otoroshi Admin API/apikeys
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/services/{{service_id}}/apikeys
+    body: "{{body}}"
+- key: api_key
+  name: Get an api key (api_key)
+  description: Get an api key for a specified service descriptor
+  params:
+  - name: service_id
+    type: text
+    description: The api key service id
+  - name: client_id
+    type: text
+    description: the api key id
+  folder: Otoroshi Admin API/apikeys
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/services/{{service_id}}/apikeys/{{client_id}}
+- key: update_api_key
+  name: Update an api key (update_api_key)
+  description: Update an api key for a specified service descriptor
+  params:
+  - name: service_id
+    type: text
+    description: The api key service id
+  - name: client_id
+    type: text
+    description: the api key id
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: authorizedEntities, clientId, clientName, clientSecret, enabled. Optional: dailyQuota, metadata, monthlyQuota, throttlingQuota."
+  folder: Otoroshi Admin API/apikeys
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/services/{{service_id}}/apikeys/{{client_id}}
+    body: "{{body}}"
+- key: patch_api_key
+  name: Update an api key with a diff (patch_api_key)
+  description: Update an api key for a specified service descriptor with a diff
+  params:
+  - name: service_id
+    type: text
+    description: The api key service id
+  - name: client_id
+    type: text
+    description: the api key id
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Otoroshi Admin API/apikeys
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/services/{{service_id}}/apikeys/{{client_id}}
+    body: "{{body}}"
+- key: delete_api_key
+  name: Delete an api key (delete_api_key)
+  description: Delete an api key for a specified service descriptor
+  params:
+  - name: service_id
+    type: text
+    description: The api key service id
+  - name: client_id
+    type: text
+    description: the api key id
+  folder: Otoroshi Admin API/apikeys
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/services/{{service_id}}/apikeys/{{client_id}}
+- key: api_key_group
+  name: Get the group of an api key
+  description: Get the group of an api key
+  params:
+  - name: service_id
+    type: text
+    description: The api key service id
+  - name: client_id
+    type: text
+    description: the api key id
+  folder: Otoroshi Admin API/apikeys
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/services/{{service_id}}/apikeys/{{client_id}}/group
+- key: api_key_quotas
+  name: Get the quota state of an api key (api_key_quotas)
+  description: Get the quota state of an api key
+  params:
+  - name: service_id
+    type: text
+    description: The api key service id
+  - name: client_id
+    type: text
+    description: the api key id
+  folder: Otoroshi Admin API/apikeys
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/services/{{service_id}}/apikeys/{{client_id}}/quotas
+- key: reset_api_key_quotas
+  name: Reset the quota state of an api key (reset_api_key_quotas)
+  description: Reset the quota state of an api key
+  params:
+  - name: service_id
+    type: text
+    description: The api key service id
+  - name: client_id
+    type: text
+    description: the api key id
+  folder: Otoroshi Admin API/apikeys
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/services/{{service_id}}/apikeys/{{client_id}}/quotas
+- key: service_targets
+  name: Get a service descriptor targets
+  description: Get a service descriptor targets
+  params:
+  - name: service_id
+    type: text
+    description: The service id
+  folder: Otoroshi Admin API/services
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/services/{{service_id}}/targets
+- key: service_add_target
+  name: Add a target to a service descriptor
+  description: Add a target to a service descriptor
+  params:
+  - name: service_id
+    type: text
+    description: The service id
+  - name: host
+    type: text
+    description: >-
+      The host on which the HTTP call will be forwarded. Can be a domain name, or an
+      IP address. Can also have a port
+  - name: scheme
+    type: text
+    description: The protocol used for communication. Can be http or https
+  folder: Otoroshi Admin API/services
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/services/{{service_id}}/targets
+    body:
+      host: "{{host}}"
+      scheme: "{{scheme}}"
+- key: update_service_targets
+  name: Update a service descriptor targets
+  description: Update a service descriptor targets
+  params:
+  - name: service_id
+    type: text
+    description: The service id
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Otoroshi Admin API/services
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/services/{{service_id}}/targets
+    body: "{{body}}"
+- key: service_delete_target
+  name: Delete a service descriptor target
+  description: Delete a service descriptor target
+  params:
+  - name: service_id
+    type: text
+    description: The service id
+  folder: Otoroshi Admin API/services
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/services/{{service_id}}/targets
+- key: service_template
+  name: Get a service descriptor error template
+  description: Get a service descriptor error template
+  params:
+  - name: service_id
+    type: text
+    description: The service id
+  folder: Otoroshi Admin API/services
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/services/{{service_id}}/template
+- key: create_service_template
+  name: Create a service descriptor error template
+  description: Update a service descriptor targets
+  params:
+  - name: service_id
+    type: text
+    description: The service id
+  - name: messages
+    type: json
+    description: Map for custom messages
+  - name: service_id_2
+    type: text
+    description: The Id of the service for which the error template is enabled
+  - name: template40x
+    type: text
+    description: The html template for 40x errors
+  - name: template50x
+    type: text
+    description: The html template for 50x errors
+  - name: template_build
+    type: text
+    description: The html template for build page
+  - name: template_maintenance
+    type: text
+    description: The html template for maintenance page
+  folder: Otoroshi Admin API/services
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/services/{{service_id}}/template
+    body:
+      messages: "{{messages}}"
+      serviceId: "{{service_id_2}}"
+      template40x: "{{template40x}}"
+      template50x: "{{template50x}}"
+      templateBuild: "{{template_build}}"
+      templateMaintenance: "{{template_maintenance}}"
+- key: update_service_template
+  name: Update an error template to a service descriptor
+  description: Update an error template to a service descriptor
+  params:
+  - name: service_id
+    type: text
+    description: The service id
+  - name: messages
+    type: json
+    description: Map for custom messages
+  - name: service_id_2
+    type: text
+    description: The Id of the service for which the error template is enabled
+  - name: template40x
+    type: text
+    description: The html template for 40x errors
+  - name: template50x
+    type: text
+    description: The html template for 50x errors
+  - name: template_build
+    type: text
+    description: The html template for build page
+  - name: template_maintenance
+    type: text
+    description: The html template for maintenance page
+  folder: Otoroshi Admin API/services
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/services/{{service_id}}/template
+    body:
+      messages: "{{messages}}"
+      serviceId: "{{service_id_2}}"
+      template40x: "{{template40x}}"
+      template50x: "{{template50x}}"
+      templateBuild: "{{template_build}}"
+      templateMaintenance: "{{template_maintenance}}"
+- key: delete_service_template
+  name: Delete a service descriptor error template
+  description: Delete a service descriptor error template
+  params:
+  - name: service_id
+    type: text
+    description: The service id
+  folder: Otoroshi Admin API/services
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/services/{{service_id}}/template
+- key: start_snow_monkey
+  name: Start the Snow Monkey
+  description: Start the Snow Monkey
+  folder: Otoroshi Admin API/snowmonkey
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/snowmonkey/_start
+- key: stop_snow_monkey
+  name: Stop the Snow Monkey
+  description: Stop the Snow Monkey
+  folder: Otoroshi Admin API/snowmonkey
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/snowmonkey/_stop
+- key: get_snow_monkey_config
+  name: Get current Snow Monkey config
+  description: Get current Snow Monkey config
+  folder: Otoroshi Admin API/snowmonkey
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/snowmonkey/config
+- key: update_snow_monkey
+  name: Update current Snow Monkey config
+  description: Update current Snow Monkey config
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: id, name. Optional: description."
+  folder: Otoroshi Admin API/snowmonkey
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/snowmonkey/config
+    body: "{{body}}"
+- key: patch_snow_monkey
+  name: Update current Snow Monkey config (patch_snow_monkey)
+  description: Update current Snow Monkey config
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: id, name. Optional: description."
+  folder: Otoroshi Admin API/snowmonkey
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/snowmonkey/config
+    body: "{{body}}"
+- key: get_snow_monkey_outages
+  name: Get all current Snow Monkey ourages
+  description: Get all current Snow Monkey ourages
+  folder: Otoroshi Admin API/snowmonkey
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/snowmonkey/outages
+- key: reset_snow_monkey
+  name: Reset Snow Monkey Outages for the day
+  description: Reset Snow Monkey Outages for the day
+  folder: Otoroshi Admin API/snowmonkey
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/snowmonkey/outages
+- key: find_all_global_jwt_verifiers
+  name: Get all global JWT verifiers
+  description: Get all global JWT verifiers
+  folder: Otoroshi Admin API/jwt-verifiers
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/verifiers
+- key: create_global_jwt_verifier
+  name: Create one global JWT verifiers
+  description: Create one global JWT verifiers
+  params:
+  - name: algo_settings
+    type: json
+  - name: desc
+    type: text
+    description: Verifier description
+  - name: enabled
+    type: json
+    description: Is it enabled
+  - name: id
+    type: text
+    description: Verifier id
+  - name: name
+    type: text
+    description: Verifier name
+  - name: source
+    type: json
+  - name: strategy
+    type: json
+  - name: strict
+    type: json
+    description: Does it fail if JWT not found
+  folder: Otoroshi Admin API/jwt-verifiers
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/verifiers
+    body:
+      algoSettings: "{{algo_settings}}"
+      desc: "{{desc}}"
+      enabled: "{{enabled}}"
+      id: "{{id}}"
+      name: "{{name}}"
+      source: "{{source}}"
+      strategy: "{{strategy}}"
+      strict: "{{strict}}"
+- key: find_global_jwt_verifiers_by_id
+  name: Get one global JWT verifiers
+  description: Get one global JWT verifiers
+  params:
+  - name: verifier_id
+    type: text
+    description: The jwt verifier id
+  folder: Otoroshi Admin API/jwt-verifiers
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /api/verifiers/{{verifier_id}}
+- key: update_global_jwt_verifier
+  name: Update one global JWT verifiers
+  description: Update one global JWT verifiers
+  params:
+  - name: verifier_id
+    type: text
+    description: The jwt verifier id
+  - name: algo_settings
+    type: json
+  - name: desc
+    type: text
+    description: Verifier description
+  - name: enabled
+    type: json
+    description: Is it enabled
+  - name: id
+    type: text
+    description: Verifier id
+  - name: name
+    type: text
+    description: Verifier name
+  - name: source
+    type: json
+  - name: strategy
+    type: json
+  - name: strict
+    type: json
+    description: Does it fail if JWT not found
+  folder: Otoroshi Admin API/jwt-verifiers
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/verifiers/{{verifier_id}}
+    body:
+      algoSettings: "{{algo_settings}}"
+      desc: "{{desc}}"
+      enabled: "{{enabled}}"
+      id: "{{id}}"
+      name: "{{name}}"
+      source: "{{source}}"
+      strategy: "{{strategy}}"
+      strict: "{{strict}}"
+- key: patch_global_jwt_verifier
+  name: Update one global JWT verifiers (patch_global_jwt_verifier)
+  description: Update one global JWT verifiers
+  params:
+  - name: verifier_id
+    type: text
+    description: The jwt verifier id
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Otoroshi Admin API/jwt-verifiers
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/verifiers/{{verifier_id}}
+    body: "{{body}}"
+- key: delete_global_jwt_verifier
+  name: Delete one global JWT verifiers
+  description: Delete one global JWT verifiers
+  params:
+  - name: verifier_id
+    type: text
+    description: The jwt verifier id
+  folder: Otoroshi Admin API/jwt-verifiers
+  connector: maif_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/verifiers/{{verifier_id}}
+- key: health
+  name: Return current Otoroshi health
+  description: Import the full state of Otoroshi as a file
+  folder: Otoroshi Admin API/health
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /health
+- key: all_lines
+  name: Get all environments
+  description: Get all environments provided by the current Otoroshi instance
+  folder: Otoroshi Admin API/environments
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /lines
+- key: services_for_aline
+  name: Get all services for an environment
+  description: Get all services for an environment provided by the current Otoroshi instance
+  params:
+  - name: line
+    type: text
+    description: The environment where to find services
+  folder: Otoroshi Admin API/environments
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /lines/{{line}}/services
+- key: initiate_api_key
+  name: Get a template of an Otoroshi Api Key
+  description: Get a template of an Otoroshi Api Key. The generated entity is not persisted
+  folder: Otoroshi Admin API/templates
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /new/apikey
+- key: initiate_service_group
+  name: Get a template of an Otoroshi service group
+  description: >-
+    Get a template of an Otoroshi service group. The generated entity is not
+    persisted
+  folder: Otoroshi Admin API/templates
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /new/group
+- key: initiate_service
+  name: Get a template of an Otoroshi service descriptor
+  description: >-
+    Get a template of an Otoroshi service descriptor. The generated entity is not
+    persisted
+  folder: Otoroshi Admin API/templates
+  connector: maif_local
+  kind: http
+  request:
+    method: get
+    path: /new/service

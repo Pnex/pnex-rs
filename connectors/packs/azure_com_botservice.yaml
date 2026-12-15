@@ -1,0 +1,767 @@
+key: azure_com_botservice
+name: azure.com:botservice
+version: "0.1.0"
+connectors:
+- name: azure_com_botservice
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: enterprise_channels_check_name_availability
+  name: EnterpriseChannels_CheckNameAvailability
+  description: Check whether an Enterprise Channel name is available.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/Enterprise Channel
+  connector: azure_com_botservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.BotService/checkEnterpriseChannelNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: bots_get_check_name_availability
+  name: Bots_GetCheckNameAvailability
+  description: Check whether a bot name is available.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/Bot
+  connector: azure_com_botservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.BotService/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: operations_list
+  name: Operations_List
+  description: Lists all the available BotService operations.
+  params:
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/Operations
+  connector: azure_com_botservice
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.BotService/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: bots_list
+  name: Bots_List
+  description: Returns all the resources of a particular type belonging to a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/Bot
+  connector: azure_com_botservice
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.BotService/botServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: bot_connection_list_service_providers
+  name: BotConnection_ListServiceProviders
+  description: Lists the available Service Providers for creating Connection Settings
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/ListServiceProviders
+  connector: azure_com_botservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.BotService/listAuthServiceProviders
+    query:
+      api-version: "{{api_version}}"
+- key: bots_list_by_resource_group
+  name: Bots_ListByResourceGroup
+  description: Returns all the resources of a particular type belonging to a resource group
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the Bot resource group in the user subscription.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/Bot
+  connector: azure_com_botservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BotService/botServices
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: bots_get
+  name: Bots_Get
+  description: Returns a BotService specified by the parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the Bot resource group in the user subscription.
+  - name: resource_name
+    type: text
+    description: The name of the Bot resource.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/Bot
+  connector: azure_com_botservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BotService/botServices/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: bots_create
+  name: Bots_Create
+  description: Creates a Bot Service. Bot Service is a resource group wide resource type.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the Bot resource group in the user subscription.
+  - name: resource_name
+    type: text
+    description: The name of the Bot resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, kind, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/Bot
+  connector: azure_com_botservice
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BotService/botServices/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: bots_update
+  name: Bots_Update
+  description: Updates a Bot Service
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the Bot resource group in the user subscription.
+  - name: resource_name
+    type: text
+    description: The name of the Bot resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, kind, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/Bot
+  connector: azure_com_botservice
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BotService/botServices/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: bots_delete
+  name: Bots_Delete
+  description: Deletes a Bot Service from the resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the Bot resource group in the user subscription.
+  - name: resource_name
+    type: text
+    description: The name of the Bot resource.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/Bot
+  connector: azure_com_botservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BotService/botServices/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: bot_connection_get
+  name: BotConnection_Get
+  description: Get a Connection Setting registration for a Bot Service
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the Bot resource group in the user subscription.
+  - name: resource_name
+    type: text
+    description: The name of the Bot resource.
+  - name: connection_name
+    type: text
+    description: The name of the Bot Service Connection Setting resource
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/BotConnection
+  connector: azure_com_botservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BotService/botServices/{{resource_name}}/Connections/{{connection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: bot_connection_create
+  name: BotConnection_Create
+  description: Register a new Auth Connection for a Bot Service
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the Bot resource group in the user subscription.
+  - name: resource_name
+    type: text
+    description: The name of the Bot resource.
+  - name: connection_name
+    type: text
+    description: The name of the Bot Service Connection Setting resource
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, kind, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/BotConnection
+  connector: azure_com_botservice
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BotService/botServices/{{resource_name}}/Connections/{{connection_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: bot_connection_update
+  name: BotConnection_Update
+  description: Updates a Connection Setting registration for a Bot Service
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the Bot resource group in the user subscription.
+  - name: resource_name
+    type: text
+    description: The name of the Bot resource.
+  - name: connection_name
+    type: text
+    description: The name of the Bot Service Connection Setting resource
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, kind, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/BotConnection
+  connector: azure_com_botservice
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BotService/botServices/{{resource_name}}/Connections/{{connection_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: bot_connection_delete
+  name: BotConnection_Delete
+  description: Deletes a Connection Setting registration for a Bot Service
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the Bot resource group in the user subscription.
+  - name: resource_name
+    type: text
+    description: The name of the Bot resource.
+  - name: connection_name
+    type: text
+    description: The name of the Bot Service Connection Setting resource
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/BotConnection
+  connector: azure_com_botservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BotService/botServices/{{resource_name}}/Connections/{{connection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: bot_connection_list_with_secrets
+  name: BotConnection_ListWithSecrets
+  description: Get a Connection Setting registration for a Bot Service
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the Bot resource group in the user subscription.
+  - name: resource_name
+    type: text
+    description: The name of the Bot resource.
+  - name: connection_name
+    type: text
+    description: The name of the Bot Service Connection Setting resource
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/BotConnection
+  connector: azure_com_botservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BotService/botServices/{{resource_name}}/Connections/{{connection_name}}/listWithSecrets
+    query:
+      api-version: "{{api_version}}"
+- key: channels_list_by_resource_group
+  name: Channels_ListByResourceGroup
+  description: Returns all the Channel registrations of a particular BotService resource
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the Bot resource group in the user subscription.
+  - name: resource_name
+    type: text
+    description: The name of the Bot resource.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/Channel
+  connector: azure_com_botservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BotService/botServices/{{resource_name}}/channels
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: channels_get
+  name: Channels_Get
+  description: Returns a BotService Channel registration specified by the parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the Bot resource group in the user subscription.
+  - name: resource_name
+    type: text
+    description: The name of the Bot resource.
+  - name: channel_name
+    type: text
+    description: The name of the Bot resource.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/Channel
+  connector: azure_com_botservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BotService/botServices/{{resource_name}}/channels/{{channel_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: channels_create
+  name: Channels_Create
+  description: Creates a Channel registration for a Bot Service
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the Bot resource group in the user subscription.
+  - name: resource_name
+    type: text
+    description: The name of the Bot resource.
+  - name: channel_name
+    type: choice
+    values:
+    - FacebookChannel
+    - EmailChannel
+    - KikChannel
+    - TelegramChannel
+    - SlackChannel
+    - MsTeamsChannel
+    - SkypeChannel
+    - WebChatChannel
+    - DirectLineChannel
+    - SmsChannel
+    description: The name of the Channel resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, kind, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/Channel
+  connector: azure_com_botservice
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BotService/botServices/{{resource_name}}/channels/{{channel_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: channels_update
+  name: Channels_Update
+  description: Updates a Channel registration for a Bot Service
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the Bot resource group in the user subscription.
+  - name: resource_name
+    type: text
+    description: The name of the Bot resource.
+  - name: channel_name
+    type: choice
+    values:
+    - FacebookChannel
+    - EmailChannel
+    - KikChannel
+    - TelegramChannel
+    - SlackChannel
+    - MsTeamsChannel
+    - SkypeChannel
+    - WebChatChannel
+    - DirectLineChannel
+    - SmsChannel
+    description: The name of the Channel resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, kind, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/Channel
+  connector: azure_com_botservice
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BotService/botServices/{{resource_name}}/channels/{{channel_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: channels_delete
+  name: Channels_Delete
+  description: Deletes a Channel registration from a Bot Service
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the Bot resource group in the user subscription.
+  - name: resource_name
+    type: text
+    description: The name of the Bot resource.
+  - name: channel_name
+    type: text
+    description: The name of the Bot resource.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/Channel
+  connector: azure_com_botservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BotService/botServices/{{resource_name}}/channels/{{channel_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: channels_list_with_keys
+  name: Channels_ListWithKeys
+  description: Lists a Channel registration for a Bot Service including secrets
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the Bot resource group in the user subscription.
+  - name: resource_name
+    type: text
+    description: The name of the Bot resource.
+  - name: channel_name
+    type: choice
+    values:
+    - FacebookChannel
+    - EmailChannel
+    - KikChannel
+    - TelegramChannel
+    - SlackChannel
+    - MsTeamsChannel
+    - SkypeChannel
+    - WebChatChannel
+    - DirectLineChannel
+    - SmsChannel
+    description: The name of the Channel resource.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/Channel
+  connector: azure_com_botservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BotService/botServices/{{resource_name}}/channels/{{channel_name}}/listChannelWithKeys
+    query:
+      api-version: "{{api_version}}"
+- key: bot_connection_list_by_bot_service
+  name: BotConnection_ListByBotService
+  description: >-
+    Returns all the Connection Settings registered to a particular BotService
+    resource
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the Bot resource group in the user subscription.
+  - name: resource_name
+    type: text
+    description: The name of the Bot resource.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/BotConnection
+  connector: azure_com_botservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BotService/botServices/{{resource_name}}/connections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: enterprise_channels_list_by_resource_group
+  name: EnterpriseChannels_ListByResourceGroup
+  description: Returns all the resources of a particular type belonging to a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the Bot resource group in the user subscription.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/Enterprise Channel
+  connector: azure_com_botservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BotService/enterpriseChannels
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: enterprise_channels_get
+  name: EnterpriseChannels_Get
+  description: Returns an Enterprise Channel specified by the parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the Bot resource group in the user subscription.
+  - name: resource_name
+    type: text
+    description: The name of the Bot resource.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/Enterprise Channel
+  connector: azure_com_botservice
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BotService/enterpriseChannels/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: enterprise_channels_create
+  name: EnterpriseChannels_Create
+  description: Creates an Enterprise Channel.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the Bot resource group in the user subscription.
+  - name: resource_name
+    type: text
+    description: The name of the Bot resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, kind, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/Enterprise Channel
+  connector: azure_com_botservice
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BotService/enterpriseChannels/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: enterprise_channels_update
+  name: EnterpriseChannels_Update
+  description: Updates an Enterprise Channel.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the Bot resource group in the user subscription.
+  - name: resource_name
+    type: text
+    description: The name of the Bot resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, kind, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/Enterprise Channel
+  connector: azure_com_botservice
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BotService/enterpriseChannels/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: enterprise_channels_delete
+  name: EnterpriseChannels_Delete
+  description: Deletes an Enterprise Channel from the resource group
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure Subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the Bot resource group in the user subscription.
+  - name: resource_name
+    type: text
+    description: The name of the Bot resource.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: Azure Bot Service/Enterprise Channel
+  connector: azure_com_botservice
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.BotService/enterpriseChannels/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"

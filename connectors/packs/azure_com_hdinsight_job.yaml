@@ -1,0 +1,202 @@
+key: azure_com_hdinsight_job
+name: azure.com:hdinsight-job
+version: "0.1.0"
+connectors:
+- name: azure_com_hdinsight_job
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: job_submit_hive_job
+  name: Job_SubmitHiveJob
+  description: Submits a Hive job to an HDInsight cluster.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: user_name
+    type: text
+    description: The user name used for running job.
+  folder: HDInsightJobManagementClient/Job
+  connector: azure_com_hdinsight_job
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templeton/v1/hive
+    query:
+      user.name: "{{user_name}}"
+    body: "{{body}}"
+- key: job_list
+  name: Job_List
+  description: Gets the list of jobs from the specified HDInsight cluster.
+  params:
+  - name: user_name
+    type: text
+    description: The user name used for running job.
+  - name: showall
+    type: choice
+    values:
+    - "true"
+    description: >-
+      If showall is set to 'true', the request will return all jobs the user has
+      permission to view, not only the jobs belonging to the user.
+  - name: fields
+    type: choice
+    values:
+    - "*"
+    description: >-
+      If fields set to '*', the request will return full details of the job.
+      Currently the value can only be '*'.
+  folder: HDInsightJobManagementClient/Job
+  connector: azure_com_hdinsight_job
+  kind: http
+  request:
+    method: get
+    path: /templeton/v1/jobs
+    query:
+      fields: "{{fields}}"
+      showall: "{{showall}}"
+      user.name: "{{user_name}}"
+- key: job_get
+  name: Job_Get
+  description: Gets job details from the specified HDInsight cluster.
+  params:
+  - name: job_id
+    type: text
+    description: The id of the job.
+  - name: user_name
+    type: text
+    description: The user name used for running job.
+  - name: fields
+    type: choice
+    values:
+    - "*"
+    description: >-
+      If fields set to '*', the request will return full details of the job.
+      Currently the value can only be '*'.
+  folder: HDInsightJobManagementClient/Job
+  connector: azure_com_hdinsight_job
+  kind: http
+  request:
+    method: get
+    path: /templeton/v1/jobs/{{job_id}}
+    query:
+      fields: "{{fields}}"
+      user.name: "{{user_name}}"
+- key: job_kill
+  name: Job_Kill
+  description: Initiates cancel on given running job in the specified HDInsight.
+  params:
+  - name: job_id
+    type: text
+    description: The id of the job.
+  - name: user_name
+    type: text
+    description: The user name used for running job.
+  folder: HDInsightJobManagementClient/Job
+  connector: azure_com_hdinsight_job
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /templeton/v1/jobs/{{job_id}}
+    query:
+      user.name: "{{user_name}}"
+- key: job_submit_map_reduce_job
+  name: Job_SubmitMapReduceJob
+  description: Submits a MapReduce job to an HDInsight cluster.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: user_name
+    type: text
+    description: The user name used for running job.
+  folder: HDInsightJobManagementClient/Job
+  connector: azure_com_hdinsight_job
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templeton/v1/mapreduce/jar
+    query:
+      user.name: "{{user_name}}"
+    body: "{{body}}"
+- key: job_submit_map_reduce_streaming_job
+  name: Job_SubmitMapReduceStreamingJob
+  description: Submits a MapReduce streaming job to an HDInsight cluster.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: user_name
+    type: text
+    description: The user name used for running job.
+  folder: HDInsightJobManagementClient/Job
+  connector: azure_com_hdinsight_job
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templeton/v1/mapreduce/streaming
+    query:
+      user.name: "{{user_name}}"
+    body: "{{body}}"
+- key: job_submit_pig_job
+  name: Job_SubmitPigJob
+  description: Submits a Pig job to an HDInsight cluster.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: user_name
+    type: text
+    description: The user name used for running job.
+  folder: HDInsightJobManagementClient/Job
+  connector: azure_com_hdinsight_job
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templeton/v1/pig
+    query:
+      user.name: "{{user_name}}"
+    body: "{{body}}"
+- key: job_submit_sqoop_job
+  name: Job_SubmitSqoopJob
+  description: Submits a Sqoop job to an HDInsight cluster.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: user_name
+    type: text
+    description: The user name used for running job.
+  folder: HDInsightJobManagementClient/Job
+  connector: azure_com_hdinsight_job
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /templeton/v1/sqoop
+    query:
+      user.name: "{{user_name}}"
+    body: "{{body}}"
+- key: job_get_app_state
+  name: Job_GetAppState
+  description: Gets application state from the specified HDInsight cluster.
+  params:
+  - name: app_id
+    type: text
+    description: The id of the job.
+  folder: HDInsightJobManagementClient/Job
+  connector: azure_com_hdinsight_job
+  kind: http
+  request:
+    method: get
+    path: /ws/v1/cluster/apps/{{app_id}}/state

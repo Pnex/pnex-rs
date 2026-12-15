@@ -1,0 +1,320 @@
+key: azure_com_network_networkinterface
+name: azure.com:network-networkInterface
+version: "0.1.0"
+connectors:
+- name: azure_com_network_networkinterface
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: network_interfaces_list_all
+  name: NetworkInterfaces_ListAll
+  description: Gets all network interfaces in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network_networkinterface
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Network/networkInterfaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: network_interfaces_list
+  name: NetworkInterfaces_List
+  description: Gets all network interfaces in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network_networkinterface
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkInterfaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: network_interfaces_get
+  name: NetworkInterfaces_Get
+  description: Gets information about the specified network interface.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_interface_name
+    type: text
+    description: The name of the network interface.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network_networkinterface
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkInterfaces/{{network_interface_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: network_interfaces_create_or_update
+  name: NetworkInterfaces_CreateOrUpdate
+  description: Creates or updates a network interface.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_interface_name
+    type: text
+    description: The name of the network interface.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network_networkinterface
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkInterfaces/{{network_interface_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: network_interfaces_update_tags
+  name: NetworkInterfaces_UpdateTags
+  description: Updates a network interface tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_interface_name
+    type: text
+    description: The name of the network interface.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network_networkinterface
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkInterfaces/{{network_interface_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: network_interfaces_delete
+  name: NetworkInterfaces_Delete
+  description: Deletes the specified network interface.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_interface_name
+    type: text
+    description: The name of the network interface.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network_networkinterface
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkInterfaces/{{network_interface_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: network_interfaces_list_effective_network_security_groups
+  name: NetworkInterfaces_ListEffectiveNetworkSecurityGroups
+  description: Gets all network security groups applied to a network interface.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_interface_name
+    type: text
+    description: The name of the network interface.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network_networkinterface
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkInterfaces/{{network_interface_name}}/effectiveNetworkSecurityGroups
+    query:
+      api-version: "{{api_version}}"
+- key: network_interfaces_get_effective_route_table
+  name: NetworkInterfaces_GetEffectiveRouteTable
+  description: Gets all route tables applied to a network interface.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_interface_name
+    type: text
+    description: The name of the network interface.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network_networkinterface
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkInterfaces/{{network_interface_name}}/effectiveRouteTable
+    query:
+      api-version: "{{api_version}}"
+- key: network_interface_ipconfigurations_list
+  name: NetworkInterfaceIPConfigurations_List
+  description: Get all ip configurations in a network interface
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_interface_name
+    type: text
+    description: The name of the network interface.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network_networkinterface
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkInterfaces/{{network_interface_name}}/ipConfigurations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: network_interface_ipconfigurations_get
+  name: NetworkInterfaceIPConfigurations_Get
+  description: Gets the specified network interface ip configuration.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_interface_name
+    type: text
+    description: The name of the network interface.
+  - name: ip_configuration_name
+    type: text
+    description: The name of the ip configuration name.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network_networkinterface
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkInterfaces/{{network_interface_name}}/ipConfigurations/{{ip_configuration_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: network_interface_load_balancers_list
+  name: NetworkInterfaceLoadBalancers_List
+  description: List all load balancers in a network interface.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: network_interface_name
+    type: text
+    description: The name of the network interface.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/NetworkInterfaces
+  connector: azure_com_network_networkinterface
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/networkInterfaces/{{network_interface_name}}/loadBalancers
+    query:
+      api-version: "{{api_version}}"
+  records: /value

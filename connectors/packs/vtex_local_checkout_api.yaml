@@ -1,0 +1,749 @@
+key: vtex_local_checkout_api
+name: vtex.local:Checkout-API
+version: "0.1.0"
+connectors:
+- name: vtex_local_checkout_api
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-VTEX-API-AppKey
+queries:
+- key: create_anew_cart
+  name: Get current or create a new cart
+  description: "You can use this request to get your current shopping cart information (`orderFormId`) or to create a new cart. **Important**: To create a new empty shopping cart you need to send this request with the query param `forceNewCart=true`. The [orderForm](https://developers.vtex.com/docs/guides/orderform-fields) is the data structure which represents a shopping cart and contains all information pertaining to it. Hence, the `orderFormId` obtained in response is the identification code of the newly cr…"
+  params:
+  - name: force_new_cart
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Use this query parameter to create a new empty shopping cart.
+  folder: Checkout API/Shopping cart
+  connector: vtex_local_checkout_api
+  kind: http
+  request:
+    method: get
+    path: /api/checkout/pub/orderForm
+    query:
+      forceNewCart: "{{force_new_cart}}"
+- key: get_cart_information_by_id
+  name: Get cart information by ID
+  description: >-
+    Use this request to get all information associated to a given shopping cart.
+    The [orderForm](https://developers.vtex.com/docs/guides/orderform-fields) is the
+    data structure which represents a shopping cart and contains all information
+    pertaining to it. Hence, the `orderFormId` is the identification code of a given cart.
+    > This request has a time out of 45 seconds.
+  params:
+  - name: order_form_id
+    type: text
+    description: >-
+      ID of the orderForm corresponding to the cart whose information you want to
+      retrieve.
+  - name: refresh_outdated_data
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      It is possible to use the [Update cart items
+      request](https://developers.vtex.com/vtex-rest-api/reference/cart-update#itemsupdate) so as to allow outdated
+      information in the `orderForm`, which may improve performance in some cases. To
+      guarantee that all cart information is updated, send this reques…
+  folder: Checkout API/Shopping cart
+  connector: vtex_local_checkout_api
+  kind: http
+  request:
+    method: get
+    path: /api/checkout/pub/orderForm/{{order_form_id}}
+    query:
+      refreshOutdatedData: "{{refresh_outdated_data}}"
+- key: add_client_preferences
+  name: Add client preferences
+  description: >-
+    Use this request to include client preferences information to a given shopping
+    cart. The [orderForm](https://developers.vtex.com/docs/guides/orderform-fields)
+    is the data structure which represents a shopping cart and contains all
+    information pertaining to it. Hence, the `orderFormId` is the identification code of a
+    given cart. > This request has a time out of 12 seconds.
+  params:
+  - name: order_form_id
+    type: text
+    description: ID of the orderForm that will receive client profile information.
+  - name: body
+    type: json
+    description: "JSON body. Optional: locale, optinNewsLetter."
+  folder: Checkout API/Cart attachments
+  connector: vtex_local_checkout_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/checkout/pub/orderForm/{{order_form_id}}/attachments/clientPreferencesData
+    body: "{{body}}"
+- key: add_client_profile
+  name: Add client profile
+  description: >-
+    Use this request to include client profile information to a given shopping
+    cart. The [orderForm](https://developers.vtex.com/docs/guides/orderform-fields) is
+    the data structure which represents a shopping cart and contains all information
+    pertaining to it. Hence, the `orderFormId` is the identification code of a given
+    cart. > This request has a time out of 12 seconds. >⚠️ The authentication of this
+    endpoint can change depending on the customer context. If you are modifying
+    information from a cu…
+  params:
+  - name: order_form_id
+    type: text
+    description: ID of the orderForm that will receive client profile information.
+  - name: body
+    type: json
+    description: "JSON body. Required: document, documentType, email, firstName, lastName. Optional: corporateDocument, corporateName, corporatePhone, isCorporate, phone, stateInscription, tradeName."
+  folder: Checkout API/Cart attachments
+  connector: vtex_local_checkout_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/checkout/pub/orderForm/{{order_form_id}}/attachments/clientProfileData
+    body: "{{body}}"
+- key: add_marketing_data
+  name: Add marketing data
+  description: >-
+    Use this request to include marketing information to a given shopping cart. The
+    [orderForm](https://developers.vtex.com/docs/guides/orderform-fields) is the
+    data structure which represents a shopping cart and contains all information
+    pertaining to it. Hence, the `orderFormId` is the identification code of a given cart. >
+    This request has a time out of 12 seconds.
+  params:
+  - name: order_form_id
+    type: text
+    description: ID of the orderForm that will receive client profile information.
+  - name: body
+    type: json
+    description: "JSON body. Optional: coupon, marketingTags, utmCampaign, utmMedium, utmSource, utmiCampaign, utmiPage, utmiPart."
+  folder: Checkout API/Cart attachments
+  connector: vtex_local_checkout_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/checkout/pub/orderForm/{{order_form_id}}/attachments/marketingData
+    body: "{{body}}"
+- key: add_merchant_context_data
+  name: Add merchant context data
+  description: >-
+    This endpoint is used for the merchant to add to the cart any relevant
+    information that is related to the context of a specific order. The
+    [orderForm](https://developers.vtex.com/docs/guides/orderform-fields) is the data structure which
+    represents a shopping cart and contains all information pertaining to it. Hence, the
+    `orderFormId` is the identification code of a given cart. > This request has a
+    time out of 12 seconds.
+  params:
+  - name: order_form_id
+    type: text
+    description: >-
+      ID of the orderForm that will receive the relevant information added by the
+      merchant.
+  - name: sales_associate_data
+    type: json
+    description: Sales Associate information.
+  folder: Checkout API/Cart attachments
+  connector: vtex_local_checkout_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/checkout/pub/orderForm/{{order_form_id}}/attachments/merchantContextData
+    body:
+      salesAssociateData: "{{sales_associate_data}}"
+- key: add_payment_data
+  name: Add payment data
+  description: >-
+    Use this request to include payment information to a given shopping cart. The
+    payment information attachment in the shopping cart does not determine the final
+    order payment method in itself. However, it allows tha platform to update any
+    relevant information that may be impacted by the payment method. The
+    [orderForm](https://developers.vtex.com/docs/guides/orderform-fields) is the data structure which
+    represents a shopping cart and contains all information pertaining to it. Hence,
+    the `orderForm…
+  params:
+  - name: order_form_id
+    type: text
+    description: ID of the orderForm that will receive client profile information.
+  - name: body
+    type: json
+    description: "JSON body. Optional: payments."
+  folder: Checkout API/Cart attachments
+  connector: vtex_local_checkout_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/checkout/pub/orderForm/{{order_form_id}}/attachments/paymentData
+    body: "{{body}}"
+- key: add_shipping_address
+  name: Add shipping address and select delivery option
+  description: >-
+    Use this request to include shipping information and/or selected delivery
+    option to a given shopping cart. To add shipping addresses send the
+    `selectedAddresses` array. For delivery option use the `logisticsInfo` array. The
+    [orderForm](https://developers.vtex.com/docs/guides/orderform-fields) is the data structure which
+    represents a shopping cart and contains all information pertaining to it. Hence,
+    the `orderFormId` is the identification code of a given cart. > This request has
+    a time out of 1…
+  params:
+  - name: order_form_id
+    type: text
+    description: ID of the orderForm that will receive client profile information.
+  - name: body
+    type: json
+    description: "JSON body. Optional: clearAddressIfPostalCodeNotFound, logisticsInfo, selectedAddresses."
+  folder: Checkout API/Cart attachments
+  connector: vtex_local_checkout_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/checkout/pub/orderForm/{{order_form_id}}/attachments/shippingData
+    body: "{{body}}"
+- key: add_coupons
+  name: Add coupons to the cart
+  description: Use this request to add coupons to a given shopping cart.
+  params:
+  - name: order_form_id
+    type: text
+    description: ID of the orderForm that will receive coupon information.
+  - name: body
+    type: json
+    description: "JSON body. Optional: text."
+  folder: Checkout API/Shopping cart
+  connector: vtex_local_checkout_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/checkout/pub/orderForm/{{order_form_id}}/coupons
+    body: "{{body}}"
+- key: set_multiple_custom_field_values
+  name: Set multiple custom field values
+  description: >-
+    Your account may create `apps`, which contain custom fields, through the
+    [Update orderForm
+    configuration](https://developers.vtex.com/reference/configuration#updateorderformconfiguration) request. The values of these custom fields can then
+    be updated by this request. To do that, you need to inform the ID of the app you
+    created with the configuration API (`appId`). In the body of the request, for each
+    field created in this app (`appFieldName`) you will inform a value
+    (`appFieldValue`). The [orde…
+  params:
+  - name: order_form_id
+    type: text
+    description: ID of the orderForm that will receive the new custom field values.
+  - name: app_id
+    type: text
+    description: ID of the app created with the configuration API.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Checkout API/Custom data
+  connector: vtex_local_checkout_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/checkout/pub/orderForm/{{order_form_id}}/customData/{{app_id}}
+    body: "{{body}}"
+- key: set_single_custom_field_value
+  name: Set single custom field value
+  description: >-
+    Your account may create `apps`, which contain custom fields, through the
+    [Update orderForm
+    configuration](https://developers.vtex.com/reference#updateorderformconfiguration) request. The value of a specific custom field can then be updated
+    by this request. To do that, you need to inform in the URL the ID of the app you
+    created with the configuration API (`appId`). In the body of the request, you will
+    inform the new value (`appFieldValue`, passed through the body) of the specific
+    field created i…
+  params:
+  - name: order_form_id
+    type: text
+    description: The ID of the orderForm whose custom field's value you want to change.
+  - name: app_id
+    type: text
+    description: ID of the app created through the Update orderForm Configuration endpoint.
+  - name: app_field_name
+    type: text
+    description: >-
+      Name of the app's field created through the Update orderForm Configuration
+      endpoint.
+  - name: value
+    type: text
+    description: The value you want to set to the specified field.
+  folder: Checkout API/Custom data
+  connector: vtex_local_checkout_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /api/checkout/pub/orderForm/{{order_form_id}}/customData/{{app_id}}/{{app_field_name}}
+    body:
+      value: "{{value}}"
+- key: removesinglecustomfieldvalue
+  name: Remove single custom field value
+  description: >-
+    Your account may create `apps`, which contain custom fields, through the
+    [Update orderForm
+    configuration](https://developers.vtex.com/reference#updateorderformconfiguration) request. The value of a specific custom field can be removed by
+    this request. To do that, you need to inform in the URL the ID of the app you
+    created with the configuration API (`appId`). You also need to iform the specific field
+    created in this app (identified by the `appFieldName` parameter, also passed
+    through the URL) w…
+  params:
+  - name: order_form_id
+    type: text
+    description: The ID of the orderForm from which you want to remove the custom field value.
+  - name: app_id
+    type: text
+    description: ID of the app created through the Update orderForm Configuration endpoint.
+  - name: app_field_name
+    type: text
+    description: >-
+      Name of the app's field created through the Update orderForm Configuration
+      endpoint and which will be deleted.
+  folder: Checkout API/Custom data
+  connector: vtex_local_checkout_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /api/checkout/pub/orderForm/{{order_form_id}}/customData/{{app_id}}/{{app_field_name}}
+- key: get_cart_installments
+  name: Cart installments
+  description: >-
+    Retrieves possible amount of installments and respective values for a given
+    cart with a given payment method. The
+    [orderForm](https://developers.vtex.com/docs/guides/orderform-fields) is the data structure which represents a shopping cart
+    and contains all information pertaining to it. Hence, the `orderFormId` is the
+    identification code of a given cart. This endpoint can be used to get the installment
+    options for only one payment method at a time. This endpoint should be called
+    only after the se…
+  params:
+  - name: order_form_id
+    type: text
+    description: ID of the `orderForm` to be consulted for installments.
+  - name: payment_system
+    type: integer
+    description: ID of the payment method to be consulted for installments.
+  folder: Checkout API/Shopping cart
+  connector: vtex_local_checkout_api
+  kind: http
+  request:
+    method: get
+    path: /api/checkout/pub/orderForm/{{order_form_id}}/installments
+    query:
+      paymentSystem: "{{payment_system}}"
+- key: items
+  name: Add cart items
+  description: >-
+    Use this request to add a new item to the shopping cart. The
+    [orderForm](https://developers.vtex.com/docs/guides/orderform-fields) is the data structure which
+    represents a shopping cart and contains all information pertaining to it. Hence,
+    the `orderFormId` is the identification code of a given cart. > This request has a
+    time out of 45 seconds.
+  params:
+  - name: order_form_id
+    type: text
+    description: >-
+      ID of the orderForm corresponding to the cart in which the new item will be
+      added.
+  - name: body
+    type: json
+    description: "JSON body. Optional: orderItems."
+  - name: allowed_outdated_data
+    type: text
+    optional: true
+    description: >-
+      In order to optimize performance, this parameter allows some information to not
+      be updated when there are changes in the minicart. For instance, if a shopper
+      adds another unit of a given SKU to the cart, it may not be necessary to
+      recalculate payment information, which could impact performance. Thi…
+  folder: Checkout API/Shopping cart
+  connector: vtex_local_checkout_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/checkout/pub/orderForm/{{order_form_id}}/items
+    query:
+      allowedOutdatedData: "{{allowed_outdated_data}}"
+    body: "{{body}}"
+- key: remove_all_items
+  name: Remove all items
+  description: "This request removes all items from a given cart, leaving it empty. You must send an empty JSON in the body of the request. The [orderForm](https://developers.vtex.com/docs/guides/orderform-fields) is the data structure which represents a shopping cart and contains all information pertaining to it. Hence, the `orderFormId` is the identification code of a given cart. **Important**: **Request Body** must always be sent with empty value \"{ }\" in this endpoint."
+  params:
+  - name: order_form_id
+    type: text
+    description: ID of the orderForm corresponding to the cart whose items you want to remove.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Checkout API/Shopping cart
+  connector: vtex_local_checkout_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/checkout/pub/orderForm/{{order_form_id}}/items/removeAll
+    body: "{{body}}"
+- key: items_update
+  name: Update cart items
+  description: "You can use this request to: 1. Change the quantity of one or more items in a specific cart. 2. Remove an item from the cart (by sending the `quantity` value = `0` in the request body). **Important**: To remove all items from the cart at the same time, use the [Remove all items](https://developers.vtex.com/vtex-rest-api/reference/removeallitems) endpoint. The [orderForm](https://developers.vtex.com/docs/guides/orderform-fields) is the data structure that represents a shopping cart and contains…"
+  params:
+  - name: order_form_id
+    type: text
+    description: ID of the `orderForm` corresponding to the cart whose items you want to update.
+  - name: body
+    type: json
+    description: "JSON body. Optional: orderItems."
+  - name: allowed_outdated_data
+    type: text
+    optional: true
+    description: >-
+      In order to optimize performance, this parameter allows some information to not
+      be updated when there are changes in the minicart. For instance, if a shopper
+      adds another unit of a given SKU to the cart, it may not be necessary to
+      recalculate payment information, which could impact performance. Thi…
+  folder: Checkout API/Shopping cart
+  connector: vtex_local_checkout_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/checkout/pub/orderForm/{{order_form_id}}/items/update
+    query:
+      allowedOutdatedData: "{{allowed_outdated_data}}"
+    body: "{{body}}"
+- key: price_change
+  name: Change price
+  description: >-
+    This request changes the price of an SKU in a cart. You can also perform type
+    of bulk price change with the [Update cart items
+    request](https://developers.vtex.com/vtex-rest-api/reference/shopping-cart#itemsupdate) The
+    [orderForm](https://developers.vtex.com/docs/guides/orderform-fields) is the data structure which
+    represents a shopping cart and contains all information pertaining to it. Hence, the
+    `orderFormId` is the identification code of a given cart. You need to inform which
+    cart you are r…
+  params:
+  - name: order_form_id
+    type: text
+    description: >-
+      ID of the orderForm corresponding to the cart whose items will have the price
+      changed.
+  - name: item_index
+    type: text
+    description: >-
+      The index of the item in the cart. Each cart item is identified by an index,
+      starting in 0.
+  - name: price
+    type: integer
+    description: The new price of the item.
+  folder: Checkout API/Shopping cart
+  connector: vtex_local_checkout_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/checkout/pub/orderForm/{{order_form_id}}/items/{{item_index}}/price
+    body:
+      price: "{{price}}"
+- key: clearorder_form_messages
+  name: Clear orderForm messages
+  description: "This request removes all messages from the `messages` field of the orderForm , leaving it empty. You must send an empty JSON in the body of the request. The [orderForm](https://developers.vtex.com/docs/guides/orderform-fields) is the data structure which represents a shopping cart and contains all information pertaining to it. Hence, the `orderFormId` is the identification code of a given cart. **Important**: **Request Body** must always be sent with empty value \"{ }\" in this endpoint."
+  params:
+  - name: order_form_id
+    type: text
+    description: ID of the orderForm corresponding to the cart whose messages you want to remove.
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Checkout API/Configuration
+  connector: vtex_local_checkout_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/checkout/pub/orderForm/{{order_form_id}}/messages/clear
+    body: "{{body}}"
+- key: ignore_profile_data
+  name: Ignore profile data
+  description: >-
+    When a shopper provides an email address at Checkout, the platform tries to
+    retrieve existing profile information for that email and add it to the shopping cart
+    information. Use this request if you want to change this behavior for a given
+    cart, meaning profile information will not be included in the order automattically.
+    The [orderForm](https://developers.vtex.com/docs/guides/orderform-fields) is the
+    data structure which represents a shopping cart and contains all information
+    pertaining to it.…
+  params:
+  - name: order_form_id
+    type: text
+    description: >-
+      ID of the orderForm corresponding to the cart whose items will have the price
+      changed.
+  - name: body
+    type: json
+    description: "JSON body. Optional: ignoreProfileData."
+  folder: Checkout API/Shopping cart
+  connector: vtex_local_checkout_api
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /api/checkout/pub/orderForm/{{order_form_id}}/profile
+    body: "{{body}}"
+- key: place_order_from_existing_order_form
+  name: Place order from an existing cart
+  description: >-
+    This endpoint places an order from an existing `orderForm` object, meaning an
+    existing cart. After the creation of an order with this request, you have five
+    minutes to send payment information and then request payment processing.
+  params:
+  - name: order_form_id
+    type: text
+    description: ID of the `orderForm` corresponding to the cart from which to place the order.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: interestValue, referenceId, referenceValue, value. Optional: optinNewsLetter, savePersonalData."
+  folder: Checkout API/Order placement
+  connector: vtex_local_checkout_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/checkout/pub/orderForm/{{order_form_id}}/transaction
+    body: "{{body}}"
+- key: cart_simulation
+  name: Cart simulation
+  description: >-
+    This endpoint is used to simulate a cart in VTEX Checkout. It receives an **SKU
+    ID**, the **quantity** of items in the cart and the ID of the **Seller**. It
+    sends back all information about the cart, such as the selling price of each item,
+    rates and benefits data, payment and logistics info. This is useful whenever you
+    need to know the availability of fulfilling an order for a specific cart setting,
+    since the API response will let you know the updated price, inventory and
+    shipping data. **Impor…
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: country, geoCoordinates, items, postalCode."
+  - name: rnb_behavior
+    type: integer
+    optional: true
+    description: >-
+      This parameter defines which promotions apply to the simulation. Use `0` for
+      simulations at cart stage, which means all promotions apply. In case of window
+      simulation use `1`, which indicates promotions that apply nominal discounts over the
+      total purchase value shouldn't be considered on the simula…
+  - name: sc
+    type: integer
+    optional: true
+    description: Trade Policy (Sales Channel) identification.
+  folder: Checkout API/Shopping cart
+  connector: vtex_local_checkout_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/checkout/pub/orderForms/simulation
+    query:
+      RnbBehavior: "{{rnb_behavior}}"
+      sc: "{{sc}}"
+    body: "{{body}}"
+- key: place_order
+  name: Place order
+  description: >-
+    Places order without having any prior cart information. This means all
+    information on items, client, payment and shipping must be sent in the body. >⚠️ The
+    authentication of this endpoint is required if you are creating an order with an item
+    that has an attachment that creates a Subscription. For more information, access
+    [Subscriptions
+    API](https://developers.vtex.com/docs/api-reference/subscriptions-api-v3).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: clientProfileData, items, paymentData, shippingData. Optional: marketingData, openTextField, salesAssociateData."
+  - name: sc
+    type: integer
+    optional: true
+    description: >-
+      Trade Policy (Sales Channel) identification. This query can be used to create
+      an order for a specific sales channel.
+  folder: Checkout API/Order placement
+  connector: vtex_local_checkout_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/checkout/pub/orders
+    query:
+      sc: "{{sc}}"
+    body: "{{body}}"
+- key: list_pickup_ppoints_by_location
+  name: List pickup points by location
+  description: >-
+    Retrieves information on pickup points close to a given location determined by
+    geocoordinates or postal code. The pickup points returned are not necessarily all
+    active ones. Make sure to validate the information consumed by integrations.
+  params:
+  - name: geo_coordinates
+    type: text
+    optional: true
+    description: >-
+      Geocoordinates (first longitude, then latitude) around which to search for
+      pickup points. If you use this type of search, do not pass postal and country codes.
+  - name: postal_code
+    type: text
+    optional: true
+    description: >-
+      Postal code around which to search for pickup points. If you use this type of
+      search, make sure to pass a `countryCode` and do not pass `geoCoordinates`.
+  - name: country_code
+    type: text
+    optional: true
+    description: >-
+      Three letter country code refering to the `postalCode` field. Pass the country
+      code only if you are searching pickup points by postal code.
+  folder: Checkout API/Fulfillment
+  connector: vtex_local_checkout_api
+  kind: http
+  request:
+    method: get
+    path: /api/checkout/pub/pickup-points
+    query:
+      countryCode: "{{country_code}}"
+      geoCoordinates: "{{geo_coordinates}}"
+      postalCode: "{{postal_code}}"
+- key: get_address_by_postal_code
+  name: Get address by postal code
+  description: >-
+    Retrieves address information for a given postal code and country. This request
+    can be used to implement auto complete functionality when a customer needs to
+    fill in an address.
+  params:
+  - name: country_code
+    type: text
+    description: Three letter country code refering to the `postalCode` field.
+  - name: postal_code
+    type: text
+    description: Postal code.
+  folder: Checkout API/Fulfillment
+  connector: vtex_local_checkout_api
+  kind: http
+  request:
+    method: get
+    path: /api/checkout/pub/postal-code/{{country_code}}/{{postal_code}}
+- key: get_client_profile_by_email
+  name: Get client profile by email
+  description: "Retrieve a client's profile information by providing an email address. If the response body fields are empty, the following situations may have occurred: 1. There is no client registered with the email address provided in your store, or; 2. Client profile is invalid or incomplete. For more information, see [SmartCheckout - Customer information automatic fill-in](https://help.vtex.com/en/tutorial/smartcheckout-customer-information-automatic-fill-in--2Nuu3xAFzdhIzJIldAdtan). >⚠️ The authenticatio…"
+  params:
+  - name: email
+    type: text
+    description: Client's email address to be searched.
+  folder: Checkout API/Cart attachments
+  connector: vtex_local_checkout_api
+  kind: http
+  request:
+    method: get
+    path: /api/checkout/pub/profiles
+    query:
+      email: "{{email}}"
+- key: get_sellers_by_region
+  name: Get sellers by region or address
+  description: "Retrieve a list of sellers that cater to a specific region or address, according to your set up of our [regionalization feature](https://help.vtex.com/en/tutorial/setting-up-price-and-availability-of-skus-by-region--12ne58BmvYsYuGsimmugoc#). Learn more about [Region v2](https://developers.vtex.com/vtex-developer-docs/changelog/region-v2). To access the list of sellers, you must choose one of the following methods: 1. Send the identification of the list of sellers (`regionId`) as a path paramete…"
+  params:
+  - name: region_id
+    type: text
+    description: ID of the region corresponding to the shopper's location.
+  - name: country
+    type: text
+    description: Three letter country code refering to the `postalCode` field.
+  - name: postal_code
+    type: text
+    optional: true
+    description: Postal code corresponding to the shopper's location.
+  - name: geo_coordinates
+    type: text
+    optional: true
+    description: >-
+      Geocoordinates (first longitude, semicolon, then latitude) corresponding to the
+      shopper's location.
+  folder: Checkout API/Region
+  connector: vtex_local_checkout_api
+  kind: http
+  request:
+    method: get
+    path: /api/checkout/pub/regions/{{region_id}}
+    query:
+      country: "{{country}}"
+      geoCoordinates: "{{geo_coordinates}}"
+      postalCode: "{{postal_code}}"
+- key: getorder_formconfiguration
+  name: Get orderForm configuration
+  description: >-
+    Retrieves the settings that are currently applied to every orderForm in the
+    account. These settings are defined by the request [Update orderForm
+    configuration](https://developers.vtex.com/reference/configuration#updateorderformconfiguration). Always use this request to retrieve the current configuration before performing an update. By doing so you ensure that you are modifying only the properties you want.
+  folder: Checkout API/Configuration
+  connector: vtex_local_checkout_api
+  kind: http
+  request:
+    method: get
+    path: /api/checkout/pvt/configuration/orderForm
+- key: updateorder_formconfiguration
+  name: Update orderForm configuration
+  description: "Determines settings that will apply to every orderForm in the account. For example, if you create an app using this request, every orderForm of this account will have the custom fields created though it. **Important**: always retrieve the current configuration before performing an update to ensure that you are modifying only the properties you want. Otherwise, old values can be overwritten. To retrieve the current configuration, use the request [Get orderForm configuration](https://developers.v…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: allowManualPrice, allowMultipleDeliveries, apps, decimalDigitsPrecision, minimumQuantityAccumulatedForItems, minimumValueAccumulated, paymentConfiguration, taxConfiguration. Optional: maskFirstPurchaseData, maxNumberOfWhiteLabelSellers, paymentSystemToCheckFirstInstallment, recaptchaValidation."
+  folder: Checkout API/Configuration
+  connector: vtex_local_checkout_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/checkout/pvt/configuration/orderForm
+    body: "{{body}}"
+- key: update_window_to_change_seller
+  name: Update window to change seller
+  description: >-
+    Updates a marketplace’s window to change seller, that is, the period when it is
+    possible to choose another seller to fulfill a given order after the original
+    seller has canceled it. It is possible to check the current window using the
+    request Get window to change seller.
+  params:
+  - name: waiting_time
+    type: integer
+    description: >-
+      Number of days after order cancelation by a seller, during which another seller
+      may be assigned to fulfill the order.
+  folder: Checkout API/Configuration
+  connector: vtex_local_checkout_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/checkout/pvt/configuration/window-to-change-seller
+    body:
+      waitingTime: "{{waiting_time}}"

@@ -1,0 +1,131 @@
+key: mbus_local
+name: mbus.local
+version: "0.1.0"
+connectors:
+- name: mbus_local
+  kind: rest
+  host: mbus.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get
+  name: get
+  description: Gets data from the slave identified by {address}
+  params:
+  - name: device
+    type: text
+    description: >-
+      The serial device to scan - /dev/ is pre-pended to {device} by M-Bus HTTPD
+      before scanning
+  - name: baudrate
+    type: choice
+    values:
+    - "300"
+    - "600"
+    - "1200"
+    - "2400"
+    - "4800"
+    - "9600"
+    description: Baudrate to communicate with M-Bus devices
+  - name: address
+    type: text
+    description: The slave device to get data from
+  folder: M-Bus HTTPD API
+  connector: mbus_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mbus/get/{{device}}/{{baudrate}}/{{address}}
+- key: get_multi
+  name: getMulti
+  description: >-
+    Gets data from the slave identified by {address}, and supports multiple
+    responses from the slave
+  params:
+  - name: device
+    type: text
+    description: >-
+      The serial device to scan - /dev/ is pre-pended to {device} by M-Bus HTTPD
+      before scanning
+  - name: baudrate
+    type: choice
+    values:
+    - "300"
+    - "600"
+    - "1200"
+    - "2400"
+    - "4800"
+    - "9600"
+    description: Baudrate to communicate with M-Bus devices
+  - name: address
+    type: text
+    description: The slave device to get data from
+  - name: maxframes
+    type: integer
+    description: The slave device to get data from
+  folder: M-Bus HTTPD API
+  connector: mbus_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mbus/getMulti/{{device}}/{{baudrate}}/{{address}}/{{maxframes}}
+- key: hat
+  name: hat
+  description: Gets Raspberry Pi Hat information
+  folder: M-Bus HTTPD API
+  connector: mbus_local
+  kind: http
+  request:
+    method: get
+    path: /mbus/hat
+- key: hat_off
+  name: hatOff
+  description: Turns off power to the M-Bus
+  folder: M-Bus HTTPD API
+  connector: mbus_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mbus/hat/off
+- key: hat_on
+  name: hatOn
+  description: Turns on power to the M-Bus
+  folder: M-Bus HTTPD API
+  connector: mbus_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mbus/hat/on
+- key: scan
+  name: scan
+  description: Scan the specified device for slaves
+  params:
+  - name: device
+    type: text
+    description: >-
+      The serial device to scan - /dev/ is pre-pended to {device} by M-Bus HTTPD
+      before scanning
+  - name: baudrate
+    type: choice
+    values:
+    - "300"
+    - "600"
+    - "1200"
+    - "2400"
+    - "4800"
+    - "9600"
+    description: Baudrate to communicate with M-Bus devices
+  folder: M-Bus HTTPD API
+  connector: mbus_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mbus/scan/{{device}}/{{baudrate}}

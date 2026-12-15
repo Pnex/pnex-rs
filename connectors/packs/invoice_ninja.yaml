@@ -1,0 +1,108 @@
+key: invoice_ninja
+name: Invoice Ninja
+version: "0.1.0"
+connectors:
+- name: invoice_ninja
+  kind: rest
+  host: demo.invoiceninja.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_expense_categorys
+  name: Gets a list of expense_categories
+  description: Lists tax rates
+  params:
+  - name: index
+    type: text
+    optional: true
+    description: Replaces the default response index from data to a user specific string
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Order the list by choosing a column and direction. Each value uses the form
+      `column|asc` or `column|desc`.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Invoice Ninja API Reference./expense_categories
+  connector: invoice_ninja
+  kind: http
+  request:
+    method: get
+    path: /api/v1/expense_categories
+    query:
+      index: "{{index}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_invoice_create
+  name: Blank invoice
+  description: "## GET /api/v1/invoices/create"
+  folder: Invoice Ninja API Reference./invoices
+  connector: invoice_ninja
+  kind: http
+  request:
+    method: get
+    path: /api/v1/invoices/create
+- key: post_passkey_login_options
+  name: Passkey login options
+  params:
+  - name: email
+    type: text
+  folder: Invoice Ninja API Reference./auth
+  connector: invoice_ninja
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/passkeys/login/options
+    body:
+      email: "{{email}}"
+- key: get_tax_rates
+  name: Gets a list of tax_rates
+  description: Lists tax rates
+  params:
+  - name: index
+    type: text
+    optional: true
+    description: Replaces the default response index from data to a user specific string
+  - name: sort
+    type: text
+    optional: true
+    description: >-
+      Order the list by choosing a column and direction. Each value uses the form
+      `column|asc` or `column|desc`.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Invoice Ninja API Reference./tax_rates
+  connector: invoice_ninja
+  kind: http
+  request:
+    method: get
+    path: /api/v1/tax_rates
+    query:
+      index: "{{index}}"
+      sort: "{{sort}}"
+  records: /data
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"

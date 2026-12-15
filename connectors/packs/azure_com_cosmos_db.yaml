@@ -1,0 +1,2934 @@
+key: azure_com_cosmos_db
+name: azure.com:cosmos-db
+version: "0.1.0"
+connectors:
+- name: azure_com_cosmos_db
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available Cosmos DB Resource Provider operations.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB/Operations
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.DocumentDB/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: database_accounts_list
+  name: DatabaseAccounts_List
+  description: >-
+    Lists all the Azure Cosmos DB database accounts available under the
+    subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DocumentDB/databaseAccounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: database_accounts_list_by_resource_group
+  name: DatabaseAccounts_ListByResourceGroup
+  description: >-
+    Lists all the Azure Cosmos DB database accounts available under the given
+    resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: database_accounts_get
+  name: DatabaseAccounts_Get
+  description: Retrieves the properties of an existing Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: database_accounts_create_or_update
+  name: DatabaseAccounts_CreateOrUpdate
+  description: >-
+    Creates or updates an Azure Cosmos DB database account. The "Update" method is
+    preferred when performing updates on an account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, kind, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: database_accounts_update
+  name: DatabaseAccounts_Update
+  description: Updates the properties of an existing Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: location, properties, tags."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: database_accounts_delete
+  name: DatabaseAccounts_Delete
+  description: Deletes an existing Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: cassandra_resources_list_cassandra_keyspaces
+  name: CassandraResources_ListCassandraKeyspaces
+  description: >-
+    Lists the Cassandra keyspaces under an existing Azure Cosmos DB database
+    account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/cassandraKeyspaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: cassandra_resources_get_cassandra_keyspace
+  name: CassandraResources_GetCassandraKeyspace
+  description: >-
+    Gets the Cassandra keyspaces under an existing Azure Cosmos DB database account
+    with the provided name.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: keyspace_name
+    type: text
+    description: Cosmos DB keyspace name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/cassandraKeyspaces/{{keyspace_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: cassandra_resources_create_update_cassandra_keyspace
+  name: CassandraResources_CreateUpdateCassandraKeyspace
+  description: Create or update an Azure Cosmos DB Cassandra keyspace
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: keyspace_name
+    type: text
+    description: Cosmos DB keyspace name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/cassandraKeyspaces/{{keyspace_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: cassandra_resources_delete_cassandra_keyspace
+  name: CassandraResources_DeleteCassandraKeyspace
+  description: Deletes an existing Azure Cosmos DB Cassandra keyspace.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: keyspace_name
+    type: text
+    description: Cosmos DB keyspace name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/cassandraKeyspaces/{{keyspace_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: cassandra_resources_list_cassandra_tables
+  name: CassandraResources_ListCassandraTables
+  description: Lists the Cassandra table under an existing Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: keyspace_name
+    type: text
+    description: Cosmos DB keyspace name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/cassandraKeyspaces/{{keyspace_name}}/tables
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: cassandra_resources_get_cassandra_table
+  name: CassandraResources_GetCassandraTable
+  description: Gets the Cassandra table under an existing Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: keyspace_name
+    type: text
+    description: Cosmos DB keyspace name.
+  - name: table_name
+    type: text
+    description: Cosmos DB table name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/cassandraKeyspaces/{{keyspace_name}}/tables/{{table_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: cassandra_resources_create_update_cassandra_table
+  name: CassandraResources_CreateUpdateCassandraTable
+  description: Create or update an Azure Cosmos DB Cassandra Table
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: keyspace_name
+    type: text
+    description: Cosmos DB keyspace name.
+  - name: table_name
+    type: text
+    description: Cosmos DB table name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/cassandraKeyspaces/{{keyspace_name}}/tables/{{table_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: cassandra_resources_delete_cassandra_table
+  name: CassandraResources_DeleteCassandraTable
+  description: Deletes an existing Azure Cosmos DB Cassandra table.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: keyspace_name
+    type: text
+    description: Cosmos DB keyspace name.
+  - name: table_name
+    type: text
+    description: Cosmos DB table name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/cassandraKeyspaces/{{keyspace_name}}/tables/{{table_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: cassandra_resources_get_cassandra_table_throughput
+  name: CassandraResources_GetCassandraTableThroughput
+  description: >-
+    Gets the RUs per second of the Cassandra table under an existing Azure Cosmos
+    DB database account with the provided name.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: keyspace_name
+    type: text
+    description: Cosmos DB keyspace name.
+  - name: table_name
+    type: text
+    description: Cosmos DB table name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/cassandraKeyspaces/{{keyspace_name}}/tables/{{table_name}}/throughputSettings/default
+    query:
+      api-version: "{{api_version}}"
+- key: cassandra_resources_update_cassandra_table_throughput
+  name: CassandraResources_UpdateCassandraTableThroughput
+  description: Update RUs per second of an Azure Cosmos DB Cassandra table
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: keyspace_name
+    type: text
+    description: Cosmos DB keyspace name.
+  - name: table_name
+    type: text
+    description: Cosmos DB table name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/cassandraKeyspaces/{{keyspace_name}}/tables/{{table_name}}/throughputSettings/default
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: cassandra_resources_get_cassandra_keyspace_throughput
+  name: CassandraResources_GetCassandraKeyspaceThroughput
+  description: >-
+    Gets the RUs per second of the Cassandra Keyspace under an existing Azure
+    Cosmos DB database account with the provided name.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: keyspace_name
+    type: text
+    description: Cosmos DB keyspace name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/cassandraKeyspaces/{{keyspace_name}}/throughputSettings/default
+    query:
+      api-version: "{{api_version}}"
+- key: cassandra_resources_update_cassandra_keyspace_throughput
+  name: CassandraResources_UpdateCassandraKeyspaceThroughput
+  description: Update RUs per second of an Azure Cosmos DB Cassandra Keyspace
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: keyspace_name
+    type: text
+    description: Cosmos DB keyspace name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/cassandraKeyspaces/{{keyspace_name}}/throughputSettings/default
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: collection_list_metric_definitions
+  name: Collection_ListMetricDefinitions
+  description: Retrieves metric definitions for the given collection.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_rid
+    type: text
+    description: Cosmos DB database rid.
+  - name: collection_rid
+    type: text
+    description: Cosmos DB collection rid.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/databases/{{database_rid}}/collections/{{collection_rid}}/metricDefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: collection_partition_list_usages
+  name: CollectionPartition_ListUsages
+  description: >-
+    Retrieves the usages (most recent storage data) for the given collection, split
+    by partition.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_rid
+    type: text
+    description: Cosmos DB database rid.
+  - name: collection_rid
+    type: text
+    description: Cosmos DB collection rid.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/databases/{{database_rid}}/collections/{{collection_rid}}/partitions/usages
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: collection_list_usages
+  name: Collection_ListUsages
+  description: Retrieves the usages (most recent storage data) for the given collection.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_rid
+    type: text
+    description: Cosmos DB database rid.
+  - name: collection_rid
+    type: text
+    description: Cosmos DB collection rid.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/databases/{{database_rid}}/collections/{{collection_rid}}/usages
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: database_list_metric_definitions
+  name: Database_ListMetricDefinitions
+  description: Retrieves metric definitions for the given database.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_rid
+    type: text
+    description: Cosmos DB database rid.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/databases/{{database_rid}}/metricDefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: database_list_usages
+  name: Database_ListUsages
+  description: Retrieves the usages (most recent data) for the given database.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_rid
+    type: text
+    description: Cosmos DB database rid.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/databases/{{database_rid}}/usages
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: database_accounts_failover_priority_change
+  name: DatabaseAccounts_FailoverPriorityChange
+  description: >-
+    Changes the failover priority for the Azure Cosmos DB database account. A
+    failover priority of 0 indicates a write region. The maximum value for a failover
+    priority = (total number of regions - 1). Failover priority values must be unique for
+    each of the regions in which the database account exists.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: failover_policies
+    type: json
+    description: List of failover policies.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/failoverPriorityChange
+    query:
+      api-version: "{{api_version}}"
+    body:
+      failoverPolicies: "{{failover_policies}}"
+- key: gremlin_resources_list_gremlin_databases
+  name: GremlinResources_ListGremlinDatabases
+  description: Lists the Gremlin databases under an existing Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/gremlinDatabases
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: gremlin_resources_get_gremlin_database
+  name: GremlinResources_GetGremlinDatabase
+  description: >-
+    Gets the Gremlin databases under an existing Azure Cosmos DB database account
+    with the provided name.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/gremlinDatabases/{{database_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: gremlin_resources_create_update_gremlin_database
+  name: GremlinResources_CreateUpdateGremlinDatabase
+  description: Create or update an Azure Cosmos DB Gremlin database
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/gremlinDatabases/{{database_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: gremlin_resources_delete_gremlin_database
+  name: GremlinResources_DeleteGremlinDatabase
+  description: Deletes an existing Azure Cosmos DB Gremlin database.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/gremlinDatabases/{{database_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: gremlin_resources_list_gremlin_graphs
+  name: GremlinResources_ListGremlinGraphs
+  description: Lists the Gremlin graph under an existing Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/gremlinDatabases/{{database_name}}/graphs
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: gremlin_resources_get_gremlin_graph
+  name: GremlinResources_GetGremlinGraph
+  description: Gets the Gremlin graph under an existing Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: graph_name
+    type: text
+    description: Cosmos DB graph name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/gremlinDatabases/{{database_name}}/graphs/{{graph_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: gremlin_resources_create_update_gremlin_graph
+  name: GremlinResources_CreateUpdateGremlinGraph
+  description: Create or update an Azure Cosmos DB Gremlin graph
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: graph_name
+    type: text
+    description: Cosmos DB graph name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/gremlinDatabases/{{database_name}}/graphs/{{graph_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: gremlin_resources_delete_gremlin_graph
+  name: GremlinResources_DeleteGremlinGraph
+  description: Deletes an existing Azure Cosmos DB Gremlin graph.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: graph_name
+    type: text
+    description: Cosmos DB graph name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/gremlinDatabases/{{database_name}}/graphs/{{graph_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: gremlin_resources_get_gremlin_graph_throughput
+  name: GremlinResources_GetGremlinGraphThroughput
+  description: >-
+    Gets the Gremlin graph throughput under an existing Azure Cosmos DB database
+    account with the provided name.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: graph_name
+    type: text
+    description: Cosmos DB graph name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/gremlinDatabases/{{database_name}}/graphs/{{graph_name}}/throughputSettings/default
+    query:
+      api-version: "{{api_version}}"
+- key: gremlin_resources_update_gremlin_graph_throughput
+  name: GremlinResources_UpdateGremlinGraphThroughput
+  description: Update RUs per second of an Azure Cosmos DB Gremlin graph
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: graph_name
+    type: text
+    description: Cosmos DB graph name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/gremlinDatabases/{{database_name}}/graphs/{{graph_name}}/throughputSettings/default
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: gremlin_resources_get_gremlin_database_throughput
+  name: GremlinResources_GetGremlinDatabaseThroughput
+  description: >-
+    Gets the RUs per second of the Gremlin database under an existing Azure Cosmos
+    DB database account with the provided name.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/gremlinDatabases/{{database_name}}/throughputSettings/default
+    query:
+      api-version: "{{api_version}}"
+- key: gremlin_resources_update_gremlin_database_throughput
+  name: GremlinResources_UpdateGremlinDatabaseThroughput
+  description: Update RUs per second of an Azure Cosmos DB Gremlin database
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/gremlinDatabases/{{database_name}}/throughputSettings/default
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: database_accounts_list_connection_strings
+  name: DatabaseAccounts_ListConnectionStrings
+  description: Lists the connection strings for the specified Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/listConnectionStrings
+    query:
+      api-version: "{{api_version}}"
+- key: database_accounts_list_keys
+  name: DatabaseAccounts_ListKeys
+  description: Lists the access keys for the specified Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/listKeys
+    query:
+      api-version: "{{api_version}}"
+- key: database_accounts_list_metric_definitions
+  name: DatabaseAccounts_ListMetricDefinitions
+  description: Retrieves metric definitions for the given database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/metricDefinitions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: mongo_dbresources_list_mongo_dbdatabases
+  name: MongoDBResources_ListMongoDBDatabases
+  description: Lists the MongoDB databases under an existing Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/mongodbDatabases
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: mongo_dbresources_get_mongo_dbdatabase
+  name: MongoDBResources_GetMongoDBDatabase
+  description: >-
+    Gets the MongoDB databases under an existing Azure Cosmos DB database account
+    with the provided name.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/mongodbDatabases/{{database_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: mongo_dbresources_create_update_mongo_dbdatabase
+  name: MongoDBResources_CreateUpdateMongoDBDatabase
+  description: Create or updates Azure Cosmos DB MongoDB database
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/mongodbDatabases/{{database_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: mongo_dbresources_delete_mongo_dbdatabase
+  name: MongoDBResources_DeleteMongoDBDatabase
+  description: Deletes an existing Azure Cosmos DB MongoDB database.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/mongodbDatabases/{{database_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: mongo_dbresources_list_mongo_dbcollections
+  name: MongoDBResources_ListMongoDBCollections
+  description: Lists the MongoDB collection under an existing Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/mongodbDatabases/{{database_name}}/collections
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: mongo_dbresources_get_mongo_dbcollection
+  name: MongoDBResources_GetMongoDBCollection
+  description: Gets the MongoDB collection under an existing Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: collection_name
+    type: text
+    description: Cosmos DB collection name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/mongodbDatabases/{{database_name}}/collections/{{collection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: mongo_dbresources_create_update_mongo_dbcollection
+  name: MongoDBResources_CreateUpdateMongoDBCollection
+  description: Create or update an Azure Cosmos DB MongoDB Collection
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: collection_name
+    type: text
+    description: Cosmos DB collection name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/mongodbDatabases/{{database_name}}/collections/{{collection_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: mongo_dbresources_delete_mongo_dbcollection
+  name: MongoDBResources_DeleteMongoDBCollection
+  description: Deletes an existing Azure Cosmos DB MongoDB Collection.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: collection_name
+    type: text
+    description: Cosmos DB collection name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/mongodbDatabases/{{database_name}}/collections/{{collection_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: mongo_dbresources_get_mongo_dbcollection_throughput
+  name: MongoDBResources_GetMongoDBCollectionThroughput
+  description: >-
+    Gets the RUs per second of the MongoDB collection under an existing Azure
+    Cosmos DB database account with the provided name.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: collection_name
+    type: text
+    description: Cosmos DB collection name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/mongodbDatabases/{{database_name}}/collections/{{collection_name}}/throughputSettings/default
+    query:
+      api-version: "{{api_version}}"
+- key: mongo_dbresources_update_mongo_dbcollection_throughput
+  name: MongoDBResources_UpdateMongoDBCollectionThroughput
+  description: Update the RUs per second of an Azure Cosmos DB MongoDB collection
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: collection_name
+    type: text
+    description: Cosmos DB collection name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/mongodbDatabases/{{database_name}}/collections/{{collection_name}}/throughputSettings/default
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: mongo_dbresources_get_mongo_dbdatabase_throughput
+  name: MongoDBResources_GetMongoDBDatabaseThroughput
+  description: >-
+    Gets the RUs per second of the MongoDB database under an existing Azure Cosmos
+    DB database account with the provided name.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/mongodbDatabases/{{database_name}}/throughputSettings/default
+    query:
+      api-version: "{{api_version}}"
+- key: mongo_dbresources_update_mongo_dbdatabase_throughput
+  name: MongoDBResources_UpdateMongoDBDatabaseThroughput
+  description: Update RUs per second of the an Azure Cosmos DB MongoDB database
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/mongodbDatabases/{{database_name}}/throughputSettings/default
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: database_accounts_offline_region
+  name: DatabaseAccounts_OfflineRegion
+  description: Offline the specified region for the specified Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: region
+    type: text
+    description: Cosmos DB region, with spaces between words and each word capitalized.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/offlineRegion
+    query:
+      api-version: "{{api_version}}"
+    body:
+      region: "{{region}}"
+- key: database_accounts_online_region
+  name: DatabaseAccounts_OnlineRegion
+  description: Online the specified region for the specified Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: region
+    type: text
+    description: Cosmos DB region, with spaces between words and each word capitalized.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/onlineRegion
+    query:
+      api-version: "{{api_version}}"
+    body:
+      region: "{{region}}"
+- key: database_accounts_get_read_only_keys
+  name: DatabaseAccounts_GetReadOnlyKeys
+  description: >-
+    Lists the read-only access keys for the specified Azure Cosmos DB database
+    account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/readonlykeys
+    query:
+      api-version: "{{api_version}}"
+- key: database_accounts_list_read_only_keys
+  name: DatabaseAccounts_ListReadOnlyKeys
+  description: >-
+    Lists the read-only access keys for the specified Azure Cosmos DB database
+    account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/readonlykeys
+    query:
+      api-version: "{{api_version}}"
+- key: database_accounts_regenerate_key
+  name: DatabaseAccounts_RegenerateKey
+  description: Regenerates an access key for the specified Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: key_kind
+    type: choice
+    values:
+    - primary
+    - secondary
+    - primaryReadonly
+    - secondaryReadonly
+    description: The access key to regenerate.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/regenerateKey
+    query:
+      api-version: "{{api_version}}"
+    body:
+      keyKind: "{{key_kind}}"
+- key: sql_resources_list_sql_databases
+  name: SqlResources_ListSqlDatabases
+  description: Lists the SQL databases under an existing Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sql_resources_get_sql_database
+  name: SqlResources_GetSqlDatabase
+  description: >-
+    Gets the SQL database under an existing Azure Cosmos DB database account with
+    the provided name.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sql_resources_create_update_sql_database
+  name: SqlResources_CreateUpdateSqlDatabase
+  description: Create or update an Azure Cosmos DB SQL database
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: sql_resources_delete_sql_database
+  name: SqlResources_DeleteSqlDatabase
+  description: Deletes an existing Azure Cosmos DB SQL database.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sql_resources_list_sql_containers
+  name: SqlResources_ListSqlContainers
+  description: Lists the SQL container under an existing Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}/containers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sql_resources_get_sql_container
+  name: SqlResources_GetSqlContainer
+  description: Gets the SQL container under an existing Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: container_name
+    type: text
+    description: Cosmos DB container name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}/containers/{{container_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sql_resources_create_update_sql_container
+  name: SqlResources_CreateUpdateSqlContainer
+  description: Create or update an Azure Cosmos DB SQL container
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: container_name
+    type: text
+    description: Cosmos DB container name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}/containers/{{container_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: sql_resources_delete_sql_container
+  name: SqlResources_DeleteSqlContainer
+  description: Deletes an existing Azure Cosmos DB SQL container.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: container_name
+    type: text
+    description: Cosmos DB container name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}/containers/{{container_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sql_resources_list_sql_stored_procedures
+  name: SqlResources_ListSqlStoredProcedures
+  description: >-
+    Lists the SQL storedProcedure under an existing Azure Cosmos DB database
+    account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: container_name
+    type: text
+    description: Cosmos DB container name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}/containers/{{container_name}}/storedProcedures
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sql_resources_get_sql_stored_procedure
+  name: SqlResources_GetSqlStoredProcedure
+  description: Gets the SQL storedProcedure under an existing Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: container_name
+    type: text
+    description: Cosmos DB container name.
+  - name: stored_procedure_name
+    type: text
+    description: Cosmos DB storedProcedure name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}/containers/{{container_name}}/storedProcedures/{{stored_procedure_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sql_resources_create_update_sql_stored_procedure
+  name: SqlResources_CreateUpdateSqlStoredProcedure
+  description: Create or update an Azure Cosmos DB SQL storedProcedure
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: container_name
+    type: text
+    description: Cosmos DB container name.
+  - name: stored_procedure_name
+    type: text
+    description: Cosmos DB storedProcedure name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}/containers/{{container_name}}/storedProcedures/{{stored_procedure_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: sql_resources_delete_sql_stored_procedure
+  name: SqlResources_DeleteSqlStoredProcedure
+  description: Deletes an existing Azure Cosmos DB SQL storedProcedure.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: container_name
+    type: text
+    description: Cosmos DB container name.
+  - name: stored_procedure_name
+    type: text
+    description: Cosmos DB storedProcedure name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}/containers/{{container_name}}/storedProcedures/{{stored_procedure_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sql_resources_get_sql_container_throughput
+  name: SqlResources_GetSqlContainerThroughput
+  description: >-
+    Gets the RUs per second of the SQL container under an existing Azure Cosmos DB
+    database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: container_name
+    type: text
+    description: Cosmos DB container name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}/containers/{{container_name}}/throughputSettings/default
+    query:
+      api-version: "{{api_version}}"
+- key: sql_resources_update_sql_container_throughput
+  name: SqlResources_UpdateSqlContainerThroughput
+  description: Update RUs per second of an Azure Cosmos DB SQL container
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: container_name
+    type: text
+    description: Cosmos DB container name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}/containers/{{container_name}}/throughputSettings/default
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: sql_resources_list_sql_triggers
+  name: SqlResources_ListSqlTriggers
+  description: Lists the SQL trigger under an existing Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: container_name
+    type: text
+    description: Cosmos DB container name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}/containers/{{container_name}}/triggers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sql_resources_get_sql_trigger
+  name: SqlResources_GetSqlTrigger
+  description: Gets the SQL trigger under an existing Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: container_name
+    type: text
+    description: Cosmos DB container name.
+  - name: trigger_name
+    type: text
+    description: Cosmos DB trigger name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}/containers/{{container_name}}/triggers/{{trigger_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sql_resources_create_update_sql_trigger
+  name: SqlResources_CreateUpdateSqlTrigger
+  description: Create or update an Azure Cosmos DB SQL trigger
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: container_name
+    type: text
+    description: Cosmos DB container name.
+  - name: trigger_name
+    type: text
+    description: Cosmos DB trigger name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}/containers/{{container_name}}/triggers/{{trigger_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: sql_resources_delete_sql_trigger
+  name: SqlResources_DeleteSqlTrigger
+  description: Deletes an existing Azure Cosmos DB SQL trigger.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: container_name
+    type: text
+    description: Cosmos DB container name.
+  - name: trigger_name
+    type: text
+    description: Cosmos DB trigger name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}/containers/{{container_name}}/triggers/{{trigger_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sql_resources_list_sql_user_defined_functions
+  name: SqlResources_ListSqlUserDefinedFunctions
+  description: >-
+    Lists the SQL userDefinedFunction under an existing Azure Cosmos DB database
+    account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: container_name
+    type: text
+    description: Cosmos DB container name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}/containers/{{container_name}}/userDefinedFunctions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sql_resources_get_sql_user_defined_function
+  name: SqlResources_GetSqlUserDefinedFunction
+  description: >-
+    Gets the SQL userDefinedFunction under an existing Azure Cosmos DB database
+    account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: container_name
+    type: text
+    description: Cosmos DB container name.
+  - name: user_defined_function_name
+    type: text
+    description: Cosmos DB userDefinedFunction name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}/containers/{{container_name}}/userDefinedFunctions/{{user_defined_function_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sql_resources_create_update_sql_user_defined_function
+  name: SqlResources_CreateUpdateSqlUserDefinedFunction
+  description: Create or update an Azure Cosmos DB SQL userDefinedFunction
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: container_name
+    type: text
+    description: Cosmos DB container name.
+  - name: user_defined_function_name
+    type: text
+    description: Cosmos DB userDefinedFunction name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}/containers/{{container_name}}/userDefinedFunctions/{{user_defined_function_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: sql_resources_delete_sql_user_defined_function
+  name: SqlResources_DeleteSqlUserDefinedFunction
+  description: Deletes an existing Azure Cosmos DB SQL userDefinedFunction.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: container_name
+    type: text
+    description: Cosmos DB container name.
+  - name: user_defined_function_name
+    type: text
+    description: Cosmos DB userDefinedFunction name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}/containers/{{container_name}}/userDefinedFunctions/{{user_defined_function_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sql_resources_get_sql_database_throughput
+  name: SqlResources_GetSqlDatabaseThroughput
+  description: >-
+    Gets the RUs per second of the SQL database under an existing Azure Cosmos DB
+    database account with the provided name.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}/throughputSettings/default
+    query:
+      api-version: "{{api_version}}"
+- key: sql_resources_update_sql_database_throughput
+  name: SqlResources_UpdateSqlDatabaseThroughput
+  description: Update RUs per second of an Azure Cosmos DB SQL database
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: database_name
+    type: text
+    description: Cosmos DB database name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/sqlDatabases/{{database_name}}/throughputSettings/default
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: table_resources_list_tables
+  name: TableResources_ListTables
+  description: Lists the Tables under an existing Azure Cosmos DB database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/tables
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: table_resources_get_table
+  name: TableResources_GetTable
+  description: >-
+    Gets the Tables under an existing Azure Cosmos DB database account with the
+    provided name.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: table_name
+    type: text
+    description: Cosmos DB table name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/tables/{{table_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: table_resources_create_update_table
+  name: TableResources_CreateUpdateTable
+  description: Create or update an Azure Cosmos DB Table
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: table_name
+    type: text
+    description: Cosmos DB table name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/tables/{{table_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: table_resources_delete_table
+  name: TableResources_DeleteTable
+  description: Deletes an existing Azure Cosmos DB Table.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: table_name
+    type: text
+    description: Cosmos DB table name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/tables/{{table_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: table_resources_get_table_throughput
+  name: TableResources_GetTableThroughput
+  description: >-
+    Gets the RUs per second of the Table under an existing Azure Cosmos DB database
+    account with the provided name.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: table_name
+    type: text
+    description: Cosmos DB table name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/tables/{{table_name}}/throughputSettings/default
+    query:
+      api-version: "{{api_version}}"
+- key: table_resources_update_table_throughput
+  name: TableResources_UpdateTableThroughput
+  description: Update RUs per second of an Azure Cosmos DB Table
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: table_name
+    type: text
+    description: Cosmos DB table name.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: id, location, name, tags, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/tables/{{table_name}}/throughputSettings/default
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: database_accounts_list_usages
+  name: DatabaseAccounts_ListUsages
+  description: Retrieves the usages (most recent data) for the given database account.
+  params:
+  - name: subscription_id
+    type: text
+    description: Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure resource group.
+  - name: account_name
+    type: text
+    description: Cosmos DB database account name.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2019-08-01.
+  folder: Cosmos DB
+  connector: azure_com_cosmos_db
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DocumentDB/databaseAccounts/{{account_name}}/usages
+    query:
+      api-version: "{{api_version}}"
+  records: /value

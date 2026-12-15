@@ -1,0 +1,341 @@
+key: azure_com_containerregistry_containerregistry_scopemap
+name: azure.com:containerregistry-containerregistry_scopemap
+version: "0.1.0"
+connectors:
+- name: azure_com_containerregistry_containerregistry_scopemap
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: registries_generate_credentials
+  name: Registries_GenerateCredentials
+  description: Generate keys for a token of a specified container registry.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: body
+    type: json
+    description: "JSON body. Optional: expiry, name, tokenId."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/Registries
+  connector: azure_com_containerregistry_containerregistry_scopemap
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/generateCredentials
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: scope_maps_list
+  name: ScopeMaps_List
+  description: Lists all the scope maps for the specified container registry.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/ScopeMaps
+  connector: azure_com_containerregistry_containerregistry_scopemap
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/scopeMaps
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: scope_maps_get
+  name: ScopeMaps_Get
+  description: Gets the properties of the specified scope map.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: scope_map_name
+    type: text
+    description: The name of the scope map.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/ScopeMaps
+  connector: azure_com_containerregistry_containerregistry_scopemap
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/scopeMaps/{{scope_map_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: scope_maps_create
+  name: ScopeMaps_Create
+  description: Creates a scope map for a container registry with the specified parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: scope_map_name
+    type: text
+    description: The name of the scope map.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/ScopeMaps
+  connector: azure_com_containerregistry_containerregistry_scopemap
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/scopeMaps/{{scope_map_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: scope_maps_update
+  name: ScopeMaps_Update
+  description: Updates a scope map with the specified parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: scope_map_name
+    type: text
+    description: The name of the scope map.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/ScopeMaps
+  connector: azure_com_containerregistry_containerregistry_scopemap
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/scopeMaps/{{scope_map_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: scope_maps_delete
+  name: ScopeMaps_Delete
+  description: Deletes a scope map from a container registry.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: scope_map_name
+    type: text
+    description: The name of the scope map.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/ScopeMaps
+  connector: azure_com_containerregistry_containerregistry_scopemap
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/scopeMaps/{{scope_map_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: tokens_list
+  name: Tokens_List
+  description: Lists all the tokens for the specified container registry.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/Tokens
+  connector: azure_com_containerregistry_containerregistry_scopemap
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/tokens
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: tokens_get
+  name: Tokens_Get
+  description: Gets the properties of the specified token.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: token_name
+    type: text
+    description: The name of the token.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/Tokens
+  connector: azure_com_containerregistry_containerregistry_scopemap
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/tokens/{{token_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: tokens_create
+  name: Tokens_Create
+  description: Creates a token for a container registry with the specified parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: token_name
+    type: text
+    description: The name of the token.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/Tokens
+  connector: azure_com_containerregistry_containerregistry_scopemap
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/tokens/{{token_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: tokens_update
+  name: Tokens_Update
+  description: Updates a token with the specified parameters.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: token_name
+    type: text
+    description: The name of the token.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/Tokens
+  connector: azure_com_containerregistry_containerregistry_scopemap
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/tokens/{{token_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: tokens_delete
+  name: Tokens_Delete
+  description: Deletes a token from a container registry.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Microsoft Azure subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group to which the container registry belongs.
+  - name: registry_name
+    type: text
+    description: The name of the container registry.
+  - name: token_name
+    type: text
+    description: The name of the token.
+  - name: api_version
+    type: text
+    description: The client API version.
+  folder: ContainerRegistryManagementClient/Tokens
+  connector: azure_com_containerregistry_containerregistry_scopemap
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ContainerRegistry/registries/{{registry_name}}/tokens/{{token_name}}
+    query:
+      api-version: "{{api_version}}"

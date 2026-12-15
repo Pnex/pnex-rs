@@ -1,0 +1,71 @@
+key: amazonaws_com_sagemaker_edge
+name: amazonaws.com:sagemaker-edge
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_sagemaker_edge
+  kind: rest
+  host: edge.sagemaker.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_deployments
+  name: GetDeployments
+  description: Use to get the active deployments from a device.
+  params:
+  - name: device_fleet_name
+    type: text
+    description: The name of the fleet that the device belongs to.
+  - name: device_name
+    type: text
+    description: >-
+      The unique name of the device you want to get the configuration of active
+      deployments from.
+  folder: Amazon Sagemaker Edge Manager
+  connector: amazonaws_com_sagemaker_edge
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetDeployments
+    body:
+      DeviceFleetName: "{{device_fleet_name}}"
+      DeviceName: "{{device_name}}"
+- key: get_device_registration
+  name: GetDeviceRegistration
+  description: Use to check if a device is registered with SageMaker Edge Manager.
+  params:
+  - name: device_fleet_name
+    type: text
+    description: The name of the fleet that the device belongs to.
+  - name: device_name
+    type: text
+    description: The unique name of the device you want to get the registration status from.
+  folder: Amazon Sagemaker Edge Manager
+  connector: amazonaws_com_sagemaker_edge
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /GetDeviceRegistration
+    body:
+      DeviceFleetName: "{{device_fleet_name}}"
+      DeviceName: "{{device_name}}"
+- key: send_heartbeat
+  name: SendHeartbeat
+  description: Use to get the current status of devices registered on SageMaker Edge Manager.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: AgentVersion, DeviceFleetName, DeviceName. Optional: AgentMetrics, DeploymentResult, Models."
+  folder: Amazon Sagemaker Edge Manager
+  connector: amazonaws_com_sagemaker_edge
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /SendHeartbeat
+    body: "{{body}}"

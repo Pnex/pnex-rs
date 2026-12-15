@@ -1,0 +1,640 @@
+key: amazonaws_com_groundstation
+name: amazonaws.com:groundstation
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_groundstation
+  kind: rest
+  host: groundstation.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: register_agent
+  name: RegisterAgent
+  description: >-
+    <note> <p> For use by AWS Ground Station Agent and shouldn't be called
+    directly.</p> </note> <p> Registers a new agent with AWS Ground Station. </p>
+  params:
+  - name: agent_details
+    type: json
+    description: Detailed information about the agent.
+  - name: discovery_data
+    type: json
+    description: Data for agent discovery.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /agent
+    body:
+      agentDetails: "{{agent_details}}"
+      discoveryData: "{{discovery_data}}"
+- key: update_agent_status
+  name: UpdateAgentStatus
+  description: >-
+    <note> <p> For use by AWS Ground Station Agent and shouldn't be called
+    directly.</p> </note> <p>Update the status of the agent.</p>
+  params:
+  - name: agent_id
+    type: text
+    description: UUID of agent to update.
+  - name: aggregate_status
+    type: json
+    description: Aggregate status of Agent components.
+  - name: component_statuses
+    type: json
+    description: List of component statuses for agent.
+  - name: task_id
+    type: text
+    description: GUID of agent task.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /agent/{{agent_id}}
+    body:
+      aggregateStatus: "{{aggregate_status}}"
+      componentStatuses: "{{component_statuses}}"
+      taskId: "{{task_id}}"
+- key: get_agent_configuration
+  name: GetAgentConfiguration
+  description: >-
+    <note> <p> For use by AWS Ground Station Agent and shouldn't be called
+    directly.</p> </note> <p>Gets the latest configuration information for a registered
+    agent.</p>
+  params:
+  - name: agent_id
+    type: text
+    description: UUID of agent to get configuration information for.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  request:
+    method: get
+    path: /agent/{{agent_id}}/configuration
+- key: list_configs
+  name: ListConfigs
+  description: Returns a list of <code>Config</code> objects.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: Maximum number of <code>Configs</code> returned.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      Next token returned in the request of a previous <code>ListConfigs</code> call.
+      Used to get the next page of results.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  request:
+    method: get
+    path: /config
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_config
+  name: CreateConfig
+  description: >-
+    <p>Creates a <code>Config</code> with the specified <code>configData</code>
+    parameters.</p> <p>Only one type of <code>configData</code> can be specified.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: configData, name. Optional: tags."
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /config
+    body: "{{body}}"
+- key: get_config
+  name: GetConfig
+  description: >-
+    <p>Returns <code>Config</code> information.</p> <p>Only one <code>Config</code>
+    response can be returned.</p>
+  params:
+  - name: config_type
+    type: choice
+    values:
+    - antenna-downlink
+    - antenna-downlink-demod-decode
+    - antenna-uplink
+    - dataflow-endpoint
+    - tracking
+    - uplink-echo
+    - s3-recording
+    description: Type of a <code>Config</code>.
+  - name: config_id
+    type: text
+    description: UUID of a <code>Config</code>.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  request:
+    method: get
+    path: /config/{{config_type}}/{{config_id}}
+- key: update_config
+  name: UpdateConfig
+  description: >-
+    <p>Updates the <code>Config</code> used when scheduling contacts.</p>
+    <p>Updating a <code>Config</code> will not update the execution parameters for existing
+    future contacts scheduled with this <code>Config</code>.</p>
+  params:
+  - name: config_type
+    type: choice
+    values:
+    - antenna-downlink
+    - antenna-downlink-demod-decode
+    - antenna-uplink
+    - dataflow-endpoint
+    - tracking
+    - uplink-echo
+    - s3-recording
+    description: Type of a <code>Config</code>.
+  - name: config_id
+    type: text
+    description: UUID of a <code>Config</code>.
+  - name: config_data
+    type: json
+    description: >-
+      <p>Object containing the parameters of a <code>Config</code>.</p> <p>See the
+      subtype definitions for what each type of <code>Config</code> contains.</p>
+  - name: name
+    type: text
+    description: Name of a <code>Config</code>.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /config/{{config_type}}/{{config_id}}
+    body:
+      configData: "{{config_data}}"
+      name: "{{name}}"
+- key: delete_config
+  name: DeleteConfig
+  description: Deletes a <code>Config</code>.
+  params:
+  - name: config_type
+    type: choice
+    values:
+    - antenna-downlink
+    - antenna-downlink-demod-decode
+    - antenna-uplink
+    - dataflow-endpoint
+    - tracking
+    - uplink-echo
+    - s3-recording
+    description: Type of a <code>Config</code>.
+  - name: config_id
+    type: text
+    description: UUID of a <code>Config</code>.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /config/{{config_type}}/{{config_id}}
+- key: reserve_contact
+  name: ReserveContact
+  description: Reserves a contact using specified parameters.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: endTime, groundStation, missionProfileArn, satelliteArn, startTime. Optional: tags."
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contact
+    body: "{{body}}"
+- key: describe_contact
+  name: DescribeContact
+  description: Describes an existing contact.
+  params:
+  - name: contact_id
+    type: text
+    description: UUID of a contact.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  request:
+    method: get
+    path: /contact/{{contact_id}}
+- key: cancel_contact
+  name: CancelContact
+  description: Cancels a contact with a specified contact ID.
+  params:
+  - name: contact_id
+    type: text
+    description: UUID of a contact.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /contact/{{contact_id}}
+- key: list_contacts
+  name: ListContacts
+  description: >-
+    <p>Returns a list of contacts.</p> <p>If <code>statusList</code> contains
+    AVAILABLE, the request must include <code>groundStation</code>,
+    <code>missionprofileArn</code>, and <code>satelliteArn</code>. </p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: endTime, startTime, statusList. Optional: groundStation, maxResults, missionProfileArn, nextToken, satelliteArn."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /contacts
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_dataflow_endpoint_groups
+  name: ListDataflowEndpointGroups
+  description: Returns a list of <code>DataflowEndpoint</code> groups.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: Maximum number of dataflow endpoint groups returned.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      Next token returned in the request of a previous
+      <code>ListDataflowEndpointGroups</code> call. Used to get the next page of results.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  request:
+    method: get
+    path: /dataflowEndpointGroup
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_dataflow_endpoint_group
+  name: CreateDataflowEndpointGroup
+  description: >-
+    <p>Creates a <code>DataflowEndpoint</code> group containing the specified list
+    of <code>DataflowEndpoint</code> objects.</p> <p>The <code>name</code> field in
+    each endpoint is used in your mission profile <code>DataflowEndpointConfig</code>
+    to specify which endpoints to use during a contact.</p> <p>When a contact uses
+    multiple <code>DataflowEndpointConfig</code> objects, each <code>Config</code> must
+    match a <code>DataflowEndpoint</code> in the same group.</p>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: endpointDetails. Optional: contactPostPassDurationSeconds, contactPrePassDurationSeconds, tags."
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dataflowEndpointGroup
+    body: "{{body}}"
+- key: get_dataflow_endpoint_group
+  name: GetDataflowEndpointGroup
+  description: Returns the dataflow endpoint group.
+  params:
+  - name: dataflow_endpoint_group_id
+    type: text
+    description: UUID of a dataflow endpoint group.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  request:
+    method: get
+    path: /dataflowEndpointGroup/{{dataflow_endpoint_group_id}}
+- key: delete_dataflow_endpoint_group
+  name: DeleteDataflowEndpointGroup
+  description: Deletes a dataflow endpoint group.
+  params:
+  - name: dataflow_endpoint_group_id
+    type: text
+    description: UUID of a dataflow endpoint group.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /dataflowEndpointGroup/{{dataflow_endpoint_group_id}}
+- key: list_ephemerides
+  name: ListEphemerides
+  description: List existing ephemerides.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: endTime, satelliteId, startTime. Optional: statusList."
+  - name: max_results
+    type: integer
+    optional: true
+    description: Maximum number of ephemerides to return.
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ephemerides
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: create_ephemeris
+  name: CreateEphemeris
+  description: Creates an Ephemeris with the specified <code>EphemerisData</code>.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, satelliteId. Optional: enabled, ephemeris, expirationTime, kmsKeyArn, priority, tags."
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ephemeris
+    body: "{{body}}"
+- key: describe_ephemeris
+  name: DescribeEphemeris
+  description: Describes an existing ephemeris.
+  params:
+  - name: ephemeris_id
+    type: text
+    description: The AWS Ground Station ephemeris ID.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  request:
+    method: get
+    path: /ephemeris/{{ephemeris_id}}
+- key: update_ephemeris
+  name: UpdateEphemeris
+  description: Updates an existing ephemeris
+  params:
+  - name: ephemeris_id
+    type: text
+    description: The AWS Ground Station ephemeris ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: enabled. Optional: name, priority."
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ephemeris/{{ephemeris_id}}
+    body: "{{body}}"
+- key: delete_ephemeris
+  name: DeleteEphemeris
+  description: Deletes an ephemeris
+  params:
+  - name: ephemeris_id
+    type: text
+    description: The AWS Ground Station ephemeris ID.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /ephemeris/{{ephemeris_id}}
+- key: list_ground_stations
+  name: ListGroundStations
+  description: Returns a list of ground stations.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: Maximum number of ground stations returned.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      Next token that can be supplied in the next call to get the next page of ground
+      stations.
+  - name: satellite_id
+    type: text
+    optional: true
+    description: Satellite ID to retrieve on-boarded ground stations.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  request:
+    method: get
+    path: /groundstation
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      satelliteId: "{{satellite_id}}"
+- key: get_minute_usage
+  name: GetMinuteUsage
+  description: Returns the number of minutes used by account.
+  params:
+  - name: month
+    type: integer
+    description: The month being requested, with a value of 1-12.
+  - name: year
+    type: integer
+    description: The year being requested, in the format of YYYY.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /minute-usage
+    body:
+      month: "{{month}}"
+      year: "{{year}}"
+- key: list_mission_profiles
+  name: ListMissionProfiles
+  description: Returns a list of mission profiles.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: Maximum number of mission profiles returned.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      Next token returned in the request of a previous
+      <code>ListMissionProfiles</code> call. Used to get the next page of results.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  request:
+    method: get
+    path: /missionprofile
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_mission_profile
+  name: CreateMissionProfile
+  description: "<p>Creates a mission profile.</p> <p> <code>dataflowEdges</code> is a list of lists of strings. Each lower level list of strings has two elements: a <i>from</i> ARN and a <i>to</i> ARN.</p>"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: dataflowEdges, minimumViableContactDurationSeconds, name, trackingConfigArn. Optional: contactPostPassDurationSeconds, contactPrePassDurationSeconds, streamsKmsKey, streamsKmsRole, tags."
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /missionprofile
+    body: "{{body}}"
+- key: get_mission_profile
+  name: GetMissionProfile
+  description: Returns a mission profile.
+  params:
+  - name: mission_profile_id
+    type: text
+    description: UUID of a mission profile.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  request:
+    method: get
+    path: /missionprofile/{{mission_profile_id}}
+- key: update_mission_profile
+  name: UpdateMissionProfile
+  description: >-
+    <p>Updates a mission profile.</p> <p>Updating a mission profile will not update
+    the execution parameters for existing future contacts.</p>
+  params:
+  - name: mission_profile_id
+    type: text
+    description: UUID of a mission profile.
+  - name: body
+    type: json
+    description: "JSON body. Optional: contactPostPassDurationSeconds, contactPrePassDurationSeconds, dataflowEdges, minimumViableContactDurationSeconds, name, streamsKmsKey, streamsKmsRole, trackingConfigArn."
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /missionprofile/{{mission_profile_id}}
+    body: "{{body}}"
+- key: delete_mission_profile
+  name: DeleteMissionProfile
+  description: Deletes a mission profile.
+  params:
+  - name: mission_profile_id
+    type: text
+    description: UUID of a mission profile.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /missionprofile/{{mission_profile_id}}
+- key: list_satellites
+  name: ListSatellites
+  description: Returns a list of satellites.
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: Maximum number of satellites returned.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      Next token that can be supplied in the next call to get the next page of
+      satellites.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  request:
+    method: get
+    path: /satellite
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: get_satellite
+  name: GetSatellite
+  description: Returns a satellite.
+  params:
+  - name: satellite_id
+    type: text
+    description: UUID of a satellite.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  request:
+    method: get
+    path: /satellite/{{satellite_id}}
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Returns a list of tags for a specified resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: ARN of a resource.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: Assigns a tag to a resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: ARN of a resource tag.
+  - name: tags
+    type: json
+    description: Tags assigned to a resource.
+  folder: AWS Ground Station
+  connector: amazonaws_com_groundstation
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"

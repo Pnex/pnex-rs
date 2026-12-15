@@ -1,0 +1,242 @@
+key: amazonaws_com_route53
+name: amazonaws.com:route53
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_route53
+  kind: rest
+  host: route53.amazonaws.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: delete_cidr_collection
+  name: DeleteCidrCollection
+  description: >-
+    Deletes a CIDR collection in the current Amazon Web Services account. The
+    collection must be empty before it can be deleted.
+  params:
+  - name: cidr_collection_id
+    type: text
+    description: The UUID of the collection to delete.
+  folder: Amazon Route 53
+  connector: amazonaws_com_route53
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2013-04-01/cidrcollection/{{cidr_collection_id}}
+- key: delete_reusable_delegation_set
+  name: DeleteReusableDelegationSet
+  description: >-
+    <p>Deletes a reusable delegation set.</p> <important> <p>You can delete a
+    reusable delegation set only if it isn't associated with any hosted zones.</p>
+    </important> <p>To verify that the reusable delegation set is not associated with any
+    hosted zones, submit a <a
+    href="https://docs.aws.amazon.com/Route53/latest/APIReference/API_GetReusableDelegationSet.html">GetReusableDelegationSet</a> request and
+    specify the ID of the reusable delegation set that you want to delete.</p>
+  params:
+  - name: id
+    type: text
+    description: The ID of the reusable delegation set that you want to delete.
+  folder: Amazon Route 53
+  connector: amazonaws_com_route53
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2013-04-01/delegationset/{{id}}
+- key: delete_health_check
+  name: DeleteHealthCheck
+  description: >-
+    <p>Deletes a health check.</p> <important> <p>Amazon Route 53 does not prevent
+    you from deleting a health check even if the health check is associated with one
+    or more resource record sets. If you delete a health check and you don't update
+    the associated resource record sets, the future status of the health check can't
+    be predicted and may change. This will affect the routing of DNS queries for your
+    DNS failover configuration. For more information, see <a
+    href="https://docs.aws.amazon.com/Route…
+  params:
+  - name: health_check_id
+    type: text
+    description: The ID of the health check that you want to delete.
+  folder: Amazon Route 53
+  connector: amazonaws_com_route53
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2013-04-01/healthcheck/{{health_check_id}}
+- key: delete_hosted_zone
+  name: DeleteHostedZone
+  description: >-
+    <p>Deletes a hosted zone.</p> <p>If the hosted zone was created by another
+    service, such as Cloud Map, see <a
+    href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/DeleteHostedZone.html#delete-public-hosted-zone-created-by-another-service">Deleting Public Hosted Zones That Were Created by Another Service</a> in the <i>Amazon Route 53 Developer Guide</i> for information about how to delete it. (The process is the same for public and private hosted zones that were created by another ser…
+  params:
+  - name: id
+    type: text
+    description: The ID of the hosted zone you want to delete.
+  folder: Amazon Route 53
+  connector: amazonaws_com_route53
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2013-04-01/hostedzone/{{id}}
+- key: disable_hosted_zone_dnssec
+  name: DisableHostedZoneDNSSEC
+  description: >-
+    Disables DNSSEC signing in a specific hosted zone. This action does not
+    deactivate any key-signing keys (KSKs) that are active in the hosted zone.
+  params:
+  - name: id
+    type: text
+    description: A unique string used to identify a hosted zone.
+  folder: Amazon Route 53
+  connector: amazonaws_com_route53
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2013-04-01/hostedzone/{{id}}/disable-dnssec
+- key: enable_hosted_zone_dnssec
+  name: EnableHostedZoneDNSSEC
+  description: Enables DNSSEC signing in a specific hosted zone.
+  params:
+  - name: id
+    type: text
+    description: A unique string used to identify a hosted zone.
+  folder: Amazon Route 53
+  connector: amazonaws_com_route53
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2013-04-01/hostedzone/{{id}}/enable-dnssec
+- key: delete_key_signing_key
+  name: DeleteKeySigningKey
+  description: >-
+    <p>Deletes a key-signing key (KSK). Before you can delete a KSK, you must
+    deactivate it. The KSK must be deactivated before you can delete it regardless of
+    whether the hosted zone is enabled for DNSSEC signing.</p> <p>You can use <a
+    href="https://docs.aws.amazon.com/Route53/latest/APIReference/API_DeactivateKeySigningKey.html">DeactivateKeySigningKey</a> to deactivate the key before you delete it.</p> <p>Use <a href="https://docs.aws.amazon.com/Route53/latest/APIReference/API_GetDNSSEC.html">Ge…
+  params:
+  - name: hosted_zone_id
+    type: text
+    description: A unique string used to identify a hosted zone.
+  - name: name
+    type: text
+    description: A string used to identify a key-signing key (KSK).
+  folder: Amazon Route 53
+  connector: amazonaws_com_route53
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2013-04-01/keysigningkey/{{hosted_zone_id}}/{{name}}
+- key: activate_key_signing_key
+  name: ActivateKeySigningKey
+  description: >-
+    Activates a key-signing key (KSK) so that it can be used for signing by DNSSEC.
+    This operation changes the KSK status to <code>ACTIVE</code>.
+  params:
+  - name: hosted_zone_id
+    type: text
+    description: A unique string used to identify a hosted zone.
+  - name: name
+    type: text
+    description: >-
+      A string used to identify a key-signing key (KSK). <code>Name</code> can
+      include numbers, letters, and underscores (_). <code>Name</code> must be unique for
+      each key-signing key in the same hosted zone.
+  folder: Amazon Route 53
+  connector: amazonaws_com_route53
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2013-04-01/keysigningkey/{{hosted_zone_id}}/{{name}}/activate
+- key: deactivate_key_signing_key
+  name: DeactivateKeySigningKey
+  description: >-
+    Deactivates a key-signing key (KSK) so that it will not be used for signing by
+    DNSSEC. This operation changes the KSK status to <code>INACTIVE</code>.
+  params:
+  - name: hosted_zone_id
+    type: text
+    description: A unique string used to identify a hosted zone.
+  - name: name
+    type: text
+    description: A string used to identify a key-signing key (KSK).
+  folder: Amazon Route 53
+  connector: amazonaws_com_route53
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /2013-04-01/keysigningkey/{{hosted_zone_id}}/{{name}}/deactivate
+- key: delete_query_logging_config
+  name: DeleteQueryLoggingConfig
+  description: >-
+    <p>Deletes a configuration for DNS query logging. If you delete a
+    configuration, Amazon Route 53 stops sending query logs to CloudWatch Logs. Route 53 doesn't
+    delete any logs that are already in CloudWatch Logs.</p> <p>For more information
+    about DNS query logs, see <a
+    href="https://docs.aws.amazon.com/Route53/latest/APIReference/API_CreateQueryLoggingConfig.html">CreateQueryLoggingConfig</a>.</p>
+  params:
+  - name: id
+    type: text
+    description: The ID of the configuration that you want to delete.
+  folder: Amazon Route 53
+  connector: amazonaws_com_route53
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2013-04-01/queryloggingconfig/{{id}}
+- key: delete_traffic_policy
+  name: DeleteTrafficPolicy
+  description: >-
+    <p>Deletes a traffic policy.</p> <p>When you delete a traffic policy, Route 53
+    sets a flag on the policy to indicate that it has been deleted. However, Route 53
+    never fully deletes the traffic policy. Note the following:</p> <ul> <li>
+    <p>Deleted traffic policies aren't listed if you run <a
+    href="https://docs.aws.amazon.com/Route53/latest/APIReference/API_ListTrafficPolicies.html">ListTrafficPolicies</a>.</p> </li> <li> <p> There's no way to get a list of deleted policies.</p> </li> <li> <p>If y…
+  params:
+  - name: id
+    type: text
+    description: The ID of the traffic policy that you want to delete.
+  - name: version
+    type: integer
+    description: The version number of the traffic policy that you want to delete.
+  folder: Amazon Route 53
+  connector: amazonaws_com_route53
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2013-04-01/trafficpolicy/{{id}}/{{version}}
+- key: delete_traffic_policy_instance
+  name: DeleteTrafficPolicyInstance
+  description: >-
+    <p>Deletes a traffic policy instance and all of the resource record sets that
+    Amazon Route 53 created when you created the instance.</p> <note> <p>In the Route
+    53 console, traffic policy instances are known as policy records.</p> </note>
+  params:
+  - name: id
+    type: text
+    description: >-
+      <p>The ID of the traffic policy instance that you want to delete. </p>
+      <important> <p>When you delete a traffic policy instance, Amazon Route 53 also deletes
+      all of the resource record sets that were created when you created the traffic
+      policy instance.</p> </important>
+  folder: Amazon Route 53
+  connector: amazonaws_com_route53
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /2013-04-01/trafficpolicyinstance/{{id}}

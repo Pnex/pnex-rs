@@ -1,0 +1,1292 @@
+key: ptv_vic_gov_au
+name: ptv.vic.gov.au
+version: "0.1.0"
+connectors:
+- name: ptv_vic_gov_au
+  kind: rest
+  host: timetableapi.ptv.vic.gov.au
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: departures_get_for_stop
+  name: View departures for all routes from a stop
+  params:
+  - name: route_type
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "3"
+    - "4"
+    description: Number identifying transport mode; values returned via RouteTypes API
+  - name: stop_id
+    type: integer
+    description: Identifier of stop; values returned by Stops API
+  - name: platform_numbers
+    type: text
+    optional: true
+    description: Filter by platform number at stop
+  - name: direction_id
+    type: integer
+    optional: true
+    description: >-
+      Filter by identifier of direction of travel; values returned by Directions API
+      - /v3/directions/route/{route_id}
+  - name: gtfs
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates that stop_id parameter will accept "GTFS stop_id" data
+  - name: date_utc
+    type: timestamp
+    optional: true
+    description: >-
+      Filter by the date and time of the request (ISO 8601 UTC format) (default =
+      current date and time)
+  - name: max_results
+    type: integer
+    optional: true
+    description: Maximum number of results returned
+  - name: include_cancelled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates if cancelled services (if they exist) are returned (default = false)
+      - metropolitan train only
+  - name: look_backwards
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates if filtering runs (and their departures) to those that arrive at
+      destination before date_utc (default = false). Requires max_results &gt; 0.
+  - name: expand
+    type: text
+    optional: true
+    description: "List of objects to be returned in full (i.e. expanded) - options include: All, Stop, Route, Run, Direction, Disruption, VehiclePosition, VehicleDescriptor or None. Run must be expanded to receive VehiclePosition and VehicleDescriptor information."
+  - name: include_geopath
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates if the route geopath should be returned
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  folder: PTV Timetable API - Version 3/Departures
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/departures/route_type/{{route_type}}/stop/{{stop_id}}
+    query:
+      date_utc: "{{date_utc}}"
+      direction_id: "{{direction_id}}"
+      expand: "{{expand}}"
+      gtfs: "{{gtfs}}"
+      include_cancelled: "{{include_cancelled}}"
+      include_geopath: "{{include_geopath}}"
+      look_backwards: "{{look_backwards}}"
+      max_results: "{{max_results}}"
+      platform_numbers: "{{platform_numbers}}"
+      token: "{{token}}"
+- key: departures_get_for_stop_and_route
+  name: View departures for a specific route from a stop
+  params:
+  - name: route_type
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "3"
+    - "4"
+    description: Number identifying transport mode; values returned via RouteTypes API
+  - name: stop_id
+    type: integer
+    description: Identifier of stop; values returned by Stops API
+  - name: route_id
+    type: text
+    description: Identifier of route; values returned by Routes API - v3/routes
+  - name: direction_id
+    type: integer
+    optional: true
+    description: >-
+      Filter by identifier of direction of travel; values returned by Directions API
+      - /v3/directions/route/{route_id}
+  - name: gtfs
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates that stop_id parameter will accept "GTFS stop_id" data
+  - name: date_utc
+    type: timestamp
+    optional: true
+    description: >-
+      Filter by the date and time of the request (ISO 8601 UTC format) (default =
+      current date and time)
+  - name: max_results
+    type: integer
+    optional: true
+    description: Maximum number of results returned
+  - name: include_cancelled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates if cancelled services (if they exist) are returned (default = false)
+      - metropolitan train only
+  - name: look_backwards
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates if filtering runs (and their departures) to those that arrive at
+      destination before date_utc (default = false). Requires max_results &gt; 0.
+  - name: expand
+    type: text
+    optional: true
+    description: "List of objects to be returned in full (i.e. expanded) - options include: All, Stop, Route, Run, Direction, Disruption, VehiclePosition, VehicleDescriptor or None. Run must be expanded to receive VehiclePosition and VehicleDescriptor information."
+  - name: include_geopath
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates if the route geopath should be returned
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  folder: PTV Timetable API - Version 3/Departures
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/departures/route_type/{{route_type}}/stop/{{stop_id}}/route/{{route_id}}
+    query:
+      date_utc: "{{date_utc}}"
+      direction_id: "{{direction_id}}"
+      expand: "{{expand}}"
+      gtfs: "{{gtfs}}"
+      include_cancelled: "{{include_cancelled}}"
+      include_geopath: "{{include_geopath}}"
+      look_backwards: "{{look_backwards}}"
+      max_results: "{{max_results}}"
+      token: "{{token}}"
+- key: directions_for_route
+  name: View directions that a route travels in
+  params:
+  - name: route_id
+    type: integer
+    description: Identifier of route; values returned by Routes API - v3/routes
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  - name: signature
+    type: text
+    optional: true
+    description: Authentication signature for request
+  folder: PTV Timetable API - Version 3/Directions
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/directions/route/{{route_id}}
+    query:
+      devid: "{{devid}}"
+      signature: "{{signature}}"
+      token: "{{token}}"
+- key: directions_for_direction
+  name: View all routes for a direction of travel
+  params:
+  - name: direction_id
+    type: integer
+    description: >-
+      Identifier of direction of travel; values returned by Directions API -
+      /v3/directions/route/{route_id}
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  - name: signature
+    type: text
+    optional: true
+    description: Authentication signature for request
+  folder: PTV Timetable API - Version 3/Directions
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/directions/{{direction_id}}
+    query:
+      devid: "{{devid}}"
+      signature: "{{signature}}"
+      token: "{{token}}"
+- key: directions_for_direction_and_type
+  name: View all routes of a particular type for a direction of travel
+  params:
+  - name: direction_id
+    type: integer
+    description: >-
+      Identifier of direction of travel; values returned by Directions API -
+      /v3/directions/route/{route_id}
+  - name: route_type
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "3"
+    - "4"
+    description: Number identifying transport mode; values returned via RouteTypes API
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  - name: signature
+    type: text
+    optional: true
+    description: Authentication signature for request
+  folder: PTV Timetable API - Version 3/Directions
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/directions/{{direction_id}}/route_type/{{route_type}}
+    query:
+      devid: "{{devid}}"
+      signature: "{{signature}}"
+      token: "{{token}}"
+- key: disruptions_get_all_disruptions
+  name: View all disruptions for all route types
+  params:
+  - name: route_types
+    type: text
+    optional: true
+    description: Filter by route_type; values returned via RouteTypes API
+  - name: disruption_modes
+    type: text
+    optional: true
+    description: Filter by disruption_mode; values returned via v3/disruptions/modes API
+  - name: disruption_status
+    type: choice
+    values:
+    - current
+    - planned
+    optional: true
+    description: Filter by status of disruption
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  - name: signature
+    type: text
+    optional: true
+    description: Authentication signature for request
+  folder: PTV Timetable API - Version 3/Disruptions
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/disruptions
+    query:
+      devid: "{{devid}}"
+      disruption_modes: "{{disruption_modes}}"
+      disruption_status: "{{disruption_status}}"
+      route_types: "{{route_types}}"
+      signature: "{{signature}}"
+      token: "{{token}}"
+- key: disruptions_get_disruption_modes
+  name: Get all disruption modes
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  - name: signature
+    type: text
+    optional: true
+    description: Authentication signature for request
+  folder: PTV Timetable API - Version 3/Disruptions
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/disruptions/modes
+    query:
+      devid: "{{devid}}"
+      signature: "{{signature}}"
+      token: "{{token}}"
+  records: /disruption_modes
+- key: disruptions_get_disruptions_by_route
+  name: View all disruptions for a particular route
+  params:
+  - name: route_id
+    type: integer
+    description: Identifier of route; values returned by Routes API - v3/routes
+  - name: disruption_status
+    type: choice
+    values:
+    - current
+    - planned
+    optional: true
+    description: Filter by status of disruption
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  - name: signature
+    type: text
+    optional: true
+    description: Authentication signature for request
+  folder: PTV Timetable API - Version 3/Disruptions
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/disruptions/route/{{route_id}}
+    query:
+      devid: "{{devid}}"
+      disruption_status: "{{disruption_status}}"
+      signature: "{{signature}}"
+      token: "{{token}}"
+- key: disruptions_get_disruptions_by_route_and_stop
+  name: View all disruptions for a particular route and stop
+  params:
+  - name: route_id
+    type: integer
+    description: Identifier of route; values returned by Routes API - v3/routes
+  - name: stop_id
+    type: integer
+    description: Identifier of stop; values returned by Stops API - v3/stops
+  - name: disruption_status
+    type: choice
+    values:
+    - current
+    - planned
+    optional: true
+    description: Filter by status of disruption
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  - name: signature
+    type: text
+    optional: true
+    description: Authentication signature for request
+  folder: PTV Timetable API - Version 3/Disruptions
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/disruptions/route/{{route_id}}/stop/{{stop_id}}
+    query:
+      devid: "{{devid}}"
+      disruption_status: "{{disruption_status}}"
+      signature: "{{signature}}"
+      token: "{{token}}"
+- key: disruptions_get_disruptions_by_stop
+  name: View all disruptions for a particular stop
+  params:
+  - name: stop_id
+    type: integer
+    description: Identifier of stop; values returned by Stops API - v3/stops
+  - name: disruption_status
+    type: choice
+    values:
+    - current
+    - planned
+    optional: true
+    description: Filter by status of disruption
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  - name: signature
+    type: text
+    optional: true
+    description: Authentication signature for request
+  folder: PTV Timetable API - Version 3/Disruptions
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/disruptions/stop/{{stop_id}}
+    query:
+      devid: "{{devid}}"
+      disruption_status: "{{disruption_status}}"
+      signature: "{{signature}}"
+      token: "{{token}}"
+- key: disruptions_get_disruption_by_id
+  name: View a specific disruption
+  params:
+  - name: disruption_id
+    type: integer
+    description: >-
+      Identifier of disruption; values returned by Disruptions API - /v3/disruptions
+      OR /v3/disruptions/route/{route_id}
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  - name: signature
+    type: text
+    optional: true
+    description: Authentication signature for request
+  folder: PTV Timetable API - Version 3/Disruptions
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/disruptions/{{disruption_id}}
+    query:
+      devid: "{{devid}}"
+      signature: "{{signature}}"
+      token: "{{token}}"
+- key: fare_estimate_get_fare_estimate_by_zone
+  name: Estimate a fare by zone
+  params:
+  - name: min_zone
+    type: integer
+    description: Minimum Zone travelled through ie. 1
+  - name: max_zone
+    type: integer
+    description: Maximum Zone travelled through id. 6
+  - name: journey_touch_on_utc
+    type: timestamp
+    optional: true
+    description: JourneyTouchOnUtc in format yyyy-M-d h:m (e.g 2016-5-31 16:53).
+  - name: journey_touch_off_utc
+    type: timestamp
+    optional: true
+    description: JourneyTouchOffUtc in format yyyy-M-d h:m (e.g 2016-5-31 16:53).
+  - name: is_journey_in_free_tram_zone
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: travelled_route_types
+    type: text
+    optional: true
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  - name: signature
+    type: text
+    optional: true
+    description: Authentication signature for request
+  folder: PTV Timetable API - Version 3/FareEstimate
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/fare_estimate/min_zone/{{min_zone}}/max_zone/{{max_zone}}
+    query:
+      devid: "{{devid}}"
+      is_journey_in_free_tram_zone: "{{is_journey_in_free_tram_zone}}"
+      journey_touch_off_utc: "{{journey_touch_off_utc}}"
+      journey_touch_on_utc: "{{journey_touch_on_utc}}"
+      signature: "{{signature}}"
+      token: "{{token}}"
+      travelled_route_types: "{{travelled_route_types}}"
+- key: outlets_get_all_outlets
+  name: List all ticket outlets
+  params:
+  - name: max_results
+    type: integer
+    optional: true
+    description: Maximum number of results returned (default = 30)
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  - name: signature
+    type: text
+    optional: true
+    description: Authentication signature for request
+  folder: PTV Timetable API - Version 3/Outlets
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/outlets
+    query:
+      devid: "{{devid}}"
+      max_results: "{{max_results}}"
+      signature: "{{signature}}"
+      token: "{{token}}"
+  records: /outlets
+- key: outlets_get_outlets_by_geolocation
+  name: List ticket outlets near a specific location
+  params:
+  - name: latitude
+    type: number
+    description: Geographic coordinate of latitude
+  - name: longitude
+    type: number
+    description: Geographic coordinate of longitude
+  - name: max_distance
+    type: number
+    optional: true
+    description: >-
+      Filter by maximum distance (in metres) from location specified via latitude and
+      longitude parameters (default = 300)
+  - name: max_results
+    type: integer
+    optional: true
+    description: Maximum number of results returned (default = 30)
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  - name: signature
+    type: text
+    optional: true
+    description: Authentication signature for request
+  folder: PTV Timetable API - Version 3/Outlets
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/outlets/location/{{latitude}},{{longitude}}
+    query:
+      devid: "{{devid}}"
+      max_distance: "{{max_distance}}"
+      max_results: "{{max_results}}"
+      signature: "{{signature}}"
+      token: "{{token}}"
+- key: patterns_get_pattern_by_run
+  name: View the stopping pattern for a specific trip/service run
+  params:
+  - name: run_ref
+    type: text
+    description: >-
+      The run_ref is the identifier of a run as returned by the departures/* and
+      runs/* endpoints. WARNING, run_id is deprecated. Use run_ref instead.
+  - name: route_type
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "3"
+    - "4"
+    description: Number identifying transport mode; values returned via RouteTypes API
+  - name: expand
+    type: text
+    description: "List of objects to be returned in full (i.e. expanded) - options include: All, Stop, Route, Run, Direction, Disruption, VehiclePosition, VehicleDescriptor and None. Default is Disruption. Run must be expanded to receive VehiclePosition and VehicleDescriptor information."
+  - name: stop_id
+    type: integer
+    optional: true
+    description: Filter by stop_id; values returned by Stops API
+  - name: date_utc
+    type: timestamp
+    optional: true
+    description: Filter by the date and time of the request (ISO 8601 UTC format)
+  - name: include_skipped_stops
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include any skipped stops in a stopping pattern. Defaults to false.
+  - name: include_geopath
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates if geopath data will be returned (default = false)
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  - name: signature
+    type: text
+    optional: true
+    description: Authentication signature for request
+  folder: PTV Timetable API - Version 3/Patterns
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/pattern/run/{{run_ref}}/route_type/{{route_type}}
+    query:
+      date_utc: "{{date_utc}}"
+      devid: "{{devid}}"
+      expand: "{{expand}}"
+      include_geopath: "{{include_geopath}}"
+      include_skipped_stops: "{{include_skipped_stops}}"
+      signature: "{{signature}}"
+      stop_id: "{{stop_id}}"
+      token: "{{token}}"
+- key: route_types_get_route_types
+  name: View all route types and their names
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  - name: signature
+    type: text
+    optional: true
+    description: Authentication signature for request
+  folder: PTV Timetable API - Version 3/RouteTypes
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/route_types
+    query:
+      devid: "{{devid}}"
+      signature: "{{signature}}"
+      token: "{{token}}"
+  records: /route_types
+- key: routes_one_or_more_routes
+  name: View route names and numbers for all routes
+  params:
+  - name: route_types
+    type: text
+    optional: true
+    description: Filter by route_type; values returned via RouteTypes API
+  - name: route_name
+    type: text
+    optional: true
+    description: Filter by name of route (accepts partial route name matches)
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  - name: signature
+    type: text
+    optional: true
+    description: Authentication signature for request
+  folder: PTV Timetable API - Version 3/Routes
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/routes
+    query:
+      devid: "{{devid}}"
+      route_name: "{{route_name}}"
+      route_types: "{{route_types}}"
+      signature: "{{signature}}"
+      token: "{{token}}"
+- key: routes_route_from_id
+  name: View route name and number for specific route ID
+  params:
+  - name: route_id
+    type: integer
+    description: >-
+      Identifier of route; values returned by Departures, Directions and Disruptions
+      APIs
+  - name: include_geopath
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates kif geopath data will be returned (default = false)
+  - name: geopath_utc
+    type: timestamp
+    optional: true
+    description: Filter geopaths by date (ISO 8601 UTC format) (default = current date)
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  - name: signature
+    type: text
+    optional: true
+    description: Authentication signature for request
+  folder: PTV Timetable API - Version 3/Routes
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/routes/{{route_id}}
+    query:
+      devid: "{{devid}}"
+      geopath_utc: "{{geopath_utc}}"
+      include_geopath: "{{include_geopath}}"
+      signature: "{{signature}}"
+      token: "{{token}}"
+- key: runs_for_route
+  name: View all trip/service runs for a specific route ID
+  params:
+  - name: route_id
+    type: integer
+    description: Identifier of route; values returned by Routes API - v3/routes.
+  - name: expand
+    type: text
+    optional: true
+    description: "List of objects to be returned in full (i.e. expanded) - options include: All, VehiclePosition, VehicleDescriptor, or None. Default is None."
+  - name: date_utc
+    type: timestamp
+    optional: true
+    description: Date of the request. (optional - defaults to now)
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  - name: signature
+    type: text
+    optional: true
+    description: Authentication signature for request
+  folder: PTV Timetable API - Version 3/Runs
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/runs/route/{{route_id}}
+    query:
+      date_utc: "{{date_utc}}"
+      devid: "{{devid}}"
+      expand: "{{expand}}"
+      signature: "{{signature}}"
+      token: "{{token}}"
+- key: runs_for_route_and_route_type
+  name: View all trip/service runs for a specific route ID and route type
+  params:
+  - name: route_id
+    type: integer
+    description: Identifier of route; values returned by Routes API - v3/routes.
+  - name: route_type
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "3"
+    - "4"
+    description: Number identifying transport mode; values returned via RouteTypes API
+  - name: expand
+    type: text
+    description: "List of objects to be returned in full (i.e. expanded) - options include: All, VehiclePosition, VehicleDescriptor, or None. Default is All."
+  - name: date_utc
+    type: timestamp
+    optional: true
+    description: Date of the request. (optional - defaults to now)
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  - name: signature
+    type: text
+    optional: true
+    description: Authentication signature for request
+  folder: PTV Timetable API - Version 3/Runs
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/runs/route/{{route_id}}/route_type/{{route_type}}
+    query:
+      date_utc: "{{date_utc}}"
+      devid: "{{devid}}"
+      expand: "{{expand}}"
+      signature: "{{signature}}"
+      token: "{{token}}"
+- key: runs_for_run
+  name: View all trip/service runs for a specific run_ref
+  params:
+  - name: run_ref
+    type: text
+    description: >-
+      The run_ref is the identifier of a run as returned by the departures/* and
+      runs/* endpoints. WARNING, run_id is deprecated. Use run_ref instead.
+  - name: expand
+    type: text
+    description: "List of objects to be returned in full (i.e. expanded) - options include: All, VehiclePosition, VehicleDescriptor, or None. Default is None."
+  - name: date_utc
+    type: timestamp
+    optional: true
+    description: Date of the request. (optional - defaults to now)
+  - name: include_geopath
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates if geopath data will be returned (default = false)
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  - name: signature
+    type: text
+    optional: true
+    description: Authentication signature for request
+  folder: PTV Timetable API - Version 3/Runs
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/runs/{{run_ref}}
+    query:
+      date_utc: "{{date_utc}}"
+      devid: "{{devid}}"
+      expand: "{{expand}}"
+      include_geopath: "{{include_geopath}}"
+      signature: "{{signature}}"
+      token: "{{token}}"
+- key: runs_for_run_and_route_type
+  name: View the trip/service run for a specific run_ref and route type
+  params:
+  - name: run_ref
+    type: text
+    description: >-
+      The run_ref is the identifier of a run as returned by the departures/* and
+      runs/* endpoints. WARNING, run_id is deprecated. Use run_ref instead.
+  - name: route_type
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "3"
+    - "4"
+    description: Number identifying transport mode; values returned via RouteTypes API
+  - name: expand
+    type: text
+    description: "List of objects to be returned in full (i.e. expanded) - options include: All, VehiclePosition, VehicleDescriptor, or None. Default is None."
+  - name: date_utc
+    type: timestamp
+    optional: true
+    description: Date of the request. (optional - defaults to now)
+  - name: include_geopath
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates if geopath data will be returned (default = false)
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  - name: signature
+    type: text
+    optional: true
+    description: Authentication signature for request
+  folder: PTV Timetable API - Version 3/Runs
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/runs/{{run_ref}}/route_type/{{route_type}}
+    query:
+      date_utc: "{{date_utc}}"
+      devid: "{{devid}}"
+      expand: "{{expand}}"
+      include_geopath: "{{include_geopath}}"
+      signature: "{{signature}}"
+      token: "{{token}}"
+- key: search_search
+  name: View stops, routes and myki ticket outlets that match the search term
+  params:
+  - name: search_term
+    type: text
+    description: "Search text (note: if search text is numeric and/or less than 3 characters, the API will only return routes)"
+  - name: route_types
+    type: text
+    optional: true
+    description: "Filter by route_type; values returned via RouteTypes API (note: stops and routes are ordered by route_types specified)"
+  - name: latitude
+    type: number
+    optional: true
+    description: Filter by geographic coordinate of latitude
+  - name: longitude
+    type: number
+    optional: true
+    description: Filter by geographic coordinate of longitude
+  - name: max_distance
+    type: number
+    optional: true
+    description: >-
+      Filter by maximum distance (in metres) from location specified via latitude and
+      longitude parameters
+  - name: include_addresses
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Placeholder for future development; currently unavailable
+  - name: include_outlets
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates if outlets will be returned in response (default = true)
+  - name: match_stop_by_suburb
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates whether to find stops by suburbs in the search term (default = true)
+  - name: match_route_by_suburb
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates whether to find routes by suburbs in the search term (default = true)
+  - name: match_stop_by_gtfs_stop_id
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Indicates whether to search for stops according to a metlink stop ID (default =
+      false)
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  folder: PTV Timetable API - Version 3/Search
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/search/{{search_term}}
+    query:
+      devid: "{{devid}}"
+      include_addresses: "{{include_addresses}}"
+      include_outlets: "{{include_outlets}}"
+      latitude: "{{latitude}}"
+      longitude: "{{longitude}}"
+      match_route_by_suburb: "{{match_route_by_suburb}}"
+      match_stop_by_gtfs_stop_id: "{{match_stop_by_gtfs_stop_id}}"
+      match_stop_by_suburb: "{{match_stop_by_suburb}}"
+      max_distance: "{{max_distance}}"
+      route_types: "{{route_types}}"
+      token: "{{token}}"
+- key: stops_stops_by_geolocation
+  name: View all stops near a specific location
+  params:
+  - name: latitude
+    type: number
+    description: Geographic coordinate of latitude
+  - name: longitude
+    type: number
+    description: Geographic coordinate of longitude
+  - name: route_types
+    type: text
+    optional: true
+    description: Filter by route_type; values returned via RouteTypes API
+  - name: max_results
+    type: integer
+    optional: true
+    description: Maximum number of results returned (default = 30)
+  - name: max_distance
+    type: number
+    optional: true
+    description: >-
+      Filter by maximum distance (in metres) from location specified via latitude and
+      longitude parameters (default = 300)
+  - name: stop_disruptions
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates if stop disruption information will be returned (default = false)
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  - name: signature
+    type: text
+    optional: true
+    description: Authentication signature for request
+  folder: PTV Timetable API - Version 3/Stops
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/stops/location/{{latitude}},{{longitude}}
+    query:
+      devid: "{{devid}}"
+      max_distance: "{{max_distance}}"
+      max_results: "{{max_results}}"
+      route_types: "{{route_types}}"
+      signature: "{{signature}}"
+      stop_disruptions: "{{stop_disruptions}}"
+      token: "{{token}}"
+- key: stops_stops_for_route
+  name: View all stops on a specific route
+  params:
+  - name: route_id
+    type: integer
+    description: Identifier of route; values returned by Routes API - v3/routes
+  - name: route_type
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "3"
+    - "4"
+    description: Number identifying transport mode; values returned via RouteTypes API
+  - name: direction_id
+    type: integer
+    optional: true
+    description: >-
+      An optional direction; values returned by Directions API. When this is set,
+      stop sequence information is returned in the response.
+  - name: stop_disruptions
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates if stop disruption information will be returned (default = false)
+  - name: include_geopath
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates if geopath data will be returned (default = false)
+  - name: geopath_utc
+    type: timestamp
+    optional: true
+    description: Filter geopaths by date (ISO 8601 UTC format) (default = current date)
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  - name: signature
+    type: text
+    optional: true
+    description: Authentication signature for request
+  folder: PTV Timetable API - Version 3/Stops
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/stops/route/{{route_id}}/route_type/{{route_type}}
+    query:
+      devid: "{{devid}}"
+      direction_id: "{{direction_id}}"
+      geopath_utc: "{{geopath_utc}}"
+      include_geopath: "{{include_geopath}}"
+      signature: "{{signature}}"
+      stop_disruptions: "{{stop_disruptions}}"
+      token: "{{token}}"
+- key: stops_stop_details
+  name: View facilities at a specific stop (Metro and V/Line stations only)
+  params:
+  - name: stop_id
+    type: integer
+    description: Identifier of stop; values returned by Stops API
+  - name: route_type
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "3"
+    - "4"
+    description: Number identifying transport mode; values returned via RouteTypes API
+  - name: stop_location
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates if stop location information will be returned (default = false)
+  - name: stop_amenities
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates if stop amenity information will be returned (default = false)
+  - name: stop_accessibility
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates if stop accessibility information will be returned (default = false)
+  - name: stop_contact
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates if stop contact information will be returned (default = false)
+  - name: stop_ticket
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates if stop ticket information will be returned (default = false)
+  - name: gtfs
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Incdicates whether the stop_id is a GTFS ID or not
+  - name: stop_staffing
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates if stop staffing information will be returned (default = false)
+  - name: stop_disruptions
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Indicates if stop disruption information will be returned (default = false)
+  - name: token
+    type: text
+    optional: true
+    description: Please ignore
+  - name: devid
+    type: text
+    optional: true
+    description: Your developer id
+  folder: PTV Timetable API - Version 3/Stops
+  connector: ptv_vic_gov_au
+  kind: http
+  request:
+    method: get
+    path: /v3/stops/{{stop_id}}/route_type/{{route_type}}
+    query:
+      devid: "{{devid}}"
+      gtfs: "{{gtfs}}"
+      stop_accessibility: "{{stop_accessibility}}"
+      stop_amenities: "{{stop_amenities}}"
+      stop_contact: "{{stop_contact}}"
+      stop_disruptions: "{{stop_disruptions}}"
+      stop_location: "{{stop_location}}"
+      stop_staffing: "{{stop_staffing}}"
+      stop_ticket: "{{stop_ticket}}"
+      token: "{{token}}"

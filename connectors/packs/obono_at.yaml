@@ -1,0 +1,428 @@
+key: obono_at
+name: obono.at
+version: "0.1.0"
+connectors:
+- name: obono_at
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_auth
+  name: get_auth
+  description: Request a JWT access token using your obono username and password.
+  folder: obono RKSV API/auth
+  connector: obono_at
+  kind: http
+  request:
+    method: get
+    path: /auth
+- key: get_belege_beleg_uuid
+  name: get_belege_beleg_uuid
+  description: Retrieves a particular `Beleg` from the "Datenerfassungsprotokoll".
+  params:
+  - name: beleg_uuid
+    type: text
+    description: The `_uuid` of the `Beleg` to fetch.
+  folder: obono RKSV API/beleg
+  connector: obono_at
+  kind: http
+  request:
+    method: get
+    path: /belege/{{beleg_uuid}}
+- key: get_export_csv_registrierkassen_registrierkasse_uuid_belege
+  name: get_export_csv_registrierkassen_registrierkasse_uuid_belege
+  params:
+  - name: registrierkasse_uuid
+    type: text
+    description: The `_uuid` of the `Registrierkasse` to export.
+  - name: before
+    type: text
+    optional: true
+    description: >-
+      Only return results that were saved before the specified date-time string
+      (i.e., anything that `Date.parse()` can parse).
+  - name: after
+    type: text
+    optional: true
+    description: >-
+      Only return results that were saved after the specified date-time string (i.e.,
+      anything that `Date.parse()` can parse).
+  - name: posten
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Export `Posten` instead of `Belegdaten`.
+  folder: obono RKSV API/export
+  connector: obono_at
+  kind: http
+  request:
+    method: get
+    path: /export/csv/registrierkassen/{{registrierkasse_uuid}}/belege
+    query:
+      after: "{{after}}"
+      before: "{{before}}"
+      posten: "{{posten}}"
+- key: get_export_dep131_registrierkassen_registrierkasse_uuid_belege
+  name: get_export_dep131_registrierkassen_registrierkasse_uuid_belege
+  params:
+  - name: registrierkasse_uuid
+    type: text
+    description: The `_uuid` of the `Registrierkasse` to export.
+  - name: before
+    type: text
+    optional: true
+    description: >-
+      Only return results that were saved before the specified date-time string
+      (i.e., anything that `Date.parse()` can parse).
+  - name: after
+    type: text
+    optional: true
+    description: >-
+      Only return results that were saved after the specified date-time string (i.e.,
+      anything that `Date.parse()` can parse).
+  folder: obono RKSV API/export
+  connector: obono_at
+  kind: http
+  request:
+    method: get
+    path: /export/dep131/registrierkassen/{{registrierkasse_uuid}}/belege
+    query:
+      after: "{{after}}"
+      before: "{{before}}"
+- key: get_export_dep7_registrierkassen_registrierkasse_uuid_belege
+  name: get_export_dep7_registrierkassen_registrierkasse_uuid_belege
+  params:
+  - name: registrierkasse_uuid
+    type: text
+    description: The `_uuid` of the `Registrierkasse` to export.
+  - name: before
+    type: text
+    optional: true
+    description: >-
+      Only return results that were saved before the specified date-time string
+      (i.e., anything that `Date.parse()` can parse).
+  - name: after
+    type: text
+    optional: true
+    description: >-
+      Only return results that were saved after the specified date-time string (i.e.,
+      anything that `Date.parse()` can parse).
+  folder: obono RKSV API/export
+  connector: obono_at
+  kind: http
+  request:
+    method: get
+    path: /export/dep7/registrierkassen/{{registrierkasse_uuid}}/belege
+    query:
+      after: "{{after}}"
+      before: "{{before}}"
+- key: get_export_gobd_registrierkassen_registrierkasse_uuid
+  name: get_export_gobd_registrierkassen_registrierkasse_uuid
+  params:
+  - name: registrierkasse_uuid
+    type: text
+    description: The `_uuid` of the `Registrierkasse` to export.
+  - name: before
+    type: text
+    optional: true
+    description: >-
+      Only return results that were saved before the specified date-time string
+      (i.e., anything that `Date.parse()` can parse).
+  - name: after
+    type: text
+    optional: true
+    description: >-
+      Only return results that were saved after the specified date-time string (i.e.,
+      anything that `Date.parse()` can parse).
+  folder: obono RKSV API/export
+  connector: obono_at
+  kind: http
+  request:
+    method: get
+    path: /export/gobd/registrierkassen/{{registrierkasse_uuid}}
+    query:
+      after: "{{after}}"
+      before: "{{before}}"
+- key: get_export_html_belege_beleg_uuid
+  name: get_export_html_belege_beleg_uuid
+  params:
+  - name: beleg_uuid
+    type: text
+    description: The `_uuid` of a particular `Beleg` to export.
+  folder: obono RKSV API/export
+  connector: obono_at
+  kind: http
+  request:
+    method: get
+    path: /export/html/belege/{{beleg_uuid}}
+- key: get_export_pdf_belege_beleg_uuid
+  name: get_export_pdf_belege_beleg_uuid
+  params:
+  - name: beleg_uuid
+    type: text
+    description: The `_uuid` of a particular `Beleg` to export.
+  folder: obono RKSV API/export
+  connector: obono_at
+  kind: http
+  request:
+    method: get
+    path: /export/pdf/belege/{{beleg_uuid}}
+- key: get_export_qr_belege_beleg_uuid
+  name: get_export_qr_belege_beleg_uuid
+  params:
+  - name: beleg_uuid
+    type: text
+    description: The `_uuid` of a particular `Beleg` to export.
+  folder: obono RKSV API/export
+  connector: obono_at
+  kind: http
+  request:
+    method: get
+    path: /export/qr/belege/{{beleg_uuid}}
+- key: get_export_thermal_print_belege_beleg_uuid
+  name: get_export_thermal_print_belege_beleg_uuid
+  params:
+  - name: beleg_uuid
+    type: text
+    description: The `_uuid` of a particular `Beleg` to export.
+  - name: qr
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Should the RKSV QR code should be rendered?
+  - name: width
+    type: integer
+    optional: true
+    description: Number of characters per line.
+  - name: dialect
+    type: choice
+    values:
+    - escpos
+    - escposlite
+    - star
+    - text
+    optional: true
+    description: The thermal printer dialect.
+  - name: encoding
+    type: choice
+    values:
+    - raw
+    - base64
+    optional: true
+    description: The encoding of the binary data.
+  folder: obono RKSV API/export
+  connector: obono_at
+  kind: http
+  request:
+    method: get
+    path: /export/thermal-print/belege/{{beleg_uuid}}
+    query:
+      dialect: "{{dialect}}"
+      encoding: "{{encoding}}"
+      qr: "{{qr}}"
+      width: "{{width}}"
+- key: get_export_xls_registrierkassen_registrierkasse_uuid_belege
+  name: get_export_xls_registrierkassen_registrierkasse_uuid_belege
+  params:
+  - name: registrierkasse_uuid
+    type: text
+    description: The `_uuid` of the `Registrierkasse` to export.
+  - name: before
+    type: text
+    optional: true
+    description: >-
+      Only return results that were saved before the specified date-time string
+      (i.e., anything that `Date.parse()` can parse).
+  - name: after
+    type: text
+    optional: true
+    description: >-
+      Only return results that were saved after the specified date-time string (i.e.,
+      anything that `Date.parse()` can parse).
+  folder: obono RKSV API/export
+  connector: obono_at
+  kind: http
+  request:
+    method: get
+    path: /export/xls/registrierkassen/{{registrierkasse_uuid}}/belege
+    query:
+      after: "{{after}}"
+      before: "{{before}}"
+- key: get_registrierkasse
+  name: getRegistrierkasse
+  description: Returns information about a particular `Registrierkasse`.
+  params:
+  - name: registrierkasse_uuid
+    type: text
+    description: The `_uuid` of a particular `Registrierkasse` to fetch.
+  folder: obono RKSV API/registrierkasse
+  connector: obono_at
+  kind: http
+  request:
+    method: get
+    path: /registrierkassen/{{registrierkasse_uuid}}
+- key: create_abschluss
+  name: createAbschluss
+  description: Generates an `Abschlussbeleg`.
+  params:
+  - name: registrierkasse_uuid
+    type: text
+    description: The `_uuid` of the `Registrierkasse` to retrieve the `Beleg` collection.
+  - name: abschluss_beginn_datum_uhrzeit
+    type: text
+  - name: abschluss_ende_datum_uhrzeit
+    type: text
+  folder: obono RKSV API/beleg
+  connector: obono_at
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /registrierkassen/{{registrierkasse_uuid}}/abschluss
+    body:
+      Abschluss-Beginn-Datum-Uhrzeit: "{{abschluss_beginn_datum_uhrzeit}}"
+      Abschluss-Ende-Datum-Uhrzeit: "{{abschluss_ende_datum_uhrzeit}}"
+- key: get_belege
+  name: getBelege
+  description: Retrieves the `Beleg` collection from the "Datenerfassungsprotokoll".
+  params:
+  - name: registrierkasse_uuid
+    type: text
+    description: The `_uuid` of the `Registrierkasse` to retrieve the `Beleg` collection.
+  - name: format
+    type: choice
+    values:
+    - export
+    - beleg
+    - uuidlist
+    description: Determines the format of the `Beleg` collection.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Determines the sorting order.
+  - name: limit
+    type: integer
+    optional: true
+    description: Limits the number of returned results.
+  - name: offset
+    type: integer
+    optional: true
+    description: Skips the specified number of results from the result set.
+  - name: before
+    type: text
+    optional: true
+    description: >-
+      Only return results that where saved before the specified date-time string
+      (i.e., anything that `Date.parse()` can parse).
+  - name: after
+    type: text
+    optional: true
+    description: >-
+      Only return results that where saved after the specified date-time string
+      (i.e., anything that `Date.parse()` can parse).
+  - name: gte
+    type: integer
+    optional: true
+    description: Only return results that have at least a particular `Belegnummer`.
+  - name: lte
+    type: integer
+    optional: true
+    description: Only return results that have at most a particular `Belegnummer`.
+  folder: obono RKSV API/beleg
+  connector: obono_at
+  kind: http
+  request:
+    method: get
+    path: /registrierkassen/{{registrierkasse_uuid}}/belege
+    query:
+      after: "{{after}}"
+      before: "{{before}}"
+      format: "{{format}}"
+      gte: "{{gte}}"
+      limit: "{{limit}}"
+      lte: "{{lte}}"
+      offset: "{{offset}}"
+      order: "{{order}}"
+- key: get_beleg
+  name: getBeleg
+  description: Retrieves a particular `Beleg` from the "Datenerfassungsprotokoll".
+  params:
+  - name: registrierkasse_uuid
+    type: text
+    description: The `_uuid` of the `Registrierkasse` that contains the requested `Beleg`.
+  - name: beleg_uuid
+    type: text
+    description: The `_uuid` of the `Beleg` to fetch.
+  folder: obono RKSV API/beleg
+  connector: obono_at
+  kind: http
+  request:
+    method: get
+    path: /registrierkassen/{{registrierkasse_uuid}}/belege/{{beleg_uuid}}
+- key: add_beleg
+  name: addBeleg
+  description: Signs a receipt and stores it in the "Datenerfassungsprotokoll".
+  params:
+  - name: registrierkasse_uuid
+    type: text
+    description: The `_uuid` of the `Registrierkasse` to use for signing data.
+  - name: beleg_uuid
+    type: text
+    description: The `_uuid` of the `Beleg` to store.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Externer-Beleg-Belegkreis, Externer-Beleg-Bezeichnung, Externer-Beleg-Referenz, Kunde, Notizen, Posten, Rabatte, Storno, Storno-Beleg-UUID, Storno-Text, Training, Unternehmen-Adresse1, Unternehmen-Adresse2, Unternehmen-Fusszeile, Unternehmen-ID, Unternehmen-ID-Typ, Unternehmen-Kopfzeile, Unternehmen-Name, Unternehmen-Ort, Unternehmen-PLZ, Zahlungen."
+  folder: obono RKSV API/beleg
+  connector: obono_at
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /registrierkassen/{{registrierkasse_uuid}}/belege/{{beleg_uuid}}
+    body: "{{body}}"
+- key: get_dep
+  name: getDEP
+  description: Generates a DEP file.
+  params:
+  - name: registrierkasse_uuid
+    type: text
+    description: The `_uuid` of the `Registrierkasse` to retrieve the DEP file.
+  folder: obono RKSV API/registrierkasse
+  connector: obono_at
+  kind: http
+  request:
+    method: get
+    path: /registrierkassen/{{registrierkasse_uuid}}/dep
+- key: get_monatsbelege
+  name: getMonatsbelege
+  description: Returns a list of `Monatsbelege`.
+  params:
+  - name: registrierkasse_uuid
+    type: text
+    description: The `_uuid` of the `Registrierkasse`.
+  - name: year
+    type: integer
+    optional: true
+  - name: month
+    type: integer
+    optional: true
+  folder: obono RKSV API/monatsbelege
+  connector: obono_at
+  kind: http
+  request:
+    method: get
+    path: /registrierkassen/{{registrierkasse_uuid}}/monatsbelege
+    query:
+      month: "{{month}}"
+      year: "{{year}}"

@@ -1,0 +1,644 @@
+key: amazonaws_com_worklink
+name: amazonaws.com:worklink
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_worklink
+  kind: rest
+  host: worklink.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: update_fleet_metadata
+  name: UpdateFleetMetadata
+  description: Updates fleet metadata, such as DisplayName.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: FleetArn. Optional: DisplayName, OptimizeForEndUserLocation."
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /UpdateFleetMetadata
+    body: "{{body}}"
+- key: associate_domain
+  name: AssociateDomain
+  description: Specifies a domain to be associated to Amazon WorkLink.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: AcmCertificateArn, DomainName, FleetArn. Optional: DisplayName."
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /associateDomain
+    body: "{{body}}"
+- key: associate_website_authorization_provider
+  name: AssociateWebsiteAuthorizationProvider
+  description: >-
+    Associates a website authorization provider with a specified fleet. This is
+    used to authorize users against associated websites in the company network.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: AuthorizationProviderType, FleetArn. Optional: DomainName."
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /associateWebsiteAuthorizationProvider
+    body: "{{body}}"
+- key: associate_website_certificate_authority
+  name: AssociateWebsiteCertificateAuthority
+  description: >-
+    Imports the root certificate of a certificate authority (CA) used to obtain TLS
+    certificates used by associated websites within the company network.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Certificate, FleetArn. Optional: DisplayName."
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /associateWebsiteCertificateAuthority
+    body: "{{body}}"
+- key: create_fleet
+  name: CreateFleet
+  description: >-
+    Creates a fleet. A fleet consists of resources and the configuration that
+    delivers associated websites to authorized users who download and set up the Amazon
+    WorkLink app.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: FleetName. Optional: DisplayName, OptimizeForEndUserLocation, Tags."
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createFleet
+    body: "{{body}}"
+- key: delete_fleet
+  name: DeleteFleet
+  description: Deletes a fleet. Prevents users from accessing previously associated websites.
+  params:
+  - name: fleet_arn
+    type: text
+    description: The ARN of the fleet.
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteFleet
+    body:
+      FleetArn: "{{fleet_arn}}"
+- key: describe_audit_stream_configuration
+  name: DescribeAuditStreamConfiguration
+  description: >-
+    Describes the configuration for delivering audit streams to the customer
+    account.
+  params:
+  - name: fleet_arn
+    type: text
+    description: The ARN of the fleet.
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /describeAuditStreamConfiguration
+    body:
+      FleetArn: "{{fleet_arn}}"
+- key: describe_company_network_configuration
+  name: DescribeCompanyNetworkConfiguration
+  description: >-
+    Describes the networking configuration to access the internal websites
+    associated with the specified fleet.
+  params:
+  - name: fleet_arn
+    type: text
+    description: The ARN of the fleet.
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /describeCompanyNetworkConfiguration
+    body:
+      FleetArn: "{{fleet_arn}}"
+- key: describe_device
+  name: DescribeDevice
+  description: Provides information about a user's device.
+  params:
+  - name: device_id
+    type: text
+    description: A unique identifier for a registered user's device.
+  - name: fleet_arn
+    type: text
+    description: The ARN of the fleet.
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /describeDevice
+    body:
+      DeviceId: "{{device_id}}"
+      FleetArn: "{{fleet_arn}}"
+- key: describe_device_policy_configuration
+  name: DescribeDevicePolicyConfiguration
+  description: Describes the device policy configuration for the specified fleet.
+  params:
+  - name: fleet_arn
+    type: text
+    description: The ARN of the fleet.
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /describeDevicePolicyConfiguration
+    body:
+      FleetArn: "{{fleet_arn}}"
+- key: describe_domain
+  name: DescribeDomain
+  description: Provides information about the domain.
+  params:
+  - name: domain_name
+    type: text
+    description: The name of the domain.
+  - name: fleet_arn
+    type: text
+    description: The ARN of the fleet.
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /describeDomain
+    body:
+      DomainName: "{{domain_name}}"
+      FleetArn: "{{fleet_arn}}"
+- key: describe_fleet_metadata
+  name: DescribeFleetMetadata
+  description: >-
+    Provides basic information for the specified fleet, excluding identity
+    provider, networking, and device configuration details.
+  params:
+  - name: fleet_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the fleet.
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /describeFleetMetadata
+    body:
+      FleetArn: "{{fleet_arn}}"
+- key: describe_identity_provider_configuration
+  name: DescribeIdentityProviderConfiguration
+  description: Describes the identity provider configuration of the specified fleet.
+  params:
+  - name: fleet_arn
+    type: text
+    description: The ARN of the fleet.
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /describeIdentityProviderConfiguration
+    body:
+      FleetArn: "{{fleet_arn}}"
+- key: describe_website_certificate_authority
+  name: DescribeWebsiteCertificateAuthority
+  description: Provides information about the certificate authority.
+  params:
+  - name: fleet_arn
+    type: text
+    description: The ARN of the fleet.
+  - name: website_ca_id
+    type: text
+    description: A unique identifier for the certificate authority.
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /describeWebsiteCertificateAuthority
+    body:
+      FleetArn: "{{fleet_arn}}"
+      WebsiteCaId: "{{website_ca_id}}"
+- key: disassociate_domain
+  name: DisassociateDomain
+  description: >-
+    Disassociates a domain from Amazon WorkLink. End users lose the ability to
+    access the domain with Amazon WorkLink.
+  params:
+  - name: domain_name
+    type: text
+    description: The name of the domain.
+  - name: fleet_arn
+    type: text
+    description: The ARN of the fleet.
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /disassociateDomain
+    body:
+      DomainName: "{{domain_name}}"
+      FleetArn: "{{fleet_arn}}"
+- key: disassociate_website_authorization_provider
+  name: DisassociateWebsiteAuthorizationProvider
+  description: >-
+    Disassociates a website authorization provider from a specified fleet. After
+    the disassociation, users can't load any associated websites that require this
+    authorization provider.
+  params:
+  - name: authorization_provider_id
+    type: text
+    description: A unique identifier for the authorization provider.
+  - name: fleet_arn
+    type: text
+    description: The ARN of the fleet.
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /disassociateWebsiteAuthorizationProvider
+    body:
+      AuthorizationProviderId: "{{authorization_provider_id}}"
+      FleetArn: "{{fleet_arn}}"
+- key: disassociate_website_certificate_authority
+  name: DisassociateWebsiteCertificateAuthority
+  description: Removes a certificate authority (CA).
+  params:
+  - name: fleet_arn
+    type: text
+    description: The ARN of the fleet.
+  - name: website_ca_id
+    type: text
+    description: A unique identifier for the CA.
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /disassociateWebsiteCertificateAuthority
+    body:
+      FleetArn: "{{fleet_arn}}"
+      WebsiteCaId: "{{website_ca_id}}"
+- key: list_devices
+  name: ListDevices
+  description: Retrieves a list of devices registered with the specified fleet.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: FleetArn. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listDevices
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_domains
+  name: ListDomains
+  description: Retrieves a list of domains associated to a specified fleet.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: FleetArn. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listDomains
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_fleets
+  name: ListFleets
+  description: Retrieves a list of fleets for the current account and Region.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listFleets
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_website_authorization_providers
+  name: ListWebsiteAuthorizationProviders
+  description: >-
+    Retrieves a list of website authorization providers associated with a specified
+    fleet.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: FleetArn. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listWebsiteAuthorizationProviders
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: list_website_certificate_authorities
+  name: ListWebsiteCertificateAuthorities
+  description: >-
+    Retrieves a list of certificate authorities added for the current account and
+    Region.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: FleetArn. Optional: MaxResults, NextToken."
+  - name: max_results
+    type: text
+    optional: true
+    description: Pagination limit
+  - name: next_token
+    type: text
+    optional: true
+    description: Pagination token
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /listWebsiteCertificateAuthorities
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+    body: "{{body}}"
+- key: restore_domain_access
+  name: RestoreDomainAccess
+  description: Moves a domain to ACTIVE status if it was in the INACTIVE status.
+  params:
+  - name: domain_name
+    type: text
+    description: The name of the domain.
+  - name: fleet_arn
+    type: text
+    description: The ARN of the fleet.
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /restoreDomainAccess
+    body:
+      DomainName: "{{domain_name}}"
+      FleetArn: "{{fleet_arn}}"
+- key: revoke_domain_access
+  name: RevokeDomainAccess
+  description: Moves a domain to INACTIVE status if it was in the ACTIVE status.
+  params:
+  - name: domain_name
+    type: text
+    description: The name of the domain.
+  - name: fleet_arn
+    type: text
+    description: The ARN of the fleet.
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /revokeDomainAccess
+    body:
+      DomainName: "{{domain_name}}"
+      FleetArn: "{{fleet_arn}}"
+- key: sign_out_user
+  name: SignOutUser
+  description: >-
+    Signs the user out from all of their devices. The user can sign in again if
+    they have valid credentials.
+  params:
+  - name: fleet_arn
+    type: text
+    description: The ARN of the fleet.
+  - name: username
+    type: text
+    description: The name of the user.
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /signOutUser
+    body:
+      FleetArn: "{{fleet_arn}}"
+      Username: "{{username}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Retrieves a list of tags for the specified resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the fleet.
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    Adds or overwrites one or more tags for the specified resource, such as a
+    fleet. Each tag consists of a key and an optional value. If a resource already has a
+    tag with the same key, this operation updates its value.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the fleet.
+  - name: tags
+    type: json
+    description: The tags to add to the resource. A tag is a key-value pair.
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      Tags: "{{tags}}"
+- key: update_audit_stream_configuration
+  name: UpdateAuditStreamConfiguration
+  description: Updates the audit stream configuration for the fleet.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: FleetArn. Optional: AuditStreamArn."
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updateAuditStreamConfiguration
+    body: "{{body}}"
+- key: update_company_network_configuration
+  name: UpdateCompanyNetworkConfiguration
+  description: Updates the company network configuration for the fleet.
+  params:
+  - name: fleet_arn
+    type: text
+    description: The ARN of the fleet.
+  - name: security_group_ids
+    type: json
+    description: The security groups associated with access to the provided subnets.
+  - name: subnet_ids
+    type: json
+    description: >-
+      The subnets used for X-ENI connections from Amazon WorkLink rendering
+      containers.
+  - name: vpc_id
+    type: text
+    description: The VPC with connectivity to associated websites.
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updateCompanyNetworkConfiguration
+    body:
+      FleetArn: "{{fleet_arn}}"
+      SecurityGroupIds: "{{security_group_ids}}"
+      SubnetIds: "{{subnet_ids}}"
+      VpcId: "{{vpc_id}}"
+- key: update_device_policy_configuration
+  name: UpdateDevicePolicyConfiguration
+  description: Updates the device policy configuration for the fleet.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: FleetArn. Optional: DeviceCaCertificate."
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updateDevicePolicyConfiguration
+    body: "{{body}}"
+- key: update_domain_metadata
+  name: UpdateDomainMetadata
+  description: Updates domain metadata, such as DisplayName.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: DomainName, FleetArn. Optional: DisplayName."
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updateDomainMetadata
+    body: "{{body}}"
+- key: update_identity_provider_configuration
+  name: UpdateIdentityProviderConfiguration
+  description: Updates the identity provider configuration for the fleet.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: FleetArn, IdentityProviderType. Optional: IdentityProviderSamlMetadata."
+  folder: Amazon WorkLink
+  connector: amazonaws_com_worklink
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updateIdentityProviderConfiguration
+    body: "{{body}}"

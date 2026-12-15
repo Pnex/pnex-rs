@@ -1,0 +1,30 @@
+key: azure_com_machinelearningservices_hyperdrive
+name: azure.com:machinelearningservices-hyperdrive
+version: "0.1.0"
+connectors:
+- name: azure_com_machinelearningservices_hyperdrive
+  kind: rest
+  host: azure.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: hyperparameter_tuning_cancel_experiment
+  name: Cancel an Experiment.
+  description: Cancel a HyperDrive Experiment.
+  params:
+  - name: arm_scope
+    type: text
+    description: "The ARM scope passed in through URL with format: subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.MachineLearningServices/workspaces/{workspaceName}/experiments/{experimentName}."
+  - name: run_id
+    type: text
+    description: Hyperdrive run id to cancel.
+  folder: HyperDrive/HyperDriveExperiment
+  connector: azure_com_machinelearningservices_hyperdrive
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /hyperdrive/v1.0/{{arm_scope}}/runs/{{run_id}}/cancel

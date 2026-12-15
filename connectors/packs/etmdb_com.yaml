@@ -1,0 +1,339 @@
+key: etmdb_com
+name: etmdb.com
+version: "0.1.0"
+connectors:
+- name: etmdb_com
+  kind: rest
+  host: etmdb.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: cinema_detail_search_read
+  name: Return cinema details search result
+  description: Return cinema details search result
+  params:
+  - name: cinema_name
+    type: text
+  folder: EtMDB REST API v1/cinema-detail
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/cinema-detail/search/{{cinema_name}}
+- key: cinema_schedule_search_read
+  name: Return cinema schedule search result
+  description: Return cinema schedule search result
+  params:
+  - name: movie_title
+    type: text
+  folder: EtMDB REST API v1/cinema-schedule
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/cinema-schedule/search/{{movie_title}}
+- key: cinema_schedule_searchall_read
+  name: Return cinema schedule search result (cinema_schedule_searchall_read)
+  description: Return cinema schedule search result
+  params:
+  - name: param
+    type: text
+  folder: EtMDB REST API v1/cinema-schedule
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/cinema-schedule/searchall/{{param}}
+- key: cinema_shedule_showtime_search_read
+  name: Return cinema schedule and showtime search result
+  description: Return cinema schedule and showtime search result
+  params:
+  - name: movie_title
+    type: text
+  folder: EtMDB REST API v1/cinema-shedule-showtime
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/cinema-shedule-showtime/search/{{movie_title}}
+- key: cinema_shedule_showtime_searchall_read
+  name: >-
+    Return cinema schedule and showtime search result
+    (cinema_shedule_showtime_searchall_read)
+  description: Return cinema schedule and showtime search result
+  params:
+  - name: param
+    type: text
+  folder: EtMDB REST API v1/cinema-shedule-showtime
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/cinema-shedule-showtime/searchall/{{param}}
+- key: cinema_search_read
+  name: Return cinema search result
+  description: Return cinema search result
+  params:
+  - name: id
+    type: text
+  folder: EtMDB REST API v1/cinema
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/cinema/search/{{id}}
+- key: company_credits_search_read
+  name: Return company credits search result
+  description: Return company credits search result
+  params:
+  - name: movie_title
+    type: text
+  folder: EtMDB REST API v1/company-credits
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/company-credits/search/{{movie_title}}
+- key: company_credits_searchall_read
+  name: Return company credits search result (company_credits_searchall_read)
+  description: Return company credits search result
+  params:
+  - name: param
+    type: text
+  folder: EtMDB REST API v1/company-credits
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/company-credits/searchall/{{param}}
+- key: company_search_read
+  name: Return company search result
+  description: Return company search result
+  params:
+  - name: company_name
+    type: text
+  folder: EtMDB REST API v1/company
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/company/search/{{company_name}}
+- key: filmography_type_search_read
+  name: Return filmography type search result
+  description: Return filmography type search result
+  params:
+  - name: filmography_description
+    type: text
+  folder: EtMDB REST API v1/filmography-type
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/filmography-type/search/{{filmography_description}}
+- key: filmography_search_read
+  name: Return filmography search result
+  description: Return filmography search result
+  params:
+  - name: movie_title
+    type: text
+  folder: EtMDB REST API v1/filmography
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/filmography/search/{{movie_title}}
+- key: filmography_searchall_read
+  name: Return filmography search result (filmography_searchall_read)
+  description: Return filmography search result
+  params:
+  - name: param
+    type: text
+  folder: EtMDB REST API v1/filmography
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/filmography/searchall/{{param}}
+- key: genre_type_search_read
+  name: Return genre type search result
+  description: Return genre type search result
+  params:
+  - name: genre_description
+    type: text
+  folder: EtMDB REST API v1/genre-type
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/genre-type/search/{{genre_description}}
+- key: genre_search_read
+  name: Return movie genre search result
+  description: Return movie genre search result
+  params:
+  - name: movie_title
+    type: text
+  folder: EtMDB REST API v1/genre
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/genre/search/{{movie_title}}
+- key: genre_searchall_read
+  name: Return movie genre search result (genre_searchall_read)
+  description: Return movie genre search result
+  params:
+  - name: movie_genre_type
+    type: text
+  folder: EtMDB REST API v1/genre
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/genre/searchall/{{movie_genre_type}}
+- key: job_search_read
+  name: Return job details search result
+  description: Return job details search result
+  params:
+  - name: job_title
+    type: text
+  folder: EtMDB REST API v1/job
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/job/search/{{job_title}}
+- key: job_searchall_read
+  name: Return job details search result (job_searchall_read)
+  description: Return job details search result
+  params:
+  - name: company_name
+    type: text
+  folder: EtMDB REST API v1/job
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/job/searchall/{{company_name}}
+- key: media_search_read
+  name: Return movie media search result
+  description: Return movie media search result
+  params:
+  - name: movie_title
+    type: text
+  folder: EtMDB REST API v1/media
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/media/search/{{movie_title}}
+- key: media_searchall_read
+  name: Return cast media search result
+  description: Return cast media search result
+  params:
+  - name: user
+    type: text
+  folder: EtMDB REST API v1/media
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/media/searchall/{{user}}
+- key: movie_cast_search_read
+  name: Return movie cast search result
+  description: Return movie cast search result
+  params:
+  - name: movie_title
+    type: text
+  folder: EtMDB REST API v1/movie-cast
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/movie-cast/search/{{movie_title}}
+- key: movie_cast_searchall_read
+  name: Return movie cast search result (movie_cast_searchall_read)
+  description: Return movie cast search result
+  params:
+  - name: param
+    type: text
+  folder: EtMDB REST API v1/movie-cast
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/movie-cast/searchall/{{param}}
+- key: movie_search_read
+  name: Return movie search result
+  description: Return movie search result
+  params:
+  - name: movie_title
+    type: text
+  folder: EtMDB REST API v1/movie
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/movie/search/{{movie_title}}
+- key: news_search_read
+  name: Return news or article search result
+  description: Return news or article search result
+  params:
+  - name: title
+    type: text
+  folder: EtMDB REST API v1/news
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/news/search/{{title}}
+- key: people_search_read
+  name: Return cast search result
+  description: Return cast search result
+  params:
+  - name: user
+    type: text
+  folder: EtMDB REST API v1/people
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/people/search/{{user}}
+- key: showtime_searchall_read
+  name: Return showtime search result
+  description: Return showtime search result
+  params:
+  - name: param
+    type: text
+  folder: EtMDB REST API v1/showtime
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/showtime/searchall/{{param}}
+- key: watchlist_search_read
+  name: Return watchlist search result
+  description: Return watchlist search result
+  params:
+  - name: movie_title
+    type: text
+  folder: EtMDB REST API v1/watchlist
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/watchlist/search/{{movie_title}}
+- key: watchlist_searchall_read
+  name: Return watchlist search result (watchlist_searchall_read)
+  description: Return watchlist search result
+  params:
+  - name: param
+    type: text
+  folder: EtMDB REST API v1/watchlist
+  connector: etmdb_com
+  kind: http
+  request:
+    method: get
+    path: /api/v1/watchlist/searchall/{{param}}

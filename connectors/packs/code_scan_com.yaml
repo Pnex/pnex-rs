@@ -1,0 +1,43 @@
+key: code_scan_com
+name: code-scan.com
+version: "0.1.0"
+connectors:
+- name: code_scan_com
+  kind: rest
+  host: app.code-scan.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: basic
+queries:
+- key: get_job
+  name: Get the status of a job
+  description: Fetches the status of a job
+  params:
+  - name: job_id
+    type: text
+    description: Id of the Job to retrieve
+  folder: CodeScan API
+  connector: code_scan_com
+  kind: http
+  request:
+    method: get
+    path: /job
+    query:
+      jobId: "{{job_id}}"
+- key: post_job
+  name: Queues a job
+  description: Creates a new job
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: projectKey. Optional: analysisMode, commitOverride, emailReportTo, projectBranch, version."
+  folder: CodeScan API
+  connector: code_scan_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /job
+    body: "{{body}}"

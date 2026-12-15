@@ -1,0 +1,156 @@
+key: mercedes_benz_com_image
+name: mercedes-benz.com:image
+version: "0.1.0"
+connectors:
+- name: mercedes_benz_com_image
+  kind: rest
+  host: api.mercedes-benz.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /image_tryout/v1/vehicles
+    auth: none
+queries:
+- key: image_components_get
+  name: imageComponentsGET
+  description: "Returns URLs pointing to images in JPG format in the highest available resolution (depending on the component) of the vehicle's: * engine (1024x576 px), * rim (710x710 px), * trim (800x600 px), * paints (800x600 px), * upholstery (800x600 px) and * equipments (740x416 px)."
+  params:
+  - name: finorvin
+    type: text
+    description: "The FIN or VIN of one specific vehicle. For testing purposes the following sample FINs are available (please note that these FINs are NOT available in the tryout): * E 350 d: WDD2130331A123456 * B 180: WDD2462421N123456 * GLA 200: WDC1569431J123456 * S 500 Cabrio: WDD2174821A123456 * Smart fortwo t…"
+  folder: Vehicle Image/Components
+  connector: mercedes_benz_com_image
+  kind: http
+  request:
+    method: get
+    path: /{{finorvin}}/components
+- key: image_components_engine_get
+  name: imageComponentsEngineGET
+  description: >-
+    Returns a URL pointing to an image of the vehicles engine. These images are
+    available in the resolution 1024x576 px.
+  params:
+  - name: finorvin
+    type: text
+    description: "The FIN or VIN of one specific vehicle. For testing purposes the following sample FINs are available (please note that these FINs are NOT available in the tryout): * E 350 d: WDD2130331A123456 * B 180: WDD2462421N123456 * GLA 200: WDC1569431J123456 * S 500 Cabrio: WDD2174821A123456 * Smart fortwo t…"
+  folder: Vehicle Image/Components
+  connector: mercedes_benz_com_image
+  kind: http
+  request:
+    method: get
+    path: /{{finorvin}}/components/engine
+- key: image_components_equipments_get
+  name: imageComponentsEquipmentsGET
+  description: >-
+    Returns URLs pointing to images of this vehicle's equipments. The images are
+    available in the highest possible resolution (usually 740x416 px).
+  params:
+  - name: finorvin
+    type: text
+    description: "The FIN or VIN of one specific vehicle. For testing purposes the following sample FINs are available (please note that these FINs are NOT available in the tryout): * E 350 d: WDD2130331A123456 * B 180: WDD2462421N123456 * GLA 200: WDC1569431J123456 * S 500 Cabrio: WDD2174821A123456 * Smart fortwo t…"
+  folder: Vehicle Image/Components
+  connector: mercedes_benz_com_image
+  kind: http
+  request:
+    method: get
+    path: /{{finorvin}}/components/equipments
+- key: image_components_paint_get
+  name: imageComponentsPaintGET
+  description: >-
+    Returns URLs pointing to images of this vehicles paint. These images are
+    available in resolution 800x600 px. Note there might be two paints (e.g. Smart, 'paint'
+    for body panel and 'paint2' for the tridion cell)
+  params:
+  - name: finorvin
+    type: text
+    description: "The FIN or VIN of one specific vehicle. For testing purposes the following sample FINs are available (please note that these FINs are NOT available in the tryout): * E 350 d: WDD2130331A123456 * B 180: WDD2462421N123456 * GLA 200: WDC1569431J123456 * S 500 Cabrio: WDD2174821A123456 * Smart fortwo t…"
+  folder: Vehicle Image/Components
+  connector: mercedes_benz_com_image
+  kind: http
+  request:
+    method: get
+    path: /{{finorvin}}/components/paint
+- key: image_components_rim_get
+  name: imageComponentsRimGET
+  description: >-
+    Returns a URL pointing to an image of the vehicles rim. These images are
+    available in the resolution 710x710 px.
+  params:
+  - name: finorvin
+    type: text
+    description: "The FIN or VIN of one specific vehicle. For testing purposes the following sample FINs are available (please note that these FINs are NOT available in the tryout): * E 350 d: WDD2130331A123456 * B 180: WDD2462421N123456 * GLA 200: WDC1569431J123456 * S 500 Cabrio: WDD2174821A123456 * Smart fortwo t…"
+  folder: Vehicle Image/Components
+  connector: mercedes_benz_com_image
+  kind: http
+  request:
+    method: get
+    path: /{{finorvin}}/components/rim
+- key: image_components_trim_get
+  name: imageComponentsTrimGET
+  description: >-
+    Returns a URL pointing to an image of this vehicles trim. These images are
+    available in resolution 800x600 px.
+  params:
+  - name: finorvin
+    type: text
+    description: "The FIN or VIN of one specific vehicle. For testing purposes the following sample FINs are available (please note that these FINs are NOT available in the tryout): * E 350 d: WDD2130331A123456 * B 180: WDD2462421N123456 * GLA 200: WDC1569431J123456 * S 500 Cabrio: WDD2174821A123456 * Smart fortwo t…"
+  folder: Vehicle Image/Components
+  connector: mercedes_benz_com_image
+  kind: http
+  request:
+    method: get
+    path: /{{finorvin}}/components/trim
+- key: image_components_upholstery_get
+  name: imageComponentsUpholsteryGET
+  description: >-
+    Returns URLs pointing to images of the vehicle's upholsteries. Tge images are
+    available in the highest possible resolution (usually 800x600 px).
+  params:
+  - name: finorvin
+    type: text
+    description: "The FIN or VIN of one specific vehicle. For testing purposes the following sample FINs are available (please note that these FINs are NOT available in the tryout): * E 350 d: WDD2130331A123456 * B 180: WDD2462421N123456 * GLA 200: WDC1569431J123456 * S 500 Cabrio: WDD2174821A123456 * Smart fortwo t…"
+  folder: Vehicle Image/Components
+  connector: mercedes_benz_com_image
+  kind: http
+  request:
+    method: get
+    path: /{{finorvin}}/components/upholstery
+- key: image_vehicle_get
+  name: imageVehicleGET
+  description: Returns URLs pointing to PNG images of a vehicle with a transparent background.
+  params:
+  - name: finorvin
+    type: text
+    description: "The FIN or VIN of one specific vehicle. For testing purposes the following sample FINs are available (please note that these FINs are NOT available in the tryout): * E 350 d: WDD2130331A123456 * B 180: WDD2462421N123456 * GLA 200: WDC1569431J123456 * S 500 Cabrio: WDD2174821A123456 * Smart fortwo t…"
+  - name: perspectives
+    type: text
+    optional: true
+    description: "One or more perspectives as a comma separated String list e.g. 'EXT000,EXT010,INT1'. The following perspectives are available: * EXT000-EXT350: EXT000 defines the front view, EXT010 defines a rotation of 10 degress and so forth. * INT1-INT4: These are the 4 available interior perspectives."
+  - name: roof_open
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Set 'true', if you are looking for images with the roof open. This option is
+      only valid for cabrios. Default is 'false'.
+  - name: night
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Set 'true', if you are looking for images with a darker background and the
+      vehicle's headlights turned on. Default is 'false'.
+  folder: Vehicle Image/Perspectives
+  connector: mercedes_benz_com_image
+  kind: http
+  request:
+    method: get
+    path: /{{finorvin}}/vehicle
+    query:
+      night: "{{night}}"
+      perspectives: "{{perspectives}}"
+      roofOpen: "{{roof_open}}"

@@ -1,0 +1,495 @@
+key: azure_com_dns
+name: azure.com:dns
+version: "0.1.0"
+connectors:
+- name: azure_com_dns
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: zones_list
+  name: Zones_List
+  description: Lists the DNS zones in all resource groups in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Specifies the Azure subscription ID, which uniquely identifies the Microsoft
+      Azure subscription.
+  - name: api_version
+    type: text
+    description: Specifies the API version.
+  folder: DnsManagementClient/Zones
+  connector: azure_com_dns
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Network/dnszones
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: dns_resource_reference_get_by_target_resources
+  name: DnsResourceReference_GetByTargetResources
+  description: Returns the DNS records specified by the referencing targetResourceIds.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Specifies the Azure subscription ID, which uniquely identifies the Microsoft
+      Azure subscription.
+  - name: body
+    type: json
+    description: "JSON body. Optional: properties."
+  - name: api_version
+    type: text
+    description: Specifies the API version.
+  folder: DnsManagementClient
+  connector: azure_com_dns
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Network/getDnsResourceReference
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: zones_list_by_resource_group
+  name: Zones_ListByResourceGroup
+  description: Lists the DNS zones within a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Specifies the Azure subscription ID, which uniquely identifies the Microsoft
+      Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Specifies the API version.
+  folder: DnsManagementClient/Zones
+  connector: azure_com_dns
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/dnsZones
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: zones_get
+  name: Zones_Get
+  description: >-
+    Gets a DNS zone. Retrieves the zone properties, but not the record sets within
+    the zone.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Specifies the Azure subscription ID, which uniquely identifies the Microsoft
+      Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: zone_name
+    type: text
+    description: The name of the DNS zone (without a terminating dot).
+  - name: api_version
+    type: text
+    description: Specifies the API version.
+  folder: DnsManagementClient/Zones
+  connector: azure_com_dns
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/dnsZones/{{zone_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: zones_create_or_update
+  name: Zones_CreateOrUpdate
+  description: Creates or updates a DNS zone. Does not modify DNS records within the zone.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Specifies the Azure subscription ID, which uniquely identifies the Microsoft
+      Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: zone_name
+    type: text
+    description: The name of the DNS zone (without a terminating dot).
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: etag, id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Specifies the API version.
+  folder: DnsManagementClient/Zones
+  connector: azure_com_dns
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/dnsZones/{{zone_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: zones_update
+  name: Zones_Update
+  description: Updates a DNS zone. Does not modify DNS records within the zone.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Specifies the Azure subscription ID, which uniquely identifies the Microsoft
+      Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: zone_name
+    type: text
+    description: The name of the DNS zone (without a terminating dot).
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Specifies the API version.
+  folder: DnsManagementClient/Zones
+  connector: azure_com_dns
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/dnsZones/{{zone_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: zones_delete
+  name: Zones_Delete
+  description: "Deletes a DNS zone. WARNING: All DNS records in the zone will also be deleted. This operation cannot be undone."
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Specifies the Azure subscription ID, which uniquely identifies the Microsoft
+      Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: zone_name
+    type: text
+    description: The name of the DNS zone (without a terminating dot).
+  - name: api_version
+    type: text
+    description: Specifies the API version.
+  folder: DnsManagementClient/Zones
+  connector: azure_com_dns
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/dnsZones/{{zone_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: record_sets_list_all_by_dns_zone
+  name: RecordSets_ListAllByDnsZone
+  description: Lists all record sets in a DNS zone.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Specifies the Azure subscription ID, which uniquely identifies the Microsoft
+      Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: zone_name
+    type: text
+    description: The name of the DNS zone (without a terminating dot).
+  - name: api_version
+    type: text
+    description: Specifies the API version.
+  folder: DnsManagementClient/RecordSets
+  connector: azure_com_dns
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/dnsZones/{{zone_name}}/all
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: record_sets_list_by_dns_zone
+  name: RecordSets_ListByDnsZone
+  description: Lists all record sets in a DNS zone.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Specifies the Azure subscription ID, which uniquely identifies the Microsoft
+      Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: zone_name
+    type: text
+    description: The name of the DNS zone (without a terminating dot).
+  - name: api_version
+    type: text
+    description: Specifies the API version.
+  folder: DnsManagementClient/RecordSets
+  connector: azure_com_dns
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/dnsZones/{{zone_name}}/recordsets
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: record_sets_list_by_type
+  name: RecordSets_ListByType
+  description: Lists the record sets of a specified type in a DNS zone.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Specifies the Azure subscription ID, which uniquely identifies the Microsoft
+      Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: zone_name
+    type: text
+    description: The name of the DNS zone (without a terminating dot).
+  - name: record_type
+    type: choice
+    values:
+    - A
+    - AAAA
+    - CAA
+    - CNAME
+    - MX
+    - NS
+    - PTR
+    - SOA
+    - SRV
+    - TXT
+    description: The type of record sets to enumerate.
+  - name: api_version
+    type: text
+    description: Specifies the API version.
+  folder: DnsManagementClient/RecordSets
+  connector: azure_com_dns
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/dnsZones/{{zone_name}}/{{record_type}}
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: record_sets_get
+  name: RecordSets_Get
+  description: Gets a record set.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Specifies the Azure subscription ID, which uniquely identifies the Microsoft
+      Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: zone_name
+    type: text
+    description: The name of the DNS zone (without a terminating dot).
+  - name: record_type
+    type: choice
+    values:
+    - A
+    - AAAA
+    - CAA
+    - CNAME
+    - MX
+    - NS
+    - PTR
+    - SOA
+    - SRV
+    - TXT
+    description: The type of DNS record in this record set.
+  - name: relative_record_set_name
+    type: text
+    description: The name of the record set, relative to the name of the zone.
+  - name: api_version
+    type: text
+    description: Specifies the API version.
+  folder: DnsManagementClient/RecordSets
+  connector: azure_com_dns
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/dnsZones/{{zone_name}}/{{record_type}}/{{relative_record_set_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: record_sets_create_or_update
+  name: RecordSets_CreateOrUpdate
+  description: Creates or updates a record set within a DNS zone.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Specifies the Azure subscription ID, which uniquely identifies the Microsoft
+      Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: zone_name
+    type: text
+    description: The name of the DNS zone (without a terminating dot).
+  - name: record_type
+    type: choice
+    values:
+    - A
+    - AAAA
+    - CAA
+    - CNAME
+    - MX
+    - NS
+    - PTR
+    - SOA
+    - SRV
+    - TXT
+    description: >-
+      The type of DNS record in this record set. Record sets of type SOA can be
+      updated but not created (they are created when the DNS zone is created).
+  - name: relative_record_set_name
+    type: text
+    description: The name of the record set, relative to the name of the zone.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Specifies the API version.
+  folder: DnsManagementClient/RecordSets
+  connector: azure_com_dns
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/dnsZones/{{zone_name}}/{{record_type}}/{{relative_record_set_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: record_sets_update
+  name: RecordSets_Update
+  description: Updates a record set within a DNS zone.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Specifies the Azure subscription ID, which uniquely identifies the Microsoft
+      Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: zone_name
+    type: text
+    description: The name of the DNS zone (without a terminating dot).
+  - name: record_type
+    type: choice
+    values:
+    - A
+    - AAAA
+    - CAA
+    - CNAME
+    - MX
+    - NS
+    - PTR
+    - SOA
+    - SRV
+    - TXT
+    description: The type of DNS record in this record set.
+  - name: relative_record_set_name
+    type: text
+    description: The name of the record set, relative to the name of the zone.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Specifies the API version.
+  folder: DnsManagementClient/RecordSets
+  connector: azure_com_dns
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/dnsZones/{{zone_name}}/{{record_type}}/{{relative_record_set_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: record_sets_delete
+  name: RecordSets_Delete
+  description: Deletes a record set from a DNS zone. This operation cannot be undone.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Specifies the Azure subscription ID, which uniquely identifies the Microsoft
+      Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: zone_name
+    type: text
+    description: The name of the DNS zone (without a terminating dot).
+  - name: record_type
+    type: choice
+    values:
+    - A
+    - AAAA
+    - CAA
+    - CNAME
+    - MX
+    - NS
+    - PTR
+    - SOA
+    - SRV
+    - TXT
+    description: >-
+      The type of DNS record in this record set. Record sets of type SOA cannot be
+      deleted (they are deleted when the DNS zone is deleted).
+  - name: relative_record_set_name
+    type: text
+    description: The name of the record set, relative to the name of the zone.
+  - name: api_version
+    type: text
+    description: Specifies the API version.
+  folder: DnsManagementClient/RecordSets
+  connector: azure_com_dns
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/dnsZones/{{zone_name}}/{{record_type}}/{{relative_record_set_name}}
+    query:
+      api-version: "{{api_version}}"

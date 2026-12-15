@@ -1,0 +1,79 @@
+key: parliament_uk_search
+name: parliament.uk:search
+version: "0.1.0"
+connectors:
+- name: parliament_uk_search
+  kind: rest
+  host: api.parliament.uk
+  port: 443
+  tls: true
+  rest:
+    base_path: /search
+    auth: none
+queries:
+- key: get_query
+  name: Search results
+  params:
+  - name: q
+    type: text
+  - name: start
+    type: number
+    optional: true
+  - name: count
+    type: number
+    optional: true
+  - name: subdomains
+    type: text
+    optional: true
+  - name: in_url_prefixes
+    type: text
+    optional: true
+  folder: UK Parliament Search Service/Query
+  connector: parliament_uk_search
+  kind: http
+  request:
+    method: get
+    path: /query
+    query:
+      count: "{{count}}"
+      inUrlPrefixes: "{{in_url_prefixes}}"
+      q: "{{q}}"
+      start: "{{start}}"
+      subdomains: "{{subdomains}}"
+- key: get_query_extension
+  name: Search results (get_query_extension)
+  params:
+  - name: extension
+    type: choice
+    values:
+    - atom
+    - rss
+    - html
+    - json
+    description: extension
+  - name: q
+    type: text
+  - name: start
+    type: number
+    optional: true
+  - name: count
+    type: number
+    optional: true
+  - name: subdomains
+    type: text
+    optional: true
+  - name: in_url_prefixes
+    type: text
+    optional: true
+  folder: UK Parliament Search Service/Query
+  connector: parliament_uk_search
+  kind: http
+  request:
+    method: get
+    path: /query.{{extension}}
+    query:
+      count: "{{count}}"
+      inUrlPrefixes: "{{in_url_prefixes}}"
+      q: "{{q}}"
+      start: "{{start}}"
+      subdomains: "{{subdomains}}"

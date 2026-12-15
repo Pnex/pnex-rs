@@ -1,0 +1,71 @@
+key: azure_com_azsadmin_logicalnetwork
+name: azure.com:azsadmin-LogicalNetwork
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_logicalnetwork
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: logical_networks_list
+  name: LogicalNetworks_List
+  description: Returns a list of all logical networks at a location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/LogicalNetworks
+  connector: azure_com_azsadmin_logicalnetwork
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/logicalNetworks
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: logical_networks_get
+  name: LogicalNetworks_Get
+  description: Returns the requested logical network.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: logical_network
+    type: text
+    description: Name of the logical network.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/LogicalNetworks
+  connector: azure_com_azsadmin_logicalnetwork
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/logicalNetworks/{{logical_network}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,36 @@
+key: mastercard_com_paymentaccountreferenceinquiryapi
+name: mastercard.com:PaymentAccountReferenceInquiryAPI
+version: "0.1.0"
+connectors:
+- name: mastercard_com_paymentaccountreferenceinquiryapi
+  kind: rest
+  host: sandbox.mastercard.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: post_par_paymentaccountreference_1_0_get_payment_account_referen
+  name: Submit an encrypted PAN to obtain the PAR linked to the account.
+  description: >-
+    The API performs a PAR query into the PAR Vault with the supplied PAN. When a
+    PAR is returned from the PAR vault the API will encrypt it using the wrapped
+    encryption method with the Mastercard Customer?s Encryption Public Key and include it
+    in the API response.
+  params:
+  - name: encrypted_payload
+    type: json
+  - name: request_id
+    type: text
+    description: The id of the request submitted.
+  folder: Payment Account Reference Inquiry API/Get Payment Account Reference
+  connector: mastercard_com_paymentaccountreferenceinquiryapi
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /par/paymentaccountreference/1/0/getPaymentAccountReference
+    body:
+      encryptedPayload: "{{encrypted_payload}}"
+      requestId: "{{request_id}}"

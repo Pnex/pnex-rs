@@ -1,0 +1,48 @@
+key: azure_com_authorization_authorization_provideroperationscalls
+name: azure.com:authorization-authorization-ProviderOperationsCalls
+version: "0.1.0"
+connectors:
+- name: azure_com_authorization_authorization_provideroperationscalls
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: provider_operations_metadata_list
+  name: ProviderOperationsMetadata_List
+  description: Gets provider operations metadata for all resource providers.
+  params:
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AuthorizationManagementClient/ProviderOperationsMetadata
+  connector: azure_com_authorization_authorization_provideroperationscalls
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Authorization/providerOperations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: provider_operations_metadata_get
+  name: ProviderOperationsMetadata_Get
+  description: Gets provider operations metadata for the specified resource provider.
+  params:
+  - name: resource_provider_namespace
+    type: text
+    description: The namespace of the resource provider.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AuthorizationManagementClient/ProviderOperationsMetadata
+  connector: azure_com_authorization_authorization_provideroperationscalls
+  kind: http
+  request:
+    method: get
+    path: >-
+      /providers/Microsoft.Authorization/providerOperations/{{resource_provider_namespace}}
+    query:
+      api-version: "{{api_version}}"

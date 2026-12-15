@@ -1,0 +1,43 @@
+key: interzoid_com_convertcurrency
+name: interzoid.com:convertcurrency
+version: "0.1.0"
+connectors:
+- name: interzoid_com_convertcurrency
+  kind: rest
+  host: api.interzoid.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: convertcurrency
+  name: Converts amount in one currency to that of another
+  description: >-
+    Provide an amount in one currency (EUR, GBP, CNY, JPY, AUD, etc.), and also a
+    second currency to convert it to. The API will return the result using current
+    foreign exchange rates. See the API home page for a list of all supported currencies.
+  params:
+  - name: license
+    type: text
+    description: Your Interzoid license API key. Register at www.interzoid.com/register
+  - name: from
+    type: text
+    description: Currency symbol for the converted from amount
+  - name: to
+    type: text
+    description: Currency symbol for the converted to amount
+  - name: amount
+    type: text
+    description: The amount of currency to be converted
+  folder: Interzoid Convert Currency Rate API/Live Currency Rate Conversion
+  connector: interzoid_com_convertcurrency
+  kind: http
+  request:
+    method: get
+    path: /convertcurrency
+    query:
+      amount: "{{amount}}"
+      from: "{{from}}"
+      license: "{{license}}"
+      to: "{{to}}"

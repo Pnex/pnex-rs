@@ -1,0 +1,29 @@
+key: azure_com_azsadmin_infrastructureinsights
+name: azure.com:azsadmin-InfrastructureInsights
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_infrastructureinsights
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Returns a list of support REST operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: InfrastructureInsightsManagementClient/InfrastructureInsights
+  connector: azure_com_azsadmin_infrastructureinsights
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.InfrastructureInsights.Admin/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value

@@ -1,0 +1,1742 @@
+key: amazonaws_com_greengrass
+name: amazonaws.com:greengrass
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_greengrass
+  kind: rest
+  host: greengrass.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_bulk_deployments
+  name: ListBulkDeployments
+  description: Returns a list of bulk deployments.
+  params:
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/bulk/deployments
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: start_bulk_deployment
+  name: StartBulkDeployment
+  description: >-
+    Deploys multiple groups in one operation. This action starts the bulk
+    deployment of a specified set of group versions. Each group version deployment will be
+    triggered with an adaptive rate that has a fixed upper limit. We recommend that you
+    include an ''X-Amzn-Client-Token'' token in every ''StartBulkDeployment''
+    request. These requests are idempotent with respect to the token and the request
+    parameters.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ExecutionRoleArn, InputFileUri. Optional: tags."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/bulk/deployments
+    body: "{{body}}"
+- key: stop_bulk_deployment
+  name: StopBulkDeployment
+  description: >-
+    Stops the execution of a bulk deployment. This action returns a status of
+    ''Stopping'' until the deployment is stopped. You cannot start a new bulk deployment
+    while a previous deployment is in the ''Stopping'' state. This action doesn't
+    rollback completed deployments or cancel pending deployments.
+  params:
+  - name: bulk_deployment_id
+    type: text
+    description: The ID of the bulk deployment.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /greengrass/bulk/deployments/{{bulk_deployment_id}}/$stop
+- key: list_bulk_deployment_detailed_reports
+  name: ListBulkDeploymentDetailedReports
+  description: >-
+    Gets a paginated list of the deployments that have been started in a bulk
+    deployment operation, and their current deployment status.
+  params:
+  - name: bulk_deployment_id
+    type: text
+    description: The ID of the bulk deployment.
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/bulk/deployments/{{bulk_deployment_id}}/detailed-reports
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: get_bulk_deployment_status
+  name: GetBulkDeploymentStatus
+  description: Returns the status of a bulk deployment.
+  params:
+  - name: bulk_deployment_id
+    type: text
+    description: The ID of the bulk deployment.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/bulk/deployments/{{bulk_deployment_id}}/status
+- key: list_connector_definitions
+  name: ListConnectorDefinitions
+  description: Retrieves a list of connector definitions.
+  params:
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/definition/connectors
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: create_connector_definition
+  name: CreateConnectorDefinition
+  description: >-
+    Creates a connector definition. You may provide the initial version of the
+    connector definition now or use ''CreateConnectorDefinitionVersion'' at a later time.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: InitialVersion, Name, tags."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/definition/connectors
+    body: "{{body}}"
+- key: get_connector_definition
+  name: GetConnectorDefinition
+  description: Retrieves information about a connector definition.
+  params:
+  - name: connector_definition_id
+    type: text
+    description: The ID of the connector definition.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/definition/connectors/{{connector_definition_id}}
+- key: update_connector_definition
+  name: UpdateConnectorDefinition
+  description: Updates a connector definition.
+  params:
+  - name: connector_definition_id
+    type: text
+    description: The ID of the connector definition.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Name."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /greengrass/definition/connectors/{{connector_definition_id}}
+    body: "{{body}}"
+- key: delete_connector_definition
+  name: DeleteConnectorDefinition
+  description: Deletes a connector definition.
+  params:
+  - name: connector_definition_id
+    type: text
+    description: The ID of the connector definition.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /greengrass/definition/connectors/{{connector_definition_id}}
+- key: list_connector_definition_versions
+  name: ListConnectorDefinitionVersions
+  description: >-
+    Lists the versions of a connector definition, which are containers for
+    connectors. Connectors run on the Greengrass core and contain built-in integration with
+    local infrastructure, device protocols, AWS, and other cloud services.
+  params:
+  - name: connector_definition_id
+    type: text
+    description: The ID of the connector definition.
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/definition/connectors/{{connector_definition_id}}/versions
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: create_connector_definition_version
+  name: CreateConnectorDefinitionVersion
+  description: Creates a version of a connector definition which has already been defined.
+  params:
+  - name: connector_definition_id
+    type: text
+    description: The ID of the connector definition.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Connectors."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/definition/connectors/{{connector_definition_id}}/versions
+    body: "{{body}}"
+- key: get_connector_definition_version
+  name: GetConnectorDefinitionVersion
+  description: >-
+    Retrieves information about a connector definition version, including the
+    connectors that the version contains. Connectors are prebuilt modules that interact
+    with local infrastructure, device protocols, AWS, and other cloud services.
+  params:
+  - name: connector_definition_id
+    type: text
+    description: The ID of the connector definition.
+  - name: connector_definition_version_id
+    type: text
+    description: >-
+      The ID of the connector definition version. This value maps to the ''Version''
+      property of the corresponding ''VersionInformation'' object, which is returned by
+      ''ListConnectorDefinitionVersions'' requests. If the version is the last one
+      that was associated with a connector definition, the value al…
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: >-
+      /greengrass/definition/connectors/{{connector_definition_id}}/versions/{{connector_definition_version_id}}
+    query:
+      NextToken: "{{next_token}}"
+- key: list_core_definitions
+  name: ListCoreDefinitions
+  description: Retrieves a list of core definitions.
+  params:
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/definition/cores
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: create_core_definition
+  name: CreateCoreDefinition
+  description: >-
+    Creates a core definition. You may provide the initial version of the core
+    definition now or use ''CreateCoreDefinitionVersion'' at a later time. Greengrass
+    groups must each contain exactly one Greengrass core.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: InitialVersion, Name, tags."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/definition/cores
+    body: "{{body}}"
+- key: get_core_definition
+  name: GetCoreDefinition
+  description: Retrieves information about a core definition version.
+  params:
+  - name: core_definition_id
+    type: text
+    description: The ID of the core definition.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/definition/cores/{{core_definition_id}}
+- key: update_core_definition
+  name: UpdateCoreDefinition
+  description: Updates a core definition.
+  params:
+  - name: core_definition_id
+    type: text
+    description: The ID of the core definition.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Name."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /greengrass/definition/cores/{{core_definition_id}}
+    body: "{{body}}"
+- key: delete_core_definition
+  name: DeleteCoreDefinition
+  description: Deletes a core definition.
+  params:
+  - name: core_definition_id
+    type: text
+    description: The ID of the core definition.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /greengrass/definition/cores/{{core_definition_id}}
+- key: list_core_definition_versions
+  name: ListCoreDefinitionVersions
+  description: Lists the versions of a core definition.
+  params:
+  - name: core_definition_id
+    type: text
+    description: The ID of the core definition.
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/definition/cores/{{core_definition_id}}/versions
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: create_core_definition_version
+  name: CreateCoreDefinitionVersion
+  description: >-
+    Creates a version of a core definition that has already been defined.
+    Greengrass groups must each contain exactly one Greengrass core.
+  params:
+  - name: core_definition_id
+    type: text
+    description: The ID of the core definition.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Cores."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/definition/cores/{{core_definition_id}}/versions
+    body: "{{body}}"
+- key: get_core_definition_version
+  name: GetCoreDefinitionVersion
+  description: Retrieves information about a core definition version.
+  params:
+  - name: core_definition_id
+    type: text
+    description: The ID of the core definition.
+  - name: core_definition_version_id
+    type: text
+    description: >-
+      The ID of the core definition version. This value maps to the ''Version''
+      property of the corresponding ''VersionInformation'' object, which is returned by
+      ''ListCoreDefinitionVersions'' requests. If the version is the last one that was
+      associated with a core definition, the value also maps to the…
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: >-
+      /greengrass/definition/cores/{{core_definition_id}}/versions/{{core_definition_version_id}}
+- key: list_device_definitions
+  name: ListDeviceDefinitions
+  description: Retrieves a list of device definitions.
+  params:
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/definition/devices
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: create_device_definition
+  name: CreateDeviceDefinition
+  description: >-
+    Creates a device definition. You may provide the initial version of the device
+    definition now or use ''CreateDeviceDefinitionVersion'' at a later time.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: InitialVersion, Name, tags."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/definition/devices
+    body: "{{body}}"
+- key: get_device_definition
+  name: GetDeviceDefinition
+  description: Retrieves information about a device definition.
+  params:
+  - name: device_definition_id
+    type: text
+    description: The ID of the device definition.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/definition/devices/{{device_definition_id}}
+- key: update_device_definition
+  name: UpdateDeviceDefinition
+  description: Updates a device definition.
+  params:
+  - name: device_definition_id
+    type: text
+    description: The ID of the device definition.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Name."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /greengrass/definition/devices/{{device_definition_id}}
+    body: "{{body}}"
+- key: delete_device_definition
+  name: DeleteDeviceDefinition
+  description: Deletes a device definition.
+  params:
+  - name: device_definition_id
+    type: text
+    description: The ID of the device definition.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /greengrass/definition/devices/{{device_definition_id}}
+- key: list_device_definition_versions
+  name: ListDeviceDefinitionVersions
+  description: Lists the versions of a device definition.
+  params:
+  - name: device_definition_id
+    type: text
+    description: The ID of the device definition.
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/definition/devices/{{device_definition_id}}/versions
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: create_device_definition_version
+  name: CreateDeviceDefinitionVersion
+  description: Creates a version of a device definition that has already been defined.
+  params:
+  - name: device_definition_id
+    type: text
+    description: The ID of the device definition.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Devices."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/definition/devices/{{device_definition_id}}/versions
+    body: "{{body}}"
+- key: get_device_definition_version
+  name: GetDeviceDefinitionVersion
+  description: Retrieves information about a device definition version.
+  params:
+  - name: device_definition_id
+    type: text
+    description: The ID of the device definition.
+  - name: device_definition_version_id
+    type: text
+    description: >-
+      The ID of the device definition version. This value maps to the ''Version''
+      property of the corresponding ''VersionInformation'' object, which is returned by
+      ''ListDeviceDefinitionVersions'' requests. If the version is the last one that was
+      associated with a device definition, the value also maps t…
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: >-
+      /greengrass/definition/devices/{{device_definition_id}}/versions/{{device_definition_version_id}}
+    query:
+      NextToken: "{{next_token}}"
+- key: list_function_definitions
+  name: ListFunctionDefinitions
+  description: Retrieves a list of Lambda function definitions.
+  params:
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/definition/functions
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: create_function_definition
+  name: CreateFunctionDefinition
+  description: >-
+    Creates a Lambda function definition which contains a list of Lambda functions
+    and their configurations to be used in a group. You can create an initial version
+    of the definition by providing a list of Lambda functions and their
+    configurations now, or use ''CreateFunctionDefinitionVersion'' later.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: InitialVersion, Name, tags."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/definition/functions
+    body: "{{body}}"
+- key: get_function_definition
+  name: GetFunctionDefinition
+  description: >-
+    Retrieves information about a Lambda function definition, including its
+    creation time and latest version.
+  params:
+  - name: function_definition_id
+    type: text
+    description: The ID of the Lambda function definition.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/definition/functions/{{function_definition_id}}
+- key: update_function_definition
+  name: UpdateFunctionDefinition
+  description: Updates a Lambda function definition.
+  params:
+  - name: function_definition_id
+    type: text
+    description: The ID of the Lambda function definition.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Name."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /greengrass/definition/functions/{{function_definition_id}}
+    body: "{{body}}"
+- key: delete_function_definition
+  name: DeleteFunctionDefinition
+  description: Deletes a Lambda function definition.
+  params:
+  - name: function_definition_id
+    type: text
+    description: The ID of the Lambda function definition.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /greengrass/definition/functions/{{function_definition_id}}
+- key: list_function_definition_versions
+  name: ListFunctionDefinitionVersions
+  description: Lists the versions of a Lambda function definition.
+  params:
+  - name: function_definition_id
+    type: text
+    description: The ID of the Lambda function definition.
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/definition/functions/{{function_definition_id}}/versions
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: create_function_definition_version
+  name: CreateFunctionDefinitionVersion
+  description: Creates a version of a Lambda function definition that has already been defined.
+  params:
+  - name: function_definition_id
+    type: text
+    description: The ID of the Lambda function definition.
+  - name: body
+    type: json
+    description: "JSON body. Optional: DefaultConfig, Functions."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/definition/functions/{{function_definition_id}}/versions
+    body: "{{body}}"
+- key: get_function_definition_version
+  name: GetFunctionDefinitionVersion
+  description: >-
+    Retrieves information about a Lambda function definition version, including
+    which Lambda functions are included in the version and their configurations.
+  params:
+  - name: function_definition_id
+    type: text
+    description: The ID of the Lambda function definition.
+  - name: function_definition_version_id
+    type: text
+    description: >-
+      The ID of the function definition version. This value maps to the ''Version''
+      property of the corresponding ''VersionInformation'' object, which is returned by
+      ''ListFunctionDefinitionVersions'' requests. If the version is the last one that
+      was associated with a function definition, the value also…
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: >-
+      /greengrass/definition/functions/{{function_definition_id}}/versions/{{function_definition_version_id}}
+    query:
+      NextToken: "{{next_token}}"
+- key: list_logger_definitions
+  name: ListLoggerDefinitions
+  description: Retrieves a list of logger definitions.
+  params:
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/definition/loggers
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: create_logger_definition
+  name: CreateLoggerDefinition
+  description: >-
+    Creates a logger definition. You may provide the initial version of the logger
+    definition now or use ''CreateLoggerDefinitionVersion'' at a later time.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: InitialVersion, Name, tags."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/definition/loggers
+    body: "{{body}}"
+- key: get_logger_definition
+  name: GetLoggerDefinition
+  description: Retrieves information about a logger definition.
+  params:
+  - name: logger_definition_id
+    type: text
+    description: The ID of the logger definition.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/definition/loggers/{{logger_definition_id}}
+- key: update_logger_definition
+  name: UpdateLoggerDefinition
+  description: Updates a logger definition.
+  params:
+  - name: logger_definition_id
+    type: text
+    description: The ID of the logger definition.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Name."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /greengrass/definition/loggers/{{logger_definition_id}}
+    body: "{{body}}"
+- key: delete_logger_definition
+  name: DeleteLoggerDefinition
+  description: Deletes a logger definition.
+  params:
+  - name: logger_definition_id
+    type: text
+    description: The ID of the logger definition.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /greengrass/definition/loggers/{{logger_definition_id}}
+- key: list_logger_definition_versions
+  name: ListLoggerDefinitionVersions
+  description: Lists the versions of a logger definition.
+  params:
+  - name: logger_definition_id
+    type: text
+    description: The ID of the logger definition.
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/definition/loggers/{{logger_definition_id}}/versions
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: create_logger_definition_version
+  name: CreateLoggerDefinitionVersion
+  description: Creates a version of a logger definition that has already been defined.
+  params:
+  - name: logger_definition_id
+    type: text
+    description: The ID of the logger definition.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Loggers."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/definition/loggers/{{logger_definition_id}}/versions
+    body: "{{body}}"
+- key: get_logger_definition_version
+  name: GetLoggerDefinitionVersion
+  description: Retrieves information about a logger definition version.
+  params:
+  - name: logger_definition_id
+    type: text
+    description: The ID of the logger definition.
+  - name: logger_definition_version_id
+    type: text
+    description: >-
+      The ID of the logger definition version. This value maps to the ''Version''
+      property of the corresponding ''VersionInformation'' object, which is returned by
+      ''ListLoggerDefinitionVersions'' requests. If the version is the last one that was
+      associated with a logger definition, the value also maps t…
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: >-
+      /greengrass/definition/loggers/{{logger_definition_id}}/versions/{{logger_definition_version_id}}
+    query:
+      NextToken: "{{next_token}}"
+- key: list_resource_definitions
+  name: ListResourceDefinitions
+  description: Retrieves a list of resource definitions.
+  params:
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/definition/resources
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: create_resource_definition
+  name: CreateResourceDefinition
+  description: >-
+    Creates a resource definition which contains a list of resources to be used in
+    a group. You can create an initial version of the definition by providing a list
+    of resources now, or use ''CreateResourceDefinitionVersion'' later.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: InitialVersion, Name, tags."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/definition/resources
+    body: "{{body}}"
+- key: get_resource_definition
+  name: GetResourceDefinition
+  description: >-
+    Retrieves information about a resource definition, including its creation time
+    and latest version.
+  params:
+  - name: resource_definition_id
+    type: text
+    description: The ID of the resource definition.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/definition/resources/{{resource_definition_id}}
+- key: update_resource_definition
+  name: UpdateResourceDefinition
+  description: Updates a resource definition.
+  params:
+  - name: resource_definition_id
+    type: text
+    description: The ID of the resource definition.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Name."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /greengrass/definition/resources/{{resource_definition_id}}
+    body: "{{body}}"
+- key: delete_resource_definition
+  name: DeleteResourceDefinition
+  description: Deletes a resource definition.
+  params:
+  - name: resource_definition_id
+    type: text
+    description: The ID of the resource definition.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /greengrass/definition/resources/{{resource_definition_id}}
+- key: list_resource_definition_versions
+  name: ListResourceDefinitionVersions
+  description: Lists the versions of a resource definition.
+  params:
+  - name: resource_definition_id
+    type: text
+    description: The ID of the resource definition.
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/definition/resources/{{resource_definition_id}}/versions
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: create_resource_definition_version
+  name: CreateResourceDefinitionVersion
+  description: Creates a version of a resource definition that has already been defined.
+  params:
+  - name: resource_definition_id
+    type: text
+    description: The ID of the resource definition.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Resources."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/definition/resources/{{resource_definition_id}}/versions
+    body: "{{body}}"
+- key: get_resource_definition_version
+  name: GetResourceDefinitionVersion
+  description: >-
+    Retrieves information about a resource definition version, including which
+    resources are included in the version.
+  params:
+  - name: resource_definition_id
+    type: text
+    description: The ID of the resource definition.
+  - name: resource_definition_version_id
+    type: text
+    description: >-
+      The ID of the resource definition version. This value maps to the ''Version''
+      property of the corresponding ''VersionInformation'' object, which is returned by
+      ''ListResourceDefinitionVersions'' requests. If the version is the last one that
+      was associated with a resource definition, the value also…
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: >-
+      /greengrass/definition/resources/{{resource_definition_id}}/versions/{{resource_definition_version_id}}
+- key: list_subscription_definitions
+  name: ListSubscriptionDefinitions
+  description: Retrieves a list of subscription definitions.
+  params:
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/definition/subscriptions
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: create_subscription_definition
+  name: CreateSubscriptionDefinition
+  description: >-
+    Creates a subscription definition. You may provide the initial version of the
+    subscription definition now or use ''CreateSubscriptionDefinitionVersion'' at a
+    later time.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: InitialVersion, Name, tags."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/definition/subscriptions
+    body: "{{body}}"
+- key: get_subscription_definition
+  name: GetSubscriptionDefinition
+  description: Retrieves information about a subscription definition.
+  params:
+  - name: subscription_definition_id
+    type: text
+    description: The ID of the subscription definition.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/definition/subscriptions/{{subscription_definition_id}}
+- key: update_subscription_definition
+  name: UpdateSubscriptionDefinition
+  description: Updates a subscription definition.
+  params:
+  - name: subscription_definition_id
+    type: text
+    description: The ID of the subscription definition.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Name."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /greengrass/definition/subscriptions/{{subscription_definition_id}}
+    body: "{{body}}"
+- key: delete_subscription_definition
+  name: DeleteSubscriptionDefinition
+  description: Deletes a subscription definition.
+  params:
+  - name: subscription_definition_id
+    type: text
+    description: The ID of the subscription definition.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /greengrass/definition/subscriptions/{{subscription_definition_id}}
+- key: list_subscription_definition_versions
+  name: ListSubscriptionDefinitionVersions
+  description: Lists the versions of a subscription definition.
+  params:
+  - name: subscription_definition_id
+    type: text
+    description: The ID of the subscription definition.
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/definition/subscriptions/{{subscription_definition_id}}/versions
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: create_subscription_definition_version
+  name: CreateSubscriptionDefinitionVersion
+  description: Creates a version of a subscription definition which has already been defined.
+  params:
+  - name: subscription_definition_id
+    type: text
+    description: The ID of the subscription definition.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Subscriptions."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/definition/subscriptions/{{subscription_definition_id}}/versions
+    body: "{{body}}"
+- key: get_subscription_definition_version
+  name: GetSubscriptionDefinitionVersion
+  description: Retrieves information about a subscription definition version.
+  params:
+  - name: subscription_definition_id
+    type: text
+    description: The ID of the subscription definition.
+  - name: subscription_definition_version_id
+    type: text
+    description: >-
+      The ID of the subscription definition version. This value maps to the
+      ''Version'' property of the corresponding ''VersionInformation'' object, which is returned
+      by ''ListSubscriptionDefinitionVersions'' requests. If the version is the last
+      one that was associated with a subscription definition, the…
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: >-
+      /greengrass/definition/subscriptions/{{subscription_definition_id}}/versions/{{subscription_definition_version_id}}
+    query:
+      NextToken: "{{next_token}}"
+- key: list_groups
+  name: ListGroups
+  description: Retrieves a list of groups.
+  params:
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/groups
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: create_group
+  name: CreateGroup
+  description: "Creates a group. You may provide the initial version of the group or use ''CreateGroupVersion'' at a later time. Tip: You can use the ''gg_group_setup'' package (https://github.com/awslabs/aws-greengrass-group-setup) as a library or command-line application to create and deploy Greengrass groups."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: Name. Optional: InitialVersion, tags."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/groups
+    body: "{{body}}"
+- key: get_group
+  name: GetGroup
+  description: Retrieves information about a group.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the Greengrass group.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/groups/{{group_id}}
+- key: update_group
+  name: UpdateGroup
+  description: Updates a group.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the Greengrass group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Name."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /greengrass/groups/{{group_id}}
+    body: "{{body}}"
+- key: delete_group
+  name: DeleteGroup
+  description: Deletes a group.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the Greengrass group.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /greengrass/groups/{{group_id}}
+- key: list_group_certificate_authorities
+  name: ListGroupCertificateAuthorities
+  description: Retrieves the current CAs for a group.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the Greengrass group.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/groups/{{group_id}}/certificateauthorities
+- key: create_group_certificate_authority
+  name: CreateGroupCertificateAuthority
+  description: >-
+    Creates a CA for the group. If a CA already exists, it will rotate the existing
+    CA.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the Greengrass group.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/groups/{{group_id}}/certificateauthorities
+- key: get_group_certificate_configuration
+  name: GetGroupCertificateConfiguration
+  description: Retrieves the current configuration for the CA used by the group.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the Greengrass group.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/groups/{{group_id}}/certificateauthorities/configuration/expiry
+- key: update_group_certificate_configuration
+  name: UpdateGroupCertificateConfiguration
+  description: Updates the Certificate expiry time for a group.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the Greengrass group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: CertificateExpiryInMilliseconds."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /greengrass/groups/{{group_id}}/certificateauthorities/configuration/expiry
+    body: "{{body}}"
+- key: get_group_certificate_authority
+  name: GetGroupCertificateAuthority
+  description: Retreives the CA associated with a group. Returns the public key of the CA.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the Greengrass group.
+  - name: certificate_authority_id
+    type: text
+    description: The ID of the certificate authority.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: >-
+      /greengrass/groups/{{group_id}}/certificateauthorities/{{certificate_authority_id}}
+- key: list_deployments
+  name: ListDeployments
+  description: Returns a history of deployments for the group.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the Greengrass group.
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/groups/{{group_id}}/deployments
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: create_deployment
+  name: CreateDeployment
+  description: >-
+    Creates a deployment. ''CreateDeployment'' requests are idempotent with respect
+    to the ''X-Amzn-Client-Token'' token and the request parameters.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the Greengrass group.
+  - name: body
+    type: json
+    description: "JSON body. Required: DeploymentType. Optional: DeploymentId, GroupVersionId."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/groups/{{group_id}}/deployments
+    body: "{{body}}"
+- key: reset_deployments
+  name: ResetDeployments
+  description: Resets a group's deployments.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the Greengrass group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Force."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/groups/{{group_id}}/deployments/$reset
+    body: "{{body}}"
+- key: get_deployment_status
+  name: GetDeploymentStatus
+  description: Returns the status of a deployment.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the Greengrass group.
+  - name: deployment_id
+    type: text
+    description: The ID of the deployment.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/groups/{{group_id}}/deployments/{{deployment_id}}/status
+- key: get_associated_role
+  name: GetAssociatedRole
+  description: Retrieves the role associated with a particular group.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the Greengrass group.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/groups/{{group_id}}/role
+- key: associate_role_to_group
+  name: AssociateRoleToGroup
+  description: >-
+    Associates a role with a group. Your Greengrass core will use the role to
+    access AWS cloud services. The role's permissions should allow Greengrass core Lambda
+    functions to perform actions against the cloud.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the Greengrass group.
+  - name: role_arn
+    type: text
+    description: >-
+      The ARN of the role you wish to associate with this group. The existence of the
+      role is not validated.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /greengrass/groups/{{group_id}}/role
+    body:
+      RoleArn: "{{role_arn}}"
+- key: disassociate_role_from_group
+  name: DisassociateRoleFromGroup
+  description: Disassociates the role from a group.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the Greengrass group.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /greengrass/groups/{{group_id}}/role
+- key: list_group_versions
+  name: ListGroupVersions
+  description: Lists the versions of a group.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the Greengrass group.
+  - name: max_results
+    type: text
+    optional: true
+    description: The maximum number of results to be returned per request.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results, or ''null'' if there are no additional
+      results.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/groups/{{group_id}}/versions
+    query:
+      MaxResults: "{{max_results}}"
+      NextToken: "{{next_token}}"
+- key: create_group_version
+  name: CreateGroupVersion
+  description: Creates a version of a group which has already been defined.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the Greengrass group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: ConnectorDefinitionVersionArn, CoreDefinitionVersionArn, DeviceDefinitionVersionArn, FunctionDefinitionVersionArn, LoggerDefinitionVersionArn, ResourceDefinitionVersionArn, SubscriptionDefinitionVersionArn."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/groups/{{group_id}}/versions
+    body: "{{body}}"
+- key: get_group_version
+  name: GetGroupVersion
+  description: Retrieves information about a group version.
+  params:
+  - name: group_id
+    type: text
+    description: The ID of the Greengrass group.
+  - name: group_version_id
+    type: text
+    description: >-
+      The ID of the group version. This value maps to the ''Version'' property of the
+      corresponding ''VersionInformation'' object, which is returned by
+      ''ListGroupVersions'' requests. If the version is the last one that was associated with a
+      group, the value also maps to the ''LatestVersion'' property of…
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/groups/{{group_id}}/versions/{{group_version_id}}
+- key: get_service_role_for_account
+  name: GetServiceRoleForAccount
+  description: Retrieves the service role that is attached to your account.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/servicerole
+- key: associate_service_role_to_account
+  name: AssociateServiceRoleToAccount
+  description: >-
+    Associates a role with your account. AWS IoT Greengrass will use the role to
+    access your Lambda functions and AWS IoT resources. This is necessary for
+    deployments to succeed. The role must have at least minimum permissions in the policy
+    ''AWSGreengrassResourceAccessRolePolicy''.
+  params:
+  - name: role_arn
+    type: text
+    description: The ARN of the service role you wish to associate with your account.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /greengrass/servicerole
+    body:
+      RoleArn: "{{role_arn}}"
+- key: disassociate_service_role_from_account
+  name: DisassociateServiceRoleFromAccount
+  description: >-
+    Disassociates the service role from your account. Without a service role,
+    deployments will not work.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /greengrass/servicerole
+- key: get_connectivity_info
+  name: GetConnectivityInfo
+  description: Retrieves the connectivity information for a core.
+  params:
+  - name: thing_name
+    type: text
+    description: The thing name.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/things/{{thing_name}}/connectivityInfo
+- key: update_connectivity_info
+  name: UpdateConnectivityInfo
+  description: >-
+    Updates the connectivity information for the core. Any devices that belong to
+    the group which has this core will receive this information in order to find the
+    location of the core and connect to it.
+  params:
+  - name: thing_name
+    type: text
+    description: The thing name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: ConnectivityInfo."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /greengrass/things/{{thing_name}}/connectivityInfo
+    body: "{{body}}"
+- key: get_thing_runtime_configuration
+  name: GetThingRuntimeConfiguration
+  description: Get the runtime configuration of a thing.
+  params:
+  - name: thing_name
+    type: text
+    description: The thing name.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /greengrass/things/{{thing_name}}/runtimeconfig
+- key: update_thing_runtime_configuration
+  name: UpdateThingRuntimeConfiguration
+  description: Updates the runtime configuration of a thing.
+  params:
+  - name: thing_name
+    type: text
+    description: The thing name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: TelemetryConfiguration."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /greengrass/things/{{thing_name}}/runtimeconfig
+    body: "{{body}}"
+- key: create_software_update_job
+  name: CreateSoftwareUpdateJob
+  description: >-
+    Creates a software update for a core or group of cores (specified as an IoT
+    thing group.) Use this to update the OTA Agent as well as the Greengrass core
+    software. It makes use of the IoT Jobs feature which provides additional commands to
+    manage a Greengrass core software update job.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: S3UrlSignerRole, SoftwareToUpdate, UpdateTargets, UpdateTargetsArchitecture, UpdateTargetsOperatingSystem. Optional: UpdateAgentLogLevel."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /greengrass/updates
+    body: "{{body}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Retrieves a list of resource tags for a resource arn.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource.
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    Adds tags to a Greengrass resource. Valid resources are 'Group',
+    'ConnectorDefinition', 'CoreDefinition', 'DeviceDefinition', 'FunctionDefinition',
+    'LoggerDefinition', 'SubscriptionDefinition', 'ResourceDefinition', and 'BulkDeployment'.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  folder: AWS Greengrass
+  connector: amazonaws_com_greengrass
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body: "{{body}}"

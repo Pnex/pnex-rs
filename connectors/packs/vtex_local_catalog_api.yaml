@@ -1,0 +1,3135 @@
+key: vtex_local_catalog_api
+name: vtex.local:Catalog-API
+version: "0.1.0"
+connectors:
+- name: vtex_local_catalog_api
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-VTEX-API-AppKey
+queries:
+- key: get_gift_list
+  name: Get Gift List
+  description: Retrieves information about a Gift List by its ID.
+  params:
+  - name: list_id
+    type: integer
+    description: Gift List unique numerical identifier.
+  folder: Catalog API/Gift List
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/addon/pvt/giftlist/get/{{list_id}}
+- key: review_rate_product
+  name: Get Product Review Rate by Product ID
+  description: Retrieves the review rate of a product by this product's ID.
+  params:
+  - name: product_id
+    type: integer
+    description: Product’s unique numerical identifier.
+  folder: Catalog API/Product
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/addon/pvt/review/GetProductRate/{{product_id}}
+- key: post_api_catalog_pvt_attachment
+  name: Create attachment
+  description: "Creates a new SKU attachment. >⚠️ To understand the specific syntax for Assembly Options attachments, read the [Assembly Options](https://help.vtex.com/en/tutorial/assembly-options--5x5FhNr4f5RUGDEGWzV1nH#assembly-options-syntax) documentation. ## Request body example ```json { \"Name\": \"Test\", \"IsRequired\": true, \"IsActive\": true, \"Domains\": [ { \"FieldName\": \"Basic test\", \"MaxCaracters\": \"\", \"DomainValues\": \"[1-2]#9[1-1][1]basic;#11[0-1][1]basic\" }, { \"FieldName\": \"teste\", \"MaxCaracters\": \"\", \"…"
+  params:
+  - name: domains
+    type: json
+    description: List of characteristics related to the attachment.
+  - name: is_active
+    type: json
+    description: Defines if the attachment is active or not.
+  - name: is_required
+    type: json
+    description: Defines if the attachment is required or not.
+  - name: name
+    type: text
+    description: Attachment Name.
+  folder: Catalog API/Attachment
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/attachment
+    body:
+      Domains: "{{domains}}"
+      IsActive: "{{is_active}}"
+      IsRequired: "{{is_required}}"
+      Name: "{{name}}"
+- key: get_api_catalog_pvt_attachment_attachmentid
+  name: Get attachment
+  description: "Gets information about a registered attachment. >⚠️ To understand the specific syntax for Assembly Options attachments, read the [Assembly Options](https://help.vtex.com/en/tutorial/assembly-options--5x5FhNr4f5RUGDEGWzV1nH#assembly-options-syntax) documentation. ## Response body example ```json { \"Id\": 8, \"Name\": \"Test\", \"IsRequired\": true, \"IsActive\": true, \"Domains\": [ { \"FieldName\": \"Basic test\", \"MaxCaracters\": \"\", \"DomainValues\": \"[1-2]#9[1-1][1]basic;#11[0-1][1]basic\" }, { \"FieldName\": \"t…"
+  params:
+  - name: attachmentid
+    type: text
+    description: Attachment ID.
+  folder: Catalog API/Attachment
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/attachment/{{attachmentid}}
+- key: put_api_catalog_pvt_attachment_attachmentid
+  name: Update attachment
+  description: "Updates a previously existing SKU attachment with new information. >⚠️ To understand the specific syntax for Assembly Options attachments, read the [Assembly Options](https://help.vtex.com/en/tutorial/assembly-options--5x5FhNr4f5RUGDEGWzV1nH#assembly-options-syntax) documentation. ## Request body example ```json { \"Name\": \"Test\", \"IsRequired\": true, \"IsActive\": true, \"Domains\": [ { \"FieldName\": \"Basic test\", \"MaxCaracters\": \"\", \"DomainValues\": \"[1-2]#9[1-1][1]basic;#11[0-1][1]basic\" }, { \"Field…"
+  params:
+  - name: attachmentid
+    type: text
+    description: Attachment ID.
+  - name: domains
+    type: json
+    description: List of characteristics related to the attachment.
+  - name: is_active
+    type: json
+    description: Defines if the attachment is active or not.
+  - name: is_required
+    type: json
+    description: Defines if the attachment is required or not.
+  - name: name
+    type: text
+    description: Attachment Name.
+  folder: Catalog API/Attachment
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog/pvt/attachment/{{attachmentid}}
+    body:
+      Domains: "{{domains}}"
+      IsActive: "{{is_active}}"
+      IsRequired: "{{is_required}}"
+      Name: "{{name}}"
+- key: delete_api_catalog_pvt_attachment_attachmentid
+  name: Delete attachment
+  description: Deletes a previously existing SKU attachment.
+  params:
+  - name: attachmentid
+    type: text
+    description: Attachment ID.
+  folder: Catalog API/Attachment
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/attachment/{{attachmentid}}
+- key: get_api_catalog_pvt_attachments
+  name: Get all attachments
+  description: "Retrieves information about all registered attachments. >⚠️ To understand the specific syntax for Assembly Options attachments, read the [Assembly Options](https://help.vtex.com/en/tutorial/assembly-options--5x5FhNr4f5RUGDEGWzV1nH#assembly-options-syntax) documentation. ## Response body example ```json { \"Page\": 1, \"Size\": 11, \"TotalRows\": 11, \"TotalPage\": 1, \"Data\": [ { \"Id\": 1, \"Name\": \"Acessórios do bicho\", \"IsRequired\": true, \"IsActive\": true, \"Domains\": [ { \"FieldName\": \"extra\", \"MaxCaract…"
+  folder: Catalog API/Attachment
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/attachments
+  records: /Data
+- key: post_api_catalog_pvt_brand
+  name: Create Brand
+  description: "Creates a new Brand. ## Request and response body example ```json { \"Id\": 2000013, \"Name\": \"Orma Carbon\", \"Text\": \"Orma Carbon\", \"Keywords\": \"orma\", \"SiteTitle\": \"Orma Carbon\", \"Active\": true, \"MenuHome\": true, \"AdWordsRemarketingCode\": \"\", \"LomadeeCampaignCode\": \"\", \"Score\": null, \"LinkId\": \"orma-carbon\" } ```"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: Id, Name. Optional: Active, AdWordsRemarketingCode, Keywords, LinkId, LomadeeCampaignCode, MenuHome, Score, SiteTitle, Text."
+  folder: Catalog API/Brand
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/brand
+    body: "{{body}}"
+- key: get_api_catalog_pvt_brand_brand_id
+  name: Get Brand and context
+  description: "Retrieves information about a specific Brand and its context. ## Response body example ```json { \"Id\": 2000013, \"Name\": \"Orma Carbon\", \"Text\": \"Orma Carbon\", \"Keywords\": \"orma\", \"SiteTitle\": \"Orma Carbon\", \"Active\": true, \"MenuHome\": true, \"AdWordsRemarketingCode\": \"\", \"LomadeeCampaignCode\": \"\", \"Score\": null, \"LinkId\": \"orma-carbon\" } ```"
+  params:
+  - name: brand_id
+    type: text
+    description: Brand ID.
+  folder: Catalog API/Brand
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/brand/{{brand_id}}
+- key: put_api_catalog_pvt_brand_brand_id
+  name: Update Brand
+  description: "Updates a previously existing Brand. ## Request and response body example ```json { \"Id\": 2000013, \"Name\": \"Orma Carbon\", \"Text\": \"Orma Carbon\", \"Keywords\": \"orma\", \"SiteTitle\": \"Orma Carbon\", \"Active\": true, \"MenuHome\": true, \"AdWordsRemarketingCode\": \"\", \"LomadeeCampaignCode\": \"\", \"Score\": null, \"LinkId\": \"orma-carbon\" } ```"
+  params:
+  - name: brand_id
+    type: text
+    description: Brand’s unique numerical identifier.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: Id, Name. Optional: Active, AdWordsRemarketingCode, Keywords, LinkId, LomadeeCampaignCode, MenuHome, Score, SiteTitle, Text."
+  folder: Catalog API/Brand
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog/pvt/brand/{{brand_id}}
+    body: "{{body}}"
+- key: delete_api_catalog_pvt_brand_brand_id
+  name: Delete Brand
+  description: Deletes an existing Brand.
+  params:
+  - name: brand_id
+    type: text
+    description: Brand’s unique numerical identifier.
+  folder: Catalog API/Brand
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/brand/{{brand_id}}
+- key: post_api_catalog_pvt_category
+  name: Create Category
+  description: "Creates a new Category. If there is a need to create a new category with a specific custom ID, specify the `Id` (integer) in the request. Otherwise, VTEX will generate the ID automatically. ## Request body example (automatically generated ID) ```json { \"Name\": \"Home Appliances\", \"FatherCategoryId\": null, \"Title\": \"Home Appliances\", \"Description\": \"Discover our range of home appliances. Find smart vacuums, kitchen and laundry appliances to suit your needs. Order online now.\", \"Keywords\": \"Kitche…"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: ActiveStoreFrontLink, AdWordsRemarketingCode, Description, FatherCategoryId, GlobalCategoryId, IsActive, Keywords, LomadeeCampaignCode, Name, Score, ShowBrandFilter, ShowInStoreFront, StockKeepingUnitSelectionMode, Title. Optional: Id."
+  folder: Catalog API/Category
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/category
+    body: "{{body}}"
+- key: get_api_catalog_pvt_category_category_id
+  name: Get Category by ID
+  description: "Retrieves general information about a Category. ## Response body example ```json { \"Id\": 1, \"Name\": \"Home Appliances\", \"FatherCategoryId\": null, \"Title\": \"Home Appliances\", \"Description\": \"Discover our range of home appliances. Find smart vacuums, kitchen and laundry appliances to suit your needs. Order online now.\", \"Keywords\": \"Kitchen, Laundry, Appliances\", \"IsActive\": true, \"LomadeeCampaignCode\": \"\", \"AdWordsRemarketingCode\": \"\", \"ShowInStoreFront\": true, \"ShowBrandFilter\": true, \"ActiveSto…"
+  params:
+  - name: category_id
+    type: integer
+    description: Category’s unique numerical identifier.
+  folder: Catalog API/Category
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/category/{{category_id}}
+- key: put_api_catalog_pvt_category_category_id
+  name: Update Category
+  description: "Updates a previously existing Category. ## Request body example ```json { \"Name\": \"Home Appliances\", \"FatherCategoryId\": null, \"Title\": \"Home Appliances\", \"Description\": \"Discover our range of home appliances. Find smart vacuums, kitchen and laundry appliances to suit your needs. Order online now.\", \"Keywords\": \"Kitchen, Laundry, Appliances\", \"IsActive\": true, \"LomadeeCampaignCode\": null, \"AdWordsRemarketingCode\": null, \"ShowInStoreFront\": true, \"ShowBrandFilter\": true, \"ActiveStoreFrontLink\":…"
+  params:
+  - name: category_id
+    type: integer
+    description: Category’s unique numerical identifier.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: ActiveStoreFrontLink, AdWordsRemarketingCode, Description, FatherCategoryId, GlobalCategoryId, IsActive, Keywords, LomadeeCampaignCode, Name, Score, ShowBrandFilter, ShowInStoreFront, StockKeepingUnitSelectionMode, Title."
+  folder: Catalog API/Category
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog/pvt/category/{{category_id}}
+    body: "{{body}}"
+- key: post_api_catalog_pvt_collection
+  name: Create Collection
+  description: ">⚠️ There are two ways to configure collections, through Legacy CMS Portal or using the Beta Collection module. This endpoint is compatible with [collections configured through the Legacy CMS Portal](https://help.vtex.com/en/tutorial/adding-collections-cms--2YBy6P6X0NFRpkD2ZBxF6L)."
+  params:
+  - name: date_from
+    type: text
+    description: Initial value date for the Collection.
+  - name: date_to
+    type: text
+    description: Final value date for the Collection.
+  - name: highlight
+    type: json
+    description: Defines if the Collection is highlighted or not.
+  - name: name
+    type: text
+    description: Collection Name.
+  - name: searchable
+    type: json
+    description: Defines if the Collection is searchable or not.
+  folder: Catalog API/Legacy Collection
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/collection
+    body:
+      DateFrom: "{{date_from}}"
+      DateTo: "{{date_to}}"
+      Highlight: "{{highlight}}"
+      Name: "{{name}}"
+      Searchable: "{{searchable}}"
+- key: post_create_collection
+  name: Create Collection (post_create_collection)
+  description: Creates a new collection.
+  params:
+  - name: date_from
+    type: text
+    description: >-
+      Collection start date and time. If a future date and time are set, the
+      collection will have a scheduled status.
+  - name: date_to
+    type: text
+    description: Collection end date and time.
+  - name: description
+    type: text
+    description: >-
+      Collection's description for internal use, with the collection's details. It
+      will not be used for search engines.
+  - name: highlight
+    type: json
+    description: Option if you want the collection to highlight specific products using a tag.
+  - name: name
+    type: text
+    description: Collection's Name.
+  - name: searchable
+    type: json
+    description: Option making the collection searchable in the store.
+  folder: Catalog API/Collection Beta
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/collection/
+    body:
+      DateFrom: "{{date_from}}"
+      DateTo: "{{date_to}}"
+      Description: "{{description}}"
+      Highlight: "{{highlight}}"
+      Name: "{{name}}"
+      Searchable: "{{searchable}}"
+- key: get_all_inactive_collections
+  name: Get All Inactive Collections
+  description: Retrieves a list of Collection IDs of the inactive Collections.
+  folder: Catalog API/Collection Beta
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/collection/inactive
+- key: get_importfileexample
+  name: Import Collection file example
+  description: >-
+    Imports a sample of the imported XLS file. You need to save the response file
+    to your device.
+  folder: Catalog API/Collection Beta
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/collection/stockkeepingunit/importfileexample
+- key: get_api_catalog_pvt_collection_collection_id
+  name: Get Collection
+  description: ">⚠️ There are two ways to configure collections, through Legacy CMS Portal or using the Beta Collection module. This endpoint is compatible with [collections configured through the Legacy CMS Portal](https://help.vtex.com/en/tutorial/adding-collections-cms--2YBy6P6X0NFRpkD2ZBxF6L)."
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection’s unique numerical identifier.
+  folder: Catalog API/Legacy Collection
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/collection/{{collection_id}}
+- key: put_api_catalog_pvt_collection_collection_id
+  name: Update Collection
+  description: ">⚠️ There are two ways to configure collections, through Legacy CMS Portal or using the Beta Collection module. This endpoint is compatible with [collections configured through the Legacy CMS Portal](https://help.vtex.com/en/tutorial/adding-collections-cms--2YBy6P6X0NFRpkD2ZBxF6L)."
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection’s unique numerical identifier.
+  - name: date_from
+    type: text
+    description: Initial value date for the Collection.
+  - name: date_to
+    type: text
+    description: Final value date for the Collection.
+  - name: highlight
+    type: json
+    description: Defines if the Collection is highlighted or not
+  - name: name
+    type: text
+    description: Collection Name.
+  - name: searchable
+    type: json
+    description: Defines if the Collection is searchable or not.
+  folder: Catalog API/Legacy Collection
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog/pvt/collection/{{collection_id}}
+    body:
+      DateFrom: "{{date_from}}"
+      DateTo: "{{date_to}}"
+      Highlight: "{{highlight}}"
+      Name: "{{name}}"
+      Searchable: "{{searchable}}"
+- key: delete_api_catalog_pvt_collection_collection_id
+  name: Delete Collection
+  description: ">⚠️ There are two ways to configure collections, through Legacy CMS Portal or using the Beta Collection module. This endpoint is compatible with [collections configured through the Legacy CMS Portal](https://help.vtex.com/en/tutorial/adding-collections-cms--2YBy6P6X0NFRpkD2ZBxF6L)."
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection’s unique numerical identifier.
+  folder: Catalog API/Legacy Collection
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/collection/{{collection_id}}
+- key: post_api_catalog_pvt_collection_collection_id_position
+  name: Reposition SKU on the Subcollection
+  description: ">⚠️ There are two ways to configure collections, through Legacy CMS Portal or using the Beta Collection module. This endpoint is compatible with [collections configured through the Legacy CMS Portal](https://help.vtex.com/en/tutorial/adding-collections-cms--2YBy6P6X0NFRpkD2ZBxF6L)."
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection’s unique numerical identifier.
+  - name: position
+    type: integer
+    description: SKU position.
+  - name: sku_id
+    type: integer
+    description: SKU ID.
+  - name: sub_collection_id
+    type: integer
+    description: Subcollection ID.
+  folder: Catalog API/Legacy Subcollection
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/collection/{{collection_id}}/position
+    body:
+      position: "{{position}}"
+      skuId: "{{sku_id}}"
+      subCollectionId: "{{sub_collection_id}}"
+- key: get_productsfromacollection
+  name: Get products from a collection
+  description: Retrieves information about the products from a collection.
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection's unique identifier.
+  - name: page
+    type: integer
+    optional: true
+    description: Page number.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of the items of the page.
+  - name: filter
+    type: text
+    optional: true
+    description: Filter used to refine the Collection's products.
+  - name: active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Defines if the status of the product is active or not.
+  - name: visible
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Defines if the product is visible on the store or not.
+  - name: category_id
+    type: integer
+    optional: true
+    description: Product's Category unique identifier.
+  - name: brand_id
+    type: integer
+    optional: true
+    description: Product's Brand unique identifier.
+  - name: supplier_id
+    type: integer
+    optional: true
+    description: Product's Supplier unique identifier.
+  - name: sales_channel_id
+    type: integer
+    optional: true
+    description: Product's Trade Policy unique identifier.
+  - name: release_from
+    type: text
+    optional: true
+    description: Product past release date.
+  - name: release_to
+    type: text
+    optional: true
+    description: Product future release date.
+  folder: Catalog API/Collection Beta
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/collection/{{collection_id}}/products
+    query:
+      Active: "{{active}}"
+      BrandId: "{{brand_id}}"
+      CategoryId: "{{category_id}}"
+      Filter: "{{filter}}"
+      ReleaseFrom: "{{release_from}}"
+      ReleaseTo: "{{release_to}}"
+      SalesChannelId: "{{sales_channel_id}}"
+      SupplierId: "{{supplier_id}}"
+      Visible: "{{visible}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+- key: post_removeproductsbyimportfile
+  name: Remove products from Collection by imported file
+  description: >-
+    Removes products from a collection from the request body file. The file must be
+    an imported template.
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection's unique identifier.
+  folder: Catalog API/Collection Beta
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/collection/{{collection_id}}/stockkeepingunit/importexclude
+- key: post_addproductsbyimportfile
+  name: Add products to Collection by imported file
+  description: >-
+    Adds products to a collection from the request body file. The file must be an
+    imported template.
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection's unique identifier.
+  folder: Catalog API/Collection Beta
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/collection/{{collection_id}}/stockkeepingunit/importinsert
+- key: get_api_catalog_pvt_collection_collection_id_subcollection
+  name: Get Subcollection by Collection ID
+  description: ">⚠️ There are two ways to configure collections, through Legacy CMS Portal or using the Beta Collection module. This endpoint is compatible with [collections configured through the Legacy CMS Portal](https://help.vtex.com/en/tutorial/adding-collections-cms--2YBy6P6X0NFRpkD2ZBxF6L)."
+  params:
+  - name: collection_id
+    type: integer
+    description: Collection’s unique numerical identifier.
+  folder: Catalog API/Legacy Subcollection
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/collection/{{collection_id}}/subcollection
+- key: post_api_catalog_pvt_product
+  name: Create Product with Category and Brand
+  description: "This endpoint allows two types of request: **Type 1:** Creating a new Product as well as a new Category path (including subcategories) and a new Brand by using `CategoryPath` and `BrandName` parameters. **Type 2:** Creating a new Product given an existing `BrandId` and an existing `CategoryId`. When creating a product, regardless of the type of request, if there is a need to create a new product with a specific custom product ID, specify the `Id` (integer) in the request body. Otherwise, VTEX w…"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: Name. Optional: AdWordsRemarketingCode, BrandId, BrandName, CategoryId, CategoryPath, Description, DescriptionShort, Id, IsActive, IsVisible, KeyWords, LinkId, LomadeeCampaignCode, MetaTagDescription, RefId, ReleaseDate, Score, ShowWithoutStock, SupplierId, TaxCode, Title."
+  folder: Catalog API/Product
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/product
+    body: "{{body}}"
+- key: get_productbyid
+  name: Get Product by ID
+  description: >-
+    Retrieves a specific Product by its ID. This information is exactly what is
+    needed to create a new Product. > 📘 Onboarding guide > > Check the new [Catalog
+    onboarding guide](https://developers.vtex.com/vtex-rest-api/docs/catalog-overview).
+    We created this guide to improve the onboarding experience for developers at VTEX.
+    It assembles all documentation on our Developer Portal about Catalog and is
+    organized by focusing on the developer's journey.
+  params:
+  - name: product_id
+    type: text
+    description: Product’s unique numerical identifier.
+  folder: Catalog API/Product
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/product/{{product_id}}
+- key: put_api_catalog_pvt_product_product_id
+  name: Update Product
+  description: Updates an existing Product.
+  params:
+  - name: product_id
+    type: integer
+    description: Product’s unique numerical identifier.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: BrandId, CategoryId, Name. Optional: AdWordsRemarketingCode, DepartmentId, Description, DescriptionShort, IsActive, IsVisible, KeyWords, LinkId, LomadeeCampaignCode, MetaTagDescription, RefId, ReleaseDate, Score, ShowWithoutStock, SupplierId, TaxCode, Title."
+  folder: Catalog API/Product
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog/pvt/product/{{product_id}}
+    body: "{{body}}"
+- key: get_api_catalog_pvt_product_product_id_salespolicy
+  name: Get Trade Policies by Product ID
+  description: "Retrieves a list of Trade Policies associated to a Product based on the Product's ID. ## Response body example ```json [ { \"ProductId\": 1, \"StoreId\": 1 }, { \"ProductId\": 1, \"StoreId\": 2 }, { \"ProductId\": 1, \"StoreId\": 3 }, { \"ProductId\": 1, \"StoreId\": 4 } ] ```"
+  params:
+  - name: product_id
+    type: integer
+    description: Product’s unique numerical identifier.
+  folder: Catalog API/Trade Policy
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/product/{{product_id}}/salespolicy
+- key: post_api_catalog_pvt_product_product_id_salespolicy_tradepolicy_
+  name: Associate Product with Trade Policy
+  description: Associates an existing Trade Policy with a Product.
+  params:
+  - name: product_id
+    type: integer
+    description: Product’s unique numerical identifier.
+  - name: tradepolicy_id
+    type: integer
+    description: Trade Policy’s unique numerical identifier.
+  folder: Catalog API/Trade Policy
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/product/{{product_id}}/salespolicy/{{tradepolicy_id}}
+- key: delete_api_catalog_pvt_product_product_id_salespolicy_tradepolic
+  name: Remove Product from Trade Policy
+  description: Disassociates a Trade Policy of a Product.
+  params:
+  - name: product_id
+    type: integer
+    description: Product’s unique numerical identifier.
+  - name: tradepolicy_id
+    type: integer
+    description: Trade Policy’s unique numerical identifier.
+  folder: Catalog API/Trade Policy
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/product/{{product_id}}/salespolicy/{{tradepolicy_id}}
+- key: get_api_catalog_pvt_product_product_id_similarcategory
+  name: Get Similar Categories
+  description: "Retrieves Similar Categories from a Product. ## Response body example ```json [ { \"ProductId\": 1, \"CategoryId\": 1 }, { \"ProductId\": 1, \"CategoryId\": 20 } ] ```"
+  params:
+  - name: product_id
+    type: integer
+    description: Product’s unique numerical identifier.
+  folder: Catalog API/Similar Category
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/product/{{product_id}}/similarcategory/
+- key: post_api_catalog_pvt_product_product_id_similarcategory_category
+  name: Add Similar Category
+  description: "Adds a Similar Category to a Product. ## Response body example ```json { \"ProductId\": 1, \"StoreId\": 1 } ```"
+  params:
+  - name: product_id
+    type: integer
+    description: Product’s unique numerical identifier.
+  - name: category_id
+    type: integer
+    description: Similar Category’s unique numerical identifier.
+  folder: Catalog API/Similar Category
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/product/{{product_id}}/similarcategory/{{category_id}}
+- key: delete_api_catalog_pvt_product_product_id_similarcategory_catego
+  name: Delete Similar Category
+  description: Deletes a Similar Category from a Product.
+  params:
+  - name: product_id
+    type: integer
+    description: Product’s unique numerical identifier.
+  - name: category_id
+    type: integer
+    description: Similar Category’s unique numerical identifier.
+  folder: Catalog API/Similar Category
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/product/{{product_id}}/similarcategory/{{category_id}}
+- key: get_product_specificationby_product_id
+  name: Get Product Specification and its information by Product ID
+  description: "Retrieves information of all specifications of a product by the product's ID. ### Response body example ```json [ { \"Id\": 227, \"ProductId\": 1, \"FieldId\": 33, \"FieldValueId\": 135, \"Text\": \"ValueA\" }, { \"Id\": 228, \"ProductId\": 1, \"FieldId\": 34, \"FieldValueId\": 1, \"Text\": \"Giant\" } ] ```"
+  params:
+  - name: product_id
+    type: integer
+    description: Product’s unique numerical identifier.
+  folder: Catalog API/Product Specification
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/product/{{product_id}}/specification
+- key: post_api_catalog_pvt_product_product_id_specification
+  name: Associate Product Specification
+  description: "Associates a previously defined Specification to a Product. ### Request body example ```json { \"FieldId\": 19, \"FieldValueId\": 1, \"Text\": \"test\" } ``` ### Response body example ```json { \"Id\": 41, \"FieldId\": 19, \"FieldValueId\": 1, \"Text\": \"test\" } ```"
+  params:
+  - name: product_id
+    type: integer
+    description: Product’s unique numerical identifier.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: FieldId. Optional: FieldValueId, Text."
+  folder: Catalog API/Product Specification
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/product/{{product_id}}/specification
+    body: "{{body}}"
+- key: delete_all_product_specifications
+  name: Delete all Product Specifications by Product ID
+  description: Deletes all Product Specifications given a specific Product ID.
+  params:
+  - name: product_id
+    type: integer
+    description: Product’s unique numerical identifier.
+  folder: Catalog API/Product Specification
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/product/{{product_id}}/specification
+- key: deletea_product_specification
+  name: Delete a specific Product Specification
+  description: >-
+    Deletes a specific Product Specification given a Product ID and a Specification
+    ID.
+  params:
+  - name: product_id
+    type: integer
+    description: Product’s unique numerical identifier.
+  - name: specification_id
+    type: integer
+    description: Product Specification’s unique numerical identifier.
+  folder: Catalog API/Product Specification
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/product/{{product_id}}/specification/{{specification_id}}
+- key: put_api_catalog_pvt_product_product_id_specificationvalue
+  name: Associate product specification using specification name and group name
+  description: "Associates a specification to a product using specification name and group name. Automatically creates the informed group, specification and values if they had not been created before. ## Request body example ```json { \"FieldName\": \"Material\", \"GroupName\": \"Additional Information\", \"RootLevelSpecification\": false, \"FieldValues\": [ \"Cotton\", \"Polyester\" ] } ``` ## Response body example ```json [ { \"Id\": 53, \"ProductId\": 3, \"FieldId\": 21, \"FieldValueId\": 60, \"Text\": \"Cotton\" }, { \"Id\": 54, \"Produ…"
+  params:
+  - name: product_id
+    type: integer
+    description: Product’s unique numerical identifier.
+  - name: field_name
+    type: text
+    description: Specification name.
+  - name: field_values
+    type: json
+    description: Array of specification values.
+  - name: group_name
+    type: text
+    description: Group name.
+  - name: root_level_specification
+    type: json
+    description: Root level specification.
+  folder: Catalog API/Product Specification
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog/pvt/product/{{product_id}}/specificationvalue
+    body:
+      FieldName: "{{field_name}}"
+      FieldValues: "{{field_values}}"
+      GroupName: "{{group_name}}"
+      RootLevelSpecification: "{{root_level_specification}}"
+- key: post_api_catalog_pvt_skuattachment
+  name: Associate SKU Attachment
+  description: "Associates an existing SKU to an existing Attachment. ## Request body example ```json { \"AttachmentId\": 1, \"SkuId\": 7 } ``` ## Response body example ```json { \"Id\": 31, \"AttachmentId\": 1, \"SkuId\": 7 } ```"
+  params:
+  - name: attachment_id
+    type: integer
+    description: Attachment ID.
+  - name: sku_id
+    type: integer
+    description: Unique identifier of an SKU.
+  folder: Catalog API/SKU Attachment
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/skuattachment
+    body:
+      AttachmentId: "{{attachment_id}}"
+      SkuId: "{{sku_id}}"
+- key: delete_api_catalog_pvt_skuattachment
+  name: Dissociate attachments and SKUs
+  description: Dissociates attachments and SKUs based on an SKU ID or an attachment ID.
+  params:
+  - name: sku_id
+    type: integer
+    optional: true
+    description: >-
+      SKU ID. By using this query param, you can dissociate all the attachments from
+      an SKU based on its SKU ID.
+  - name: attachment_id
+    type: integer
+    optional: true
+    description: >-
+      Attachment ID. By using this query param, you can dissociate the given
+      attachment from all previously associated SKUs.
+  folder: Catalog API/SKU Attachment
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/skuattachment
+    query:
+      attachmentId: "{{attachment_id}}"
+      skuId: "{{sku_id}}"
+- key: delete_api_catalog_pvt_skuattachment_sku_attachment_association_
+  name: Delete SKU Attachment by Attachment Association ID
+  description: Deletes the association of an SKU to an Attachment.
+  params:
+  - name: sku_attachment_association_id
+    type: integer
+    description: >-
+      ID of the association between the attachment and the SKU, which corresponds to
+      the `Id` in the response body of the [Associate SKU
+      Attachment](https://developers.vtex.com/vtex-rest-api/reference/catalog-api-post-sku-attachment) and the [Get
+      SKU Attachment by SKU ID](https://developers.vtex.com/vtex…
+  folder: Catalog API/SKU Attachment
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/skuattachment/{{sku_attachment_association_id}}
+- key: create_skucomplement
+  name: Create SKU Complement
+  description: "Creates a new SKU Complement on a Parent SKU. ## Request body example ```json { \"SkuId\": 2, \"ParentSkuId\": 1, \"ComplementTypeId\": 2 } ``` ## Response body example ```json { \"Id\": 62, \"SkuId\": 2, \"ParentSkuId\": 1, \"ComplementTypeId\": 2 } ```"
+  params:
+  - name: complement_type_id
+    type: integer
+    description: "Complement Type ID. This represents the type of the complement. The possible values are: `1` for Accessory; `2` for Suggestion; `3` for Similar Product; `5` for Show Together."
+  - name: parent_sku_id
+    type: integer
+    description: ID of the Parent SKU, where the Complement is inserted.
+  - name: sku_id
+    type: integer
+    description: ID of the SKU which will be inserted as a Complement in the Parent SKU.
+  folder: Catalog API/SKU Complement
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/skucomplement
+    body:
+      ComplementTypeId: "{{complement_type_id}}"
+      ParentSkuId: "{{parent_sku_id}}"
+      SkuId: "{{sku_id}}"
+- key: get_skucomplementby_skucomplement_id
+  name: Get SKU Complement by SKU Complement ID
+  description: "Retrieves an existing SKU Complement by its SKU Complement ID. ## Response body example ```json { \"Id\": 62, \"SkuId\": 2, \"ParentSkuId\": 1, \"ComplementTypeId\": 2 } ```"
+  params:
+  - name: sku_complement_id
+    type: integer
+    description: SKU Complement’s unique numerical identifier.
+  folder: Catalog API/SKU Complement
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/skucomplement/{{sku_complement_id}}
+- key: delete_skucomplementby_skucomplement_id
+  name: Delete SKU Complement by SKU Complement ID
+  description: Deletes a previously existing SKU Complement by SKU Complement ID.
+  params:
+  - name: sku_complement_id
+    type: integer
+    description: SKU Complement’s unique numerical identifier.
+  folder: Catalog API/SKU Complement
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/skucomplement/{{sku_complement_id}}
+- key: post_api_catalog_pvt_skuservice
+  name: Associate SKU Service
+  description: Associates an SKU Service to an SKU.
+  params:
+  - name: is_active
+    type: json
+    description: Defines if the SKU Service is active or not.
+  - name: name
+    type: text
+    description: SKU Service Name. Maximum of 50 characters.
+  - name: sku_id
+    type: integer
+    description: SKU ID.
+  - name: sku_service_type_id
+    type: integer
+    description: SKU Service Type ID.
+  - name: sku_service_value_id
+    type: integer
+    description: SKU Service Value ID.
+  - name: text
+    type: text
+    description: Internal description of the SKU Service. Maximum of 100 characters.
+  folder: Catalog API/SKU Service
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/skuservice
+    body:
+      IsActive: "{{is_active}}"
+      Name: "{{name}}"
+      SkuId: "{{sku_id}}"
+      SkuServiceTypeId: "{{sku_service_type_id}}"
+      SkuServiceValueId: "{{sku_service_value_id}}"
+      Text: "{{text}}"
+- key: get_api_catalog_pvt_skuservice_sku_service_id
+  name: Get SKU Service
+  description: "Retrieves an SKU Service. ## Response body example ```json { \"Id\": 1, \"SkuServiceTypeId\": 1, \"SkuServiceValueId\": 1, \"SkuId\": 1, \"Name\": \"name\", \"Text\": \"text\", \"IsActive\": false } ```"
+  params:
+  - name: sku_service_id
+    type: integer
+    description: SKU Service unique identifier.
+  folder: Catalog API/SKU Service
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/skuservice/{{sku_service_id}}
+- key: put_api_catalog_pvt_skuservice_sku_service_id
+  name: Update SKU Service
+  description: "Updates an SKU Service. ## Request body example ```json { \"Name\": \"name\", \"Text\": \"text\", \"IsActive\": false } ``` ## Response body example ```json { \"Id\": 1, \"SkuServiceTypeId\": 1, \"SkuServiceValueId\": 1, \"SkuId\": 1, \"Name\": \"name\", \"Text\": \"text\", \"IsActive\": false } ```"
+  params:
+  - name: sku_service_id
+    type: integer
+    description: SKU Service unique identifier.
+  - name: is_active
+    type: json
+    description: Defines if the SKU Service is active or not.
+  - name: name
+    type: text
+    description: SKU Service Name. Maximum of 50 characters.
+  - name: sku_id
+    type: integer
+    description: SKU ID.
+  - name: sku_service_type_id
+    type: integer
+    description: SKU Service Type ID.
+  - name: sku_service_value_id
+    type: integer
+    description: SKU Service Value ID.
+  - name: text
+    type: text
+    description: Internal description for the SKU Service. Maximum of 100 characters.
+  folder: Catalog API/SKU Service
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog/pvt/skuservice/{{sku_service_id}}
+    body:
+      IsActive: "{{is_active}}"
+      Name: "{{name}}"
+      SkuId: "{{sku_id}}"
+      SkuServiceTypeId: "{{sku_service_type_id}}"
+      SkuServiceValueId: "{{sku_service_value_id}}"
+      Text: "{{text}}"
+- key: delete_api_catalog_pvt_skuservice_sku_service_id
+  name: Dissociate SKU Service
+  description: Dissociates an SKU Service from an SKU.
+  params:
+  - name: sku_service_id
+    type: integer
+    description: SKU Service unique identifier.
+  folder: Catalog API/SKU Service
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/skuservice/{{sku_service_id}}
+- key: post_api_catalog_pvt_skuservicetype
+  name: Create SKU Service Type
+  description: "Creates a new SKU Service Type. ## Request body example ```json { \"Name\": \"Test API Sku Services\", \"IsActive\": true, \"ShowOnProductFront\": true, \"ShowOnCartFront\": true, \"ShowOnAttachmentFront\": true, \"ShowOnFileUpload\": true, \"IsGiftCard\": true, \"IsRequired\": true } ``` ## Response body example ```json { \"Id\": 2, \"Name\": \"Teste API Sku Services\", \"IsActive\": true, \"ShowOnProductFront\": true, \"ShowOnCartFront\": true, \"ShowOnAttachmentFront\": true, \"ShowOnFileUpload\": true, \"IsGiftCard\": true, \"…"
+  params:
+  - name: is_active
+    type: json
+    description: Defines if the SKU Service Type is active or not.
+  - name: is_gift_card
+    type: json
+    description: Defines if the SKU Service Type is displayed as a Gift Card.
+  - name: is_required
+    type: json
+    description: Defines if the SKU Service type is mandatory.
+  - name: name
+    type: text
+    description: SKU Service Type Name. Maximum of 100 characters.
+  - name: show_on_attachment_front
+    type: json
+    description: Defines if the SKU Service Type has an attachment.
+  - name: show_on_cart_front
+    type: json
+    description: Defines if the SKU Service Type is displayed on the cart screen.
+  - name: show_on_file_upload
+    type: json
+    description: Defines if the SKU Service Type can be associated with an attachment or not.
+  - name: show_on_product_front
+    type: json
+    description: Deprecated
+  folder: Catalog API/SKU Service Type
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/skuservicetype
+    body:
+      IsActive: "{{is_active}}"
+      IsGiftCard: "{{is_gift_card}}"
+      IsRequired: "{{is_required}}"
+      Name: "{{name}}"
+      ShowOnAttachmentFront: "{{show_on_attachment_front}}"
+      ShowOnCartFront: "{{show_on_cart_front}}"
+      ShowOnFileUpload: "{{show_on_file_upload}}"
+      ShowOnProductFront: "{{show_on_product_front}}"
+- key: get_api_catalog_pvt_skuservicetype_sku_service_type_id
+  name: Get SKU Service Type
+  description: "Retrieves information about an existing SKU Service Type. ## Response body example: ```json { \"Id\": 2, \"Name\": \"Test API SKU Services\", \"IsActive\": true, \"ShowOnProductFront\": true, \"ShowOnCartFront\": true, \"ShowOnAttachmentFront\": true, \"ShowOnFileUpload\": true, \"IsGiftCard\": true, \"IsRequired\": true } ```"
+  params:
+  - name: sku_service_type_id
+    type: integer
+    description: SKU Service Type unique identifier.
+  folder: Catalog API/SKU Service Type
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/skuservicetype/{{sku_service_type_id}}
+- key: put_api_catalog_pvt_skuservicetype_sku_service_type_id
+  name: Update SKU Service Type
+  description: "Updates an existing SKU Service Type. ## Request body example ```json { \"Name\": \"Test API Sku Services\", \"IsActive\": true, \"ShowOnProductFront\": true, \"ShowOnCartFront\": true, \"ShowOnAttachmentFront\": true, \"ShowOnFileUpload\": true, \"IsGiftCard\": true, \"IsRequired\": true } ``` ## Response body example ```json { \"Id\": 2, \"Name\": \"Teste API Sku Services\", \"IsActive\": true, \"ShowOnProductFront\": true, \"ShowOnCartFront\": true, \"ShowOnAttachmentFront\": true, \"ShowOnFileUpload\": true, \"IsGiftCard\": t…"
+  params:
+  - name: sku_service_type_id
+    type: integer
+    description: SKU Service Type unique identifier.
+  - name: is_active
+    type: json
+    description: Defines if the SKU Service Type is active or not.
+  - name: is_gift_card
+    type: json
+    description: Defines if the SKU Service Type is displayed as a Gift Card.
+  - name: is_required
+    type: json
+    description: Defines if the SKU Service type is mandatory.
+  - name: name
+    type: text
+    description: SKU Service Type Name. Maximum of 100 characters.
+  - name: show_on_attachment_front
+    type: json
+    description: Defines if the SKU Service Type has an attachment.
+  - name: show_on_cart_front
+    type: json
+    description: Defines if the SKU Service Type is displayed on the cart screen.
+  - name: show_on_file_upload
+    type: json
+    description: Defines if the SKU Service Type can be associated with an attachment or not.
+  - name: show_on_product_front
+    type: json
+    description: Deprecated
+  folder: Catalog API/SKU Service Type
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog/pvt/skuservicetype/{{sku_service_type_id}}
+    body:
+      IsActive: "{{is_active}}"
+      IsGiftCard: "{{is_gift_card}}"
+      IsRequired: "{{is_required}}"
+      Name: "{{name}}"
+      ShowOnAttachmentFront: "{{show_on_attachment_front}}"
+      ShowOnCartFront: "{{show_on_cart_front}}"
+      ShowOnFileUpload: "{{show_on_file_upload}}"
+      ShowOnProductFront: "{{show_on_product_front}}"
+- key: delete_api_catalog_pvt_skuservicetype_sku_service_type_id
+  name: Delete SKU Service Type
+  description: Deletes an existing SKU Service Type.
+  params:
+  - name: sku_service_type_id
+    type: integer
+    description: SKU Service Type unique identifier.
+  folder: Catalog API/SKU Service Type
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/skuservicetype/{{sku_service_type_id}}
+- key: post_api_catalog_pvt_skuservicetypeattachment
+  name: Associate SKU Service Attachment
+  description: "Associates an Attachment for an existing SKU Service Type. ## Request body example ```json { \"AttachmentId\": 1, \"SkuServiceTypeId\": 1 } ``` ## Response body example ```json { \"Id\": 1, \"AttachmentId\": 1, \"SkuServiceTypeId\": 1 } ```"
+  params:
+  - name: attachment_id
+    type: integer
+    description: Attachment ID.
+  - name: sku_service_type_id
+    type: integer
+    description: An explanation about the purpose of this instance.
+  folder: Catalog API/SKU Service Attachment
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/skuservicetypeattachment
+    body:
+      AttachmentId: "{{attachment_id}}"
+      SkuServiceTypeId: "{{sku_service_type_id}}"
+- key: delete_api_catalog_pvt_skuservicetypeattachment
+  name: Dissociate Attachment by Attachment ID or SKU Service Type ID
+  description: >-
+    Dissociates an Attachment by its Attachment ID or SKU Service Type ID from an
+    SKU Service Type.
+  params:
+  - name: attachment_id
+    type: integer
+    optional: true
+    description: SKU Service Attachment unique identifier.
+  - name: sku_service_type_id
+    type: integer
+    optional: true
+    description: SKU Service Type unique identifier.
+  folder: Catalog API/SKU Service Attachment
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/skuservicetypeattachment
+    query:
+      attachmentId: "{{attachment_id}}"
+      skuServiceTypeId: "{{sku_service_type_id}}"
+- key: delete_api_catalog_pvt_skuservicetypeattachment_sku_service_type
+  name: Dissociate Attachment from SKU Service Type
+  description: Dissociates an Attachment from an SKU Service Type
+  params:
+  - name: sku_service_type_attachment_id
+    type: integer
+    description: SKU Service Attachment unique identifier.
+  folder: Catalog API/SKU Service Attachment
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/skuservicetypeattachment/{{sku_service_type_attachment_id}}
+- key: post_api_catalog_pvt_skuservicevalue
+  name: Create SKU Service Value
+  description: "Creates an SKU Service Value for an existing SKU Service Type. ## Request body example ```json { \"SkuServiceTypeId\": 2, \"Name\": \"Test ServiceValue API\", \"Value\": 10.5, \"Cost\": 10.5 } ``` ## Response body example ```json { \"Id\": 2, \"SkuServiceTypeId\": 2, \"Name\": \"Test ServiceValue API\", \"Value\": 10.5, \"Cost\": 10.5 } ```"
+  params:
+  - name: cost
+    type: number
+    description: SKU Service Value cost.
+  - name: name
+    type: text
+    description: SKU Service Value name. Maximum of 100 characters.
+  - name: sku_service_type_id
+    type: integer
+    description: SKU Service Type ID.
+  - name: value
+    type: number
+    description: SKU Service Value value.
+  folder: Catalog API/SKU Service Value
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/skuservicevalue
+    body:
+      Cost: "{{cost}}"
+      Name: "{{name}}"
+      SkuServiceTypeId: "{{sku_service_type_id}}"
+      Value: "{{value}}"
+- key: get_api_catalog_pvt_skuservicevalue_sku_service_value_id
+  name: Get SKU Service Value
+  description: "Retrieves an existing SKU Service Value. ## Response body example ```json { \"Id\": 2, \"SkuServiceTypeId\": 2, \"Name\": \"Test ServiceValue API\", \"Value\": 10.5, \"Cost\": 10.5 } ```"
+  params:
+  - name: sku_service_value_id
+    type: integer
+    description: SKU Service Value unique identifier.
+  folder: Catalog API/SKU Service Value
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/skuservicevalue/{{sku_service_value_id}}
+- key: put_api_catalog_pvt_skuservicevalue_sku_service_value_id
+  name: Update SKU Service Value
+  description: "Updates an existing SKU Service Value. ## Request body example ```json { \"SkuServiceTypeId\": 2, \"Name\": \"Test ServiceValue API\", \"Value\": 10.5, \"Cost\": 10.5 } ``` ## Response body example ```json { \"Id\": 2, \"SkuServiceTypeId\": 2, \"Name\": \"Test ServiceValue API\", \"Value\": 10.5, \"Cost\": 10.5 } ```"
+  params:
+  - name: sku_service_value_id
+    type: integer
+    description: SKU Service Value unique identifier.
+  - name: cost
+    type: number
+    description: SKU Service Value cost.
+  - name: name
+    type: text
+    description: SKU Service Value name. Maximum of 100 characters.
+  - name: sku_service_type_id
+    type: integer
+    description: SKU Service Type ID.
+  - name: value
+    type: number
+    description: SKU Service Value value.
+  folder: Catalog API/SKU Service Value
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog/pvt/skuservicevalue/{{sku_service_value_id}}
+    body:
+      Cost: "{{cost}}"
+      Name: "{{name}}"
+      SkuServiceTypeId: "{{sku_service_type_id}}"
+      Value: "{{value}}"
+- key: delete_api_catalog_pvt_skuservicevalue_sku_service_value_id
+  name: Delete SKU Service Value
+  description: Deletes an existing SKU Service Value.
+  params:
+  - name: sku_service_value_id
+    type: integer
+    description: SKU Service Value unique identifier.
+  folder: Catalog API/SKU Service Value
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/skuservicevalue/{{sku_service_value_id}}
+- key: post_api_catalog_pvt_specification
+  name: Create Specification
+  description: "Creates a new Product or SKU Specification. ## Request body example ```json { \"FieldTypeId\": 1, \"CategoryId\": 4, \"FieldGroupId\": 20, \"Name\": \"Material\", \"Description\": \"Composition of the product.\", \"Position\": 1, \"IsFilter\": true, \"IsRequired\": true, \"IsOnProductDetails\": false, \"IsStockKeepingUnit\": false, \"IsActive\": true, \"IsTopMenuLinkActive\": false, \"IsSideMenuLinkActive\": true, \"DefaultValue\": \"Cotton\" } ``` ## Response body example ```json { \"Id\": 88, \"FieldTypeId\": 1, \"CategoryId\": 4,…"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: FieldGroupId, FieldTypeId, Name. Optional: CategoryId, DefaultValue, Description, IsActive, IsFilter, IsOnProductDetails, IsRequired, IsSideMenuLinkActive, IsStockKeepingUnit, IsTopMenuLinkActive, IsWizard, Position."
+  folder: Catalog API/Specification
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/specification
+    body: "{{body}}"
+- key: get_api_catalog_pvt_specification_nonstructured
+  name: Get Non Structured Specification by SKU ID
+  description: "Gets general information about unmapped Specifications of a Seller's SKU in a Marketplace by SKU ID. ## Response body example ```json [ { \"Id\": 1010, \"SkuId\": 310119072, \"SpecificationName\": \"size\", \"SpecificationValue\": \"Small\" } ] ```"
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU’s unique numerical identifier.
+  folder: Catalog API/Non Structured Specification
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/specification/nonstructured
+    query:
+      skuId: "{{sku_id}}"
+- key: delete_api_catalog_pvt_specification_nonstructured
+  name: Delete Non Structured Specification by SKU ID
+  description: Deletes unmapped Specifications of a Seller'S SKU in a Marketplace by SKU ID.
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU’s unique numerical identifier.
+  folder: Catalog API/Non Structured Specification
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/specification/nonstructured
+    query:
+      skuId: "{{sku_id}}"
+- key: get_api_catalog_pvt_specification_nonstructured_id
+  name: Get Non Structured Specification by ID
+  description: "Retrieves general information about unmapped Specifications of a Seller's SKU in a Marketplace. ## Response body example ```json { \"Id\": 1010, \"SkuId\": 310119072, \"SpecificationName\": \"size\", \"SpecificationValue\": \"Small\" } ```"
+  params:
+  - name: id
+    type: integer
+    description: Non Structured Specification’s unique numerical identifier.
+  folder: Catalog API/Non Structured Specification
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/specification/nonstructured/{{id}}
+- key: delete_api_catalog_pvt_specification_nonstructured_id
+  name: Delete Non Structured Specification
+  description: >-
+    Deletes unmapped Specifications of a Seller'S SKU in a Marketplace by its
+    unique ID.
+  params:
+  - name: id
+    type: integer
+    description: Non Structured Specification’s unique numerical identifier.
+  folder: Catalog API/Non Structured Specification
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/specification/nonstructured/{{id}}
+- key: get_api_catalog_pvt_specification_specification_id
+  name: Get Specification
+  description: "Retrieves information of a Product or SKU Specification. ## Response body example ```json { \"Id\": 88, \"FieldTypeId\": 1, \"CategoryId\": 4, \"FieldGroupId\": 20, \"Name\": \"Material\", \"Description\": \"Composition of the product.\", \"Position\": 1, \"IsFilter\": true, \"IsRequired\": true, \"IsOnProductDetails\": false, \"IsStockKeepingUnit\": false, \"IsWizard\": false, \"IsActive\": true, \"IsTopMenuLinkActive\": false, \"IsSideMenuLinkActive\": true, \"DefaultValue\": \"Cotton\" } ```"
+  params:
+  - name: specification_id
+    type: integer
+    description: Specification’s unique numerical identifier.
+  folder: Catalog API/Specification
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/specification/{{specification_id}}
+- key: put_api_catalog_pvt_specification_specification_id
+  name: Update Specification
+  description: "Updates a Product or SKU Specification. ## Request body example ```json { \"FieldTypeId\": 1, \"CategoryId\": 4, \"FieldGroupId\": 20, \"Name\": \"Material\", \"Description\": \"Composition of the product.\", \"Position\": 1, \"IsFilter\": true, \"IsRequired\": true, \"IsOnProductDetails\": false, \"IsStockKeepingUnit\": false, \"IsActive\": true, \"IsTopMenuLinkActive\": false, \"IsSideMenuLinkActive\": true, \"DefaultValue\": \"Leather\" } ``` ## Response body example ```json { \"Id\": 88, \"FieldTypeId\": 1, \"CategoryId\": 4, \"Fi…"
+  params:
+  - name: specification_id
+    type: integer
+    description: Specification’s unique numerical identifier.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: CategoryId, DefaultValue, Description, FieldGroupId, FieldTypeId, IsActive, IsFilter, IsOnProductDetails, IsRequired, IsSideMenuLinkActive, IsStockKeepingUnit, IsTopMenuLinkActive, IsWizard, Name, Position."
+  folder: Catalog API/Specification
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog/pvt/specification/{{specification_id}}
+    body: "{{body}}"
+- key: specification_group_insert2
+  name: Create Specification Group
+  description: "Create a specification group. >⚠️ It is also possible to create a Specification Group by using an alternative legacy route: `/api/catalog_system/pvt/specification/group`. ## Request body example ```json { \"CategoryId\": 1, \"Name\": \"Sizes\" } ``` ## Response body example ```json { \"Id\": 6, \"CategoryId\": 1, \"Name\": \"Sizes\", \"Position\": 3 } ```"
+  params:
+  - name: category_id
+    type: integer
+    description: Category ID.
+  - name: name
+    type: text
+    description: Specification Group Name.
+  folder: Catalog API/Specification Group
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/specificationgroup
+    body:
+      CategoryId: "{{category_id}}"
+      Name: "{{name}}"
+- key: put_api_catalog_pvt_specificationgroup_group_id
+  name: Update Specification Group
+  description: "Update a specification group. >⚠️ It is also possible to update a Specification Group by using an alternative legacy route: `/api/catalog_system/pvt/specification/group`. ## Request and response body example ```json { \"CategoryId\": 1, \"Id\": 17, \"Name\": \"NewGroupName\", \"Position\": 1 } ```"
+  params:
+  - name: group_id
+    type: integer
+    description: Group’s unique numerical identifier.
+  - name: category_id
+    type: integer
+    description: Category ID where the Specification Group is contained.
+  - name: id
+    type: integer
+    description: Specification Group ID.
+  - name: name
+    type: text
+    description: Specification Group Name.
+  - name: position
+    type: integer
+    description: Specification Group Position.
+  folder: Catalog API/Specification Group
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog/pvt/specificationgroup/{{group_id}}
+    body:
+      CategoryId: "{{category_id}}"
+      Id: "{{id}}"
+      Name: "{{name}}"
+      Position: "{{position}}"
+- key: post_api_catalog_pvt_specificationvalue
+  name: Create Specification Value
+  description: "Creates a new Specification Value for a Category. ## Request body example ```json { \"FieldId\": 193, \"Name\": \"Metal\", \"IsActive\": true, \"Position\": 1 } ``` ## Response body example ```json { \"FieldValueId\": 360, \"FieldId\": 193, \"Name\": \"Metal\", \"Text\": null, \"IsActive\": true, \"Position\": 1 } ```"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: FieldId, Name. Optional: IsActive, Position, Text."
+  folder: Catalog API/Specification Value
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/specificationvalue
+    body: "{{body}}"
+- key: get_api_catalog_pvt_specificationvalue_specification_value_id
+  name: Get Specification Value
+  description: "Retrieves general information about a Specification Value. ## Response body example ```json { \"FieldValueId\": 143, \"FieldId\": 34, \"Name\": \"Cotton\", \"Text\": \"Cotton fibers\", \"IsActive\": true, \"Position\": 100 } ```"
+  params:
+  - name: specification_value_id
+    type: integer
+    description: Specification Value’s unique numerical identifier.
+  folder: Catalog API/Specification Value
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/specificationvalue/{{specification_value_id}}
+- key: put_api_catalog_pvt_specificationvalue_specification_value_id
+  name: Update Specification Value
+  description: "Updates a new Specification Value for a Category. ## Request body example ```json { \"FieldId\": 193, \"Name\": \"Metal\", \"Text\": null, \"IsActive\": true, \"Position\": 1 } ``` ## Response body example ```json { \"FieldValueId\": 360, \"FieldId\": 193, \"Name\": \"Metal\", \"Text\": null, \"IsActive\": true, \"Position\": 1 } ```"
+  params:
+  - name: specification_value_id
+    type: integer
+    description: Specification Value’s unique numerical identifier.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: FieldId, Name. Optional: IsActive, Position, Text."
+  folder: Catalog API/Specification Value
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog/pvt/specificationvalue/{{specification_value_id}}
+    body: "{{body}}"
+- key: get_api_catalog_pvt_stockkeepingunit
+  name: Get SKU by RefId
+  description: "Retrieves information about a specific SKU by its `RefId`. ### Response body example ```json { \"Id\": 1, \"ProductId\": 1, \"IsActive\": true, \"Name\": \"Royal Canin Feline Urinary 500g\", \"RefId\": \"0001\", \"PackagedHeight\": 6.0000, \"PackagedLength\": 24.0000, \"PackagedWidth\": 14.0000, \"PackagedWeightKg\": 550.0000, \"Height\": null, \"Length\": null, \"Width\": null, \"WeightKg\": null, \"CubicWeight\": 1.0000, \"IsKit\": false, \"CreationDate\": \"2020-03-12T15:42:00\", \"RewardValue\": null, \"EstimatedDateArrival\": null…"
+  params:
+  - name: ref_id
+    type: text
+    description: SKU Reference ID.
+  folder: Catalog API/SKU
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/stockkeepingunit
+    query:
+      refId: "{{ref_id}}"
+- key: post_api_catalog_pvt_stockkeepingunit
+  name: Create SKU
+  description: "Creates a new SKU. If there is a need to create a new SKU with a specific custom ID, specify the `Id` (integer) in the request. Otherwise, VTEX will generate the ID automatically. ### Request body example (custom ID) ```json { \"Id\": 1, \"ProductId\": 310117069, \"IsActive\": true, \"ActivateIfPossible\": true, \"Name\": \"sku test\", \"RefId\": \"125478\", \"Ean\": \"8949461894984\", \"PackagedHeight\": 10, \"PackagedLength\": 10, \"PackagedWidth\": 10, \"PackagedWeightKg\": 10, \"Height\": null, \"Length\": null, \"Width\":…"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: Name, PackagedHeight, PackagedLength, PackagedWeightKg, PackagedWidth, ProductId. Optional: ActivateIfPossible, CommercialConditionId, CreationDate, CubicWeight, Ean, EstimatedDateArrival, Height, Id, IsActive, IsKit, KitItensSellApart, Length, ManufacturerCode, MeasurementUnit, ModalType, RefId, RewardValue, UnitMultiplier, Videos, WeightKg, Width."
+  folder: Catalog API/SKU
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/stockkeepingunit
+    body: "{{body}}"
+- key: put_api_catalog_pvt_stockkeepingunit_copy_sku_idfrom_sku_idto_fi
+  name: Copy Files from an SKU to another SKU
+  description: "Copy all existing files from an SKU to another SKU. ## Response body example ```json [ { \"Id\": 1964, \"ArchiveId\": 155404, \"SkuId\": 1, \"IsMain\": true, \"Label\": \"\" }, { \"Id\": 1965, \"ArchiveId\": 155429, \"SkuId\": 1, \"IsMain\": false, \"Label\": \"\" } ] ```"
+  params:
+  - name: sku_idfrom
+    type: integer
+    description: __Origin__ SKU’s unique numerical identifier.
+  - name: sku_idto
+    type: integer
+    description: __Target__ SKU’s unique numerical identifier.
+  folder: Catalog API/SKU File
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog/pvt/stockkeepingunit/copy/{{sku_idfrom}}/{{sku_idto}}/file/
+- key: delete_api_catalog_pvt_stockkeepingunit_disassociate_sku_id_file
+  name: Disassociate SKU File
+  description: Disassociates an SKU File from an SKU.
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU’s unique numerical identifier.
+  - name: sku_file_id
+    type: integer
+    description: >-
+      ID of the association of the SKU and the image, which can be obtained by
+      placing a request to the [Get SKU
+      File](https://developers.vtex.com/vtex-rest-api/reference/catalog-api-get-sku-file) endpoint and copying the `Id` field.
+  folder: Catalog API/SKU File
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/stockkeepingunit/disassociate/{{sku_id}}/file/{{sku_file_id}}
+- key: sku
+  name: Get SKU
+  description: "Retrieves a specific SKU by its ID. ### Response body example ```json { \"Id\": 1, \"ProductId\": 1, \"IsActive\": true, \"ActivateIfPossible\": true, \"Name\": \"Ração Royal Canin Feline Urinary 500g\", \"RefId\": \"0001\", \"PackagedHeight\": 6.5000, \"PackagedLength\": 24.0000, \"PackagedWidth\": 14.0000, \"PackagedWeightKg\": 550.0000, \"Height\": 2.2000, \"Length\": 4.4000, \"Width\": 3.3000, \"WeightKg\": 1.1000, \"CubicWeight\": 0.4550, \"IsKit\": false, \"CreationDate\": \"2021-06-08T15:25:00\", \"RewardValue\": null, \"Estimate…"
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU unique identifier number.
+  folder: Catalog API/SKU
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/stockkeepingunit/{{sku_id}}
+- key: put_api_catalog_pvt_stockkeepingunit_sku_id
+  name: Update SKU
+  description: "Updates an existing SKU. ### Request body example ```json { \"Id\": 310118448, \"ProductId\": 310117069, \"IsActive\": true, \"ActivateIfPossible\": true, \"Name\": \"sku test\", \"RefId\": \"125478\", \"PackagedHeight\": 10, \"PackagedLength\": 10, \"PackagedWidth\": 10, \"PackagedWeightKg\": 10, \"Height\": null, \"Length\": null, \"Width\": null, \"WeightKg\": null, \"CubicWeight\": 0.1667, \"IsKit\": false, \"CreationDate\": null, \"RewardValue\": null, \"EstimatedDateArrival\": null, \"ManufacturerCode\": \"123\", \"CommercialCondition…"
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU’s unique numerical identifier.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: Name, PackagedHeight, PackagedLength, PackagedWeightKg, PackagedWidth, ProductId. Optional: ActivateIfPossible, CommercialConditionId, CreationDate, CubicWeight, EstimatedDateArrival, Height, IsActive, IsKit, KitItensSellApart, Length, ManufacturerCode, MeasurementUnit, ModalType, RefId, RewardValue, UnitMultiplier, Videos, WeightKg, Width."
+  folder: Catalog API/SKU
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog/pvt/stockkeepingunit/{{sku_id}}
+    body: "{{body}}"
+- key: get_api_catalog_pvt_stockkeepingunit_sku_id_attachment
+  name: Get SKU Attachments by SKU ID
+  description: "Retrieves existing SKU Attachments by SKU ID. ## Response body example ```json [ { \"Id\": 97, \"AttachmentId\": 1, \"SkuId\": 1 } ] ```"
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU unique identifier.
+  folder: Catalog API/SKU Attachment
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/stockkeepingunit/{{sku_id}}/attachment
+- key: get_skucomplementby_skuid
+  name: Get SKU Complement by SKU ID
+  description: "Retrieves an existing SKU Complement by its SKU ID. ## Response body example ```json [ { \"Id\": 61, \"SkuId\": 7, \"ParentSkuId\": 1, \"ComplementTypeId\": 1 } ] ```"
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU’s unique numerical identifier.
+  folder: Catalog API/SKU Complement
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/stockkeepingunit/{{sku_id}}/complement
+- key: get_skucomplementsby_complement_type_id
+  name: Get SKU Complements by Complement Type ID
+  description: "Retrieves all the existing SKU Complements with the same Complement Type ID of a specific SKU. ## Response body example ```json [ { \"Id\": 61, \"SkuId\": 7, \"ParentSkuId\": 1, \"ComplementTypeId\": 1 } ] ```"
+  params:
+  - name: sku_id
+    type: integer
+    description: ID of the SKU which will be inserted as a Complement in the Parent SKU.
+  - name: complement_type_id
+    type: integer
+    description: "Complement Type ID. This represents the type of the complement. The possible values are: `1` for Accessory; `2` for Suggestion; `3` for Similar Product; `5` for Show Together."
+  folder: Catalog API/SKU Complement
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/stockkeepingunit/{{sku_id}}/complement/{{complement_type_id}}
+- key: get_api_catalog_pvt_stockkeepingunit_sku_id_ean
+  name: Get EAN by SKU ID
+  description: "Retrieves the EAN of the SKU. ## Response body example ```json [ \"1234567890123\" ] ```"
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU’s unique numerical identifier.
+  folder: Catalog API/SKU EAN
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/stockkeepingunit/{{sku_id}}/ean
+- key: delete_api_catalog_pvt_stockkeepingunit_sku_id_ean
+  name: Delete all SKU EAN values
+  description: Deletes all EAN values of an SKU.
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU’s unique numerical identifier.
+  folder: Catalog API/SKU EAN
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/stockkeepingunit/{{sku_id}}/ean
+- key: post_api_catalog_pvt_stockkeepingunit_sku_id_ean_ean
+  name: Create SKU EAN
+  description: Creates or updates the EAN value of an SKU.
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU’s unique numerical identifier.
+  - name: ean
+    type: text
+    description: EAN.
+  folder: Catalog API/SKU EAN
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/stockkeepingunit/{{sku_id}}/ean/{{ean}}
+- key: delete_api_catalog_pvt_stockkeepingunit_sku_id_ean_ean
+  name: Delete SKU EAN
+  description: Deletes the EAN value of an SKU.
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU’s unique numerical identifier.
+  - name: ean
+    type: text
+    description: EAN number.
+  folder: Catalog API/SKU EAN
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/stockkeepingunit/{{sku_id}}/ean/{{ean}}
+- key: get_api_catalog_pvt_stockkeepingunit_sku_id_file
+  name: Get SKU Files
+  description: "Gets general information about all Files in the SKU. ## Response body example ```json [ { \"Id\": 549, \"ArchiveId\": 155485, \"SkuId\": 310118490, \"Name\": \"chimera-cat-quimera-5\", \"IsMain\": true, \"Label\": \"miau\" }, { \"Id\": 550, \"ArchiveId\": 155486, \"SkuId\": 310118490, \"Name\": \"Gato-siames\", \"IsMain\": false, \"Label\": \"Gato siames\" }, { \"Id\": 555, \"ArchiveId\": 155491, \"SkuId\": 310118490, \"Name\": \"Cat-Sleeping-Pics\", \"IsMain\": false, \"Label\": null } ] ```"
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU’s unique numerical identifier.
+  folder: Catalog API/SKU File
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/stockkeepingunit/{{sku_id}}/file
+- key: post_api_catalog_pvt_stockkeepingunit_sku_id_file
+  name: Create SKU File
+  description: "Creates a new Image for an SKU based on its URL or on a form-data request body. ## Request body example ```json { \"IsMain\": true, \"Label\": \"\", \"Name\": \"Royal-Canin-Feline-Urinary-SO\", \"Text\": null, \"Url\": \"https://1.bp.blogspot.com/_SLQk9aAv9-o/S7NNbJPv7NI/AAAAAAAAAN8/V1LcO0ViDc4/s1600/waterbottle.jpg\" } ``` ## Response body example ```json { \"Id\": 503, \"ArchiveId\": 155491, \"SkuId\": 1, \"Name\": \"Royal-Canin-Feline-Urinary-SO\", \"IsMain\": true, \"Label\": \"\" } ```"
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU’s unique numerical identifier.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: Name, Url. Optional: IsMain, Label, Text."
+  folder: Catalog API/SKU File
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/stockkeepingunit/{{sku_id}}/file
+    body: "{{body}}"
+- key: delete_api_catalog_pvt_stockkeepingunit_sku_id_file
+  name: Delete All SKU Files
+  description: Deletes all SKU Image Files.
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU’s unique numerical identifier.
+  folder: Catalog API/SKU File
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/stockkeepingunit/{{sku_id}}/file
+- key: put_api_catalog_pvt_stockkeepingunit_sku_id_file_sku_file_id
+  name: Update SKU File
+  description: "Updates a new Image on an SKU based on its URL or on a form-data request body. ## Request body example ```json { \"IsMain\": true, \"Label\": null, \"Name\": \"toilet-paper\", \"Text\": null, \"Url\": \"https://images-na.ssl-images-amazon.com/images/I/81DLLXaGI7L._SL1500_.jpg\" } ``` ## Response body example ```json { \"Id\": 508, \"ArchiveId\": 155491, \"SkuId\": 7, \"IsMain\": true, \"Label\": null } ```"
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU’s unique numerical identifier.
+  - name: sku_file_id
+    type: integer
+    description: >-
+      ID of the association of the SKU and the image, which can be obtained by
+      placing a request to the [Get SKU
+      File](https://developers.vtex.com/vtex-rest-api/reference/catalog-api-get-sku-file) endpoint and copying the `Id` field.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: Name, Url. Optional: IsMain, Label, Text."
+  folder: Catalog API/SKU File
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog/pvt/stockkeepingunit/{{sku_id}}/file/{{sku_file_id}}
+    body: "{{body}}"
+- key: delete_api_catalog_pvt_stockkeepingunit_sku_id_file_sku_file_id
+  name: Delete SKU Image File
+  description: Deletes a specific SKU Image File.
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU’s unique numerical identifier.
+  - name: sku_file_id
+    type: integer
+    description: >-
+      ID of the association of the SKU and the image, which can be obtained by
+      placing a request to the [Get SKU
+      File](https://developers.vtex.com/vtex-rest-api/reference/catalog-api-get-sku-file) endpoint and copying the `Id` field.
+  folder: Catalog API/SKU File
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/stockkeepingunit/{{sku_id}}/file/{{sku_file_id}}
+- key: get_api_catalog_pvt_stockkeepingunit_sku_id_specification
+  name: Get SKU Specifications
+  description: "Retrieves information about an SKU's Specifications. ## Response body example ```json [ { \"Id\": 427, \"SkuId\": 7, \"FieldId\": 32, \"FieldValueId\": 131, \"Text\": \"500g\" }, { \"Id\": 428, \"SkuId\": 7, \"FieldId\": 40, \"FieldValueId\": 133, \"Text\": \"A\" } ] ```"
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU’s unique numerical identifier.
+  folder: Catalog API/SKU Specification
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/stockkeepingunit/{{sku_id}}/specification
+- key: post_api_catalog_pvt_stockkeepingunit_sku_id_specification
+  name: Associate SKU Specification
+  description: "Associates a previously created Specification to an SKU. ## Request body example ```json { \"FieldId\": 65, \"FieldValueId\": 138 } ``` ## Response body example ```json { \"Id\": 730, \"SkuId\": 31, \"FieldId\": 65, \"FieldValueId\": 138, \"Text\": \"Size\" } ```"
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU’s unique numerical identifier.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: FieldId. Optional: FieldValueId."
+  folder: Catalog API/SKU Specification
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/stockkeepingunit/{{sku_id}}/specification
+    body: "{{body}}"
+- key: put_api_catalog_pvt_stockkeepingunit_sku_id_specification
+  name: Update SKU Specification
+  description: "Updates an existing Specification on an existing SKU. This endpoint only updates the `FieldValueId`. ## Request body example ```json { \"Id\": 65, \"SkuId\": 21, \"FieldId\": 32, \"FieldValueId\": 131, \"Text\": \"Red\" } ``` ## Response body example ```json { \"Id\": 65, \"SkuId\": 21, \"FieldId\": 32, \"FieldValueId\": 131, \"Text\": \"Red\" } ```"
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU’s unique numerical identifier.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: FieldId, FieldValueId, Id. Optional: SkuId, Text."
+  folder: Catalog API/SKU Specification
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog/pvt/stockkeepingunit/{{sku_id}}/specification
+    body: "{{body}}"
+- key: delete_api_catalog_pvt_stockkeepingunit_sku_id_specification
+  name: Delete all SKU Specifications
+  description: Deletes all SKU Specifications.
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU’s unique numerical identifier.
+  folder: Catalog API/SKU Specification
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/stockkeepingunit/{{sku_id}}/specification
+- key: delete_api_catalog_pvt_stockkeepingunit_sku_id_specification_spe
+  name: Delete SKU Specification
+  description: Deletes a specific SKU Specification.
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU’s unique numerical identifier.
+  - name: specification_id
+    type: integer
+    description: Specification’s unique numerical identifier.
+  folder: Catalog API/SKU Specification
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/stockkeepingunit/{{sku_id}}/specification/{{specification_id}}
+- key: put_api_catalog_pvt_stockkeepingunit_sku_id_specificationvalue
+  name: Associate SKU specification using specification name and group name
+  description: "Associates a specification to an SKU using specification name and group name. Automatically creates the informed group, specification and values if they had not been created before. ## Request body example ```json { \"FieldName\": \"Size\", \"GroupName\": \"Sizes\", \"RootLevelSpecification\": false, \"FieldValues\": [ \"M\" ] } ``` ## Response body example ```json [ { \"Id\": 419, \"SkuId\": 5, \"FieldId\": 22, \"FieldValueId\": 62, \"Text\": \"M\" } ] ```"
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU’s unique numerical identifier.
+  - name: field_name
+    type: text
+    description: Specification name.
+  - name: field_values
+    type: json
+    description: Array of specification values. SKU Specifications must contain only one value.
+  - name: group_name
+    type: text
+    description: Group name.
+  - name: root_level_specification
+    type: json
+    description: Root level specification.
+  folder: Catalog API/SKU Specification
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog/pvt/stockkeepingunit/{{sku_id}}/specificationvalue
+    body:
+      FieldName: "{{field_name}}"
+      FieldValues: "{{field_values}}"
+      GroupName: "{{group_name}}"
+      RootLevelSpecification: "{{root_level_specification}}"
+- key: get_api_catalog_pvt_stockkeepingunitkit
+  name: Get SKU Kit by SKU ID or Parent SKU ID
+  description: "Retrieves general information about the components of an SKU Kit by SKU ID or Parent SKU ID. ## Response body example ```json { \"Id\": 7, \"StockKeepingUnitParent\": 7, \"StockKeepingUnitId\": 1, \"Quantity\": 1, \"UnitPrice\": 50.0000 } ```"
+  params:
+  - name: sku_id
+    type: integer
+    optional: true
+    description: SKU’s unique numerical identifier.
+  - name: parent_sku_id
+    type: integer
+    optional: true
+    description: Parent SKU’s unique numerical identifier.
+  folder: Catalog API/SKU Kit
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/stockkeepingunitkit
+    query:
+      parentSkuId: "{{parent_sku_id}}"
+      skuId: "{{sku_id}}"
+- key: post_api_catalog_pvt_stockkeepingunitkit
+  name: Create SKU Kit
+  description: "Adds a component to a specific Kit. ## Request body example ```json { \"StockKeepingUnitParent\": 7, \"StockKeepingUnitId\": 1, \"Quantity\": 1, \"UnitPrice\": 50.0000 } ``` ## Response body example ```json { \"Id\": 7, \"StockKeepingUnitParent\": 7, \"StockKeepingUnitId\": 1, \"Quantity\": 1, \"UnitPrice\": 50.0000 } ```"
+  params:
+  - name: quantity
+    type: integer
+    description: Component quantity.
+  - name: stock_keeping_unit_id
+    type: integer
+    description: Component SKU ID.
+  - name: stock_keeping_unit_parent
+    type: integer
+    description: SKU ID of the SKU Kit.
+  - name: unit_price
+    type: number
+    description: Component price per unit.
+  folder: Catalog API/SKU Kit
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/stockkeepingunitkit
+    body:
+      Quantity: "{{quantity}}"
+      StockKeepingUnitId: "{{stock_keeping_unit_id}}"
+      StockKeepingUnitParent: "{{stock_keeping_unit_parent}}"
+      UnitPrice: "{{unit_price}}"
+- key: delete_api_catalog_pvt_stockkeepingunitkit
+  name: Delete SKU Kit by SKU ID or Parent SKU ID
+  description: >-
+    Deletes all Kit’s components based on the Parent SKU ID or deletes a specific
+    Kit’s component based on the SKU ID.
+  params:
+  - name: sku_id
+    type: integer
+    optional: true
+    description: SKU’s unique numerical identifier.
+  - name: parent_sku_id
+    type: integer
+    optional: true
+    description: Parent SKU’s unique numerical identifier.
+  folder: Catalog API/SKU Kit
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/stockkeepingunitkit
+    query:
+      parentSkuId: "{{parent_sku_id}}"
+      skuId: "{{sku_id}}"
+- key: get_api_catalog_pvt_stockkeepingunitkit_kit_id
+  name: Get SKU Kit
+  description: Retrieves general information about a component of a Kit.
+  params:
+  - name: kit_id
+    type: integer
+    description: Kit’s unique numerical identifier
+  folder: Catalog API/SKU Kit
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/stockkeepingunitkit/{{kit_id}}
+- key: delete_api_catalog_pvt_stockkeepingunitkit_kit_id
+  name: Delete SKU Kit by KitId
+  description: Deletes a specific Kit’s component based on its Kit ID.
+  params:
+  - name: kit_id
+    type: integer
+    description: Kit’s unique numerical identifier.
+  folder: Catalog API/SKU Kit
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/stockkeepingunitkit/{{kit_id}}
+- key: post_api_catalog_pvt_subcollection
+  name: Create Subcollection
+  description: ">⚠️ There are two ways to configure collections, through Legacy CMS Portal or using the Beta Collection module. This endpoint is compatible with [collections configured through the Legacy CMS Portal](https://help.vtex.com/en/tutorial/adding-collections-cms--2YBy6P6X0NFRpkD2ZBxF6L)."
+  params:
+  - name: collection_id
+    type: integer
+    description: SubCollection ID.
+  - name: name
+    type: text
+    description: SubCollection Name.
+  - name: pre_sale
+    type: json
+    description: Defines PreSale date.
+  - name: release
+    type: json
+    description: Defines Release date.
+  - name: type
+    type: text
+    description: >-
+      Either `“Exclusive”` (all the products contained in it will not be used) or
+      `“Inclusive”` (all the products contained in it will be used).
+  folder: Catalog API/Legacy Subcollection
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/subcollection
+    body:
+      CollectionId: "{{collection_id}}"
+      Name: "{{name}}"
+      PreSale: "{{pre_sale}}"
+      Release: "{{release}}"
+      Type: "{{type}}"
+- key: get_api_catalog_pvt_subcollection_sub_collection_id
+  name: Get Subcollection
+  description: ">⚠️ There are two ways to configure collections, through Legacy CMS Portal or using the Beta Collection module. This endpoint is compatible with [collections configured through the Legacy CMS Portal](https://help.vtex.com/en/tutorial/adding-collections-cms--2YBy6P6X0NFRpkD2ZBxF6L)."
+  params:
+  - name: sub_collection_id
+    type: integer
+    description: >-
+      Subcollection’s unique numerical identifier, which can be obtained by placing a
+      request to [Get Subcollection by Collection
+      ID](https://developers.vtex.com/vtex-rest-api/reference/catalog-api-get-subcollection-collectionid).
+  folder: Catalog API/Legacy Subcollection
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog/pvt/subcollection/{{sub_collection_id}}
+- key: put_api_catalog_pvt_subcollection_sub_collection_id
+  name: Update Subcollection
+  description: ">⚠️ There are two ways to configure collections, through Legacy CMS Portal or using the Beta Collection module. This endpoint is compatible with [collections configured through the Legacy CMS Portal](https://help.vtex.com/en/tutorial/adding-collections-cms--2YBy6P6X0NFRpkD2ZBxF6L)."
+  params:
+  - name: sub_collection_id
+    type: integer
+    description: >-
+      Subcollection’s unique numerical identifier, which can be obtained by placing a
+      request to [Get Subcollection by Collection
+      ID](https://developers.vtex.com/vtex-rest-api/reference/catalog-api-get-subcollection-collectionid).
+  - name: collection_id
+    type: integer
+    description: Collection ID.
+  - name: name
+    type: text
+    description: Subcollection Name.
+  - name: pre_sale
+    type: json
+    description: Defines PreSale date.
+  - name: release
+    type: json
+    description: Defines Release date.
+  - name: type
+    type: text
+    description: >-
+      Either `“Exclusive”` (all the products contained in it will not be used) or
+      `“Inclusive”` (all the products contained in it will be used).
+  folder: Catalog API/Legacy Subcollection
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog/pvt/subcollection/{{sub_collection_id}}
+    body:
+      CollectionId: "{{collection_id}}"
+      Name: "{{name}}"
+      PreSale: "{{pre_sale}}"
+      Release: "{{release}}"
+      Type: "{{type}}"
+- key: delete_api_catalog_pvt_subcollection_sub_collection_id
+  name: Delete Subcollection
+  description: ">⚠️ There are two ways to configure collections, through Legacy CMS Portal or using the Beta Collection module. This endpoint is compatible with [collections configured through the Legacy CMS Portal](https://help.vtex.com/en/tutorial/adding-collections-cms--2YBy6P6X0NFRpkD2ZBxF6L)."
+  params:
+  - name: sub_collection_id
+    type: integer
+    description: >-
+      Subcollection’s unique numerical identifier, which can be obtained by placing a
+      request to [Get Subcollection by Collection
+      ID](https://developers.vtex.com/vtex-rest-api/reference/catalog-api-get-subcollection-collectionid).
+  folder: Catalog API/Legacy Subcollection
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/subcollection/{{sub_collection_id}}
+- key: post_api_catalog_pvt_subcollection_sub_collection_id_brand
+  name: Associate Brand to Subcollection
+  description: ">⚠️ There are two ways to configure collections, through Legacy CMS Portal or using the Beta Collection module. This endpoint is compatible with [collections configured through the Legacy CMS Portal](https://help.vtex.com/en/tutorial/adding-collections-cms--2YBy6P6X0NFRpkD2ZBxF6L)."
+  params:
+  - name: sub_collection_id
+    type: integer
+    description: >-
+      Subcollection’s unique numerical identifier, which can be obtained by placing a
+      request to [Get Subcollection by Collection
+      ID](https://developers.vtex.com/vtex-rest-api/reference/catalog-api-get-subcollection-collectionid).
+  - name: brand_id
+    type: integer
+    description: Unique identifier of a Brand.
+  folder: Catalog API/Legacy Subcollection
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/subcollection/{{sub_collection_id}}/brand
+    body:
+      BrandId: "{{brand_id}}"
+- key: delete_api_catalog_pvt_subcollection_sub_collection_id_brand_bra
+  name: Delete Brand from Subcollection
+  description: ">⚠️ There are two ways to configure collections, through Legacy CMS Portal or using the Beta Collection module. This endpoint is compatible with [collections configured through the Legacy CMS Portal](https://help.vtex.com/en/tutorial/adding-collections-cms--2YBy6P6X0NFRpkD2ZBxF6L)."
+  params:
+  - name: sub_collection_id
+    type: integer
+    description: >-
+      Subcollection’s unique numerical identifier, which can be obtained by placing a
+      request to [Get Subcollection by Collection
+      ID](https://developers.vtex.com/vtex-rest-api/reference/catalog-api-get-subcollection-collectionid).
+  - name: brand_id
+    type: integer
+    description: Brand’s unique numerical identifier.
+  folder: Catalog API/Legacy Subcollection
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/subcollection/{{sub_collection_id}}/brand/{{brand_id}}
+- key: delete_api_catalog_pvt_subcollection_sub_collection_id_brand_cat
+  name: Delete Category from Subcollection
+  description: ">⚠️ There are two ways to configure collections, through Legacy CMS Portal or using the Beta Collection module. This endpoint is compatible with [collections configured through the Legacy CMS Portal](https://help.vtex.com/en/tutorial/adding-collections-cms--2YBy6P6X0NFRpkD2ZBxF6L)."
+  params:
+  - name: sub_collection_id
+    type: integer
+    description: >-
+      Subcollection’s unique numerical identifier, which can be obtained by placing a
+      request to [Get Subcollection by Collection
+      ID](https://developers.vtex.com/vtex-rest-api/reference/catalog-api-get-subcollection-collectionid).
+  - name: category_id
+    type: integer
+    description: Category’s unique numerical identifier.
+  folder: Catalog API/Legacy Subcollection
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/subcollection/{{sub_collection_id}}/brand/{{category_id}}
+- key: post_api_catalog_pvt_subcollection_sub_collection_id_category
+  name: Associate Category to Subcollection
+  description: ">⚠️ There are two ways to configure collections, through Legacy CMS Portal or using the Beta Collection module. This endpoint is compatible with [collections configured through the Legacy CMS Portal](https://help.vtex.com/en/tutorial/adding-collections-cms--2YBy6P6X0NFRpkD2ZBxF6L)."
+  params:
+  - name: sub_collection_id
+    type: integer
+    description: >-
+      Subcollection’s unique numerical identifier, which can be obtained by placing a
+      request to [Get Subcollection by Collection
+      ID](https://developers.vtex.com/vtex-rest-api/reference/catalog-api-get-subcollection-collectionid).
+  - name: category_id
+    type: integer
+    description: Unique identifier of a Category.
+  folder: Catalog API/Legacy Subcollection
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/subcollection/{{sub_collection_id}}/category
+    body:
+      CategoryId: "{{category_id}}"
+- key: post_api_catalog_pvt_subcollection_sub_collection_id_stockkeepin
+  name: Add SKU to Subcollection
+  description: ">⚠️ There are two ways to configure collections, through Legacy CMS Portal or using the Beta Collection module. This endpoint is compatible with [collections configured through the Legacy CMS Portal](https://help.vtex.com/en/tutorial/adding-collections-cms--2YBy6P6X0NFRpkD2ZBxF6L)."
+  params:
+  - name: sub_collection_id
+    type: integer
+    description: >-
+      Subcollection’s unique numerical identifier, which can be obtained by placing a
+      request to [Get Subcollection by Collection
+      ID](https://developers.vtex.com/vtex-rest-api/reference/catalog-api-get-subcollection-collectionid).
+  - name: sku_id
+    type: integer
+    description: Unique identifier of an SKU.
+  folder: Catalog API/Legacy Subcollection
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/subcollection/{{sub_collection_id}}/stockkeepingunit
+    body:
+      SkuId: "{{sku_id}}"
+- key: delete_api_catalog_pvt_subcollection_sub_collection_id_stockkeep
+  name: Delete SKU from Subcollection
+  description: ">⚠️ There are two ways to configure collections, through Legacy CMS Portal or using the Beta Collection module. This endpoint is compatible with [collections configured through the Legacy CMS Portal](https://help.vtex.com/en/tutorial/adding-collections-cms--2YBy6P6X0NFRpkD2ZBxF6L)."
+  params:
+  - name: sub_collection_id
+    type: integer
+    description: >-
+      Subcollection’s unique numerical identifier, which can be obtained by placing a
+      request to [Get Subcollection by Collection
+      ID](https://developers.vtex.com/vtex-rest-api/reference/catalog-api-get-subcollection-collectionid).
+  - name: sku_id
+    type: integer
+    description: SKU’s unique numerical identifier.
+  folder: Catalog API/Legacy Subcollection
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/subcollection/{{sub_collection_id}}/stockkeepingunit/{{sku_id}}
+- key: post_api_catalog_pvt_supplier
+  name: Create Supplier
+  description: "Creates a new Supplier. ## Request body example ```json { \"Name\": \"Supplier\", \"CorporateName\": \"TopStore\", \"StateInscription\": \"\", \"Cnpj\": \"33304981001272\", \"Phone\": \"3333333333\", \"CellPhone\": \"4444444444\", \"CorportePhone\": \"5555555555\", \"Email\": \"email@email.com\", \"IsActive\": true } ``` ## Response body example ```json { \"Id\": 1, \"Name\": \"Supplier\", \"CorporateName\": \"TopStore\", \"StateInscription\": \"\", \"Cnpj\": \"33304981001272\", \"Phone\": \"3333333333\", \"CellPhone\": \"4444444444\", \"CorportePhone\":…"
+  params:
+  - name: cell_phone
+    type: text
+    description: Supplier Cellphone.
+  - name: cnpj
+    type: text
+    description: Corporate legal ID.
+  - name: corporate_name
+    type: text
+    description: Supplier Corporate Name.
+  - name: corporte_phone
+    type: text
+    description: Supplier Corporate Phone.
+  - name: email
+    type: text
+    description: Supplier email.
+  - name: is_active
+    type: json
+    description: Defines if the Supplier is active (`true`) or not (`false`).
+  - name: name
+    type: text
+    description: Supplier Name.
+  - name: phone
+    type: text
+    description: Supplier Phone.
+  - name: state_inscription
+    type: text
+    description: State Inscription.
+  folder: Catalog API/Supplier
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog/pvt/supplier
+    body:
+      CellPhone: "{{cell_phone}}"
+      Cnpj: "{{cnpj}}"
+      CorporateName: "{{corporate_name}}"
+      CorportePhone: "{{corporte_phone}}"
+      Email: "{{email}}"
+      IsActive: "{{is_active}}"
+      Name: "{{name}}"
+      Phone: "{{phone}}"
+      StateInscription: "{{state_inscription}}"
+- key: put_api_catalog_pvt_supplier_supplier_id
+  name: Update Supplier
+  description: "Updates general information of an existing Supplier. ## Request body example ```json { \"Name\": \"Supplier\", \"CorporateName\": \"TopStore\", \"StateInscription\": \"\", \"Cnpj\": \"33304981001272\", \"Phone\": \"3333333333\", \"CellPhone\": \"4444444444\", \"CorportePhone\": \"5555555555\", \"Email\": \"email@email.com\", \"IsActive\": true } ``` ## Response body example ```json { \"Id\": 1, \"Name\": \"Supplier\", \"CorporateName\": \"TopStore\", \"StateInscription\": \"\", \"Cnpj\": \"33304981001272\", \"Phone\": \"3333333333\", \"CellPhone\": \"4…"
+  params:
+  - name: supplier_id
+    type: integer
+    description: Supplier's unique numerical identifier.
+  - name: cell_phone
+    type: text
+    description: Supplier Cellphone.
+  - name: cnpj
+    type: text
+    description: Corporate legal ID.
+  - name: corporate_name
+    type: text
+    description: Supplier Corporate Name.
+  - name: corporte_phone
+    type: text
+    description: Supplier Corporate Phone.
+  - name: email
+    type: text
+    description: Supplier email.
+  - name: is_active
+    type: json
+    description: Defines if the Supplier is active (`true`) or not (`false`).
+  - name: name
+    type: text
+    description: Supplier Name.
+  - name: phone
+    type: text
+    description: Supplier Phone.
+  - name: state_inscription
+    type: text
+    description: State Inscription.
+  folder: Catalog API/Supplier
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog/pvt/supplier/{{supplier_id}}
+    body:
+      CellPhone: "{{cell_phone}}"
+      Cnpj: "{{cnpj}}"
+      CorporateName: "{{corporate_name}}"
+      CorportePhone: "{{corporte_phone}}"
+      Email: "{{email}}"
+      IsActive: "{{is_active}}"
+      Name: "{{name}}"
+      Phone: "{{phone}}"
+      StateInscription: "{{state_inscription}}"
+- key: delete_api_catalog_pvt_supplier_supplier_id
+  name: Delete Supplier
+  description: Deletes an existing Supplier.
+  params:
+  - name: supplier_id
+    type: integer
+    description: Supplier's unique numerical identifier.
+  folder: Catalog API/Supplier
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /api/catalog/pvt/supplier/{{supplier_id}}
+- key: category_tree
+  name: Get Category Tree
+  description: "Retrieves the Category Tree of your store. Get all the category levels registered in the Catalog or define the level up to which you want to get. > 📘 Onboarding guide > > Check the new [Catalog onboarding guide](https://developers.vtex.com/vtex-rest-api/docs/catalog-overview). We created this guide to improve the onboarding experience for developers at VTEX. It assembles all documentation on our Developer Portal about Catalog and is organized by focusing on the developer's journey. ## Response…"
+  params:
+  - name: category_levels
+    type: text
+    description: Value of the category level you need to retrieve.
+  folder: Catalog API/Category
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pub/category/tree/{{category_levels}}
+- key: product_variations
+  name: Get Product's SKUs by Product ID
+  description: "Retrieves data about the product and all SKUs related to it by the product's ID. ## Response body example ```json { \"productId\": 9, \"name\": \"Camisa Masculina\", \"salesChannel\": \"2\", \"available\": true, \"displayMode\": \"lista\", \"dimensions\": [ \"Cores\", \"Tamanho\", \"País de origem\", \"Gênero\" ], \"dimensionsInputType\": { \"Cores\": \"Combo\", \"Tamanho\": \"Combo\", \"País de origem\": \"Combo\", \"Gênero\": \"Combo\" }, \"dimensionsMap\": { \"Cores\": [ \"Amarelo\", \"Azul\", \"Vermelho\" ], \"Tamanho\": [ \"P\", \"M\", \"G\" ], \"País…"
+  params:
+  - name: product_id
+    type: integer
+    description: Product’s unique numerical identifier.
+  folder: Catalog API/Product
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pub/products/variations/{{product_id}}
+- key: sales_channelby_id
+  name: Get Sales Channel by ID
+  description: "Retrieves a specific sales channel by its ID. ## Response body example ```json { \"Id\": 1, \"Name\": \"Loja Principal\", \"IsActive\": true, \"ProductClusterId\": null, \"CountryCode\": \"BRA\", \"CultureInfo\": \"pt-BR\", \"TimeZone\": \"E. South America Standard Time\", \"CurrencyCode\": \"BRL\", \"CurrencySymbol\": \"R$\", \"CurrencyLocale\": 1046, \"CurrencyFormatInfo\": { \"CurrencyDecimalDigits\": 1, \"CurrencyDecimalSeparator\": \",\", \"CurrencyGroupSeparator\": \".\", \"CurrencyGroupSize\": 3, \"StartsWithCurrencySymbol\": true },…"
+  params:
+  - name: sales_channel_id
+    type: text
+  folder: Catalog API/Sales Channel
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pub/saleschannel/{{sales_channel_id}}
+- key: sku_idlistby_ref_idlist
+  name: Retrieve SKU ID list by Reference ID list
+  description: "Receives a list of Reference IDs and returns a list with the corresponding SKU IDs. >⚠️ The list of Reference IDs in the request body cannot have repeated Reference IDs, or the API will return an error 500. ## Request body example ```json [ \"123\", \"D25133K-B2\", \"14-556\", \"DCF880L2-BR\" ] ``` ### Response body example ```json { \"123\": \"435\", \"D25133K-B2\": \"4351\", \"14-556\": \"3155\", \"DCF880L2-BR\": \"4500\" } ```"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Catalog API/SKU
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog_system/pub/sku/stockkeepingunitidsbyrefids
+    body: "{{body}}"
+- key: specifications_by_category_id
+  name: Get Specifications By Category ID
+  description: "Retrieves all specifications from a category by its ID. ## Response body example ```json [ { \"Name\": \"Specification A\", \"CategoryId\": 1, \"FieldId\": 33, \"IsActive\": true, \"IsStockKeepingUnit\": false }, { \"Name\": \"Specification B\", \"CategoryId\": 1, \"FieldId\": 34, \"IsActive\": true, \"IsStockKeepingUnit\": false }, { \"Name\": \"Specification C\", \"CategoryId\": 1, \"FieldId\": 35, \"IsActive\": false, \"IsStockKeepingUnit\": false } ] ```"
+  params:
+  - name: category_id
+    type: integer
+    description: Category ID.
+  folder: Catalog API/Category Specification
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pub/specification/field/listByCategoryId/{{category_id}}
+- key: specifications_tree_by_category_id
+  name: Get Specifications Tree By Category ID
+  description: "Lists all specifications including the current category and the level zero specifications from a category by its ID. ## Response body example ```json [ { \"Name\": \"Specification A\", \"CategoryId\": 1, \"FieldId\": 33, \"IsActive\": true, \"IsStockKeepingUnit\": false }, { \"Name\": \"Specification B\", \"CategoryId\": 1, \"FieldId\": 34, \"IsActive\": true, \"IsStockKeepingUnit\": false }, { \"Name\": \"Specification C\", \"CategoryId\": 1, \"FieldId\": 35, \"IsActive\": false, \"IsStockKeepingUnit\": false } ] ```"
+  params:
+  - name: category_id
+    type: integer
+    description: Category ID.
+  folder: Catalog API/Category Specification
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pub/specification/field/listTreeByCategoryId/{{category_id}}
+- key: specifications_field
+  name: Get Specification Field
+  description: "Retrieves details from a specification field by this field's ID. >⚠️ This is a legacy endpoint. We recommend using [Get Specification](https://developers.vtex.com/vtex-rest-api/reference/get_api-catalog-pvt-specification-specificationid) instead. ## Response body example ```json { \"Name\": \"Material\", \"CategoryId\": 4, \"FieldId\": 88, \"IsActive\": true, \"IsRequired\": true, \"FieldTypeId\": 1, \"FieldTypeName\": \"Texto\", \"FieldValueId\": null, \"Description\": \"Composition of the product.\", \"IsStockKeeping…"
+  params:
+  - name: field_id
+    type: integer
+    description: Specification Field ID.
+  folder: Catalog API/Specification Field
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pub/specification/fieldGet/{{field_id}}
+- key: specifications_values_by_field_id
+  name: Get Specification Values By Field ID
+  description: "Gets a list of all specification values from a Specification Field by this field's ID. ## Response body example ```json [ { \"FieldValueId\": 52, \"Value\": \"0 a 6 meses\", \"IsActive\": true, \"Position\": 1 }, { \"FieldValueId\": 53, \"Value\": \"1 a 2 anos\", \"IsActive\": true, \"Position\": 4 }, { \"FieldValueId\": 54, \"Value\": \"3 a 4 anos\", \"IsActive\": true, \"Position\": 3 }, { \"FieldValueId\": 55, \"Value\": \"5 a 6 anos\", \"IsActive\": true, \"Position\": 2 }, { \"FieldValueId\": 56, \"Value\": \"7 a 8 anos\", \"IsActive\":…"
+  params:
+  - name: field_id
+    type: integer
+    description: Specification Field ID.
+  folder: Catalog API/Specification Field Value
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pub/specification/fieldvalue/{{field_id}}
+- key: specifications_group_get
+  name: Get Specification Group
+  description: "Retrieves details from a specification group by the ID of the group. ## Response body example ```json { \"CategoryId\": 1, \"Id\": 6, \"Name\": \"Sizes\", \"Position\": 3 } ```"
+  params:
+  - name: group_id
+    type: text
+    description: Specification Group ID.
+  folder: Catalog API/Specification Group
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pub/specification/groupGet/{{group_id}}
+- key: brand_list
+  name: Get Brand List
+  description: "Retrieves all Brands registered in the store's Catalog. >⚠️ This route's response is limited to 20k results. If you need to obtain more results, please use the [Get Brand List](https://developers.vtex.com/vtex-rest-api/reference/catalog-api-get-brand-list) endpoint instead to get a paginated response. ## Response body example ```json [ { \"id\": 9280, \"name\": \"Brand\", \"isActive\": true, \"title\": \"Brand\", \"metaTagDescription\": \"Brand\", \"imageUrl\": null }, { \"id\": 2000000, \"name\": \"Orma Carbon\", \"is…"
+  folder: Catalog API/Brand
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/brand/list
+- key: brand_list_per_page
+  name: Get Brand List Per Page
+  description: "Retrieves all Brands registered in the store's Catalog by page number. ## Response body example ```json { \"items\": [ { \"id\": 2000000, \"name\": \"Farm\", \"isActive\": true, \"title\": \"Farm\", \"metaTagDescription\": \"Farm\", \"imageUrl\": null }, { \"id\": 2000001, \"name\": \"Adidas\", \"isActive\": true, \"title\": \"\", \"metaTagDescription\": \"\", \"imageUrl\": null }, { \"id\": 2000002, \"name\": \"Brastemp\", \"isActive\": true, \"title\": \"Brastemp\", \"metaTagDescription\": \"Brastemp\", \"imageUrl\": null } ], \"paging\": { \"page\":…"
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog API/Brand
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/brand/pagedlist
+  records: /items
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: brand
+  name: Get Brand
+  description: "Retrieves a specific Brand by its ID. ## Response body example ```json { \"id\": 7000000, \"name\": \"Pedigree\", \"isActive\": true, \"title\": \"Pedigree\", \"metaTagDescription\": \"Pedigree\", \"imageUrl\": null } ```"
+  params:
+  - name: brand_id
+    type: text
+    description: Brand ID.
+  folder: Catalog API/Brand
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/brand/{{brand_id}}
+- key: get_all_collections
+  name: Get All Collections
+  description: Retrieves a list of all collections matching a filter.
+  params:
+  - name: page
+    type: integer
+    description: Page number.
+  - name: page_size
+    type: integer
+    description: Number of the items of the page.
+  - name: order_by_asc
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: Defines if the items of the page are in ascending order.
+  folder: Catalog API/Collection Beta
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/collection/search
+    query:
+      orderByAsc: "{{order_by_asc}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+- key: get_collectionsbyseachterms
+  name: Get Collections by search terms
+  description: Retrieves a list of collections matching a filter.
+  params:
+  - name: search_terms
+    type: text
+    description: String that will search for a collection related to it.
+  - name: page
+    type: integer
+    optional: true
+    description: Page number.
+  - name: page_size
+    type: integer
+    optional: true
+    description: Number of the items of the page.
+  - name: order_by_asc
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Defines if the items of the page are in ascending order.
+  folder: Catalog API/Collection Beta
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/collection/search/{{search_terms}}
+    query:
+      orderByAsc: "{{order_by_asc}}"
+      page: "{{page}}"
+      pageSize: "{{page_size}}"
+- key: get_all_commercial_conditions
+  name: Get all commercial conditions
+  description: "Lists all commercial conditions on the store. ## Response body example ```json [ { \"Id\": 1, \"Name\": \"Padrão\", \"IsDefault\": true }, { \"Id\": 2, \"Name\": \"Teste Fast\", \"IsDefault\": false } ] ```"
+  folder: Catalog API/Commercial Conditions
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/commercialcondition/list
+- key: get_commercial_conditions
+  name: Get commercial condition
+  description: "Retrieves information of a commercial condition by its ID. ## Response body example ```json { \"Id\": 1, \"Name\": \"Padrão\", \"IsDefault\": true } ```"
+  params:
+  - name: commercial_condition_id
+    type: integer
+    description: Commercial condition unique numerical identifier.
+  folder: Catalog API/Commercial Conditions
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/commercialcondition/{{commercial_condition_id}}
+- key: product_and_sku_ids
+  name: Get Product and SKU IDs
+  description: >-
+    Retrieves the IDs of products and SKUs. > 📘 Onboarding guide > > Check the new
+    [Catalog onboarding
+    guide](https://developers.vtex.com/vtex-rest-api/docs/catalog-overview). We created this guide to improve the onboarding experience for
+    developers at VTEX. It assembles all documentation on our Developer Portal about
+    Catalog and is organized by focusing on the developer's journey.
+  params:
+  - name: category_id
+    type: integer
+    optional: true
+    description: ID of the category from which you need to retrieve Products and SKUs.
+  - name: from
+    type: integer
+    optional: true
+    description: Insert the ID that will start the request result.
+  - name: to
+    type: integer
+    optional: true
+    description: Insert the ID that will end the request result.
+  folder: Catalog API/Product
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/products/GetProductAndSkuIds
+    query:
+      _from: "{{from}}"
+      _to: "{{to}}"
+      categoryId: "{{category_id}}"
+  records: /data/Product ID
+- key: productand_trade_policy
+  name: Get Product and its general context
+  description: >-
+    Retrieves a specific product's general information as name, description and the
+    trade policies that it is included.
+  params:
+  - name: product_id
+    type: integer
+    description: Product’s unique numerical identifier.
+  folder: Catalog API/Product
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/products/productget/{{product_id}}
+- key: productby_ref_id
+  name: Get Product by RefId
+  description: Retrieves a specific product by its Reference ID.
+  params:
+  - name: ref_id
+    type: text
+    description: Product Referecial Code
+  folder: Catalog API/Product
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/products/productgetbyrefid/{{ref_id}}
+- key: get_product_specification
+  name: Get Product Specification by Product ID
+  description: "Retrieves all specifications of a product by the product's ID. > 📘 Onboarding guide > > Check the new [Catalog onboarding guide](https://developers.vtex.com/vtex-rest-api/docs/catalog-overview). We created this guide to improve the onboarding experience for developers at VTEX. It assembles all documentation on our Developer Portal about Catalog and is organized by focusing on the developer's journey. ### Response body example ```json [ { \"Value\": [ \"Iron\", \"Plastic\" ], \"Id\": 30, \"Name\": \"Materi…"
+  params:
+  - name: product_id
+    type: integer
+    description: Product’s unique numerical identifier.
+  folder: Catalog API/Product Specification
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/products/{{product_id}}/specification
+- key: update_product_specification
+  name: Update Product Specification by Product ID
+  description: "Updates the value of a product specification by the product's ID. The ID or name can be used to identify what product specification will be updated. Specification fields must be previously created in your Catalog. ### Request body example ```json [ { \"Value\": [ \"Iron\", \"Plastic\" ], \"Id\": 30, \"Name\": \"Material\" } ] ```"
+  params:
+  - name: product_id
+    type: integer
+    description: Product’s unique identifier.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Catalog API/Product Specification
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog_system/pvt/products/{{product_id}}/specification
+    body: "{{body}}"
+- key: sales_channel_list
+  name: Get Sales Channel List
+  description: "Retrieves a list with details about the store's sales channels. ## Response body example ```json [ { \"Id\": 1, \"Name\": \"Loja Principal\", \"IsActive\": true, \"ProductClusterId\": null, \"CountryCode\": \"BRA\", \"CultureInfo\": \"pt-BR\", \"TimeZone\": \"E. South America Standard Time\", \"CurrencyCode\": \"BRL\", \"CurrencySymbol\": \"R$\", \"CurrencyLocale\": 1046, \"CurrencyFormatInfo\": { \"CurrencyDecimalDigits\": 1, \"CurrencyDecimalSeparator\": \",\", \"CurrencyGroupSeparator\": \".\", \"CurrencyGroupSize\": 3, \"StartsWithCurre…"
+  folder: Catalog API/Sales Channel
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/saleschannel/list
+- key: create_seller
+  name: Create Seller
+  description: Creates a new seller.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ArchiveId, CNPJ, CSCIdentification, CatalogSystemEndpoint, DeliveryPolicy, Description, Email, ExchangeReturnPolicy, FreightCommissionPercentage, FulfillmentEndpoint, FulfillmentSellerId, IsActive, IsBetterScope, Name, Password, ProductCommissionPercentage, SecutityPrivacyPolicy, SellerId, SellerType, UrlLogo, UseHybridPaymentOptions, UserName. Optional: CategoryCommissionPercentage, MerchantName, TrustPolicy."
+  folder: Catalog API/Seller
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog_system/pvt/seller
+    body: "{{body}}"
+- key: update_seller
+  name: Update Seller
+  description: Updates a seller.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: ArchiveId, CNPJ, CSCIdentification, CatalogSystemEndpoint, DeliveryPolicy, Description, Email, ExchangeReturnPolicy, FreightCommissionPercentage, FulfillmentEndpoint, FulfillmentSellerId, IsActive, IsBetterScope, Name, Password, ProductCommissionPercentage, SecutityPrivacyPolicy, SellerId, SellerType, UrlLogo, UseHybridPaymentOptions, UserName. Optional: CategoryCommissionPercentage, MerchantName, TrustPolicy."
+  folder: Catalog API/Seller
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog_system/pvt/seller
+    body: "{{body}}"
+- key: seller_list
+  name: Get Seller List
+  description: Retrieves the seller's details by its ID.
+  params:
+  - name: sc
+    type: integer
+    optional: true
+    description: Trade policy ID.
+  - name: seller_type
+    type: integer
+    optional: true
+    description: Seller type.
+  - name: is_better_scope
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If the seller is better scope.
+  folder: Catalog API/Seller
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/seller/list
+    query:
+      isBetterScope: "{{is_better_scope}}"
+      sc: "{{sc}}"
+      sellerType: "{{seller_type}}"
+- key: get_sellerby_id
+  name: Get Seller by ID
+  description: Retrieves the seller's details by its ID.
+  params:
+  - name: seller_id
+    type: text
+    description: >-
+      ID that identifies the seller in the marketplace. It can be the same as the
+      seller name or a unique number. Check the **Sellers management** section in the
+      Admin to get the correct ID.
+  folder: Catalog API/Seller
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/seller/{{seller_id}}
+- key: get_sellersby_id
+  name: Get Seller by ID (get_sellersby_id)
+  description: Retrieves the seller's details by its ID.
+  params:
+  - name: seller_id
+    type: text
+    description: >-
+      ID that identifies the seller in the marketplace. It can be the same as the
+      seller name or a unique number. Check the **Sellers management** section in the
+      Admin to get the correct ID.
+  folder: Catalog API/Seller
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/sellers/{{seller_id}}
+- key: associateattachmentsto_sku
+  name: Associate attachments to an SKU
+  description: "Associates attachments to an SKU based on a given SKU ID and attachment names. This request removes existing SKU attachment associations and recreates the associations with the attachments being sent. ## Request body example ```json { \"SkuId\": 1, \"AttachmentNames\": [ \"T-Shirt Customization\" ] } ```"
+  params:
+  - name: attachment_names
+    type: json
+    description: >-
+      Array with all the names of the attachments that you need to associate to the
+      SKU.
+  - name: sku_id
+    type: integer
+    description: Unique identifier of the SKU.
+  folder: Catalog API/SKU Attachment
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog_system/pvt/sku/associateattachments
+    body:
+      AttachmentNames: "{{attachment_names}}"
+      SkuId: "{{sku_id}}"
+- key: get_skucomplementsbytype
+  name: Get SKU complements by type
+  description: "Retrieves all the existing SKU complements with the same complement type ID of a specific SKU. ## Response body example ```json { \"ParentSkuId\": 1, \"ComplementSkuIds\": [ 7 ], \"Type\": \"1\" } ```"
+  params:
+  - name: parent_sku_id
+    type: integer
+    description: ID of the Parent SKU, where the Complement is inserted.
+  - name: type
+    type: integer
+    description: "Complement Type ID. This represents the type of the complement. The possible values are: `1` for Accessory; `2` for Suggestion; `3` for Similar Product; `5` for Show Together."
+  folder: Catalog API/SKU Complement
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/sku/complements/{{parent_sku_id}}/{{type}}
+- key: skulistby_product_id
+  name: Get SKU list by Product ID
+  description: "Retrieves a list with the SKUs related to a product by the product's ID. ### Response body example ```json [ { \"IsPersisted\": true, \"IsRemoved\": false, \"Id\": 2000035, \"ProductId\": 2000024, \"IsActive\": true, \"Name\": \"33 - Preto\", \"Height\": 8, \"RealHeight\": null, \"Width\": 15, \"RealWidth\": null, \"Length\": 8, \"RealLength\": null, \"WeightKg\": 340, \"RealWeightKg\": null, \"ModalId\": 1, \"RefId\": \"\", \"CubicWeight\": 0.2, \"IsKit\": false, \"IsDynamicKit\": null, \"InternalNote\": null, \"DateUpdated\": \"2015-11-06…"
+  params:
+  - name: product_id
+    type: integer
+    description: Product’s unique numerical identifier.
+  folder: Catalog API/SKU
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/sku/stockkeepingunitByProductId/{{product_id}}
+- key: skuby_alternate_id
+  name: Get SKU by Alternate ID
+  description: "Retrieves an SKU by its Alternate ID. ### Response body example ```json { \"Id\": 310118450, \"ProductId\": 2, \"NameComplete\": \"Caixa de Areia Azul Petmate sku test\", \"ComplementName\": \"\", \"ProductName\": \"Caixa de Areia Azul Petmate\", \"ProductDescription\": \"\", \"ProductRefId\": \"\", \"TaxCode\": \"\", \"SkuName\": \"sku test\", \"IsActive\": true, \"IsTransported\": true, \"IsInventoried\": true, \"IsGiftCardRecharge\": false, \"ImageUrl\": \"https://lojadobreno.vteximg.com.br/arquivos/ids/155451-55-55/caixa-areia-azul-…"
+  params:
+  - name: alternate_id
+    type: integer
+    description: Product EAN or RefId.
+  folder: Catalog API/SKU
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/sku/stockkeepingunitbyalternateId/{{alternate_id}}
+- key: skuby_ean
+  name: Get SKU by EAN
+  description: "Retrieves an SKU by its EAN ID. ## Response body example ```json { \"Id\": 2001773, \"ProductId\": 2001426, \"NameComplete\": \"Tabela de Basquete\", \"ProductName\": \"Tabela de Basquete\", \"ProductDescription\": \"Tabela de Basquete\", \"SkuName\": \"Tabela de Basquete\", \"IsActive\": true, \"IsTransported\": true, \"IsInventoried\": true, \"IsGiftCardRecharge\": false, \"ImageUrl\": \"http://ambienteqa.vteximg.com.br/arquivos/ids/168952-55-55/7508800GG.jpg\", \"DetailUrl\": \"/tabela-de-basquete/p\", \"CSCIdentification\": nul…"
+  params:
+  - name: ean
+    type: text
+    description: EAN of the SKU which you need to retrieve details from.
+  folder: Catalog API/SKU EAN
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/sku/stockkeepingunitbyean/{{ean}}
+- key: sku_context
+  name: Get SKU and context
+  description: "Retrieves context of an SKU. > 📘 Onboarding guide > > Check the new [Catalog onboarding guide](https://developers.vtex.com/vtex-rest-api/docs/catalog-overview). We created this guide to improve the onboarding experience for developers at VTEX. It assembles all documentation on our Developer Portal about Catalog and is organized by focusing on the developer's journey. ## Response body example ```json { \"Id\": 2001773, \"ProductId\": 2001426, \"NameComplete\": \"Tabela de Basquete\", \"ComplementName\": \"…"
+  params:
+  - name: sku_id
+    type: integer
+    description: SKU's unique identifier number.
+  - name: sc
+    type: integer
+    optional: true
+    description: Trade Policy's unique identifier number.
+  folder: Catalog API/SKU
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/sku/stockkeepingunitbyid/{{sku_id}}
+    query:
+      sc: "{{sc}}"
+- key: sku_idby_ref_id
+  name: Get SKU ID by Reference ID
+  description: "Retrieves an SKU ID by the SKU's Reference ID. ### Response body example ```json \"310118450\" ```"
+  params:
+  - name: ref_id
+    type: text
+    description: SKU Reference ID.
+  folder: Catalog API/SKU
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/sku/stockkeepingunitidbyrefid/{{ref_id}}
+- key: listall_skuids
+  name: List all SKU IDs
+  description: "Retrieves the IDs of all SKUs in your store. Presents the results with page size and pagination. > 📘 Onboarding guide > > Check the new [Catalog onboarding guide](https://developers.vtex.com/vtex-rest-api/docs/catalog-overview). We created this guide to improve the onboarding experience for developers at VTEX. It assembles all documentation on our Developer Portal about Catalog and is organized by focusing on the developer's journey. ### Response body example ```json [ 1, 2, 3, 4, 5, 6, 7, 8, 9…"
+  params:
+  - name: pagesize
+    type: integer
+    description: >-
+      Size of the page from where you need retrieve SKU IDs. The maximum value is
+      `1000`.
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog API/SKU
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/sku/stockkeepingunitids
+    query:
+      pagesize: "{{pagesize}}"
+  paging:
+    paging: page
+    page_param: page
+    max_pages: "{{pages}}"
+- key: get_api_catalog_system_pvt_sku_stockkeepingunitidsbysaleschannel
+  name: List all SKUs of a Trade Policy
+  description: "Retrieves a list of SKU IDs of a Trade Policy. ## Response body example ```json [ 405380, 405381, 405382, 405383, 405384, 405385, 405386, 405387, 405388, 405389, 405390, 405391, 405392, 405393, 405394, 405395, 405396, 405397, 405398, 405399, 405400, 405556 ] ```"
+  params:
+  - name: sc
+    type: integer
+    description: Trade Policy’s unique numerical identifier.
+  - name: only_assigned
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set as `false`, it allows the user to decide if the SKUs that are not
+      assigned to a specific trade policy should be also returned.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Catalog API/Trade Policy
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/sku/stockkeepingunitidsbysaleschannel
+    query:
+      onlyAssigned: "{{only_assigned}}"
+      sc: "{{sc}}"
+  paging:
+    paging: page
+    page_param: page
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_api_catalog_system_pvt_skuseller_changenotification_seller_
+  name: Change Notification with Seller ID and Seller SKU ID
+  description: "> ⚠️ Check out the updated version of the SKU Seller endpoints in our [SKU Bindings API documentation](https://developers.vtex.com/vtex-rest-api/reference/getbyskuid). If you are doing this integration for the first time, we recommend that you follow the updated documentation."
+  params:
+  - name: seller_id
+    type: text
+    description: >-
+      ID that identifies the seller in the marketplace. It can be the same as the
+      seller name or a unique number. Check the **Sellers management** section in the
+      Admin to get the correct ID.
+  - name: seller_sku_id
+    type: text
+    description: ID of the binding of the seller with the SKU.
+  folder: Catalog API/SKU Seller
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /api/catalog_system/pvt/skuseller/changenotification/{{seller_id}}/{{seller_sku_id}}
+- key: change_notification
+  name: Change Notification with SKU ID
+  description: "> ⚠️ Check out the updated version of the SKU Seller endpoints in our [SKU Bindings API documentation](https://developers.vtex.com/vtex-rest-api/reference/getbyskuid). If you are doing this integration for the first time, we recommend that you follow the updated documentation."
+  params:
+  - name: sku_id
+    type: text
+    description: >-
+      A string that identifies the SKU in the marketplace. This is the ID that the
+      marketplace will use to look for the SKU whose change the seller wants to inform.
+      If the marketplace finds this ID, it responds with status code 200. Otherwise, it
+      responds with status code 404.
+  folder: Catalog API/SKU Seller
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog_system/pvt/skuseller/changenotification/{{sku_id}}
+- key: delete_skusellerassociation
+  name: Remove a seller's SKU binding
+  description: "> ⚠️ Check out the updated version of the SKU Seller endpoints in our [SKU Bindings API documentation](https://developers.vtex.com/vtex-rest-api/reference/getbyskuid). If you are doing this integration for the first time, we recommend that you follow the updated documentation."
+  params:
+  - name: seller_id
+    type: text
+    description: >-
+      ID that identifies the seller in the marketplace. It can be the same as the
+      seller name or a unique number. Check the **Sellers management** section in the
+      Admin to get the correct ID.
+  - name: seller_sku_id
+    type: text
+    description: SKU ID in the seller's store.
+  folder: Catalog API/SKU Seller
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog_system/pvt/skuseller/remove/{{seller_id}}/{{seller_sku_id}}
+- key: get_skuseller
+  name: Get details of a seller's SKU
+  description: "> ⚠️ Check out the updated version of the SKU Seller endpoints in our [SKU Bindings API documentation](https://developers.vtex.com/vtex-rest-api/reference/getbyskuid). If you are doing this integration for the first time, we recommend that you follow the updated documentation."
+  params:
+  - name: seller_id
+    type: text
+    description: >-
+      ID that identifies the seller in the marketplace. It can be the same as the
+      seller name or a unique number. Check the **Sellers management** section in the
+      Admin to get the correct ID.
+  - name: seller_sku_id
+    type: text
+    description: SKU ID in the seller's store.
+  folder: Catalog API/SKU Seller
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/skuseller/{{seller_id}}/{{seller_sku_id}}
+- key: specifications_insert_field
+  name: Create Specification Field
+  description: "Creates a specification field in a category. >⚠️ This is a legacy endpoint. We recommend using [Create Specification](https://developers.vtex.com/vtex-rest-api/reference/catalog-api-post-specification) instead. ## Request body example ```json { \"Name\": \"Material\", \"CategoryId\": 4, \"FieldId\": 88, \"IsActive\": true, \"IsRequired\": true, \"FieldTypeId\": 1, \"FieldValueId\": 1, \"IsStockKeepingUnit\": false, \"Description\": \"Composition of the product.\", \"IsFilter\": true, \"IsOnProductDetails\": false, \"Posi…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: CategoryId, DefaultValue, Description, FieldGroupId, FieldGroupName, FieldId, FieldTypeId, FieldValueId, IsActive, IsFilter, IsOnProductDetails, IsRequired, IsSideMenuLinkActive, IsStockKeepingUnit, IsTopMenuLinkActive, IsWizard, Name, Position."
+  folder: Catalog API/Specification Field
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog_system/pvt/specification/field
+    body: "{{body}}"
+- key: specifications_insert_field_update
+  name: Update Specification Field
+  description: "Updates a specification field in a category. >⚠️ This is a legacy endpoint. We recommend using [Update Specification](https://developers.vtex.com/vtex-rest-api/reference/catalog-api-put-specification) instead. ## Request body example ```json { \"FieldId\": 89, \"Name\": \"Material\", \"CategoryId\": 4, \"IsActive\": true, \"IsRequired\": true, \"FieldTypeId\": 1, \"Description\": \"Composition of the product.\", \"IsStockKeepingUnit\": false, \"IsFilter\": true, \"IsOnProductDetails\": true, \"Position\": 1, \"IsWizard\":…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: CategoryId, DefaultValue, Description, FieldGroupId, FieldGroupName, FieldId, FieldTypeId, IsActive, IsFilter, IsOnProductDetails, IsRequired, IsSideMenuLinkActive, IsStockKeepingUnit, IsTopMenuLinkActive, IsWizard, Name, Position. Optional: FieldValueId."
+  folder: Catalog API/Specification Field
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog_system/pvt/specification/field
+    body: "{{body}}"
+- key: specifications_insert_field_value
+  name: Create Specification Field Value
+  description: "Creates a specification field value by the specification field's ID. >⚠️ This is a legacy endpoint. We recommend using [Create Specification Value](https://developers.vtex.com/vtex-rest-api/reference/catalog-api-post-specification-value) instead. ## Request body example ```json { \"FieldId\": 34, \"Name\": \"Cotton\", \"Text\": \"Cotton fibers\", \"IsActive\": true, \"Position\": 100 } ``` ## Response body example ```json { \"FieldValueId\": 143, \"FieldId\": 34, \"Name\": \"Cotton\", \"Text\": \"Cotton fibers\", \"IsAct…"
+  params:
+  - name: field_id
+    type: integer
+    description: Specification Field ID.
+  - name: is_active
+    type: json
+    description: >-
+      Defines if the Specification Field Value is active (`true`) or inactive
+      (`false`).
+  - name: name
+    type: text
+    description: Specification Field Value Name.
+  - name: position
+    type: integer
+    description: Specification Field Value Position.
+  - name: text
+    type: text
+    description: Specification Field Value Description.
+  folder: Catalog API/Specification Field Value
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog_system/pvt/specification/fieldValue
+    body:
+      FieldId: "{{field_id}}"
+      IsActive: "{{is_active}}"
+      Name: "{{name}}"
+      Position: "{{position}}"
+      Text: "{{text}}"
+- key: specifications_update_field_value
+  name: Update Specification Field Value
+  description: "Updates a specification field value by the specification field's ID. >⚠️ This is a legacy endpoint. We recommend using [Update Specification Field Value](https://developers.vtex.com/vtex-rest-api/reference/catalog-api-put-specification-value-id) instead. ## Request body example ```json { \"FieldId\": 1, \"FieldValueId\": 143, \"Name\": \"Cotton\", \"Text\": \"Cotton fibers\", \"IsActive\": true, \"Position\": 100 } ``` ## Response body example (200 OK) ```json \"Field Value Updated\" ```"
+  params:
+  - name: field_id
+    type: integer
+    description: Specification Field ID.
+  - name: is_active
+    type: json
+    description: >-
+      Defines if the Specification Field Value is active (`true`) or inactive
+      (`false`).
+  - name: name
+    type: text
+    description: Specification Field Value Name.
+  - name: position
+    type: integer
+    description: Specification Field Position.
+  - name: text
+    type: text
+    description: Specification Field Value Description.
+  folder: Catalog API/Specification Field Value
+  connector: vtex_local_catalog_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog_system/pvt/specification/fieldValue
+    body:
+      FieldId: "{{field_id}}"
+      IsActive: "{{is_active}}"
+      Name: "{{name}}"
+      Position: "{{position}}"
+      Text: "{{text}}"
+- key: specifications_get_field_value
+  name: Get Specification Field Value
+  description: "Retrieves details from a specification field's value by this value's ID. >⚠️ This is a legacy endpoint. We recommend using [Get Specification Value](https://developers.vtex.com/vtex-rest-api/reference/catalog-api-get-specification-value-id) instead. ## Response body example ```json { \"FieldValueId\": 143, \"FieldId\": 34, \"Name\": \"TesteInsert\", \"Text\": \"Value Description\", \"IsActive\": true, \"Position\": 100 } ```"
+  params:
+  - name: field_value_id
+    type: text
+  folder: Catalog API/Specification Field Value
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/specification/fieldValue/{{field_value_id}}
+- key: specifications_group_listby_category
+  name: List Specification Group by Category
+  description: "Retrieves a list of specification groups by the category ID. ## Response body example ```json [ { \"CategoryId\": 1, \"Id\": 5, \"Name\": \"Materials\", \"Position\": 2 }, { \"CategoryId\": 1, \"Id\": 6, \"Name\": \"Sizes\", \"Position\": 3 } ] ```"
+  params:
+  - name: category_id
+    type: text
+  folder: Catalog API/Specification Group
+  connector: vtex_local_catalog_api
+  kind: http
+  request:
+    method: get
+    path: /api/catalog_system/pvt/specification/groupbycategory/{{category_id}}

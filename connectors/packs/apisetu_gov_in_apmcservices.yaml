@@ -1,0 +1,30 @@
+key: apisetu_gov_in_apmcservices
+name: apisetu.gov.in:apmcservices
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_apmcservices
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /apmcservices/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: apmcl
+  name: Agriculture Produce Market Committee License
+  description: API to verify Agriculture Produce Market Committee License.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Department of Agricultural Marketing, Karnataka/APIs
+  connector: apisetu_gov_in_apmcservices
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /apmcl/certificate
+    body: "{{body}}"

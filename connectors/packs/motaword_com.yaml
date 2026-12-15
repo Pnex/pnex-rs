@@ -1,0 +1,4004 @@
+key: motaword_com
+name: motaword.com
+version: "0.1.0"
+connectors:
+- name: motaword_com
+  kind: rest
+  host: api.motaword.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: get_endpoints
+  name: Available endpoints
+  description: The root endpoint will provide you with an OpenAPI definition of MotaWord API.
+  folder: MotaWord API/Static
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /
+- key: get_blog_posts
+  name: Get blog posts - ordered by created desc by default
+  params:
+  - name: locale
+    type: text
+    optional: true
+    description: >-
+      Article language, default `en`. When no blog article is available and
+      `fallback=true` is specified, it falls back to `en`.
+  - name: fallback
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      When `true`, and no article is found in the locale, it falls back to
+      `locale=en`.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: MotaWord API/Blog
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /blogs
+    query:
+      fallback: "{{fallback}}"
+      locale: "{{locale}}"
+  records: /articles
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: delete_cache
+  name: Clear cache by key
+  params:
+  - name: key
+    type: text
+    description: Cache key
+  folder: MotaWord API
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /cache/{{key}}
+- key: get_commissions
+  name: Returns a commission list of current client.
+  folder: MotaWord API/Commission
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /commissions
+  records: /commissions
+- key: get_commissions_by_filter
+  name: Returns a commission list of current client. (get_commissions_by_filter)
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: budget_code, date_from, date_to, source_languages, target_languages, users."
+  folder: MotaWord API/Commission
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /commissions
+    body: "{{body}}"
+- key: get_continuous_projects
+  name: View continuous projects
+  description: >-
+    View a list of continuous projects under your account. Continuous projects are
+    those that are constantly updated, such as a CI/CD project, software project,
+    website translation and such.
+  params:
+  - name: type
+    type: choice
+    values:
+    - active
+    optional: true
+    description: Type of continuous project.
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /continuous_projects
+    query:
+      type: "{{type}}"
+  records: /projects
+- key: create_continuous_project
+  name: Create a continuous project
+  description: >-
+    Create a new continuous project for your software, website, CI/CD translation
+    needs.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: analytics_enabled, auto_start_postedit, created_at, id, is_enabled, last_activity_at, links, mt_enabled, mt_engine, name, postedit_enabled, source_language, status, subscription, target_languages, type, word_count."
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /continuous_projects
+    body: "{{body}}"
+- key: get_continuous_project
+  name: View a continuous project
+  description: View the details of a continuous project.
+  params:
+  - name: id
+    type: integer
+    description: Continuous Project ID
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /continuous_projects/{{id}}
+- key: update_continuous_project
+  name: Update a continuous project
+  description: Update the details and settings of continuous project.
+  params:
+  - name: id
+    type: integer
+    description: Continuous project ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: analytics_enabled, auto_start_postedit, is_enabled, languages, mt_enabled, name, postedit_enabled."
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /continuous_projects/{{id}}
+    body: "{{body}}"
+- key: delete_continuous_project
+  name: Delete a continuous project
+  description: >-
+    Delete an existing continuous project. Your project will be cancelled, and you
+    will still be charged for the amount of translations we have done for you so far.
+  params:
+  - name: id
+    type: integer
+    description: Continuous project ID
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /continuous_projects/{{id}}
+- key: get_analytics_token
+  name: Get JWT token to be used in analytics dashboards
+  description: Get JWT token to be used in analytics dashboards
+  params:
+  - name: id
+    type: integer
+    description: Continuous project ID
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /continuous_projects/{{id}}/analytics-token
+- key: collect_analytics
+  name: Save/collect analytics data from Active widget
+  description: Save/collect analytics data from Active widget
+  params:
+  - name: id
+    type: integer
+    description: Continuous project ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: anonymousId, properties, sessionId, type, userId."
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /continuous_projects/{{id}}/collect-analytics
+    body: "{{body}}"
+- key: complete
+  name: Complete continuous project
+  description: Complete continuous project
+  params:
+  - name: id
+    type: integer
+    description: Continuous project ID
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /continuous_projects/{{id}}/complete
+- key: get_quote_for_documents
+  name: Get quote for documents
+  description: Get a new quote for provided documents in continuous project
+  params:
+  - name: id
+    type: integer
+    description: Continuous project ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: files."
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /continuous_projects/{{id}}/documents/quote
+    body: "{{body}}"
+- key: complete_continuous_document
+  name: Complete a continuous project document
+  description: >-
+    Complete a continuous project document. Per your project settings, a continuous
+    project document can be target language-specific or project-wide for all target
+    languages of the project.
+  params:
+  - name: id
+    type: integer
+    description: Continuous project ID
+  - name: document_id
+    type: integer
+    description: Document ID
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /continuous_projects/{{id}}/documents/{{document_id}}/complete
+- key: get_quote_for_document
+  name: Get a quote for a continuous project document
+  description: >-
+    Get a new quote for provided document in continuous project. Per your project
+    settings, a continuous project document can be target language-specific or
+    project-wide for all target languages of the project.
+  params:
+  - name: id
+    type: integer
+    description: Continuous project ID
+  - name: document_id
+    type: integer
+    description: Document ID
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /continuous_projects/{{id}}/documents/{{document_id}}/quote
+- key: get_quote_for_languages
+  name: Get quote for languages
+  description: Get a new quote for provided target languages in continuous project
+  params:
+  - name: id
+    type: integer
+    description: Continuous project ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: languages."
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /continuous_projects/{{id}}/languages/quote
+    body: "{{body}}"
+- key: complete_language
+  name: Complete continuous project language
+  description: Complete continuous project language
+  params:
+  - name: id
+    type: integer
+    description: Continuous project ID
+  - name: target_language
+    type: text
+    description: Target language that you want to complete
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /continuous_projects/{{id}}/languages/{{target_language}}/complete
+- key: get_quote_for_language
+  name: Get quote for language
+  description: Get a new quote for provided target language in continuous project
+  params:
+  - name: id
+    type: integer
+    description: Continuous project ID
+  - name: target_language
+    type: text
+    description: Target language that you want to complete
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /continuous_projects/{{id}}/languages/{{target_language}}/quote
+- key: get_subscription
+  name: Get subscription for continuous project
+  description: Get subscription for continuous project
+  params:
+  - name: id
+    type: integer
+    description: Continuous project ID
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /continuous_projects/{{id}}/subscription
+- key: create_subscription
+  name: Create subscription for continuous project
+  description: Create subscription for continuous project
+  params:
+  - name: id
+    type: integer
+    description: Continuous project ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: downgrade, payment_method, period_end, plan_id, plan_name, price, products, schedule_name, schedule_start, subscription_id, upgrade, withTrial."
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /continuous_projects/{{id}}/subscription
+    body: "{{body}}"
+- key: update_subscription
+  name: Update subscription for continuous project
+  description: Update subscription for continuous project
+  params:
+  - name: id
+    type: integer
+    description: Continuous project ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: downgrade, payment_method, period_end, plan_id, plan_name, price, products, schedule_name, schedule_start, subscription_id, upgrade, withTrial."
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /continuous_projects/{{id}}/subscription
+    body: "{{body}}"
+- key: delete_subscription
+  name: Delete subscription for continuous project
+  description: Delete subscription for continuous project
+  params:
+  - name: id
+    type: integer
+    description: Continuous project ID
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /continuous_projects/{{id}}/subscription
+- key: update_subscription_payment_method
+  name: Update subscription payment method for continuous project
+  description: Update subscription payment method for continuous project
+  params:
+  - name: id
+    type: integer
+    description: Continuous project ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: downgrade, payment_method, period_end, plan_id, plan_name, price, products, schedule_name, schedule_start, subscription_id, upgrade, withTrial."
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /continuous_projects/{{id}}/subscription/payment
+    body: "{{body}}"
+- key: translate
+  name: Instantly translate your content
+  description: >-
+    Instantly translate your content with your existing TM and MT resources. This
+    is the primary endpoint to translate your files and content on the fly, especially
+    in CI/CD environments. This is a complex endpoint that is configured in your
+    Active or Continuous Project dashboards. For instance, you can configure whether to
+    use your TM, or translate missing strings via MT and then post-edit those new
+    translations. There are various scenarios you can establish via a set of
+    configurations.
+  params:
+  - name: id
+    type: integer
+    description: Continuous project ID
+  - name: target_language
+    type: text
+    description: Target language that you want to instantly translate your file into.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: contents, documents, filters, meta."
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /continuous_projects/{{id}}/translate/{{target_language}}
+    body: "{{body}}"
+- key: get_continuous_project_documents
+  name: View continuous documents
+  description: View the documents under this continuous project
+  params:
+  - name: project_id
+    type: integer
+    description: Continuous Project ID
+  - name: filter_by_language
+    type: text
+    optional: true
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /continuous_projects/{{project_id}}/documents
+    query:
+      filterByLanguage: "{{filter_by_language}}"
+  records: /documents
+- key: add_document
+  name: Add a new document to your continuous project
+  description: >-
+    Add a new document to your continuous project. If the name already exists, it
+    will update the existing document. In most scenarios, this operation will also
+    trigger auto-translation of your document, via MT and/or TM.
+  params:
+  - name: project_id
+    type: integer
+    description: Continuous project ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: document."
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /continuous_projects/{{project_id}}/documents
+    body: "{{body}}"
+- key: post_continuous_project_document_progress
+  name: Get continuous project document progress for multiple IDs
+  description: Get continuous project document progress for multiple IDs
+  params:
+  - name: project_id
+    type: integer
+    description: Continuous project ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: documentName, filterByLanguage."
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /continuous_projects/{{project_id}}/documents/progress
+    body: "{{body}}"
+- key: post_continuous_project_file_strings
+  name: Get a list of strings and its translations in the project.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: documentName."
+  folder: MotaWord API/Strings
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /continuous_projects/{{project_id}}/documents/strings
+    body: "{{body}}"
+- key: get_continuous_project_document
+  name: View a continuous document
+  description: View the details of a source document in continuous translation project.
+  params:
+  - name: project_id
+    type: integer
+    description: Continuous project ID
+  - name: document_id
+    type: integer
+    description: Document ID/Name
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /continuous_projects/{{project_id}}/documents/{{document_id}}
+- key: update_document
+  name: Update the document
+  description: >-
+    Update source document in your continuous project. In most scenarios, this
+    operation will also trigger auto-translation of your document, via MT and/or TM.
+  params:
+  - name: project_id
+    type: integer
+    description: Continuous project ID
+  - name: document_id
+    type: integer
+    description: Continuous project document ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: document."
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /continuous_projects/{{project_id}}/documents/{{document_id}}
+    body: "{{body}}"
+- key: get_continuous_project_document_progress
+  name: Monitor progress of a continuous document
+  description: >-
+    Monitor the translation progress of a document in a continuous project in
+    real-time.
+  params:
+  - name: project_id
+    type: integer
+    description: Continuous project ID
+  - name: document_id
+    type: integer
+    description: Document ID/Name
+  - name: filter_by_language
+    type: text
+    optional: true
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /continuous_projects/{{project_id}}/documents/{{document_id}}/progress
+    query:
+      filterByLanguage: "{{filter_by_language}}"
+- key: get_continuous_project_file_strings
+  name: View strings their translations in a continuous document
+  description: >-
+    View the strings from a document and their translations in your continuous
+    translation project, for all target languages. If you need the translated version of
+    your source document/file, then you need to use package and download endpoints.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: document_id
+    type: integer
+    description: Document ID/Name
+  folder: MotaWord API/Strings
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /continuous_projects/{{project_id}}/documents/{{document_id}}/strings
+  records: /translations
+- key: get_continuous_project_invoices
+  name: Invoices of a continuous project
+  description: Get real-time access to a continuous project's invoices.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /continuous_projects/{{project_id}}/invoices
+  records: /invoices
+- key: get_continuous_project_progress
+  name: Monitor progress and status of a continous project
+  description: Monitor the translation progress of an ongoing continuous project in real-time.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: filter_by_language
+    type: text
+    optional: true
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /continuous_projects/{{project_id}}/progress
+    query:
+      filterByLanguage: "{{filter_by_language}}"
+- key: get_continuous_project_strings
+  name: View strings and translations in continuous project
+  description: >-
+    View the strings and their translations in your continuous translation project,
+    for all target languages. If you need the translated version of your source
+    document/file, then you need to use package and download endpoints.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  folder: MotaWord API/Strings
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /continuous_projects/{{project_id}}/strings
+  records: /translations
+- key: get_translation_cache
+  name: View cached strings translations in continuous project
+  description: >-
+    MotaWord caches your account intensively (and in a smart way) in real-time
+    translation environments. This endpoint will return the currently cached strings and
+    translations in your continuous translation project.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: flatten
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Flatten cache results and ignore document keys
+  folder: MotaWord API/Strings
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /continuous_projects/{{project_id}}/strings/cached
+    query:
+      flatten: "{{flatten}}"
+- key: clear_translation_cache
+  name: Clear translation cache
+  description: Clear/delete continuous project translation cache.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: locale
+    type: text
+    optional: true
+    description: Locale
+  - name: file_id
+    type: integer
+    optional: true
+    description: Continuous Project File ID
+  folder: MotaWord API/Strings
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /continuous_projects/{{project_id}}/strings/cached
+    query:
+      file_id: "{{file_id}}"
+      locale: "{{locale}}"
+- key: recache_translations
+  name: Recache translations
+  description: Recache translations for the continuous project.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: locale
+    type: text
+    optional: true
+    description: Locale
+  - name: file_id
+    type: integer
+    optional: true
+    description: Continuous Project File ID
+  folder: MotaWord API/Strings
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /continuous_projects/{{project_id}}/strings/recache-tms
+    query:
+      file_id: "{{file_id}}"
+      locale: "{{locale}}"
+- key: get_active_widgets
+  name: View Active widgets
+  description: >-
+    View a list of widgets in your Active project to be used in your website. Most
+    website-specific configuration is provided via widgets.
+  params:
+  - name: project_id
+    type: integer
+    description: Continuous Project ID
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /continuous_projects/{{project_id}}/widgets
+  records: /widgets
+- key: create_active_widget
+  name: Create a new Active widget
+  description: >-
+    Create a new widget for your Active project to be used in your website. Most
+    website-specific configuration is provided via widgets. This does not create a new
+    Active project, just a separate widget.
+  params:
+  - name: project_id
+    type: integer
+    description: Continuous project ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: allow_hash_in_url, allow_query_in_url, auto_detect_source_language, created_at, elements, follow_user, force_cache_refresh_interval, id, language_mappings, live, modify_links, name, optimize_per_page, pages, path_regex, position, query_name, reboot_on_url_change, restricted_domains, sections, test_mode, theme, token, url_change_mode, url_mode, use_cache, use_dummy_translations, variables."
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /continuous_projects/{{project_id}}/widgets
+    body: "{{body}}"
+- key: get_active_widget
+  name: View an Active widget
+  description: >-
+    View the details of an Active widget to be used in your website. Most
+    website-specific configuration is provided via widgets.
+  params:
+  - name: project_id
+    type: integer
+    description: Continuous Project ID
+  - name: widget_id
+    type: integer
+    description: Active widget ID belonging to this Continuous Project
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /continuous_projects/{{project_id}}/widgets/{{widget_id}}
+- key: update_active_widget
+  name: Update Active widget settings.
+  description: Update Active widget settings.
+  params:
+  - name: project_id
+    type: integer
+    description: Continuous Project ID
+  - name: widget_id
+    type: integer
+    description: Active widget ID belonging to this Continuous Project
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: allow_hash_in_url, allow_query_in_url, auto_detect_source_language, created_at, elements, follow_user, force_cache_refresh_interval, id, language_mappings, live, modify_links, name, optimize_per_page, pages, path_regex, position, query_name, reboot_on_url_change, restricted_domains, sections, test_mode, theme, token, url_change_mode, url_mode, use_cache, use_dummy_translations, variables."
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /continuous_projects/{{project_id}}/widgets/{{widget_id}}
+    body: "{{body}}"
+- key: delete_active_widget
+  name: Delete a single widget for this Active project
+  description: Delete a single widget for this Active project
+  params:
+  - name: project_id
+    type: integer
+    description: Continuous Project ID
+  - name: widget_id
+    type: integer
+    description: Active widget ID belonging to this Continuous Project
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /continuous_projects/{{project_id}}/widgets/{{widget_id}}
+- key: reset_active_widget_token
+  name: Reset Active widget token
+  description: >-
+    Reset the public token used with your Active widget. This token is used when
+    communicating from your environment to MotaWord systems for translation, analytics
+    and meta.
+  params:
+  - name: project_id
+    type: integer
+    description: Continuous Project ID
+  - name: widget_id
+    type: integer
+    description: Active widget ID belonging to this Continuous Project
+  folder: MotaWord API/ContinuousProject
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /continuous_projects/{{project_id}}/widgets/{{widget_id}}/reset-token
+- key: get_corporate
+  name: View your corporate account
+  description: View the details of the corporate account that your user account belongs to.
+  folder: MotaWord API/Corporate
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /corporate
+- key: get_available_corporate_permissions
+  name: View available permissions
+  description: >-
+    View a list of available permissions for your corporate account. They are used
+    when assigning permissions to your corporate users.
+  folder: MotaWord API/Corporate
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /corporate/permissions
+  records: /permissions
+- key: get_corporate_user_groups
+  name: View user groups
+  description: >-
+    View a list of user groups under my corporate account. User groups are a part
+    of our RBAC implementation and can be used to configure complex permission
+    scenarios.
+  folder: MotaWord API/Corporate
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /corporate/user-groups
+  records: /user_groups
+- key: save_corporate_user_group
+  name: Create or update a corporate user group
+  description: Create or update a corporate user group
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: corporate_id, id, name, permissions."
+  folder: MotaWord API/Corporate
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /corporate/user-groups
+    body: "{{body}}"
+- key: get_corporate_users
+  name: View users
+  description: >-
+    View a list of users under your corporate account. This endpoint will only
+    return information if your user account is permitted to view corporate account users,
+    configured by your administrator.
+  folder: MotaWord API/Corporate
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /corporate/users
+  records: /users
+- key: save_corporate_user
+  name: Create or update a user
+  description: >-
+    Create or update a user under your corporate account. This endpoint requires
+    permissions for corporate user management, configured by your administrator.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: birthday, city, country, email, first_name, id, last_name, notifications, notify, paypal_email, phone, require_1099, state, street, user_groups, zip."
+  folder: MotaWord API/Corporate
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /corporate/users
+    body: "{{body}}"
+- key: get_corporates_list
+  name: Get a list of corporate accounts
+  description: Get a list of corporate accounts
+  folder: MotaWord API/Corporate
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /corporates/all
+- key: get_corporate_by_id
+  name: Get details of this corporate account
+  description: Get details of this corporate account
+  params:
+  - name: corporate_id
+    type: integer
+    description: Corporate ID
+  folder: MotaWord API/Corporate
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /corporates/{{corporate_id}}
+- key: get_available_corporate_permissions_by_id
+  name: >-
+    Get a list of available permissions for this corporate account. They are used
+    when assigning permissions to corporate users.
+  description: >-
+    Get a list of available permissions for this corporate account. They are used
+    when assigning permissions to corporate users.
+  params:
+  - name: corporate_id
+    type: integer
+    description: Corporate ID
+  folder: MotaWord API/Corporate
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /corporates/{{corporate_id}}/permissions
+  records: /permissions
+- key: get_corporate_user_groups_by_id
+  name: Get a list of user groups for this corporate account
+  description: Get a list of user groups for this corporate account
+  params:
+  - name: corporate_id
+    type: integer
+    description: Corporate ID
+  folder: MotaWord API/Corporate
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /corporates/{{corporate_id}}/user-groups
+  records: /user_groups
+- key: save_corporate_user_group_by_id
+  name: Create or update a corporate user group for this corporate account
+  description: Create or update a corporate user group for this corporate account
+  params:
+  - name: corporate_id
+    type: integer
+    description: Corporate ID
+  - name: body
+    type: json
+    description: "JSON body. Optional: corporate_id, id, name, permissions."
+  folder: MotaWord API/Corporate
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /corporates/{{corporate_id}}/user-groups
+    body: "{{body}}"
+- key: get_corporate_users_by_id
+  name: Get a list of users for this corporate account
+  description: Get a list of users for this corporate account
+  params:
+  - name: corporate_id
+    type: integer
+    description: Corporate ID
+  folder: MotaWord API/Corporate
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /corporates/{{corporate_id}}/users
+  records: /users
+- key: delete_account
+  name: Delete your account
+  description: >-
+    Delete your MotaWord account. Be careful; once deleted, you will not have
+    access to MotaWord via API or your dashboards.
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /delete-account
+- key: get_documents
+  name: View your documents
+  description: >-
+    View a list of files and documents that you have translations for. This
+    endpoint lets you view your MotaWord account as a multilingual translated file
+    repository, without needing to go through your projects to interact with files in them.
+  params:
+  - name: recent
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: When true, this will return the most 4 recent active documents.
+  - name: search
+    type: text
+    optional: true
+  - name: type_filter
+    type: choice
+    values:
+    - ALL
+    - TEXT_DOCUMENTS
+    - PRESENTATIONS
+    - SPREADSHEETS
+    - PDFS
+    - IMAGES
+    - SUBTITLES
+    - DESIGNS
+    - LOCALIZATION
+    - WEB
+    - STYLE_GUIDES
+    - GLOSSARIES
+    optional: true
+  - name: language_code
+    type: text
+    optional: true
+    description: >-
+      searches in source language of documents, in source and target languages of
+      document's quote
+  - name: order_by
+    type: choice
+    values:
+    - id
+    - updated_at
+    - created_at
+    - name
+    optional: true
+  - name: order_type
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+  - name: with
+    type: text
+    optional: true
+    description: >-
+      Attach further information. Possible values 'preview' to fetch temporary
+      preview URLs. This is NOT recommended to be used with list calls. Only use
+      with[]=preview for single document/style guide calls.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: MotaWord API/Document
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /documents
+    query:
+      language_code: "{{language_code}}"
+      order_by: "{{order_by}}"
+      order_type: "{{order_type}}"
+      recent: "{{recent}}"
+      search: "{{search}}"
+      type_filter: "{{type_filter}}"
+      "with[]": "{{with}}"
+  records: /documents
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_all_document_subjects
+  name: Get a list of subjects of projects
+  description: Get a list of subjects of projects
+  folder: MotaWord API/Document
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /documents/subjects
+- key: get_document
+  name: View a single document
+  description: View a single document from your MotaWord account with its translation info.
+  params:
+  - name: document_id
+    type: text
+    description: Document ID or filename
+  folder: MotaWord API/Document
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /documents/{{document_id}}
+- key: get_document_progress
+  name: View a document translation progress
+  description: >-
+    View the translation or proofreading progress of a document in your account.
+    You can also track the progress of a document under the project that it was ordered
+    with.
+  params:
+  - name: document_id
+    type: number
+    description: Document ID
+  folder: MotaWord API/Document
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /documents/{{document_id}}/progress
+- key: regenerate_preview
+  name: Regenerate preview and return preview URL for given file
+  description: Regenerate preview and return preview URL for given file
+  params:
+  - name: document_id
+    type: integer
+    description: Document ID
+  folder: MotaWord API/Document
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /documents/{{document_id}}/regenerate_preview
+- key: get_similar_documents
+  name: Find documents similar to this document.
+  description: >-
+    Find documents similar to this document. Optionally, include translation
+    information.
+  params:
+  - name: document_id
+    type: integer
+    description: Document ID
+  - name: per_page
+    type: integer
+    optional: true
+    description: Determines the number of similar documents to return.
+  - name: with
+    type: text
+    optional: true
+    description: >-
+      Attach further information. Possible values 'preview' to fetch temporary
+      preview URLs. This is NOT recommended to be used with list calls. Only use
+      with[]=preview for single document/style guide calls.
+  folder: MotaWord API/Document
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /documents/{{document_id}}/similars
+    query:
+      per_page: "{{per_page}}"
+      "with[]": "{{with}}"
+  records: /documents
+- key: use_as_draft
+  name: >-
+    Use the translation of given source manual document as manual draft source for
+    the given target document.
+  description: >-
+    Use the translation of given source manual document as manual draft source for
+    the given target document.
+  params:
+  - name: document_id
+    type: integer
+    description: Document ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: fromFileId, fromManualTranslationFileId, toManualTranslationFileId."
+  folder: MotaWord API/Document
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /documents/{{document_id}}/use_as_draft
+    body: "{{body}}"
+- key: use_as_regular
+  name: Use the translation of the given manual document as a regular file.
+  description: Use the translation of the given manual document as a regular file.
+  params:
+  - name: document_id
+    type: integer
+    description: Document ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: allowOriginalFilePreview, allowReviewInManualEditor, disableInvitations, fromManualTranslationFileId, hideNumbers, recreate."
+  folder: MotaWord API/Document
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /documents/{{document_id}}/use_as_regular
+    body: "{{body}}"
+- key: downgrade_proofreader
+  name: downgradeProofreader
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /downgrade-proofreader
+- key: get_earnings
+  name: View your vendor earnings
+  description: >-
+    View your vendor earnings from your translation activites. Includes real-time
+    earnings from ongoing projects, and fixed earnings from completed projects, as
+    well as total earnings and string edits.
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /earnings
+- key: get_formats
+  name: List of supported file formats
+  description: Get a list of supported formats for documents, style guides and extensions.
+  folder: MotaWord API/Static
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /formats
+- key: freeze_account
+  name: Freeze account
+  description: >-
+    Freeze your account temporarily, especially to stop receiving project
+    notifications.
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /freeze-account
+- key: download_global_glossary
+  name: Download account glossary.
+  description: >-
+    Download your corporate account's global glossary. This endpoint is available
+    only for corporate account customers. This glossary will be automatically attached
+    to each new project under your account.
+  folder: MotaWord API/Glossary
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /glossary
+- key: update_global_glossary
+  name: Create or update the account glossary
+  description: >-
+    Update your corporate account's global glossary. This endpoint is available
+    only for corporate account customers. This glossary will be automatically attached
+    to each new project under your account.
+  params:
+  - name: glossary
+    type: text
+    description: "Glossary file. Currently supported formats: .xlsx, .tbx"
+  folder: MotaWord API/Glossary
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /glossary
+    body:
+      glossary: "{{glossary}}"
+- key: get_integrations_token
+  name: Generate a new access token for MotaWord's integrations service
+  description: Generate a new access token for MotaWord's integrations service
+  folder: MotaWord API/Integrations
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /integrations/token
+- key: get_invitation_vendors
+  name: Get vendor list for compiled invitation needs
+  description: Get vendor list for compiled invitation needs
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: MotaWord API/Invitation
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invitation/vendors
+    body: "{{body}}"
+- key: get_languages
+  name: List of supported languages
+  description: Get a list of supported languages
+  folder: MotaWord API/Static
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /languages
+- key: log_location
+  name: >-
+    Log user's current location. This data is used in our Intelligent Project
+    Manager for various data analysis, including project prioritization for ven…
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: lat, lon. Optional: timestamp."
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /location
+    body: "{{body}}"
+- key: make_proofreader
+  name: makeProofreader
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /make-proofreader
+- key: get_me
+  name: View your account info
+  description: >-
+    Get your user information, including client, corporate account and vendor
+    account information.
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /me
+- key: update_me
+  name: Update your account info
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: birthday, city, country, email, first_name, id, last_name, notifications, notify, paypal_email, phone, require_1099, state, street, user_groups, zip."
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /me
+    body: "{{body}}"
+- key: get_delivery_prediction
+  name: Get a delivery prediction for a project
+  description: Get a delivery prediction for a project
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: projectId."
+  folder: MotaWord API/MachineLearning
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ml/delivery-prediction
+    body: "{{body}}"
+- key: subscribe_notification
+  name: Subscribe to push notifications
+  description: Subscribe to push notifications to receive project and platform notifications.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: device, endpoint, type."
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /notifications/subscribe
+    body: "{{body}}"
+- key: unsubscribe_notification
+  name: unsubscribeNotification
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: device, endpoint, type."
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /notifications/unsubscribe
+    body: "{{body}}"
+- key: post_message
+  name: Sends a message to chat
+  description: Sends a message to the channel.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: message, recipients, slots, thread_id, thread_key."
+  folder: MotaWord API/Pam
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pam/chat
+    body: "{{body}}"
+- key: get_client_profile_for_pam
+  name: Get the Pam profile of a client for this client ID
+  description: Get the Pam profile of a client for this client ID
+  params:
+  - name: client_id
+    type: integer
+    description: Client ID
+  folder: MotaWord API/Pam
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /pam/profiles/client/{{client_id}}
+- key: get_project_completion_report_for_pam
+  name: Get completion report data of a project
+  description: Get completion report data of a project
+  params:
+  - name: project_id
+    type: integer
+    description: Quote ID
+  folder: MotaWord API/Pam
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /pam/projects/{{project_id}}/completion-report
+  records: /completion_report_data
+- key: update_password
+  name: Update your account password
+  description: >-
+    Password should contain at least one uppercase, lowercase character and one
+    number
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: password."
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /password
+    body: "{{body}}"
+- key: get_payment_info
+  name: View your payment and billing info
+  description: >-
+    Returns billing and saved credit card information for user, and their corporate
+    account if present & allowed.
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /payment
+  records: /cards
+- key: update_payment_info
+  name: Update payment info
+  description: Update your billing and saved credit card information
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bin, city, country, phone, save_as_corporate_primary, share_with_corporate_users, state, street, stripeToken, zip."
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment
+    body: "{{body}}"
+- key: reset_corporate_payment_code
+  name: Reset payment code
+  description: >-
+    Reset your corporate account's payment code to bypass credit card payment. This
+    will invalidate your current payment code and your users should be aware of this
+    change while ordering translations.
+  folder: MotaWord API/Payment
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment/reset-corporate-payment-code
+- key: toggle_corporate_auto_charge
+  name: Manage automatic charges on your credit card
+  description: Toggle (enable/disable) automatic charges on the credit card on file.
+  folder: MotaWord API/Payment
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment/toggle-corporate-auto-charge
+- key: get_credit_card
+  name: View saved credit card
+  params:
+  - name: card_id
+    type: integer
+    description: Credit Card ID
+  folder: MotaWord API/Payment
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /payment/{{card_id}}
+- key: delete_credit_card
+  name: Delete credit card
+  params:
+  - name: card_id
+    type: integer
+    description: Credit Card ID
+  folder: MotaWord API/Payment
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /payment/{{card_id}}/delete
+- key: reset_card_payment_code
+  name: Reset credit card payment code
+  description: >-
+    Reset the payment code used to bypass credit card payment. This will invalidate
+    your current payment code and your users should be aware of this change while
+    ordering translations.
+  params:
+  - name: card_id
+    type: integer
+    description: Credit Card ID
+  folder: MotaWord API/Payment
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /payment/{{card_id}}/reset-payment-code
+- key: get_permissions
+  name: View your permissions
+  description: >-
+    View a list of permissions that your user account is authorized for, configured
+    either by default, or by your account administator.
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /permissions
+  records: /permissions
+- key: upload_profile_picture
+  name: Upload profile picture
+  description: >-
+    Upload a profile picture on your account. This is used where your profile is
+    mentioned throughout the platform. Your picture is not used publicly.
+  params:
+  - name: profile_picture
+    type: text
+    description: Profile picture file contents. Accepted extensions are png, jpg.
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profile-picture
+    body:
+      profile_picture: "{{profile_picture}}"
+- key: get_projects
+  name: View your translation projects
+  description: >-
+    View the translation projects ordered in your account. If you have the related
+    permission (configured by your account administrator), you can view the projects
+    of your colleagues under the same company account.
+  params:
+  - name: status
+    type: text
+    optional: true
+    description: >-
+      Filter projects by status. Accepts multiple statuses. Possible values
+      'pending', 'started', 'completed'
+  - name: with_pending
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: deprecated. use `status[]` param.
+  - name: with_started
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: deprecated. use `status[]` param.
+  - name: with_completed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: deprecated. use `status[]` param.
+  - name: order_by
+    type: choice
+    values:
+    - id
+    - status
+    - delivery
+    - price
+    optional: true
+  - name: order_type
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+  - name: with
+    type: text
+    optional: true
+    description: Include detailed information. Possible values 'client', 'vendor'
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: MotaWord API/Project
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects
+    query:
+      order_by: "{{order_by}}"
+      order_type: "{{order_type}}"
+      "status[]": "{{status}}"
+      "with[]": "{{with}}"
+      with_completed: "{{with_completed}}"
+      with_pending: "{{with_pending}}"
+      with_started: "{{with_started}}"
+  records: /projects
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_project
+  name: Create a new project
+  description: >-
+    Create a new translation project. Projects are not launched (you are not
+    charged) until you `/launch` the created project.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: callback_url, coupon_code, custom, documents[], glossaries[], source_language, styleguides[], target_languages[]."
+  folder: MotaWord API/Project
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects
+    body: "{{body}}"
+- key: get_quote_id_from_internal_id
+  name: Get Quote Id
+  description: Get Quote Id
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  folder: MotaWord API/Project
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/from-internal-id/{{project_id}}
+- key: get_vendor_projects
+  name: List projects as a vendor
+  description: >-
+    Get a list of projects that are available to you to work on as a vendor. This
+    is not a list of projects that you ordered as a customer.
+  params:
+  - name: joined
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return only projects that this user has already joined
+  - name: completed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return only projects that have been completed. When `true`, this makes `joined`
+      true as well.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: MotaWord API/Project
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/vendor
+    query:
+      completed: "{{completed}}"
+      joined: "{{joined}}"
+  records: /projects
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_project
+  name: View a translation project
+  description: View the details of a translation project in your account.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: with
+    type: text
+    optional: true
+    description: Include detailed information. Possible values 'client', 'vendor', 'score'
+  folder: MotaWord API/Project
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{id}}
+    query:
+      "with[]": "{{with}}"
+- key: update_project
+  name: Update project info and settings
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: callback_url, coupon_code, custom, source_language, target_languages[]."
+  folder: MotaWord API/Project
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{id}}
+    body: "{{body}}"
+- key: delete_project
+  name: Delete your translation project
+  description: >-
+    If you haven't launched your translation project yet, we will delete it. If
+    MotaWord already started working on your project, we will cancel the project and
+    refund the volume that we haven't worked on yet.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  folder: MotaWord API/Project
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{id}}
+- key: assign_cm
+  name: Assign a CM to the project
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: user_id."
+  folder: MotaWord API/Project
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{id}}/assign-cm
+    body: "{{body}}"
+- key: trigger_callback
+  name: Trigger a call to your callback URL related to this project.
+  description: Trigger a call to your callback URL related to this project.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: action_type
+    type: choice
+    values:
+    - translated
+    - proofread
+    - completed
+    description: Callback type
+  folder: MotaWord API/Project
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{id}}/callback/{{action_type}}
+- key: cancel_project
+  name: Cancel your translation project
+  description: >-
+    If you haven't launched your translation project yet, we will delete it. If
+    MotaWord already started working on your project, we will cancel the project and
+    refund the volume that we haven't worked on yet.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: reason."
+  folder: MotaWord API/Project
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{id}}/cancel
+    body: "{{body}}"
+- key: deliver_project
+  name: Deliver project
+  description: >-
+    Deliver project to the owner of the project. You can also download your
+    translations in `/package` and `/download` endpoints.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  folder: MotaWord API/Project
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{id}}/deliver
+- key: send_quote_email
+  name: Send a quote email
+  description: Send a quote email
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  folder: MotaWord API/Project
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{id}}/email-quote
+- key: get_invoice
+  name: View project invoice
+  description: View your invoice details for your translation project.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  folder: MotaWord API/Project
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{id}}/invoice
+- key: launch_project
+  name: Launch your translation project
+  description: >-
+    Launch your translation project so MotaWord can actually start working on your
+    translation.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: bin, budget_code, card_id, payment_code, payment_method, stripe_token."
+  folder: MotaWord API/Project
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{id}}/launch
+    body: "{{body}}"
+- key: package
+  name: Package your translated project
+  description: >-
+    Package the translations in your project, prepare translated documents and make
+    it ready to be downloaded. Once packaged, you can download your translated
+    project.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: async
+    type: integer
+    optional: true
+    description: >-
+      If you want to package and download the translation synchronously, mark this
+      parameter as '0'. It will package the translation and then return the packaged file
+      in the response, identical to /download call after an asynchronous /package call.
+  folder: MotaWord API/Project
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{id}}/package
+    query:
+      async: "{{async}}"
+- key: track_package
+  name: Track translation packaging status
+  description: >-
+    Track the packaging status of your translations, by using the `key` from
+    packaging request. Once packaging is completed, you can download your translations via
+    `/download` endpoints.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: key
+    type: text
+    optional: true
+    description: This is the package tracking key provided in the response of a /package call.
+  folder: MotaWord API/Project
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{id}}/package/check
+    query:
+      key: "{{key}}"
+- key: package_language
+  name: Package your translated project language
+  description: >-
+    Package the translations in your project for a specific target language,
+    prepare translated documents and make it ready to be downloaded. Once packaged, you can
+    download your translated project in this target language.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: language
+    type: text
+    description: Language code. You can package the translation of only a specific language.
+  - name: async
+    type: integer
+    optional: true
+    description: >-
+      If you want to package and download the translation synchronously, mark this
+      parameter as '0'. It will package the translation and then return the packaged file
+      in the response, identical to /download call after an asynchronous /package call.
+  folder: MotaWord API/Project
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{id}}/package/{{language}}
+    query:
+      async: "{{async}}"
+- key: get_progress
+  name: View progress of a project
+  description: Monitor the translation progress of an already launched project in real-time.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: raw
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      This will return a more raw progress information for translation and
+      proofreading. For instance, when completed, we will return 100% for both tasks by default,
+      whereas their actual progress may be lower than 100%.
+  folder: MotaWord API/Project
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{id}}/progress
+    query:
+      raw: "{{raw}}"
+- key: recreate_project
+  name: >-
+    Recreate your translation project from scratch. This is a risky action, you
+    will lose current translations.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  folder: MotaWord API/Project
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{id}}/recreate
+- key: submit_project_reports
+  name: Submit feedback report for a project
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: activity_type, message."
+  folder: MotaWord API/Project
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{id}}/reports
+    body: "{{body}}"
+- key: get_sales_activities
+  name: Get sales activities for a project
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: exclude_owner
+    type: text
+    optional: true
+  - name: type
+    type: choice
+    values:
+    - EMAIL
+    - NOTE
+    - INCOMING_EMAIL
+    - TASK
+    optional: true
+  folder: MotaWord API/Activity
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{id}}/sales/activities
+    query:
+      excludeOwner: "{{exclude_owner}}"
+      type: "{{type}}"
+  records: /activities
+- key: insert_sales_activity
+  name: Insert sales activity for a project
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: subject, timestamp, type."
+  folder: MotaWord API/Activity
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{id}}/sales/activities
+    body: "{{body}}"
+- key: get_project_webhooks
+  name: View project webhooks
+  description: >-
+    This endpoint returns Project entity which contains `callback_url` field for
+    webhook URL. Currently projects can have only 1 webhook registered.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  folder: MotaWord API/Project Webhooks
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{id}}/webhooks
+- key: post_project_webhook
+  name: Update project webhook
+  description: Update project webhook URL
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: callback_url."
+  folder: MotaWord API/Project Webhooks
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{id}}/webhooks
+    body: "{{body}}"
+- key: update_project_webhook
+  name: Update project webhook (update_project_webhook)
+  description: Update project webhook URL
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: callback_url."
+  folder: MotaWord API/Project Webhooks
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{id}}/webhooks
+    body: "{{body}}"
+- key: delete_project_webhook
+  name: Delete project webhooks
+  description: >-
+    Delete project webhooks. Projects currently support registering only 1 webhook.
+    This endpoint deletes the previously registered webhook.
+  params:
+  - name: id
+    type: integer
+    description: Project ID
+  folder: MotaWord API/Project Webhooks
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{id}}/webhooks
+- key: get_activities
+  name: Monitor project activities
+  description: >-
+    Get a list of real-time activities in the project, such as translation
+    suggestion and translation approval.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: MotaWord API/Activity
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/activities
+  records: /activities
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_activity
+  name: View an activity
+  description: View the details of an activity in the project.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: activity_id
+    type: integer
+    description: Activity ID
+  folder: MotaWord API/Activity
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/activities/{{activity_id}}
+- key: submit_comment
+  name: Submit comment to an activity
+  description: Submit a comment to an activity in the project, such as translation or editing.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: activity_id
+    type: integer
+    description: Activity ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: comment. Optional: commented_at, id, links."
+  folder: MotaWord API/Activity
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/activities/{{activity_id}}
+    body: "{{body}}"
+- key: get_activity_comments
+  name: View activity comments
+  description: View a list of comments added to this activity.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: activity_id
+    type: integer
+    description: Activity ID
+  folder: MotaWord API/Activity
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/activities/{{activity_id}}/comments
+  records: /activities
+- key: get_comments
+  name: View all project comments
+  description: View a list of activity comments in the project.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: MotaWord API/Activity
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/comments
+  records: /activities
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_project_documents
+  name: View project source documents
+  description: Get a list of source files you uploaded to be translated in your project.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: with
+    type: text
+    optional: true
+    description: >-
+      Attach further information. Possible values 'preview' to fetch temporary
+      preview URLs. This is NOT recommended to be used with list calls. Only use
+      with[]=preview for single document/style guide calls.
+  folder: MotaWord API/Project Document
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/documents
+    query:
+      "with[]": "{{with}}"
+  records: /documents
+- key: create_project_document
+  name: Upload a new document
+  description: Upload a new document
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: documents[], schemes[], source-links[]."
+  folder: MotaWord API/Project Document
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/documents
+    body: "{{body}}"
+- key: get_project_document
+  name: View a project source document
+  description: View the details of a source file you uploaded to be translated in your project.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: document_id
+    type: integer
+    description: Document ID
+  - name: with
+    type: text
+    optional: true
+    description: >-
+      Attach further information. Possible values 'preview' to fetch temporary
+      preview URLs. This is NOT recommended to be used with list calls. Only use
+      with[]=preview for single document/style guide calls.
+  folder: MotaWord API/Project Document
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/documents/{{document_id}}
+    query:
+      "with[]": "{{with}}"
+- key: update_project_document
+  name: Update the document.
+  description: Update the document. File name and contents will replaced with the new one.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: document_id
+    type: integer
+    description: Document ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: documents, schemes, source-link."
+  folder: MotaWord API/Project Document
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/documents/{{document_id}}
+    body: "{{body}}"
+- key: delete_project_document
+  name: Delete the document
+  description: Delete the document
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: document_id
+    type: integer
+    description: Document ID
+  folder: MotaWord API/Project Document
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/documents/{{document_id}}
+- key: download_project_document
+  name: Download a project source document
+  description: Download an actual source file you uploaded to be translated in your project.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: document_id
+    type: integer
+    description: Document ID
+  folder: MotaWord API/Project Document
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/documents/{{document_id}}/download
+- key: get_document_translations
+  name: View strings and translations of a document
+  description: >-
+    View the strings and their translations in your translation project for the
+    specified source document. The list of translations is live if your project is not
+    completed yet. If you need the translated version of your source document/file,
+    then you need to use package and download endpoints.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: document_id
+    type: integer
+    description: Document ID
+  folder: MotaWord API/Strings
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/documents/{{document_id}}/translations
+  records: /translations
+- key: get_document_translations_for_language
+  name: View strings and translations of a document for target language
+  description: >-
+    View the strings and their translations in the given target language for the
+    specified source document. The list of translations is live if your project is not
+    completed yet. If you need the translated version of your source document/file,
+    then you need to use package and download endpoints.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: document_id
+    type: integer
+    description: Document ID
+  - name: language
+    type: text
+    description: Target language code.
+  folder: MotaWord API/Strings
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/documents/{{document_id}}/translations/{{language}}
+- key: get_glossaries
+  name: View glossaries
+  description: View a list of glossaries previously uploaded to the project.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  folder: MotaWord API/Glossary
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/glossaries
+  records: /glossaries
+- key: create_glossary
+  name: Upload a glossary file
+  description: >-
+    Upload a new glossary file to your project to be used during translation.
+    Glossaries can be CSV or TBX files.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: glossaries
+    type: text
+    description: >-
+      You can only add one glossary, even though the name suggests multiple
+      glossaries. This may be updated in the future to support multiple glossaries.
+  folder: MotaWord API/Glossary
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/glossaries
+    body:
+      glossaries: "{{glossaries}}"
+- key: get_glossary
+  name: View a glossary
+  description: View the details of a glossary file uploaded to a project.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: glossary_id
+    type: integer
+    description: Glossary ID
+  folder: MotaWord API/Glossary
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/glossaries/{{glossary_id}}
+- key: update_glossary
+  name: Update a glossary
+  description: >-
+    Update the existing glossary file in the project. Public users are allowed to
+    have only 1 glossary per project and file name and contents will replaced with the
+    new glossary file that you are uploading via this endpoint.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: glossary_id
+    type: integer
+    description: Glossary ID
+  - name: glossaries
+    type: text
+    description: >-
+      You can only add one glossary, even though the name suggests multiple
+      glossaries. This may be updated in the future to support multiple glossaries.
+  folder: MotaWord API/Glossary
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{project_id}}/glossaries/{{glossary_id}}
+    body:
+      glossaries: "{{glossaries}}"
+- key: delete_glossary
+  name: Delete a glossary
+  description: Delete the existing glossary from the project.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: glossary_id
+    type: integer
+    description: Glossary ID
+  folder: MotaWord API/Glossary
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/glossaries/{{glossary_id}}
+- key: download_glossary
+  name: Download a glossary
+  description: Download a previously uploaded glossary file.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: glossary_id
+    type: integer
+    description: Glossary ID
+  folder: MotaWord API/Glossary
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/glossaries/{{glossary_id}}/download
+- key: get_project_strings
+  name: View project strings and translations
+  description: >-
+    View the strings and their translations in your translation project, for all
+    target languages. The list of translations is live if your project is not completed
+    yet. If you need the translated version of your source document/file, then you
+    need to use package and download endpoints.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  folder: MotaWord API/Strings
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/strings
+  records: /translations
+- key: package_project_translation_memory
+  name: Download project translation memory
+  description: Package and download project translation memory in TMX format
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: async
+    type: integer
+    optional: true
+    description: >-
+      If you want to package and download the translation memory synchronously, mark
+      this parameter as '0'. It will package the translation memory and then return the
+      packaged file in the response, identical to async/download call after an
+      asynchronous /package call.
+  - name: format
+    type: text
+    optional: true
+    description: Translation Memory file format
+  folder: MotaWord API/Strings
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/strings/package
+    query:
+      async: "{{async}}"
+      format: "{{format}}"
+- key: package_project_translation_memory_status
+  name: Check translation memory packaging status
+  description: >-
+    Check translation memory packaging status for async packaging requests, using
+    the key returned from strings/package call.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: async_request_key
+    type: text
+    description: Async operation key
+  folder: MotaWord API/Strings
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/strings/package/status
+    query:
+      async_request_key: "{{async_request_key}}"
+- key: package_project_translation_memory_for_language
+  name: Download language-specific project translation memory
+  description: >-
+    Package and download project translation memory in TMX format for a specific
+    target language.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: language_code
+    type: text
+    description: Language Code
+  - name: async
+    type: integer
+    optional: true
+    description: >-
+      If you want to package and download the translation memory synchronously, mark
+      this parameter as '0'. It will package the translation memory and then return the
+      packaged file in the response, identical to async/download call after an
+      asynchronous /package call.
+  - name: format
+    type: text
+    optional: true
+    description: Translation Memory file format
+  folder: MotaWord API/Strings
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/strings/{{language_code}}/package
+    query:
+      async: "{{async}}"
+      format: "{{format}}"
+- key: package_project_translation_memory_for_language_status
+  name: Check language-specific translation memory packaging status
+  description: >-
+    Check translation memory packaging status for async packaging requests, using
+    the key returned from strings/package call.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: language_code
+    type: text
+    description: Language Code
+  - name: async_request_key
+    type: text
+    description: Async operation key
+  folder: MotaWord API/Strings
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/strings/{{language_code}}/package/status
+    query:
+      async_request_key: "{{async_request_key}}"
+- key: get_project_strings_for_language
+  name: View strings and translations for target language
+  description: >-
+    View the strings and their translations in your translation project for the
+    specified target language. The list of translations is live if your project is not
+    completed yet. If you need the translated version of your source document/file,
+    then you need to use package and download endpoints.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: language
+    type: text
+    description: Target language code
+  folder: MotaWord API/Strings
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/strings/{{language}}
+- key: get_style_guides
+  name: View style guides
+  description: View a list of style guides in your project.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: with
+    type: text
+    optional: true
+    description: >-
+      Attach further information. Possible values 'preview' to fetch temporary
+      preview URLs. This is NOT recommended to be used with list calls. Only use
+      with[]=preview for single document/style guide calls.
+  folder: MotaWord API/Style Guide
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/styleguides
+    query:
+      "with[]": "{{with}}"
+  records: /styleguides
+- key: create_style_guide
+  name: Upload a new style guide
+  description: Upload a new style guide
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: styleguides
+    type: text
+    description: >-
+      You can only add one style guide, even though the name suggests multiple style
+      guides. This may be updated in the future to support multiple style guides.
+  folder: MotaWord API/Style Guide
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /projects/{{project_id}}/styleguides
+    body:
+      styleguides: "{{styleguides}}"
+- key: get_style_guide
+  name: View a style guide
+  description: View the details of a style guide uploaded to a project
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: style_guide_id
+    type: integer
+    description: Style Guide ID
+  - name: with
+    type: text
+    optional: true
+    description: >-
+      Attach further information. Possible values 'preview' to fetch temporary
+      preview URLs. This is NOT recommended to be used with list calls. Only use
+      with[]=preview for single document/style guide calls.
+  folder: MotaWord API/Style Guide
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/styleguides/{{style_guide_id}}
+    query:
+      "with[]": "{{with}}"
+- key: update_style_guide
+  name: Update a style guide
+  description: >-
+    Update the existing style guide in the project. Public users are allowed to
+    have only 1 style guide per project and file name and contents will replaced with
+    the new style guide that you are uploading via this endpoint.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: style_guide_id
+    type: integer
+    description: Style guide ID
+  - name: styleguides
+    type: text
+    description: >-
+      You can only add one style guide, even though the name suggests multiple style
+      guides. This may be updated in the future to support multiple style guides.
+  folder: MotaWord API/Style Guide
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /projects/{{project_id}}/styleguides/{{style_guide_id}}
+    body:
+      styleguides: "{{styleguides}}"
+- key: delete_style_guide
+  name: Delete a style guide
+  description: Delete the existing style guide from the project.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: style_guide_id
+    type: integer
+    description: Style Guide ID
+  folder: MotaWord API/Style Guide
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /projects/{{project_id}}/styleguides/{{style_guide_id}}
+- key: download_style_guide
+  name: Download a style guide
+  description: Download a previously uploaded style guide file.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: style_guide_id
+    type: integer
+    description: Style Guide ID
+  folder: MotaWord API/Style Guide
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/styleguides/{{style_guide_id}}/download
+- key: get_project_translations
+  name: Deprecated. Use /projects/{projectId}/strings instead.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  folder: MotaWord API/Strings
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/translations
+  records: /translations
+- key: get_project_translations_for_language
+  name: Deprecated. use /projects/{projectId}/strings/{language} instead.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  - name: language
+    type: text
+    description: Target language code
+  folder: MotaWord API/Strings
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/translations/{{language}}
+- key: get_project_vendors
+  name: Get a list of vendors.
+  description: Get a list of vendors.
+  params:
+  - name: project_id
+    type: integer
+    description: Project ID
+  folder: MotaWord API/Project
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /projects/{{project_id}}/vendors
+  records: /users
+- key: get_filter_contents
+  name: Returns available options for selected timeframe.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: date_from, date_to."
+  folder: MotaWord API/Report
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reports/filter
+    body: "{{body}}"
+- key: get_language_pairs_report
+  name: Language pairs report
+  description: >-
+    View translation reports for each language pair with translations under your
+    account. You can view company-wide language pairs if you have the user permission.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: budget_code, date_from, date_to, source_languages, target_languages, users."
+  folder: MotaWord API/Report
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reports/language-pairs
+    body: "{{body}}"
+- key: get_projects_report
+  name: Projects report
+  description: >-
+    View projects under your account, with advanced filtering. You can view
+    company-wide projects if you have the user permission.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: budget_code, date_from, date_to, source_languages, target_languages, users."
+  folder: MotaWord API/Report
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reports/projects
+    body: "{{body}}"
+- key: generate_qareport
+  name: Generate a QA report for given filter
+  description: Generate a QA report for given filter
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: budget_codes, categories, clients, date_from, date_to, documents, projects, severities, source_languages, subjects, target_languages, vendors."
+  folder: MotaWord API/Report
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reports/qa
+    body: "{{body}}"
+- key: get_users_report
+  name: Company users report
+  description: >-
+    View translation reports for each user under your company account. You need the
+    permission to view users in your company.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: budget_code, date_from, date_to, source_languages, target_languages, users."
+  folder: MotaWord API/Report
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reports/users
+    body: "{{body}}"
+- key: send_email_confirmation
+  name: Sends email confirmation email for current user
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /resend-email-confirmation
+- key: get_responsivity
+  name: View your vendor responsiveness
+  description: >-
+    View your statistical analysis of responsiveness to our translation projects,
+    invitations, notifications and such.
+  params:
+  - name: period
+    type: choice
+    values:
+    - monthly
+    - weekly
+    optional: true
+    description: Time period to calculate your responsiveness
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /responsivity
+    query:
+      period: "{{period}}"
+  records: /responsivity
+- key: search_everywhere
+  name: Search everything in your account
+  description: >-
+    Search through everything in your account, from projects to documents, from
+    source strings to translations...
+  params:
+  - name: query
+    type: text
+    description: Search query term
+  - name: include
+    type: text
+    optional: true
+    description: >-
+      Search in these entities. Current oprions are projects, documents, strings. Can
+      be multiple. When not provided, we'll search through all entities.
+  - name: page
+    type: integer
+    optional: true
+  - name: per_page
+    type: integer
+    optional: true
+  folder: MotaWord API/Search
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /search
+    query:
+      "include[]": "{{include}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+      query: "{{query}}"
+- key: reindex_documents
+  name: Reindex for search all of the client source and translation documents.
+  folder: MotaWord API/Search
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /search/documents/reindex
+- key: check_documents_reindex
+  name: Check reindex status of the client source and translation documents.
+  params:
+  - name: async_request_key
+    type: text
+    description: Async operation key
+  folder: MotaWord API/Search
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /search/documents/reindex/status
+    query:
+      async_request_key: "{{async_request_key}}"
+- key: get_stats
+  name: View your account statistics
+  description: View your client and vendor statistics.
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /stats
+- key: get_commission_stats
+  name: Returns the total commissions stats.
+  folder: MotaWord API/Stats
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /stats/commissions
+- key: get_commission_stats_by_filter
+  name: Returns the total commissions stats by report filter.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: budget_code, date_from, date_to, source_languages, target_languages, users."
+  folder: MotaWord API/Stats
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /stats/commissions
+    body: "{{body}}"
+- key: get_popular_pairs
+  name: View your popular language pairs
+  folder: MotaWord API/Stats
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /stats/popular-pairs
+  records: /pairs
+- key: get_project_stats
+  name: View your project statistics
+  folder: MotaWord API/Stats
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /stats/projects
+  records: /stats
+- key: get_string_stats
+  name: View your translation statistics
+  folder: MotaWord API/Stats
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /stats/strings
+  records: /language_counts
+- key: get_strings
+  name: View account strings (translation memory)
+  description: >-
+    Get a list of all strings and their translations under your account, from all
+    projects. This is your MotaWord translation memory. If you have the related
+    permission, this endpoint will also return strings from your company account.
+  params:
+  - name: source_language
+    type: text
+    optional: true
+    description: Source Language Code
+  - name: page
+    type: integer
+    optional: true
+    description: Requested page
+  folder: MotaWord API/Strings
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /strings
+    query:
+      page: "{{page}}"
+      source_language: "{{source_language}}"
+  records: /strings
+- key: post_strings
+  name: Translate Strings with MT
+  description: Deprecated, use instant translation mechanism for continuous projects.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: contents, source_language, target_languages."
+  folder: MotaWord API/Strings
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /strings
+    body: "{{body}}"
+- key: update_translation_memory_unit
+  name: Update string translation
+  description: Update the translation of a string from your account strings/translation memory.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: sourceLanguage, sourceText, targetLanguage, targetText."
+  folder: MotaWord API/Strings
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /strings
+    body: "{{body}}"
+- key: package_user_translation_memory
+  name: Download account translation memory
+  description: >-
+    Package and download account translation memory in TMX format. If you have the
+    related permission, this will also download your company translation memory.
+  params:
+  - name: language_code
+    type: text
+    description: Source Language Code
+  - name: async
+    type: integer
+    optional: true
+    description: >-
+      If you want to package and download the translation memory synchronously, mark
+      this parameter as '0'. It will package the translation memory and then return the
+      packaged file in the response, identical to async/download call after an
+      asynchronous /package call.
+  - name: email
+    type: integer
+    optional: true
+    description: If you don't need us to email the TMX, set this to '0'. Default is 1.
+  folder: MotaWord API/Strings
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /strings/{{language_code}}/package
+    query:
+      async: "{{async}}"
+      email: "{{email}}"
+- key: package_user_translation_memory_for_language_status
+  name: Check account translation memory packaging status
+  description: >-
+    Check translation memory packaging status for async packaging requests, using
+    the key returned from strings/package call.
+  params:
+  - name: language_code
+    type: text
+    description: Language Code
+  - name: async_request_key
+    type: text
+    description: Async operation key
+  folder: MotaWord API/Strings
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /strings/{{language_code}}/package/status
+    query:
+      async_request_key: "{{async_request_key}}"
+- key: download_global_style_guide
+  name: Download account style guide
+  description: >-
+    Download your account's global style guide. This endpoint is available only for
+    corporate account customers. This style guide will be automatically attached to
+    each new project under your account.
+  folder: MotaWord API/Style Guide
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /styleguide
+- key: update_global_style_guide
+  name: Create or update the account style guide
+  description: >-
+    Update your corporate account's global style guide. This endpoint is available
+    only for corporate account customers. This style guide will be automatically
+    attached to each new project under your account.
+  params:
+  - name: styleguide
+    type: text
+    description: "Style guide file. Currently supported formats: .pdf, .docx, .txt"
+  folder: MotaWord API/Style Guide
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /styleguide
+    body:
+      styleguide: "{{styleguide}}"
+- key: get_questions
+  name: Get survey questions in given scope and type
+  description: Get survey questions in given scope and type
+  params:
+  - name: scope
+    type: text
+    description: Scope
+  - name: type
+    type: text
+    description: Type
+  - name: attach_answers_for_project
+    type: integer
+    optional: true
+    description: Project ID
+  folder: MotaWord API/Surveys
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /surveys/{{scope}}/{{type}}
+    query:
+      attach_answers_for_project: "{{attach_answers_for_project}}"
+- key: submit_answers
+  name: Post survey answers for scope and type
+  description: Post survey answers for scope and type
+  params:
+  - name: scope
+    type: text
+    description: Scope
+  - name: type
+    type: text
+    description: Type
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: answers."
+  folder: MotaWord API/Surveys
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /surveys/{{scope}}/{{type}}
+    body: "{{body}}"
+- key: get_access_token
+  name: Retrieve an access token
+  description: >-
+    MotaWord API is using OAuth2 procedures when authenticating or authorizing your
+    API call.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: grant_type, scope. Optional: password, refresh_token, user_id, username."
+  folder: MotaWord API/Auth
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /token
+    body: "{{body}}"
+- key: unfreeze_account
+  name: Defreeze your account
+  description: Reactive your account to start receiving notifications.
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /unfreeze-account
+- key: get_user_groups
+  name: View your user groups
+  description: >-
+    View the user groups that your user account belongs to. This is typically
+    configured by your account administator's dashboard.
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /user-groups
+  records: /user_groups
+- key: get_users
+  name: Get a list of platform users
+  description: Get a list of platform users
+  params:
+  - name: user_type
+    type: choice
+    values:
+    - vendor
+    - all
+    optional: true
+  - name: search
+    type: text
+    optional: true
+  - name: email
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /users
+    query:
+      email: "{{email}}"
+      search: "{{search}}"
+      user_type: "{{user_type}}"
+  records: /users
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_user
+  name: Create a new user
+  description: Create a new platform user
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: billing, birthday, can_work_manual_files, city, client, corporate_id, country, created_at, do_not_contact, email, first_name, has_pwd, id, is_client, is_developer, is_proofreader, is_prospect, is_sales_person, is_vendor, language_pairs, last_name, last_seen_online_at, links, locale, mailing, name, native_language, nps, phone_number, profile_picture_path, social_media, state, status, street, timezone, tms_user_name, user_groups, vendor, zip_code."
+  - name: notify
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Send a welcome email to the user
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+    query:
+      notify: "{{notify}}"
+    body: "{{body}}"
+- key: get_available_vendors
+  name: Get a list of vendors available for the criteria given
+  description: Get a list of vendors available for the criteria given
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: corporateId, manualWorkPermission, sourceLanguage, targetLanguages, types."
+  - name: with
+    type: text
+    optional: true
+    description: >-
+      Include detailed information. Possible values 'user'. Requesting user info
+      enrichment takes much longer.
+  folder: MotaWord API/Vendor
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/available-vendors
+    query:
+      "with[]": "{{with}}"
+    body: "{{body}}"
+- key: get_filtered_vendors
+  name: Filter vendors based on provided parameters
+  description: Get a list of vendors available for the criteria given
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: clients, communication_channel, corporate_ids_for_auth, corporates, country, created_at, current_services, daily_proofreading_capacity, daily_translation_capacity, destination_languages, dtp_software, email_address, experience, first_name, id, is_certified_translator, is_sworn_translator, language_pairs, last_name, last_online, last_worked, memoq, memsource, min_tqs, omegat, project_count, proofreader_experience, provides_creative_writing_service, provides_postedit_service, quote_file_subjects, reference, sdl_trados, search, skype_id, smartcat, smartling, source_languages, specialization, status, subtitle_edit, subtitle_workshop, translator_association, transsuite_2000, user_working_timezone, vendor_profile_lsp, vendor_tags, vendor_type, vendor_working_timezone, word_count, wordbee, wordfast, work_type, work_with, working_as, xbench, xtm."
+  - name: page
+    type: integer
+    optional: true
+    description: The page number
+  - name: per_page
+    type: integer
+    optional: true
+    description: The number of items per page
+  - name: order_by
+    type: text
+    optional: true
+    description: The field to order the results by
+  - name: order
+    type: text
+    optional: true
+    description: The order to sort the results by (ascending or descending)
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/filter
+    query:
+      order: "{{order}}"
+      order_by: "{{order_by}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+    body: "{{body}}"
+- key: send_password_reminder
+  name: Sends password reset email to the user's registered email address
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: email."
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/send-password-reminder
+    body: "{{body}}"
+- key: get_all_vendor_tags
+  name: Returns all vendor tags for vendors filter
+  description: Returns all vendor tags for vendors filter
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /users/tags
+- key: get_user
+  name: Get user information, including client or vendor specific info.
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /{{user_id}}
+- key: update_user
+  name: updateUser
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: birthday, city, country, email, first_name, id, last_name, notifications, notify, paypal_email, phone, require_1099, state, street, user_groups, zip."
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{user_id}}
+    body: "{{body}}"
+- key: approve_vendor_application
+  name: approveVendorApplication
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{user_id}}/approve
+- key: delete_user_account
+  name: Delete requester account
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /{{user_id}}/delete-account
+- key: get_user_documents
+  name: Get a list of your documents
+  description: Get a list of your documents
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  - name: recent
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: When true, this will return the most 4 recent active documents.
+  - name: search
+    type: text
+    optional: true
+  - name: type_filter
+    type: choice
+    values:
+    - ALL
+    - TEXT_DOCUMENTS
+    - PRESENTATIONS
+    - SPREADSHEETS
+    - PDFS
+    - IMAGES
+    - SUBTITLES
+    - DESIGNS
+    - LOCALIZATION
+    - WEB
+    - STYLE_GUIDES
+    - GLOSSARIES
+    optional: true
+  - name: language_code
+    type: text
+    optional: true
+    description: >-
+      searches in source language of documents, in source and target languages of
+      document's quote
+  - name: order_by
+    type: choice
+    values:
+    - id
+    - updated_at
+    - created_at
+    - name
+    optional: true
+  - name: order_type
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: MotaWord API/Document
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /{{user_id}}/documents
+    query:
+      language_code: "{{language_code}}"
+      order_by: "{{order_by}}"
+      order_type: "{{order_type}}"
+      recent: "{{recent}}"
+      search: "{{search}}"
+      type_filter: "{{type_filter}}"
+  records: /documents
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: downgrade_user_proofreader
+  name: downgradeUserProofreader
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{user_id}}/downgrade-proofreader
+- key: get_user_earnings
+  name: >-
+    Returns your vendor earnings. Includes real-time earnings from ongoing
+    projects, and fixed earnings from completed projects. Also includes total earn…
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /{{user_id}}/earnings
+- key: freeze_user_account
+  name: Freeze requester account for project notifications
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{user_id}}/freeze-account
+- key: make_user_proofreader
+  name: makeUserProofreader
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{user_id}}/make-proofreader
+- key: subscribe_user_notification
+  name: subscribeUserNotification
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: device, endpoint, type."
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{user_id}}/notifications/subscribe
+    body: "{{body}}"
+- key: unsubscribe_user_notification
+  name: unsubscribeUserNotification
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: device, endpoint, type."
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{user_id}}/notifications/unsubscribe
+    body: "{{body}}"
+- key: get_user_payment_info
+  name: View user's payment and billing info
+  description: >-
+    Returns billing and saved credit card information for user, and their corporate
+    account if present & allowed.
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /{{user_id}}/payment
+  records: /cards
+- key: update_user_payment_info
+  name: Update user payment info
+  description: Update user's billing and saved credit card information
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: billing, card, cards, corporate, shared_card."
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{user_id}}/payment
+    body: "{{body}}"
+- key: get_user_permissions
+  name: Returns a list of permissions that this user is authorized for.
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /{{user_id}}/permissions
+  records: /permissions
+- key: upload_user_profile_picture
+  name: uploadUserProfilePicture
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  - name: profile_picture
+    type: text
+    description: Profile picture file contents. Accepted extensions are png, jpg.
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{user_id}}/profile-picture
+    body:
+      profile_picture: "{{profile_picture}}"
+- key: get_vendor_projects_by_user_id
+  name: Get a list of user/vendor projects
+  description: Get a list of user/vendor projects
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  - name: joined
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Return only projects that this user has already joined
+  - name: completed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Return only projects that have been completed. When `true`, this makes `joined`
+      true as well.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: MotaWord API/Project
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /{{user_id}}/projects/vendor
+    query:
+      completed: "{{completed}}"
+      joined: "{{joined}}"
+  records: /projects
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: reject_vendor_application
+  name: rejectVendorApplication
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{user_id}}/reject
+- key: send_user_email_confirmation
+  name: Sends email confirmation email for a user
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{user_id}}/resend-email-confirmation
+- key: get_user_responsivity
+  name: Returns a user's vendor responsivity stats
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  - name: period
+    type: choice
+    values:
+    - monthly
+    - weekly
+    optional: true
+    description: Period for calcualtion.
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /{{user_id}}/responsivity
+    query:
+      period: "{{period}}"
+  records: /responsivity
+- key: get_user_stats
+  name: >-
+    Returns a user's client and vendor statistics. This used to be called "summary"
+    (\@deprecated).
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /{{user_id}}/stats
+- key: get_user_popular_pairs
+  name: Returns the language pairs that the user has ordered most.
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /{{user_id}}/stats/popular-pairs
+  records: /pairs
+- key: get_user_project_stats
+  name: Returns a user's project statistics.
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /{{user_id}}/stats/projects
+  records: /stats
+- key: suspend_user
+  name: suspendUser
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: reason."
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{user_id}}/suspend
+    body: "{{body}}"
+- key: unfreeze_user_account
+  name: Unfreeze requester account for project notifications
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{user_id}}/unfreeze-account
+- key: get_this_user_groups
+  name: Returns a list of user groups that this user belongs to.
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  request:
+    method: get
+    path: /{{user_id}}/user-groups
+  records: /user_groups
+- key: update_user_group
+  name: updateUserGroup
+  params:
+  - name: user_id
+    type: integer
+    description: User ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: allow_hash_in_url, allow_query_in_url, auto_detect_source_language, created_at, elements, follow_user, force_cache_refresh_interval, id, language_mappings, live, modify_links, name, optimize_per_page, pages, path_regex, position, query_name, reboot_on_url_change, restricted_domains, sections, test_mode, theme, token, url_change_mode, url_mode, use_cache, use_dummy_translations, variables."
+  folder: MotaWord API/User
+  connector: motaword_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /{{user_id}}/user-groups
+    body: "{{body}}"

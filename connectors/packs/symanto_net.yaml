@@ -1,0 +1,178 @@
+key: symanto_net
+name: symanto.net
+version: "0.1.0"
+connectors:
+- name: symanto_net
+  kind: rest
+  host: api.symanto.net
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: x-api-key
+queries:
+- key: communication
+  name: Communication & Tonality
+  description: Identify the purpose and writing style of a written text.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Psycholinguistic Text Analytics/Text Analysis
+  connector: symanto_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /communication
+    query:
+      all: "{{all}}"
+    body: "{{body}}"
+- key: ekman_emotion
+  name: Emotion Analysis
+  description: Detect the emotions of the text based on Ekman.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Psycholinguistic Text Analytics/Text Analysis
+  connector: symanto_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ekman-emotion
+    query:
+      all: "{{all}}"
+    body: "{{body}}"
+- key: emotion
+  name: Emotion Analysis (emotion)
+  description: Detect the emotions of the text.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Psycholinguistic Text Analytics/Text Analysis
+  connector: symanto_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /emotion
+    query:
+      all: "{{all}}"
+    body: "{{body}}"
+- key: language_detection
+  name: Language Detection
+  description: >-
+    Identifies what language a text is written in. Only languages that our API
+    supports can be analyzed.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Psycholinguistic Text Analytics/Text Analysis
+  connector: symanto_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /language-detection
+    body: "{{body}}"
+- key: personality
+  name: Personality Traits
+  description: Predict the personality trait of author of any written text.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Psycholinguistic Text Analytics/Text Analysis
+  connector: symanto_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /personality
+    query:
+      all: "{{all}}"
+    body: "{{body}}"
+- key: sentiment
+  name: Sentiment Analysis
+  description: Evaluate the overall tonality of the text.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: Psycholinguistic Text Analytics/Text Analysis
+  connector: symanto_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sentiment
+    query:
+      all: "{{all}}"
+    body: "{{body}}"
+- key: topic_sentiment
+  name: Extracts topics and sentiments and relates them.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  - name: domain
+    type: choice
+    values:
+    - Ecom
+    - Employee
+    - Hotel
+    - Restaurant
+    optional: true
+    description: Provide analysis domain for better extraction (optional)
+  folder: Psycholinguistic Text Analytics/Text Analysis
+  connector: symanto_net
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /topic-sentiment
+    query:
+      domain: "{{domain}}"
+    body: "{{body}}"

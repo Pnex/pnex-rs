@@ -1,0 +1,50 @@
+key: vtex_local_vtex_template
+name: vtex.local:VTEX_TEMPLATE
+version: "0.1.0"
+connectors:
+- name: vtex_local_vtex_template
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-VTEX-API-AppKey
+queries:
+- key: list_pets
+  name: List all pets
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: How many items to return at one time (max 100)
+  folder: Pets Api/pets
+  connector: vtex_local_vtex_template
+  kind: http
+  request:
+    method: get
+    path: /pets
+    query:
+      limit: "{{limit}}"
+- key: create_pets
+  name: Create a pet
+  folder: Pets Api/pets
+  connector: vtex_local_vtex_template
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pets
+- key: show_pet_by_id
+  name: Info for a specific pet
+  params:
+  - name: pet_id
+    type: text
+    description: The id of the pet to retrieve
+  folder: Pets Api/pets
+  connector: vtex_local_vtex_template
+  kind: http
+  request:
+    method: get
+    path: /pets/{{pet_id}}

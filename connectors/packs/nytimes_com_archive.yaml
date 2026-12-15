@@ -1,0 +1,33 @@
+key: nytimes_com_archive
+name: nytimes.com:archive
+version: "0.1.0"
+connectors:
+- name: nytimes_com_archive
+  kind: rest
+  host: api.nytimes.com
+  port: 80
+  tls: false
+  rest:
+    base_path: /svc/archive/v1
+    auth: none
+queries:
+- key: get_year_month_json
+  name: Archive API
+  description: >-
+    The Archive API provides lists of NYT articles by month going back to 1851.
+    Simply pass in the year and month you want and it returns a JSON object with all
+    articles for that month.
+  params:
+  - name: year
+    type: integer
+    description: The year (e.g. 2016).
+  - name: month
+    type: integer
+    description: The month number (e.g. 1 for January).
+  folder: Archive API/Archive
+  connector: nytimes_com_archive
+  kind: http
+  request:
+    method: get
+    path: /{{year}}/{{month}}.json
+  records: /response/docs

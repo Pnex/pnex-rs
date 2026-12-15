@@ -1,0 +1,35 @@
+key: azure_com_authorization_authorization_classicadmincalls
+name: azure.com:authorization-authorization-ClassicAdminCalls
+version: "0.1.0"
+connectors:
+- name: azure_com_authorization_authorization_classicadmincalls
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: classic_administrators_list
+  name: ClassicAdministrators_List
+  description: >-
+    Gets service administrator, account administrator, and co-administrators for
+    the subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: AuthorizationManagementClient/ClassicAdministrators
+  connector: azure_com_authorization_authorization_classicadmincalls
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Authorization/classicAdministrators
+    query:
+      api-version: "{{api_version}}"
+  records: /value

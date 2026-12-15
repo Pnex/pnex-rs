@@ -1,0 +1,243 @@
+key: npr_org_listening
+name: npr.org:listening
+version: "0.1.0"
+connectors:
+- name: npr_org_listening
+  kind: rest
+  host: listening.api.npr.org
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_agg_recommendations
+  name: >-
+    Get a set of recommendations for an aggregation independent of the user's
+    listening history
+  description: >-
+    This endpoint provides a list of recent audio items associated with the
+    aggregation along with metadata about the aggregation.
+  params:
+  - name: agg_id
+    type: integer
+    description: >-
+      ID of an aggregation such as a program or podcast. If the specified ID is a
+      program that publishes rundowns, the latest rundown will be returned.
+  - name: start_num
+    type: integer
+    optional: true
+    description: >-
+      The result to start with. Allows paging through the episodes of a podcast or
+      program, with the default, `startNum=0`, being the most recent episode. Ignored for
+      programs that publish a rundown.
+  folder: NPR Listening Service
+  connector: npr_org_listening
+  kind: http
+  request:
+    method: get
+    path: /v2/aggregation/{{agg_id}}/recommendations
+    query:
+      startNum: "{{start_num}}"
+  records: /items
+- key: get_channels
+  name: Get the list of available channels
+  description: >-
+    These channels allow the user to specify a focus for the content returned in
+    the recommendations endpoint.
+  params:
+  - name: explore_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `true`, this call will return only channels that should be shown in
+      the client's `Explore` view
+  folder: NPR Listening Service
+  connector: npr_org_listening
+  kind: http
+  request:
+    method: get
+    path: /v2/channels
+    query:
+      exploreOnly: "{{explore_only}}"
+  records: /items
+- key: get_history
+  name: Get recent ratings the logged-in user has submitted
+  description: >-
+    This endpoint provides the list of recently-rated audio recommendations that
+    the logged-in user has consumed. Some rated recommendations are filtered, such as
+    sponsorship and donation.
+  folder: NPR Listening Service
+  connector: npr_org_listening
+  kind: http
+  request:
+    method: get
+    path: /v2/history
+  records: /items
+- key: get_organization_category
+  name: Get a list of recommendations from a category of content from an organization
+  description: >-
+    This endpoint provides a list of recommendations from a category of content
+    from an organization.
+  params:
+  - name: org_id
+    type: integer
+    description: ID of an organization, such as an NPR One station
+  - name: category
+    type: choice
+    values:
+    - newscast
+    - story
+    - podcast
+    description: One of the three categories of content - newscast, story, or podcast
+  folder: NPR Listening Service
+  connector: npr_org_listening
+  kind: http
+  request:
+    method: get
+    path: /v2/organizations/{{org_id}}/categories/{{category}}/recommendations
+  records: /items
+- key: get_organization_overview
+  name: >-
+    Get a variety of details about an organization including various lists of
+    recent audio items
+  description: >-
+    This endpoint provides a variety of details about an organization including
+    various lists of recent audio items.
+  params:
+  - name: org_id
+    type: integer
+    description: ID of an organization, such as an NPR One station
+  folder: NPR Listening Service
+  connector: npr_org_listening
+  kind: http
+  request:
+    method: get
+    path: /v2/organizations/{{org_id}}/recommendations
+  records: /items
+- key: get_promo
+  name: Retrieve the most recent promo audio heard by the logged-in user
+  description: >-
+    Gets the most recently played promo for which the user has neither tapped
+    through the promo or listened to the target story.
+  folder: NPR Listening Service
+  connector: npr_org_listening
+  kind: http
+  request:
+    method: get
+    path: /v2/promo/recommendations
+  records: /items
+- key: post_rating
+  name: Collect new ratings for media previously recommended to the logged-in user
+  description: >-
+    This endpoint is the main mechanism for providing feedback from the user to NPR
+    about the recommendations that are obtained from `GET
+    /listening/v2/recommendations`.
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  - name: channel
+    type: choice
+    values:
+    - npr
+    - followed
+    - recommended
+    - emailstories
+    - emailprograms
+    - lapsedusersemail
+    - ongoing email
+    - newscasts
+    - shows
+    optional: true
+    description: >-
+      Determines the focus of the recommendations returned. Channel `npr` is
+      recommended for most use cases.
+  - name: recommend
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If set to `false`, this call will return a blank document; otherwise it will
+      return a new recommendation object
+  folder: NPR Listening Service
+  connector: npr_org_listening
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/ratings
+    query:
+      channel: "{{channel}}"
+      recommend: "{{recommend}}"
+    body: "{{body}}"
+- key: get_recommendations
+  name: Get a list of media for the logged-in user from NPR's recommendation engine
+  description: >-
+    This endpoint returns a list of audio recommendations. It is designed to be
+    used for an initial list of recommendations, and then `POST
+    /v2/ratings?recommend=true` should be used for subsequent requests for recommendations.
+  params:
+  - name: channel
+    type: choice
+    values:
+    - npr
+    - followed
+    - recommended
+    - emailstories
+    - emailprograms
+    - lapsedusersemail
+    - ongoing email
+    - newscasts
+    - shows
+    optional: true
+    description: >-
+      Determines the focus of the recommendations returned. Channel `npr` is
+      recommended for most use cases.
+  - name: shared_media_id
+    type: text
+    optional: true
+    description: >-
+      This media was shared directly with the user; if provided, the service will add
+      this recommendation to the top of the list
+  - name: notified_media_id
+    type: text
+    optional: true
+    description: >-
+      The user received a push notification about this media; if provided, the
+      service will add this recommendation to the top of the list
+  folder: NPR Listening Service
+  connector: npr_org_listening
+  kind: http
+  request:
+    method: get
+    path: /v2/recommendations
+    query:
+      channel: "{{channel}}"
+      notifiedMediaId: "{{notified_media_id}}"
+      sharedMediaId: "{{shared_media_id}}"
+  records: /items
+- key: get_search_recommendations
+  name: Get a list of recent audio and aggregation items associated with search terms
+  description: >-
+    In the schema shown below, SearchItemDocument is not an actual type of returned
+    object; the object returned by a search will be either an
+    AggregationAudioItemListDocument or an AudioItemDocument.
+  params:
+  - name: search_terms
+    type: text
+    description: Search terms to search on; can include URL-encoded punctuation
+  folder: NPR Listening Service
+  connector: npr_org_listening
+  kind: http
+  request:
+    method: get
+    path: /v2/search/recommendations
+    query:
+      searchTerms: "{{search_terms}}"
+  records: /items

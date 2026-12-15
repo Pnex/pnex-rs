@@ -1,0 +1,331 @@
+key: vtex_local_catalog_api_seller_portal
+name: vtex.local:Catalog-API-Seller-Portal
+version: "0.1.0"
+connectors:
+- name: vtex_local_catalog_api_seller_portal
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-VTEX-API-AppKey
+queries:
+- key: list_brand
+  name: Get List of Brands
+  description: ">📘 This API is part of the [Seller Portal Catalog](https://help.vtex.com/en/tutorial/how-the-seller-portal-catalog-works--7pMB6YOt6YQDQQbzFB4Pxp). This functionality is in the Beta stage and can be discontinued at any moment at VTEX's discretion. VTEX will not be responsible for any instabilities caused by its use or discontinuity. If you have any questions, please contact [our Support Center](https://support.vtex.com/hc/en-us/requests). Retrieves general information about all brands of the sto…"
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: Search word.
+  - name: from
+    type: text
+    optional: true
+    description: The first page of the interval of the brand list.
+  - name: to
+    type: text
+    optional: true
+    description: The last page of the interval of the brand list.
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      The order that the list is displayed. You can select `name`, or `updated_at` to
+      select the order criteria. Then you can add `,` , `asc` or `desc` to define the
+      brands order.
+  - name: name
+    type: text
+    optional: true
+    description: Brand name.
+  folder: Catalog API - Seller Portal/Brand
+  connector: vtex_local_catalog_api_seller_portal
+  kind: http
+  request:
+    method: get
+    path: /api/catalog-seller-portal/brands
+    query:
+      from: "{{from}}"
+      name: "{{name}}"
+      orderBy: "{{order_by}}"
+      q: "{{q}}"
+      to: "{{to}}"
+  records: /data
+- key: post_brand
+  name: Create Brand
+  description: ">📘 This API is part of the [Seller Portal Catalog](https://help.vtex.com/en/tutorial/how-the-seller-portal-catalog-works--7pMB6YOt6YQDQQbzFB4Pxp). This functionality is in the Beta stage and can be discontinued at any moment at VTEX's discretion. VTEX will not be responsible for any instabilities caused by its use or discontinuity. If you have any questions, please contact [our Support Center](https://support.vtex.com/hc/en-us/requests). Creates a new brand. ## Request body example ```json { \"n…"
+  params:
+  - name: is_active
+    type: json
+    description: The condition defines if the brand is active (`true`) or inactive (`false`).
+  - name: name
+    type: text
+    description: Brand Name.
+  folder: Catalog API - Seller Portal/Brand
+  connector: vtex_local_catalog_api_seller_portal
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog-seller-portal/brands
+    body:
+      isActive: "{{is_active}}"
+      name: "{{name}}"
+- key: get_brand
+  name: Get Brand by ID
+  description: ">📘 This API is part of the [Seller Portal Catalog](https://help.vtex.com/en/tutorial/how-the-seller-portal-catalog-works--7pMB6YOt6YQDQQbzFB4Pxp). This functionality is in the Beta stage and can be discontinued at any moment at VTEX's discretion. VTEX will not be responsible for any instabilities caused by its use or discontinuity. If you have any questions, please contact [our Support Center](https://support.vtex.com/hc/en-us/requests). Retrieves general information about a brand by its ID. ##…"
+  params:
+  - name: brand_id
+    type: text
+    description: Brand unique identifier number.
+  folder: Catalog API - Seller Portal/Brand
+  connector: vtex_local_catalog_api_seller_portal
+  kind: http
+  request:
+    method: get
+    path: /api/catalog-seller-portal/brands/{{brand_id}}
+- key: put_brand
+  name: Update Brand
+  description: ">📘 This API is part of the [Seller Portal Catalog](https://help.vtex.com/en/tutorial/how-the-seller-portal-catalog-works--7pMB6YOt6YQDQQbzFB4Pxp). This functionality is in the Beta stage and can be discontinued at any moment at VTEX's discretion. VTEX will not be responsible for any instabilities caused by its use or discontinuity. If you have any questions, please contact [our Support Center](https://support.vtex.com/hc/en-us/requests). Updates an existing brand. ## Request body example ```jso…"
+  params:
+  - name: brand_id
+    type: text
+    description: Brand unique identifier number.
+  - name: id
+    type: text
+    description: Brand unique identifier number.
+  - name: is_active
+    type: json
+    description: The condition defines if the brand is active (`true`) or inactive (`false`).
+  - name: name
+    type: text
+    description: Brand Name.
+  folder: Catalog API - Seller Portal/Brand
+  connector: vtex_local_catalog_api_seller_portal
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog-seller-portal/brands/{{brand_id}}
+    body:
+      id: "{{id}}"
+      isActive: "{{is_active}}"
+      name: "{{name}}"
+- key: get_category_tree
+  name: Get Category Tree
+  description: ">📘 This API is part of the [Seller Portal Catalog](https://help.vtex.com/en/tutorial/how-the-seller-portal-catalog-works--7pMB6YOt6YQDQQbzFB4Pxp). This functionality is in the Beta stage and can be discontinued at any moment at VTEX's discretion. VTEX will not be responsible for any instabilities caused by its use or discontinuity. If you have any questions, please contact [our Support Center](https://support.vtex.com/hc/en-us/requests). Retrieves general information about the category tree fro…"
+  params:
+  - name: depth
+    type: integer
+    optional: true
+    description: Category tree level.
+  folder: Catalog API - Seller Portal/Category
+  connector: vtex_local_catalog_api_seller_portal
+  kind: http
+  request:
+    method: get
+    path: /api/catalog-seller-portal/category-tree
+    query:
+      depth: "{{depth}}"
+  records: /roots
+- key: update_category_tree
+  name: Update Category Tree
+  description: ">📘 This API is part of the [Seller Portal Catalog](https://help.vtex.com/en/tutorial/how-the-seller-portal-catalog-works--7pMB6YOt6YQDQQbzFB4Pxp). This functionality is in the Beta stage and can be discontinued at any moment at VTEX's discretion. VTEX will not be responsible for any instabilities caused by its use or discontinuity. If you have any questions, please contact [our Support Center](https://support.vtex.com/hc/en-us/requests). Updates the existing categories in the category tree. ##…"
+  params:
+  - name: roots
+    type: json
+    description: List of all categories of the store.
+  folder: Catalog API - Seller Portal/Category
+  connector: vtex_local_catalog_api_seller_portal
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog-seller-portal/category-tree
+    body:
+      roots: "{{roots}}"
+- key: create_category
+  name: Create Category
+  description: ">📘 This API is part of the [Seller Portal Catalog](https://help.vtex.com/en/tutorial/how-the-seller-portal-catalog-works--7pMB6YOt6YQDQQbzFB4Pxp). This functionality is in the Beta stage and can be discontinued at any moment at VTEX's discretion. VTEX will not be responsible for any instabilities caused by its use or discontinuity. If you have any questions, please contact [our Support Center](https://support.vtex.com/hc/en-us/requests). Creates a new category. ## Request body example ```json {…"
+  params:
+  - name: name
+    type: text
+    description: Category name.
+  - name: parent_id
+    type: text
+    description: Parent category unique identifier number.
+  folder: Catalog API - Seller Portal/Category
+  connector: vtex_local_catalog_api_seller_portal
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog-seller-portal/category-tree/categories
+    body:
+      Name: "{{name}}"
+      parentId: "{{parent_id}}"
+- key: getbyid
+  name: Get Category by ID
+  description: ">📘 This API is part of the [Seller Portal Catalog](https://help.vtex.com/en/tutorial/how-the-seller-portal-catalog-works--7pMB6YOt6YQDQQbzFB4Pxp). This functionality is in the Beta stage and can be discontinued at any moment at VTEX's discretion. VTEX will not be responsible for any instabilities caused by its use or discontinuity. If you have any questions, please contact [our Support Center](https://support.vtex.com/hc/en-us/requests). Retrieves general information about a category by its ID.…"
+  params:
+  - name: category_id
+    type: text
+    description: Category unique identifier number.
+  folder: Catalog API - Seller Portal/Category
+  connector: vtex_local_catalog_api_seller_portal
+  kind: http
+  request:
+    method: get
+    path: /api/catalog-seller-portal/category-tree/categories/{{category_id}}
+- key: post_product
+  name: Create Product
+  description: ">📘 This API is part of the [Seller Portal Catalog](https://help.vtex.com/en/tutorial/how-the-seller-portal-catalog-works--7pMB6YOt6YQDQQbzFB4Pxp). This functionality is in the Beta stage and can be discontinued at any moment at VTEX's discretion. VTEX will not be responsible for any instabilities caused by its use or discontinuity. If you have any questions, please contact [our Support Center](https://support.vtex.com/hc/en-us/requests). Creates a new product and its SKUs. ## Request body examp…"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: attributes, brandId, categoryIds, images, name, origin, skus, slug, specs, status. Optional: description, externalId, taxCode, transportModal."
+  folder: Catalog API - Seller Portal/Product
+  connector: vtex_local_catalog_api_seller_portal
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/catalog-seller-portal/products
+    body: "{{body}}"
+- key: get_product_query
+  name: Get Product by external ID, SKU ID, SKU external ID or slug
+  description: ">📘 This API is part of the [Seller Portal Catalog](https://help.vtex.com/en/tutorial/how-the-seller-portal-catalog-works--7pMB6YOt6YQDQQbzFB4Pxp). This functionality is in the Beta stage and can be discontinued at any moment at VTEX's discretion. VTEX will not be responsible for any instabilities caused by its use or discontinuity. If you have any questions, please contact [our Support Center](https://support.vtex.com/hc/en-us/requests). Retrieves general information about a product by its exte…"
+  params:
+  - name: param
+    type: text
+    description: "This part of the path must follow this format: `{param}={value}`. Replace `{param}` with the name of the parameter used to fetch a product, which can be one of the following: `external-id` (product reference unique identifier number in the store), `sku-id` (SKU unique identifier number), `sku-exter…"
+  folder: Catalog API - Seller Portal/Product
+  connector: vtex_local_catalog_api_seller_portal
+  kind: http
+  request:
+    method: get
+    path: /api/catalog-seller-portal/products/{{param}}
+- key: get_product
+  name: Get Product by ID
+  description: ">📘 This API is part of the [Seller Portal Catalog](https://help.vtex.com/en/tutorial/how-the-seller-portal-catalog-works--7pMB6YOt6YQDQQbzFB4Pxp). This functionality is in the Beta stage and can be discontinued at any moment at VTEX's discretion. VTEX will not be responsible for any instabilities caused by its use or discontinuity. If you have any questions, please contact [our Support Center](https://support.vtex.com/hc/en-us/requests). Retrieves general information about a product by its ID.…"
+  params:
+  - name: product_id
+    type: text
+    description: Product unique identifier number.
+  folder: Catalog API - Seller Portal/Product
+  connector: vtex_local_catalog_api_seller_portal
+  kind: http
+  request:
+    method: get
+    path: /api/catalog-seller-portal/products/{{product_id}}
+- key: put_product
+  name: Update Product
+  description: ">📘 This API is part of the [Seller Portal Catalog](https://help.vtex.com/en/tutorial/how-the-seller-portal-catalog-works--7pMB6YOt6YQDQQbzFB4Pxp). This functionality is in the Beta stage and can be discontinued at any moment at VTEX's discretion. VTEX will not be responsible for any instabilities caused by its use or discontinuity. If you have any questions, please contact [our Support Center](https://support.vtex.com/hc/en-us/requests). Updates an existing product and its SKUs. ## Request body…"
+  params:
+  - name: product_id
+    type: text
+    description: Product unique identifier number.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: attributes, brandId, categoryIds, images, name, origin, skus, slug, specs, status. Optional: externalId, id, taxCode, transportModal."
+  folder: Catalog API - Seller Portal/Product
+  connector: vtex_local_catalog_api_seller_portal
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog-seller-portal/products/{{product_id}}
+    body: "{{body}}"
+- key: get_product_description
+  name: Get Product Description by Product ID
+  description: ">📘 This API is part of the [Seller Portal Catalog](https://help.vtex.com/en/tutorial/how-the-seller-portal-catalog-works--7pMB6YOt6YQDQQbzFB4Pxp). This functionality is in the Beta stage and can be discontinued at any moment at VTEX's discretion. VTEX will not be responsible for any instabilities caused by its use or discontinuity. If you have any questions, please contact [our Support Center](https://support.vtex.com/hc/en-us/requests). Retrieves the description of a product given a Product ID…"
+  params:
+  - name: product_id
+    type: text
+    description: Product unique identifier number.
+  folder: Catalog API - Seller Portal/Product
+  connector: vtex_local_catalog_api_seller_portal
+  kind: http
+  request:
+    method: get
+    path: /api/catalog-seller-portal/products/{{product_id}}/description
+- key: put_product_description
+  name: Update Product Description by Product ID
+  description: ">📘 This API is part of the [Seller Portal Catalog](https://help.vtex.com/en/tutorial/how-the-seller-portal-catalog-works--7pMB6YOt6YQDQQbzFB4Pxp). This functionality is in the Beta stage and can be discontinued at any moment at VTEX's discretion. VTEX will not be responsible for any instabilities caused by its use or discontinuity. If you have any questions, please contact [our Support Center](https://support.vtex.com/hc/en-us/requests). Updates the description of a product given a Product ID.…"
+  params:
+  - name: product_id
+    type: text
+    description: Product unique identifier number.
+  - name: description
+    type: text
+    description: Product description.
+  - name: product_id_2
+    type: text
+    description: Product's unique identifier number.
+  folder: Catalog API - Seller Portal/Product
+  connector: vtex_local_catalog_api_seller_portal
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /api/catalog-seller-portal/products/{{product_id}}/description
+    body:
+      description: "{{description}}"
+      productId: "{{product_id_2}}"
+- key: search_sku
+  name: Search for SKU
+  description: ">📘 This API is part of the [Seller Portal Catalog](https://help.vtex.com/en/tutorial/how-the-seller-portal-catalog-works--7pMB6YOt6YQDQQbzFB4Pxp). This functionality is in the Beta stage and can be discontinued at any moment at VTEX's discretion. VTEX will not be responsible for any instabilities caused by its use or discontinuity. If you have any questions, please contact [our Support Center](https://support.vtex.com/hc/en-us/requests). Retrieves general information about an SKU taking into co…"
+  params:
+  - name: from
+    type: text
+    optional: true
+    description: The first page of the interval of the product list.
+  - name: to
+    type: text
+    optional: true
+    description: The last page of the interval of the product list.
+  - name: id
+    type: integer
+    optional: true
+    description: SKU unique idenfier number.
+  - name: externalid
+    type: integer
+    optional: true
+    description: SKU reference unique identifier number in the store.
+  folder: Catalog API - Seller Portal/SKU
+  connector: vtex_local_catalog_api_seller_portal
+  kind: http
+  request:
+    method: get
+    path: /api/catalog-seller-portal/skus/_search
+    query:
+      externalid: "{{externalid}}"
+      from: "{{from}}"
+      id: "{{id}}"
+      to: "{{to}}"
+  records: /data
+- key: list_sku
+  name: Get List of SKUs
+  description: ">📘 This API is part of the [Seller Portal Catalog](https://help.vtex.com/en/tutorial/how-the-seller-portal-catalog-works--7pMB6YOt6YQDQQbzFB4Pxp). This functionality is in the Beta stage and can be discontinued at any moment at VTEX's discretion. VTEX will not be responsible for any instabilities caused by its use or discontinuity. If you have any questions, please contact [our Support Center](https://support.vtex.com/hc/en-us/requests). Retrieves general information about all SKUs. ## Response…"
+  params:
+  - name: from
+    type: text
+    optional: true
+    description: The first page of the interval of the product list.
+  - name: to
+    type: text
+    optional: true
+    description: The last page of the interval of the product list.
+  folder: Catalog API - Seller Portal/SKU
+  connector: vtex_local_catalog_api_seller_portal
+  kind: http
+  request:
+    method: get
+    path: /api/catalog-seller-portal/skus/ids
+    query:
+      from: "{{from}}"
+      to: "{{to}}"
+  records: /data

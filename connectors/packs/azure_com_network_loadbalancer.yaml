@@ -1,0 +1,620 @@
+key: azure_com_network_loadbalancer
+name: azure.com:network-loadBalancer
+version: "0.1.0"
+connectors:
+- name: azure_com_network_loadbalancer
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: load_balancers_list_all
+  name: LoadBalancers_ListAll
+  description: Gets all the load balancers in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network_loadbalancer
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Network/loadBalancers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: load_balancers_list
+  name: LoadBalancers_List
+  description: Gets all the load balancers in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network_loadbalancer
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: load_balancers_get
+  name: LoadBalancers_Get
+  description: Gets the specified load balancer.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: load_balancer_name
+    type: text
+    description: The name of the load balancer.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network_loadbalancer
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers/{{load_balancer_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: load_balancers_create_or_update
+  name: LoadBalancers_CreateOrUpdate
+  description: Creates or updates a load balancer.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: load_balancer_name
+    type: text
+    description: The name of the load balancer.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network_loadbalancer
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers/{{load_balancer_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: load_balancers_update_tags
+  name: LoadBalancers_UpdateTags
+  description: Updates a load balancer tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: load_balancer_name
+    type: text
+    description: The name of the load balancer.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network_loadbalancer
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers/{{load_balancer_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: load_balancers_delete
+  name: LoadBalancers_Delete
+  description: Deletes the specified load balancer.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: load_balancer_name
+    type: text
+    description: The name of the load balancer.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network_loadbalancer
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers/{{load_balancer_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: load_balancer_backend_address_pools_list
+  name: LoadBalancerBackendAddressPools_List
+  description: Gets all the load balancer backed address pools.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: load_balancer_name
+    type: text
+    description: The name of the load balancer.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network_loadbalancer
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers/{{load_balancer_name}}/backendAddressPools
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: load_balancer_backend_address_pools_get
+  name: LoadBalancerBackendAddressPools_Get
+  description: Gets load balancer backend address pool.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: load_balancer_name
+    type: text
+    description: The name of the load balancer.
+  - name: backend_address_pool_name
+    type: text
+    description: The name of the backend address pool.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network_loadbalancer
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers/{{load_balancer_name}}/backendAddressPools/{{backend_address_pool_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: load_balancer_frontend_ipconfigurations_list
+  name: LoadBalancerFrontendIPConfigurations_List
+  description: Gets all the load balancer frontend IP configurations.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: load_balancer_name
+    type: text
+    description: The name of the load balancer.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network_loadbalancer
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers/{{load_balancer_name}}/frontendIPConfigurations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: load_balancer_frontend_ipconfigurations_get
+  name: LoadBalancerFrontendIPConfigurations_Get
+  description: Gets load balancer frontend IP configuration.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: load_balancer_name
+    type: text
+    description: The name of the load balancer.
+  - name: frontend_ipconfiguration_name
+    type: text
+    description: The name of the frontend IP configuration.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network_loadbalancer
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers/{{load_balancer_name}}/frontendIPConfigurations/{{frontend_ipconfiguration_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: inbound_nat_rules_list
+  name: InboundNatRules_List
+  description: Gets all the inbound nat rules in a load balancer.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: load_balancer_name
+    type: text
+    description: The name of the load balancer.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network_loadbalancer
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers/{{load_balancer_name}}/inboundNatRules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: inbound_nat_rules_get
+  name: InboundNatRules_Get
+  description: Gets the specified load balancer inbound nat rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: load_balancer_name
+    type: text
+    description: The name of the load balancer.
+  - name: inbound_nat_rule_name
+    type: text
+    description: The name of the inbound nat rule.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network_loadbalancer
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers/{{load_balancer_name}}/inboundNatRules/{{inbound_nat_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: inbound_nat_rules_create_or_update
+  name: InboundNatRules_CreateOrUpdate
+  description: Creates or updates a load balancer inbound nat rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: load_balancer_name
+    type: text
+    description: The name of the load balancer.
+  - name: inbound_nat_rule_name
+    type: text
+    description: The name of the inbound nat rule.
+  - name: body
+    type: json
+    description: "JSON body. Optional: etag, id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network_loadbalancer
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers/{{load_balancer_name}}/inboundNatRules/{{inbound_nat_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: inbound_nat_rules_delete
+  name: InboundNatRules_Delete
+  description: Deletes the specified load balancer inbound nat rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: load_balancer_name
+    type: text
+    description: The name of the load balancer.
+  - name: inbound_nat_rule_name
+    type: text
+    description: The name of the inbound nat rule.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network_loadbalancer
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers/{{load_balancer_name}}/inboundNatRules/{{inbound_nat_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: load_balancer_load_balancing_rules_list
+  name: LoadBalancerLoadBalancingRules_List
+  description: Gets all the load balancing rules in a load balancer.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: load_balancer_name
+    type: text
+    description: The name of the load balancer.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network_loadbalancer
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers/{{load_balancer_name}}/loadBalancingRules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: load_balancer_load_balancing_rules_get
+  name: LoadBalancerLoadBalancingRules_Get
+  description: Gets the specified load balancer load balancing rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: load_balancer_name
+    type: text
+    description: The name of the load balancer.
+  - name: load_balancing_rule_name
+    type: text
+    description: The name of the load balancing rule.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network_loadbalancer
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers/{{load_balancer_name}}/loadBalancingRules/{{load_balancing_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: load_balancer_network_interfaces_list
+  name: LoadBalancerNetworkInterfaces_List
+  description: Gets associated load balancer network interfaces.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: load_balancer_name
+    type: text
+    description: The name of the load balancer.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network_loadbalancer
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers/{{load_balancer_name}}/networkInterfaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: load_balancer_outbound_rules_list
+  name: LoadBalancerOutboundRules_List
+  description: Gets all the outbound rules in a load balancer.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: load_balancer_name
+    type: text
+    description: The name of the load balancer.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network_loadbalancer
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers/{{load_balancer_name}}/outboundRules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: load_balancer_outbound_rules_get
+  name: LoadBalancerOutboundRules_Get
+  description: Gets the specified load balancer outbound rule.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: load_balancer_name
+    type: text
+    description: The name of the load balancer.
+  - name: outbound_rule_name
+    type: text
+    description: The name of the outbound rule.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network_loadbalancer
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers/{{load_balancer_name}}/outboundRules/{{outbound_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: load_balancer_probes_list
+  name: LoadBalancerProbes_List
+  description: Gets all the load balancer probes.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: load_balancer_name
+    type: text
+    description: The name of the load balancer.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network_loadbalancer
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers/{{load_balancer_name}}/probes
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: load_balancer_probes_get
+  name: LoadBalancerProbes_Get
+  description: Gets load balancer probe.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify the Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: load_balancer_name
+    type: text
+    description: The name of the load balancer.
+  - name: probe_name
+    type: text
+    description: The name of the probe.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: NetworkManagementClient/LoadBalancers
+  connector: azure_com_network_loadbalancer
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Network/loadBalancers/{{load_balancer_name}}/probes/{{probe_name}}
+    query:
+      api-version: "{{api_version}}"

@@ -1,0 +1,379 @@
+key: fisheye_local
+name: fisheye.local
+version: "0.1.0"
+connectors:
+- name: fisheye_local
+  kind: rest
+  host: fisheye.local
+  port: 80
+  tls: false
+  rest:
+    base_path: /context
+    auth: none
+queries:
+- key: get_changesets_for_text
+  name: getChangesetsForText
+  description: List of changesets from a repository.
+  params:
+  - name: rep
+    type: text
+    optional: true
+    description: the key of the repository
+  - name: path
+    type: text
+    optional: true
+    description: repository path
+  - name: committer
+    type: text
+    optional: true
+    description: ID of the committer
+  - name: comment
+    type: text
+    optional: true
+    description: comment to match
+  - name: p4_job_fixed
+    type: text
+    optional: true
+    description: Perforce option to select the changesets marked as fixing
+  - name: expand
+    type: text
+    optional: true
+    description: expand query parameter to specify the maximum number of results
+  - name: before_csid
+    type: text
+    optional: true
+    description: parent of the changesets
+  folder: FishEye
+  connector: fisheye_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fe/changeset-v1/listChangesets
+    query:
+      beforeCsid: "{{before_csid}}"
+      comment: "{{comment}}"
+      committer: "{{committer}}"
+      expand: "{{expand}}"
+      p4JobFixed: "{{p4_job_fixed}}"
+      path: "{{path}}"
+      rep: "{{rep}}"
+- key: get_changeset_details
+  name: getChangesetDetails
+  description: >-
+    Retrieves detailed information about a set of changesets in a repository,
+    designed to be used with the FishEye commit graph
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository
+  folder: FishEye
+  connector: fisheye_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fe/commit-graph-v1/details/{{repository}}
+- key: find_slice_data
+  name: findSliceData
+  description: finds slice data the query
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to search
+  - name: branch
+    type: text
+    optional: true
+    description: the set of branches to search. If not specified, will search all branches
+  - name: id
+    type: text
+    optional: true
+    description: the id of the changeset which we are
+  - name: direction
+    type: text
+    optional: true
+    description: the direction to traverse. May be "before", "after" or "around"
+  - name: size
+    type: integer
+    optional: true
+    description: the number of changesets to return in the slice
+  folder: FishEye
+  connector: fisheye_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fe/commit-graph-v1/slice/{{repository}}
+    query:
+      branch: "{{branch}}"
+      direction: "{{direction}}"
+      id: "{{id}}"
+      size: "{{size}}"
+- key: get_all_repositories
+  name: getAllRepositories
+  description: List all the repositories.
+  folder: FishEye
+  connector: fisheye_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fe/repositories-v1
+- key: get_repository_info
+  name: getRepositoryInfo
+  description: Get the information about a repository.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository
+  folder: FishEye
+  connector: fisheye_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fe/repositories-v1/{{repository}}
+- key: get_changeset
+  name: getChangeset
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to query.
+  - name: csid
+    type: text
+    description: the ChangesetID of the changeset to return.
+  folder: FishEye
+  connector: fisheye_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fe/revisionData-v1/changeset/{{repository}}/{{csid}}
+- key: list_changesets
+  name: listChangesets
+  description: Get a list of changesets on a repository.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to query.
+  - name: path
+    type: text
+    optional: true
+    description: >-
+      restrict the changesets to those in this path, should be "/" to look at the
+      whole repository.
+  - name: start
+    type: text
+    optional: true
+    description: only return changesets after this date.
+  - name: end
+    type: text
+    optional: true
+    description: only return changesets before this date.
+  - name: max_return
+    type: text
+    optional: true
+    description: the maximum number of changesets to return.
+  folder: FishEye
+  connector: fisheye_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fe/revisionData-v1/changesetList/{{repository}}
+    query:
+      end: "{{end}}"
+      maxReturn: "{{max_return}}"
+      path: "{{path}}"
+      start: "{{start}}"
+- key: list_path_history
+  name: listPathHistory
+  description: Get a list of the file revisions for a specific path.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to query.
+  - name: path
+    type: text
+    optional: true
+    description: the path to query.
+  folder: FishEye
+  connector: fisheye_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fe/revisionData-v1/pathHistory/{{repository}}
+    query:
+      path: "{{path}}"
+- key: get_path_list
+  name: getPathList
+  description: Get a list of information about files and directories in a path.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to query.
+  - name: path
+    type: text
+    optional: true
+    description: the path to query, with respect to the fisheye repository root.
+  folder: FishEye
+  connector: fisheye_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fe/revisionData-v1/pathList/{{repository}}
+    query:
+      path: "{{path}}"
+- key: get_revision_info
+  name: getRevisionInfo
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to query.
+  - name: path
+    type: text
+    optional: true
+    description: the path of the filerevision, with respect to the fisheye repository root.
+  - name: revision
+    type: text
+    optional: true
+    description: the id of the filerevision to retrieve.
+  folder: FishEye
+  connector: fisheye_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fe/revisionData-v1/revisionInfo/{{repository}}
+    query:
+      path: "{{path}}"
+      revision: "{{revision}}"
+- key: list_tags_for_revision
+  name: listTagsForRevision
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository to query.
+  - name: path
+    type: text
+    optional: true
+    description: the path of the filerevision, with respect to the fisheye repository root.
+  - name: revision
+    type: text
+    optional: true
+    description: the id of the filerevision to retrieve.
+  folder: FishEye
+  connector: fisheye_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fe/revisionData-v1/revisionTags/{{repository}}
+    query:
+      path: "{{path}}"
+      revision: "{{revision}}"
+- key: get_cross_repository_query
+  name: getCrossRepositoryQuery
+  description: >-
+    Execute a query across repositories. By default, this will search all
+    repositories.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: text to search for in commit message and p4 jobId. Must not be empty.
+  - name: repository
+    type: text
+    optional: true
+    description: restrict search to only these repositories (by their keys)
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      expand query parameter to specify the maximum number of results. Format is
+      changesets[n:m].revisions[n:m],reviews the default number of changesets returned is
+      30, the maximum returned is 100
+  folder: FishEye
+  connector: fisheye_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fe/search-v1/crossRepositoryQuery
+    query:
+      expand: "{{expand}}"
+      query: "{{query}}"
+      repository: "{{repository}}"
+- key: get_query
+  name: getQuery
+  description: Execute a FishEye query against a specific repository.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository
+  - name: query
+    type: text
+    optional: true
+    description: FishEye query to execute
+  - name: max_return
+    type: text
+    optional: true
+    description: >-
+      maximum number of results (which can be left unspecified, but in that case, the
+      maximum number of results will set to 3000 results)
+  folder: FishEye
+  connector: fisheye_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fe/search-v1/query/{{repository}}
+    query:
+      maxReturn: "{{max_return}}"
+      query: "{{query}}"
+- key: get_query_as_rows
+  name: getQueryAsRows
+  description: >-
+    Execute a FishEye query (that contains a "return" statement) against a specific
+    repository.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository
+  - name: query
+    type: text
+    optional: true
+    description: FishEye query to execute (which must contain a "return" statement)
+  - name: max_return
+    type: text
+    optional: true
+    description: >-
+      maximum number of results (which can be left unspecified, but in that case, the
+      maximum number of results will set to 3000 results)
+  folder: FishEye
+  connector: fisheye_local
+  kind: http
+  request:
+    method: get
+    path: /rest-service-fe/search-v1/queryAsRows/{{repository}}
+    query:
+      maxReturn: "{{max_return}}"
+      query: "{{query}}"
+- key: get_reviews_for_changeset
+  name: getReviewsForChangeset
+  description: Retrieve a list of reviews for a changeset in a given repository.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository
+  folder: FishEye
+  connector: fisheye_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fe/search-v1/reviewsForChangeset/{{repository}}
+- key: get_reviews_for_changesets
+  name: getReviewsForChangesets
+  description: Retrieve a list of reviews for each given changeset in a given repository.
+  params:
+  - name: repository
+    type: text
+    description: the key of the repository
+  folder: FishEye
+  connector: fisheye_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rest-service-fe/search-v1/reviewsForChangesets/{{repository}}

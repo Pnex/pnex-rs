@@ -1,0 +1,42 @@
+key: amadeus_com_amadeus_travel_recommendations
+name: amadeus.com:amadeus-travel-recommendations
+version: "0.1.0"
+connectors:
+- name: amadeus_com_amadeus_travel_recommendations
+  kind: rest
+  host: test.api.amadeus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_recommended_location
+  name: GET recommended destinations
+  params:
+  - name: city_codes
+    type: text
+    description: >-
+      City used by the algorythm to recommend new destination. Several cities can be
+      specified using comma.
+  - name: traveler_country_code
+    type: text
+    optional: true
+    description: >-
+      Origin country of the traveler following [ISO 3166-1
+      alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code format (e.g. US)
+  - name: destination_country_codes
+    type: text
+    optional: true
+    description: List of country the traveler want to visit, separated with comma.
+  folder: Travel Recommendations API/recommended-locations
+  connector: amadeus_com_amadeus_travel_recommendations
+  kind: http
+  request:
+    method: get
+    path: /reference-data/recommended-locations
+    query:
+      cityCodes: "{{city_codes}}"
+      destinationCountryCodes: "{{destination_country_codes}}"
+      travelerCountryCode: "{{traveler_country_code}}"
+  records: /data

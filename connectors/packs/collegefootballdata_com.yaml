@@ -1,0 +1,1544 @@
+key: collegefootballdata_com
+name: collegefootballdata.com
+version: "0.1.0"
+connectors:
+- name: collegefootballdata_com
+  kind: rest
+  host: api.collegefootballdata.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_calendar
+  name: Season calendar
+  description: Get calendar of weeks by season
+  params:
+  - name: year
+    type: integer
+    description: Year filter
+  folder: College Football Data API/games
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /calendar
+    query:
+      year: "{{year}}"
+- key: get_coaches
+  name: Coaching records and history
+  description: Coaching history
+  params:
+  - name: first_name
+    type: text
+    optional: true
+    description: First name filter
+  - name: last_name
+    type: text
+    optional: true
+    description: Last name filter
+  - name: team
+    type: text
+    optional: true
+    description: Team name filter
+  - name: year
+    type: integer
+    optional: true
+    description: Year filter
+  - name: min_year
+    type: integer
+    optional: true
+    description: Minimum year filter (inclusive)
+  - name: max_year
+    type: integer
+    optional: true
+    description: Maximum year filter (inclusive)
+  folder: College Football Data API/coaches
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /coaches
+    query:
+      firstName: "{{first_name}}"
+      lastName: "{{last_name}}"
+      maxYear: "{{max_year}}"
+      minYear: "{{min_year}}"
+      team: "{{team}}"
+      year: "{{year}}"
+- key: get_conferences
+  name: Conferences
+  description: Get conference list
+  folder: College Football Data API/conferences
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /conferences
+- key: get_draft_picks
+  name: List of NFL Draft picks
+  description: List of NFL Draft picks
+  params:
+  - name: year
+    type: integer
+    optional: true
+    description: Year filter
+  - name: nfl_team
+    type: text
+    optional: true
+    description: NFL team filter
+  - name: college
+    type: text
+    optional: true
+    description: Player college filter
+  - name: conference
+    type: text
+    optional: true
+    description: College confrence abbreviation filter
+  - name: position
+    type: text
+    optional: true
+    description: NFL position filter
+  folder: College Football Data API/draft
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /draft/picks
+    query:
+      college: "{{college}}"
+      conference: "{{conference}}"
+      nflTeam: "{{nfl_team}}"
+      position: "{{position}}"
+      year: "{{year}}"
+- key: get_nflpositions
+  name: List of NFL positions
+  description: List of NFL positions
+  folder: College Football Data API/draft
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /draft/positions
+- key: get_nflteams
+  name: List of NFL teams
+  description: List of NFL teams
+  folder: College Football Data API/draft
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /draft/teams
+- key: get_drives
+  name: Drive data and results
+  description: Get game drives
+  params:
+  - name: year
+    type: integer
+    description: Year filter
+  - name: season_type
+    type: text
+    optional: true
+    description: Season type filter
+  - name: week
+    type: integer
+    optional: true
+    description: Week filter
+  - name: team
+    type: text
+    optional: true
+    description: Team filter
+  - name: offense
+    type: text
+    optional: true
+    description: Offensive team filter
+  - name: defense
+    type: text
+    optional: true
+    description: Defensive team filter
+  - name: conference
+    type: text
+    optional: true
+    description: Conference filter
+  - name: offense_conference
+    type: text
+    optional: true
+    description: Offensive conference filter
+  - name: defense_conference
+    type: text
+    optional: true
+    description: Defensive conference filter
+  - name: classification
+    type: text
+    optional: true
+    description: Division classification filter (fbs/fcs/ii/iii)
+  folder: College Football Data API/drives
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /drives
+    query:
+      classification: "{{classification}}"
+      conference: "{{conference}}"
+      defense: "{{defense}}"
+      defenseConference: "{{defense_conference}}"
+      offense: "{{offense}}"
+      offenseConference: "{{offense_conference}}"
+      seasonType: "{{season_type}}"
+      team: "{{team}}"
+      week: "{{week}}"
+      year: "{{year}}"
+- key: get_advanced_box_score
+  name: Advanced box scores
+  description: Get advanced box score data
+  params:
+  - name: game_id
+    type: integer
+    description: Game id parameters
+  folder: College Football Data API/games
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /game/box/advanced
+    query:
+      gameId: "{{game_id}}"
+- key: get_games
+  name: Games and results
+  description: Get game results
+  params:
+  - name: year
+    type: integer
+    description: Year/season filter for games
+  - name: week
+    type: integer
+    optional: true
+    description: Week filter
+  - name: season_type
+    type: text
+    optional: true
+    description: Season type filter (regular or postseason)
+  - name: team
+    type: text
+    optional: true
+    description: Team
+  - name: home
+    type: text
+    optional: true
+    description: Home team filter
+  - name: away
+    type: text
+    optional: true
+    description: Away team filter
+  - name: conference
+    type: text
+    optional: true
+    description: Conference abbreviation filter
+  - name: division
+    type: text
+    optional: true
+    description: Division classification filter (fbs/fcs/ii/iii)
+  - name: id
+    type: integer
+    optional: true
+    description: id filter for querying a single game
+  folder: College Football Data API/games
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /games
+    query:
+      away: "{{away}}"
+      conference: "{{conference}}"
+      division: "{{division}}"
+      home: "{{home}}"
+      id: "{{id}}"
+      seasonType: "{{season_type}}"
+      team: "{{team}}"
+      week: "{{week}}"
+      year: "{{year}}"
+- key: get_game_media
+  name: Game media information and schedules
+  description: Game media information (TV, radio, etc)
+  params:
+  - name: year
+    type: integer
+    description: Year filter
+  - name: week
+    type: integer
+    optional: true
+    description: Week filter
+  - name: season_type
+    type: text
+    optional: true
+    description: Season type filter (regular, postseason, or both)
+  - name: team
+    type: text
+    optional: true
+    description: Team filter
+  - name: conference
+    type: text
+    optional: true
+    description: Conference filter
+  - name: media_type
+    type: text
+    optional: true
+    description: Media type filter (tv, radio, web, ppv, or mobile)
+  - name: classification
+    type: text
+    optional: true
+    description: Division classification filter (fbs/fcs/ii/iii)
+  folder: College Football Data API/games
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /games/media
+    query:
+      classification: "{{classification}}"
+      conference: "{{conference}}"
+      mediaType: "{{media_type}}"
+      seasonType: "{{season_type}}"
+      team: "{{team}}"
+      week: "{{week}}"
+      year: "{{year}}"
+- key: get_player_game_stats
+  name: Player game stats
+  description: Player stats broken down by game
+  params:
+  - name: year
+    type: integer
+    description: Year/season filter for games
+  - name: week
+    type: integer
+    optional: true
+    description: Week filter
+  - name: season_type
+    type: text
+    optional: true
+    description: Season type filter (regular or postseason)
+  - name: team
+    type: text
+    optional: true
+    description: Team filter
+  - name: conference
+    type: text
+    optional: true
+    description: Conference abbreviation filter
+  - name: category
+    type: text
+    optional: true
+    description: Category filter (e.g defensive)
+  - name: game_id
+    type: integer
+    optional: true
+    description: Game id filter
+  folder: College Football Data API/games
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /games/players
+    query:
+      category: "{{category}}"
+      conference: "{{conference}}"
+      gameId: "{{game_id}}"
+      seasonType: "{{season_type}}"
+      team: "{{team}}"
+      week: "{{week}}"
+      year: "{{year}}"
+- key: get_team_game_stats
+  name: Team game stats
+  description: Team stats broken down by game
+  params:
+  - name: year
+    type: integer
+    description: Year/season filter for games
+  - name: week
+    type: integer
+    optional: true
+    description: Week filter
+  - name: season_type
+    type: text
+    optional: true
+    description: Season type filter (regular or postseason)
+  - name: team
+    type: text
+    optional: true
+    description: Team filter
+  - name: conference
+    type: text
+    optional: true
+    description: Conference abbreviation filter
+  - name: game_id
+    type: integer
+    optional: true
+    description: Game id filter
+  - name: classification
+    type: text
+    optional: true
+    description: Division classification filter (fbs/fcs/ii/iii)
+  folder: College Football Data API/games
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /games/teams
+    query:
+      classification: "{{classification}}"
+      conference: "{{conference}}"
+      gameId: "{{game_id}}"
+      seasonType: "{{season_type}}"
+      team: "{{team}}"
+      week: "{{week}}"
+      year: "{{year}}"
+- key: get_game_weather
+  name: Game weather information (Patreon only)
+  description: Weather information for the hour of kickoff
+  params:
+  - name: game_id
+    type: integer
+    optional: true
+    description: Game id filter (required if no year)
+  - name: year
+    type: integer
+    optional: true
+    description: Year filter (required if no game id)
+  - name: week
+    type: integer
+    optional: true
+    description: Week filter
+  - name: season_type
+    type: text
+    optional: true
+    description: Season type filter (regular, postseason, or both)
+  - name: team
+    type: text
+    optional: true
+    description: Team filter
+  - name: conference
+    type: text
+    optional: true
+    description: Conference filter
+  - name: classification
+    type: text
+    optional: true
+    description: Division classification filter (fbs/fcs/ii/iii)
+  folder: College Football Data API/games
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /games/weather
+    query:
+      classification: "{{classification}}"
+      conference: "{{conference}}"
+      gameId: "{{game_id}}"
+      seasonType: "{{season_type}}"
+      team: "{{team}}"
+      week: "{{week}}"
+      year: "{{year}}"
+- key: get_lines
+  name: Betting lines
+  description: Closing betting lines
+  params:
+  - name: game_id
+    type: integer
+    optional: true
+    description: Game id filter
+  - name: year
+    type: integer
+    optional: true
+    description: Year/season filter for games
+  - name: week
+    type: integer
+    optional: true
+    description: Week filter
+  - name: season_type
+    type: text
+    optional: true
+    description: Season type filter (regular or postseason)
+  - name: team
+    type: text
+    optional: true
+    description: Team
+  - name: home
+    type: text
+    optional: true
+    description: Home team filter
+  - name: away
+    type: text
+    optional: true
+    description: Away team filter
+  - name: conference
+    type: text
+    optional: true
+    description: Conference abbreviation filter
+  folder: College Football Data API/betting
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /lines
+    query:
+      away: "{{away}}"
+      conference: "{{conference}}"
+      gameId: "{{game_id}}"
+      home: "{{home}}"
+      seasonType: "{{season_type}}"
+      team: "{{team}}"
+      week: "{{week}}"
+      year: "{{year}}"
+- key: get_live_plays
+  name: Live metrics and PBP (Patreon only)
+  description: Get live metrics and PBP
+  params:
+  - name: id
+    type: integer
+    description: Game id
+  folder: College Football Data API/plays
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /live/plays
+    query:
+      id: "{{id}}"
+- key: get_win_probability_data
+  name: Win probability chart data
+  description: Win probability data
+  params:
+  - name: game_id
+    type: integer
+    description: Game id filter
+  folder: College Football Data API/metrics
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /metrics/wp
+    query:
+      gameId: "{{game_id}}"
+- key: get_pregame_win_probabilities
+  name: Pregame win probability data
+  description: Pregame win probabilities
+  params:
+  - name: year
+    type: integer
+    optional: true
+    description: Year filter
+  - name: week
+    type: integer
+    optional: true
+    description: Week filter
+  - name: team
+    type: text
+    optional: true
+    description: Team filter
+  - name: season_type
+    type: text
+    optional: true
+    description: regular or postseason
+  folder: College Football Data API/metrics
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /metrics/wp/pregame
+    query:
+      seasonType: "{{season_type}}"
+      team: "{{team}}"
+      week: "{{week}}"
+      year: "{{year}}"
+- key: get_play_stat_types
+  name: Types of player play stats
+  description: Type of play stats
+  folder: College Football Data API/plays
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /play/stat/types
+- key: get_play_stats
+  name: Play stats by play
+  description: Gets player stats associated by play (limit 1000)
+  params:
+  - name: year
+    type: integer
+    optional: true
+    description: Year filter
+  - name: week
+    type: integer
+    optional: true
+    description: Week filter
+  - name: team
+    type: text
+    optional: true
+    description: Team filter
+  - name: game_id
+    type: integer
+    optional: true
+    description: gameId filter (from /games endpoint)
+  - name: athlete_id
+    type: integer
+    optional: true
+    description: athleteId filter (from /roster endpoint)
+  - name: stat_type_id
+    type: integer
+    optional: true
+    description: statTypeId filter (from /play/stat/types endpoint)
+  - name: season_type
+    type: text
+    optional: true
+    description: regular, postseason, or both
+  - name: conference
+    type: text
+    optional: true
+    description: conference abbreviation filter
+  folder: College Football Data API/plays
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /play/stats
+    query:
+      athleteId: "{{athlete_id}}"
+      conference: "{{conference}}"
+      gameId: "{{game_id}}"
+      seasonType: "{{season_type}}"
+      statTypeId: "{{stat_type_id}}"
+      team: "{{team}}"
+      week: "{{week}}"
+      year: "{{year}}"
+- key: get_play_types
+  name: Play types
+  description: Types of plays
+  folder: College Football Data API/plays
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /play/types
+- key: get_transfer_portal
+  name: Transfer portal by season
+  description: Transfer portal by season
+  params:
+  - name: year
+    type: integer
+    description: Year filter
+  folder: College Football Data API/players
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /player/portal
+    query:
+      year: "{{year}}"
+- key: get_returning_production
+  name: Team returning production metrics
+  description: Returning production metrics
+  params:
+  - name: year
+    type: integer
+    optional: true
+    description: Year filter
+  - name: team
+    type: text
+    optional: true
+    description: Team filter
+  - name: conference
+    type: text
+    optional: true
+    description: Conference abbreviation filter
+  folder: College Football Data API/players
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /player/returning
+    query:
+      conference: "{{conference}}"
+      team: "{{team}}"
+      year: "{{year}}"
+- key: player_search
+  name: Search for player information
+  description: Search for players
+  params:
+  - name: search_term
+    type: text
+    description: Term to search on
+  - name: position
+    type: text
+    optional: true
+    description: Position abbreviation filter
+  - name: team
+    type: text
+    optional: true
+    description: Team filter
+  - name: year
+    type: integer
+    optional: true
+    description: Year filter
+  folder: College Football Data API/players
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /player/search
+    query:
+      position: "{{position}}"
+      searchTerm: "{{search_term}}"
+      team: "{{team}}"
+      year: "{{year}}"
+- key: get_player_usage
+  name: Player usage metrics broken down by season
+  description: Player usage metrics by season
+  params:
+  - name: year
+    type: integer
+    description: Year filter
+  - name: team
+    type: text
+    optional: true
+    description: Team filter
+  - name: conference
+    type: text
+    optional: true
+    description: Conference abbreviation filter
+  - name: position
+    type: text
+    optional: true
+    description: Position abbreviation filter
+  - name: player_id
+    type: integer
+    optional: true
+    description: Player id filter
+  - name: exclude_garbage_time
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter to remove garbage time plays from calculations
+  folder: College Football Data API/players
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /player/usage
+    query:
+      conference: "{{conference}}"
+      excludeGarbageTime: "{{exclude_garbage_time}}"
+      playerId: "{{player_id}}"
+      position: "{{position}}"
+      team: "{{team}}"
+      year: "{{year}}"
+- key: get_plays
+  name: Play by play data
+  description: Get play data and results
+  params:
+  - name: year
+    type: integer
+    description: Year filter
+  - name: week
+    type: integer
+    description: Week filter (required if team, offense, or defense, not specified)
+  - name: season_type
+    type: text
+    optional: true
+    description: Season type filter
+  - name: team
+    type: text
+    optional: true
+    description: Team filter
+  - name: offense
+    type: text
+    optional: true
+    description: Offensive team filter
+  - name: defense
+    type: text
+    optional: true
+    description: Defensive team filter
+  - name: conference
+    type: text
+    optional: true
+    description: Conference filter
+  - name: offense_conference
+    type: text
+    optional: true
+    description: Offensive conference filter
+  - name: defense_conference
+    type: text
+    optional: true
+    description: Defensive conference filter
+  - name: play_type
+    type: integer
+    optional: true
+    description: Play type filter
+  - name: classification
+    type: text
+    optional: true
+    description: Division classification filter (fbs/fcs/ii/iii)
+  folder: College Football Data API/plays
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /plays
+    query:
+      classification: "{{classification}}"
+      conference: "{{conference}}"
+      defense: "{{defense}}"
+      defenseConference: "{{defense_conference}}"
+      offense: "{{offense}}"
+      offenseConference: "{{offense_conference}}"
+      playType: "{{play_type}}"
+      seasonType: "{{season_type}}"
+      team: "{{team}}"
+      week: "{{week}}"
+      year: "{{year}}"
+- key: get_game_ppa
+  name: Team Predicated Points Added (PPA/EPA) by game
+  description: Predicted Points Added (PPA) by game
+  params:
+  - name: year
+    type: integer
+    description: Year filter
+  - name: week
+    type: integer
+    optional: true
+    description: Week filter
+  - name: team
+    type: text
+    optional: true
+    description: Team filter
+  - name: conference
+    type: text
+    optional: true
+    description: Conference filter
+  - name: exclude_garbage_time
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter to remove garbage time plays from calculations
+  - name: season_type
+    type: text
+    optional: true
+    description: Season type filter (regular or postseason)
+  folder: College Football Data API/metrics
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /ppa/games
+    query:
+      conference: "{{conference}}"
+      excludeGarbageTime: "{{exclude_garbage_time}}"
+      seasonType: "{{season_type}}"
+      team: "{{team}}"
+      week: "{{week}}"
+      year: "{{year}}"
+- key: get_player_game_ppa
+  name: Player Predicated Points Added (PPA/EPA) broken down by game
+  description: Predicted Points Added (PPA) by player game
+  params:
+  - name: year
+    type: integer
+    optional: true
+    description: Year filter
+  - name: week
+    type: integer
+    optional: true
+    description: Week filter
+  - name: team
+    type: text
+    optional: true
+    description: Team filter
+  - name: position
+    type: text
+    optional: true
+    description: Position abbreviation filter
+  - name: player_id
+    type: integer
+    optional: true
+    description: Player id filter
+  - name: threshold
+    type: text
+    optional: true
+    description: Minimum play threshold filter
+  - name: exclude_garbage_time
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter to remove garbage time plays from calculations
+  - name: season_type
+    type: text
+    optional: true
+    description: Season type filter (regular or postseason)
+  folder: College Football Data API/metrics
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /ppa/players/games
+    query:
+      excludeGarbageTime: "{{exclude_garbage_time}}"
+      playerId: "{{player_id}}"
+      position: "{{position}}"
+      seasonType: "{{season_type}}"
+      team: "{{team}}"
+      threshold: "{{threshold}}"
+      week: "{{week}}"
+      year: "{{year}}"
+- key: get_player_season_ppa
+  name: Player Predicated Points Added (PPA/EPA) broken down by season
+  description: Predicted Points Added (PPA) by player season
+  params:
+  - name: year
+    type: integer
+    optional: true
+    description: Year filter
+  - name: team
+    type: text
+    optional: true
+    description: Team filter
+  - name: conference
+    type: text
+    optional: true
+    description: Conference abbreviation filter
+  - name: position
+    type: text
+    optional: true
+    description: Position abbreviation filter
+  - name: player_id
+    type: integer
+    optional: true
+    description: Player id filter
+  - name: threshold
+    type: text
+    optional: true
+    description: Minimum play threshold filter
+  - name: exclude_garbage_time
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter to remove garbage time plays from calculations
+  folder: College Football Data API/metrics
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /ppa/players/season
+    query:
+      conference: "{{conference}}"
+      excludeGarbageTime: "{{exclude_garbage_time}}"
+      playerId: "{{player_id}}"
+      position: "{{position}}"
+      team: "{{team}}"
+      threshold: "{{threshold}}"
+      year: "{{year}}"
+- key: get_predicted_points
+  name: Predicted Points (i.e. Expected Points or EP)
+  description: Predicted Points
+  params:
+  - name: down
+    type: integer
+    description: Down filter
+  - name: distance
+    type: integer
+    description: Distance filter
+  folder: College Football Data API/metrics
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /ppa/predicted
+    query:
+      distance: "{{distance}}"
+      down: "{{down}}"
+- key: get_team_ppa
+  name: Predicted Points Added (PPA/EPA) data by team
+  description: Predicted Points Added (PPA)
+  params:
+  - name: year
+    type: integer
+    optional: true
+    description: Year filter (required if team not specified)
+  - name: team
+    type: text
+    optional: true
+    description: Team filter (required if year not specified)
+  - name: conference
+    type: text
+    optional: true
+    description: Conference filter
+  - name: exclude_garbage_time
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter to remove garbage time plays from calculations
+  folder: College Football Data API/metrics
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /ppa/teams
+    query:
+      conference: "{{conference}}"
+      excludeGarbageTime: "{{exclude_garbage_time}}"
+      team: "{{team}}"
+      year: "{{year}}"
+- key: get_rankings
+  name: Historical polls and rankings
+  description: Poll rankings
+  params:
+  - name: year
+    type: integer
+    description: Year/season filter for games
+  - name: week
+    type: integer
+    optional: true
+    description: Week filter
+  - name: season_type
+    type: text
+    optional: true
+    description: Season type filter (regular or postseason)
+  folder: College Football Data API/rankings
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /rankings
+    query:
+      seasonType: "{{season_type}}"
+      week: "{{week}}"
+      year: "{{year}}"
+- key: get_elo_ratings
+  name: Historical Elo ratings
+  description: Elo rating data
+  params:
+  - name: year
+    type: integer
+    optional: true
+    description: Season filter
+  - name: week
+    type: integer
+    optional: true
+    description: Maximum week filter
+  - name: team
+    type: text
+    optional: true
+    description: Team filter
+  - name: conference
+    type: text
+    optional: true
+    description: Conference filter
+  folder: College Football Data API/ratings
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /ratings/elo
+    query:
+      conference: "{{conference}}"
+      team: "{{team}}"
+      week: "{{week}}"
+      year: "{{year}}"
+- key: get_spratings
+  name: Historical SP+ ratings
+  description: SP+ rating data
+  params:
+  - name: year
+    type: integer
+    optional: true
+    description: Season filter (required if team not specified)
+  - name: team
+    type: text
+    optional: true
+    description: Team filter (required if year not specified)
+  folder: College Football Data API/ratings
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /ratings/sp
+    query:
+      team: "{{team}}"
+      year: "{{year}}"
+- key: get_conference_spratings
+  name: Historical SP+ ratings by conference
+  description: Get average SP+ historical rating data by conference
+  params:
+  - name: year
+    type: integer
+    optional: true
+    description: Season filter
+  - name: conference
+    type: text
+    optional: true
+    description: Conference abbreviation filter
+  folder: College Football Data API/ratings
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /ratings/sp/conferences
+    query:
+      conference: "{{conference}}"
+      year: "{{year}}"
+- key: get_srsratings
+  name: Historical SRS ratings
+  description: SRS rating data (requires either a year or team specified)
+  params:
+  - name: year
+    type: integer
+    optional: true
+    description: Season filter (required if team not specified)
+  - name: team
+    type: text
+    optional: true
+    description: Team filter (required if year not specified)
+  - name: conference
+    type: text
+    optional: true
+    description: Conference filter
+  folder: College Football Data API/ratings
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /ratings/srs
+    query:
+      conference: "{{conference}}"
+      team: "{{team}}"
+      year: "{{year}}"
+- key: get_team_records
+  name: Team records
+  description: Get team records by year
+  params:
+  - name: year
+    type: integer
+    optional: true
+    description: Year filter
+  - name: team
+    type: text
+    optional: true
+    description: Team filter
+  - name: conference
+    type: text
+    optional: true
+    description: Conference filter
+  folder: College Football Data API/games
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /records
+    query:
+      conference: "{{conference}}"
+      team: "{{team}}"
+      year: "{{year}}"
+- key: get_recruiting_groups
+  name: Recruit position group ratings
+  description: Gets a list of aggregated statistics by team and position grouping
+  params:
+  - name: start_year
+    type: integer
+    optional: true
+    description: Starting year
+  - name: end_year
+    type: integer
+    optional: true
+    description: Ending year
+  - name: team
+    type: text
+    optional: true
+    description: Team filter
+  - name: conference
+    type: text
+    optional: true
+    description: conference filter
+  folder: College Football Data API/recruiting
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /recruiting/groups
+    query:
+      conference: "{{conference}}"
+      endYear: "{{end_year}}"
+      startYear: "{{start_year}}"
+      team: "{{team}}"
+- key: get_recruiting_players
+  name: Player recruiting ratings and rankings
+  description: >-
+    Get player recruiting rankings and data. Requires either a year or team to be
+    specified.
+  params:
+  - name: year
+    type: integer
+    optional: true
+    description: Recruiting class year (required if team no specified)
+  - name: classification
+    type: text
+    optional: true
+    description: Type of recruit (HighSchool, JUCO, PrepSchool)
+  - name: position
+    type: text
+    optional: true
+    description: Position abbreviation filter
+  - name: state
+    type: text
+    optional: true
+    description: State or province abbreviation filter
+  - name: team
+    type: text
+    optional: true
+    description: Committed team filter (required if year not specified)
+  folder: College Football Data API/recruiting
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /recruiting/players
+    query:
+      classification: "{{classification}}"
+      position: "{{position}}"
+      state: "{{state}}"
+      team: "{{team}}"
+      year: "{{year}}"
+- key: get_recruiting_teams
+  name: Team recruiting rankings and ratings
+  description: Team recruiting rankings
+  params:
+  - name: year
+    type: integer
+    optional: true
+    description: Recruiting class year
+  - name: team
+    type: text
+    optional: true
+    description: Team filter
+  folder: College Football Data API/recruiting
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /recruiting/teams
+    query:
+      team: "{{team}}"
+      year: "{{year}}"
+- key: get_roster
+  name: Team rosters
+  description: Roster data
+  params:
+  - name: team
+    type: text
+    optional: true
+    description: Team name
+  - name: year
+    type: integer
+    optional: true
+    description: Season year
+  folder: College Football Data API/teams
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /roster
+    query:
+      team: "{{team}}"
+      year: "{{year}}"
+- key: get_scoreboard
+  name: Live game results (Patreon only)
+  description: Get live game results
+  params:
+  - name: classification
+    type: text
+    optional: true
+    description: Classification filter (fbs, fcs, ii, or iii). Defaults to fbs.
+  - name: conference
+    type: text
+    optional: true
+    description: Conference abbreviation filter.
+  folder: College Football Data API/games
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /scoreboard
+    query:
+      classification: "{{classification}}"
+      conference: "{{conference}}"
+- key: get_stat_categories
+  name: Team stat categories
+  description: Stat category list
+  folder: College Football Data API/stats
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /stats/categories
+- key: get_advanced_team_game_stats
+  name: Advanced team metrics by game
+  description: Advanced team game stats
+  params:
+  - name: year
+    type: integer
+    optional: true
+    description: Year filter (required if no team specified)
+  - name: week
+    type: integer
+    optional: true
+    description: Week filter
+  - name: team
+    type: text
+    optional: true
+    description: Team filter (required if no year specified)
+  - name: opponent
+    type: text
+    optional: true
+    description: Opponent filter
+  - name: exclude_garbage_time
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter to remove garbage time plays from calculations
+  - name: season_type
+    type: text
+    optional: true
+    description: Season type filter (regular, postseason, or both)
+  folder: College Football Data API/stats
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /stats/game/advanced
+    query:
+      excludeGarbageTime: "{{exclude_garbage_time}}"
+      opponent: "{{opponent}}"
+      seasonType: "{{season_type}}"
+      team: "{{team}}"
+      week: "{{week}}"
+      year: "{{year}}"
+- key: get_player_season_stats
+  name: Player stats by season
+  description: Season player stats
+  params:
+  - name: year
+    type: integer
+    description: Year filter
+  - name: team
+    type: text
+    optional: true
+    description: Team filter
+  - name: conference
+    type: text
+    optional: true
+    description: Conference abbreviation filter
+  - name: start_week
+    type: integer
+    optional: true
+    description: Start week filter
+  - name: end_week
+    type: integer
+    optional: true
+    description: Start week filter
+  - name: season_type
+    type: text
+    optional: true
+    description: Season type filter (regular, postseason, or both)
+  - name: category
+    type: text
+    optional: true
+    description: Stat category filter (e.g. passing)
+  folder: College Football Data API/players
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /stats/player/season
+    query:
+      category: "{{category}}"
+      conference: "{{conference}}"
+      endWeek: "{{end_week}}"
+      seasonType: "{{season_type}}"
+      startWeek: "{{start_week}}"
+      team: "{{team}}"
+      year: "{{year}}"
+- key: get_team_season_stats
+  name: Team statistics by season
+  description: Team season stats
+  params:
+  - name: year
+    type: integer
+    optional: true
+    description: Year filter (required if no team specified)
+  - name: team
+    type: text
+    optional: true
+    description: Team filter (required if no year specified)
+  - name: conference
+    type: text
+    optional: true
+    description: Conference abbreviation filter
+  - name: start_week
+    type: integer
+    optional: true
+    description: Starting week filter
+  - name: end_week
+    type: integer
+    optional: true
+    description: Starting week filter
+  folder: College Football Data API/stats
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /stats/season
+    query:
+      conference: "{{conference}}"
+      endWeek: "{{end_week}}"
+      startWeek: "{{start_week}}"
+      team: "{{team}}"
+      year: "{{year}}"
+- key: get_advanced_team_season_stats
+  name: Advanced team metrics by season
+  description: Advanced team season stats
+  params:
+  - name: year
+    type: integer
+    optional: true
+    description: Year filter (required if no team specified)
+  - name: team
+    type: text
+    optional: true
+    description: Team filter (required if no year specified)
+  - name: exclude_garbage_time
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filter to remove garbage time plays from calculations
+  - name: start_week
+    type: integer
+    optional: true
+    description: Starting week filter
+  - name: end_week
+    type: integer
+    optional: true
+    description: Starting week filter
+  folder: College Football Data API/stats
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /stats/season/advanced
+    query:
+      endWeek: "{{end_week}}"
+      excludeGarbageTime: "{{exclude_garbage_time}}"
+      startWeek: "{{start_week}}"
+      team: "{{team}}"
+      year: "{{year}}"
+- key: get_talent
+  name: Team talent composite rankings
+  description: Team talent composite
+  params:
+  - name: year
+    type: integer
+    optional: true
+    description: Year filter
+  folder: College Football Data API/teams
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /talent
+    query:
+      year: "{{year}}"
+- key: get_teams
+  name: Team information
+  description: Get team information
+  params:
+  - name: conference
+    type: text
+    optional: true
+    description: Conference abbreviation filter
+  folder: College Football Data API/teams
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /teams
+    query:
+      conference: "{{conference}}"
+- key: get_fbs_teams
+  name: FBS team list
+  description: Information on major division teams
+  params:
+  - name: year
+    type: integer
+    optional: true
+    description: Year filter
+  folder: College Football Data API/teams
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /teams/fbs
+    query:
+      year: "{{year}}"
+- key: get_team_matchup
+  name: Team matchup history
+  description: Matchup history
+  params:
+  - name: team1
+    type: text
+    description: First team
+  - name: team2
+    type: text
+    description: Second team
+  - name: min_year
+    type: integer
+    optional: true
+    description: Minimum year
+  - name: max_year
+    type: integer
+    optional: true
+    description: Maximum year
+  folder: College Football Data API/teams
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /teams/matchup
+    query:
+      maxYear: "{{max_year}}"
+      minYear: "{{min_year}}"
+      team1: "{{team1}}"
+      team2: "{{team2}}"
+  records: /games
+- key: get_venues
+  name: Arena and venue information
+  description: Venues
+  folder: College Football Data API/venues
+  connector: collegefootballdata_com
+  kind: http
+  request:
+    method: get
+    path: /venues

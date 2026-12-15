@@ -1,0 +1,146 @@
+key: haloapi_com_ugc
+name: haloapi.com:ugc
+version: "0.1.0"
+connectors:
+- name: haloapi_com_ugc
+  kind: rest
+  host: www.haloapi.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /ugc
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: p_58acde292109180bdcacc40d
+  name: Halo 5 - Player Game Variants
+  description: >-
+    <p>Retrieves a list of Game Variants created by a Player.</p> <br />
+    <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21, 2017:</strong></p> <ul>
+    <li>Renamed Endpoint from "List Game Variants" to "Halo 5 - Player Game
+    Variants".</li> <li>Removed "{title}" Request Parameter.</li> </ul> </div> <div
+    class="panel-body"> <p><strong>August 5, 2016:</strong></p> <ul> <li>Added Endpoint.</li>
+    </ul> </div>
+  params:
+  - name: player
+    type: text
+    description: The Gamertag of the Player that owns the listed Game Variants.
+  - name: start
+    type: number
+    optional: true
+    description: >-
+      When specified, this indicates the starting index (0-based) for which the list
+      of results will begin at.
+  - name: count
+    type: number
+    optional: true
+    description: >-
+      When specified, this indicates the maximum quantity of items the caller would
+      like returned in the response.
+  - name: sort
+    type: number
+    optional: true
+    description: "When specified, this indicates what field should be used to sort the results as the primary sort order. When omitted, \"modified\" (descending) is the assumed primary sort order. Allowed sort fields are: name, description, accessibility, created, modified, bookmarkCount."
+  - name: order
+    type: number
+    optional: true
+    description: "When specified, this indicates the ordering that will be applied. When omitted, \"desc\" is assumed. Allowed order values are: asc, desc."
+  folder: UGC
+  connector: haloapi_com_ugc
+  kind: http
+  request:
+    method: get
+    path: /h5/players/{{player}}/gamevariants
+    query:
+      count: "{{count}}"
+      order: "{{order}}"
+      sort: "{{sort}}"
+      start: "{{start}}"
+- key: p_58acde292109180bdcacc40c
+  name: Halo 5 - Player Game Variant
+  description: >-
+    <p>Retrieves Metadata about a Player-created Game Variant.</p> <br />
+    <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21, 2017:</strong></p>
+    <ul> <li>Renamed Endpoint from "Get Game Variant" to "Halo 5 - Player Game
+    Variant".</li> <li>Removed "{title}" Request Parameter.</li> </ul> </div> <div
+    class="panel-body"> <p><strong>August 5, 2016:</strong></p> <ul> <li>Added Endpoint.</li>
+    </ul> </div>
+  params:
+  - name: player
+    type: text
+    description: The Gamertag of the Player that owns the Game Variant.
+  - name: variant
+    type: text
+    description: The ID for the Game Variant.
+  folder: UGC
+  connector: haloapi_com_ugc
+  kind: http
+  request:
+    method: get
+    path: /h5/players/{{player}}/gamevariants/{{variant}}
+- key: p_58acde292109180bdcacc40f
+  name: Halo 5 - Player Map Variants
+  description: >-
+    <p>Retrieves a list Map Variants created by a Player.</p> <br />
+    <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21, 2017:</strong></p> <ul>
+    <li>Renamed Endpoint from "List Map Variants" to "Halo 5 - Player Map
+    Variants".</li> <li>Removed "{title}" Request Parameter.</li> </ul> </div> <div
+    class="panel-body"> <p><strong>August 5, 2016:</strong></p> <ul> <li>Added Endpoint.</li> </ul>
+    </div>
+  params:
+  - name: player
+    type: text
+    description: The Gamertag of the Player that owns the listed Map Variants.
+  - name: start
+    type: number
+    optional: true
+    description: >-
+      When specified, this indicates the starting index (0-based) for which the list
+      of results will begin at.
+  - name: count
+    type: number
+    optional: true
+    description: >-
+      When specified, this indicates the maximum quantity of items the caller would
+      like returned in the response.
+  - name: sort
+    type: number
+    optional: true
+    description: "When specified, this indicates what field should be used to sort the results as the primary sort order. When omitted, \"modified\" (descending) is the assumed primary sort order. Allowed sort fields are: name, description, accessibility, created, modified, bookmarkCount."
+  - name: order
+    type: number
+    optional: true
+    description: "When specified, this indicates the ordering that will be applied. When omitted, \"desc\" is assumed. Allowed order values are: asc, desc."
+  folder: UGC
+  connector: haloapi_com_ugc
+  kind: http
+  request:
+    method: get
+    path: /h5/players/{{player}}/mapvariants
+    query:
+      count: "{{count}}"
+      order: "{{order}}"
+      sort: "{{sort}}"
+      start: "{{start}}"
+- key: p_58acde292109180bdcacc40e
+  name: Halo 5 - Player Map Variant
+  description: >-
+    <p>Retrieves Metadata about a Player-created Map Variant.</p> <br />
+    <h4>Changelog</h4> <div class="panel-body"> <p><strong>February 21, 2017:</strong></p> <ul>
+    <li>Renamed Endpoint from "Get Map Variant" to "Halo 5 - Player Map
+    Variant".</li> <li>Removed "{title}" Request Parameter.</li> </ul> </div> <div
+    class="panel-body"> <p><strong>August 5, 2016:</strong></p> <ul> <li>Added Endpoint.</li> </ul>
+    </div>
+  params:
+  - name: player
+    type: text
+    description: The Gamertag of the Player that owns the Map Variant.
+  - name: variant
+    type: text
+    description: The ID for the Map Variant.
+  folder: UGC
+  connector: haloapi_com_ugc
+  kind: http
+  request:
+    method: get
+    path: /h5/players/{{player}}/mapvariants/{{variant}}

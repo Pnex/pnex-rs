@@ -1,0 +1,2301 @@
+key: twilio_com_twilio_conversations_v1
+name: twilio.com:twilio_conversations_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_conversations_v1
+  kind: rest
+  host: conversations.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: fetch_configuration
+  name: FetchConfiguration
+  description: Fetch the global configuration of conversations on your account
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Configuration
+- key: update_configuration
+  name: UpdateConfiguration
+  description: Update the global configuration of conversations on your account
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Configuration
+- key: list_configuration_address
+  name: ListConfigurationAddress
+  description: Retrieve a list of address configurations for an account
+  params:
+  - name: type
+    type: text
+    optional: true
+    description: "Filter the address configurations by its type. This value can be one of: `whatsapp`, `sms`."
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Configuration/Addresses
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Type: "{{type}}"
+  records: /address_configurations
+- key: create_configuration_address
+  name: CreateConfigurationAddress
+  description: Create a new address configuration
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Configuration/Addresses
+- key: fetch_configuration_address
+  name: FetchConfigurationAddress
+  description: Fetch an address configuration
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The SID of the Address Configuration resource. This value can be either the
+      `sid` or the `address` of the configuration
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Configuration/Addresses/{{sid}}
+- key: update_configuration_address
+  name: UpdateConfigurationAddress
+  description: Update an existing address configuration
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The SID of the Address Configuration resource. This value can be either the
+      `sid` or the `address` of the configuration
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Configuration/Addresses/{{sid}}
+- key: delete_configuration_address
+  name: DeleteConfigurationAddress
+  description: Remove an existing address configuration
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The SID of the Address Configuration resource. This value can be either the
+      `sid` or the `address` of the configuration
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Configuration/Addresses/{{sid}}
+- key: fetch_configuration_webhook
+  name: FetchConfigurationWebhook
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Configuration/Webhooks
+  records: /filters
+- key: update_configuration_webhook
+  name: UpdateConfigurationWebhook
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Configuration/Webhooks
+- key: list_conversation
+  name: ListConversation
+  description: Retrieve a list of conversations in your account's default service
+  params:
+  - name: start_date
+    type: text
+    optional: true
+    description: >-
+      Start date or time in ISO8601 format for filtering list of Conversations. If a
+      date is provided, the start time of the date is used (YYYY-MM-DDT00:00:00Z). Can
+      be combined with other filters.
+  - name: end_date
+    type: text
+    optional: true
+    description: >-
+      End date or time in ISO8601 format for filtering list of Conversations. If a
+      date is provided, the end time of the date is used (YYYY-MM-DDT23:59:59Z). Can be
+      combined with other filters.
+  - name: state
+    type: choice
+    values:
+    - inactive
+    - active
+    - closed
+    optional: true
+    description: >-
+      State for sorting and filtering list of Conversations. Can be `active`,
+      `inactive` or `closed`
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Conversations
+    query:
+      EndDate: "{{end_date}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      StartDate: "{{start_date}}"
+      State: "{{state}}"
+  records: /conversations
+- key: create_conversation
+  name: CreateConversation
+  description: Create a new conversation in your account's default service
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Conversations
+- key: list_conversation_message
+  name: ListConversationMessage
+  description: Retrieve a list of all messages in the conversation
+  params:
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for messages.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: "The sort order of the returned messages. Can be: `asc` (ascending) or `desc` (descending), with `asc` as the default."
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Conversations/{{conversation_sid}}/Messages
+    query:
+      Order: "{{order}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /messages
+- key: create_conversation_message
+  name: CreateConversationMessage
+  description: Add a new message to the conversation
+  params:
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this message.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Conversations/{{conversation_sid}}/Messages
+- key: list_conversation_message_receipt
+  name: ListConversationMessageReceipt
+  description: Retrieve a list of all delivery and read receipts of the conversation message
+  params:
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this message.
+  - name: message_sid
+    type: text
+    description: >-
+      The SID of the message within a
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) the delivery receipt belongs to.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Conversations/{{conversation_sid}}/Messages/{{message_sid}}/Receipts
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /delivery_receipts
+- key: fetch_conversation_message_receipt
+  name: FetchConversationMessageReceipt
+  description: Fetch the delivery and read receipts of the conversation message
+  params:
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this message.
+  - name: message_sid
+    type: text
+    description: >-
+      The SID of the message within a
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) the delivery receipt belongs to.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Conversations/{{conversation_sid}}/Messages/{{message_sid}}/Receipts/{{sid}}
+- key: fetch_conversation_message
+  name: FetchConversationMessage
+  description: Fetch a message from the conversation
+  params:
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this message.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Conversations/{{conversation_sid}}/Messages/{{sid}}
+- key: update_conversation_message
+  name: UpdateConversationMessage
+  description: Update an existing message in the conversation
+  params:
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this message.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Conversations/{{conversation_sid}}/Messages/{{sid}}
+- key: delete_conversation_message
+  name: DeleteConversationMessage
+  description: Remove a message from the conversation
+  params:
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this message.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Conversations/{{conversation_sid}}/Messages/{{sid}}
+- key: list_conversation_participant
+  name: ListConversationParticipant
+  description: Retrieve a list of all participants of the conversation
+  params:
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for participants.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Conversations/{{conversation_sid}}/Participants
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /participants
+- key: create_conversation_participant
+  name: CreateConversationParticipant
+  description: Add a new participant to the conversation
+  params:
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this participant.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Conversations/{{conversation_sid}}/Participants
+- key: fetch_conversation_participant
+  name: FetchConversationParticipant
+  description: Fetch a participant of the conversation
+  params:
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this participant.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Conversations/{{conversation_sid}}/Participants/{{sid}}
+- key: update_conversation_participant
+  name: UpdateConversationParticipant
+  description: Update an existing participant in the conversation
+  params:
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this participant.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Conversations/{{conversation_sid}}/Participants/{{sid}}
+- key: delete_conversation_participant
+  name: DeleteConversationParticipant
+  description: Remove a participant from the conversation
+  params:
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this participant.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Conversations/{{conversation_sid}}/Participants/{{sid}}
+- key: list_conversation_scoped_webhook
+  name: ListConversationScopedWebhook
+  description: Retrieve a list of all webhooks scoped to the conversation
+  params:
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this webhook.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Conversations/{{conversation_sid}}/Webhooks
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /webhooks
+- key: create_conversation_scoped_webhook
+  name: CreateConversationScopedWebhook
+  description: Create a new webhook scoped to the conversation
+  params:
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this webhook.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Conversations/{{conversation_sid}}/Webhooks
+- key: fetch_conversation_scoped_webhook
+  name: FetchConversationScopedWebhook
+  description: Fetch the configuration of a conversation-scoped webhook
+  params:
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this webhook.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Conversations/{{conversation_sid}}/Webhooks/{{sid}}
+- key: update_conversation_scoped_webhook
+  name: UpdateConversationScopedWebhook
+  description: Update an existing conversation-scoped webhook
+  params:
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this webhook.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Conversations/{{conversation_sid}}/Webhooks/{{sid}}
+- key: delete_conversation_scoped_webhook
+  name: DeleteConversationScopedWebhook
+  description: Remove an existing webhook scoped to the conversation
+  params:
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this webhook.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Conversations/{{conversation_sid}}/Webhooks/{{sid}}
+- key: fetch_conversation
+  name: FetchConversation
+  description: Fetch a conversation from your account's default service
+  params:
+  - name: sid
+    type: text
+    description: >-
+      A 34 character string that uniquely identifies this resource. Can also be the
+      `unique_name` of the Conversation.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Conversations/{{sid}}
+- key: update_conversation
+  name: UpdateConversation
+  description: Update an existing conversation in your account's default service
+  params:
+  - name: sid
+    type: text
+    description: >-
+      A 34 character string that uniquely identifies this resource. Can also be the
+      `unique_name` of the Conversation.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Conversations/{{sid}}
+- key: delete_conversation
+  name: DeleteConversation
+  description: Remove a conversation from your account's default service
+  params:
+  - name: sid
+    type: text
+    description: >-
+      A 34 character string that uniquely identifies this resource. Can also be the
+      `unique_name` of the Conversation.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Conversations/{{sid}}
+- key: list_credential
+  name: ListCredential
+  description: Retrieve a list of all push notification credentials on your account
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Credentials
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /credentials
+- key: create_credential
+  name: CreateCredential
+  description: Add a new push notification credential to your account
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Credentials
+- key: fetch_credential
+  name: FetchCredential
+  description: Fetch a push notification credential from your account
+  params:
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Credentials/{{sid}}
+- key: update_credential
+  name: UpdateCredential
+  description: Update an existing push notification credential on your account
+  params:
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Credentials/{{sid}}
+- key: delete_credential
+  name: DeleteCredential
+  description: Remove a push notification credential from your account
+  params:
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Credentials/{{sid}}
+- key: list_participant_conversation
+  name: ListParticipantConversation
+  description: >-
+    Retrieve a list of all Conversations that this Participant belongs to by
+    identity or by address. Only one parameter should be specified.
+  params:
+  - name: identity
+    type: text
+    optional: true
+    description: >-
+      A unique string identifier for the conversation participant as [Conversation
+      User](https://www.twilio.com/docs/conversations/api/user-resource). This parameter
+      is non-null if (and only if) the participant is using the Conversations SDK to
+      communicate. Limited to 256 characters.
+  - name: address
+    type: text
+    optional: true
+    description: >-
+      A unique string identifier for the conversation participant who's not a
+      Conversation User. This parameter could be found in messaging_binding.address field of
+      Participant resource. It should be url-encoded.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/ParticipantConversations
+    query:
+      Address: "{{address}}"
+      Identity: "{{identity}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /conversations
+- key: list_role
+  name: ListRole
+  description: Retrieve a list of all user roles in your account's default service
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Roles
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /roles
+- key: create_role
+  name: CreateRole
+  description: Create a new user role in your account's default service
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Roles
+- key: fetch_role
+  name: FetchRole
+  description: Fetch a user role from your account's default service
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Role resource to fetch.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Roles/{{sid}}
+- key: update_role
+  name: UpdateRole
+  description: Update an existing user role in your account's default service
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Role resource to update.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Roles/{{sid}}
+- key: delete_role
+  name: DeleteRole
+  description: Remove a user role from your account's default service
+  params:
+  - name: sid
+    type: text
+    description: The SID of the Role resource to delete.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Roles/{{sid}}
+- key: list_service
+  name: ListService
+  description: Retrieve a list of all conversation services on your account
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /services
+- key: create_service
+  name: CreateService
+  description: Create a new conversation service on your account
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services
+- key: list_service_binding
+  name: ListServiceBinding
+  description: Retrieve a list of all push notification bindings in the conversation service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Binding resource is associated with.
+  - name: binding_type
+    type: text
+    optional: true
+    description: "The push technology used by the Binding resources to read. Can be: `apn`, `gcm`, or `fcm`. See [push notification configuration](https://www.twilio.com/docs/chat/push-notification-configuration) for more info."
+  - name: identity
+    type: text
+    optional: true
+    description: >-
+      The identity of a [Conversation
+      User](https://www.twilio.com/docs/conversations/api/user-resource) this binding belongs to. See [access
+      tokens](https://www.twilio.com/docs/conversations/create-tokens) for more details.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{chat_service_sid}}/Bindings
+    query:
+      BindingType: "{{binding_type}}"
+      Identity: "{{identity}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /bindings
+- key: fetch_service_binding
+  name: FetchServiceBinding
+  description: Fetch a push notification binding from the conversation service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Binding resource is associated with.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{chat_service_sid}}/Bindings/{{sid}}
+- key: delete_service_binding
+  name: DeleteServiceBinding
+  description: Remove a push notification binding from the conversation service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) to delete the Binding resource from.
+  - name: sid
+    type: text
+    description: The SID of the Binding resource to delete.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{chat_service_sid}}/Bindings/{{sid}}
+- key: fetch_service_configuration
+  name: FetchServiceConfiguration
+  description: Fetch the configuration of a conversation service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: The SID of the Service configuration resource to fetch.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{chat_service_sid}}/Configuration
+- key: update_service_configuration
+  name: UpdateServiceConfiguration
+  description: Update configuration settings of a conversation service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: The SID of the Service configuration resource to update.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{chat_service_sid}}/Configuration
+- key: fetch_service_notification
+  name: FetchServiceNotification
+  description: Fetch push notification service settings
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Configuration applies to.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{chat_service_sid}}/Configuration/Notifications
+- key: update_service_notification
+  name: UpdateServiceNotification
+  description: Update push notification service settings
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Configuration applies to.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{chat_service_sid}}/Configuration/Notifications
+- key: fetch_service_webhook_configuration
+  name: FetchServiceWebhookConfiguration
+  description: Fetch a specific service webhook configuration.
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The unique ID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) this conversation belongs to.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{chat_service_sid}}/Configuration/Webhooks
+  records: /filters
+- key: update_service_webhook_configuration
+  name: UpdateServiceWebhookConfiguration
+  description: Update a specific Webhook.
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The unique ID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) this conversation belongs to.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{chat_service_sid}}/Configuration/Webhooks
+- key: list_service_conversation
+  name: ListServiceConversation
+  description: Retrieve a list of conversations in your service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Conversation resource is associated with.
+  - name: start_date
+    type: text
+    optional: true
+    description: >-
+      Start date or time in ISO8601 format for filtering list of Conversations. If a
+      date is provided, the start time of the date is used (YYYY-MM-DDT00:00:00Z). Can
+      be combined with other filters.
+  - name: end_date
+    type: text
+    optional: true
+    description: >-
+      End date or time in ISO8601 format for filtering list of Conversations. If a
+      date is provided, the end time of the date is used (YYYY-MM-DDT23:59:59Z). Can be
+      combined with other filters.
+  - name: state
+    type: choice
+    values:
+    - inactive
+    - active
+    - closed
+    optional: true
+    description: >-
+      State for sorting and filtering list of Conversations. Can be `active`,
+      `inactive` or `closed`
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{chat_service_sid}}/Conversations
+    query:
+      EndDate: "{{end_date}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      StartDate: "{{start_date}}"
+      State: "{{state}}"
+  records: /conversations
+- key: create_service_conversation
+  name: CreateServiceConversation
+  description: Create a new conversation in your service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Conversation resource is associated with.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{chat_service_sid}}/Conversations
+- key: list_service_conversation_message
+  name: ListServiceConversationMessage
+  description: Retrieve a list of all messages in the conversation
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Participant resource is associated with.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for messages.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: "The sort order of the returned messages. Can be: `asc` (ascending) or `desc` (descending), with `asc` as the default."
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{chat_service_sid}}/Conversations/{{conversation_sid}}/Messages
+    query:
+      Order: "{{order}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /messages
+- key: create_service_conversation_message
+  name: CreateServiceConversationMessage
+  description: Add a new message to the conversation in a specific service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Participant resource is associated with.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this message.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{chat_service_sid}}/Conversations/{{conversation_sid}}/Messages
+- key: list_service_conversation_message_receipt
+  name: ListServiceConversationMessageReceipt
+  description: Retrieve a list of all delivery and read receipts of the conversation message
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Message resource is associated with.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this message.
+  - name: message_sid
+    type: text
+    description: >-
+      The SID of the message within a
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) the delivery receipt belongs to.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/Services/{{chat_service_sid}}/Conversations/{{conversation_sid}}/Messages/{{message_sid}}/Receipts
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /delivery_receipts
+- key: fetch_service_conversation_message_receipt
+  name: FetchServiceConversationMessageReceipt
+  description: Fetch the delivery and read receipts of the conversation message
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Message resource is associated with.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this message.
+  - name: message_sid
+    type: text
+    description: >-
+      The SID of the message within a
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) the delivery receipt belongs to.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/Services/{{chat_service_sid}}/Conversations/{{conversation_sid}}/Messages/{{message_sid}}/Receipts/{{sid}}
+- key: fetch_service_conversation_message
+  name: FetchServiceConversationMessage
+  description: Fetch a message from the conversation
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Participant resource is associated with.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this message.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/Services/{{chat_service_sid}}/Conversations/{{conversation_sid}}/Messages/{{sid}}
+- key: update_service_conversation_message
+  name: UpdateServiceConversationMessage
+  description: Update an existing message in the conversation
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Participant resource is associated with.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this message.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1/Services/{{chat_service_sid}}/Conversations/{{conversation_sid}}/Messages/{{sid}}
+- key: delete_service_conversation_message
+  name: DeleteServiceConversationMessage
+  description: Remove a message from the conversation
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Participant resource is associated with.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this message.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v1/Services/{{chat_service_sid}}/Conversations/{{conversation_sid}}/Messages/{{sid}}
+- key: list_service_conversation_participant
+  name: ListServiceConversationParticipant
+  description: Retrieve a list of all participants of the conversation
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Participant resource is associated with.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for participants.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/Services/{{chat_service_sid}}/Conversations/{{conversation_sid}}/Participants
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /participants
+- key: create_service_conversation_participant
+  name: CreateServiceConversationParticipant
+  description: Add a new participant to the conversation in a specific service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Participant resource is associated with.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this participant.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1/Services/{{chat_service_sid}}/Conversations/{{conversation_sid}}/Participants
+- key: fetch_service_conversation_participant
+  name: FetchServiceConversationParticipant
+  description: Fetch a participant of the conversation
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Participant resource is associated with.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this participant.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/Services/{{chat_service_sid}}/Conversations/{{conversation_sid}}/Participants/{{sid}}
+- key: update_service_conversation_participant
+  name: UpdateServiceConversationParticipant
+  description: Update an existing participant in the conversation
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Participant resource is associated with.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this participant.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1/Services/{{chat_service_sid}}/Conversations/{{conversation_sid}}/Participants/{{sid}}
+- key: delete_service_conversation_participant
+  name: DeleteServiceConversationParticipant
+  description: Remove a participant from the conversation
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Participant resource is associated with.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this participant.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v1/Services/{{chat_service_sid}}/Conversations/{{conversation_sid}}/Participants/{{sid}}
+- key: list_service_conversation_scoped_webhook
+  name: ListServiceConversationScopedWebhook
+  description: Retrieve a list of all webhooks scoped to the conversation
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Participant resource is associated with.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this webhook.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{chat_service_sid}}/Conversations/{{conversation_sid}}/Webhooks
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /webhooks
+- key: create_service_conversation_scoped_webhook
+  name: CreateServiceConversationScopedWebhook
+  description: Create a new webhook scoped to the conversation in a specific service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Participant resource is associated with.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this webhook.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{chat_service_sid}}/Conversations/{{conversation_sid}}/Webhooks
+- key: fetch_service_conversation_scoped_webhook
+  name: FetchServiceConversationScopedWebhook
+  description: Fetch the configuration of a conversation-scoped webhook
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Participant resource is associated with.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this webhook.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/Services/{{chat_service_sid}}/Conversations/{{conversation_sid}}/Webhooks/{{sid}}
+- key: update_service_conversation_scoped_webhook
+  name: UpdateServiceConversationScopedWebhook
+  description: Update an existing conversation-scoped webhook
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Participant resource is associated with.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this webhook.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1/Services/{{chat_service_sid}}/Conversations/{{conversation_sid}}/Webhooks/{{sid}}
+- key: delete_service_conversation_scoped_webhook
+  name: DeleteServiceConversationScopedWebhook
+  description: Remove an existing webhook scoped to the conversation
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Participant resource is associated with.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Conversation](https://www.twilio.com/docs/conversations/api/conversation-resource) for this webhook.
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v1/Services/{{chat_service_sid}}/Conversations/{{conversation_sid}}/Webhooks/{{sid}}
+- key: fetch_service_conversation
+  name: FetchServiceConversation
+  description: Fetch a conversation from your service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Conversation resource is associated with.
+  - name: sid
+    type: text
+    description: >-
+      A 34 character string that uniquely identifies this resource. Can also be the
+      `unique_name` of the Conversation.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{chat_service_sid}}/Conversations/{{sid}}
+- key: update_service_conversation
+  name: UpdateServiceConversation
+  description: Update an existing conversation in your service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Conversation resource is associated with.
+  - name: sid
+    type: text
+    description: >-
+      A 34 character string that uniquely identifies this resource. Can also be the
+      `unique_name` of the Conversation.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{chat_service_sid}}/Conversations/{{sid}}
+- key: delete_service_conversation
+  name: DeleteServiceConversation
+  description: Remove a conversation from your service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Conversation resource is associated with.
+  - name: sid
+    type: text
+    description: >-
+      A 34 character string that uniquely identifies this resource. Can also be the
+      `unique_name` of the Conversation.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{chat_service_sid}}/Conversations/{{sid}}
+- key: list_service_participant_conversation
+  name: ListServiceParticipantConversation
+  description: >-
+    Retrieve a list of all Conversations that this Participant belongs to by
+    identity or by address. Only one parameter should be specified.
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Participant Conversations resource is associated with.
+  - name: identity
+    type: text
+    optional: true
+    description: >-
+      A unique string identifier for the conversation participant as [Conversation
+      User](https://www.twilio.com/docs/conversations/api/user-resource). This parameter
+      is non-null if (and only if) the participant is using the Conversations SDK to
+      communicate. Limited to 256 characters.
+  - name: address
+    type: text
+    optional: true
+    description: >-
+      A unique string identifier for the conversation participant who's not a
+      Conversation User. This parameter could be found in messaging_binding.address field of
+      Participant resource. It should be url-encoded.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{chat_service_sid}}/ParticipantConversations
+    query:
+      Address: "{{address}}"
+      Identity: "{{identity}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /conversations
+- key: list_service_role
+  name: ListServiceRole
+  description: Retrieve a list of all user roles in your service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) to read the Role resources from.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{chat_service_sid}}/Roles
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /roles
+- key: create_service_role
+  name: CreateServiceRole
+  description: Create a new user role in your service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) to create the Role resource under.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{chat_service_sid}}/Roles
+- key: fetch_service_role
+  name: FetchServiceRole
+  description: Fetch a user role from your service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) to fetch the Role resource from.
+  - name: sid
+    type: text
+    description: The SID of the Role resource to fetch.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{chat_service_sid}}/Roles/{{sid}}
+- key: update_service_role
+  name: UpdateServiceRole
+  description: Update an existing user role in your service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) to update the Role resource in.
+  - name: sid
+    type: text
+    description: The SID of the Role resource to update.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{chat_service_sid}}/Roles/{{sid}}
+- key: delete_service_role
+  name: DeleteServiceRole
+  description: Remove a user role from your service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) to delete the Role resource from.
+  - name: sid
+    type: text
+    description: The SID of the Role resource to delete.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{chat_service_sid}}/Roles/{{sid}}
+- key: list_service_user
+  name: ListServiceUser
+  description: Retrieve a list of all conversation users in your service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) to read the User resources from.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{chat_service_sid}}/Users
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /users
+- key: create_service_user
+  name: CreateServiceUser
+  description: Add a new conversation user to your service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the User resource is associated with.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{chat_service_sid}}/Users
+- key: fetch_service_user
+  name: FetchServiceUser
+  description: Fetch a conversation user from your service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) to fetch the User resource from.
+  - name: sid
+    type: text
+    description: >-
+      The SID of the User resource to fetch. This value can be either the `sid` or
+      the `identity` of the User resource to fetch.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{chat_service_sid}}/Users/{{sid}}
+- key: update_service_user
+  name: UpdateServiceUser
+  description: Update an existing conversation user in your service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the User resource is associated with.
+  - name: sid
+    type: text
+    description: >-
+      The SID of the User resource to update. This value can be either the `sid` or
+      the `identity` of the User resource to update.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{chat_service_sid}}/Users/{{sid}}
+- key: delete_service_user
+  name: DeleteServiceUser
+  description: Remove a conversation user from your service
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) to delete the User resource from.
+  - name: sid
+    type: text
+    description: >-
+      The SID of the User resource to delete. This value can be either the `sid` or
+      the `identity` of the User resource to delete.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{chat_service_sid}}/Users/{{sid}}
+- key: list_service_user_conversation
+  name: ListServiceUserConversation
+  description: Retrieve a list of all User Conversations for the User.
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Conversation resource is associated with.
+  - name: user_sid
+    type: text
+    description: >-
+      The unique SID identifier of the [User
+      resource](https://www.twilio.com/docs/conversations/api/user-resource). This value can be either the `sid` or the
+      `identity` of the User resource.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{chat_service_sid}}/Users/{{user_sid}}/Conversations
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /conversations
+- key: fetch_service_user_conversation
+  name: FetchServiceUserConversation
+  description: Fetch a specific User Conversation.
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Conversation resource is associated with.
+  - name: user_sid
+    type: text
+    description: >-
+      The unique SID identifier of the [User
+      resource](https://www.twilio.com/docs/conversations/api/user-resource). This value can be either the `sid` or the
+      `identity` of the User resource.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique SID identifier of the Conversation. This value can be either the
+      `sid` or the `unique_name` of the [Conversation
+      resource](https://www.twilio.com/docs/conversations/api/conversation-resource).
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v1/Services/{{chat_service_sid}}/Users/{{user_sid}}/Conversations/{{conversation_sid}}
+- key: update_service_user_conversation
+  name: UpdateServiceUserConversation
+  description: Update a specific User Conversation.
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Conversation resource is associated with.
+  - name: user_sid
+    type: text
+    description: >-
+      The unique SID identifier of the [User
+      resource](https://www.twilio.com/docs/conversations/api/user-resource). This value can be either the `sid` or the
+      `identity` of the User resource.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique SID identifier of the Conversation. This value can be either the
+      `sid` or the `unique_name` of the [Conversation
+      resource](https://www.twilio.com/docs/conversations/api/conversation-resource).
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1/Services/{{chat_service_sid}}/Users/{{user_sid}}/Conversations/{{conversation_sid}}
+- key: delete_service_user_conversation
+  name: DeleteServiceUserConversation
+  description: Delete a specific User Conversation.
+  params:
+  - name: chat_service_sid
+    type: text
+    description: >-
+      The SID of the [Conversation
+      Service](https://www.twilio.com/docs/conversations/api/service-resource) the Conversation resource is associated with.
+  - name: user_sid
+    type: text
+    description: >-
+      The unique SID identifier of the [User
+      resource](https://www.twilio.com/docs/conversations/api/user-resource). This value can be either the `sid` or the
+      `identity` of the User resource.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique SID identifier of the Conversation. This value can be either the
+      `sid` or the `unique_name` of the [Conversation
+      resource](https://www.twilio.com/docs/conversations/api/conversation-resource).
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v1/Services/{{chat_service_sid}}/Users/{{user_sid}}/Conversations/{{conversation_sid}}
+- key: fetch_service
+  name: FetchService
+  description: Fetch a conversation service from your account
+  params:
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{sid}}
+- key: delete_service
+  name: DeleteService
+  description: Remove a conversation service with all its nested resources from your account
+  params:
+  - name: sid
+    type: text
+    description: A 34 character string that uniquely identifies this resource.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{sid}}
+- key: list_user
+  name: ListUser
+  description: Retrieve a list of all conversation users in your account's default service
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Users
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /users
+- key: create_user
+  name: CreateUser
+  description: Add a new conversation user to your account's default service
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Users
+- key: fetch_user
+  name: FetchUser
+  description: Fetch a conversation user from your account's default service
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The SID of the User resource to fetch. This value can be either the `sid` or
+      the `identity` of the User resource to fetch.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Users/{{sid}}
+- key: update_user
+  name: UpdateUser
+  description: Update an existing conversation user in your account's default service
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The SID of the User resource to update. This value can be either the `sid` or
+      the `identity` of the User resource to update.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Users/{{sid}}
+- key: delete_user
+  name: DeleteUser
+  description: Remove a conversation user from your account's default service
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The SID of the User resource to delete. This value can be either the `sid` or
+      the `identity` of the User resource to delete.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Users/{{sid}}
+- key: list_user_conversation
+  name: ListUserConversation
+  description: Retrieve a list of all User Conversations for the User.
+  params:
+  - name: user_sid
+    type: text
+    description: >-
+      The unique SID identifier of the [User
+      resource](https://www.twilio.com/docs/conversations/api/user-resource). This value can be either the `sid` or the
+      `identity` of the User resource.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Users/{{user_sid}}/Conversations
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /conversations
+- key: fetch_user_conversation
+  name: FetchUserConversation
+  description: Fetch a specific User Conversation.
+  params:
+  - name: user_sid
+    type: text
+    description: >-
+      The unique SID identifier of the [User
+      resource](https://www.twilio.com/docs/conversations/api/user-resource). This value can be either the `sid` or the
+      `identity` of the User resource.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique SID identifier of the Conversation. This value can be either the
+      `sid` or the `unique_name` of the [Conversation
+      resource](https://www.twilio.com/docs/conversations/api/conversation-resource).
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Users/{{user_sid}}/Conversations/{{conversation_sid}}
+- key: update_user_conversation
+  name: UpdateUserConversation
+  description: Update a specific User Conversation.
+  params:
+  - name: user_sid
+    type: text
+    description: >-
+      The unique SID identifier of the [User
+      resource](https://www.twilio.com/docs/conversations/api/user-resource). This value can be either the `sid` or the
+      `identity` of the User resource.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique SID identifier of the Conversation. This value can be either the
+      `sid` or the `unique_name` of the [Conversation
+      resource](https://www.twilio.com/docs/conversations/api/conversation-resource).
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Users/{{user_sid}}/Conversations/{{conversation_sid}}
+- key: delete_user_conversation
+  name: DeleteUserConversation
+  description: Delete a specific User Conversation.
+  params:
+  - name: user_sid
+    type: text
+    description: >-
+      The unique SID identifier of the [User
+      resource](https://www.twilio.com/docs/conversations/api/user-resource). This value can be either the `sid` or the
+      `identity` of the User resource.
+  - name: conversation_sid
+    type: text
+    description: >-
+      The unique SID identifier of the Conversation. This value can be either the
+      `sid` or the `unique_name` of the [Conversation
+      resource](https://www.twilio.com/docs/conversations/api/conversation-resource).
+  folder: Twilio - Conversations
+  connector: twilio_com_twilio_conversations_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Users/{{user_sid}}/Conversations/{{conversation_sid}}

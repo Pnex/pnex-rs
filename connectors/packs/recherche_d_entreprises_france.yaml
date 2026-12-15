@@ -1,0 +1,213 @@
+key: recherche_d_entreprises_france
+name: Recherche d'entreprises (France)
+version: "0.1.0"
+connectors:
+- name: recherche_d_entreprises_france
+  kind: rest
+  host: recherche-entreprises.api.gouv.fr
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_near_point
+  name: Recherche géographique
+  description: "Cet endpoint prend en paramètre une latitude (:lat) et une longitude (:long) et renvoie les unités légales et leurs établissements autour de ces coordonnées. Vous pouvez également préciser un paramètre radius en km(défaut: 5 km)."
+  params:
+  - name: lat
+    type: number
+    description: "Latitude de l’établissement (source : la majorité des SIRET utilisent le géocodage provenant de la base SIRENE géocodée par l’INSEE pour les études statistiques, à l’exception des entreprises créées au cours des derniers mois, pour lesquelles la géolocalisation est directement extraite de la base S…"
+  - name: long
+    type: number
+    description: "Longitude de l'établissement (source : la majorité des SIRET utilisent le géocodage provenant de la base SIRENE géocodée par l’INSEE pour les études statistiques, à l’exception des entreprises créées au cours des derniers mois, pour lesquelles la géolocalisation est directement extraite de la base…"
+  - name: radius
+    type: number
+    optional: true
+    description: Radius de recherche, inférieur ou égal à 50km.
+  - name: activite_principale
+    type: text
+    optional: true
+    description: >-
+      <a https://www.insee.fr/fr/information/2406147>Le code NAF ou code APE, un code
+      d'activité suivant la nomenclature de l'INSEE</a>. Ce paramètre accepte une
+      valeur unique ou une liste de valeurs séparées par des virgules.
+  - name: section_activite_principale
+    type: text
+    optional: true
+    description: >-
+      <a href=https://www.insee.fr/fr/information/2120875>Section de l'activité
+      principale :</a>
+  - name: limite_matching_etablissements
+    type: integer
+    optional: true
+    description: >-
+      Nombre d'établissements connexes inclus dans la réponse
+      (matching_etablissements). Valeur entre 1 et 100.
+  - name: minimal
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Permet de retourner une réponse minmale, qui exclut les champs secondaires.
+      Voir "include" pour en savoir plus.
+  - name: include
+    type: text
+    optional: true
+    description: "ATTENTION : Ce paramètre ne peut être appelé qu'avec le champ \"minimal=True\"."
+  - name: page_etablissements
+    type: integer
+    optional: true
+    description: >-
+      Numéro de page pour la pagination des établissements connexes
+      (matching_etablissements).
+  - name: sort_by_size
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Permet de trier les résultats par taille d'entreprise (nombre d'établissements).
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: API Recherche d’entreprises/Recherche géographique
+  connector: recherche_d_entreprises_france
+  kind: http
+  request:
+    method: get
+    path: /near_point
+    query:
+      activite_principale: "{{activite_principale}}"
+      include: "{{include}}"
+      lat: "{{lat}}"
+      limite_matching_etablissements: "{{limite_matching_etablissements}}"
+      long: "{{long}}"
+      minimal: "{{minimal}}"
+      page_etablissements: "{{page_etablissements}}"
+      radius: "{{radius}}"
+      section_activite_principale: "{{section_activite_principale}}"
+      sort_by_size: "{{sort_by_size}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_search
+  name: Recherche textuelle
+  description: >-
+    Cet endpoint permet de récupérer les unités légales et les établissements
+    correspondants à la recherche effectuée sur la dénomination, l'adresse, les dirigeants
+    et les élus. Ou bien par numéro SIREN / SIRET.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      Termes pour une recherche textuelle (dénomination et/ou adresse, dirigeants,
+      élus) ou recherche directe (SIREN, SIRET).
+  - name: activite_principale
+    type: text
+    optional: true
+    description: >-
+      <a href=https://www.insee.fr/fr/information/2406147>Le code NAF ou code APE, un
+      code d'activité suivant la nomenclature de l'INSEE</a>. Ce paramètre accepte une
+      valeur unique ou une liste de valeurs séparées par des virgules. Il ne
+      s'applique qu'à l'unité légale, et non à ses établissements.
+  - name: categorie_entreprise
+    type: choice
+    values:
+    - PME
+    - ETI
+    - GE
+    optional: true
+    description: >-
+      <a href=https://www.insee.fr/fr/metadonnees/definition/c1057>Catégorie
+      d'entreprise de l'unité légale</a>. Ce paramètre accepte une valeur unique ou une liste
+      de valeurs séparées par des virgules.
+  - name: code_collectivite_territoriale
+    type: text
+    optional: true
+    description: >-
+      Code affilié à une collectivité territoriale (Commune - code INSEE, EPCI - n°
+      SIREN, Département - Code INSEE + "D" (sauf cas particulier), Région - Code INSEE)
+  - name: convention_collective_renseignee
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Entreprises ayant au moins un établissement dont la convention collective est
+      renseignée.
+  - name: code_postal
+    type: text
+    optional: true
+    description: >-
+      Code postal en 5 chiffres. Ce paramètre filtre sur les établissements et
+      accepte une valeur unique ou une liste de valeurs séparées par des virgules.
+  - name: code_commune
+    type: text
+    optional: true
+    description: >-
+      <a href=https://www.insee.fr/fr/information/8377162>Code commune (INSEE) en 5
+      caractères</a>. Ce paramètre filtre sur les établissements et accepte une valeur
+      unique ou une liste de valeurs séparées par des virgules.
+  - name: departement
+    type: text
+    optional: true
+    description: >-
+      <a href=https://www.insee.fr/fr/information/6051727> Code de département en
+      deux ou trois chiffres</a>. Ce paramètre filtre sur les établissements et accepte
+      une valeur unique ou une liste de valeurs séparées par des virgules.
+  - name: region
+    type: text
+    optional: true
+    description: >-
+      <a href=https://www.insee.fr/fr/information/6051727> Code de région en deux
+      chiffres</a>. Ce paramètre filtre sur les établissements et accepte une valeur
+      unique ou une liste de valeurs séparées par des virgules.
+  - name: epci
+    type: text
+    optional: true
+    description: >-
+      <a href=https://www.insee.fr/fr/information/2510634> Liste des epci
+      valides</a>. Ce paramètre filtre sur les établissements et accepte une valeur unique ou une
+      liste de valeurs séparées par des virgules.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: API Recherche d’entreprises/Recherche textuelle
+  connector: recherche_d_entreprises_france
+  kind: http
+  request:
+    method: get
+    path: /search
+    query:
+      activite_principale: "{{activite_principale}}"
+      categorie_entreprise: "{{categorie_entreprise}}"
+      code_collectivite_territoriale: "{{code_collectivite_territoriale}}"
+      code_commune: "{{code_commune}}"
+      code_postal: "{{code_postal}}"
+      convention_collective_renseignee: "{{convention_collective_renseignee}}"
+      departement: "{{departement}}"
+      epci: "{{epci}}"
+      q: "{{q}}"
+      region: "{{region}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"

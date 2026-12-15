@@ -1,0 +1,205 @@
+key: cdcgov_local
+name: cdcgov.local
+version: "0.1.0"
+connectors:
+- name: cdcgov_local
+  kind: rest
+  host: cdcgov.local
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: x-functions-key
+queries:
+- key: get_settings_organizations
+  name: get_settings_organizations
+  description: The settings for all organizations of the system. Must have admin access.
+  folder: Prime ReportStream
+  connector: cdcgov_local
+  kind: http
+  request:
+    method: get
+    path: /settings/organizations
+- key: get_settings_organizations_organization_name
+  name: get_settings_organizations_organization_name
+  description: A single organization settings
+  params:
+  - name: organization_name
+    type: text
+    description: The name of the organization
+  folder: Prime ReportStream
+  connector: cdcgov_local
+  kind: http
+  request:
+    method: get
+    path: /settings/organizations/{{organization_name}}
+- key: put_settings_organizations_organization_name
+  name: put_settings_organizations_organization_name
+  description: Create or update the direct settings associated with an organization
+  params:
+  - name: organization_name
+    type: text
+    description: The name of the organization
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: description, jurisdiction, name. Optional: countyName, meta, stateCode."
+  folder: Prime ReportStream
+  connector: cdcgov_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /settings/organizations/{{organization_name}}
+    body: "{{body}}"
+- key: delete_settings_organizations_organization_name
+  name: delete_settings_organizations_organization_name
+  description: Delete an organization (and the associated receivers and senders)
+  params:
+  - name: organization_name
+    type: text
+    description: The name of the organization
+  folder: Prime ReportStream
+  connector: cdcgov_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /settings/organizations/{{organization_name}}
+- key: get_settings_organizations_organization_name_receivers
+  name: get_settings_organizations_organization_name_receivers
+  description: A list of receivers and their current settings
+  params:
+  - name: organization_name
+    type: text
+    description: Fetch receivers with this organization name
+  folder: Prime ReportStream
+  connector: cdcgov_local
+  kind: http
+  request:
+    method: get
+    path: /settings/organizations/{{organization_name}}/receivers
+- key: get_settings_organizations_organization_name_receivers_receiver_
+  name: get_settings_organizations_organization_name_receivers_receiver_
+  description: The settings of a single of receiver
+  params:
+  - name: organization_name
+    type: text
+    description: Create receivers under this organization name
+  - name: receiver_name
+    type: text
+    description: The name of the receiver
+  folder: Prime ReportStream
+  connector: cdcgov_local
+  kind: http
+  request:
+    method: get
+    path: /settings/organizations/{{organization_name}}/receivers/{{receiver_name}}
+- key: put_settings_organizations_organization_name_receivers_receiver_
+  name: put_settings_organizations_organization_name_receivers_receiver_
+  description: Update a single reciever
+  params:
+  - name: organization_name
+    type: text
+    description: Create receivers under this organization name
+  - name: receiver_name
+    type: text
+    description: The name of the receiver
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: description, name, timing, topic. Optional: jurisdictionalFilters, meta, organizationName, translations."
+  folder: Prime ReportStream
+  connector: cdcgov_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /settings/organizations/{{organization_name}}/receivers/{{receiver_name}}
+    body: "{{body}}"
+- key: delete_settings_organizations_organization_name_receivers_receiv
+  name: delete_settings_organizations_organization_name_receivers_receiv
+  description: Delete a receiver
+  params:
+  - name: organization_name
+    type: text
+    description: the organization name
+  - name: receiver_name
+    type: text
+    description: The name of the receiver
+  folder: Prime ReportStream
+  connector: cdcgov_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /settings/organizations/{{organization_name}}/receivers/{{receiver_name}}
+- key: get_settings_organizations_organization_name_senders
+  name: get_settings_organizations_organization_name_senders
+  description: A list of senders
+  params:
+  - name: organization_name
+    type: text
+    description: Fetch senders with this organization name
+  folder: Prime ReportStream
+  connector: cdcgov_local
+  kind: http
+  request:
+    method: get
+    path: /settings/organizations/{{organization_name}}/senders
+- key: get_settings_organizations_organization_name_senders_sender_name
+  name: get_settings_organizations_organization_name_senders_sender_name
+  description: The settings of a single of sender
+  params:
+  - name: organization_name
+    type: text
+    description: Fetch senders with this organization name
+  - name: sender_name
+    type: text
+    description: The name of a sender to the data hub
+  folder: Prime ReportStream
+  connector: cdcgov_local
+  kind: http
+  request:
+    method: get
+    path: /settings/organizations/{{organization_name}}/senders/{{sender_name}}
+- key: put_settings_organizations_organization_name_senders_sender_name
+  name: put_settings_organizations_organization_name_senders_sender_name
+  description: Update a single sender
+  params:
+  - name: organization_name
+    type: text
+    description: Fetch senders with this organization name
+  - name: sender_name
+    type: text
+    description: The name of a sender to the data hub
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: description, format, name, schema, topic. Optional: meta, organizationName."
+  folder: Prime ReportStream
+  connector: cdcgov_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /settings/organizations/{{organization_name}}/senders/{{sender_name}}
+    body: "{{body}}"
+- key: delete_settings_organizations_organization_name_senders_sender_n
+  name: delete_settings_organizations_organization_name_senders_sender_n
+  description: Delete a sender
+  params:
+  - name: organization_name
+    type: text
+    description: the organization name
+  - name: sender_name
+    type: text
+    description: The name of a sender to the data hub
+  folder: Prime ReportStream
+  connector: cdcgov_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /settings/organizations/{{organization_name}}/senders/{{sender_name}}

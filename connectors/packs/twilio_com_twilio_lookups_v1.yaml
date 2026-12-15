@@ -1,0 +1,51 @@
+key: twilio_com_twilio_lookups_v1
+name: twilio.com:twilio_lookups_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_lookups_v1
+  kind: rest
+  host: lookups.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: fetch_phone_number
+  name: FetchPhoneNumber
+  params:
+  - name: phone_number
+    type: text
+    description: >-
+      The phone number to lookup in
+      [E.164](https://www.twilio.com/docs/glossary/what-e164) format, which consists of a + followed by the country code and subscriber
+      number.
+  - name: country_code
+    type: text
+    optional: true
+    description: >-
+      The [ISO country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) of the
+      phone number to fetch. This is used to specify the country when the phone number
+      is provided in a national format.
+  - name: type
+    type: text
+    optional: true
+    description: "The type of information to return. Can be: `carrier` or `caller-name`. The default is null. Carrier information costs $0.005 per phone number looked up. Caller Name information is currently available only in the US and costs $0.01 per phone number looked up. To retrieve both types on information, s…"
+  - name: add_ons
+    type: text
+    optional: true
+    description: >-
+      The `unique_name` of an Add-on you would like to invoke. Can be the
+      `unique_name` of an Add-on that is installed on your account. You can specify multiple
+      instances of this parameter to invoke multiple Add-ons. For more information about
+      Add-ons, see the [Add-ons documentation](https://www.twilio.c…
+  folder: Twilio - Lookups
+  connector: twilio_com_twilio_lookups_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/PhoneNumbers/{{phone_number}}
+    query:
+      AddOns: "{{add_ons}}"
+      CountryCode: "{{country_code}}"
+      Type: "{{type}}"

@@ -1,0 +1,128 @@
+key: adyen_com_notificationconfigurationservice
+name: adyen.com:NotificationConfigurationService
+version: "0.1.0"
+connectors:
+- name: adyen_com_notificationconfigurationservice
+  kind: rest
+  host: cal-test.adyen.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /cal/services/Notification/v6
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: post_create_notification_configuration
+  name: Subscribe to notifications
+  description: >-
+    Creates a subscription to notifications informing you of events on your
+    platform. After the subscription is created, the events specified in the configuration
+    will be sent to the URL specified in the configuration. Subscriptions must be
+    configured on a per-event basis (as opposed to, for example, a per-account holder
+    basis), so all event notifications of a marketplace and of a given type will be sent
+    to the same endpoint(s). A marketplace may have multiple endpoints if desired;
+    an event notific…
+  params:
+  - name: configuration_details
+    type: json
+  folder: Notification Configuration API/General
+  connector: adyen_com_notificationconfigurationservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /createNotificationConfiguration
+    body:
+      configurationDetails: "{{configuration_details}}"
+- key: post_delete_notification_configurations
+  name: Delete a notification subscription configuration
+  description: >-
+    Deletes an existing notification subscription configuration. After the
+    subscription is deleted, no further event notifications will be sent to the URL defined
+    in the subscription.
+  params:
+  - name: notification_ids
+    type: json
+    description: A list of IDs of the notification subscription configurations to be deleted.
+  folder: Notification Configuration API/General
+  connector: adyen_com_notificationconfigurationservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /deleteNotificationConfigurations
+    body:
+      notificationIds: "{{notification_ids}}"
+- key: post_get_notification_configuration
+  name: Get a notification subscription configuration
+  description: Returns the details of the configuration of a notification subscription.
+  params:
+  - name: notification_id
+    type: integer
+    description: >-
+      The ID of the notification subscription configuration whose details are to be
+      retrieved.
+  folder: Notification Configuration API/General
+  connector: adyen_com_notificationconfigurationservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getNotificationConfiguration
+    body:
+      notificationId: "{{notification_id}}"
+- key: post_get_notification_configuration_list
+  name: Get a list of notification subscription configurations
+  description: >-
+    Returns the details of the configurations of all of the notification
+    subscriptions in the platform of the executing user.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Notification Configuration API/General
+  connector: adyen_com_notificationconfigurationservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /getNotificationConfigurationList
+    body: "{{body}}"
+- key: post_test_notification_configuration
+  name: Test a notification configuration
+  description: >-
+    Tests an existing notification subscription configuration. For each event type
+    specified, a test notification will be generated and sent to the URL configured
+    in the subscription specified.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: notificationId. Optional: eventTypes."
+  folder: Notification Configuration API/General
+  connector: adyen_com_notificationconfigurationservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /testNotificationConfiguration
+    body: "{{body}}"
+- key: post_update_notification_configuration
+  name: Update a notification subscription configuration
+  description: >-
+    Updates an existing notification subscription configuration. If you are
+    updating the event types, you must provide all event types, otherwise the previous event
+    type configuration will be overwritten.
+  params:
+  - name: configuration_details
+    type: json
+  folder: Notification Configuration API/General
+  connector: adyen_com_notificationconfigurationservice
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /updateNotificationConfiguration
+    body:
+      configurationDetails: "{{configuration_details}}"

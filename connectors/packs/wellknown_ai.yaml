@@ -1,0 +1,33 @@
+key: wellknown_ai
+name: wellknown.ai
+version: "0.1.0"
+connectors:
+- name: wellknown_ai
+  kind: rest
+  host: wellknown.ai
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: none
+queries:
+- key: get_api_plugins
+  name: get_api_plugins
+  description: >-
+    Returns a list of Wellknown ai-plugins json objects from the Wellknown
+    ai-plugins registry.
+  folder: Wellknown
+  connector: wellknown_ai
+  kind: http
+  request:
+    method: get
+    path: /api/plugins
+- key: get_provider
+  name: List all the Wellknown AI Plugins.
+  description: List all the Wellknown AI Plugins. Returns ai-plugin.json objects in an array
+  folder: Wellknown/Plugins
+  connector: wellknown_ai
+  kind: http
+  request:
+    method: get
+    path: /plugins

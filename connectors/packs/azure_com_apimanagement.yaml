@@ -1,0 +1,190 @@
+key: azure_com_apimanagement
+name: azure.com:apimanagement
+version: "0.1.0"
+connectors:
+- name: azure_com_apimanagement
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: policy_list_by_service
+  name: Policy_ListByService
+  description: Lists all the Global Policy definitions of the Api Management service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  - name: scope
+    type: choice
+    values:
+    - Tenant
+    - Product
+    - Api
+    - Operation
+    - All
+    optional: true
+    description: Policy scope.
+  folder: ApiManagementClient/Policy
+  connector: azure_com_apimanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/policies
+    query:
+      api-version: "{{api_version}}"
+      scope: "{{scope}}"
+  records: /value
+- key: policy_get
+  name: Policy_Get
+  description: Get the Global policy definition of the Api Management service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: policy_id
+    type: choice
+    values:
+    - policy
+    description: The identifier of the Policy.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/Policy
+  connector: azure_com_apimanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/policies/{{policy_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: policy_create_or_update
+  name: Policy_CreateOrUpdate
+  description: >-
+    Creates or updates the global policy configuration of the Api Management
+    service.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: policy_id
+    type: choice
+    values:
+    - policy
+    description: The identifier of the Policy.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/Policy
+  connector: azure_com_apimanagement
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/policies/{{policy_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: policy_snippets_list_by_service
+  name: PolicySnippets_ListByService
+  description: Lists all policy snippets.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  - name: scope
+    type: choice
+    values:
+    - Tenant
+    - Product
+    - Api
+    - Operation
+    - All
+    optional: true
+    description: Policy scope.
+  folder: ApiManagementClient/PolicySnippets
+  connector: azure_com_apimanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/policySnippets
+    query:
+      api-version: "{{api_version}}"
+      scope: "{{scope}}"
+  records: /value
+- key: regions_list_by_service
+  name: Regions_ListByService
+  description: Lists all azure regions in which the service exists.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/Regions
+  connector: azure_com_apimanagement
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/regions
+    query:
+      api-version: "{{api_version}}"
+  records: /value

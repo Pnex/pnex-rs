@@ -1,0 +1,929 @@
+key: twilio_com_twilio_chat_v1
+name: twilio.com:twilio_chat_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_chat_v1
+  kind: rest
+  host: chat.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_credential
+  name: ListCredential
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Credentials
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /credentials
+- key: create_credential
+  name: CreateCredential
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Credentials
+- key: fetch_credential
+  name: FetchCredential
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Credential resource to
+      fetch.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Credentials/{{sid}}
+- key: update_credential
+  name: UpdateCredential
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Credential resource to
+      update.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Credentials/{{sid}}
+- key: delete_credential
+  name: DeleteCredential
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Credential resource to
+      delete.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Credentials/{{sid}}
+- key: list_service
+  name: ListService
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /services
+- key: create_service
+  name: CreateService
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services
+- key: list_channel
+  name: ListChannel
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      read the resources from.
+  - name: type
+    type: text
+    optional: true
+    description: "The visibility of the Channels to read. Can be: `public` or `private` and defaults to `public`."
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Channels
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+      Type: "{{type}}"
+  records: /channels
+- key: create_channel
+  name: CreateChannel
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      create the resource under.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Channels
+- key: list_invite
+  name: ListInvite
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      read the resources from.
+  - name: channel_sid
+    type: text
+    description: >-
+      The SID of the [Channel](https://www.twilio.com/docs/api/chat/rest/channels)
+      the resources to read belong to.
+  - name: identity
+    type: text
+    optional: true
+    description: >-
+      The [User](https://www.twilio.com/docs/api/chat/rest/v1/user)'s `identity`
+      value of the resources to read. See [access
+      tokens](https://www.twilio.com/docs/api/chat/guides/create-tokens) for more details.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Channels/{{channel_sid}}/Invites
+    query:
+      Identity: "{{identity}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /invites
+- key: create_invite
+  name: CreateInvite
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      create the resource under.
+  - name: channel_sid
+    type: text
+    description: >-
+      The SID of the [Channel](https://www.twilio.com/docs/api/chat/rest/channels)
+      the new resource belongs to.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Channels/{{channel_sid}}/Invites
+- key: fetch_invite
+  name: FetchInvite
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      fetch the resource from.
+  - name: channel_sid
+    type: text
+    description: >-
+      The SID of the [Channel](https://www.twilio.com/docs/api/chat/rest/channels)
+      the resource to fetch belongs to.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Invite resource to
+      fetch.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Channels/{{channel_sid}}/Invites/{{sid}}
+- key: delete_invite
+  name: DeleteInvite
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      delete the resource from.
+  - name: channel_sid
+    type: text
+    description: >-
+      The SID of the [Channel](https://www.twilio.com/docs/api/chat/rest/channels)
+      the resource to delete belongs to.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Invite resource to
+      delete.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Channels/{{channel_sid}}/Invites/{{sid}}
+- key: list_member
+  name: ListMember
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      read the resources from.
+  - name: channel_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Channel](https://www.twilio.com/docs/api/chat/rest/channels) the members to read belong to. Can be the Channel resource's `sid` or
+      `unique_name` value.
+  - name: identity
+    type: text
+    optional: true
+    description: >-
+      The [User](https://www.twilio.com/docs/api/chat/rest/v1/user)'s `identity`
+      value of the resources to read. See [access
+      tokens](https://www.twilio.com/docs/api/chat/guides/create-tokens) for more details.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Channels/{{channel_sid}}/Members
+    query:
+      Identity: "{{identity}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /members
+- key: create_member
+  name: CreateMember
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      create the resource under.
+  - name: channel_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Channel](https://www.twilio.com/docs/api/chat/rest/channels) the new member belongs to. Can be the Channel resource's `sid` or
+      `unique_name`.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Channels/{{channel_sid}}/Members
+- key: fetch_member
+  name: FetchMember
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      fetch the resource from.
+  - name: channel_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Channel](https://www.twilio.com/docs/api/chat/rest/channels) the member to fetch belongs to. Can be the Channel resource's `sid` or
+      `unique_name` value.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Member resource to
+      fetch.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Channels/{{channel_sid}}/Members/{{sid}}
+- key: update_member
+  name: UpdateMember
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      update the resource from.
+  - name: channel_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Channel](https://www.twilio.com/docs/api/chat/rest/channels) the member to update belongs to. Can be the Channel resource's `sid` or
+      `unique_name`.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Member resource to
+      update.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Channels/{{channel_sid}}/Members/{{sid}}
+- key: delete_member
+  name: DeleteMember
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      delete the resource from.
+  - name: channel_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Channel](https://www.twilio.com/docs/api/chat/rest/channels) the message belongs to. Can be the Channel's `sid` or `unique_name`.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Member resource to
+      delete.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Channels/{{channel_sid}}/Members/{{sid}}
+- key: list_message
+  name: ListMessage
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      read the resources from.
+  - name: channel_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Channel](https://www.twilio.com/docs/api/chat/rest/channels) the message to read belongs to. Can be the Channel's `sid` or `unique_name`.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: "The sort order of the returned messages. Can be: `asc` (ascending) or `desc` (descending) with `asc` as the default."
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Channels/{{channel_sid}}/Messages
+    query:
+      Order: "{{order}}"
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /messages
+- key: create_message
+  name: CreateMessage
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      create the resource under.
+  - name: channel_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Channel](https://www.twilio.com/docs/api/chat/rest/channels) the new resource belongs to. Can be the Channel resource's `sid` or
+      `unique_name`.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Channels/{{channel_sid}}/Messages
+- key: fetch_message
+  name: FetchMessage
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      fetch the resource from.
+  - name: channel_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Channel](https://www.twilio.com/docs/api/chat/rest/channels) the message to fetch belongs to. Can be the Channel's `sid` or `unique_name`.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Message resource to
+      fetch.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Channels/{{channel_sid}}/Messages/{{sid}}
+- key: update_message
+  name: UpdateMessage
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      update the resource from.
+  - name: channel_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Channel](https://www.twilio.com/docs/api/chat/rest/channels) the message belongs to. Can be the Channel's `sid` or `unique_name`.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Message resource to
+      update.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Channels/{{channel_sid}}/Messages/{{sid}}
+- key: delete_message
+  name: DeleteMessage
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      delete the resource from.
+  - name: channel_sid
+    type: text
+    description: >-
+      The unique ID of the
+      [Channel](https://www.twilio.com/docs/api/chat/rest/channels) the message to delete belongs to. Can be the Channel resource's `sid` or
+      `unique_name`.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Message resource to
+      delete.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Channels/{{channel_sid}}/Messages/{{sid}}
+- key: fetch_channel
+  name: FetchChannel
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      fetch the resource from.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Channel resource to
+      fetch.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Channels/{{sid}}
+- key: update_channel
+  name: UpdateChannel
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      update the resource from.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Channel resource to
+      update.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Channels/{{sid}}
+- key: delete_channel
+  name: DeleteChannel
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      delete the resource from.
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Channel resource to
+      delete.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Channels/{{sid}}
+- key: list_role
+  name: ListRole
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      read the resources from.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Roles
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /roles
+- key: create_role
+  name: CreateRole
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      create the resource under.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Roles
+- key: fetch_role
+  name: FetchRole
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      fetch the resource from.
+  - name: sid
+    type: text
+    description: The Twilio-provided string that uniquely identifies the Role resource to fetch.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Roles/{{sid}}
+- key: update_role
+  name: UpdateRole
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      update the resource from.
+  - name: sid
+    type: text
+    description: The Twilio-provided string that uniquely identifies the Role resource to update.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Roles/{{sid}}
+- key: delete_role
+  name: DeleteRole
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      delete the resource from.
+  - name: sid
+    type: text
+    description: The Twilio-provided string that uniquely identifies the Role resource to delete.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Roles/{{sid}}
+- key: list_user
+  name: ListUser
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      read the resources from.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Users
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /users
+- key: create_user
+  name: CreateUser
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      create the resource under.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Users
+- key: fetch_user
+  name: FetchUser
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      fetch the resource from.
+  - name: sid
+    type: text
+    description: The Twilio-provided string that uniquely identifies the User resource to fetch.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Users/{{sid}}
+- key: update_user
+  name: UpdateUser
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      update the resource from.
+  - name: sid
+    type: text
+    description: The Twilio-provided string that uniquely identifies the User resource to update.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{service_sid}}/Users/{{sid}}
+- key: delete_user
+  name: DeleteUser
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      delete the resource from.
+  - name: sid
+    type: text
+    description: The Twilio-provided string that uniquely identifies the User resource to delete.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{service_sid}}/Users/{{sid}}
+- key: list_user_channel
+  name: ListUserChannel
+  description: List all Channels for a given User.
+  params:
+  - name: service_sid
+    type: text
+    description: >-
+      The SID of the [Service](https://www.twilio.com/docs/api/chat/rest/services) to
+      read the resources from.
+  - name: user_sid
+    type: text
+    description: >-
+      The SID of the [User](https://www.twilio.com/docs/api/chat/rest/users) to read
+      the User Channel resources from.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{service_sid}}/Users/{{user_sid}}/Channels
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /channels
+- key: fetch_service
+  name: FetchService
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Service resource to
+      fetch.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Services/{{sid}}
+- key: update_service
+  name: UpdateService
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Service resource to
+      update.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Services/{{sid}}
+- key: delete_service
+  name: DeleteService
+  params:
+  - name: sid
+    type: text
+    description: >-
+      The Twilio-provided string that uniquely identifies the Service resource to
+      delete.
+  folder: Twilio - Chat
+  connector: twilio_com_twilio_chat_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Services/{{sid}}

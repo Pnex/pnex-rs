@@ -1,0 +1,196 @@
+key: azure_com_hdinsight_extensions
+name: azure.com:hdinsight-extensions
+version: "0.1.0"
+connectors:
+- name: azure_com_hdinsight_extensions
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: extensions_get_monitoring_status
+  name: Extensions_GetMonitoringStatus
+  description: Gets the status of Operations Management Suite (OMS) on the HDInsight cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster.
+  - name: api_version
+    type: text
+    description: The HDInsight client API Version.
+  folder: HDInsightManagementClient/Extensions
+  connector: azure_com_hdinsight_extensions
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HDInsight/clusters/{{cluster_name}}/extensions/clustermonitoring
+    query:
+      api-version: "{{api_version}}"
+- key: extensions_enable_monitoring
+  name: Extensions_EnableMonitoring
+  description: Enables the Operations Management Suite (OMS) on the HDInsight cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster.
+  - name: body
+    type: json
+    description: "JSON body. Optional: primaryKey, workspaceId."
+  - name: api_version
+    type: text
+    description: The HDInsight client API Version.
+  folder: HDInsightManagementClient/Extensions
+  connector: azure_com_hdinsight_extensions
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HDInsight/clusters/{{cluster_name}}/extensions/clustermonitoring
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: extensions_disable_monitoring
+  name: Extensions_DisableMonitoring
+  description: Disables the Operations Management Suite (OMS) on the HDInsight cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster.
+  - name: api_version
+    type: text
+    description: The HDInsight client API Version.
+  folder: HDInsightManagementClient/Extensions
+  connector: azure_com_hdinsight_extensions
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HDInsight/clusters/{{cluster_name}}/extensions/clustermonitoring
+    query:
+      api-version: "{{api_version}}"
+- key: extensions_get
+  name: Extensions_Get
+  description: Gets the extension properties for the specified HDInsight cluster extension.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster.
+  - name: extension_name
+    type: text
+    description: The name of the cluster extension.
+  - name: api_version
+    type: text
+    description: The HDInsight client API Version.
+  folder: HDInsightManagementClient/Extensions
+  connector: azure_com_hdinsight_extensions
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HDInsight/clusters/{{cluster_name}}/extensions/{{extension_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: extensions_create
+  name: Extensions_Create
+  description: Creates an HDInsight cluster extension.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster.
+  - name: extension_name
+    type: text
+    description: The name of the cluster extension.
+  - name: body
+    type: json
+    description: "JSON body. Optional: primaryKey, workspaceId."
+  - name: api_version
+    type: text
+    description: The HDInsight client API Version.
+  folder: HDInsightManagementClient/Extensions
+  connector: azure_com_hdinsight_extensions
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HDInsight/clusters/{{cluster_name}}/extensions/{{extension_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: extensions_delete
+  name: Extensions_Delete
+  description: Deletes the specified extension for HDInsight cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      The subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: cluster_name
+    type: text
+    description: The name of the cluster.
+  - name: extension_name
+    type: text
+    description: The name of the cluster extension.
+  - name: api_version
+    type: text
+    description: The HDInsight client API Version.
+  folder: HDInsightManagementClient/Extensions
+  connector: azure_com_hdinsight_extensions
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.HDInsight/clusters/{{cluster_name}}/extensions/{{extension_name}}
+    query:
+      api-version: "{{api_version}}"

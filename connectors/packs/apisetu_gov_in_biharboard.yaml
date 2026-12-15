@@ -1,0 +1,46 @@
+key: apisetu_gov_in_biharboard
+name: apisetu.gov.in:biharboard
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_biharboard
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /biharboard/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: sscer
+  name: Class X Marksheet
+  description: API to verify Class X Marksheet.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Bihar State Board of School Examination, Bihar/APIs
+  connector: apisetu_gov_in_biharboard
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sscer/certificate
+    body: "{{body}}"
+- key: svcer
+  name: Class X Provisional Certificate
+  description: API to verify Class X Provisional Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Bihar State Board of School Examination, Bihar/APIs
+  connector: apisetu_gov_in_biharboard
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /svcer/certificate
+    body: "{{body}}"

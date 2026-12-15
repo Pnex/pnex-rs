@@ -1,0 +1,425 @@
+key: amazonaws_com_signer
+name: amazonaws.com:signer
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_signer
+  kind: rest
+  host: signer.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_signing_jobs
+  name: ListSigningJobs
+  description: >-
+    Lists all your signing jobs. You can use the <code>maxResults</code> parameter
+    to limit the number of signing jobs that are returned in the response. If
+    additional jobs remain to be listed, code signing returns a <code>nextToken</code>
+    value. Use this value in subsequent calls to <code>ListSigningJobs</code> to fetch the
+    remaining values. You can continue calling <code>ListSigningJobs</code> with
+    your <code>maxResults</code> parameter and with new values that code signing returns
+    in the <code>n…
+  params:
+  - name: status
+    type: choice
+    values:
+    - InProgress
+    - Failed
+    - Succeeded
+    optional: true
+    description: A status value with which to filter your results.
+  - name: platform_id
+    type: text
+    optional: true
+    description: >-
+      The ID of microcontroller platform that you specified for the distribution of
+      your code image.
+  - name: requested_by
+    type: text
+    optional: true
+    description: The IAM principal that requested the signing job.
+  - name: max_results
+    type: integer
+    optional: true
+    description: >-
+      Specifies the maximum number of items to return in the response. Use this
+      parameter when paginating results. If additional items exist beyond the number you
+      specify, the <code>nextToken</code> element is set in the response. Use the
+      <code>nextToken</code> value in a subsequent request to retrieve a…
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      String for specifying the next set of paginated results to return. After you
+      receive a response with truncated results, use this parameter in a subsequent
+      request. Set it to the value of <code>nextToken</code> from the response that you just
+      received.
+  - name: is_revoked
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Filters results to return only signing jobs with revoked signatures.
+  - name: signature_expires_before
+    type: timestamp
+    optional: true
+    description: >-
+      Filters results to return only signing jobs with signatures expiring before a
+      specified timestamp.
+  - name: signature_expires_after
+    type: timestamp
+    optional: true
+    description: >-
+      Filters results to return only signing jobs with signatures expiring after a
+      specified timestamp.
+  - name: job_invoker
+    type: text
+    optional: true
+    description: Filters results to return only signing jobs initiated by a specified IAM entity.
+  folder: AWS Signer
+  connector: amazonaws_com_signer
+  kind: http
+  request:
+    method: get
+    path: /signing-jobs
+    query:
+      isRevoked: "{{is_revoked}}"
+      jobInvoker: "{{job_invoker}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      platformId: "{{platform_id}}"
+      requestedBy: "{{requested_by}}"
+      signatureExpiresAfter: "{{signature_expires_after}}"
+      signatureExpiresBefore: "{{signature_expires_before}}"
+      status: "{{status}}"
+- key: start_signing_job
+  name: StartSigningJob
+  description: "<p>Initiates a signing job to be performed on the code provided. Signing jobs are viewable by the <code>ListSigningJobs</code> operation for two years after they are performed. Note the following requirements: </p> <ul> <li> <p> You must create an Amazon S3 source bucket. For more information, see <a href=\"http://docs.aws.amazon.com/AmazonS3/latest/gsg/CreatingABucket.html\">Create a Bucket</a> in the <i>Amazon S3 Getting Started Guide</i>. </p> </li> <li> <p>Your S3 source bucket must be versio…"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: clientRequestToken, destination, profileName, source. Optional: profileOwner."
+  folder: AWS Signer
+  connector: amazonaws_com_signer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /signing-jobs
+    body: "{{body}}"
+- key: describe_signing_job
+  name: DescribeSigningJob
+  description: >-
+    Returns information about a specific code signing job. You specify the job by
+    using the <code>jobId</code> value that is returned by the <a>StartSigningJob</a>
+    operation.
+  params:
+  - name: job_id
+    type: text
+    description: The ID of the signing job on input.
+  folder: AWS Signer
+  connector: amazonaws_com_signer
+  kind: http
+  request:
+    method: get
+    path: /signing-jobs/{{job_id}}
+- key: revoke_signature
+  name: RevokeSignature
+  description: >-
+    Changes the state of a signing job to REVOKED. This indicates that the
+    signature is no longer valid.
+  params:
+  - name: job_id
+    type: text
+    description: ID of the signing job to be revoked.
+  - name: body
+    type: json
+    description: "JSON body. Required: reason. Optional: jobOwner."
+  folder: AWS Signer
+  connector: amazonaws_com_signer
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /signing-jobs/{{job_id}}/revoke
+    body: "{{body}}"
+- key: list_signing_platforms
+  name: ListSigningPlatforms
+  description: >-
+    Lists all signing platforms available in code signing that match the request
+    parameters. If additional jobs remain to be listed, code signing returns a
+    <code>nextToken</code> value. Use this value in subsequent calls to
+    <code>ListSigningJobs</code> to fetch the remaining values. You can continue calling
+    <code>ListSigningJobs</code> with your <code>maxResults</code> parameter and with new values that
+    code signing returns in the <code>nextToken</code> parameter until all of your
+    signing jobs have…
+  params:
+  - name: category
+    type: text
+    optional: true
+    description: The category type of a signing platform.
+  - name: partner
+    type: text
+    optional: true
+    description: Any partner entities connected to a signing platform.
+  - name: target
+    type: text
+    optional: true
+    description: The validation template that is used by the target signing platform.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to be returned by this operation.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      Value for specifying the next set of paginated results to return. After you
+      receive a response with truncated results, use this parameter in a subsequent
+      request. Set it to the value of <code>nextToken</code> from the response that you just
+      received.
+  folder: AWS Signer
+  connector: amazonaws_com_signer
+  kind: http
+  request:
+    method: get
+    path: /signing-platforms
+    query:
+      category: "{{category}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      partner: "{{partner}}"
+      target: "{{target}}"
+- key: get_signing_platform
+  name: GetSigningPlatform
+  description: Returns information on a specific signing platform.
+  params:
+  - name: platform_id
+    type: text
+    description: The ID of the target signing platform.
+  folder: AWS Signer
+  connector: amazonaws_com_signer
+  kind: http
+  request:
+    method: get
+    path: /signing-platforms/{{platform_id}}
+- key: list_signing_profiles
+  name: ListSigningProfiles
+  description: >-
+    Lists all available signing profiles in your AWS account. Returns only profiles
+    with an <code>ACTIVE</code> status unless the <code>includeCanceled</code>
+    request field is set to <code>true</code>. If additional jobs remain to be listed,
+    code signing returns a <code>nextToken</code> value. Use this value in subsequent
+    calls to <code>ListSigningJobs</code> to fetch the remaining values. You can
+    continue calling <code>ListSigningJobs</code> with your <code>maxResults</code>
+    parameter and with new…
+  params:
+  - name: include_canceled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Designates whether to include profiles with the status of <code>CANCELED</code>.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of profiles to be returned.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      Value for specifying the next set of paginated results to return. After you
+      receive a response with truncated results, use this parameter in a subsequent
+      request. Set it to the value of <code>nextToken</code> from the response that you just
+      received.
+  - name: platform_id
+    type: text
+    optional: true
+    description: >-
+      Filters results to return only signing jobs initiated for a specified signing
+      platform.
+  - name: statuses
+    type: text
+    optional: true
+    description: Filters results to return only signing jobs with statuses in the specified list.
+  folder: AWS Signer
+  connector: amazonaws_com_signer
+  kind: http
+  request:
+    method: get
+    path: /signing-profiles
+    query:
+      includeCanceled: "{{include_canceled}}"
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+      platformId: "{{platform_id}}"
+      statuses: "{{statuses}}"
+- key: get_signing_profile
+  name: GetSigningProfile
+  description: Returns information on a specific signing profile.
+  params:
+  - name: profile_name
+    type: text
+    description: The name of the target signing profile.
+  - name: profile_owner
+    type: text
+    optional: true
+    description: The AWS account ID of the profile owner.
+  folder: AWS Signer
+  connector: amazonaws_com_signer
+  kind: http
+  request:
+    method: get
+    path: /signing-profiles/{{profile_name}}
+    query:
+      profileOwner: "{{profile_owner}}"
+- key: put_signing_profile
+  name: PutSigningProfile
+  description: >-
+    Creates a signing profile. A signing profile is a code signing template that
+    can be used to carry out a pre-defined signing job. For more information, see <a
+    href="http://docs.aws.amazon.com/signer/latest/developerguide/gs-profile.html">http://docs.aws.amazon.com/signer/latest/developerguide/gs-profile.html</a>
+  params:
+  - name: profile_name
+    type: text
+    description: The name of the signing profile to be created.
+  - name: body
+    type: json
+    description: "JSON body. Required: platformId. Optional: overrides, signatureValidityPeriod, signingMaterial, signingParameters, tags."
+  folder: AWS Signer
+  connector: amazonaws_com_signer
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /signing-profiles/{{profile_name}}
+    body: "{{body}}"
+- key: cancel_signing_profile
+  name: CancelSigningProfile
+  description: >-
+    Changes the state of an <code>ACTIVE</code> signing profile to
+    <code>CANCELED</code>. A canceled profile is still viewable with the
+    <code>ListSigningProfiles</code> operation, but it cannot perform new signing jobs, and is deleted two years
+    after cancelation.
+  params:
+  - name: profile_name
+    type: text
+    description: The name of the signing profile to be canceled.
+  folder: AWS Signer
+  connector: amazonaws_com_signer
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /signing-profiles/{{profile_name}}
+- key: list_profile_permissions
+  name: ListProfilePermissions
+  description: Lists the cross-account permissions associated with a signing profile.
+  params:
+  - name: profile_name
+    type: text
+    description: Name of the signing profile containing the cross-account permissions.
+  - name: next_token
+    type: text
+    optional: true
+    description: String for specifying the next set of paginated results.
+  folder: AWS Signer
+  connector: amazonaws_com_signer
+  kind: http
+  request:
+    method: get
+    path: /signing-profiles/{{profile_name}}/permissions
+    query:
+      nextToken: "{{next_token}}"
+- key: add_profile_permission
+  name: AddProfilePermission
+  description: Adds cross-account permissions to a signing profile.
+  params:
+  - name: profile_name
+    type: text
+    description: The human-readable name of the signing profile.
+  - name: body
+    type: json
+    description: "JSON body. Required: action, principal, statementId. Optional: profileVersion, revisionId."
+  folder: AWS Signer
+  connector: amazonaws_com_signer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /signing-profiles/{{profile_name}}/permissions
+    body: "{{body}}"
+- key: revoke_signing_profile
+  name: RevokeSigningProfile
+  description: >-
+    Changes the state of a signing profile to REVOKED. This indicates that
+    signatures generated using the signing profile after an effective start date are no
+    longer valid.
+  params:
+  - name: profile_name
+    type: text
+    description: The name of the signing profile to be revoked.
+  - name: effective_time
+    type: timestamp
+    description: >-
+      A timestamp for when revocation of a Signing Profile should become effective.
+      Signatures generated using the signing profile after this timestamp are not
+      trusted.
+  - name: profile_version
+    type: text
+    description: The version of the signing profile to be revoked.
+  - name: reason
+    type: text
+    description: The reason for revoking a signing profile.
+  folder: AWS Signer
+  connector: amazonaws_com_signer
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /signing-profiles/{{profile_name}}/revoke
+    body:
+      effectiveTime: "{{effective_time}}"
+      profileVersion: "{{profile_version}}"
+      reason: "{{reason}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Returns a list of the tags associated with a signing profile resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) for the signing profile.
+  folder: AWS Signer
+  connector: amazonaws_com_signer
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: >-
+    Adds one or more tags to a signing profile. Tags are labels that you can use to
+    identify and organize your AWS resources. Each tag consists of a key and an
+    optional value. To specify the signing profile, use its Amazon Resource Name (ARN).
+    To specify the tag, use a key-value pair.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) for the signing profile.
+  - name: tags
+    type: json
+    description: One or more tags to be associated with the signing profile.
+  folder: AWS Signer
+  connector: amazonaws_com_signer
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"

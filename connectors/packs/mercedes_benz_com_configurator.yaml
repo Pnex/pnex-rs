@@ -1,0 +1,759 @@
+key: mercedes_benz_com_configurator
+name: mercedes-benz.com:configurator
+version: "0.1.0"
+connectors:
+- name: mercedes_benz_com_configurator
+  kind: rest
+  host: api.mercedes-benz.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /configurator_tryout/v1
+    auth: none
+queries:
+- key: markets_get
+  name: Get all available markets.
+  description: >-
+    Get all available `Markets`. Optional query params **language** or **country**
+    may be used to filter the result.
+  params:
+  - name: language
+    type: text
+    optional: true
+    description: >-
+      This is a ISO language string e.g. 'de' and is spoken in Austria 'AT', Germany
+      'DE' and Swiss 'CH'.
+  - name: country
+    type: text
+    optional: true
+    description: This is a ISO country string e.g. Germany 'DE' or Swiss 'CH'.
+  - name: fields_filter
+    type: text
+    optional: true
+    description: >-
+      Specifies which fields should be included in the result. If this filter is not
+      used, per default all fields are returned.
+  folder: Car Configurator/References
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: /markets
+    query:
+      country: "{{country}}"
+      fieldsFilter: "{{fields_filter}}"
+      language: "{{language}}"
+- key: market_get
+  name: Get the market with the given marketId.
+  description: >-
+    Gets the `Market` for the given **marketId**. There are no query parameters to
+    filter the result.
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: fields_filter
+    type: text
+    optional: true
+    description: >-
+      Specifies which fields should be included in the result. If this filter is not
+      used, per default all fields are returned.
+  folder: Car Configurator/References
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: /markets/{{market_id}}
+    query:
+      fieldsFilter: "{{fields_filter}}"
+- key: bodies_get
+  name: Get all available bodies for the given marketId.
+  description: >-
+    Get all available `VehicleBodies` for the given **marketId**. Optional query
+    params **classId** **bodyId** or **productGroups** may be used to filter the result
+    and must conform to the pattern [0-9A-Z_-]+.
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: class_id
+    type: text
+    optional: true
+    description: This is a class id e.g. '176' for 'A-Class' in Germany.
+  - name: body_id
+    type: text
+    optional: true
+    description: This is a body id e.g. '1' for 'Limousine' in Germany.
+  - name: product_groups
+    type: text
+    optional: true
+    description: "Specifies to which product groups the vehicles belong which should be returned. The product groups are separated from each other by a comma and are case sensitive. Allowed values are: * PKW * VAN * SMART"
+  - name: fields_filter
+    type: text
+    optional: true
+    description: >-
+      Specifies which fields should be included in the result. If this filter is not
+      used, per default all fields are returned.
+  folder: Car Configurator/References
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: /markets/{{market_id}}/bodies
+    query:
+      bodyId: "{{body_id}}"
+      classId: "{{class_id}}"
+      fieldsFilter: "{{fields_filter}}"
+      productGroups: "{{product_groups}}"
+- key: body_get
+  name: Get the body for the given marketId and bodyId.
+  description: Get the `VehicleBody` for the given **marketId** and **bodyId**.
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: body_id
+    type: text
+    description: This is a body id e.g. '1' for 'Limousine' in Germany.
+  - name: fields_filter
+    type: text
+    optional: true
+    description: >-
+      Specifies which fields should be included in the result. If this filter is not
+      used, per default all fields are returned.
+  folder: Car Configurator/References
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: /markets/{{market_id}}/bodies/{{body_id}}
+    query:
+      fieldsFilter: "{{fields_filter}}"
+- key: classes_get
+  name: Get all available classes for the given marketId.
+  description: >-
+    Get all available `VehicleClasses` objects for the given **marketId**. Optional
+    query params **classId**, **bodyId** or **productGroups** may be used to filter
+    the result and must conform to the pattern [0-9A-Z_-]+.
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: class_id
+    type: text
+    optional: true
+    description: This is a class id e.g. '176' for 'A-Class' in Germany.
+  - name: body_id
+    type: text
+    optional: true
+    description: This is a body id e.g. '1' for 'Limousine' in Germany.
+  - name: product_groups
+    type: text
+    optional: true
+    description: "Specifies to which product groups the vehicles belong which should be returned. The product groups are separated from each other by a comma and are case sensitive. Allowed values are: * PKW * VAN * SMART"
+  - name: fields_filter
+    type: text
+    optional: true
+    description: >-
+      Specifies which fields should be included in the result. If this filter is not
+      used, per default all fields are returned.
+  folder: Car Configurator/References
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: /markets/{{market_id}}/classes
+    query:
+      bodyId: "{{body_id}}"
+      classId: "{{class_id}}"
+      fieldsFilter: "{{fields_filter}}"
+      productGroups: "{{product_groups}}"
+- key: class_get
+  name: Get the class for the given marketId and classId.
+  description: Get the `VehicleClass` for the given **marketId** and **classId**.
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: class_id
+    type: text
+    description: This is a class id e.g. '176' for 'A-Klasse' in Germany.
+  - name: fields_filter
+    type: text
+    optional: true
+    description: >-
+      Specifies which fields should be included in the result. If this filter is not
+      used, per default all fields are returned.
+  folder: Car Configurator/References
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: /markets/{{market_id}}/classes/{{class_id}}
+    query:
+      fieldsFilter: "{{fields_filter}}"
+- key: models_get
+  name: Get all available models for the given marketId.
+  description: >-
+    Get the available `VehicleModels` for the given **marketId**. Optional query
+    params **classId**, **bodyId**, **baumuster4prefix**, **baumuster**,
+    **nationalSalesType** or **productGroups** maybe used to filter the result. The
+    baumuster4prefix must conform to the pattern [0-9]{4}.
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: class_id
+    type: text
+    optional: true
+    description: This is a class id e.g. '176' for 'A-Class' in Germany.
+  - name: body_id
+    type: text
+    optional: true
+    description: This is a body id e.g. '1' for 'Limousine' in Germany.
+  - name: baumuster4prefix
+    type: text
+    optional: true
+    description: >-
+      The first four digits of a baumuster are called baumuster4prefix e.g. '1760'
+      for 'Berline' in France.
+  - name: baumuster
+    type: text
+    optional: true
+    description: This is a baumuster e.g. '176042' for 'A 180 Limousine' in Germany.
+  - name: national_sales_type
+    type: text
+    optional: true
+    description: >-
+      This is the national sales type (NST) of a distinct baumuster. There is no
+      predefined pattern for the NST, each market defines its NST. e.g. 'E07' in France,
+      0001 in Germany and ZA1 in South Africa Using the NST markets can define market
+      specific conditions. e.g. different initial configuration, et…
+  - name: product_groups
+    type: text
+    optional: true
+    description: "Specifies to which product groups the vehicles belong which should be returned. The product groups are separated from each other by a comma and are case sensitive. Allowed values are: * PKW * VAN * SMART"
+  - name: fields_filter
+    type: text
+    optional: true
+    description: >-
+      Specifies which fields should be included in the result. If this filter is not
+      used, per default all fields are returned.
+  folder: Car Configurator/References
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: /markets/{{market_id}}/models
+    query:
+      baumuster: "{{baumuster}}"
+      baumuster4prefix: "{{baumuster4prefix}}"
+      bodyId: "{{body_id}}"
+      classId: "{{class_id}}"
+      fieldsFilter: "{{fields_filter}}"
+      nationalSalesType: "{{national_sales_type}}"
+      productGroups: "{{product_groups}}"
+- key: model_get
+  name: Get the model for the given marketId and modelId.
+  description: Get the `VehicleModel` object for the given **marketId** and **modelId**.
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: model_id
+    type: text
+    description: >-
+      Minimal string that identifies a model e.g. '176042_002'. If no
+      nationalSalesType is available, the modelId only consists of the baumuster e.g. '176042'.
+  - name: fields_filter
+    type: text
+    optional: true
+    description: >-
+      Specifies which fields should be included in the result. If this filter is not
+      used, per default all fields are returned.
+  folder: Car Configurator/References
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: /markets/{{market_id}}/models/{{model_id}}
+    query:
+      fieldsFilter: "{{fields_filter}}"
+- key: model_configurations_get
+  name: Get the initial configuration for the given marketId and modelId.
+  description: >-
+    Get the initial `VehicleConfiguration` for the given **marketId** and
+    **modelId**.
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: model_id
+    type: text
+    description: >-
+      Minimal string that identifies a model e.g. '176042_002'. If no
+      nationalSalesType is available, the modelId only consists of the baumuster e.g. '176042'.
+  - name: fields_filter
+    type: text
+    optional: true
+    description: >-
+      Specifies which fields should be included in the result. If this filter is not
+      used, per default all fields are returned.
+  folder: Car Configurator/Configurations
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: /markets/{{market_id}}/models/{{model_id}}/configurations/initial
+    query:
+      fieldsFilter: "{{fields_filter}}"
+- key: model_configuration_get
+  name: Get the configuration for the given marketId, modelId and configurationId.
+  description: >-
+    Get the `VehicleConfiguration` for the given **marketId**, **modelId** and
+    **configurationId**.
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: model_id
+    type: text
+    description: >-
+      Minimal string that identifies a model e.g. '176042_002'. If no
+      nationalSalesType is available, the modelId only consists of the baumuster e.g. '176042'.
+  - name: configuration_id
+    type: text
+    description: >-
+      Minimal string that identifies a configuration e.g.
+      'E-D15-D18-D41-D46-D49-D52-D53-D54-D59-D60-D71-F32-F36-F88-F98-G03-G05-G36-G56-I61-J53-J67-L08-M23-M70-N18-N62-N92-O76-Q29-Q56-Q79-Q92-S01-S05-S08-S63-S92-T05-T07-T62-T84-T88_I-953_L-696_P-001_S-152-160-161-171-258-290-292-294-351-360-411-440-442-…
+  - name: fields_filter
+    type: text
+    optional: true
+    description: >-
+      Specifies which fields should be included in the result. If this filter is not
+      used, per default all fields are returned.
+  folder: Car Configurator/Configurations
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: /markets/{{market_id}}/models/{{model_id}}/configurations/{{configuration_id}}
+    query:
+      fieldsFilter: "{{fields_filter}}"
+- key: model_configuration_alternatives_get
+  name: >-
+    Get the alternatives for the given marketId, modelId, configurationId and
+    componentList.
+  description: >-
+    Get the `VehicleAlternatives` for the given **marketId**, **modelId** and
+    **configurationId** and the given **componentList** of changes.
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: model_id
+    type: text
+    description: >-
+      Minimal string that identifies a model e.g. '176042_002'. If no
+      nationalSalesType is available, the modelId only consists of the baumuster e.g. '176042'.
+  - name: configuration_id
+    type: text
+    description: >-
+      Minimal string that identifies a configuration e.g.
+      'E-D15-D18-D41-D46-D49-D52-D53-D54-D59-D60-D71-F32-F36-F88-F98-G03-G05-G36-G56-I61-J53-J67-L08-M23-M70-N18-N62-N92-O76-Q29-Q56-Q79-Q92-S01-S05-S08-S63-S92-T05-T07-T62-T84-T88_I-953_L-696_P-001_S-152-160-161-171-258-290-292-294-351-360-411-440-442-…
+  - name: component_list
+    type: text
+    description: >-
+      A string representing the changes, in other words a list of components that
+      will be added and removed. The following syntax is used for the components to be
+      added and the components to be removed. The added components e.g. '+I-950_L-890' and
+      the removed components e.g. '-I-953_L-696' and the delimi…
+  - name: fields_filter
+    type: text
+    optional: true
+    description: >-
+      Specifies which fields should be included in the result. If this filter is not
+      used, per default all fields are returned.
+  folder: Car Configurator/Configurations
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: >-
+      /markets/{{market_id}}/models/{{model_id}}/configurations/{{configuration_id}}/alternatives/{{component_list}}
+    query:
+      fieldsFilter: "{{fields_filter}}"
+- key: image_components_get
+  name: imageComponentsGET
+  description: "Returns URLs pointing to images in JPG format in the highest available resolution (depending on the component) of the vehicle's: * engine (1024x576 px), * rim (710x710 px), * trim (800x600 px), * paints (800x600 px), * upholstery (800x600 px) and * equipments (740x416 px)."
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: model_id
+    type: text
+    description: >-
+      Minimal string that identifies a model e.g. '176042_002'. If no
+      nationalSalesType is available, the modelId only consists of the baumuster e.g. '176042'.
+  - name: configuration_id
+    type: text
+    description: >-
+      Minimal string that identifies a configuration e.g.
+      'E-D15-D18-D41-D46-D49-D52-D53-D54-D59-D60-D71-F32-F36-F88-F98-G03-G05-G36-G56-I61-J53-J67-L08-M23-M70-N18-N62-N92-O76-Q29-Q56-Q79-Q92-S01-S05-S08-S63-S92-T05-T07-T62-T84-T88_I-953_L-696_P-001_S-152-160-161-171-258-290-292-294-351-360-411-440-442-…
+  folder: Car Configurator/Images
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: >-
+      /markets/{{market_id}}/models/{{model_id}}/configurations/{{configuration_id}}/images/components
+- key: image_components_engine_get
+  name: imageComponentsEngineGET
+  description: >-
+    Returns a URL pointing to an image of the vehicles engine. These images are
+    available in the resolution 1024x576 px.
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: model_id
+    type: text
+    description: >-
+      Minimal string that identifies a model e.g. '176042_002'. If no
+      nationalSalesType is available, the modelId only consists of the baumuster e.g. '176042'.
+  - name: configuration_id
+    type: text
+    description: >-
+      Minimal string that identifies a configuration e.g.
+      'E-D15-D18-D41-D46-D49-D52-D53-D54-D59-D60-D71-F32-F36-F88-F98-G03-G05-G36-G56-I61-J53-J67-L08-M23-M70-N18-N62-N92-O76-Q29-Q56-Q79-Q92-S01-S05-S08-S63-S92-T05-T07-T62-T84-T88_I-953_L-696_P-001_S-152-160-161-171-258-290-292-294-351-360-411-440-442-…
+  folder: Car Configurator/Images
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: >-
+      /markets/{{market_id}}/models/{{model_id}}/configurations/{{configuration_id}}/images/components/engine
+- key: image_components_equipments_get
+  name: imageComponentsEquipmentsGET
+  description: >-
+    Returns URLs pointing to images of this vehicle's equipments. The images are
+    available in the highest possible resolution (usually 740x416 px).
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: model_id
+    type: text
+    description: >-
+      Minimal string that identifies a model e.g. '176042_002'. If no
+      nationalSalesType is available, the modelId only consists of the baumuster e.g. '176042'.
+  - name: configuration_id
+    type: text
+    description: >-
+      Minimal string that identifies a configuration e.g.
+      'E-D15-D18-D41-D46-D49-D52-D53-D54-D59-D60-D71-F32-F36-F88-F98-G03-G05-G36-G56-I61-J53-J67-L08-M23-M70-N18-N62-N92-O76-Q29-Q56-Q79-Q92-S01-S05-S08-S63-S92-T05-T07-T62-T84-T88_I-953_L-696_P-001_S-152-160-161-171-258-290-292-294-351-360-411-440-442-…
+  folder: Car Configurator/Images
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: >-
+      /markets/{{market_id}}/models/{{model_id}}/configurations/{{configuration_id}}/images/components/equipments
+- key: image_components_equipments_by_code_get
+  name: imageComponentsEquipmentsByCodeGET
+  description: >-
+    Returns URLs pointing to images of this vehicle's equipments. The images are
+    available in the highest possible resolution (usually 740x416 px).
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: model_id
+    type: text
+    description: >-
+      Minimal string that identifies a model e.g. '176042_002'. If no
+      nationalSalesType is available, the modelId only consists of the baumuster e.g. '176042'.
+  - name: configuration_id
+    type: text
+    description: >-
+      Minimal string that identifies a configuration e.g.
+      'E-D15-D18-D41-D46-D49-D52-D53-D54-D59-D60-D71-F32-F36-F88-F98-G03-G05-G36-G56-I61-J53-J67-L08-M23-M70-N18-N62-N92-O76-Q29-Q56-Q79-Q92-S01-S05-S08-S63-S92-T05-T07-T62-T84-T88_I-953_L-696_P-001_S-152-160-161-171-258-290-292-294-351-360-411-440-442-…
+  - name: component_code
+    type: text
+    description: The value of the requested component group, e.g. '245'.
+  folder: Car Configurator/Images
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: >-
+      /markets/{{market_id}}/models/{{model_id}}/configurations/{{configuration_id}}/images/components/equipments/{{component_code}}
+- key: image_components_paint_get
+  name: imageComponentsPaintGET
+  description: >-
+    Returns URLs pointing to images of this vehicles paint. These images are
+    available in resolution 800x600 px. Note there might be two paints (e.g. Smart, 'paint'
+    for body panel and 'paint2' for the tridion cell)
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: model_id
+    type: text
+    description: >-
+      Minimal string that identifies a model e.g. '176042_002'. If no
+      nationalSalesType is available, the modelId only consists of the baumuster e.g. '176042'.
+  - name: configuration_id
+    type: text
+    description: >-
+      Minimal string that identifies a configuration e.g.
+      'E-D15-D18-D41-D46-D49-D52-D53-D54-D59-D60-D71-F32-F36-F88-F98-G03-G05-G36-G56-I61-J53-J67-L08-M23-M70-N18-N62-N92-O76-Q29-Q56-Q79-Q92-S01-S05-S08-S63-S92-T05-T07-T62-T84-T88_I-953_L-696_P-001_S-152-160-161-171-258-290-292-294-351-360-411-440-442-…
+  folder: Car Configurator/Images
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: >-
+      /markets/{{market_id}}/models/{{model_id}}/configurations/{{configuration_id}}/images/components/paint
+- key: image_components_rim_get
+  name: imageComponentsRimGET
+  description: >-
+    Returns a URL pointing to an image of the vehicles rim. These images are
+    available in the resolution 710x710 px.
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: model_id
+    type: text
+    description: >-
+      Minimal string that identifies a model e.g. '176042_002'. If no
+      nationalSalesType is available, the modelId only consists of the baumuster e.g. '176042'.
+  - name: configuration_id
+    type: text
+    description: >-
+      Minimal string that identifies a configuration e.g.
+      'E-D15-D18-D41-D46-D49-D52-D53-D54-D59-D60-D71-F32-F36-F88-F98-G03-G05-G36-G56-I61-J53-J67-L08-M23-M70-N18-N62-N92-O76-Q29-Q56-Q79-Q92-S01-S05-S08-S63-S92-T05-T07-T62-T84-T88_I-953_L-696_P-001_S-152-160-161-171-258-290-292-294-351-360-411-440-442-…
+  folder: Car Configurator/Images
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: >-
+      /markets/{{market_id}}/models/{{model_id}}/configurations/{{configuration_id}}/images/components/rim
+- key: image_components_trim_get
+  name: imageComponentsTrimGET
+  description: >-
+    Returns a URL pointing to an image of this vehicles trim. These images are
+    available in resolution 800x600 px.
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: model_id
+    type: text
+    description: >-
+      Minimal string that identifies a model e.g. '176042_002'. If no
+      nationalSalesType is available, the modelId only consists of the baumuster e.g. '176042'.
+  - name: configuration_id
+    type: text
+    description: >-
+      Minimal string that identifies a configuration e.g.
+      'E-D15-D18-D41-D46-D49-D52-D53-D54-D59-D60-D71-F32-F36-F88-F98-G03-G05-G36-G56-I61-J53-J67-L08-M23-M70-N18-N62-N92-O76-Q29-Q56-Q79-Q92-S01-S05-S08-S63-S92-T05-T07-T62-T84-T88_I-953_L-696_P-001_S-152-160-161-171-258-290-292-294-351-360-411-440-442-…
+  folder: Car Configurator/Images
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: >-
+      /markets/{{market_id}}/models/{{model_id}}/configurations/{{configuration_id}}/images/components/trim
+- key: image_components_upholstery_get
+  name: imageComponentsUpholsteryGET
+  description: >-
+    Returns URLs pointing to images of the vehicle's upholsteries. Tge images are
+    available in the highest possible resolution (usually 800x600 px).
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: model_id
+    type: text
+    description: >-
+      Minimal string that identifies a model e.g. '176042_002'. If no
+      nationalSalesType is available, the modelId only consists of the baumuster e.g. '176042'.
+  - name: configuration_id
+    type: text
+    description: >-
+      Minimal string that identifies a configuration e.g.
+      'E-D15-D18-D41-D46-D49-D52-D53-D54-D59-D60-D71-F32-F36-F88-F98-G03-G05-G36-G56-I61-J53-J67-L08-M23-M70-N18-N62-N92-O76-Q29-Q56-Q79-Q92-S01-S05-S08-S63-S92-T05-T07-T62-T84-T88_I-953_L-696_P-001_S-152-160-161-171-258-290-292-294-351-360-411-440-442-…
+  folder: Car Configurator/Images
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: >-
+      /markets/{{market_id}}/models/{{model_id}}/configurations/{{configuration_id}}/images/components/upholstery
+- key: image_vehicle_get
+  name: imageVehicleGET
+  description: Returns URLs pointing to PNG images of a vehicle with a white background.
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: model_id
+    type: text
+    description: >-
+      Minimal string that identifies a model e.g. '176042_002'. If no
+      nationalSalesType is available, the modelId only consists of the baumuster e.g. '176042'.
+  - name: configuration_id
+    type: text
+    description: >-
+      Minimal string that identifies a configuration e.g.
+      'E-D15-D18-D41-D46-D49-D52-D53-D54-D59-D60-D71-F32-F36-F88-F98-G03-G05-G36-G56-I61-J53-J67-L08-M23-M70-N18-N62-N92-O76-Q29-Q56-Q79-Q92-S01-S05-S08-S63-S92-T05-T07-T62-T84-T88_I-953_L-696_P-001_S-152-160-161-171-258-290-292-294-351-360-411-440-442-…
+  - name: perspectives
+    type: text
+    optional: true
+    description: "One or more perspectives as a comma separated String list e.g. 'EXT000,EXT010,INT1'. The following perspectives are available: * EXT000-EXT350: EXT000 defines the front view, EXT010 defines a rotation of 10 degress and so forth. * INT1-INT4: These are the 4 available interior perspectives."
+  - name: roof_open
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Set 'true', if you are looking for images with the roof open. This option is
+      only valid for cabrios. Default is 'false'.
+  - name: night
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Set 'true', if you are looking for images with a darker background and the
+      vehicle's headlights turned on. Default is 'false'.
+  folder: Car Configurator/Images
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: >-
+      /markets/{{market_id}}/models/{{model_id}}/configurations/{{configuration_id}}/images/vehicle
+    query:
+      night: "{{night}}"
+      perspectives: "{{perspectives}}"
+      roofOpen: "{{roof_open}}"
+- key: model_configuration_selectables_get
+  name: >-
+    Get the selectable components for the given marketId, modelId and
+    configurationId.
+  description: >-
+    Get the selectable `VehicleComponents` and the `ComponentCategories` of the
+    `VehicleConfiguration` for the given **marketId**, **modelId** and
+    **configurationId**. Optional query param **componentType** may be used to filter the result.
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: model_id
+    type: text
+    description: >-
+      Minimal string that identifies a model e.g. '176042_002'. If no
+      nationalSalesType is available, the modelId only consists of the baumuster e.g. '176042'.
+  - name: configuration_id
+    type: text
+    description: >-
+      Minimal string that identifies a configuration e.g.
+      'E-D15-D18-D41-D46-D49-D52-D53-D54-D59-D60-D71-F32-F36-F88-F98-G03-G05-G36-G56-I61-J53-J67-L08-M23-M70-N18-N62-N92-O76-Q29-Q56-Q79-Q92-S01-S05-S08-S63-S92-T05-T07-T62-T84-T88_I-953_L-696_P-001_S-152-160-161-171-258-290-292-294-351-360-411-440-442-…
+  - name: component_types
+    type: text
+    optional: true
+    description: "A list of component types separated by a comma case insensitive. If nothing is defined all component types are returned. Allowed values are: - WHEELS - PAINTS - UPHOLSTERIES - TRIMS - PACKAGES - LINES - SPECIAL_EDITION - SPECIAL_EQUIPMENT"
+  - name: fields_filter
+    type: text
+    optional: true
+    description: >-
+      Specifies which fields should be included in the result. If this filter is not
+      used, per default all fields are returned.
+  folder: Car Configurator/Configurations
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: >-
+      /markets/{{market_id}}/models/{{model_id}}/configurations/{{configuration_id}}/selectables
+    query:
+      componentTypes: "{{component_types}}"
+      fieldsFilter: "{{fields_filter}}"
+  records: /componentCategories
+- key: online_code_post
+  name: Stores the configuration of the given configurationId and modelId
+  description: Stores the configuration of the given **configurationId** and **modelId**
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: configuration_id
+    type: text
+    description: >-
+      String that identifies a configuration. e.g.
+      E-D15-D18-D41-D46-D49-D52-D53-D54-D59-D60-D71-F32-F36-F88-F98-G03-G05-G36-G56-I61-J67-M23-M70-N18-N25-N62-N92-O76-Q29-Q56-Q79-Q92-S01-S05-S08-S63-S92-T05-T07-T62-T84-T88_I-953_L-696_P-001_S-152-160-161-171-258-290-292-294-411-442-470-472-475-485-516-533-…
+  - name: model_id
+    type: text
+    description: String that identifies a model. e.g. '176042_002'
+  folder: Car Configurator/Saved configurations
+  connector: mercedes_benz_com_configurator
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /markets/{{market_id}}/onlinecode
+    body:
+      configurationId: "{{configuration_id}}"
+      modelId: "{{model_id}}"
+- key: online_code_get
+  name: Get the configuration of the given onlineCode and marketId.
+  description: Gets the configuration for the given marketId and onlineCode.
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: online_code
+    type: text
+    description: OnlineCode string that identifies a vehicle configuration e.g. 'M6882554'.
+  - name: fields_filter
+    type: text
+    optional: true
+    description: >-
+      Specifies which fields should be included in the result. If this filter is not
+      used, per default all fields are returned.
+  folder: Car Configurator/Saved configurations
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: /markets/{{market_id}}/onlinecode/{{online_code}}
+    query:
+      fieldsFilter: "{{fields_filter}}"
+- key: product_groups_get
+  name: Get all configured active product groups for the given marketId.
+  description: Get all configured active product groups for the given **marketId**.
+  params:
+  - name: market_id
+    type: text
+    description: This is a ISO 3166 language country string e.g. 'de_DE' or 'en_GB'.
+  - name: fields_filter
+    type: text
+    optional: true
+    description: >-
+      Specifies which fields should be included in the result. If this filter is not
+      used, per default all fields are returned.
+  folder: Car Configurator/References
+  connector: mercedes_benz_com_configurator
+  kind: http
+  request:
+    method: get
+    path: /markets/{{market_id}}/productgroups
+    query:
+      fieldsFilter: "{{fields_filter}}"
+  records: /productGroups

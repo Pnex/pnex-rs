@@ -1,0 +1,73 @@
+key: azure_com_applicationinsights_easubscriptionmigration_api
+name: azure.com:applicationinsights-eaSubscriptionMigration_API
+version: "0.1.0"
+connectors:
+- name: azure_com_applicationinsights_easubscriptionmigration_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: easubscription_list_migration_date_post
+  name: EASubscriptionListMigrationDate_Post
+  description: list date to migrate to new pricing model.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_easubscriptionmigration_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/microsoft.insights/listMigrationdate
+    query:
+      api-version: "{{api_version}}"
+- key: easubscription_migrate_to_new_pricing_model_post
+  name: EASubscriptionMigrateToNewPricingModel_Post
+  description: Enterprise Agreement Customer opted to use new pricing model.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_easubscriptionmigration_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/microsoft.insights/migrateToNewPricingModel
+    query:
+      api-version: "{{api_version}}"
+- key: easubscription_rollback_to_legacy_pricing_model_post
+  name: EASubscriptionRollbackToLegacyPricingModel_Post
+  description: Enterprise Agreement Customer roll back to use legacy pricing model.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_easubscriptionmigration_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/microsoft.insights/rollbackToLegacyPricingModel
+    query:
+      api-version: "{{api_version}}"

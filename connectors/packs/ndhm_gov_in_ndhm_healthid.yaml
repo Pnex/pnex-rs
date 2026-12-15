@@ -1,0 +1,819 @@
+key: ndhm_gov_in_ndhm_healthid
+name: ndhm.gov.in:ndhm-healthid
+version: "0.1.0"
+connectors:
+- name: ndhm_gov_in_ndhm_healthid
+  kind: rest
+  host: healthidsbx.ndhm.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: header
+    header_name: Authorization
+queries:
+- key: validate_token_using_post
+  name: Validate auth token
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: authToken."
+  folder: Health ID Service/Profile
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/account/token
+    body: "{{body}}"
+- key: authenticate_with_password_using_post
+  name: Authenticate using Health ID number / Health ID and password
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: healthId, password."
+  folder: Health ID Service/Authentication
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/auth/authPassword
+    body: "{{body}}"
+- key: authenticate_user_using_post
+  name: Authenticate request to generate Mobile OTP using Health ID number / Health ID
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: healthid."
+  folder: Health ID Service/Authentication
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/auth/authWithMobile
+    body: "{{body}}"
+- key: auth_with_mobile_token_using_post
+  name: Authenticate using verified Mobile Number and user data
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: txnId. Optional: gender, healthId, name, token, yearOfBirth."
+  folder: Health ID Service/Authentication
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/auth/authWithMobileToken
+    body: "{{body}}"
+- key: cert_using_get
+  name: Auth token public key.
+  folder: Health ID Service/Authentication
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  request:
+    method: get
+    path: /v1/auth/cert
+- key: confirm_with_aadhaar_bio_using_post
+  name: Authentication with Aadhaar Biometric based auth transaction.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: authType, bioType, pid, txnId."
+  folder: Health ID Service/Authentication
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/auth/confirmWithAadhaarBio
+    body: "{{body}}"
+- key: confirm_with_aadhaar_otp_using_post
+  name: Authentication with Aadhaar OTP based auth transaction.
+  params:
+  - name: otp
+    type: text
+  - name: txn_id
+    type: uuid
+  folder: Health ID Service/Authentication
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/auth/confirmWithAadhaarOtp
+    body:
+      otp: "{{otp}}"
+      txnId: "{{txn_id}}"
+- key: confirm_with_demographics_using_post
+  name: Authenticate using demographic data of user.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: txnId. Optional: gender, name, yearOfBirth."
+  folder: Health ID Service/Authentication
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/auth/confirmWithDemographics
+    body: "{{body}}"
+- key: confirm_with_mobile_using_post
+  name: Authentication with Mobile OTP based auth transaction.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: otp, txnId."
+  folder: Health ID Service/Authentication
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/auth/confirmWithMobileOTP
+    body: "{{body}}"
+- key: auth_account_password_request_using_post
+  name: Authentication with PASSWORD based auth transaction.
+  params:
+  - name: password
+    type: text
+  - name: txn_id
+    type: uuid
+  folder: Health ID Service/Authentication
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/auth/confirmWithPassword
+    body:
+      password: "{{password}}"
+      txnId: "{{txn_id}}"
+- key: initiate_auth_using_post
+  name: Initiate authentication process for given Health ID
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: authMethod. Optional: healthid."
+  folder: Health ID Service/Authentication
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/auth/init
+    body: "{{body}}"
+- key: resend_auth_mobile_otpusing_post
+  name: Resend Aadhaar/Mobile OTP for Authentication Transaction.
+  params:
+  - name: txn_id
+    type: text
+  folder: Health ID Service/Authentication
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/auth/resendAuthOTP
+    body:
+      txnId: "{{txn_id}}"
+- key: retrieval_health_id_by_aadhar_using_post
+  name: Verify aadhar OTP sent as part of forgetHealth id.
+  description: Verify aadhar OTP sent as part of forgetHealth id.
+  params:
+  - name: otp
+    type: text
+  - name: txn_id
+    type: uuid
+  folder: Health ID Service/Forgot health id number
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/forgot/healthId/aadhaar
+    body:
+      otp: "{{otp}}"
+      txnId: "{{txn_id}}"
+- key: generate_aadhar_otpusing_post_1
+  name: Generate Aadhaar OTP on registrered mobile number
+  description: Generate Aadhaar OTP on registrered mobile number
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: aadhaar."
+  folder: Health ID Service/Forgot health id number
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/forgot/healthId/aadhaar/generateOtp
+    body: "{{body}}"
+- key: retrieval_health_id_by_mobile_using_post
+  name: Verify Mobile OTP sent as part of forgetHealth id.
+  description: Verify Mobile OTP sent as part of forgetHealth id.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: txnId. Optional: dayOfBirth, firstName, gender, lastName, middleName, monthOfBirth, name, otp, yearOfBirth."
+  folder: Health ID Service/Forgot health id number
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/forgot/healthId/mobile
+    body: "{{body}}"
+- key: generate_mobile_otpusing_post
+  name: Generate Mobile OTP to start registration
+  description: Generate Mobile OTP to start registration transaction.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: mobile."
+  folder: Health ID Service/Forgot health id number
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/forgot/healthId/mobile/generateOtp
+    body: "{{body}}"
+- key: get_districts_in_state_using_get
+  name: Get a list of districts in a given State as per LGD.
+  params:
+  - name: state_code
+    type: text
+    description: stateCode
+  folder: Health ID Service/Utility
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  request:
+    method: get
+    path: /v1/ha/lgd/districts
+    query:
+      stateCode: "{{state_code}}"
+- key: get_states_using_get
+  name: Get a list of states as per LGD.
+  folder: Health ID Service/Utility
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  request:
+    method: get
+    path: /v1/ha/lgd/states
+- key: add_tag_using_post
+  name: Add tag against HealthId.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: healthId, tags."
+  folder: Health ID Service/Tags
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/ha/tags
+    body: "{{body}}"
+- key: delete_tag_using_delete
+  name: Delete tag against HealthId.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: healthId, tags."
+  folder: Health ID Service/Tags
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/ha/tags
+    body: "{{body}}"
+- key: authenticate_health_facility_using_post
+  name: Generate token for heath facility id.
+  description: Generate token for heath facility id.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: hfrUid, password."
+  folder: Health ID Service/Health Facility
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/health/facility/authenticate
+    body: "{{body}}"
+- key: change_password_using_post
+  name: Change password for heath facility id.
+  description: Change password for heath facility id.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: hfrUid, newPassword, oldPassword."
+  folder: Health ID Service/Health Facility
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/health/facility/change/password
+    body: "{{body}}"
+- key: create_aadhaar_account_using_post_1
+  name: Generate Health ID card SVG
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, firstName, healthId, lastName, middleName, password, profilePhoto, txnId."
+  folder: Health ID Service/Health Facility
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/health/facility/createHealthIdWithPreVerified
+    body: "{{body}}"
+- key: generate_password_using_post
+  name: Generates password for heath facility id.
+  description: Generates password for heath facility id.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: hfrUid."
+  folder: Health ID Service/Health Facility
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/health/facility/generate/password
+    body: "{{body}}"
+- key: reset_password_using_post
+  name: Reset password for heath facility id.
+  description: Reset password for heath facility id.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: hfrUid."
+  folder: Health ID Service/Health Facility
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/health/facility/reset/password
+    body: "{{body}}"
+- key: generate_aadhar_otpusing_post_2
+  name: >-
+    Generate Aadhaar OTP on registrered mobile number
+    (generate_aadhar_otpusing_post_2)
+  description: Generate Aadhaar OTP on registrered mobile number
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: aadhaar."
+  folder: Health ID Service/Integrated Programs
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/hid/benefit/aadhaar/generateOtp
+    body: "{{body}}"
+- key: verify_aadhar_otp_using_post
+  name: Create health id using Aadhaar Number Otp.
+  description: Create health id using Aadhaar number opt
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: autoGeneratedBenefitId, benefitId, benefitName, consentHealthId, mobileNumber, otp, txnId, validity."
+  folder: Health ID Service/Integrated Programs
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/hid/benefit/aadhaar/verifyAadharOtp
+    body: "{{body}}"
+- key: verify_bio_using_post
+  name: Create health id using Biometric Authentication.
+  description: Create health id using Biometric Authentication.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: aadhaar, autoGeneratedBenefitId, benefitId, benefitName, bioType, consentHealthId, mobileNumber, pid, validity."
+  folder: Health ID Service/Integrated Programs
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/hid/benefit/aadhaar/verifyBio
+    body: "{{body}}"
+- key: create_health_id_by_demo_auth_using_post
+  name: Create health id using Aadhaar Demo Auth.
+  description: Create health id using Aadhaar Demo Auth.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: aadharNumber, autoGeneratedBenefitId, benefitId, benefitName, consentHealthId, dateOfBirth, gender, mobileNumber, name, validity."
+  folder: Health ID Service/Integrated Programs
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/hid/benefit/createHealthId/demo/auth
+    body: "{{body}}"
+- key: delink_hid_benefit_using_post
+  name: De-Linked with hid.
+  description: De-Linked with hid.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: benefitName, uidToken."
+  folder: Health ID Service/Integrated Programs
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/hid/benefit/delink
+    body: "{{body}}"
+- key: link_hid_benefit_using_post
+  name: Linked with hid.
+  description: Linked with hid.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: benefitId, benefitName, stateCode, uidToken, validity."
+  folder: Health ID Service/Integrated Programs
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/hid/benefit/link
+    body: "{{body}}"
+- key: create_health_id_by_mobile_using_post
+  name: Create health id using mobile Authentication.
+  description: Create health id using mobile Authentication.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: autoGeneratedBenefitId, benefitDocType, benefitId, benefitName, consentHealthId, dateOfBirth, docNumber, fileType, gender, name, otp, txnId, uploadedDoc, validity."
+  folder: Health ID Service/Integrated Programs
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/hid/benefit/mobile/createHealthId
+    body: "{{body}}"
+- key: generate_mobile_otp_using_post
+  name: Generate mobile OTP on registrered mobile number
+  description: Generate mobile OTP on registrered mobile number
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: mobile."
+  folder: Health ID Service/Integrated Programs
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/hid/benefit/mobile/generateOtp
+    body: "{{body}}"
+- key: notify_benefit_using_post
+  name: Create health id using notify Benefit.
+  description: Create health id using notify Benefit.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: aadharNumberOrUidToken, autoGeneratedBenefitId, benefitId, benefitName, consentHealthId, dateOfBirth, gender, mobileNumber, name, stateCode, validity."
+  folder: Health ID Service/Integrated Programs
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/hid/benefit/notify/benefit
+    body: "{{body}}"
+- key: find_by_aadhar_using_post
+  name: Search health id number using aadhar or aadhar token.
+  description: Search health id number using aadhar or aadhar token.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: aadhaar."
+  folder: Health ID Service/Integrated Programs
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/hid/benefit/search/aadhaar
+    body: "{{body}}"
+- key: find_by_health_id_using_post
+  name: Search benefit using health id number.
+  description: Search benefit using health id number
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: benefitId, healthId."
+  folder: Health ID Service/Integrated Programs
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/hid/benefit/search/healthIdNumber
+    body: "{{body}}"
+- key: update_mobile_information_using_post
+  name: Update mobile number for account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: healthIdNumber, mobile."
+  folder: Health ID Service/Integrated Programs
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/hid/benefit/update/mobile
+    body: "{{body}}"
+- key: update_account_information_using_post_1
+  name: Update account information
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: address, dayOfBirth, districtCode, email, firstName, healthId, healthIdNumber, lastName, middleName, monthOfBirth, password, pincode, profilePhoto, stateCode, subdistrictCode, townCode, villageCode, wardCode, yearOfBirth."
+  folder: Health ID Service/Integrated Programs
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/hid/benefit/update/profile
+    body: "{{body}}"
+- key: update_status_using_post
+  name: Update health id status .
+  description: Update health id status.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: healthIdNumber."
+  folder: Health ID Service/Integrated Programs
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/hid/benefit/update/status
+    body: "{{body}}"
+- key: verify_aadhar_otpusing_post
+  name: Verify Aadhaar OTP on registrered mobile number to create Health ID.
+  description: Verify Aadhar OTP received on registrered mobile number
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, firstName, lastName, middleName, mobile, otp, password, profilePhoto, restrictions, txnId, username."
+  folder: Health ID Service/Registration with Aadhaar
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/registration/aadhaar/createHealthIdWithAadhaarOtp
+    body: "{{body}}"
+- key: create_aadhaar_account_using_post
+  name: Create Health ID using pre-verified Aadhaar & Mobile.
+  description: Create Health ID using pre-verified Aadhaar & Mobile.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, firstName, healthId, lastName, middleName, password, profilePhoto, txnId."
+  folder: Health ID Service/Registration with Aadhaar
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/registration/aadhaar/createHealthIdWithPreVerified
+    body: "{{body}}"
+- key: generate_mobile_otpfor_txn_using_post
+  name: Generate Mobile OTP for verification.
+  description: Generate Mobile OTP to verify mobile number.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: mobile, txnId."
+  folder: Health ID Service/Registration with Aadhaar
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/registration/aadhaar/generateMobileOTP
+    body: "{{body}}"
+- key: generate_aadhar_otpusing_post
+  name: >-
+    Generate Aadhaar OTP on registrered mobile number
+    (generate_aadhar_otpusing_post)
+  description: Generate Aadhaar OTP on registrered mobile number
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: aadhaar."
+  folder: Health ID Service/Registration with Aadhaar
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/registration/aadhaar/generateOtp
+    body: "{{body}}"
+- key: resend_aadhar_otpusing_post
+  name: Resend Aadhaar OTP on registrered mobile number to create Health ID.
+  description: Resend Aadhar OTP on registrered mobile number
+  params:
+  - name: txn_id
+    type: text
+  folder: Health ID Service/Registration with Aadhaar
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/registration/aadhaar/resendAadhaarOtp
+    body:
+      txnId: "{{txn_id}}"
+- key: get_health_id_numbers_by_aadhar_using_post
+  name: Search health id number using aadhar.
+  description: Search health id number using aadhar.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: aadhaar."
+  folder: Health ID Service/Registration with Aadhaar
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/registration/aadhaar/search/aadhar
+    body: "{{body}}"
+- key: verify_aadhar_bio_using_post
+  name: Verify Aadhaar using biometrics.
+  description: Verify Aadhaar using biometrics
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: aadhaar, bioType, pid, restrictions."
+  folder: Health ID Service/Registration with Aadhaar
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/registration/aadhaar/verifyBio
+    body: "{{body}}"
+- key: verify_mobile_otpfor_txn_using_post
+  name: Verify Mobile OTP in an existing transaction.
+  description: Verify Mobile OTP in an existing transaction.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: otp, txnId."
+  folder: Health ID Service/Registration with Aadhaar
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/registration/aadhaar/verifyMobileOTP
+    body: "{{body}}"
+- key: verify_aadhar_otponly_using_post
+  name: Verify Aadhaar OTP and continue for mobile verification.
+  description: Verify Aadhaar OTP received on registrered mobile number
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: otp, restrictions, txnId."
+  folder: Health ID Service/Registration with Aadhaar
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/registration/aadhaar/verifyOTP
+    body: "{{body}}"
+- key: verify_user_via_mobile_using_post
+  name: Create Health ID with verified mobile token
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: txnId. Optional: address, dayOfBirth, districtCode, email, firstName, gender, healthId, lastName, middleName, monthOfBirth, name, password, pincode, profilePhoto, restrictions, stateCode, subdistrictCode, token, townCode, villageCode, wardCode, yearOfBirth."
+  folder: Health ID Service/Registration with mobile number
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/registration/mobile/createHealthId
+    body: "{{body}}"
+- key: generate_mobile_otpusing_post_1
+  name: Generate Mobile OTP to start registration (generate_mobile_otpusing_post_1)
+  description: Generate Mobile OTP to start registration transaction.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: mobile."
+  folder: Health ID Service/Registration with mobile number
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/registration/mobile/generateOtp
+    body: "{{body}}"
+- key: resent_otp_using_post
+  name: Resend Mobile OTP for Health ID registration
+  description: >-
+    Resend Mobile OTP in an existing transaction in case previous OTP is not
+    received.
+  params:
+  - name: txn_id
+    type: text
+  folder: Health ID Service/Registration with mobile number
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/registration/mobile/resendOtp
+    body:
+      txnId: "{{txn_id}}"
+- key: verify_mobile_otpusing_post
+  name: Verify Mobile OTP sent as part of registration transaction.
+  description: Verify Mobile OTP in current registration transaction.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: otp, txnId."
+  folder: Health ID Service/Registration with mobile number
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/registration/mobile/verifyOtp
+    body: "{{body}}"
+- key: search_user_by_userid_using_post
+  name: Search a user by Health IDs.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: healthId."
+  folder: Health ID Service/Search
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/search/existsByHealthId
+    body: "{{body}}"
+- key: search_user_by_account_using_post
+  name: Search a user by Health ID Number.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: healthId."
+  folder: Health ID Service/Search
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/search/searchByHealthId
+    body: "{{body}}"
+- key: search_user_by_mobile_using_post
+  name: Search users with a mobile number.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: gender, mobile, name, yearOfBirth."
+  folder: Health ID Service/Search
+  connector: ndhm_gov_in_ndhm_healthid
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/search/searchByMobile
+    body: "{{body}}"

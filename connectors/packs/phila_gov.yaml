@@ -1,0 +1,36 @@
+key: phila_gov
+name: phila.gov
+version: "0.1.0"
+connectors:
+- name: phila_gov
+  kind: rest
+  host: api.phila.gov
+  port: 80
+  tls: false
+  rest:
+    base_path: /polling-places/v1
+    auth: none
+queries:
+- key: get
+  name: Get Polling Places Data
+  params:
+  - name: ward
+    type: integer
+    description: Ward Number
+  - name: division
+    type: integer
+    description: Division Number
+  - name: callback
+    type: text
+    optional: true
+    description: Optional parameter for jsonp support.
+  folder: Polling Places API
+  connector: phila_gov
+  kind: http
+  request:
+    method: get
+    path: /
+    query:
+      callback: "{{callback}}"
+      division: "{{division}}"
+      ward: "{{ward}}"

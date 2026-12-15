@@ -1,0 +1,1550 @@
+key: mcw_edu
+name: mcw.edu
+version: "0.1.0"
+connectors:
+- name: mcw_edu
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_affected_genomic_models_using_get
+  name: >-
+    Get affected genomic models (rat strains with gene alleles) submitted by RGD to
+    AGR by taxonId
+  params:
+  - name: taxon_id
+    type: text
+    description: The taxon ID for species
+  folder: Rat Genome Database REST API/AGR
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /agr/affectedGenomicModels/{{taxon_id}}
+- key: get_alleles_for_taxon_using_get
+  name: Get gene allele records submitted by RGD to AGR by taxonId
+  params:
+  - name: taxon_id
+    type: text
+    description: The taxon ID for species
+  folder: Rat Genome Database REST API/AGR
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /agr/alleles/{{taxon_id}}
+- key: get_expression_for_taxon_using_get
+  name: Get expression annotations submitted by RGD to AGR by taxonId
+  params:
+  - name: taxon_id
+    type: text
+    description: The taxon ID for species
+  folder: Rat Genome Database REST API/AGR
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /agr/expression/{{taxon_id}}
+- key: get_phenotypes_for_taxon_using_get
+  name: Get phenotype annotations submitted by RGD to AGR by taxonId
+  params:
+  - name: taxon_id
+    type: text
+    description: The taxon ID for species
+  folder: Rat Genome Database REST API/AGR
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /agr/phenotypes/{{taxon_id}}
+- key: get_variants_for_taxon_using_get
+  name: Get basic variant records submitted by RGD to AGR by taxonId
+  params:
+  - name: taxon_id
+    type: text
+    description: The taxon ID for species
+  folder: Rat Genome Database REST API/AGR
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /agr/variants/{{taxon_id}}
+- key: get_genes_for_latest_assembly_using_get
+  name: Get gene records submitted by RGD to AGR by taxonId
+  params:
+  - name: taxon_id
+    type: text
+    description: The taxon ID for species
+  folder: Rat Genome Database REST API/AGR
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /agr/{{taxon_id}}
+- key: get_annotations_using_post
+  name: Return a list of genes annotated to an ontology term
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: evidenceCodes, ids, speciesTypeKeys, termAcc."
+  folder: Rat Genome Database REST API/Annotation
+  connector: mcw_edu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /annotations/
+    body: "{{body}}"
+- key: get_term_acc_ids_using_get
+  name: Returns a list ontology term accession IDs annotated to an rgd object
+  params:
+  - name: rgd_id
+    type: integer
+    description: RGD ID
+  folder: Rat Genome Database REST API/Annotation
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /annotations/accId/{{rgd_id}}
+- key: get_annotation_count_by_acc_id_using_get
+  name: Returns annotation count for ontology accession ID
+  params:
+  - name: acc_id
+    type: text
+    description: Ontology term accession ID
+  - name: include_children
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: "true: return annotations for the term and children, false: return annotations for the term only"
+  folder: Rat Genome Database REST API/Annotation
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /annotations/count/{{acc_id}}/{{include_children}}
+- key: get_annotation_count_by_acc_id_and_species_using_get
+  name: Returns annotation count for ontology accession ID and speicies
+  params:
+  - name: acc_id
+    type: text
+    description: Ontology term accession ID
+  - name: species_type_key
+    type: integer
+    description: A list of species type keys can be found using the lookup service
+  - name: include_children
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: "true: return annotations for the term and children, false: return annotations for the term only"
+  folder: Rat Genome Database REST API/Annotation
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /annotations/count/{{acc_id}}/{{species_type_key}}/{{include_children}}
+- key: get_annotation_count_by_acc_id_and_object_type_using_get
+  name: Returns annotation count for ontology accession ID and object type
+  params:
+  - name: acc_id
+    type: text
+    description: Ontology term accession ID
+  - name: species_type_key
+    type: integer
+    description: A list of species type keys can be found using the lookup service
+  - name: include_children
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: "true: return annotations for the term and children, false: return annotations for the term only"
+  - name: object_type
+    type: integer
+    description: A list of object types can be found using the lookup service
+  folder: Rat Genome Database REST API/Annotation
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: >-
+      /annotations/count/{{acc_id}}/{{species_type_key}}/{{include_children}}/{{object_type}}
+- key: get_annots_by_refrerence_using_get
+  name: Returns a list of annotations for a reference
+  params:
+  - name: ref_rgd_id
+    type: integer
+    description: Reference RGD ID
+  folder: Rat Genome Database REST API/Annotation
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /annotations/reference/{{ref_rgd_id}}
+- key: get_annotations_by_rgd_id_using_get
+  name: Returns a list of annotations by RGD ID
+  params:
+  - name: rgd_id
+    type: integer
+    description: RGD ID
+  folder: Rat Genome Database REST API/Annotation
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /annotations/rgdId/{{rgd_id}}
+- key: get_annotations_by_rgd_id_and_ontology_using_get
+  name: Returns a list of annotations by RGD ID and ontology prefix
+  params:
+  - name: rgd_id
+    type: integer
+    description: RGD ID
+  - name: ontology_prefix
+    type: text
+    description: >-
+      Ontology Prefix. The prefix can be found left of the semicolon in an ontology
+      term accession ID. As an example, term accession PW:0000034 has the ontology
+      prefix PW
+  folder: Rat Genome Database REST API/Annotation
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /annotations/rgdId/{{rgd_id}}/{{ontology_prefix}}
+- key: get_annotations_by_acc_id_and_rgd_id_using_get
+  name: Returns a list of annotations by RGD ID and ontology term accession ID
+  params:
+  - name: acc_id
+    type: text
+    description: Ontology Term Accession ID
+  - name: rgd_id
+    type: integer
+    description: RGD ID
+  folder: Rat Genome Database REST API/Annotation
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /annotations/{{acc_id}}/{{rgd_id}}
+- key: get_annotations_using_get
+  name: Returns a list annotations for an ontology term or a term and it's children
+  params:
+  - name: acc_id
+    type: text
+    description: Ontology term accession ID
+  - name: species_type_key
+    type: integer
+    description: A list of species type keys can be found using the lookup service
+  - name: include_children
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: "true: return annotations for the term and children, false: return annotations for the term only"
+  folder: Rat Genome Database REST API/Annotation
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /annotations/{{acc_id}}/{{species_type_key}}/{{include_children}}
+- key: get_enrichment_data_using_post
+  name: >-
+    Return a list of genes annotated to the term.Genes are rgdids separated by
+    comma.Species type is an integer value.term is the ontology
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: accId, geneSymbols, species."
+  folder: Rat Genome Database REST API/enrichment-web-service
+  connector: mcw_edu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /enrichment/annotatedGenes
+    body: "{{body}}"
+- key: get_enrichment_data_using_post_1
+  name: >-
+    Return a chart of ontology terms annotated to the genes.Genes are rgdids
+    separated by comma.Species type is an integer value.Aspect is the Ontology g…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: aspect, genes, species."
+  folder: Rat Genome Database REST API/enrichment-web-service
+  connector: mcw_edu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /enrichment/data
+    body: "{{body}}"
+- key: get_genes_by_affy_id_using_get
+  name: Return a list of genes for an affymetrix ID
+  params:
+  - name: affy_id
+    type: text
+    description: Affymetrix ID
+  - name: species_type_key
+    type: integer
+    description: A list of RGD species type keys can be found in the lookup service
+  folder: Rat Genome Database REST API/Gene
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /genes/affyId/{{affy_id}}/{{species_type_key}}
+- key: get_genes_by_alias_symbol_using_get
+  name: Return a list of genes for an alias and species
+  params:
+  - name: alias_symbol
+    type: text
+    description: Gene alias symbol
+  - name: species_type_key
+    type: integer
+    description: A list of RGD species type keys can be found in the lookup service
+  folder: Rat Genome Database REST API/Gene
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /genes/alias/{{alias_symbol}}/{{species_type_key}}
+- key: get_gene_alleles_using_get
+  name: Return a list of gene alleles
+  params:
+  - name: rgd_id
+    type: integer
+    description: RGD ID of gene
+  folder: Rat Genome Database REST API/Gene
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /genes/allele/{{rgd_id}}
+- key: get_annotated_genes_using_post
+  name: >-
+    Return a list of genes annotated to an ontology term
+    (get_annotated_genes_using_post)
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: accId, evidenceCodes, speciesTypeKeys."
+  folder: Rat Genome Database REST API/Gene
+  connector: mcw_edu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /genes/annotation
+    body: "{{body}}"
+- key: get_all_annotated_genes_using_get
+  name: >-
+    Return a list of genes annotated to an ontology term
+    (get_all_annotated_genes_using_get)
+  params:
+  - name: acc_id
+    type: text
+    description: Accesstion ID
+  folder: Rat Genome Database REST API/Gene
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /genes/annotation/{{acc_id}}
+- key: get_genes_annotated_using_get
+  name: >-
+    Return a list of genes annotated to an ontology term
+    (get_genes_annotated_using_get)
+  params:
+  - name: acc_id
+    type: text
+    description: Ontology term accession ID
+  - name: species_type_key
+    type: integer
+    description: Species type key. A list of species type keys can be found in the lookup service
+  folder: Rat Genome Database REST API/Gene
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /genes/annotation/{{acc_id}}/{{species_type_key}}
+- key: get_genes_by_keyword_using_get
+  name: Return a list of genes by keyword and species type key
+  params:
+  - name: keyword
+    type: text
+    description: Search keyword
+  - name: species_type_key
+    type: integer
+    description: Species type key. A list of species type keys can be found in the lookup service
+  folder: Rat Genome Database REST API/Gene
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /genes/keyword/{{keyword}}/{{species_type_key}}
+- key: get_gene_by_map_key_using_get
+  name: Return a list of all genes with position information for an assembly
+  params:
+  - name: map_key
+    type: integer
+    description: A list of RGD assembly map keys can be found in the lookup service
+  folder: Rat Genome Database REST API/Gene
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /genes/map/{{map_key}}
+- key: get_mapped_genes_by_position_using_get
+  name: Return a list of genes position and map key
+  params:
+  - name: chr
+    type: text
+    description: Chromosome
+  - name: start
+    type: integer
+    description: Start Position
+  - name: stop
+    type: integer
+    description: Stop Position
+  - name: map_key
+    type: integer
+    description: A list of RGD assembly map keys can be found in the lookup service
+  folder: Rat Genome Database REST API/Gene
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /genes/mapped/{{chr}}/{{start}}/{{stop}}/{{map_key}}
+- key: get_orthologs_by_list_using_post
+  name: Return a list of gene orthologs
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: rgdIds, speciesTypeKeys."
+  folder: Rat Genome Database REST API/Gene
+  connector: mcw_edu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /genes/orthologs
+    body: "{{body}}"
+- key: get_gene_orthologs_using_get
+  name: Return a list of gene orthologs (get_gene_orthologs_using_get)
+  params:
+  - name: rgd_id
+    type: integer
+    description: RGD ID of a gene
+  folder: Rat Genome Database REST API/Gene
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /genes/orthologs/{{rgd_id}}
+- key: get_genes_in_region_using_get
+  name: Return a list of genes in region
+  params:
+  - name: chr
+    type: text
+    description: Chromosome
+  - name: start
+    type: integer
+    description: Start Position
+  - name: stop
+    type: integer
+    description: Stop Position
+  - name: map_key
+    type: integer
+    description: A list of RGD assembly map keys can be found in the lookup service
+  folder: Rat Genome Database REST API/Gene
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /genes/region/{{chr}}/{{start}}/{{stop}}/{{map_key}}
+- key: get_genes_by_species_using_get
+  name: Return a list of all genes for a species in RGD
+  params:
+  - name: species_type_key
+    type: integer
+    description: A list of RGD species type keys can be found in the lookup service
+  folder: Rat Genome Database REST API/Gene
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /genes/species/{{species_type_key}}
+- key: get_genes_by_position_using_get
+  name: Return a list of genes position and map key (get_genes_by_position_using_get)
+  params:
+  - name: chr
+    type: text
+    description: Chromosome
+  - name: start
+    type: integer
+    description: Start Position
+  - name: stop
+    type: integer
+    description: Stop Position
+  - name: map_key
+    type: integer
+    description: A list of RGD assembly map keys can be found in the lookup service
+  folder: Rat Genome Database REST API/Gene
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /genes/{{chr}}/{{start}}/{{stop}}/{{map_key}}
+- key: get_gene_by_rgd_id_using_get
+  name: Get a gene record by RGD ID
+  params:
+  - name: rgd_id
+    type: integer
+    description: The RGD ID of a Gene in RGD
+  folder: Rat Genome Database REST API/Gene
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /genes/{{rgd_id}}
+- key: get_gene_by_symbol_using_get
+  name: Get a gene record by symbol and species type key
+  params:
+  - name: symbol
+    type: text
+    description: Gene Symbol
+  - name: species_type_key
+    type: integer
+    description: Species type key. A list of species type keys can be found in the lookup service
+  folder: Rat Genome Database REST API/Gene
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /genes/{{symbol}}/{{species_type_key}}
+- key: get_gene_types_using_get
+  name: Returns a list of gene types avialable in RGD
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /lookup/geneTypes
+- key: get_ensembl_gene_mapping_using_post
+  name: Translate RGD IDs to Ensembl Gene IDs
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rgdIds."
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lookup/id/map/EnsemblGene
+    body: "{{body}}"
+- key: get_ensembl_gene_mapping_using_get
+  name: Translate an RGD ID to an Ensembl Gene ID
+  params:
+  - name: rgd_id
+    type: integer
+    description: RGD ID
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /lookup/id/map/EnsemblGene/{{rgd_id}}
+- key: get_ensembl_protein_mapping_using_post
+  name: Translate RGD IDs to Ensembl Protein IDs
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rgdIds."
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lookup/id/map/EnsemblProtein
+    body: "{{body}}"
+- key: get_ensembl_protein_mapping_using_get
+  name: Translate an RGD ID to an Ensembl Protein ID
+  params:
+  - name: rgd_id
+    type: integer
+    description: RGD ID
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /lookup/id/map/EnsemblProtein/{{rgd_id}}
+- key: get_ensembl_transcript_mapping_using_post
+  name: Translate RGD IDs to Ensembl Transcript IDs
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rgdIds."
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lookup/id/map/EnsemblTranscript
+    body: "{{body}}"
+- key: get_ensembl_transcript_mapping_using_get
+  name: Translate an RGD ID to an Ensembl Transcript ID
+  params:
+  - name: rgd_id
+    type: integer
+    description: RGD ID
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /lookup/id/map/EnsemblTranscript/{{rgd_id}}
+- key: get_gtexmapping_using_post
+  name: Translate RGD IDs to GTEx IDs
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rgdIds."
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lookup/id/map/GTEx
+    body: "{{body}}"
+- key: get_gtexmapping_using_get
+  name: Translate an RGD ID to an GTEx ID
+  params:
+  - name: rgd_id
+    type: integer
+    description: RGD ID
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /lookup/id/map/GTEx/{{rgd_id}}
+- key: get_gen_bank_nucleotide_mapping_using_post
+  name: Translate RGD IDs to GenBank Nucleotide IDs
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rgdIds."
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lookup/id/map/GenBankNucleotide
+    body: "{{body}}"
+- key: get_gen_bank_nucleotide_mapping_using_get
+  name: Translate an RGD ID to a GenBank Nucleotide ID
+  params:
+  - name: rgd_id
+    type: integer
+    description: RGD ID
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /lookup/id/map/GenBankNucleotide/{{rgd_id}}
+- key: get_gen_bank_protein_mapping_using_post
+  name: Translate RGD IDs to GenBank Protein IDs
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rgdIds."
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lookup/id/map/GenBankProtein
+    body: "{{body}}"
+- key: get_gen_bank_protein_mapping_using_get
+  name: Translate an RGD ID to a GenBank Protein ID
+  params:
+  - name: rgd_id
+    type: integer
+    description: RGD ID
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /lookup/id/map/GenBankProtein/{{rgd_id}}
+- key: get_hgncmapping_using_post
+  name: Translate RGD IDs to HGNC IDs
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rgdIds."
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lookup/id/map/HGNC
+    body: "{{body}}"
+- key: get_hgncmapping_using_get
+  name: Translate an RGD ID to an HGNC ID
+  params:
+  - name: rgd_id
+    type: integer
+    description: RGD ID
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /lookup/id/map/HGNC/{{rgd_id}}
+- key: get_mgimapping_using_post
+  name: Translate RGD IDs to MGI IDs
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rgdIds."
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lookup/id/map/MGI
+    body: "{{body}}"
+- key: get_mgimapping_using_get
+  name: Translate an RGD ID to an MGI ID
+  params:
+  - name: rgd_id
+    type: integer
+    description: RGD ID
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /lookup/id/map/MGI/{{rgd_id}}
+- key: get_ncbigene_mapping_using_post
+  name: Translate RGD IDs to NCBI Gene IDs
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rgdIds."
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lookup/id/map/NCBIGene
+    body: "{{body}}"
+- key: get_ncbigene_mapping_using_get
+  name: Translate an RGD ID to an NCBI Gene ID
+  params:
+  - name: rgd_id
+    type: integer
+    description: RGD ID
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /lookup/id/map/NCBIGene/{{rgd_id}}
+- key: get_uni_prot_mapping_using_post
+  name: Translate RGD IDs to UniProt IDs
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: rgdIds."
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lookup/id/map/UniProt
+    body: "{{body}}"
+- key: get_uni_prot_mapping_using_get
+  name: Translate an RGD ID to a UniProt ID
+  params:
+  - name: rgd_id
+    type: integer
+    description: RGD ID
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /lookup/id/map/UniProt/{{rgd_id}}
+- key: get_maps_using_get
+  name: Return a list assembly maps for a species
+  params:
+  - name: species_type_key
+    type: integer
+    description: >-
+      RGD species type key. A full list of keys is available throught the lookup
+      service. 1=human, 2=mouse, 3=rat,ect
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /lookup/maps/{{species_type_key}}
+- key: get_species_types_using_get
+  name: Return a Map of species type keys available in RGD
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /lookup/speciesTypeKeys
+- key: get_maps_using_get_1
+  name: Return a standardUnit for an ontology if it exists
+  params:
+  - name: acc_id
+    type: text
+    description: RGD term acc
+  folder: Rat Genome Database REST API/Lookup
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /lookup/standardUnit/{{acc_id}}
+- key: get_chromosome_by_assembly_using_get
+  name: Return a list of chromosomes
+  params:
+  - name: chromosome
+    type: text
+    description: chromosome
+  - name: map_key
+    type: integer
+    description: mapKey
+  folder: Rat Genome Database REST API/Chromosome
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /maps/chr/{{chromosome}}/{{map_key}}
+- key: get_chromosomes_by_assembly_using_get
+  name: Return a list of chromosomes (get_chromosomes_by_assembly_using_get)
+  params:
+  - name: map_key
+    type: integer
+    description: mapKey
+  folder: Rat Genome Database REST API/Chromosome
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /maps/chr/{{map_key}}
+- key: get_maps_by_species_using_get
+  name: Return a list of assemblies
+  params:
+  - name: species_type_key
+    type: integer
+    description: species Key
+  folder: Rat Genome Database REST API/Map
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /maps/{{species_type_key}}
+- key: get_ont_dags_using_get
+  name: Returns child and parent terms for Accession ID
+  params:
+  - name: acc_id
+    type: text
+    description: Accession ID
+  folder: Rat Genome Database REST API/Ontology
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /ontology/ont/{{acc_id}}
+- key: is_descendant_of_using_get
+  name: Returns true or false for terms
+  params:
+  - name: acc_id1
+    type: text
+    description: Child Term Accession ID
+  - name: acc_id2
+    type: text
+    description: Parent Term Accession ID
+  folder: Rat Genome Database REST API/Ontology
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /ontology/term/{{acc_id1}}/{{acc_id2}}
+- key: get_term_using_get
+  name: Returns term for Accession ID
+  params:
+  - name: acc_id
+    type: text
+    description: Term Accession ID
+  folder: Rat Genome Database REST API/Ontology
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /ontology/term/{{acc_id}}
+- key: search_pathways_using_get
+  name: Return a list of pathways based on search term
+  params:
+  - name: search_string
+    type: text
+    description: Free text search string
+  folder: Rat Genome Database REST API/Pathway
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /pathways/diagrams/search/{{search_string}}
+- key: get_pathways_with_diagrams_for_category_using_get
+  name: Return a list of pathways based on category provided
+  params:
+  - name: category
+    type: text
+    description: Pathway Category
+  folder: Rat Genome Database REST API/Pathway
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /pathways/diagramsForCategory/{{category}}
+- key: get_chart_info_using_get
+  name: >-
+    Return a list of quantitative phenotypes values based on a combination of
+    Clinical Measurement, Experimental Condition, Rat Strain, and/or Measuremen…
+  params:
+  - name: species_type_key
+    type: integer
+    description: Species Type Key - 3=rat 4=chinchilla
+  - name: ref_rgd_id
+    type: integer
+    description: Reference RGD ID for a study
+  - name: term_string
+    type: text
+    description: List of term accession IDs
+  folder: Rat Genome Database REST API/Quantitative Phenotype
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /phenotype/phenominer/chart/{{species_type_key}}/{{ref_rgd_id}}/{{term_string}}
+- key: get_chart_info_using_get_1
+  name: >-
+    Return a list of quantitative phenotypes values based on a combination of
+    Clinical Measurement, Experimental Condition, Rat Strain, and/or Measuremen…
+    (get_chart_info_using_get_1)
+  params:
+  - name: species_type_key
+    type: integer
+    description: Species Type Key - 3=rat 4=chinchilla
+  - name: term_string
+    type: text
+    description: List of term accession IDs
+  folder: Rat Genome Database REST API/Quantitative Phenotype
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /phenotype/phenominer/chart/{{species_type_key}}/{{term_string}}
+- key: get_mapped_qtlby_position_using_get
+  name: Returns a list QTL for given position and assembly map
+  params:
+  - name: chr
+    type: text
+    description: Chromosome
+  - name: start
+    type: integer
+    description: Start Position
+  - name: stop
+    type: integer
+    description: Stop Position
+  - name: map_key
+    type: integer
+    description: A list of assembly map keys can be found using the lookup service
+  folder: Rat Genome Database REST API/QTL
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /qtls/mapped/{{chr}}/{{start}}/{{stop}}/{{map_key}}
+- key: get_qtl_list_by_position_using_get
+  name: >-
+    Returns a list QTL for given position and assembly map
+    (get_qtl_list_by_position_using_get)
+  params:
+  - name: chr
+    type: text
+    description: Chromosome
+  - name: start
+    type: integer
+    description: Start Position
+  - name: stop
+    type: integer
+    description: Stop Position
+  - name: map_key
+    type: integer
+    description: A list of assembly map keys can be found using the lookup service
+  folder: Rat Genome Database REST API/QTL
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /qtls/{{chr}}/{{start}}/{{stop}}/{{map_key}}
+- key: get_qtlby_rgd_id_using_get
+  name: Return a QTL for provided RGD ID
+  params:
+  - name: rgd_id
+    type: integer
+    description: RGD ID
+  folder: Rat Genome Database REST API/QTL
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /qtls/{{rgd_id}}
+- key: get_mapped_sslpby_position_using_get
+  name: Returns a list SSLP for given position and assembly map
+  params:
+  - name: chr
+    type: text
+    description: Chromosome
+  - name: start
+    type: integer
+    description: Start Position
+  - name: stop
+    type: integer
+    description: Stop Position
+  - name: map_key
+    type: integer
+    description: A list of assembly map keys can be found using the lookup service
+  folder: Rat Genome Database REST API/SSLP
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /sslps/mapped/{{chr}}/{{start}}/{{stop}}/{{map_key}}
+- key: get_active_object_count_using_get
+  name: Count of active objects by type, for specified species and date
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: date_yyyymmdd
+    type: text
+    description: dateYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /stats/count/activeObject/{{species_type_key}}/{{date_yyyymmdd}}
+- key: get_gene_type_count_using_get
+  name: Count of gene types, for specified species and date
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: date_yyyymmdd
+    type: text
+    description: dateYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /stats/count/geneType/{{species_type_key}}/{{date_yyyymmdd}}
+- key: get_object_status_count_using_get
+  name: Count of objects with given status, for specified species and date
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: date_yyyymmdd
+    type: text
+    description: dateYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /stats/count/objectStatus/{{species_type_key}}/{{date_yyyymmdd}}
+- key: get_objects_with_ref_seq_count_using_get
+  name: >-
+    Count of objects with reference sequence(s), by object type, for specified
+    species and date
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: date_yyyymmdd
+    type: text
+    description: dateYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /stats/count/objectWithRefSeq/{{species_type_key}}/{{date_yyyymmdd}}
+- key: get_objects_with_reference_count_using_get
+  name: Count of objects with reference, by object type, for specified species and date
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: date_yyyymmdd
+    type: text
+    description: dateYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /stats/count/objectWithReference/{{species_type_key}}/{{date_yyyymmdd}}
+- key: get_objects_with_xdbs_count_using_get
+  name: >-
+    Count of objects with external database ids, by database id, for specified
+    species, object type and date
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: object_key
+    type: integer
+    description: objectKey
+  - name: date_yyyymmdd
+    type: text
+    description: dateYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /stats/count/objectWithXdb/{{species_type_key}}/{{object_key}}/{{date_yyyymmdd}}
+- key: get_protein_interaction_count_using_get
+  name: Count of protein interactions, for specified species and date
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: date_yyyymmdd
+    type: text
+    description: dateYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /stats/count/proteinInteraction/{{species_type_key}}/{{date_yyyymmdd}}
+- key: get_qtl_inheritance_type_count_using_get
+  name: Count of strains, by qtl inheritance type, for specified species and date
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: date_yyyymmdd
+    type: text
+    description: dateYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /stats/count/qtlInheritanceType/{{species_type_key}}/{{date_yyyymmdd}}
+- key: get_retired_object_count_using_get
+  name: Count of retired objects by type, for specified species and date
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: date_yyyymmdd
+    type: text
+    description: dateYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /stats/count/retiredObject/{{species_type_key}}/{{date_yyyymmdd}}
+- key: get_strain_type_count_using_get
+  name: Count of strain types, for specified species and date
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: date_yyyymmdd
+    type: text
+    description: dateYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /stats/count/strainType/{{species_type_key}}/{{date_yyyymmdd}}
+- key: get_withdrawn_object_count_using_get
+  name: Count of withdrawn objects by type, for specified species and date
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: date_yyyymmdd
+    type: text
+    description: dateYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /stats/count/withdrawnObject/{{species_type_key}}/{{date_yyyymmdd}}
+- key: get_xdbs_count_using_get
+  name: Count of external database ids, for specied species and date
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: date_yyyymmdd
+    type: text
+    description: dateYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /stats/count/xdb/{{species_type_key}}/{{date_yyyymmdd}}
+- key: get_active_object_diff_using_get
+  name: >-
+    Count difference of active objects, by type, for specified species and date
+    range
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: date_from_yyyymmdd
+    type: text
+    description: dateFromYYYYMMDD
+  - name: date_to_yyyymmdd
+    type: text
+    description: dateToYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: >-
+      /stats/diff/activeObject/{{species_type_key}}/{{date_from_yyyymmdd}}/{{date_to_yyyymmdd}}
+- key: get_gene_type_diff_using_get
+  name: Count difference of gene types, for specified species and date range
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: date_from_yyyymmdd
+    type: text
+    description: dateFromYYYYMMDD
+  - name: date_to_yyyymmdd
+    type: text
+    description: dateToYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: >-
+      /stats/diff/geneType/{{species_type_key}}/{{date_from_yyyymmdd}}/{{date_to_yyyymmdd}}
+- key: get_object_status_diff_using_get
+  name: >-
+    Count difference of objects with given status, for specified species and date
+    range
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: date_from_yyyymmdd
+    type: text
+    description: dateFromYYYYMMDD
+  - name: date_to_yyyymmdd
+    type: text
+    description: dateToYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: >-
+      /stats/diff/objectStatus/{{species_type_key}}/{{date_from_yyyymmdd}}/{{date_to_yyyymmdd}}
+- key: get_objects_with_ref_seq_diff_using_get
+  name: >-
+    Count difference of objects with reference sequence(s), by object type, for
+    specified species and date range
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: date_from_yyyymmdd
+    type: text
+    description: dateFromYYYYMMDD
+  - name: date_to_yyyymmdd
+    type: text
+    description: dateToYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: >-
+      /stats/diff/objectWithRefSeq/{{species_type_key}}/{{date_from_yyyymmdd}}/{{date_to_yyyymmdd}}
+- key: get_objects_with_reference_diff_using_get
+  name: >-
+    Count difference of objects with reference, by object type, for specified
+    species and date range
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: date_from_yyyymmdd
+    type: text
+    description: dateFromYYYYMMDD
+  - name: date_to_yyyymmdd
+    type: text
+    description: dateToYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: >-
+      /stats/diff/objectWithReference/{{species_type_key}}/{{date_from_yyyymmdd}}/{{date_to_yyyymmdd}}
+- key: get_objects_with_xdbs_diff_using_get
+  name: >-
+    Count difference of objects with external database ids, by database id, for
+    specified species, object type and date range
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: object_key
+    type: integer
+    description: objectKey
+  - name: date_from_yyyymmdd
+    type: text
+    description: dateFromYYYYMMDD
+  - name: date_to_yyyymmdd
+    type: text
+    description: dateToYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: >-
+      /stats/diff/objectWithXdb/{{species_type_key}}/{{object_key}}/{{date_from_yyyymmdd}}/{{date_to_yyyymmdd}}
+- key: get_protein_interaction_diff_using_get
+  name: Count difference of protein interactions, for specified species and date range
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: date_from_yyyymmdd
+    type: text
+    description: dateFromYYYYMMDD
+  - name: date_to_yyyymmdd
+    type: text
+    description: dateToYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: >-
+      /stats/diff/proteinInteraction/{{species_type_key}}/{{date_from_yyyymmdd}}/{{date_to_yyyymmdd}}
+- key: get_qtl_inheritance_type_diff_using_get
+  name: >-
+    Count difference of strains, by qtl inheritance type, for specified species and
+    date range
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: date_from_yyyymmdd
+    type: text
+    description: dateFromYYYYMMDD
+  - name: date_to_yyyymmdd
+    type: text
+    description: dateToYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: >-
+      /stats/diff/qtlInheritanceType/{{species_type_key}}/{{date_from_yyyymmdd}}/{{date_to_yyyymmdd}}
+- key: get_retired_object_diff_using_get
+  name: >-
+    Count difference of retired objects, by type, for specified species and date
+    range
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: date_from_yyyymmdd
+    type: text
+    description: dateFromYYYYMMDD
+  - name: date_to_yyyymmdd
+    type: text
+    description: dateToYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: >-
+      /stats/diff/retiredObject/{{species_type_key}}/{{date_from_yyyymmdd}}/{{date_to_yyyymmdd}}
+- key: get_strain_type_diff_using_get
+  name: Count difference of strain types, for specified species and date range
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: date_from_yyyymmdd
+    type: text
+    description: dateFromYYYYMMDD
+  - name: date_to_yyyymmdd
+    type: text
+    description: dateToYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: >-
+      /stats/diff/strainType/{{species_type_key}}/{{date_from_yyyymmdd}}/{{date_to_yyyymmdd}}
+- key: get_withdrawn_object_diff_using_get
+  name: >-
+    Count difference of withdrawn objects, by type, for specified species and date
+    range
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: date_from_yyyymmdd
+    type: text
+    description: dateFromYYYYMMDD
+  - name: date_to_yyyymmdd
+    type: text
+    description: dateToYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: >-
+      /stats/diff/withdrawnObject/{{species_type_key}}/{{date_from_yyyymmdd}}/{{date_to_yyyymmdd}}
+- key: get_xdbs_diff_using_get
+  name: Count difference of external database ids, for specified species and date range
+  params:
+  - name: species_type_key
+    type: integer
+    description: speciesTypeKey
+  - name: date_from_yyyymmdd
+    type: text
+    description: dateFromYYYYMMDD
+  - name: date_to_yyyymmdd
+    type: text
+    description: dateToYYYYMMDD
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /stats/diff/xdb/{{species_type_key}}/{{date_from_yyyymmdd}}/{{date_to_yyyymmdd}}
+- key: get_term_stats_using_get
+  name: getTermStats
+  params:
+  - name: acc_id
+    type: text
+    description: accId
+  - name: filter_acc_id
+    type: text
+    description: filterAccId
+  folder: Rat Genome Database REST API/Statistics
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /stats/term/{{acc_id}}/{{filter_acc_id}}
+- key: get_all_strains_using_get
+  name: Return all active strains in RGD
+  folder: Rat Genome Database REST API/Rat Strain
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /strains/all
+- key: get_strains_by_position_using_get
+  name: Return all active strains by position
+  params:
+  - name: chr
+    type: text
+    description: Chromosome
+  - name: start
+    type: integer
+    description: Start Position
+  - name: stop
+    type: integer
+    description: Stop Position
+  - name: map_key
+    type: integer
+    description: RGD Map Key (available through lookup service)
+  folder: Rat Genome Database REST API/Rat Strain
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /strains/{{chr}}/{{start}}/{{stop}}/{{map_key}}
+- key: get_strain_by_rgd_id_using_get
+  name: Return a strain by RGD ID
+  params:
+  - name: rgd_id
+    type: integer
+    description: RGD ID of the strain
+  folder: Rat Genome Database REST API/Rat Strain
+  connector: mcw_edu
+  kind: http
+  request:
+    method: get
+    path: /strains/{{rgd_id}}

@@ -1,0 +1,245 @@
+key: azure_com_sql_sensitivitylabels
+name: azure.com:sql-sensitivityLabels
+version: "0.1.0"
+connectors:
+- name: azure_com_sql_sensitivitylabels
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: sensitivity_labels_list_current_by_database
+  name: SensitivityLabels_ListCurrentByDatabase
+  description: Gets the sensitivity labels of a given database
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/SensitivityLabels
+  connector: azure_com_sql_sensitivitylabels
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/currentSensitivityLabels
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sensitivity_labels_list_recommended_by_database
+  name: SensitivityLabels_ListRecommendedByDatabase
+  description: Gets the sensitivity labels of a given database
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/SensitivityLabels
+  connector: azure_com_sql_sensitivitylabels
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/recommendedSensitivityLabels
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sensitivity_labels_get
+  name: SensitivityLabels_Get
+  description: Gets the sensitivity label of a given column
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: schema_name
+    type: text
+    description: The name of the schema.
+  - name: table_name
+    type: text
+    description: The name of the table.
+  - name: column_name
+    type: text
+    description: The name of the column.
+  - name: sensitivity_label_source
+    type: choice
+    values:
+    - current
+    - recommended
+    description: The source of the sensitivity label.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/SensitivityLabels
+  connector: azure_com_sql_sensitivitylabels
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/schemas/{{schema_name}}/tables/{{table_name}}/columns/{{column_name}}/sensitivityLabels/{{sensitivity_label_source}}
+    query:
+      api-version: "{{api_version}}"
+- key: sensitivity_labels_create_or_update
+  name: SensitivityLabels_CreateOrUpdate
+  description: Creates or updates the sensitivity label of a given column
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: schema_name
+    type: text
+    description: The name of the schema.
+  - name: table_name
+    type: text
+    description: The name of the table.
+  - name: column_name
+    type: text
+    description: The name of the column.
+  - name: sensitivity_label_source
+    type: choice
+    values:
+    - current
+    description: The source of the sensitivity label.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/SensitivityLabels
+  connector: azure_com_sql_sensitivitylabels
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/schemas/{{schema_name}}/tables/{{table_name}}/columns/{{column_name}}/sensitivityLabels/{{sensitivity_label_source}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: sensitivity_labels_delete
+  name: SensitivityLabels_Delete
+  description: Deletes the sensitivity label of a given column
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: schema_name
+    type: text
+    description: The name of the schema.
+  - name: table_name
+    type: text
+    description: The name of the table.
+  - name: column_name
+    type: text
+    description: The name of the column.
+  - name: sensitivity_label_source
+    type: choice
+    values:
+    - current
+    description: The source of the sensitivity label.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/SensitivityLabels
+  connector: azure_com_sql_sensitivitylabels
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/schemas/{{schema_name}}/tables/{{table_name}}/columns/{{column_name}}/sensitivityLabels/{{sensitivity_label_source}}
+    query:
+      api-version: "{{api_version}}"
+- key: sensitivity_labels_list_by_database
+  name: SensitivityLabels_ListByDatabase
+  description: Gets the sensitivity labels of a given database
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      The name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: server_name
+    type: text
+    description: The name of the server.
+  - name: database_name
+    type: text
+    description: The name of the database.
+  - name: api_version
+    type: text
+    description: The API version to use for the request.
+  folder: SqlManagementClient/SensitivityLabels
+  connector: azure_com_sql_sensitivitylabels
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Sql/servers/{{server_name}}/databases/{{database_name}}/sensitivityLabels
+    query:
+      api-version: "{{api_version}}"
+  records: /value

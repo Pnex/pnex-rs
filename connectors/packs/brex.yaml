@@ -1,0 +1,826 @@
+key: brex
+name: Brex
+version: "0.1.0"
+connectors:
+- name: brex
+  kind: rest
+  host: api.kompany.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: user_key
+queries:
+- key: company_announcement
+  name: Retrieves announcement data
+  description: Request full announcement data identified by announcement id
+  params:
+  - name: id
+    type: text
+    description: announcement hex ID
+  folder: KYC API Documentation/v1-company
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/company/announcement/{{id}}
+- key: company_deepsearch_isin
+  name: Retrieves a list of stock exchange listings
+  description: >-
+    Lookup stock exchange listings identified by an ISIN (International Securities
+    Identification Number) number. Search is forwarded to a provider.
+  folder: KYC API Documentation/v1-company
+  connector: brex
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/company/deepsearch/isin
+- key: company_deepsearch_lei
+  name: Retrieves a list of companies
+  description: >-
+    Lookup companies identified by a LEI (Legal Entity Identifier) number. Search
+    is forwarded to a provider.
+  params:
+  - name: number
+    type: text
+    description: lei number
+  - name: page
+    type: integer
+    optional: true
+    description: Pagination for the ISIN number results (1000 numbers per page)
+  folder: KYC API Documentation/v1-company
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/company/deepsearch/lei/{{number}}
+    query:
+      page: "{{page}}"
+- key: company_deepsearch_name
+  name: Retrieves a list of companies from the official business register
+  description: >-
+    Search for companies with a certain name. Search is forwarded to the respective
+    business register of the country.
+  params:
+  - name: country
+    type: text
+    description: ISO_3166-1_alpha-2 representation of a country name - 2 chars
+  - name: name
+    type: text
+    description: company name
+  folder: KYC API Documentation/v1-company
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/company/deepsearch/name/{{country}}/{{name}}
+- key: company_deepsearch_number
+  name: >-
+    Retrieves a list of companies from the official business register
+    (company_deepsearch_number)
+  description: >-
+    Search for companies with a certain register number. Search is forwarded to the
+    respective business register of the country.
+  params:
+  - name: country
+    type: text
+    description: ISO_3166-1_alpha-2 representation of a country name - 2 chars
+  - name: number
+    type: text
+    description: company registration number
+  folder: KYC API Documentation/v1-company
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/company/deepsearch/number/{{country}}/{{number}}
+- key: company_monitor_change_types_list
+  name: Get available ChangeTypes
+  description: Get current list of available ChangeTypes to subscribe to
+  folder: KYC API Documentation/v1-company
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/company/monitoring/changeTypes
+- key: company_monitor_list
+  name: Retrieves a list of registered monitors
+  description: Query list of all registered monitors for logged in user
+  folder: KYC API Documentation/v1-company
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/company/monitoring/list
+- key: company_monitor_id
+  name: Get monitor status for specific company id
+  description: >-
+    Query status of registered monitors for a specific company identified by a
+    company id
+  params:
+  - name: id
+    type: text
+    description: Company Hex ID
+  folder: KYC API Documentation/v1-company
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/company/monitoring/list/{{id}}
+- key: company_monitor_register
+  name: Register a Company for monitoring
+  description: >-
+    Add a company to your perpetual monitoring list and register a callback URL to
+    get monitoring alerts.
+  params:
+  - name: id
+    type: text
+    description: Company Hex ID
+  folder: KYC API Documentation/v1-company
+  connector: brex
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/company/monitoring/register/{{id}}
+- key: company_monitor_unregister
+  name: Deactivates an active notification
+  description: Deactivate a previously registered company monitor identified by the notifier id
+  params:
+  - name: id
+    type: text
+    description: Registration id of monitoring request record
+  folder: KYC API Documentation/v1-company
+  connector: brex
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/company/monitoring/unregister/{{id}}
+- key: company_notification_list
+  name: Retrieves a list of registered notifications
+  description: Query list of registered callback URLs for logged in user
+  folder: KYC API Documentation/v1-company
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/company/notification/list
+- key: company_notification_id
+  name: Retrieves a list of registered notifications (company_notification_id)
+  description: >-
+    Query list of registered notifications for a specific company identified by a
+    company id
+  params:
+  - name: id
+    type: text
+    description: Company Hex ID
+  folder: KYC API Documentation/v1-company
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/company/notification/list/{{id}}
+- key: company_notification_register
+  name: Creates a new notification
+  description: Register a new callback URL to get notifications about companies.
+  params:
+  - name: id
+    type: text
+    description: Company Hex ID
+  folder: KYC API Documentation/v1-company
+  connector: brex
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/company/notification/register/{{id}}
+- key: company_notification_unregister
+  name: Unregister a company from Monitoring
+  description: Deactivate a previously registered company monitor identified by the notifier id
+  params:
+  - name: id
+    type: text
+    description: Registration id of monitoring request record
+  folder: KYC API Documentation/v1-company
+  connector: brex
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/company/notification/unregister/{{id}}
+- key: company_search_name
+  name: Retrieves a list of companies from the KYC API company index
+  description: KYC API company index lookup for companies with a certain name in a country.
+  params:
+  - name: country
+    type: text
+    description: ISO_3166-1_alpha-2 representation of a country name - 2 chars
+  - name: name
+    type: text
+    description: company name
+  - name: limit
+    type: integer
+    optional: true
+    description: number of search results
+  folder: KYC API Documentation/v1-company
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/company/search/name/{{country}}/{{name}}
+    query:
+      limit: "{{limit}}"
+- key: company_search_number
+  name: >-
+    Retrieves a list of companies from the KYC API company index
+    (company_search_number)
+  description: >-
+    KYC API company index lookup for companies with a certain register number in a
+    country.
+  params:
+  - name: country
+    type: text
+    description: ISO_3166-1_alpha-2 representation of a country name - 2 chars
+  - name: number
+    type: text
+    description: company registration number
+  - name: limit
+    type: integer
+    optional: true
+    description: number of search results
+  folder: KYC API Documentation/v1-company
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/company/search/number/{{country}}/{{number}}
+    query:
+      limit: "{{limit}}"
+- key: company_alternative_search
+  name: >-
+    Retrieves a list of companies from the KYC API company index
+    (company_alternative_search)
+  description: >-
+    KYC API company index lookup by country and mixed parameters. This function
+    requires a country code then a mixture of name
+  params:
+  - name: country
+    type: text
+    description: ISO_3166-1_alpha-2 representation of a country name - 2 chars
+  folder: KYC API Documentation/v1-company
+  connector: brex
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/company/search/{{country}}
+- key: company_id_announcements
+  name: Retrieves company announcements
+  description: >-
+    Search announcements filed to the business register from a company identified
+    by an id
+  params:
+  - name: id
+    type: text
+    description: company hex ID
+  - name: limit
+    type: integer
+    optional: true
+    description: limit of announcements in response (default 10)
+  - name: offset
+    type: integer
+    optional: true
+    description: to paginate through results (default 0)
+  - name: data
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If this parameter is set to false, you will only receive ids, and no additional
+      data about announcements and no hits to the metric will be counted. (and
+      potentially minimizing your costs)
+  folder: KYC API Documentation/v1-company
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/company/{{id}}/announcements
+    query:
+      data: "{{data}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: company_id_super
+  name: Retrieves structured data extracted from a company document
+  description: Request company superdata identified by company id
+  params:
+  - name: id
+    type: text
+    description: company superdata by id
+  - name: country
+    type: text
+    description: ISO_3166-1_alpha-2 representation of a country name - 2 chars
+  - name: lang
+    type: choice
+    values:
+    - OG
+    - EN
+    optional: true
+    description: Optional data translation (only available in limited jurisdictions)
+  folder: KYC API Documentation/v1-company
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/company/{{id}}/super/{{country}}
+    query:
+      lang: "{{lang}}"
+- key: company_id_dataset
+  name: Retrieves company details
+  description: >-
+    Get company details by id. The level of details is defined by the dataset
+    parameter
+  params:
+  - name: id
+    type: text
+    description: company master data by id
+  - name: dataset
+    type: choice
+    values:
+    - mini
+    - master
+    - full
+    - refresh
+    description: company master data by id
+  - name: check_stock_listing
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Try to retrieve additional stock information for this company. (Only available
+      on refresh)
+  - name: lang
+    type: choice
+    values:
+    - EN
+    - ES
+    - FR
+    optional: true
+    description: Optional data translation (only available in limited jurisdictions)
+  folder: KYC API Documentation/v1-company
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/company/{{id}}/{{dataset}}
+    query:
+      check_stock_listing: "{{check_stock_listing}}"
+      lang: "{{lang}}"
+- key: ein_verification_basic
+  name: Verifies an EIN number
+  description: Performs a basic verification check of a given EIN tax number.
+  params:
+  - name: ein
+    type: text
+    description: Nine letter EIN number with or without hyphens
+  folder: KYC API Documentation/v1-ein-verification
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/ein-verification/basic-check
+    query:
+      ein: "{{ein}}"
+- key: ein_verification_comprehensive
+  name: Verifies EIN number and retrieves company data
+  description: >-
+    Comprehensive verification of a given EIN number. Additionally to the basic
+    verification it will lookup company details
+  params:
+  - name: ein
+    type: text
+    description: Nine letter EIN number with or without hyphens
+  folder: KYC API Documentation/v1-ein-verification
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/ein-verification/comprehensive-check
+    query:
+      ein: "{{ein}}"
+  records: /matched_ein_companies
+- key: ein_verification_lookup
+  name: Retrieves a list of EIN numbers
+  description: Lookup EIN number for a company by its company name
+  params:
+  - name: name
+    type: text
+    description: Business name of the company
+  - name: state
+    type: text
+    optional: true
+    description: >-
+      Optional state parameter to improve results. (Two letter code for example CA or
+      US-CA for California)
+  - name: zip
+    type: text
+    optional: true
+    description: Optional zip code parameter to improve results. (Zip is preferred over state)
+  - name: tight
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optional parameter to do tight matching. (Only the best match will be returned
+      rather then the top 5)
+  folder: KYC API Documentation/v1-ein-verification
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/ein-verification/lookup
+    query:
+      name: "{{name}}"
+      state: "{{state}}"
+      tight: "{{tight}}"
+      zip: "{{zip}}"
+  records: /matched_ein_companies
+- key: pep_monitor_list
+  name: Retrieves a list of monitor entries
+  description: Retrieve a list of all active Pep Sanction Report monitors for this account
+  folder: KYC API Documentation/v1-pepsanction
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/pepsanction/monitor/list
+- key: pep_monitor_unregister
+  name: Deactive a pep sanction monitor
+  description: Unregister a previously created Pep Sanction Report Monitor
+  params:
+  - name: id
+    type: text
+    description: The identifier of the Monitor
+  folder: KYC API Documentation/v1-pepsanction
+  connector: brex
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/pepsanction/monitor/unregister/{{id}}
+- key: pep_monitor_update
+  name: Update details of active Pep Sanction monitor
+  description: Update the webhook URL of an active Pep Sanction Report Monitor
+  params:
+  - name: id
+    type: text
+    description: The identifier of the Monitor
+  folder: KYC API Documentation/v1-pepsanction
+  connector: brex
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/pepsanction/monitor/update/{{id}}
+- key: pep_order
+  name: Orders a new Pep Sanction Check Report
+  description: >-
+    Order a new Pep Sanction Check by providing either a business or person name
+    with some additional optional parameters.
+  params:
+  - name: type
+    type: choice
+    values:
+    - B
+    - P
+    description: Type (Business or Person) of the requested Pep Sanction Check
+  - name: search
+    type: text
+    description: Search string for the Pep Sanction Check
+  folder: KYC API Documentation/v1-pepsanction
+  connector: brex
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/pepsanction/order/{{type}}/{{search}}
+- key: pep_retrieve
+  name: Returns a json or pdf report
+  description: >-
+    Retrieve a completed Pep Sanction check structured or in pdf depending on given
+    accept header
+  params:
+  - name: id
+    type: text
+    description: >-
+      The id of the ordered Pep Sanction Check (id as returned by orderPepSanction
+      call)
+  folder: KYC API Documentation/v1-pepsanction
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/pepsanction/retrieve/{{id}}
+- key: product_availability
+  name: Retrieves a document availability result
+  description: >-
+    Check availability and valid options for a particular product for a particular
+    company identfied by its id
+  params:
+  - name: sku
+    type: text
+    description: SKU - 9 character value from a Product object
+  - name: subject_id
+    type: text
+    description: Subject (e.g. Company) ID - 32 character hex value
+  folder: KYC API Documentation/v1-product
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/product/availability/{{sku}}/{{subject_id}}
+- key: product_catalog
+  name: Returns a catalog of products
+  description: >-
+    Returns a catalog of purchasable products available with some metadata for a
+    particular country
+  params:
+  - name: country
+    type: text
+    description: two letter country code in upper case
+  folder: KYC API Documentation/v1-product
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/product/catalog/{{country}}
+- key: product_notifier
+  name: Returns metadata for a notifier
+  description: >-
+    Queries and returns all metadata associated with a notifier identified by its
+    notifer id
+  params:
+  - name: notifier_id
+    type: text
+    description: >-
+      ID of the ProductOrderNotifier as returned from a /notifier POST call - 32
+      character hex value
+  folder: KYC API Documentation/v1-product
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/product/notifier/{{notifier_id}}
+- key: product_notifier_create
+  name: Creates a notifier for an order
+  description: Create a notifier for a particular order. Parameters can be supplied in the path
+  params:
+  - name: order_id
+    type: text
+    description: >-
+      ID of the ProductOrder as returned from a /product/buy call - 32 character hex
+      value
+  - name: type
+    type: text
+    description: >-
+      Type of the notifier - indicates the action the notifier will perform.
+      Currently GET and POST are supported which performs an http(s) GET/POST to the supplied
+      uri with appended notifierId= and orderId= parameters when the order processing is
+      completed. Upon the POST request the order object is sent…
+  - name: uri
+    type: text
+    description: >-
+      URI of the notifier for the 'complete' action. Currently only a GET method
+      HTTP(s) URL is supported. 1 to 250 characters long. Every slash in the URI must be
+      replaced by a ~
+  folder: KYC API Documentation/v1-product
+  connector: brex
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/product/notifier/{{order_id}}/{{type}}/{{uri}}
+- key: product_order_concierge
+  name: Places a concierge order
+  description: Place an order for a concierge product
+  folder: KYC API Documentation/v1-product
+  connector: brex
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/product/order/concierge
+- key: product_order_ubo
+  name: Places a UBO order
+  description: Place an order for a UBO (ultimate beneficial owner) discovery report
+  folder: KYC API Documentation/v1-product
+  connector: brex
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/product/order/ubo
+- key: product_order_with_option
+  name: Places a product order
+  description: >-
+    Place an order for a particular product identified by its SKU with a particular
+    option for a particular company identified by its id
+  params:
+  - name: sku
+    type: text
+    description: SKU - 9 character value from a Product object
+  - name: option
+    type: text
+    description: Product option (e.g. Accounts year) from a previous Availability call
+  - name: subject_id
+    type: text
+    description: Subject (e.g. Company) ID - 32 character hex value
+  folder: KYC API Documentation/v1-product
+  connector: brex
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/product/order/{{sku}}/{{option}}/{{subject_id}}
+- key: product_order
+  name: Places a product order (product_order)
+  description: >-
+    Place an order for a particular product identified by its SKU for a particular
+    company identified by its id
+  params:
+  - name: sku
+    type: text
+    description: SKU - 9 character value from a Product object
+  - name: subject_id
+    type: text
+    description: Subject (e.g. Company) ID - 32 character hex value
+  folder: KYC API Documentation/v1-product
+  connector: brex
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/product/order/{{sku}}/{{subject_id}}
+- key: product_search
+  name: Returns a list of products
+  description: Search for possible products for a particular company identified by its id
+  params:
+  - name: subject_id
+    type: text
+    description: Subject (e.g. Company) ID - 32 character hex value
+  folder: KYC API Documentation/v1-product
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/product/search/{{subject_id}}
+- key: product_status
+  name: Returns metadata for a order
+  description: Retrieve the current status of an order identified by its order id
+  params:
+  - name: order_id
+    type: text
+    description: >-
+      ID of the ProductOrder as returned from a /product/buy call - 32 character hex
+      value
+  folder: KYC API Documentation/v1-product
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/product/status/{{order_id}}
+- key: product_update_action
+  name: Updates metadata of an order
+  description: Update an existing order identified by its order id
+  params:
+  - name: action
+    type: text
+    description: The action you want to perform for the order
+  - name: order_id
+    type: text
+    description: >-
+      ID of the ProductOrder as returned from a /product/buy call - 32 character hex
+      value
+  folder: KYC API Documentation/v1-product
+  connector: brex
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/v1/product/update/{{action}}/{{order_id}}
+- key: product_retrieve
+  name: Retrieves the result of an order
+  description: >-
+    Retrieves the document or structured data associated with a completed order
+    identified with its order id
+  params:
+  - name: order_id
+    type: text
+    description: >-
+      ID of the ProductOrder as returned from a /product/buy call - 32 character hex
+      value
+  folder: KYC API Documentation/v1-product
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/product/{{order_id}}
+- key: system_countries
+  name: Returns a list of countries
+  description: Retrieve the list of all currently enabled countries
+  folder: KYC API Documentation/v1-system
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/system/countries
+- key: health_check
+  name: >-
+    Returns the health information for the official business registers based on
+    usage.
+  description: >-
+    Returns the health information for the official business registers based on
+    usage.
+  folder: KYC API Documentation/v1-system
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/system/health
+- key: system_pricelist
+  name: Returns a list of products with prices
+  description: Retrieve pricing rules for your subscription plan
+  folder: KYC API Documentation/v1-system
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/system/pricelist
+- key: tin_verification_basic_check
+  name: Verifies a TIN number
+  description: Performs a basic verification check of a given TIN number and name.
+  params:
+  - name: tin
+    type: text
+    description: Nine letter TIN number with or without hyphens
+  - name: name
+    type: text
+    description: Company Name
+  folder: KYC API Documentation/v1-tin-verification
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/tin-verification/basic-check
+    query:
+      name: "{{name}}"
+      tin: "{{tin}}"
+- key: tin_verification_comprehensive_check
+  name: EIN Name Lookup with TIN number and retrieves company data
+  description: >-
+    Performs an EIN name match using provided TIN Number. Additionally to the name
+    lookup it will lookup company details
+  params:
+  - name: tin
+    type: text
+    description: Nine letter TIN number with or without hyphens
+  - name: name
+    type: text
+    description: Company Name
+  - name: threshold
+    type: integer
+    optional: true
+    description: "The percentage of minimum similarity threshold for company matching (optional, default: 70%)"
+  folder: KYC API Documentation/v1-tin-verification
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/tin-verification/comprehensive-check
+    query:
+      name: "{{name}}"
+      threshold: "{{threshold}}"
+      tin: "{{tin}}"
+- key: tin_verification_name_lookup
+  name: EIN Name Lookup with TIN number
+  description: Performs an EIN name match using provided TIN Number
+  params:
+  - name: tin
+    type: text
+    description: Nine letter TIN number with or without hyphens
+  folder: KYC API Documentation/v1-tin-verification
+  connector: brex
+  kind: http
+  request:
+    method: get
+    path: /api/v1/tin-verification/name-lookup
+    query:
+      tin: "{{tin}}"

@@ -1,0 +1,52 @@
+key: openfigi_com
+name: openfigi.com
+version: "0.1.0"
+connectors:
+- name: openfigi_com
+  kind: rest
+  host: api.openfigi.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: header
+    header_name: X-OPENFIGI-APIKEY
+queries:
+- key: post_mapping
+  name: post_mapping
+  description: Allows mapping from third-party identifiers to FIGIs.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: OpenFIGI API
+  connector: openfigi_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mapping
+    body: "{{body}}"
+- key: get_mapping_values_key
+  name: get_mapping_values_key
+  description: Get values for enum-like fields.
+  params:
+  - name: key
+    type: choice
+    values:
+    - idType
+    - exchCode
+    - micCode
+    - currency
+    - marketSecDes
+    - securityType
+    - securityType2
+    description: Key of MappingJob for which to get possible values.
+  folder: OpenFIGI API
+  connector: openfigi_com
+  kind: http
+  request:
+    method: get
+    path: /mapping/values/{{key}}
+  records: /values

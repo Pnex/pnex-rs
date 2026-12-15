@@ -1,0 +1,74 @@
+key: vonage_com_user
+name: vonage.com:user
+version: "0.1.0"
+connectors:
+- name: vonage_com_user
+  kind: rest
+  host: api.vonage.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /t/vbc.prod/provisioning
+    auth: bearer
+queries:
+- key: user_ctrl_get_users
+  name: Get account users data by account ID
+  params:
+  - name: account_id
+    type: text
+    description: The Vonage Business Cloud account ID
+  - name: first_name
+    type: text
+    optional: true
+    description: Filter by first name
+  - name: last_name
+    type: text
+    optional: true
+    description: Filter by last name
+  - name: login_name
+    type: text
+    optional: true
+    description: Filter by login name
+  - name: email
+    type: text
+    optional: true
+    description: Filter by email address
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: User API
+  connector: vonage_com_user
+  kind: http
+  request:
+    method: get
+    path: /api/accounts/{{account_id}}/users
+    query:
+      email: "{{email}}"
+      first_name: "{{first_name}}"
+      last_name: "{{last_name}}"
+      login_name: "{{login_name}}"
+  records: /_embedded/data
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: user_ctrl_get_user_by_id
+  name: Get user data by account ID and user ID
+  params:
+  - name: account_id
+    type: text
+    description: The Vonage Business Cloud account ID
+  - name: user_id
+    type: number
+    description: The Vonage Business Cloud user ID
+  folder: User API
+  connector: vonage_com_user
+  kind: http
+  request:
+    method: get
+    path: /api/accounts/{{account_id}}/users/{{user_id}}

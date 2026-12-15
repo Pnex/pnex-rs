@@ -1,0 +1,64 @@
+key: vtex_local_pricing_hub
+name: vtex.local:Pricing-Hub
+version: "0.1.0"
+connectors:
+- name: vtex_local_pricing_hub
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-VTEX-API-AppKey
+queries:
+- key: post_api_pricing_hub_prices
+  name: Get Prices
+  description: >-
+    This route retrieves and applies prices for the items that are passed in the
+    request. Pricing Hub will select the pricing method that will be used for each item
+    and will fetch their respective price from the selected pricing method. >ℹ️ >
+    This feature is in closed beta, available only for selected customers. If you have
+    any questions, contact our [Support](https://support.vtex.com/hc/en-us/requests).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: email, items, salesChannel. Optional: UtmCampaign, UtmInternalCampaign, UtmMedium, UtmSource."
+  - name: account_name
+    type: text
+    description: Name of the VTEX account. Used as part of the URL
+  folder: Pricing Hub/Pricing Hub Prices
+  connector: vtex_local_pricing_hub
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/pricing-hub/prices
+    query:
+      accountName: "{{account_name}}"
+    body: "{{body}}"
+- key: config_external_price_source
+  name: Configure External Price Source
+  description: >-
+    This route facilitates setting up an external price source in Pricing Hub. It
+    also allows you to activate or deactivate that source in a given account. >ℹ️ This
+    feature is in closed beta, available only for selected customers. If you have
+    any questions, contact our [Support](https://support.vtex.com/hc/en-us/requests).
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: appName. Optional: active."
+  - name: an
+    type: text
+    optional: true
+    description: Name of the VTEX account
+  folder: Pricing Hub/Pricing Hub Prices
+  connector: vtex_local_pricing_hub
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /config
+    query:
+      an: "{{an}}"
+    body: "{{body}}"

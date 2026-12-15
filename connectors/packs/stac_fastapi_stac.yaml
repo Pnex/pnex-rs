@@ -1,0 +1,226 @@
+key: stac_fastapi_stac
+name: stac-fastapi (STAC)
+version: "0.1.0"
+connectors:
+- name: stac_fastapi_stac
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: landing_page_get
+  name: Landing Page
+  description: Endpoint.
+  folder: Microsoft Planetary Computer STAC API/STAC API v1.0.0
+  connector: stac_fastapi_stac
+  kind: http
+  request:
+    method: get
+    path: /api/stac/v1/
+- key: get_collections_collections_get
+  name: Get Collections
+  description: Endpoint.
+  folder: Microsoft Planetary Computer STAC API/STAC API v1.0.0
+  connector: stac_fastapi_stac
+  kind: http
+  request:
+    method: get
+    path: /api/stac/v1/collections
+  records: /collections
+- key: get_collection_collections_collection_id_get
+  name: Get Collection
+  description: Endpoint.
+  params:
+  - name: collection_id
+    type: text
+    description: Collection ID
+  folder: Microsoft Planetary Computer STAC API/STAC API v1.0.0
+  connector: stac_fastapi_stac
+  kind: http
+  request:
+    method: get
+    path: /api/stac/v1/collections/{{collection_id}}
+- key: get_item_collection_collections_collection_id_items_get
+  name: Get Itemcollection
+  description: Endpoint.
+  params:
+  - name: collection_id
+    type: text
+    description: Collection ID
+  - name: bbox
+    type: text
+    optional: true
+    description: >-
+      Only return items intersecting this bounding box. Mutually exclusive with
+      **intersects**.
+  - name: datetime
+    type: text
+    optional: true
+    description: Only return items that have a temporal property that intersects this value.
+  - name: limit
+    type: text
+    optional: true
+    description: >-
+      Limits the number of results that are included in each page of the response
+      (capped to 10_000).
+  - name: token
+    type: text
+    optional: true
+  folder: Microsoft Planetary Computer STAC API/STAC API v1.0.0
+  connector: stac_fastapi_stac
+  kind: http
+  request:
+    method: get
+    path: /api/stac/v1/collections/{{collection_id}}/items
+    query:
+      bbox: "{{bbox}}"
+      datetime: "{{datetime}}"
+      limit: "{{limit}}"
+      token: "{{token}}"
+  records: /features
+- key: get_item_collections_collection_id_items_item_id_get
+  name: Get Item
+  description: Endpoint.
+  params:
+  - name: collection_id
+    type: text
+    description: Collection ID
+  - name: item_id
+    type: text
+    description: Item ID
+  folder: Microsoft Planetary Computer STAC API/STAC API v1.0.0
+  connector: stac_fastapi_stac
+  kind: http
+  request:
+    method: get
+    path: /api/stac/v1/collections/{{collection_id}}/items/{{item_id}}
+- key: collection_queryables_collections_collection_id_queryables_get
+  name: Collection Queryables
+  description: Endpoint.
+  params:
+  - name: collection_id
+    type: text
+    description: Collection ID
+  folder: Microsoft Planetary Computer STAC API/Filter Extension
+  connector: stac_fastapi_stac
+  kind: http
+  request:
+    method: get
+    path: /api/stac/v1/collections/{{collection_id}}/queryables
+- key: conformance_classes_conformance_get
+  name: Conformance Classes
+  description: Endpoint.
+  folder: Microsoft Planetary Computer STAC API/STAC API v1.0.0
+  connector: stac_fastapi_stac
+  kind: http
+  request:
+    method: get
+    path: /api/stac/v1/conformance
+  records: /conformsTo
+- key: queryables_queryables_get
+  name: Queryables
+  description: Endpoint.
+  folder: Microsoft Planetary Computer STAC API/Filter Extension
+  connector: stac_fastapi_stac
+  kind: http
+  request:
+    method: get
+    path: /api/stac/v1/queryables
+- key: search_search_get
+  name: Search
+  description: Endpoint.
+  params:
+  - name: collections
+    type: text
+    optional: true
+    description: Array of collection Ids to search for items.
+  - name: ids
+    type: text
+    optional: true
+    description: Array of Item ids to return.
+  - name: bbox
+    type: text
+    optional: true
+    description: >-
+      Only return items intersecting this bounding box. Mutually exclusive with
+      **intersects**.
+  - name: intersects
+    type: text
+    optional: true
+    description: >-
+      Only return items intersecting this GeoJSON Geometry. Mutually exclusive with
+      **bbox**.
+  - name: datetime
+    type: text
+    optional: true
+  - name: limit
+    type: text
+    optional: true
+    description: >-
+      Limits the number of results that are included in each page of the response
+      (capped to 10_000).
+  - name: query
+    type: text
+    optional: true
+    description: Allows additional filtering based on the properties of Item objects
+  - name: sortby
+    type: text
+    optional: true
+    description: >-
+      An array of property names, prefixed by either '+' for ascending or '-' for
+      descending. If no prefix is provided, '+' is assumed.
+  - name: fields
+    type: text
+    optional: true
+    description: Include or exclude fields from items body.
+  - name: filter
+    type: text
+    optional: true
+    description: A CQL filter expression for filtering items.
+  - name: filter_crs
+    type: text
+    optional: true
+    description: >-
+      The coordinate reference system (CRS) used by spatial literals in the 'filter'
+      value. Default is `http://www.opengis.net/def/crs/OGC/1.3/CRS84`
+  - name: filter_lang
+    type: text
+    optional: true
+    description: The CQL filter encoding that the 'filter' value uses.
+  folder: Microsoft Planetary Computer STAC API/STAC API v1.0.0
+  connector: stac_fastapi_stac
+  kind: http
+  request:
+    method: get
+    path: /api/stac/v1/search
+    query:
+      bbox: "{{bbox}}"
+      collections: "{{collections}}"
+      datetime: "{{datetime}}"
+      fields: "{{fields}}"
+      filter: "{{filter}}"
+      filter-crs: "{{filter_crs}}"
+      filter-lang: "{{filter_lang}}"
+      ids: "{{ids}}"
+      intersects: "{{intersects}}"
+      limit: "{{limit}}"
+      query: "{{query}}"
+      sortby: "{{sortby}}"
+  records: /features
+- key: search_search_post
+  name: Search (search_search_post)
+  description: Endpoint.
+  params:
+  - name: request_data
+    type: json
+  folder: Microsoft Planetary Computer STAC API/STAC API v1.0.0
+  connector: stac_fastapi_stac
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/stac/v1/search
+    body:
+      request_data: "{{request_data}}"

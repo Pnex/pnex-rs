@@ -1,0 +1,281 @@
+key: covid19_api_com
+name: covid19-api.com
+version: "0.1.0"
+connectors:
+- name: covid19_api_com
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_latest_country_data_by_name
+  name: getLatestCountryDataByName
+  description: Get latest data for specific country. Country name and format are in parametars.
+  params:
+  - name: name
+    type: text
+    description: Name of the country
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: Format of the response
+  folder: COVID-19 data API/Country
+  connector: covid19_api_com
+  kind: http
+  request:
+    method: get
+    path: /country
+    query:
+      format: "{{format}}"
+      name: "{{name}}"
+- key: get_latest_all_countries
+  name: getLatestAllCountries
+  description: Get latest data from all countries.
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: Format of the response
+  folder: COVID-19 data API/Country
+  connector: covid19_api_com
+  kind: http
+  request:
+    method: get
+    path: /country/all
+    query:
+      format: "{{format}}"
+- key: get_latest_country_data_by_code
+  name: getLatestCountryDataByCode
+  description: >-
+    Get latest data for specific country. Country code and format are in
+    parametars. Country code is in ISO 3166-1 standard. It can be 2 chars (Alpha-2) or 3 chars
+    (Alpha-3) type.
+  params:
+  - name: code
+    type: text
+    description: Country code
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: Format of the response
+  folder: COVID-19 data API/Country
+  connector: covid19_api_com
+  kind: http
+  request:
+    method: get
+    path: /country/code
+    query:
+      code: "{{code}}"
+      format: "{{format}}"
+- key: get_list_of_countries
+  name: getListOfCountries
+  description: Get name name, alpha-2, alpha-3 code, latitude and longitude for every country.
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: Format of the response
+  folder: COVID-19 data API/Help
+  connector: covid19_api_com
+  kind: http
+  request:
+    method: get
+    path: /help/countries
+    query:
+      format: "{{format}}"
+- key: get_daily_report_all_countries
+  name: getDailyReportAllCountries
+  description: >-
+    Get daily report for all countries. Date is mandatory parametar. Date format is
+    by ISO 8601 standard, but you can provide different format with date-format
+    parameter.
+  params:
+  - name: date
+    type: text
+    description: Date of the report.
+  - name: date_format
+    type: choice
+    values:
+    - YYYY-MM-DD
+    - YYYY-DD-MM
+    - DD-MM-YYYY
+    - MM-DD-YYYY
+    optional: true
+    description: >-
+      Date format. If you dont want to use ISO 8601 standard (YYYY-MM-DD), you can
+      provide different format.
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: Format of the response
+  folder: COVID-19 data API/Country
+  connector: covid19_api_com
+  kind: http
+  request:
+    method: get
+    path: /report/country/all
+    query:
+      date: "{{date}}"
+      date-format: "{{date_format}}"
+      format: "{{format}}"
+- key: get_daily_report_by_country_code
+  name: getDailyReportByCountryCode
+  description: >-
+    Get daily report for specific country. Country code and date are mandatory in
+    parametars. Country code is in ISO 3166-1 standard. It can be 2 chars (Alpha-2) or
+    3 chars (Alpha-3) type. Date format is by ISO 8601 standard, but you can provide
+    different format with date-format parameter
+  params:
+  - name: code
+    type: text
+    description: >-
+      Country code. Country code is by ISO 3166-1 standard. It can be 2 chars
+      (Alpha-2) or 3 chars (Alpha-3) type.
+  - name: date
+    type: text
+    description: Date of the report.
+  - name: date_format
+    type: choice
+    values:
+    - YYYY-MM-DD
+    - YYYY-DD-MM
+    - DD-MM-YYYY
+    - MM-DD-YYYY
+    optional: true
+    description: >-
+      Date format. If you dont want to use ISO 8601 standard (YYYY-MM-DD), you can
+      provide different format.
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: Format of the response
+  folder: COVID-19 data API/Country
+  connector: covid19_api_com
+  kind: http
+  request:
+    method: get
+    path: /report/country/code
+    query:
+      code: "{{code}}"
+      date: "{{date}}"
+      date-format: "{{date_format}}"
+      format: "{{format}}"
+- key: get_daily_report_by_country_name
+  name: getDailyReportByCountryName
+  description: >-
+    Get daily report for specific country. Country name and date are mandatory in
+    parametars. Date format is by ISO 8601 standard, but you can provide different
+    format with date-format parameter
+  params:
+  - name: name
+    type: text
+    description: Country name.
+  - name: date
+    type: text
+    description: Date of the report.
+  - name: date_format
+    type: choice
+    values:
+    - YYYY-MM-DD
+    - YYYY-DD-MM
+    - DD-MM-YYYY
+    - MM-DD-YYYY
+    optional: true
+    description: >-
+      Date format. If you dont want to use ISO 8601 standard (YYYY-MM-DD), you can
+      provide different format.
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: Format of the response
+  folder: COVID-19 data API/Country
+  connector: covid19_api_com
+  kind: http
+  request:
+    method: get
+    path: /report/country/name
+    query:
+      date: "{{date}}"
+      date-format: "{{date_format}}"
+      format: "{{format}}"
+      name: "{{name}}"
+- key: get_daily_report_totals
+  name: getDailyReportTotals
+  description: Get daily report data for whole world.
+  params:
+  - name: date
+    type: text
+    optional: true
+    description: Date of the report. If you don't put this field all dates will be returned.
+  - name: date_format
+    type: choice
+    values:
+    - YYYY-MM-DD
+    - YYYY-DD-MM
+    - DD-MM-YYYY
+    - MM-DD-YYYY
+    optional: true
+    description: >-
+      Date format. If you dont want to use ISO 8601 standard (YYYY-MM-DD), you can
+      provide different format.
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: >-
+      Format of the response. If you don't put this field JSON will be response
+      format.
+  folder: COVID-19 data API/Totals
+  connector: covid19_api_com
+  kind: http
+  request:
+    method: get
+    path: /report/totals
+    query:
+      date: "{{date}}"
+      date-format: "{{date_format}}"
+      format: "{{format}}"
+- key: get_latest_totals
+  name: getLatestTotals
+  description: Get latest data for whole world.
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    optional: true
+    description: Format of the response
+  folder: COVID-19 data API/Totals
+  connector: covid19_api_com
+  kind: http
+  request:
+    method: get
+    path: /totals
+    query:
+      format: "{{format}}"

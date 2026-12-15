@@ -1,0 +1,64 @@
+key: wealthreader_com
+name: wealthreader.com
+version: "0.1.0"
+connectors:
+- name: wealthreader_com
+  kind: rest
+  host: virtserver.swaggerhub.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /Wealth-Reader/api/1.0.0
+    auth: none
+queries:
+- key: get_entities
+  name: Obtiene el listado de entidades soportadas
+  description: >-
+    Obtiene el listado de entidades soportadas y la información necesaria para
+    dibujar el formulario de login de la entidad.
+  folder: Wealth Reader API/entity-data
+  connector: wealthreader_com
+  kind: http
+  request:
+    method: get
+    path: /entities
+- key: post_entities
+  name: Obtiene los activos financieros y el detalle de su composición
+  description: >-
+    Obtiene los activos financieros y el detalle de su composición de carteras de
+    inversión compuestas por acciones o fondos, tarjetas de crédito, seguros y
+    préstamos. Incluye información de titularidad de cada uno de los activos así como
+    identificadores únicos que facilitan el tratamiento del dato. Es posible obtener datos
+    Mock. Consulte con el equipo técnico cómo hacerlo.
+  folder: Wealth Reader API/entity-data
+  connector: wealthreader_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /entities
+- key: get_error_codes
+  name: Listado de códigos de error
+  description: >-
+    Listado de códigos de error. Presta especial atención a que no todos los
+    códigos de error deben recibir el mismo tratamiento por parte de tu aplicación. Ante un
+    error de password incorrecto no debes reintentar la llamada con los mismos
+    parámetros, pero ante un error que te indique que la entidad está en mantenimiento sí
+    puedes reintentarlo. Pide una sesión técnica con nuestro equipo para resolver
+    cualquier duda sobre la gestión de errores.
+  params:
+  - name: lang
+    type: choice
+    values:
+    - es
+    - en
+    optional: true
+    description: Idioma de la respuesta
+  folder: Wealth Reader API/entity-data
+  connector: wealthreader_com
+  kind: http
+  request:
+    method: get
+    path: /error-codes
+    query:
+      lang: "{{lang}}"

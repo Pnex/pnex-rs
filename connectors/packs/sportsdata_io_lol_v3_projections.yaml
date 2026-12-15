@@ -1,0 +1,79 @@
+key: sportsdata_io_lol_v3_projections
+name: sportsdata.io:lol-v3-projections
+version: "0.1.0"
+connectors:
+- name: sportsdata_io_lol_v3_projections
+  kind: rest
+  host: azure-api.sportsdata.io
+  port: 80
+  tls: false
+  rest:
+    base_path: /v3/lol/projections
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: dfs_slates_by_date
+  name: Dfs Slates By Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - xml
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2017-02-27</code>, <code>2017-09-01</code>."
+  folder: LoL v3 Projections
+  connector: sportsdata_io_lol_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/DfsSlatesByDate/{{date}}
+- key: projected_player_game_stats_by_date
+  name: Projected Player Game Stats by Date
+  description: Projected Player Game Stats by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Example: <code>2019-01-20</code>"
+  folder: LoL v3 Projections
+  connector: sportsdata_io_lol_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerGameProjectionStatsByDate/{{date}}
+- key: projected_player_game_stats_by_player
+  name: Projected Player Game Stats by Player
+  description: Projected Player Game Stats by Date
+  params:
+  - name: format
+    type: choice
+    values:
+    - xml
+    - json
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Example: <code>2019-01-20</code>"
+  - name: playerid
+    type: text
+    description: Unique FantasyData Player ID. Example:<code>100001500</code>.
+  folder: LoL v3 Projections
+  connector: sportsdata_io_lol_v3_projections
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayerGameProjectionStatsByPlayer/{{date}}/{{playerid}}

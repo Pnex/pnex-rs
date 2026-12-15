@@ -1,0 +1,635 @@
+key: azure_com_maintenance_maintenance
+name: azure.com:maintenance-Maintenance
+version: "0.1.0"
+connectors:
+- name: azure_com_maintenance_maintenance
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: List available operations
+  description: >-
+    List the available operations supported by the Microsoft.Maintenance resource
+    provider
+  params:
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: MaintenanceManagementClient/Operations
+  connector: azure_com_maintenance_maintenance
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Maintenance/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: maintenance_configurations_list
+  name: Get Configuration records within a subscription
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: MaintenanceManagementClient/MaintenanceConfigurations
+  connector: azure_com_maintenance_maintenance
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Maintenance/maintenanceConfigurations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: maintenance_configurations_get
+  name: Get Configuration record
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Resource Group Name
+  - name: resource_name
+    type: text
+    description: Resource Identifier
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: MaintenanceManagementClient/MaintenanceConfigurations
+  connector: azure_com_maintenance_maintenance
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Maintenance/maintenanceConfigurations/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: maintenance_configurations_create_or_update
+  name: Create or Update configuration record
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Resource Group Name
+  - name: resource_name
+    type: text
+    description: Resource Identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: MaintenanceManagementClient/MaintenanceConfigurations
+  connector: azure_com_maintenance_maintenance
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Maintenance/maintenanceConfigurations/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: maintenance_configurations_update
+  name: Patch configuration record
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Resource Group Name
+  - name: resource_name
+    type: text
+    description: Resource Identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: MaintenanceManagementClient/MaintenanceConfigurations
+  connector: azure_com_maintenance_maintenance
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Maintenance/maintenanceConfigurations/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: maintenance_configurations_delete
+  name: Delete Configuration record
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Resource Group Name
+  - name: resource_name
+    type: text
+    description: Resource Identifier
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: MaintenanceManagementClient/MaintenanceConfigurations
+  connector: azure_com_maintenance_maintenance
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/Microsoft.Maintenance/maintenanceConfigurations/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: apply_updates_create_or_update_parent
+  name: Apply Updates to resource with parent
+  description: Apply maintenance updates to resource with parent
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Resource group name
+  - name: provider_name
+    type: text
+    description: Resource provider name
+  - name: resource_parent_type
+    type: text
+    description: Resource parent type
+  - name: resource_parent_name
+    type: text
+    description: Resource parent identifier
+  - name: resource_type
+    type: text
+    description: Resource type
+  - name: resource_name
+    type: text
+    description: Resource identifier
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: MaintenanceManagementClient/ApplyUpdates
+  connector: azure_com_maintenance_maintenance
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{provider_name}}/{{resource_parent_type}}/{{resource_parent_name}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.Maintenance/applyUpdates/default
+    query:
+      api-version: "{{api_version}}"
+- key: apply_updates_get_parent
+  name: Track Updates to resource with parent
+  description: Track maintenance updates to resource with parent
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Resource group name
+  - name: provider_name
+    type: text
+    description: Resource provider name
+  - name: resource_parent_type
+    type: text
+    description: Resource parent type
+  - name: resource_parent_name
+    type: text
+    description: Resource parent identifier
+  - name: resource_type
+    type: text
+    description: Resource type
+  - name: resource_name
+    type: text
+    description: Resource identifier
+  - name: apply_update_name
+    type: text
+    description: applyUpdate Id
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: MaintenanceManagementClient/ApplyUpdates
+  connector: azure_com_maintenance_maintenance
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{provider_name}}/{{resource_parent_type}}/{{resource_parent_name}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.Maintenance/applyUpdates/{{apply_update_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: configuration_assignments_list_parent
+  name: List configurationAssignments for resource
+  description: List configurationAssignments for resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Resource group name
+  - name: provider_name
+    type: text
+    description: Resource provider name
+  - name: resource_parent_type
+    type: text
+    description: Resource parent type
+  - name: resource_parent_name
+    type: text
+    description: Resource parent identifier
+  - name: resource_type
+    type: text
+    description: Resource type
+  - name: resource_name
+    type: text
+    description: Resource identifier
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: MaintenanceManagementClient/ConfigurationAssignments
+  connector: azure_com_maintenance_maintenance
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{provider_name}}/{{resource_parent_type}}/{{resource_parent_name}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.Maintenance/configurationAssignments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: configuration_assignments_create_or_update_parent
+  name: Create configuration assignment
+  description: Register configuration for resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Resource group name
+  - name: provider_name
+    type: text
+    description: Resource provider name
+  - name: resource_parent_type
+    type: text
+    description: Resource parent type
+  - name: resource_parent_name
+    type: text
+    description: Resource parent identifier
+  - name: resource_type
+    type: text
+    description: Resource type
+  - name: resource_name
+    type: text
+    description: Resource identifier
+  - name: configuration_assignment_name
+    type: text
+    description: Configuration assignment name
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: MaintenanceManagementClient/ConfigurationAssignments
+  connector: azure_com_maintenance_maintenance
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{provider_name}}/{{resource_parent_type}}/{{resource_parent_name}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.Maintenance/configurationAssignments/{{configuration_assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: configuration_assignments_delete_parent
+  name: Unregister configuration for resource
+  description: Unregister configuration for resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Resource group name
+  - name: provider_name
+    type: text
+    description: Resource provider name
+  - name: resource_parent_type
+    type: text
+    description: Resource parent type
+  - name: resource_parent_name
+    type: text
+    description: Resource parent identifier
+  - name: resource_type
+    type: text
+    description: Resource type
+  - name: resource_name
+    type: text
+    description: Resource identifier
+  - name: configuration_assignment_name
+    type: text
+    description: Unique configuration assignment name
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: MaintenanceManagementClient/ConfigurationAssignments
+  connector: azure_com_maintenance_maintenance
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{provider_name}}/{{resource_parent_type}}/{{resource_parent_name}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.Maintenance/configurationAssignments/{{configuration_assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: updates_list_parent
+  name: Get Updates to resource
+  description: Get updates to resources.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Resource group name
+  - name: provider_name
+    type: text
+    description: Resource provider name
+  - name: resource_parent_type
+    type: text
+    description: Resource parent type
+  - name: resource_parent_name
+    type: text
+    description: Resource parent identifier
+  - name: resource_type
+    type: text
+    description: Resource type
+  - name: resource_name
+    type: text
+    description: Resource identifier
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: MaintenanceManagementClient/Updates
+  connector: azure_com_maintenance_maintenance
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{provider_name}}/{{resource_parent_type}}/{{resource_parent_name}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.Maintenance/updates
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: apply_updates_create_or_update
+  name: Apply Updates to resource
+  description: Apply maintenance updates to resource
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Resource group name
+  - name: provider_name
+    type: text
+    description: Resource provider name
+  - name: resource_type
+    type: text
+    description: Resource type
+  - name: resource_name
+    type: text
+    description: Resource identifier
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: MaintenanceManagementClient/ApplyUpdates
+  connector: azure_com_maintenance_maintenance
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{provider_name}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.Maintenance/applyUpdates/default
+    query:
+      api-version: "{{api_version}}"
+- key: apply_updates_get
+  name: Track Updates to resource
+  description: Track maintenance updates to resource
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Resource group name
+  - name: provider_name
+    type: text
+    description: Resource provider name
+  - name: resource_type
+    type: text
+    description: Resource type
+  - name: resource_name
+    type: text
+    description: Resource identifier
+  - name: apply_update_name
+    type: text
+    description: applyUpdate Id
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: MaintenanceManagementClient/ApplyUpdates
+  connector: azure_com_maintenance_maintenance
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{provider_name}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.Maintenance/applyUpdates/{{apply_update_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: configuration_assignments_list
+  name: List configurationAssignments for resource (configuration_assignments_list)
+  description: List configurationAssignments for resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Resource group name
+  - name: provider_name
+    type: text
+    description: Resource provider name
+  - name: resource_type
+    type: text
+    description: Resource type
+  - name: resource_name
+    type: text
+    description: Resource identifier
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: MaintenanceManagementClient/ConfigurationAssignments
+  connector: azure_com_maintenance_maintenance
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{provider_name}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.Maintenance/configurationAssignments
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: configuration_assignments_create_or_update
+  name: Create configuration assignment (configuration_assignments_create_or_update)
+  description: Register configuration for resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Resource group name
+  - name: provider_name
+    type: text
+    description: Resource provider name
+  - name: resource_type
+    type: text
+    description: Resource type
+  - name: resource_name
+    type: text
+    description: Resource identifier
+  - name: configuration_assignment_name
+    type: text
+    description: Configuration assignment name
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, type."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: MaintenanceManagementClient/ConfigurationAssignments
+  connector: azure_com_maintenance_maintenance
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{provider_name}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.Maintenance/configurationAssignments/{{configuration_assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: configuration_assignments_delete
+  name: Unregister configuration for resource (configuration_assignments_delete)
+  description: Unregister configuration for resource.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Resource group name
+  - name: provider_name
+    type: text
+    description: Resource provider name
+  - name: resource_type
+    type: text
+    description: Resource type
+  - name: resource_name
+    type: text
+    description: Resource identifier
+  - name: configuration_assignment_name
+    type: text
+    description: Unique configuration assignment name
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: MaintenanceManagementClient/ConfigurationAssignments
+  connector: azure_com_maintenance_maintenance
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{provider_name}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.Maintenance/configurationAssignments/{{configuration_assignment_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: updates_list
+  name: Get Updates to resource (updates_list)
+  description: Get updates to resources.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Resource group name
+  - name: provider_name
+    type: text
+    description: Resource provider name
+  - name: resource_type
+    type: text
+    description: Resource type
+  - name: resource_name
+    type: text
+    description: Resource identifier
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: MaintenanceManagementClient/Updates
+  connector: azure_com_maintenance_maintenance
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourcegroups/{{resource_group_name}}/providers/{{provider_name}}/{{resource_type}}/{{resource_name}}/providers/Microsoft.Maintenance/updates
+    query:
+      api-version: "{{api_version}}"
+  records: /value

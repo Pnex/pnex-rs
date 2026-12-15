@@ -1,0 +1,584 @@
+key: instagram
+name: Instagram
+version: "0.1.0"
+connectors:
+- name: instagram
+  kind: rest
+  host: api.instagram.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1
+    auth: none
+queries:
+- key: get_geographies_geo_id_media_recent
+  name: Get recent media from a custom geo-id.
+  description: Get recent media from a geography subscription that you created.
+  params:
+  - name: geo_id
+    type: text
+    description: The geography ID.
+  - name: count
+    type: integer
+    optional: true
+    description: Max number of media to return.
+  - name: min_id
+    type: text
+    optional: true
+    description: Return media before this `min_id`.
+  folder: Instagram API/geographies
+  connector: instagram
+  kind: http
+  request:
+    method: get
+    path: /geographies/{{geo_id}}/media/recent
+    query:
+      count: "{{count}}"
+      min_id: "{{min_id}}"
+  records: /data
+- key: get_locations_search
+  name: Search for a location by geographic coordinate.
+  description: Search for a location by geographic coordinate.
+  params:
+  - name: distance
+    type: integer
+    optional: true
+    description: Default is 1000m (distance=1000), max distance is 5000.
+  - name: facebook_places_id
+    type: text
+    optional: true
+    description: >-
+      Returns a location mapped off of a Facebook places id. If used, a Foursquare id
+      and `lat`, `lng` are not required.
+  - name: foursquare_id
+    type: text
+    optional: true
+    description: >-
+      Returns a location mapped off of a foursquare v1 api location id. If used, you
+      are not required to use `lat` and `lng`. Note that this method is deprecated; you
+      should use the new foursquare IDs with V2 of their API.
+  - name: lat
+    type: number
+    optional: true
+    description: Latitude of the center search coordinate. If used, `lng` is required.
+  - name: lng
+    type: number
+    optional: true
+    description: Longitude of the center search coordinate. If used, `lat` is required.
+  - name: foursquare_v2_id
+    type: text
+    optional: true
+    description: >-
+      Returns a location mapped off of a foursquare v2 api location id. If used, you
+      are not required to use `lat` and `lng`.
+  folder: Instagram API/locations
+  connector: instagram
+  kind: http
+  request:
+    method: get
+    path: /locations/search
+    query:
+      distance: "{{distance}}"
+      facebook_places_id: "{{facebook_places_id}}"
+      foursquare_id: "{{foursquare_id}}"
+      foursquare_v2_id: "{{foursquare_v2_id}}"
+      lat: "{{lat}}"
+      lng: "{{lng}}"
+  records: /data
+- key: get_locations_location_id
+  name: Get information about a location.
+  description: Get information about a location.
+  params:
+  - name: location_id
+    type: text
+    description: The location ID.
+  folder: Instagram API/locations
+  connector: instagram
+  kind: http
+  request:
+    method: get
+    path: /locations/{{location_id}}
+- key: get_locations_location_id_media_recent
+  name: Get a list of recent media objects from a given location.
+  description: Get a list of recent media objects from a given location.
+  params:
+  - name: location_id
+    type: text
+    description: The location ID.
+  - name: min_timestamp
+    type: integer
+    optional: true
+    description: Return media after this UNIX timestamp.
+  - name: max_timestamp
+    type: integer
+    optional: true
+    description: Return media before this UNIX timestamp.
+  - name: min_id
+    type: text
+    optional: true
+    description: Return media before this `min_id`.
+  - name: max_id
+    type: text
+    optional: true
+    description: Return media after this `max_id`.
+  folder: Instagram API/locations
+  connector: instagram
+  kind: http
+  request:
+    method: get
+    path: /locations/{{location_id}}/media/recent
+    query:
+      max_id: "{{max_id}}"
+      max_timestamp: "{{max_timestamp}}"
+      min_id: "{{min_id}}"
+      min_timestamp: "{{min_timestamp}}"
+  records: /data
+- key: get_media_popular
+  name: Get a list of currently popular media.
+  description: >-
+    Get a list of what media is most popular at the moment. Can return mix of
+    `image` and `video` types.
+  folder: Instagram API/media
+  connector: instagram
+  kind: http
+  request:
+    method: get
+    path: /media/popular
+  records: /data
+- key: get_media_search
+  name: Search for media in a given area.
+  description: >-
+    Search for media in a given area. The default time span is set to 5 days. The
+    time span must not exceed 7 days. Defaults time stamps cover the last 5 days. Can
+    return mix of `image` and `video` types.
+  params:
+  - name: lat
+    type: number
+    description: Latitude of the center search coordinate. If used, `lng` is required.
+  - name: lng
+    type: number
+    description: Longitude of the center search coordinate. If used, `lat` is required.
+  - name: min_timestamp
+    type: integer
+    optional: true
+    description: A unix timestamp. All media returned will be taken later than this timestamp.
+  - name: max_timestamp
+    type: integer
+    optional: true
+    description: A unix timestamp. All media returned will be taken earlier than this timestamp.
+  - name: distance
+    type: integer
+    optional: true
+    description: Default is 1km (distance=1000), max distance is 5km.
+  folder: Instagram API/media
+  connector: instagram
+  kind: http
+  request:
+    method: get
+    path: /media/search
+    query:
+      distance: "{{distance}}"
+      lat: "{{lat}}"
+      lng: "{{lng}}"
+      max_timestamp: "{{max_timestamp}}"
+      min_timestamp: "{{min_timestamp}}"
+  records: /data
+- key: get_media_shortcode_shortcode
+  name: Get information about a media object.
+  description: This endpoint returns the same response as `GET /media/{media-id}`.
+  params:
+  - name: shortcode
+    type: text
+    description: The short code of the media resource.
+  folder: Instagram API/media
+  connector: instagram
+  kind: http
+  request:
+    method: get
+    path: /media/shortcode/{{shortcode}}
+- key: get_media_media_id
+  name: Get information about a media object. (get_media_media_id)
+  description: >-
+    Get information about a media object. The returned type key will allow you to
+    differentiate between image and video media.
+  params:
+  - name: media_id
+    type: text
+    description: The ID of the media resource.
+  folder: Instagram API/media
+  connector: instagram
+  kind: http
+  request:
+    method: get
+    path: /media/{{media_id}}
+- key: get_media_media_id_comments
+  name: Get a list of recent comments on a media object.
+  description: Get a list of recent comments on a media object.
+  params:
+  - name: media_id
+    type: text
+    description: The ID of the media resource.
+  folder: Instagram API/comments
+  connector: instagram
+  kind: http
+  request:
+    method: get
+    path: /media/{{media_id}}/comments
+  records: /data
+- key: post_media_media_id_comments
+  name: Create a comment on a media object.
+  description: "Create a comment on a media object with the following rules:"
+  params:
+  - name: media_id
+    type: text
+    description: The ID of the media resource.
+  - name: text
+    type: text
+    description: Text to post as a comment on the media object as specified in `media-id`.
+  folder: Instagram API/comments
+  connector: instagram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /media/{{media_id}}/comments
+    query:
+      text: "{{text}}"
+- key: delete_media_media_id_comments_comment_id
+  name: Remove a comment.
+  description: >-
+    Remove a comment either on the authenticated user's media object or authored by
+    the authenticated user.
+  params:
+  - name: media_id
+    type: text
+    description: The ID of the media resource.
+  - name: comment_id
+    type: text
+    description: The ID of the comment entry.
+  folder: Instagram API/comments
+  connector: instagram
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /media/{{media_id}}/comments/{{comment_id}}
+- key: get_media_media_id_likes
+  name: Get a list of users who have liked this media.
+  description: Get a list of users who have liked this media.
+  params:
+  - name: media_id
+    type: text
+    description: The ID of the media resource.
+  folder: Instagram API/likes
+  connector: instagram
+  kind: http
+  request:
+    method: get
+    path: /media/{{media_id}}/likes
+  records: /data
+- key: post_media_media_id_likes
+  name: Set a like on this media by the current user.
+  description: Set a like on this media by the currently authenticated user.
+  params:
+  - name: media_id
+    type: text
+    description: The ID of the media resource.
+  folder: Instagram API/likes
+  connector: instagram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /media/{{media_id}}/likes
+- key: delete_media_media_id_likes
+  name: Remove a like on this media by the current user.
+  description: Remove a like on this media by the currently authenticated user.
+  params:
+  - name: media_id
+    type: text
+    description: The ID of the media resource.
+  folder: Instagram API/likes
+  connector: instagram
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /media/{{media_id}}/likes
+- key: get_tags_search
+  name: Search for tags by name.
+  description: Search for tags by name.
+  params:
+  - name: q
+    type: text
+    description: A valid tag name without a leading \#. (eg. snowy, nofilter)
+  folder: Instagram API/tags
+  connector: instagram
+  kind: http
+  request:
+    method: get
+    path: /tags/search
+    query:
+      q: "{{q}}"
+  records: /data
+- key: get_tags_tag_name
+  name: Get information about a tag object.
+  description: Get information about a tag object.
+  params:
+  - name: tag_name
+    type: text
+    description: The tag name.
+  folder: Instagram API/tags
+  connector: instagram
+  kind: http
+  request:
+    method: get
+    path: /tags/{{tag_name}}
+- key: get_tags_tag_name_media_recent
+  name: Get a list of recently tagged media.
+  description: >-
+    Get a list of recently tagged media. Use the `max_tag_id` and `min_tag_id`
+    parameters in the pagination response to paginate through these objects.
+  params:
+  - name: tag_name
+    type: text
+    description: The tag name.
+  - name: count
+    type: integer
+    optional: true
+    description: Count of tagged media to return.
+  - name: min_tag_id
+    type: text
+    optional: true
+    description: Return media before this `min_tag_id`.
+  - name: max_tag_id
+    type: text
+    optional: true
+    description: Return media after this `max_tag_id`.
+  folder: Instagram API/tags
+  connector: instagram
+  kind: http
+  request:
+    method: get
+    path: /tags/{{tag_name}}/media/recent
+    query:
+      count: "{{count}}"
+      max_tag_id: "{{max_tag_id}}"
+      min_tag_id: "{{min_tag_id}}"
+  records: /data
+- key: get_users_search
+  name: Search for a user by name.
+  description: Search for a user by name.
+  params:
+  - name: q
+    type: text
+    description: A query string.
+  - name: count
+    type: integer
+    optional: true
+    description: Number of users to return.
+  folder: Instagram API/users
+  connector: instagram
+  kind: http
+  request:
+    method: get
+    path: /users/search
+    query:
+      count: "{{count}}"
+      q: "{{q}}"
+  records: /data
+- key: get_users_self_feed
+  name: See the authenticated user's feed.
+  description: See the authenticated user's feed.
+  params:
+  - name: count
+    type: integer
+    optional: true
+    description: Count of media to return.
+  - name: min_id
+    type: text
+    optional: true
+    description: Return media later than this `min_id`.
+  - name: max_id
+    type: text
+    optional: true
+    description: Return media earlier than this `max_id`.
+  folder: Instagram API/users
+  connector: instagram
+  kind: http
+  request:
+    method: get
+    path: /users/self/feed
+    query:
+      count: "{{count}}"
+      max_id: "{{max_id}}"
+      min_id: "{{min_id}}"
+  records: /data
+- key: get_users_self_media_liked
+  name: See the list of media liked by the authenticated user.
+  description: >-
+    See the list of media liked by the authenticated user. Private media is
+    returned as long as the authenticated user has permission to view that media. Liked
+    media lists are only available for the currently authenticated user.
+  params:
+  - name: count
+    type: integer
+    optional: true
+    description: Count of media to return.
+  - name: max_like_id
+    type: text
+    optional: true
+    description: Return media liked before this id.
+  folder: Instagram API/users
+  connector: instagram
+  kind: http
+  request:
+    method: get
+    path: /users/self/media/liked
+    query:
+      count: "{{count}}"
+      max_like_id: "{{max_like_id}}"
+  records: /data
+- key: get_users_self_requested_by
+  name: List the users who have requested this user's permission to follow.
+  description: List the users who have requested this user's permission to follow.
+  folder: Instagram API/relationships
+  connector: instagram
+  kind: http
+  request:
+    method: get
+    path: /users/self/requested-by
+  records: /data
+- key: get_users_user_id
+  name: Get basic information about a user.
+  description: >-
+    Get basic information about a user. To get information about the owner of the
+    access token, you can use **self** instead of the `user-id`.
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      The ID of a user to get information about, or **self** to retrieve information
+      about authenticated user.
+  folder: Instagram API/users
+  connector: instagram
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}
+- key: get_users_user_id_followed_by
+  name: Get the list of users this user is followed by.
+  description: >-
+    Get the list of users this user is followed by. To get users followed by the
+    owner of the access token, you can use **self** instead of the `user-id`.
+  params:
+  - name: user_id
+    type: text
+    description: The ID of a user, or **self** to retrieve information about authenticated user.
+  folder: Instagram API/relationships
+  connector: instagram
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/followed-by
+  records: /data
+- key: get_users_user_id_follows
+  name: Get the list of users this user follows.
+  description: >-
+    Get the list of users this user follows. To get follows of the owner of the
+    access token, you can use **self** instead of the `user-id`.
+  params:
+  - name: user_id
+    type: text
+    description: The ID of a user, or **self** to retrieve information about authenticated user.
+  folder: Instagram API/relationships
+  connector: instagram
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/follows
+  records: /data
+- key: get_users_user_id_media_recent
+  name: Get the most recent media published by a user.
+  description: >-
+    Get the most recent media published by a user. To get the most recent media
+    published by the owner of the access token, you can use **self** instead of the
+    `user-id`.
+  params:
+  - name: user_id
+    type: text
+    description: >-
+      The ID of a user to get recent media of, or **self** to retrieve media of
+      authenticated user.
+  - name: count
+    type: integer
+    optional: true
+    description: Count of media to return.
+  - name: max_timestamp
+    type: integer
+    optional: true
+    description: Return media before this UNIX timestamp.
+  - name: min_timestamp
+    type: integer
+    optional: true
+    description: Return media after this UNIX timestamp.
+  - name: min_id
+    type: text
+    optional: true
+    description: Return media later than this `min_id`.
+  - name: max_id
+    type: text
+    optional: true
+    description: Return media earlier than this `max_id`.
+  folder: Instagram API/users
+  connector: instagram
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/media/recent
+    query:
+      count: "{{count}}"
+      max_id: "{{max_id}}"
+      max_timestamp: "{{max_timestamp}}"
+      min_id: "{{min_id}}"
+      min_timestamp: "{{min_timestamp}}"
+  records: /data
+- key: get_users_user_id_relationship
+  name: Get information about a relationship to another user.
+  description: Get information about a relationship to another user.
+  params:
+  - name: user_id
+    type: text
+    description: The ID of a user to get information about.
+  folder: Instagram API/relationships
+  connector: instagram
+  kind: http
+  request:
+    method: get
+    path: /users/{{user_id}}/relationship
+- key: post_users_user_id_relationship
+  name: Modify the relationship between the current user and the target user.
+  description: Modify the relationship between the current user and the target user.
+  params:
+  - name: user_id
+    type: text
+    description: The ID of the target user.
+  - name: action
+    type: choice
+    values:
+    - follow
+    - unfollow
+    - block
+    - unblock
+    - approve
+    - ignore
+    description: Type of action to apply for relationship with the user.
+  folder: Instagram API/relationships
+  connector: instagram
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/{{user_id}}/relationship
+    query:
+      action: "{{action}}"

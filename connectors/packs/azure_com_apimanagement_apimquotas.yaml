@@ -1,0 +1,174 @@
+key: azure_com_apimanagement_apimquotas
+name: azure.com:apimanagement-apimquotas
+version: "0.1.0"
+connectors:
+- name: azure_com_apimanagement_apimquotas
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: quota_by_counter_keys_list_by_service
+  name: QuotaByCounterKeys_ListByService
+  description: >-
+    Lists a collection of current quota counter periods associated with the
+    counter-key configured in the policy on the specified service instance. The api does not
+    support paging yet.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: quota_counter_key
+    type: text
+    description: >-
+      Quota counter key identifier.This is the result of expression defined in
+      counter-key attribute of the quota-by-key policy.For Example, if you specify
+      counter-key="boo" in the policy, then it’s accessible by "boo" counter key. But if it’s
+      defined as counter-key="@("b"+"a")" then it will be accessibl…
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/QuotaByCounterKeys
+  connector: azure_com_apimanagement_apimquotas
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/quotas/{{quota_counter_key}}
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: quota_by_counter_keys_update
+  name: QuotaByCounterKeys_Update
+  description: >-
+    Updates all the quota counter values specified with the existing quota counter
+    key to a value in the specified service instance. This should be used for reset
+    of the quota counter values.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: quota_counter_key
+    type: text
+    description: >-
+      Quota counter key identifier.This is the result of expression defined in
+      counter-key attribute of the quota-by-key policy.For Example, if you specify
+      counter-key="boo" in the policy, then it’s accessible by "boo" counter key. But if it’s
+      defined as counter-key="@("b"+"a")" then it will be accessibl…
+  - name: body
+    type: json
+    description: "JSON body. Optional: callsCount, kbTransferred."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/QuotaByCounterKeys
+  connector: azure_com_apimanagement_apimquotas
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/quotas/{{quota_counter_key}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: quota_by_period_keys_get
+  name: QuotaByPeriodKeys_Get
+  description: >-
+    Gets the value of the quota counter associated with the counter-key in the
+    policy for the specific period in service instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: quota_counter_key
+    type: text
+    description: >-
+      Quota counter key identifier.This is the result of expression defined in
+      counter-key attribute of the quota-by-key policy.For Example, if you specify
+      counter-key="boo" in the policy, then it’s accessible by "boo" counter key. But if it’s
+      defined as counter-key="@("b"+"a")" then it will be accessibl…
+  - name: quota_period_key
+    type: text
+    description: Quota period key identifier.
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/QuotaByPeriodKeys
+  connector: azure_com_apimanagement_apimquotas
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/quotas/{{quota_counter_key}}/periods/{{quota_period_key}}
+    query:
+      api-version: "{{api_version}}"
+- key: quota_by_period_keys_update
+  name: QuotaByPeriodKeys_Update
+  description: Updates an existing quota counter value in the specified service instance.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials which uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: service_name
+    type: text
+    description: The name of the API Management service.
+  - name: quota_counter_key
+    type: text
+    description: >-
+      Quota counter key identifier.This is the result of expression defined in
+      counter-key attribute of the quota-by-key policy.For Example, if you specify
+      counter-key="boo" in the policy, then it’s accessible by "boo" counter key. But if it’s
+      defined as counter-key="@("b"+"a")" then it will be accessibl…
+  - name: quota_period_key
+    type: text
+    description: Quota period key identifier.
+  - name: body
+    type: json
+    description: "JSON body. Optional: callsCount, kbTransferred."
+  - name: api_version
+    type: text
+    description: Version of the API to be used with the client request.
+  folder: ApiManagementClient/QuotaByPeriodKeys
+  connector: azure_com_apimanagement_apimquotas
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ApiManagement/service/{{service_name}}/quotas/{{quota_counter_key}}/periods/{{quota_period_key}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"

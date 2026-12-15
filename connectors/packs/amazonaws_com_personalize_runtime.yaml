@@ -1,0 +1,55 @@
+key: amazonaws_com_personalize_runtime
+name: amazonaws.com:personalize-runtime
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_personalize_runtime
+  kind: rest
+  host: personalize-runtime.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: get_personalized_ranking
+  name: GetPersonalizedRanking
+  description: >-
+    <p>Re-ranks a list of recommended items for the given user. The first item in
+    the list is deemed the most likely item to be of interest to the user.</p> <note>
+    <p>The solution backing the campaign must have been created using a recipe of
+    type PERSONALIZED_RANKING.</p> </note>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: campaignArn, inputList, userId. Optional: context, filterArn, filterValues."
+  folder: Amazon Personalize Runtime
+  connector: amazonaws_com_personalize_runtime
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /personalize-ranking
+    body: "{{body}}"
+- key: get_recommendations
+  name: GetRecommendations
+  description: >-
+    <p>Returns a list of recommended items. For campaigns, the campaign's Amazon
+    Resource Name (ARN) is required and the required user and item input depends on the
+    recipe type used to create the solution backing the campaign as follows:</p>
+    <ul> <li> <p>USER_PERSONALIZATION - <code>userId</code> required,
+    <code>itemId</code> not used</p> </li> <li> <p>RELATED_ITEMS - <code>itemId</code> required,
+    <code>userId</code> not used</p> </li> </ul> <note> <p>Campaigns that are backed by a
+    solution created…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: campaignArn, context, filterArn, filterValues, itemId, numResults, promotions, recommenderArn, userId."
+  folder: Amazon Personalize Runtime
+  connector: amazonaws_com_personalize_runtime
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /recommendations
+    body: "{{body}}"

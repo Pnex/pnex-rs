@@ -1,0 +1,612 @@
+key: azure_com_web_appservicecertificateorders
+name: azure.com:web-AppServiceCertificateOrders
+version: "0.1.0"
+connectors:
+- name: azure_com_web_appservicecertificateorders
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: app_service_certificate_orders_list
+  name: List all certificate orders in a subscription.
+  description: List all certificate orders in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceCertificateOrders API Client/AppServiceCertificateOrders
+  connector: azure_com_web_appservicecertificateorders
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.CertificateRegistration/certificateOrders
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_certificate_orders_validate_purchase_information
+  name: Validate information for a certificate order.
+  description: Validate information for a certificate order.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, kind, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceCertificateOrders API Client/AppServiceCertificateOrders
+  connector: azure_com_web_appservicecertificateorders
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.CertificateRegistration/validateCertificateRegistrationInformation
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: app_service_certificate_orders_list_by_resource_group
+  name: Get certificate orders in a resource group.
+  description: Get certificate orders in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceCertificateOrders API Client/AppServiceCertificateOrders
+  connector: azure_com_web_appservicecertificateorders
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CertificateRegistration/certificateOrders
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_certificate_orders_get
+  name: Get a certificate order.
+  description: Get a certificate order.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: certificate_order_name
+    type: text
+    description: Name of the certificate order..
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceCertificateOrders API Client/AppServiceCertificateOrders
+  connector: azure_com_web_appservicecertificateorders
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CertificateRegistration/certificateOrders/{{certificate_order_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_certificate_orders_create_or_update
+  name: Create or update a certificate purchase order.
+  description: Create or update a certificate purchase order.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: certificate_order_name
+    type: text
+    description: Name of the certificate order.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, kind, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceCertificateOrders API Client/AppServiceCertificateOrders
+  connector: azure_com_web_appservicecertificateorders
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CertificateRegistration/certificateOrders/{{certificate_order_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: app_service_certificate_orders_update
+  name: >-
+    Create or update a certificate purchase order.
+    (app_service_certificate_orders_update)
+  description: Create or update a certificate purchase order.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: certificate_order_name
+    type: text
+    description: Name of the certificate order.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, name, properties, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceCertificateOrders API Client/AppServiceCertificateOrders
+  connector: azure_com_web_appservicecertificateorders
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CertificateRegistration/certificateOrders/{{certificate_order_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: app_service_certificate_orders_delete
+  name: Delete an existing certificate order.
+  description: Delete an existing certificate order.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: certificate_order_name
+    type: text
+    description: Name of the certificate order.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceCertificateOrders API Client/AppServiceCertificateOrders
+  connector: azure_com_web_appservicecertificateorders
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CertificateRegistration/certificateOrders/{{certificate_order_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_certificate_orders_list_certificates
+  name: List all certificates associated with a certificate order.
+  description: List all certificates associated with a certificate order.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: certificate_order_name
+    type: text
+    description: Name of the certificate order.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceCertificateOrders API Client/AppServiceCertificateOrders
+  connector: azure_com_web_appservicecertificateorders
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CertificateRegistration/certificateOrders/{{certificate_order_name}}/certificates
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: app_service_certificate_orders_get_certificate
+  name: Get the certificate associated with a certificate order.
+  description: Get the certificate associated with a certificate order.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: certificate_order_name
+    type: text
+    description: Name of the certificate order.
+  - name: name
+    type: text
+    description: Name of the certificate.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceCertificateOrders API Client/AppServiceCertificateOrders
+  connector: azure_com_web_appservicecertificateorders
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CertificateRegistration/certificateOrders/{{certificate_order_name}}/certificates/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_certificate_orders_create_or_update_certificate
+  name: Creates or updates a certificate and associates with key vault secret.
+  description: Creates or updates a certificate and associates with key vault secret.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: certificate_order_name
+    type: text
+    description: Name of the certificate order.
+  - name: name
+    type: text
+    description: Name of the certificate.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, kind, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceCertificateOrders API Client/AppServiceCertificateOrders
+  connector: azure_com_web_appservicecertificateorders
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CertificateRegistration/certificateOrders/{{certificate_order_name}}/certificates/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: app_service_certificate_orders_update_certificate
+  name: >-
+    Creates or updates a certificate and associates with key vault secret.
+    (app_service_certificate_orders_update_certificate)
+  description: Creates or updates a certificate and associates with key vault secret.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: certificate_order_name
+    type: text
+    description: Name of the certificate order.
+  - name: name
+    type: text
+    description: Name of the certificate.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, name, properties, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceCertificateOrders API Client/AppServiceCertificateOrders
+  connector: azure_com_web_appservicecertificateorders
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CertificateRegistration/certificateOrders/{{certificate_order_name}}/certificates/{{name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: app_service_certificate_orders_delete_certificate
+  name: Delete the certificate associated with a certificate order.
+  description: Delete the certificate associated with a certificate order.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: certificate_order_name
+    type: text
+    description: Name of the certificate order.
+  - name: name
+    type: text
+    description: Name of the certificate.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceCertificateOrders API Client/AppServiceCertificateOrders
+  connector: azure_com_web_appservicecertificateorders
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CertificateRegistration/certificateOrders/{{certificate_order_name}}/certificates/{{name}}
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_certificate_orders_reissue
+  name: Reissue an existing certificate order.
+  description: Reissue an existing certificate order.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: certificate_order_name
+    type: text
+    description: Name of the certificate order.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, name, properties, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceCertificateOrders API Client/AppServiceCertificateOrders
+  connector: azure_com_web_appservicecertificateorders
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CertificateRegistration/certificateOrders/{{certificate_order_name}}/reissue
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: app_service_certificate_orders_renew
+  name: Renew an existing certificate order.
+  description: Renew an existing certificate order.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: certificate_order_name
+    type: text
+    description: Name of the certificate order.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, kind, name, properties, type."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceCertificateOrders API Client/AppServiceCertificateOrders
+  connector: azure_com_web_appservicecertificateorders
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CertificateRegistration/certificateOrders/{{certificate_order_name}}/renew
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: app_service_certificate_orders_resend_email
+  name: Resend certificate email.
+  description: Resend certificate email.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: certificate_order_name
+    type: text
+    description: Name of the certificate order.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceCertificateOrders API Client/AppServiceCertificateOrders
+  connector: azure_com_web_appservicecertificateorders
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CertificateRegistration/certificateOrders/{{certificate_order_name}}/resendEmail
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_certificate_orders_resend_request_emails
+  name: Verify domain ownership for this certificate order.
+  description: Verify domain ownership for this certificate order.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: certificate_order_name
+    type: text
+    description: Name of the certificate order.
+  - name: body
+    type: json
+    description: "JSON body. Optional: name."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceCertificateOrders API Client/AppServiceCertificateOrders
+  connector: azure_com_web_appservicecertificateorders
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CertificateRegistration/certificateOrders/{{certificate_order_name}}/resendRequestEmails
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: app_service_certificate_orders_retrieve_site_seal
+  name: >-
+    Verify domain ownership for this certificate order.
+    (app_service_certificate_orders_retrieve_site_seal)
+  description: Verify domain ownership for this certificate order.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: certificate_order_name
+    type: text
+    description: Name of the certificate order.
+  - name: body
+    type: json
+    description: "JSON body. Optional: lightTheme, locale."
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceCertificateOrders API Client/AppServiceCertificateOrders
+  connector: azure_com_web_appservicecertificateorders
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CertificateRegistration/certificateOrders/{{certificate_order_name}}/retrieveSiteSeal
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: app_service_certificate_orders_verify_domain_ownership
+  name: >-
+    Verify domain ownership for this certificate order.
+    (app_service_certificate_orders_verify_domain_ownership)
+  description: Verify domain ownership for this certificate order.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: certificate_order_name
+    type: text
+    description: Name of the certificate order.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceCertificateOrders API Client/AppServiceCertificateOrders
+  connector: azure_com_web_appservicecertificateorders
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CertificateRegistration/certificateOrders/{{certificate_order_name}}/verifyDomainOwnership
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_certificate_orders_retrieve_certificate_actions
+  name: Retrieve the list of certificate actions.
+  description: Retrieve the list of certificate actions.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the certificate order.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceCertificateOrders API Client/AppServiceCertificateOrders
+  connector: azure_com_web_appservicecertificateorders
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CertificateRegistration/certificateOrders/{{name}}/retrieveCertificateActions
+    query:
+      api-version: "{{api_version}}"
+- key: app_service_certificate_orders_retrieve_certificate_email_histor
+  name: Retrieve email history.
+  description: Retrieve email history.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Your Azure subscription ID. This is a GUID-formatted string (e.g.
+      00000000-0000-0000-0000-000000000000).
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group to which the resource belongs.
+  - name: name
+    type: text
+    description: Name of the certificate order.
+  - name: api_version
+    type: text
+    description: API Version
+  folder: AppServiceCertificateOrders API Client/AppServiceCertificateOrders
+  connector: azure_com_web_appservicecertificateorders
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.CertificateRegistration/certificateOrders/{{name}}/retrieveEmailHistory
+    query:
+      api-version: "{{api_version}}"

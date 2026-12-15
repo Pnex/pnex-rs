@@ -1,0 +1,303 @@
+key: amazonaws_com_appintegrations
+name: amazonaws.com:appintegrations
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_appintegrations
+  kind: rest
+  host: app-integrations.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: list_data_integrations
+  name: ListDataIntegrations
+  description: >-
+    <p>Returns a paginated list of DataIntegrations in the account.</p> <note>
+    <p>You cannot create a DataIntegration association for a DataIntegration that has
+    been previously associated. Use a different DataIntegration, or recreate the
+    DataIntegration using the <a
+    href="https://docs.aws.amazon.com/appintegrations/latest/APIReference/API_CreateDataIntegration.html">CreateDataIntegration</a> API.</p>
+    </note>
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return per page.
+  folder: Amazon AppIntegrations Service
+  connector: amazonaws_com_appintegrations
+  kind: http
+  request:
+    method: get
+    path: /dataIntegrations
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_data_integration
+  name: CreateDataIntegration
+  description: >-
+    <p>Creates and persists a DataIntegration resource.</p> <note> <p>You cannot
+    create a DataIntegration association for a DataIntegration that has been previously
+    associated. Use a different DataIntegration, or recreate the DataIntegration
+    using the <code>CreateDataIntegration</code> API.</p> </note>
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: KmsKey, Name, ScheduleConfig, SourceURI. Optional: ClientToken, Description, FileConfiguration, ObjectConfiguration, Tags."
+  folder: Amazon AppIntegrations Service
+  connector: amazonaws_com_appintegrations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dataIntegrations
+    body: "{{body}}"
+- key: get_data_integration
+  name: GetDataIntegration
+  description: >-
+    <p>Returns information about the DataIntegration.</p> <note> <p>You cannot
+    create a DataIntegration association for a DataIntegration that has been previously
+    associated. Use a different DataIntegration, or recreate the DataIntegration using
+    the <a
+    href="https://docs.aws.amazon.com/appintegrations/latest/APIReference/API_CreateDataIntegration.html">CreateDataIntegration</a> API.</p> </note>
+  params:
+  - name: identifier
+    type: text
+    description: A unique identifier.
+  folder: Amazon AppIntegrations Service
+  connector: amazonaws_com_appintegrations
+  kind: http
+  request:
+    method: get
+    path: /dataIntegrations/{{identifier}}
+- key: update_data_integration
+  name: UpdateDataIntegration
+  description: >-
+    <p>Updates the description of a DataIntegration.</p> <note> <p>You cannot
+    create a DataIntegration association for a DataIntegration that has been previously
+    associated. Use a different DataIntegration, or recreate the DataIntegration using
+    the <a
+    href="https://docs.aws.amazon.com/appintegrations/latest/APIReference/API_CreateDataIntegration.html">CreateDataIntegration</a> API.</p> </note>
+  params:
+  - name: identifier
+    type: text
+    description: A unique identifier for the DataIntegration.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description, Name."
+  folder: Amazon AppIntegrations Service
+  connector: amazonaws_com_appintegrations
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /dataIntegrations/{{identifier}}
+    body: "{{body}}"
+- key: delete_data_integration
+  name: DeleteDataIntegration
+  description: >-
+    <p>Deletes the DataIntegration. Only DataIntegrations that don't have any
+    DataIntegrationAssociations can be deleted. Deleting a DataIntegration also deletes
+    the underlying Amazon AppFlow flow and service linked role. </p> <note> <p>You
+    cannot create a DataIntegration association for a DataIntegration that has been
+    previously associated. Use a different DataIntegration, or recreate the
+    DataIntegration using the <a
+    href="https://docs.aws.amazon.com/appintegrations/latest/APIReference/API_CreateD…
+  params:
+  - name: identifier
+    type: text
+    description: A unique identifier for the DataIntegration.
+  folder: Amazon AppIntegrations Service
+  connector: amazonaws_com_appintegrations
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /dataIntegrations/{{identifier}}
+- key: list_data_integration_associations
+  name: ListDataIntegrationAssociations
+  description: >-
+    <p>Returns a paginated list of DataIntegration associations in the account.</p>
+    <note> <p>You cannot create a DataIntegration association for a DataIntegration
+    that has been previously associated. Use a different DataIntegration, or recreate
+    the DataIntegration using the <a
+    href="https://docs.aws.amazon.com/appintegrations/latest/APIReference/API_CreateDataIntegration.html">CreateDataIntegration</a>
+    API.</p> </note>
+  params:
+  - name: identifier
+    type: text
+    description: A unique identifier for the DataIntegration.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return per page.
+  folder: Amazon AppIntegrations Service
+  connector: amazonaws_com_appintegrations
+  kind: http
+  request:
+    method: get
+    path: /dataIntegrations/{{identifier}}/associations
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: list_event_integrations
+  name: ListEventIntegrations
+  description: Returns a paginated list of event integrations in the account.
+  params:
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return per page.
+  folder: Amazon AppIntegrations Service
+  connector: amazonaws_com_appintegrations
+  kind: http
+  request:
+    method: get
+    path: /eventIntegrations
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: create_event_integration
+  name: CreateEventIntegration
+  description: >-
+    Creates an EventIntegration, given a specified name, description, and a
+    reference to an Amazon EventBridge bus in your account and a partner event source that
+    pushes events to that bus. No objects are created in the your account, only
+    metadata that is persisted on the EventIntegration control plane.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: EventBridgeBus, EventFilter, Name. Optional: ClientToken, Description, Tags."
+  folder: Amazon AppIntegrations Service
+  connector: amazonaws_com_appintegrations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /eventIntegrations
+    body: "{{body}}"
+- key: get_event_integration
+  name: GetEventIntegration
+  description: Returns information about the event integration.
+  params:
+  - name: name
+    type: text
+    description: The name of the event integration.
+  folder: Amazon AppIntegrations Service
+  connector: amazonaws_com_appintegrations
+  kind: http
+  request:
+    method: get
+    path: /eventIntegrations/{{name}}
+- key: update_event_integration
+  name: UpdateEventIntegration
+  description: Updates the description of an event integration.
+  params:
+  - name: name
+    type: text
+    description: The name of the event integration.
+  - name: body
+    type: json
+    description: "JSON body. Optional: Description."
+  folder: Amazon AppIntegrations Service
+  connector: amazonaws_com_appintegrations
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /eventIntegrations/{{name}}
+    body: "{{body}}"
+- key: delete_event_integration
+  name: DeleteEventIntegration
+  description: >-
+    Deletes the specified existing event integration. If the event integration is
+    associated with clients, the request is rejected.
+  params:
+  - name: name
+    type: text
+    description: The name of the event integration.
+  folder: Amazon AppIntegrations Service
+  connector: amazonaws_com_appintegrations
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /eventIntegrations/{{name}}
+- key: list_event_integration_associations
+  name: ListEventIntegrationAssociations
+  description: Returns a paginated list of event integration associations in the account.
+  params:
+  - name: name
+    type: text
+    description: The name of the event integration.
+  - name: next_token
+    type: text
+    optional: true
+    description: >-
+      The token for the next set of results. Use the value returned in the previous
+      response in the next request to retrieve the next set of results.
+  - name: max_results
+    type: integer
+    optional: true
+    description: The maximum number of results to return per page.
+  folder: Amazon AppIntegrations Service
+  connector: amazonaws_com_appintegrations
+  kind: http
+  request:
+    method: get
+    path: /eventIntegrations/{{name}}/associations
+    query:
+      maxResults: "{{max_results}}"
+      nextToken: "{{next_token}}"
+- key: list_tags_for_resource
+  name: ListTagsForResource
+  description: Lists the tags for the specified resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource.
+  folder: Amazon AppIntegrations Service
+  connector: amazonaws_com_appintegrations
+  kind: http
+  request:
+    method: get
+    path: /tags/{{resource_arn}}
+- key: tag_resource
+  name: TagResource
+  description: Adds the specified tags to the specified resource.
+  params:
+  - name: resource_arn
+    type: text
+    description: The Amazon Resource Name (ARN) of the resource.
+  - name: tags
+    type: json
+    description: "The tags used to organize, track, or control access for this resource. For example, { \"tags\": {\"key1\":\"value1\", \"key2\":\"value2\"} }."
+  folder: Amazon AppIntegrations Service
+  connector: amazonaws_com_appintegrations
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tags/{{resource_arn}}
+    body:
+      tags: "{{tags}}"

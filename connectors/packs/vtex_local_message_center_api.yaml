@@ -1,0 +1,28 @@
+key: vtex_local_message_center_api
+name: vtex.local:Message-Center-API
+version: "0.1.0"
+connectors:
+- name: vtex_local_message_center_api
+  kind: rest
+  host: vtex.local
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: X-VTEX-API-AppKey
+queries:
+- key: create_dkim
+  name: Generate DKIM keys
+  description: Create DKIM keys for sender that was setup in VTEX mail servers
+  params:
+  - name: email_provider
+    type: text
+    description: E-mail address for sender that was setup in VTEX mail servers
+  folder: Message Center API/DKIM Configuration
+  connector: vtex_local_message_center_api
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /api/mail-service/pvt/providers/{{email_provider}}/dkim

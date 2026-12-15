@@ -1,0 +1,194 @@
+key: azure_com_applicationinsights_webtests_api
+name: azure.com:applicationinsights-webTests_API
+version: "0.1.0"
+connectors:
+- name: azure_com_applicationinsights_webtests_api
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: web_tests_list
+  name: WebTests_List
+  description: Get all Application Insights web test alerts definitions within a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_webtests_api
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.Insights/webtests
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: web_tests_list_by_component
+  name: WebTests_ListByComponent
+  description: Get all Application Insights web tests defined for the specified component.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: component_name
+    type: text
+    description: The name of the Application Insights component resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_webtests_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/components/{{component_name}}/webtests
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: web_tests_list_by_resource_group
+  name: WebTests_ListByResourceGroup
+  description: >-
+    Get all Application Insights web tests defined within a specified resource
+    group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_webtests_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/webtests
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: web_tests_get
+  name: WebTests_Get
+  description: Get a specific Application Insights web test definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: web_test_name
+    type: text
+    description: The name of the Application Insights webtest resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_webtests_api
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/webtests/{{web_test_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: web_tests_create_or_update
+  name: WebTests_CreateOrUpdate
+  description: Creates or updates an Application Insights web test definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: web_test_name
+    type: text
+    description: The name of the Application Insights webtest resource.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, kind, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_webtests_api
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/webtests/{{web_test_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: web_tests_update_tags
+  name: WebTests_UpdateTags
+  description: Creates or updates an Application Insights web test definition.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: web_test_name
+    type: text
+    description: The name of the Application Insights webtest resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_webtests_api
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/webtests/{{web_test_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: web_tests_delete
+  name: WebTests_Delete
+  description: Deletes an Application Insights web test.
+  params:
+  - name: subscription_id
+    type: text
+    description: The ID of the target subscription.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group. The name is case insensitive.
+  - name: web_test_name
+    type: text
+    description: The name of the Application Insights webtest resource.
+  - name: api_version
+    type: text
+    description: The API version to use for this operation.
+  folder: ApplicationInsightsManagementClient
+  connector: azure_com_applicationinsights_webtests_api
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Insights/webtests/{{web_test_name}}
+    query:
+      api-version: "{{api_version}}"

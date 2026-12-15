@@ -1,0 +1,42 @@
+key: azure_com_recoveryservicesbackup_registeredidentities
+name: azure.com:recoveryservicesbackup-registeredIdentities
+version: "0.1.0"
+connectors:
+- name: azure_com_recoveryservicesbackup_registeredidentities
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: protection_containers_unregister
+  name: ProtectionContainers_Unregister
+  description: Unregisters the given container from your Recovery Services vault.
+  params:
+  - name: subscription_id
+    type: text
+    description: The subscription ID.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group associated with the Recovery Services vault.
+  - name: vault_name
+    type: text
+    description: The name of the Recovery Services vault.
+  - name: identity_name
+    type: text
+    description: Name of the protection container to unregister.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: RecoveryServicesBackupClient/ProtectionContainers
+  connector: azure_com_recoveryservicesbackup_registeredidentities
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.RecoveryServices/vaults/{{vault_name}}/registeredIdentities/{{identity_name}}
+    query:
+      api-version: "{{api_version}}"

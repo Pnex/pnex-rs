@@ -1,0 +1,301 @@
+key: azure_com_managementgroups_management
+name: azure.com:managementgroups-management
+version: "0.1.0"
+connectors:
+- name: azure_com_managementgroups_management
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: check_name_availability
+  name: CheckNameAvailability
+  description: Checks if the specified management group name is valid and unique
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2018-01-01-preview.
+  folder: Management Groups/CheckNameAvailability
+  connector: azure_com_managementgroups_management
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.Management/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: entities_list
+  name: Entities_List
+  description: >-
+    List all entities (Management Groups, Subscriptions, etc.) for the
+    authenticated user.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2018-01-01-preview.
+  - name: group_name
+    type: text
+    optional: true
+    description: >-
+      A filter which allows the get entities call to focus on a particular group
+      (i.e. "$filter=name eq 'groupName'")
+  folder: Management Groups/Entities
+  connector: azure_com_managementgroups_management
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.Management/getEntities
+    query:
+      api-version: "{{api_version}}"
+      groupName: "{{group_name}}"
+- key: management_groups_list
+  name: ManagementGroups_List
+  description: List management groups for the authenticated user.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2018-01-01-preview.
+  folder: Management Groups/ManagementGroups
+  connector: azure_com_managementgroups_management
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Management/managementGroups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: management_groups_get
+  name: ManagementGroups_Get
+  description: Get the details of the management group.
+  params:
+  - name: group_id
+    type: text
+    description: Management Group ID.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2018-01-01-preview.
+  folder: Management Groups/ManagementGroups
+  connector: azure_com_managementgroups_management
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Management/managementGroups/{{group_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: management_groups_create_or_update
+  name: ManagementGroups_CreateOrUpdate
+  description: >-
+    Create or update a management group. If a management group is already created
+    and a subsequent create request is issued with different properties, the
+    management group properties will be updated.
+  params:
+  - name: group_id
+    type: text
+    description: Management Group ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2018-01-01-preview.
+  folder: Management Groups/ManagementGroups
+  connector: azure_com_managementgroups_management
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /providers/Microsoft.Management/managementGroups/{{group_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: management_groups_update
+  name: ManagementGroups_Update
+  description: Update a management group.
+  params:
+  - name: group_id
+    type: text
+    description: Management Group ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: displayName, parentId."
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2018-01-01-preview.
+  folder: Management Groups/ManagementGroups
+  connector: azure_com_managementgroups_management
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /providers/Microsoft.Management/managementGroups/{{group_id}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: management_groups_delete
+  name: ManagementGroups_Delete
+  description: >-
+    Delete management group. If a management group contains child resources, the
+    request will fail.
+  params:
+  - name: group_id
+    type: text
+    description: Management Group ID.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2018-01-01-preview.
+  folder: Management Groups/ManagementGroups
+  connector: azure_com_managementgroups_management
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /providers/Microsoft.Management/managementGroups/{{group_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: management_groups_get_descendants
+  name: ManagementGroups_GetDescendants
+  description: List all entities that descend from a management group.
+  params:
+  - name: group_id
+    type: text
+    description: Management Group ID.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2018-01-01-preview.
+  folder: Management Groups/ManagementGroups_Descendants
+  connector: azure_com_managementgroups_management
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Management/managementGroups/{{group_id}}/descendants
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: management_group_subscriptions_create
+  name: ManagementGroupSubscriptions_Create
+  description: Associates existing subscription with the management group.
+  params:
+  - name: group_id
+    type: text
+    description: Management Group ID.
+  - name: subscription_id
+    type: text
+    description: Subscription ID.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2018-01-01-preview.
+  folder: Management Groups/ManagementGroups
+  connector: azure_com_managementgroups_management
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /providers/Microsoft.Management/managementGroups/{{group_id}}/subscriptions/{{subscription_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: management_group_subscriptions_delete
+  name: ManagementGroupSubscriptions_Delete
+  description: De-associates subscription from the management group.
+  params:
+  - name: group_id
+    type: text
+    description: Management Group ID.
+  - name: subscription_id
+    type: text
+    description: Subscription ID.
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2018-01-01-preview.
+  folder: Management Groups/ManagementGroups
+  connector: azure_com_managementgroups_management
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /providers/Microsoft.Management/managementGroups/{{group_id}}/subscriptions/{{subscription_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available Management REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2018-01-01-preview.
+  folder: Management Groups/Operations
+  connector: azure_com_managementgroups_management
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.Management/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: start_tenant_backfill
+  name: StartTenantBackfill
+  description: Starts backfilling subscriptions for the Tenant.
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2018-01-01-preview.
+  folder: Management Groups/TenantBackfill
+  connector: azure_com_managementgroups_management
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.Management/startTenantBackfill
+    query:
+      api-version: "{{api_version}}"
+- key: tenant_backfill_status
+  name: TenantBackfillStatus
+  description: Gets tenant backfill status
+  params:
+  - name: api_version
+    type: text
+    description: >-
+      Version of the API to be used with the client request. The current version is
+      2018-01-01-preview.
+  folder: Management Groups/TenantBackfill
+  connector: azure_com_managementgroups_management
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /providers/Microsoft.Management/tenantBackfillStatus
+    query:
+      api-version: "{{api_version}}"

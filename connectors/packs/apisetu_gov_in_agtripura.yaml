@@ -1,0 +1,46 @@
+key: apisetu_gov_in_agtripura
+name: apisetu.gov.in:agtripura
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_agtripura
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /agtripura/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: pecer
+  name: Pension Certificate
+  description: API to verify Pension Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Accountants General, Tripura/APIs
+  connector: apisetu_gov_in_agtripura
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pecer/certificate
+    body: "{{body}}"
+- key: prfnd
+  name: Provident Fund
+  description: API to verify Provident Fund.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Accountants General, Tripura/APIs
+  connector: apisetu_gov_in_agtripura
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /prfnd/certificate
+    body: "{{body}}"

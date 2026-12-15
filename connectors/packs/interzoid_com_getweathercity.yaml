@@ -1,0 +1,36 @@
+key: interzoid_com_getweathercity
+name: interzoid.com:getweathercity
+version: "0.1.0"
+connectors:
+- name: interzoid_com_getweathercity
+  kind: rest
+  host: api.interzoid.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: getweather
+  name: Gets current weather information for a US city and state
+  description: Use city and state to retrieve current US weather information.
+  params:
+  - name: license
+    type: text
+    description: Your Interzoid license API key. Register at www.interzoid.com/register
+  - name: city
+    type: text
+    description: City for weather information
+  - name: state
+    type: text
+    description: State for weather information
+  folder: Interzoid Get Weather City API/Weather by City and State
+  connector: interzoid_com_getweathercity
+  kind: http
+  request:
+    method: get
+    path: /getweather
+    query:
+      city: "{{city}}"
+      license: "{{license}}"
+      state: "{{state}}"

@@ -1,0 +1,2149 @@
+key: meilisearch
+name: Meilisearch
+version: "0.1.0"
+connectors:
+- name: meilisearch
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: get_batches
+  name: Get batches
+  description: >-
+    List all batches, regardless of index. The batch objects are contained in the
+    results array. Batches are always returned in descending order of uid. This means
+    that by default, the most recently created batch objects appear first. Batch
+    results are paginated and can be filtered with query parameters.
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of results to return.
+  - name: from
+    type: integer
+    optional: true
+    description: Fetch the next set of results from the given uid.
+  - name: reverse
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: The order you want to retrieve the objects.
+  - name: batch_uids
+    type: integer
+    optional: true
+    description: >-
+      Permits to filter tasks by their batch uid. By default, when the `batchUids`
+      query parameter is not set, all task uids are returned. It's possible to specify
+      several batch uids by separating them with the `,` character.
+  - name: uids
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks by their uid. By default, when the uids query parameter
+      is not set, all task uids are returned. It's possible to specify several uids by
+      separating them with the `,` character.
+  - name: canceled_by
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks using the uid of the task that canceled them. It's
+      possible to specify several task uids by separating them with the `,` character.
+  - name: types
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks by their related type. By default, when `types` query
+      parameter is not set, all task types are returned. It's possible to specify
+      several types by separating them with the `,` character.
+  - name: statuses
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks by their status. By default, when `statuses` query
+      parameter is not set, all task statuses are returned. It's possible to specify
+      several statuses by separating them with the `,` character.
+  - name: index_uids
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks by their related index. By default, when `indexUids`
+      query parameter is not set, the tasks of all the indexes are returned. It is
+      possible to specify several indexes by separating them with the `,` character.
+  - name: after_enqueued_at
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks based on their enqueuedAt time. Matches tasks enqueued
+      after the given date. Supports RFC 3339 date format.
+  - name: before_enqueued_at
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks based on their enqueuedAt time. Matches tasks enqueued
+      before the given date. Supports RFC 3339 date format.
+  - name: after_started_at
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks based on their startedAt time. Matches tasks started
+      after the given date. Supports RFC 3339 date format.
+  folder: meilisearch/Batches
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /batches
+    query:
+      afterEnqueuedAt: "{{after_enqueued_at}}"
+      afterStartedAt: "{{after_started_at}}"
+      batchUids: "{{batch_uids}}"
+      beforeEnqueuedAt: "{{before_enqueued_at}}"
+      canceledBy: "{{canceled_by}}"
+      from: "{{from}}"
+      indexUids: "{{index_uids}}"
+      limit: "{{limit}}"
+      reverse: "{{reverse}}"
+      statuses: "{{statuses}}"
+      types: "{{types}}"
+      uids: "{{uids}}"
+  records: /results
+- key: get_batch
+  name: Get one batch
+  description: Get a single batch.
+  params:
+  - name: batch_uid
+    type: text
+    description: The unique batch id
+  folder: meilisearch/Batches
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /batches/{{batch_uid}}
+- key: create_dump
+  name: Create a dump
+  description: >-
+    Triggers a dump creation process. Once the process is complete, a dump is
+    created in the [dump
+    directory](https://www.meilisearch.com/docs/learn/self_hosted/configure_meilisearch_at_launch#dump-directory). If the dump directory does not
+    exist yet, it will be created.
+  folder: meilisearch/Dumps
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dumps
+- key: get_features
+  name: Get all experimental features
+  description: >-
+    Get a list of all experimental features that can be activated via the
+    /experimental-features route and whether or not they are currently activated.
+  folder: meilisearch/Experimental features
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /experimental-features
+- key: patch_features
+  name: Configure experimental features
+  description: Activate or deactivate experimental features.
+  folder: meilisearch/Experimental features
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /experimental-features
+- key: get_health
+  name: Get Health
+  description: >-
+    The health check endpoint enables you to periodically test the health of your
+    Meilisearch instance.
+  folder: meilisearch/Health
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /health
+- key: list_indexes
+  name: List indexes
+  description: List all indexes.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: meilisearch/Indexes
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_index
+  name: Create index
+  description: Create an index.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: uid. Optional: primaryKey."
+  folder: meilisearch/Indexes
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /indexes
+    body: "{{body}}"
+- key: get_index
+  name: Get index
+  description: Get information about an index.
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Indexes
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}
+- key: update_index
+  name: Update index
+  description: >-
+    Update the `primaryKey` of an index. Return an error if the index doesn't
+    exists yet or if it contains documents.
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: primaryKey."
+  folder: meilisearch/Indexes
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /indexes/{{index_uid}}
+    body: "{{body}}"
+- key: delete_index
+  name: Delete index
+  description: Delete an index.
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Indexes
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_uid}}
+- key: delete_documents_batch
+  name: Delete documents by batch
+  description: Delete a set of documents based on an array of document ids.
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Documents
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /indexes/{{index_uid}}/delete-batch
+    body: "{{body}}"
+- key: get_documents
+  name: Get documents
+  description: Get documents by batches.
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: fields
+    type: text
+    optional: true
+  - name: retrieve_vectors
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  - name: ids
+    type: text
+    optional: true
+  - name: filter
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: meilisearch/Documents
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/documents
+    query:
+      fields: "{{fields}}"
+      filter: "{{filter}}"
+      ids: "{{ids}}"
+      retrieveVectors: "{{retrieve_vectors}}"
+  records: /results
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: replace_documents
+  name: Add or replace documents
+  description: Add a list of documents or replace them if they already exist.
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  - name: csv_delimiter
+    type: text
+    description: Customize the csv delimiter when importing CSV documents.
+  - name: primary_key
+    type: text
+    optional: true
+    description: >-
+      The primary key of the documents. primaryKey is optional. If you want to set
+      the primary key of your index through this route, it only has to be done the first
+      time you add documents to the index. After which it will be ignored if given.
+  folder: meilisearch/Documents
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /indexes/{{index_uid}}/documents
+    query:
+      csvDelimiter: "{{csv_delimiter}}"
+      primaryKey: "{{primary_key}}"
+    body: "{{body}}"
+- key: update_documents
+  name: Add or update documents
+  description: >-
+    Add a list of documents or update them if they already exist. If you send an
+    already existing document (same id) the old document will be only partially updated
+    according to the fields of the new document. Thus, any fields not present in the
+    new document are kept and remained unchanged. To completely overwrite a
+    document, see Add or replace documents route. > info > If the provided index does not
+    exist, it will be created. > info > Use the reserved `_geo` object to add geo
+    coordinates to a docu…
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  - name: csv_delimiter
+    type: text
+    description: Customize the csv delimiter when importing CSV documents.
+  - name: primary_key
+    type: text
+    optional: true
+    description: >-
+      The primary key of the documents. primaryKey is optional. If you want to set
+      the primary key of your index through this route, it only has to be done the first
+      time you add documents to the index. After which it will be ignored if given.
+  folder: meilisearch/Documents
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /indexes/{{index_uid}}/documents
+    query:
+      csvDelimiter: "{{csv_delimiter}}"
+      primaryKey: "{{primary_key}}"
+    body: "{{body}}"
+- key: clear_all_documents
+  name: Delete all documents
+  description: Delete all documents in the specified index.
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Documents
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_uid}}/documents
+- key: delete_documents_by_filter
+  name: Delete documents by filter
+  description: Delete a set of documents based on a filter.
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: filter
+    type: json
+  folder: meilisearch/Documents
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /indexes/{{index_uid}}/documents/delete
+    body:
+      filter: "{{filter}}"
+- key: edit_documents_by_function
+  name: Edit documents by function.
+  description: >-
+    Use a [RHAI function](https://rhai.rs/book/engine/hello-world.html) to edit one
+    or more documents directly in Meilisearch.
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: function. Optional: context, filter."
+  folder: meilisearch/Documents
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /indexes/{{index_uid}}/documents/edit
+    body: "{{body}}"
+- key: documents_by_query_post
+  name: Get documents with POST
+  description: Get a set of documents.
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: limit, offset, retrieveVectors. Optional: fields, filter, ids."
+  folder: meilisearch/Documents
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /indexes/{{index_uid}}/documents/fetch
+    body: "{{body}}"
+- key: get_document
+  name: Get one document
+  description: Get one document from its primary key.
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: document_id
+    type: text
+    description: The document identifier
+  - name: fields
+    type: text
+    optional: true
+  - name: retrieve_vectors
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+  folder: meilisearch/Documents
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/documents/{{document_id}}
+    query:
+      fields: "{{fields}}"
+      retrieveVectors: "{{retrieve_vectors}}"
+- key: delete_document
+  name: Delete a document
+  description: Delete a single document by id.
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: document_id
+    type: text
+    description: Document Identifier
+  folder: meilisearch/Documents
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_uid}}/documents/{{document_id}}
+- key: search
+  name: Perform a facet search
+  description: Search for a facet value within a given facet.
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: facet_name, matching_strategy. Optional: attributes_to_search_on, exhaustive_facet_count, facet_query, filter, hybrid, locales, q, ranking_score_threshold, vector."
+  folder: meilisearch/Facet Search
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /indexes/{{index_uid}}/facet-search
+    body: "{{body}}"
+- key: search_with_post
+  name: Search with POST
+  description: Search for documents matching a specific query in the given index.
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: crop_length, crop_marker, highlight_post_tag, highlight_pre_tag, limit, matching_strategy, offset, retrieve_vectors, show_matches_position, show_ranking_score, show_ranking_score_details. Optional: attributes_to_crop, attributes_to_highlight, attributes_to_retrieve, attributes_to_search_on, distinct, facets, filter, hits_per_page, hybrid, locales, page, q, ranking_score_threshold, sort, vector."
+  folder: meilisearch/Indexes
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /indexes/{{index_uid}}/search
+    body: "{{body}}"
+- key: get_all
+  name: All settings
+  description: >-
+    This route allows you to retrieve, configure, or reset all of an index's
+    settings at once.
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/settings
+- key: update_all
+  name: Update settings
+  description: >-
+    Update the settings of an index. Passing null to an index setting will reset it
+    to its default value. Updates in the settings route are partial. This means that
+    any parameters not provided in the body will be left unchanged. If the provided
+    index does not exist, it will be created.
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: chat, dictionary, displayedAttributes, distinctAttribute, embedders, facetSearch, faceting, filterableAttributes, localizedAttributes, nonSeparatorTokens, pagination, prefixSearch, proximityPrecision, rankingRules, searchCutoffMs, searchableAttributes, separatorTokens, sortableAttributes, stopWords, synonyms, typoTolerance."
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /indexes/{{index_uid}}/settings
+    body: "{{body}}"
+- key: delete_all
+  name: Reset settings
+  description: Reset all the settings of an index to their default value.
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_uid}}/settings
+- key: getchat
+  name: Get chat
+  description: Get an user defined chat
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/settings/chat
+- key: putchat
+  name: Update chat
+  description: Update an index's user defined chat
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, documentTemplate, documentTemplateMaxBytes, searchParameters."
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /indexes/{{index_uid}}/settings/chat
+    body: "{{body}}"
+- key: deletechat
+  name: Reset chat
+  description: Reset an index's chat to its default value
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, documentTemplate, documentTemplateMaxBytes, searchParameters."
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_uid}}/settings/chat
+    body: "{{body}}"
+- key: getdictionary
+  name: Get dictionary
+  description: Get an user defined dictionary
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/settings/dictionary
+- key: putdictionary
+  name: Update dictionary
+  description: Update an index's user defined dictionary
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /indexes/{{index_uid}}/settings/dictionary
+    body: "{{body}}"
+- key: deletedictionary
+  name: Reset dictionary
+  description: Reset an index's dictionary to its default value
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_uid}}/settings/dictionary
+    body: "{{body}}"
+- key: getdisplayed_attributes
+  name: Get displayedAttributes
+  description: Get an user defined displayedAttributes
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/settings/displayed-attributes
+- key: putdisplayed_attributes
+  name: Update displayedAttributes
+  description: Update an index's user defined displayedAttributes
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /indexes/{{index_uid}}/settings/displayed-attributes
+    body: "{{body}}"
+- key: deletedisplayed_attributes
+  name: Reset displayedAttributes
+  description: Reset an index's displayedAttributes to its default value
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_uid}}/settings/displayed-attributes
+    body: "{{body}}"
+- key: getdistinct_attribute
+  name: Get distinctAttribute
+  description: Get an user defined distinctAttribute
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/settings/distinct-attribute
+- key: getembedders
+  name: Get embedders
+  description: Get an user defined embedders
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/settings/embedders
+- key: patchembedders
+  name: Update embedders
+  description: Update an index's user defined embedders
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /indexes/{{index_uid}}/settings/embedders
+    body: "{{body}}"
+- key: deleteembedders
+  name: Reset embedders
+  description: Reset an index's embedders to its default value
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_uid}}/settings/embedders
+    body: "{{body}}"
+- key: getfacet_search
+  name: Get facetSearch
+  description: Get an user defined facetSearch
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/settings/facet-search
+- key: getfaceting
+  name: Get faceting
+  description: Get an user defined faceting
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/settings/faceting
+- key: patchfaceting
+  name: Update faceting
+  description: Update an index's user defined faceting
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxValuesPerFacet, sortFacetValuesBy."
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /indexes/{{index_uid}}/settings/faceting
+    body: "{{body}}"
+- key: deletefaceting
+  name: Reset faceting
+  description: Reset an index's faceting to its default value
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxValuesPerFacet, sortFacetValuesBy."
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_uid}}/settings/faceting
+    body: "{{body}}"
+- key: getfilterable_attributes
+  name: Get filterableAttributes
+  description: Get an user defined filterableAttributes
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/settings/filterable-attributes
+- key: putfilterable_attributes
+  name: Update filterableAttributes
+  description: Update an index's user defined filterableAttributes
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /indexes/{{index_uid}}/settings/filterable-attributes
+    body: "{{body}}"
+- key: deletefilterable_attributes
+  name: Reset filterableAttributes
+  description: Reset an index's filterableAttributes to its default value
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_uid}}/settings/filterable-attributes
+    body: "{{body}}"
+- key: getlocalized_attributes
+  name: Get localizedAttributes
+  description: Get an user defined localizedAttributes
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/settings/localized-attributes
+- key: putlocalized_attributes
+  name: Update localizedAttributes
+  description: Update an index's user defined localizedAttributes
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /indexes/{{index_uid}}/settings/localized-attributes
+    body: "{{body}}"
+- key: deletelocalized_attributes
+  name: Reset localizedAttributes
+  description: Reset an index's localizedAttributes to its default value
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_uid}}/settings/localized-attributes
+    body: "{{body}}"
+- key: getnon_separator_tokens
+  name: Get nonSeparatorTokens
+  description: Get an user defined nonSeparatorTokens
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/settings/non-separator-tokens
+- key: putnon_separator_tokens
+  name: Update nonSeparatorTokens
+  description: Update an index's user defined nonSeparatorTokens
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /indexes/{{index_uid}}/settings/non-separator-tokens
+    body: "{{body}}"
+- key: deletenon_separator_tokens
+  name: Reset nonSeparatorTokens
+  description: Reset an index's nonSeparatorTokens to its default value
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_uid}}/settings/non-separator-tokens
+    body: "{{body}}"
+- key: getpagination
+  name: Get pagination
+  description: Get an user defined pagination
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/settings/pagination
+- key: patchpagination
+  name: Update pagination
+  description: Update an index's user defined pagination
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxTotalHits."
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /indexes/{{index_uid}}/settings/pagination
+    body: "{{body}}"
+- key: deletepagination
+  name: Reset pagination
+  description: Reset an index's pagination to its default value
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: maxTotalHits."
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_uid}}/settings/pagination
+    body: "{{body}}"
+- key: getprefix_search
+  name: Get prefixSearch
+  description: Get an user defined prefixSearch
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/settings/prefix-search
+- key: putprefix_search
+  name: Update prefixSearch
+  description: Update an index's user defined prefixSearch
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /indexes/{{index_uid}}/settings/prefix-search
+    body: "{{body}}"
+- key: deleteprefix_search
+  name: Reset prefixSearch
+  description: Reset an index's prefixSearch to its default value
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_uid}}/settings/prefix-search
+    body: "{{body}}"
+- key: getproximity_precision
+  name: Get proximityPrecision
+  description: Get an user defined proximityPrecision
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/settings/proximity-precision
+- key: putproximity_precision
+  name: Update proximityPrecision
+  description: Update an index's user defined proximityPrecision
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /indexes/{{index_uid}}/settings/proximity-precision
+    body: "{{body}}"
+- key: deleteproximity_precision
+  name: Reset proximityPrecision
+  description: Reset an index's proximityPrecision to its default value
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_uid}}/settings/proximity-precision
+    body: "{{body}}"
+- key: getranking_rules
+  name: Get rankingRules
+  description: Get an user defined rankingRules
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/settings/ranking-rules
+- key: putranking_rules
+  name: Update rankingRules
+  description: Update an index's user defined rankingRules
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /indexes/{{index_uid}}/settings/ranking-rules
+    body: "{{body}}"
+- key: deleteranking_rules
+  name: Reset rankingRules
+  description: Reset an index's rankingRules to its default value
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_uid}}/settings/ranking-rules
+    body: "{{body}}"
+- key: getsearch_cutoff_ms
+  name: Get searchCutoffMs
+  description: Get an user defined searchCutoffMs
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/settings/search-cutoff-ms
+- key: getsearchable_attributes
+  name: Get searchableAttributes
+  description: Get an user defined searchableAttributes
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/settings/searchable-attributes
+- key: putsearchable_attributes
+  name: Update searchableAttributes
+  description: Update an index's user defined searchableAttributes
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /indexes/{{index_uid}}/settings/searchable-attributes
+    body: "{{body}}"
+- key: deletesearchable_attributes
+  name: Reset searchableAttributes
+  description: Reset an index's searchableAttributes to its default value
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_uid}}/settings/searchable-attributes
+    body: "{{body}}"
+- key: getseparator_tokens
+  name: Get separatorTokens
+  description: Get an user defined separatorTokens
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/settings/separator-tokens
+- key: putseparator_tokens
+  name: Update separatorTokens
+  description: Update an index's user defined separatorTokens
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /indexes/{{index_uid}}/settings/separator-tokens
+    body: "{{body}}"
+- key: deleteseparator_tokens
+  name: Reset separatorTokens
+  description: Reset an index's separatorTokens to its default value
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_uid}}/settings/separator-tokens
+    body: "{{body}}"
+- key: getsortable_attributes
+  name: Get sortableAttributes
+  description: Get an user defined sortableAttributes
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/settings/sortable-attributes
+- key: putsortable_attributes
+  name: Update sortableAttributes
+  description: Update an index's user defined sortableAttributes
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /indexes/{{index_uid}}/settings/sortable-attributes
+    body: "{{body}}"
+- key: deletesortable_attributes
+  name: Reset sortableAttributes
+  description: Reset an index's sortableAttributes to its default value
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_uid}}/settings/sortable-attributes
+    body: "{{body}}"
+- key: getstop_words
+  name: Get stopWords
+  description: Get an user defined stopWords
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/settings/stop-words
+- key: putstop_words
+  name: Update stopWords
+  description: Update an index's user defined stopWords
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /indexes/{{index_uid}}/settings/stop-words
+    body: "{{body}}"
+- key: deletestop_words
+  name: Reset stopWords
+  description: Reset an index's stopWords to its default value
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_uid}}/settings/stop-words
+    body: "{{body}}"
+- key: getsynonyms
+  name: Get synonyms
+  description: Get an user defined synonyms
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/settings/synonyms
+- key: putsynonyms
+  name: Update synonyms
+  description: Update an index's user defined synonyms
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /indexes/{{index_uid}}/settings/synonyms
+    body: "{{body}}"
+- key: deletesynonyms
+  name: Reset synonyms
+  description: Reset an index's synonyms to its default value
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_uid}}/settings/synonyms
+    body: "{{body}}"
+- key: gettypo_tolerance
+  name: Get typoTolerance
+  description: Get an user defined typoTolerance
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/settings/typo-tolerance
+- key: patchtypo_tolerance
+  name: Update typoTolerance
+  description: Update an index's user defined typoTolerance
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: disableOnAttributes, disableOnNumbers, disableOnWords, enabled, minWordSizeForTypos."
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /indexes/{{index_uid}}/settings/typo-tolerance
+    body: "{{body}}"
+- key: deletetypo_tolerance
+  name: Reset typoTolerance
+  description: Reset an index's typoTolerance to its default value
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: "JSON body. Optional: disableOnAttributes, disableOnNumbers, disableOnWords, enabled, minWordSizeForTypos."
+  folder: meilisearch/Settings
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /indexes/{{index_uid}}/settings/typo-tolerance
+    body: "{{body}}"
+- key: similar_get
+  name: Get similar documents with GET
+  description: Retrieve documents similar to a specific search result.
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: id
+    type: text
+  - name: attributes_to_retrieve
+    type: text
+  - name: retrieve_vectors
+    type: choice
+    values:
+    - "true"
+    - "false"
+  - name: show_ranking_score
+    type: choice
+    values:
+    - "true"
+    - "false"
+  - name: show_ranking_score_details
+    type: choice
+    values:
+    - "true"
+    - "false"
+  - name: embedder
+    type: text
+  - name: filter
+    type: text
+    optional: true
+  - name: ranking_score_threshold
+    type: number
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: meilisearch/Similar documents
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/similar
+    query:
+      attributes_to_retrieve: "{{attributes_to_retrieve}}"
+      embedder: "{{embedder}}"
+      filter: "{{filter}}"
+      id: "{{id}}"
+      ranking_score_threshold: "{{ranking_score_threshold}}"
+      retrieve_vectors: "{{retrieve_vectors}}"
+      show_ranking_score: "{{show_ranking_score}}"
+      show_ranking_score_details: "{{show_ranking_score_details}}"
+  records: /hits
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: similar_post
+  name: Get similar documents with POST
+  description: Retrieve documents similar to a specific search result.
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  - name: body
+    type: json
+    description: "JSON body. Required: embedder, id, limit, offset, ranking_score_threshold, retrieve_vectors, show_ranking_score, show_ranking_score_details. Optional: attributes_to_retrieve, filter."
+  folder: meilisearch/Similar documents
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /indexes/{{index_uid}}/similar
+    body: "{{body}}"
+- key: get_index_stats
+  name: Get stats of index
+  description: Get the stats of an index.
+  params:
+  - name: index_uid
+    type: text
+    description: Index Unique Identifier
+  folder: meilisearch/Stats
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /indexes/{{index_uid}}/stats
+- key: list_api_keys
+  name: Get API Keys
+  description: List all API Keys
+  params:
+  - name: offset
+    type: integer
+  - name: limit
+    type: integer
+  folder: meilisearch/Keys
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /keys
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+- key: create_api_key
+  name: Create an API Key
+  description: Create an API Key.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: actions, indexes, uid. Optional: description, expiresAt, name."
+  folder: meilisearch/Keys
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /keys
+    body: "{{body}}"
+- key: get_api_key
+  name: Get an API Key
+  description: Get an API key from its `uid` or its `key` field.
+  params:
+  - name: uid_or_key
+    type: text
+    description: The `uid` or `key` field of an existing API key
+  folder: meilisearch/Keys
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /keys/{{uid_or_key}}
+- key: patch_api_key
+  name: Update a Key
+  description: >-
+    Update the name and description of an API key. Updates to keys are partial.
+    This means you should provide only the fields you intend to update, as any fields
+    not present in the payload will remain unchanged.
+  params:
+  - name: uid_or_key
+    type: text
+    description: The `uid` or `key` field of an existing API key
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name."
+  folder: meilisearch/Keys
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /keys/{{uid_or_key}}
+    body: "{{body}}"
+- key: delete_api_key
+  name: Delete a key
+  description: Delete the specified API key.
+  params:
+  - name: uid_or_key
+    type: text
+    description: The `uid` or `key` field of an existing API key
+  folder: meilisearch/Keys
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /keys/{{uid_or_key}}
+- key: update_stderr_target
+  name: Update target of the console logs
+  description: >-
+    This route lets you specify at runtime the level of the console logs outputted
+    on stderr.
+  params:
+  - name: target
+    type: text
+    description: "Lets you specify which parts of the code you want to inspect and is formatted like that: code_part=log_level,code_part=log_level - If the `code_part` is missing, then the `log_level` will be applied to everything. - If the `log_level` is missing, then the `code_part` will be selected in `info` log…"
+  folder: meilisearch/Logs
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /logs/stderr
+    body:
+      target: "{{target}}"
+- key: get_logs
+  name: Retrieve logs
+  description: >-
+    Stream logs over HTTP. The format of the logs depends on the configuration
+    specified in the payload. The logs are sent as multi-part, and the stream never
+    stops, so make sure your clients correctly handle that. To make the server stop
+    sending you logs, you can call the `DELETE /logs/stream` route.
+  params:
+  - name: mode
+    type: json
+  - name: profile_memory
+    type: json
+    description: >-
+      A boolean to indicate if you want to profile the memory as well. This is only
+      useful while using the `profile` mode. Be cautious, though; it slows down the
+      engine a lot.
+  - name: target
+    type: text
+    description: "Lets you specify which parts of the code you want to inspect and is formatted like that: code_part=log_level,code_part=log_level - If the `code_part` is missing, then the `log_level` will be applied to everything. - If the `log_level` is missing, then the `code_part` will be selected in `info` log…"
+  folder: meilisearch/Logs
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /logs/stream
+    body:
+      mode: "{{mode}}"
+      profileMemory: "{{profile_memory}}"
+      target: "{{target}}"
+- key: cancel_logs
+  name: Stop retrieving logs
+  description: >-
+    Call this route to make the engine stops sending logs through the `POST
+    /logs/stream` route.
+  folder: meilisearch/Logs
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /logs/stream
+- key: multi_search_with_post
+  name: Perform a multi-search
+  description: >-
+    Bundle multiple search queries in a single API request. Use this endpoint to
+    search through multiple indexes at once.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: queries. Optional: federation."
+  folder: meilisearch/Multi-search
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /multi-search
+    body: "{{body}}"
+- key: get_network
+  name: Get network topology
+  description: Get a list of all Meilisearch instances currently known to this instance.
+  folder: meilisearch/Network
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /network
+- key: patch_network
+  name: Configure Network
+  description: Add or remove nodes from network.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: remotes, self."
+  folder: meilisearch/Network
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /network
+    body: "{{body}}"
+- key: create_snapshot
+  name: Create a snapshot
+  description: >-
+    Triggers a snapshot creation process. Once the process is complete, a snapshot
+    is created in the snapshot directory. If the snapshot directory does not exist
+    yet, it will be created.
+  folder: meilisearch/Snapshots
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /snapshots
+- key: get_stats
+  name: Get stats of all indexes.
+  description: Get stats of all indexes.
+  folder: meilisearch/Stats
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /stats
+- key: swap_indexes
+  name: Swap indexes
+  description: "Swap the documents, settings, and task history of two or more indexes. You can only swap indexes in pairs. However, a single request can swap as many index pairs as you wish. Swapping indexes is an atomic transaction: either all indexes are successfully swapped, or none are. Swapping indexA and indexB will also replace every mention of indexA by indexB and vice-versa in the task history. enqueued tasks are left unmodified."
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: meilisearch/Indexes
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /swap-indexes
+    body: "{{body}}"
+- key: get_tasks
+  name: Get all tasks
+  description: >-
+    Get all
+    [tasks](https://docs.meilisearch.com/learn/advanced/asynchronous_operations.html)
+  params:
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of results to return.
+  - name: from
+    type: integer
+    optional: true
+    description: Fetch the next set of results from the given uid.
+  - name: reverse
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: The order you want to retrieve the objects.
+  - name: batch_uids
+    type: integer
+    optional: true
+    description: >-
+      Permits to filter tasks by their batch uid. By default, when the `batchUids`
+      query parameter is not set, all task uids are returned. It's possible to specify
+      several batch uids by separating them with the `,` character.
+  - name: uids
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks by their uid. By default, when the uids query parameter
+      is not set, all task uids are returned. It's possible to specify several uids by
+      separating them with the `,` character.
+  - name: canceled_by
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks using the uid of the task that canceled them. It's
+      possible to specify several task uids by separating them with the `,` character.
+  - name: types
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks by their related type. By default, when `types` query
+      parameter is not set, all task types are returned. It's possible to specify
+      several types by separating them with the `,` character.
+  - name: statuses
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks by their status. By default, when `statuses` query
+      parameter is not set, all task statuses are returned. It's possible to specify
+      several statuses by separating them with the `,` character.
+  - name: index_uids
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks by their related index. By default, when `indexUids`
+      query parameter is not set, the tasks of all the indexes are returned. It is
+      possible to specify several indexes by separating them with the `,` character.
+  - name: after_enqueued_at
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks based on their enqueuedAt time. Matches tasks enqueued
+      after the given date. Supports RFC 3339 date format.
+  - name: before_enqueued_at
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks based on their enqueuedAt time. Matches tasks enqueued
+      before the given date. Supports RFC 3339 date format.
+  - name: after_started_at
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks based on their startedAt time. Matches tasks started
+      after the given date. Supports RFC 3339 date format.
+  folder: meilisearch/Tasks
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /tasks
+    query:
+      afterEnqueuedAt: "{{after_enqueued_at}}"
+      afterStartedAt: "{{after_started_at}}"
+      batchUids: "{{batch_uids}}"
+      beforeEnqueuedAt: "{{before_enqueued_at}}"
+      canceledBy: "{{canceled_by}}"
+      from: "{{from}}"
+      indexUids: "{{index_uids}}"
+      limit: "{{limit}}"
+      reverse: "{{reverse}}"
+      statuses: "{{statuses}}"
+      types: "{{types}}"
+      uids: "{{uids}}"
+  records: /results
+- key: delete_tasks
+  name: Delete tasks
+  description: >-
+    Delete
+    [tasks](https://docs.meilisearch.com/learn/advanced/asynchronous_operations.html) on filter
+  params:
+  - name: uids
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks by their uid. By default, when the `uids` query
+      parameter is not set, all task uids are returned. It's possible to specify several uids
+      by separating them with the `,` character.
+  - name: batch_uids
+    type: text
+    optional: true
+    description: Lets you filter tasks by their `batchUid`.
+  - name: canceled_by
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks using the uid of the task that canceled them. It's
+      possible to specify several task uids by separating them with the `,` character.
+  - name: types
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks by their related type. By default, when `types` query
+      parameter is not set, all task types are returned. It's possible to specify
+      several types by separating them with the `,` character.
+  - name: statuses
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks by their status. By default, when `statuses` query
+      parameter is not set, all task statuses are returned. It's possible to specify
+      several statuses by separating them with the `,` character.
+  - name: index_uids
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks by their related index. By default, when `indexUids`
+      query parameter is not set, the tasks of all the indexes are returned. It is
+      possible to specify several indexes by separating them with the `,` character.
+  - name: after_enqueued_at
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks based on their enqueuedAt time. Matches tasks enqueued
+      after the given date. Supports RFC 3339 date format.
+  - name: before_enqueued_at
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks based on their enqueuedAt time. Matches tasks enqueued
+      before the given date. Supports RFC 3339 date format.
+  - name: after_started_at
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks based on their startedAt time. Matches tasks started
+      after the given date. Supports RFC 3339 date format.
+  - name: before_started_at
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks based on their startedAt time. Matches tasks started
+      before the given date. Supports RFC 3339 date format.
+  - name: after_finished_at
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks based on their finishedAt time. Matches tasks finished
+      after the given date. Supports RFC 3339 date format.
+  - name: before_finished_at
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks based on their finishedAt time. Matches tasks finished
+      before the given date. Supports RFC 3339 date format.
+  folder: meilisearch/Tasks
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /tasks
+    query:
+      afterEnqueuedAt: "{{after_enqueued_at}}"
+      afterFinishedAt: "{{after_finished_at}}"
+      afterStartedAt: "{{after_started_at}}"
+      batchUids: "{{batch_uids}}"
+      beforeEnqueuedAt: "{{before_enqueued_at}}"
+      beforeFinishedAt: "{{before_finished_at}}"
+      beforeStartedAt: "{{before_started_at}}"
+      canceledBy: "{{canceled_by}}"
+      indexUids: "{{index_uids}}"
+      statuses: "{{statuses}}"
+      types: "{{types}}"
+      uids: "{{uids}}"
+- key: cancel_tasks
+  name: Cancel tasks
+  description: >-
+    Cancel enqueued and/or processing
+    [tasks](https://www.meilisearch.com/docs/learn/async/asynchronous_operations)
+  params:
+  - name: uids
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks by their uid. By default, when the `uids` query
+      parameter is not set, all task uids are returned. It's possible to specify several uids
+      by separating them with the `,` character.
+  - name: batch_uids
+    type: text
+    optional: true
+    description: Lets you filter tasks by their `batchUid`.
+  - name: canceled_by
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks using the uid of the task that canceled them. It's
+      possible to specify several task uids by separating them with the `,` character.
+  - name: types
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks by their related type. By default, when `types` query
+      parameter is not set, all task types are returned. It's possible to specify
+      several types by separating them with the `,` character.
+  - name: statuses
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks by their status. By default, when `statuses` query
+      parameter is not set, all task statuses are returned. It's possible to specify
+      several statuses by separating them with the `,` character.
+  - name: index_uids
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks by their related index. By default, when `indexUids`
+      query parameter is not set, the tasks of all the indexes are returned. It is
+      possible to specify several indexes by separating them with the `,` character.
+  - name: after_enqueued_at
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks based on their enqueuedAt time. Matches tasks enqueued
+      after the given date. Supports RFC 3339 date format.
+  - name: before_enqueued_at
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks based on their enqueuedAt time. Matches tasks enqueued
+      before the given date. Supports RFC 3339 date format.
+  - name: after_started_at
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks based on their startedAt time. Matches tasks started
+      after the given date. Supports RFC 3339 date format.
+  - name: before_started_at
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks based on their startedAt time. Matches tasks started
+      before the given date. Supports RFC 3339 date format.
+  - name: after_finished_at
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks based on their finishedAt time. Matches tasks finished
+      after the given date. Supports RFC 3339 date format.
+  - name: before_finished_at
+    type: text
+    optional: true
+    description: >-
+      Permits to filter tasks based on their finishedAt time. Matches tasks finished
+      before the given date. Supports RFC 3339 date format.
+  folder: meilisearch/Tasks
+  connector: meilisearch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /tasks/cancel
+    query:
+      afterEnqueuedAt: "{{after_enqueued_at}}"
+      afterFinishedAt: "{{after_finished_at}}"
+      afterStartedAt: "{{after_started_at}}"
+      batchUids: "{{batch_uids}}"
+      beforeEnqueuedAt: "{{before_enqueued_at}}"
+      beforeFinishedAt: "{{before_finished_at}}"
+      beforeStartedAt: "{{before_started_at}}"
+      canceledBy: "{{canceled_by}}"
+      indexUids: "{{index_uids}}"
+      statuses: "{{statuses}}"
+      types: "{{types}}"
+      uids: "{{uids}}"
+- key: get_task
+  name: Get a task
+  description: >-
+    Get a
+    [task](https://www.meilisearch.com/docs/learn/async/asynchronous_operations)
+  params:
+  - name: task_uid
+    type: text
+    description: The task identifier
+  folder: meilisearch/Tasks
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /tasks/{{task_uid}}
+- key: get_version
+  name: Get version
+  description: Current version of Meilisearch.
+  folder: meilisearch/Version
+  connector: meilisearch
+  kind: http
+  request:
+    method: get
+    path: /version

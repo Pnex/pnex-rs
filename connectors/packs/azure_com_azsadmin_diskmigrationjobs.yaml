@@ -1,0 +1,134 @@
+key: azure_com_azsadmin_diskmigrationjobs
+name: azure.com:azsadmin-DiskMigrationJobs
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_diskmigrationjobs
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: disk_migration_jobs_list
+  name: DiskMigrationJobs_List
+  description: Returns a list of disk migration jobs.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  - name: status
+    type: text
+    optional: true
+    description: The parameters of disk migration job status.
+  folder: ComputeDiskAdminManagementClient/DiskMigrationJobs
+  connector: azure_com_azsadmin_diskmigrationjobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Compute.Admin/locations/{{location}}/diskmigrationjobs
+    query:
+      api-version: "{{api_version}}"
+      status: "{{status}}"
+  records: /value
+- key: disk_migration_jobs_get
+  name: DiskMigrationJobs_Get
+  description: Returns the requested disk migration job.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: migration_id
+    type: text
+    description: The migration job guid name.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ComputeDiskAdminManagementClient/DiskMigrationJobs
+  connector: azure_com_azsadmin_diskmigrationjobs
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Compute.Admin/locations/{{location}}/diskmigrationjobs/{{migration_id}}
+    query:
+      api-version: "{{api_version}}"
+- key: disk_migration_jobs_create
+  name: DiskMigrationJobs_Create
+  description: Create a disk migration job.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: migration_id
+    type: text
+    description: The migration job guid name.
+  - name: body
+    type: json
+    description: JSON body.
+  - name: target_share
+    type: text
+    description: The target share name.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ComputeDiskAdminManagementClient/DiskMigrationJobs
+  connector: azure_com_azsadmin_diskmigrationjobs
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Compute.Admin/locations/{{location}}/diskmigrationjobs/{{migration_id}}
+    query:
+      api-version: "{{api_version}}"
+      targetShare: "{{target_share}}"
+    body: "{{body}}"
+- key: disk_migration_jobs_cancel
+  name: DiskMigrationJobs_Cancel
+  description: Cancel a disk migration job.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: migration_id
+    type: text
+    description: The migration job guid name.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: ComputeDiskAdminManagementClient/DiskMigrationJobs
+  connector: azure_com_azsadmin_diskmigrationjobs
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.Compute.Admin/locations/{{location}}/diskmigrationjobs/{{migration_id}}/Cancel
+    query:
+      api-version: "{{api_version}}"

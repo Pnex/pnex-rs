@@ -1,0 +1,32 @@
+key: interzoid_com_getweatherzip
+name: interzoid.com:getweatherzip
+version: "0.1.0"
+connectors:
+- name: interzoid_com_getweatherzip
+  kind: rest
+  host: api.interzoid.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: getweatherzipcode
+  name: Gets current weather information for a US zip code
+  description: Use a US zip code to retrieve current weather information
+  params:
+  - name: license
+    type: text
+    description: Your Interzoid license API key. Register at www.interzoid.com/register
+  - name: zip
+    type: text
+    description: Zip code for weather information
+  folder: Interzoid Get Weather By Zip Code API/Weather by Zip Code
+  connector: interzoid_com_getweatherzip
+  kind: http
+  request:
+    method: get
+    path: /getweatherzipcode
+    query:
+      license: "{{license}}"
+      zip: "{{zip}}"

@@ -1,0 +1,117 @@
+key: hsbc_com_atm
+name: hsbc.com:atm
+version: "0.1.0"
+connectors:
+- name: hsbc_com_atm
+  kind: rest
+  host: dikpeqbnwi3kx.cloudfront.net
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_open_banking_v2_2_atms
+  name: get_open_banking_v2_2_atms
+  description: >-
+    This API will return data about all our ATMs and is prepared to the Open
+    Banking standards as defined by the Open Banking Implementation Entity (OBIE) in data
+    dictionary version 2.2. It is regulated by the UK Competition and Markets
+    Authority (CMA). Data is only available for the United Kingdom.
+  folder: ATM Locator API/ATMs
+  connector: hsbc_com_atm
+  kind: http
+  request:
+    method: get
+    path: /open-banking/v2.2/atms
+  records: /data
+- key: get_x_open_banking_v2_2_atms_country_country
+  name: get_x_open_banking_v2_2_atms_country_country
+  description: >-
+    This extended API will return data about all ATMs in the specified country. It
+    is based-on the Open Banking standards as defined by the Open Banking
+    Implementation Entity (OBIE) in data dictionary version 2.2. The extended functionality may
+    not fully adhere to the non-functional requirements of the regulator. Data is
+    only available for the United Kingdom.
+  params:
+  - name: country
+    type: text
+    description: The ISO country code e.g. &quot;GB&quot;
+  folder: ATM Locator API/ATMs
+  connector: hsbc_com_atm
+  kind: http
+  request:
+    method: get
+    path: /x-open-banking/v2.2/atms/country/{{country}}
+  records: /data
+- key: get_x_open_banking_v2_2_atms_country_country_town_town
+  name: get_x_open_banking_v2_2_atms_country_country_town_town
+  description: >-
+    This extended API will return data about all ATMs in the specified town. It is
+    based-on the Open Banking standards as defined by the Open Banking Implementation
+    Entity (OBIE) in data dictionary version 2.2. The extended functionality may not
+    fully adhere to the non-functional requirements of the regulator. Data is only
+    available for the United Kingdom.
+  params:
+  - name: country
+    type: text
+    description: The ISO country code e.g. &quot;GB&quot;
+  - name: town
+    type: text
+    description: Town name, not case sensitive
+  folder: ATM Locator API/ATMs
+  connector: hsbc_com_atm
+  kind: http
+  request:
+    method: get
+    path: /x-open-banking/v2.2/atms/country/{{country}}/town/{{town}}
+  records: /data
+- key: get_x_open_banking_v2_2_atms_geo_location_lat_latitude_long_long
+  name: get_x_open_banking_v2_2_atms_geo_location_lat_latitude_long_long
+  description: >-
+    This extended API will data about all ATMs within a specified radius (1 to 10
+    miles) of the specified latitude and longitude. It is based-on the Open Banking
+    standards as defined by the Open Banking Implementation Entity (OBIE) in data
+    dictionary version 2.2. The extended functionality may not fully adhere to the
+    non-functional requirements of the regulator. Data is only available for the United
+    Kingdom.
+  params:
+  - name: latitude
+    type: text
+    description: Positive or negative decimal value in degrees. eg &quot;51.50551621597067&quot;
+  - name: longitude
+    type: text
+    description: Positive or negative decimal value in degrees. eg &quot;-0.0180120225995&quot;
+  - name: radius
+    type: number
+    description: Number of miles (1 to 10) as an integer. Default = 1
+  folder: ATM Locator API/ATMs
+  connector: hsbc_com_atm
+  kind: http
+  request:
+    method: get
+    path: /x-open-banking/v2.2/atms/geo-location/lat/{{latitude}}/long/{{longitude}}
+    query:
+      radius: "{{radius}}"
+  records: /data
+- key: get_x_open_banking_v2_2_atms_postcode_postcode
+  name: get_x_open_banking_v2_2_atms_postcode_postcode
+  description: >-
+    This extended API will return data about all ATMs within a 5 mile radius of the
+    specified postcode. It is based-on the Open Banking standards as defined by the
+    Open Banking Implementation Entity (OBIE) in data dictionary version 2.2. The
+    extended functionality may not fully adhere to the non-functional requirements of
+    the regulator. Data is only available for the United Kingdom.
+  params:
+  - name: postcode
+    type: text
+    description: >-
+      Letters and numerals only. No spaces or special characters. eg
+      &quot;SW1A1AA&quot;
+  folder: ATM Locator API/ATMs
+  connector: hsbc_com_atm
+  kind: http
+  request:
+    method: get
+    path: /x-open-banking/v2.2/atms/postcode/{{postcode}}
+  records: /data

@@ -1,0 +1,78 @@
+key: apisetu_gov_in_ditch
+name: apisetu.gov.in:ditch
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_ditch
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /ditch/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: incer
+  name: Income Certificate
+  description: API to verify Income Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Chandigarh, Chandigarh/APIs
+  connector: apisetu_gov_in_ditch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /incer/certificate
+    body: "{{body}}"
+- key: rmcer
+  name: Marriage Certificate
+  description: API to verify Marriage Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Chandigarh, Chandigarh/APIs
+  connector: apisetu_gov_in_ditch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rmcer/certificate
+    body: "{{body}}"
+- key: rscer
+  name: Residence Certificate
+  description: API to verify Residence Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Chandigarh, Chandigarh/APIs
+  connector: apisetu_gov_in_ditch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rscer/certificate
+    body: "{{body}}"
+- key: sicrd
+  name: Senior Citizen Identity Card/ Certificate
+  description: API to verify Senior Citizen Identity Card/ Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: eDistrict Chandigarh, Chandigarh/APIs
+  connector: apisetu_gov_in_ditch
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /sicrd/certificate
+    body: "{{body}}"

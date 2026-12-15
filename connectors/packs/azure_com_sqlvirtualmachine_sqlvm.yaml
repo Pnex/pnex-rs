@@ -1,0 +1,509 @@
+key: azure_com_sqlvirtualmachine_sqlvm
+name: azure.com:sqlvirtualmachine-sqlvm
+version: "0.1.0"
+connectors:
+- name: azure_com_sqlvirtualmachine_sqlvm
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available SQL Rest API operations.
+  params:
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: SqlVirtualMachineManagementClient/Operations
+  connector: azure_com_sqlvirtualmachine_sqlvm
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.SqlVirtualMachine/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sql_virtual_machine_groups_list
+  name: SqlVirtualMachineGroups_List
+  description: Gets all SQL virtual machine groups in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: SqlVirtualMachineManagementClient/SqlVirtualMachineGroups
+  connector: azure_com_sqlvirtualmachine_sqlvm
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.SqlVirtualMachine/sqlVirtualMachineGroups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sql_virtual_machines_list
+  name: SqlVirtualMachines_List
+  description: Gets all SQL virtual machines in a subscription.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: SqlVirtualMachineManagementClient/SqlVirtualMachines
+  connector: azure_com_sqlvirtualmachine_sqlvm
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.SqlVirtualMachine/sqlVirtualMachines
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sql_virtual_machine_groups_list_by_resource_group
+  name: SqlVirtualMachineGroups_ListByResourceGroup
+  description: Gets all SQL virtual machine groups in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: SqlVirtualMachineManagementClient/SqlVirtualMachineGroups
+  connector: azure_com_sqlvirtualmachine_sqlvm
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SqlVirtualMachine/sqlVirtualMachineGroups
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sql_virtual_machine_groups_get
+  name: SqlVirtualMachineGroups_Get
+  description: Gets a SQL virtual machine group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: sql_virtual_machine_group_name
+    type: text
+    description: Name of the SQL virtual machine group.
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: SqlVirtualMachineManagementClient/SqlVirtualMachineGroups
+  connector: azure_com_sqlvirtualmachine_sqlvm
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SqlVirtualMachine/sqlVirtualMachineGroups/{{sql_virtual_machine_group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sql_virtual_machine_groups_create_or_update
+  name: SqlVirtualMachineGroups_CreateOrUpdate
+  description: Creates or updates a SQL virtual machine group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: sql_virtual_machine_group_name
+    type: text
+    description: Name of the SQL virtual machine group.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: SqlVirtualMachineManagementClient/SqlVirtualMachineGroups
+  connector: azure_com_sqlvirtualmachine_sqlvm
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SqlVirtualMachine/sqlVirtualMachineGroups/{{sql_virtual_machine_group_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: sql_virtual_machine_groups_update
+  name: SqlVirtualMachineGroups_Update
+  description: Updates SQL virtual machine group tags.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: sql_virtual_machine_group_name
+    type: text
+    description: Name of the SQL virtual machine group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: SqlVirtualMachineManagementClient/SqlVirtualMachineGroups
+  connector: azure_com_sqlvirtualmachine_sqlvm
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SqlVirtualMachine/sqlVirtualMachineGroups/{{sql_virtual_machine_group_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: sql_virtual_machine_groups_delete
+  name: SqlVirtualMachineGroups_Delete
+  description: Deletes a SQL virtual machine group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: sql_virtual_machine_group_name
+    type: text
+    description: Name of the SQL virtual machine group.
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: SqlVirtualMachineManagementClient/SqlVirtualMachineGroups
+  connector: azure_com_sqlvirtualmachine_sqlvm
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SqlVirtualMachine/sqlVirtualMachineGroups/{{sql_virtual_machine_group_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: availability_group_listeners_list_by_group
+  name: AvailabilityGroupListeners_ListByGroup
+  description: Lists all availability group listeners in a SQL virtual machine group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: sql_virtual_machine_group_name
+    type: text
+    description: Name of the SQL virtual machine group.
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: SqlVirtualMachineManagementClient/AvailabilityGroupListeners
+  connector: azure_com_sqlvirtualmachine_sqlvm
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SqlVirtualMachine/sqlVirtualMachineGroups/{{sql_virtual_machine_group_name}}/availabilityGroupListeners
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: availability_group_listeners_get
+  name: AvailabilityGroupListeners_Get
+  description: Gets an availability group listener.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: sql_virtual_machine_group_name
+    type: text
+    description: Name of the SQL virtual machine group.
+  - name: availability_group_listener_name
+    type: text
+    description: Name of the availability group listener.
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: SqlVirtualMachineManagementClient/AvailabilityGroupListeners
+  connector: azure_com_sqlvirtualmachine_sqlvm
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SqlVirtualMachine/sqlVirtualMachineGroups/{{sql_virtual_machine_group_name}}/availabilityGroupListeners/{{availability_group_listener_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: availability_group_listeners_create_or_update
+  name: AvailabilityGroupListeners_CreateOrUpdate
+  description: Creates or updates an availability group listener.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: sql_virtual_machine_group_name
+    type: text
+    description: Name of the SQL virtual machine group.
+  - name: availability_group_listener_name
+    type: text
+    description: Name of the availability group listener.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: SqlVirtualMachineManagementClient/AvailabilityGroupListeners
+  connector: azure_com_sqlvirtualmachine_sqlvm
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SqlVirtualMachine/sqlVirtualMachineGroups/{{sql_virtual_machine_group_name}}/availabilityGroupListeners/{{availability_group_listener_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: availability_group_listeners_delete
+  name: AvailabilityGroupListeners_Delete
+  description: Deletes an availability group listener.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: sql_virtual_machine_group_name
+    type: text
+    description: Name of the SQL virtual machine group.
+  - name: availability_group_listener_name
+    type: text
+    description: Name of the availability group listener.
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: SqlVirtualMachineManagementClient/AvailabilityGroupListeners
+  connector: azure_com_sqlvirtualmachine_sqlvm
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SqlVirtualMachine/sqlVirtualMachineGroups/{{sql_virtual_machine_group_name}}/availabilityGroupListeners/{{availability_group_listener_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sql_virtual_machines_list_by_sql_vm_group
+  name: SqlVirtualMachines_ListBySqlVmGroup
+  description: Gets the list of sql virtual machines in a SQL virtual machine group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: sql_virtual_machine_group_name
+    type: text
+    description: Name of the SQL virtual machine group.
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: SqlVirtualMachineManagementClient/SqlVirtualMachines
+  connector: azure_com_sqlvirtualmachine_sqlvm
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SqlVirtualMachine/sqlVirtualMachineGroups/{{sql_virtual_machine_group_name}}/sqlVirtualMachines
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sql_virtual_machines_list_by_resource_group
+  name: SqlVirtualMachines_ListByResourceGroup
+  description: Gets all SQL virtual machines in a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: SqlVirtualMachineManagementClient/SqlVirtualMachines
+  connector: azure_com_sqlvirtualmachine_sqlvm
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SqlVirtualMachine/sqlVirtualMachines
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: sql_virtual_machines_get
+  name: SqlVirtualMachines_Get
+  description: Gets a SQL virtual machine.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: sql_virtual_machine_name
+    type: text
+    description: Name of the SQL virtual machine.
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: SqlVirtualMachineManagementClient/SqlVirtualMachines
+  connector: azure_com_sqlvirtualmachine_sqlvm
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SqlVirtualMachine/sqlVirtualMachines/{{sql_virtual_machine_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: sql_virtual_machines_create_or_update
+  name: SqlVirtualMachines_CreateOrUpdate
+  description: Creates or updates a SQL virtual machine.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: sql_virtual_machine_name
+    type: text
+    description: Name of the SQL virtual machine.
+  - name: body
+    type: json
+    description: "JSON body. Required: location. Optional: id, identity, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: SqlVirtualMachineManagementClient/SqlVirtualMachines
+  connector: azure_com_sqlvirtualmachine_sqlvm
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SqlVirtualMachine/sqlVirtualMachines/{{sql_virtual_machine_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: sql_virtual_machines_update
+  name: SqlVirtualMachines_Update
+  description: Updates a SQL virtual machine.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: sql_virtual_machine_name
+    type: text
+    description: Name of the SQL virtual machine.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: SqlVirtualMachineManagementClient/SqlVirtualMachines
+  connector: azure_com_sqlvirtualmachine_sqlvm
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SqlVirtualMachine/sqlVirtualMachines/{{sql_virtual_machine_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: sql_virtual_machines_delete
+  name: SqlVirtualMachines_Delete
+  description: Deletes a SQL virtual machine.
+  params:
+  - name: subscription_id
+    type: text
+    description: Subscription ID that identifies an Azure subscription.
+  - name: resource_group_name
+    type: text
+    description: >-
+      Name of the resource group that contains the resource. You can obtain this
+      value from the Azure Resource Manager API or the portal.
+  - name: sql_virtual_machine_name
+    type: text
+    description: Name of the SQL virtual machine.
+  - name: api_version
+    type: text
+    description: API version to use for the request.
+  folder: SqlVirtualMachineManagementClient/SqlVirtualMachines
+  connector: azure_com_sqlvirtualmachine_sqlvm
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.SqlVirtualMachine/sqlVirtualMachines/{{sql_virtual_machine_name}}
+    query:
+      api-version: "{{api_version}}"

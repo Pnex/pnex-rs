@@ -1,0 +1,34 @@
+key: interzoid_com_getcountrystandard
+name: interzoid.com:getcountrystandard
+version: "0.1.0"
+connectors:
+- name: interzoid_com_getcountrystandard
+  kind: rest
+  host: api.interzoid.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: getcountrystandard
+  name: Gets country name standard
+  description: >-
+    Gets a pre-selected country name standard for various permutations of a given
+    country name.
+  params:
+  - name: license
+    type: text
+    description: Your Interzoid license API key. Register at www.interzoid.com/register
+  - name: country
+    type: text
+    description: Country name from which to retrieve the standardized version
+  folder: Interzoid Country Data Standardization API/Country Name Standardization
+  connector: interzoid_com_getcountrystandard
+  kind: http
+  request:
+    method: get
+    path: /getcountrystandard
+    query:
+      country: "{{country}}"
+      license: "{{license}}"

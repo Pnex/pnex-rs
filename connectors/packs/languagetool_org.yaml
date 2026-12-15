@@ -1,0 +1,62 @@
+key: languagetool_org
+name: languagetool.org
+version: "0.1.0"
+connectors:
+- name: languagetool_org
+  kind: rest
+  host: api.languagetoolplus.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /v2
+    auth: none
+queries:
+- key: get_languages
+  name: Get a list of supported languages.
+  folder: LanguageTool API
+  connector: languagetool_org
+  kind: http
+  request:
+    method: get
+    path: /languages
+- key: get_words
+  name: List words in dictionaries
+  description: List words in the user's personal dictionaries.
+  params:
+  - name: username
+    type: text
+    description: Your username as used to log in at languagetool.org.
+  - name: api_key
+    type: text
+    description: >-
+      <a target='_blank'
+      href='https://languagetool.org/editor/settings/access-tokens'>Your API key</a>
+  - name: dicts
+    type: text
+    optional: true
+    description: >-
+      Comma-separated list of dictionaries to include words from; uses special
+      default dictionary if this is unset
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: LanguageTool API
+  connector: languagetool_org
+  kind: http
+  request:
+    method: get
+    path: /words
+    query:
+      apiKey: "{{api_key}}"
+      dicts: "{{dicts}}"
+      username: "{{username}}"
+  records: /words
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"

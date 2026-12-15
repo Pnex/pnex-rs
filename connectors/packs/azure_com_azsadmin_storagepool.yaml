@@ -1,0 +1,77 @@
+key: azure_com_azsadmin_storagepool
+name: azure.com:azsadmin-StoragePool
+version: "0.1.0"
+connectors:
+- name: azure_com_azsadmin_storagepool
+  kind: rest
+  host: adminmanagement.local.azurestack.external
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: storage_pools_list
+  name: StoragePools_List
+  description: Returns a list of all storage pools for a location.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: storage_sub_system
+    type: text
+    description: Name of the storage system.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/StoragePools
+  connector: azure_com_azsadmin_storagepool
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/storageSubSystems/{{storage_sub_system}}/storagePools
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: storage_pools_get
+  name: StoragePools_Get
+  description: Return the requested a storage pool.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group.
+  - name: location
+    type: text
+    description: Location of the resource.
+  - name: storage_sub_system
+    type: text
+    description: Name of the storage system.
+  - name: storage_pool
+    type: text
+    description: Storage pool name.
+  - name: api_version
+    type: text
+    description: Client API Version.
+  folder: FabricAdminClient/StoragePools
+  connector: azure_com_azsadmin_storagepool
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Fabric.Admin/fabricLocations/{{location}}/storageSubSystems/{{storage_sub_system}}/storagePools/{{storage_pool}}
+    query:
+      api-version: "{{api_version}}"

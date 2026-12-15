@@ -1,0 +1,59 @@
+key: sportsdata_io_mlb_v3_play_by_play
+name: sportsdata.io:mlb-v3-play-by-play
+version: "0.1.0"
+connectors:
+- name: sportsdata_io_mlb_v3_play_by_play
+  kind: rest
+  host: azure-api.sportsdata.io
+  port: 80
+  tls: false
+  rest:
+    base_path: /v3/mlb/pbp
+    auth: header
+    header_name: Ocp-Apim-Subscription-Key
+queries:
+- key: play_by_play
+  name: Play By Play
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: gameid
+    type: text
+    description: >-
+      The GameID of an MLB game. GameIDs can be found in the Games API. Valid entries
+      are <code>14620</code> or <code>16905</code>
+  folder: MLB v3 Play-by-Play
+  connector: sportsdata_io_mlb_v3_play_by_play
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayByPlay/{{gameid}}
+- key: play_by_play_delta
+  name: Play By Play Delta
+  params:
+  - name: format
+    type: choice
+    values:
+    - XML
+    - JSON
+    description: >-
+      Desired response format. Valid entries are <code>XML</code> or
+      <code>JSON</code>.
+  - name: date
+    type: text
+    description: "The date of the game(s). <br>Examples: <code>2017-JUL-31</code>, <code>2017-SEP-01</code>."
+  - name: minutes
+    type: text
+    description: "Only returns plays that have changed in the last X minutes. You specify how many minutes in time to go back. Valid entries are: <code>1</code>, <code>2</code> ... <code>all</code>."
+  folder: MLB v3 Play-by-Play
+  connector: sportsdata_io_mlb_v3_play_by_play
+  kind: http
+  request:
+    method: get
+    path: /{{format}}/PlayByPlayDelta/{{date}}/{{minutes}}

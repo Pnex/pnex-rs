@@ -1,0 +1,268 @@
+key: apideck_com_ecosystem
+name: apideck.com:ecosystem
+version: "0.1.0"
+connectors:
+- name: apideck_com_ecosystem
+  kind: rest
+  host: api.apideck.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: ecosystems_one
+  name: Get ecosystem
+  description: Get ecosystem
+  params:
+  - name: ecosystem_id
+    type: text
+  folder: Ecosystem API/Ecosystem
+  connector: apideck_com_ecosystem
+  kind: http
+  request:
+    method: get
+    path: /ecosystems/{{ecosystem_id}}
+- key: categories_all
+  name: List categories
+  description: List categories
+  params:
+  - name: ecosystem_id
+    type: text
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Cursor to start from. You can find cursors for next/previous pages in the
+      meta.cursors property of the response.
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of records to return
+  folder: Ecosystem API/Category
+  connector: apideck_com_ecosystem
+  kind: http
+  request:
+    method: get
+    path: /ecosystems/{{ecosystem_id}}/categories
+    query:
+      cursor: "{{cursor}}"
+      limit: "{{limit}}"
+  records: /data
+- key: categories_one
+  name: Get category
+  description: Get category
+  params:
+  - name: ecosystem_id
+    type: text
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  folder: Ecosystem API/Category
+  connector: apideck_com_ecosystem
+  kind: http
+  request:
+    method: get
+    path: /ecosystems/{{ecosystem_id}}/categories/{{id}}
+- key: category_listings_all
+  name: List category listings
+  description: List category listings
+  params:
+  - name: ecosystem_id
+    type: text
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Cursor to start from. You can find cursors for next/previous pages in the
+      meta.cursors property of the response.
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of records to return
+  folder: Ecosystem API/Category
+  connector: apideck_com_ecosystem
+  kind: http
+  request:
+    method: get
+    path: /ecosystems/{{ecosystem_id}}/categories/{{id}}/listings
+    query:
+      cursor: "{{cursor}}"
+      limit: "{{limit}}"
+  records: /data
+- key: collections_all
+  name: List collections
+  description: List collections
+  params:
+  - name: ecosystem_id
+    type: text
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Cursor to start from. You can find cursors for next/previous pages in the
+      meta.cursors property of the response.
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of records to return
+  folder: Ecosystem API/Collection
+  connector: apideck_com_ecosystem
+  kind: http
+  request:
+    method: get
+    path: /ecosystems/{{ecosystem_id}}/collections
+    query:
+      cursor: "{{cursor}}"
+      limit: "{{limit}}"
+  records: /data
+- key: collections_one
+  name: Get collection
+  description: Get collection
+  params:
+  - name: ecosystem_id
+    type: text
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  folder: Ecosystem API/Collection
+  connector: apideck_com_ecosystem
+  kind: http
+  request:
+    method: get
+    path: /ecosystems/{{ecosystem_id}}/collections/{{id}}
+- key: collection_listings_all
+  name: List collection listings
+  description: List collection listings
+  params:
+  - name: ecosystem_id
+    type: text
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Cursor to start from. You can find cursors for next/previous pages in the
+      meta.cursors property of the response.
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of records to return
+  folder: Ecosystem API/Collection
+  connector: apideck_com_ecosystem
+  kind: http
+  request:
+    method: get
+    path: /ecosystems/{{ecosystem_id}}/collections/{{id}}/listings
+    query:
+      cursor: "{{cursor}}"
+      limit: "{{limit}}"
+  records: /data
+- key: listings_all
+  name: List listings
+  description: List listings
+  params:
+  - name: ecosystem_id
+    type: text
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Cursor to start from. You can find cursors for next/previous pages in the
+      meta.cursors property of the response.
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of records to return
+  - name: external_id
+    type: text
+    optional: true
+    description: Filter on external_id
+  folder: Ecosystem API/Listing
+  connector: apideck_com_ecosystem
+  kind: http
+  request:
+    method: get
+    path: /ecosystems/{{ecosystem_id}}/listings
+    query:
+      cursor: "{{cursor}}"
+      external_id: "{{external_id}}"
+      limit: "{{limit}}"
+  records: /data
+- key: listings_one
+  name: Get listing
+  description: Get listing
+  params:
+  - name: ecosystem_id
+    type: text
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  folder: Ecosystem API/Listing
+  connector: apideck_com_ecosystem
+  kind: http
+  request:
+    method: get
+    path: /ecosystems/{{ecosystem_id}}/listings/{{id}}
+- key: products_all
+  name: List products
+  description: List products
+  params:
+  - name: ecosystem_id
+    type: text
+  folder: Ecosystem API/Product
+  connector: apideck_com_ecosystem
+  kind: http
+  request:
+    method: get
+    path: /ecosystems/{{ecosystem_id}}/products
+  records: /data
+- key: products_one
+  name: Get product
+  description: Get product
+  params:
+  - name: ecosystem_id
+    type: text
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  folder: Ecosystem API/Product
+  connector: apideck_com_ecosystem
+  kind: http
+  request:
+    method: get
+    path: /ecosystems/{{ecosystem_id}}/products/{{id}}
+- key: product_listings_all
+  name: List product listings
+  description: List product listings
+  params:
+  - name: ecosystem_id
+    type: text
+  - name: id
+    type: text
+    description: ID of the record you are acting upon.
+  - name: cursor
+    type: text
+    optional: true
+    description: >-
+      Cursor to start from. You can find cursors for next/previous pages in the
+      meta.cursors property of the response.
+  - name: limit
+    type: integer
+    optional: true
+    description: Number of records to return
+  folder: Ecosystem API/Product
+  connector: apideck_com_ecosystem
+  kind: http
+  request:
+    method: get
+    path: /ecosystems/{{ecosystem_id}}/products/{{id}}/listings
+    query:
+      cursor: "{{cursor}}"
+      limit: "{{limit}}"
+  records: /data

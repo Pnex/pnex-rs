@@ -1,0 +1,47 @@
+key: amazonaws_com_runtime_sagemaker
+name: amazonaws.com:runtime.sagemaker
+version: "0.1.0"
+connectors:
+- name: amazonaws_com_runtime_sagemaker
+  kind: rest
+  host: runtime.sagemaker.us-east-1.amazonaws.com
+  port: 80
+  tls: false
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Authorization
+queries:
+- key: invoke_endpoint
+  name: InvokeEndpoint
+  description: >-
+    <p>After you deploy a model into production using Amazon SageMaker hosting
+    services, your client applications use this API to get inferences from the model
+    hosted at the specified endpoint. </p> <p>For an overview of Amazon SageMaker, see <a
+    href="https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works.html">How It
+    Works</a>. </p> <p>Amazon SageMaker strips all POST headers except those
+    supported by the API. Amazon SageMaker might add additional headers. You should not rely
+    on the behavior…
+  params:
+  - name: endpoint_name
+    type: text
+    description: >-
+      The name of the endpoint that you specified when you created the endpoint using
+      the <a
+      href="https://docs.aws.amazon.com/sagemaker/latest/dg/API_CreateEndpoint.html">CreateEndpoint</a> API.
+  - name: body
+    type: text
+    description: >-
+      <p>Provides input data, in the format specified in the <code>ContentType</code>
+      request header. Amazon SageMaker passes all of the data in the body to the
+      model. </p> <p>For information about the format of the request body, see <a
+      href="https://docs.aws.amazon.com/sagemaker/latest/dg/cdf-inference.…
+  folder: Amazon SageMaker Runtime
+  connector: amazonaws_com_runtime_sagemaker
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /endpoints/{{endpoint_name}}/invocations
+    body:
+      Body: "{{body}}"

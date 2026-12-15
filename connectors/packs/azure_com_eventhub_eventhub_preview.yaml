@@ -1,0 +1,766 @@
+key: azure_com_eventhub_eventhub_preview
+name: azure.com:eventhub-EventHub-preview
+version: "0.1.0"
+connectors:
+- name: azure_com_eventhub_eventhub_preview
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available Event Hub REST API operations.
+  params:
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Operations
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.EventHub/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: clusters_list_available_clusters
+  name: Clusters_ListAvailableClusters
+  description: >-
+    List the quantity of available pre-provisioned Event Hubs Clusters, indexed by
+    Azure region.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Event Hubs Clusters
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.EventHub/availableClusterRegions
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: namespaces_list
+  name: Namespaces_List
+  description: >-
+    Lists all the available Namespaces within a subscription, irrespective of the
+    resource groups.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Namespaces
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  request:
+    method: get
+    path: /subscriptions/{{subscription_id}}/providers/Microsoft.EventHub/namespaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: clusters_list_by_resource_group
+  name: Clusters_ListByResourceGroup
+  description: Lists the available Event Hubs Clusters within an ARM resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Event Hubs Clusters
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/clusters
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: clusters_get
+  name: Clusters_Get
+  description: Gets the resource description of the specified Event Hubs Cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: cluster_name
+    type: text
+    description: The name of the Event Hubs Cluster.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Event Hubs Cluster
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: clusters_put
+  name: Clusters_Put
+  description: Creates or updates an instance of an Event Hubs Cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: cluster_name
+    type: text
+    description: The name of the Event Hubs Cluster.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Event Hubs Cluster
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: clusters_patch
+  name: Clusters_Patch
+  description: >-
+    Modifies mutable properties on the Event Hubs Cluster. This operation is
+    idempotent.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: cluster_name
+    type: text
+    description: The name of the Event Hubs Cluster.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Event Hubs Cluster
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: clusters_delete
+  name: Clusters_Delete
+  description: Deletes an existing Event Hubs Cluster. This operation is idempotent.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: cluster_name
+    type: text
+    description: The name of the Event Hubs Cluster.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Event Hubs Cluster
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/clusters/{{cluster_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: clusters_list_namespaces
+  name: Clusters_ListNamespaces
+  description: List all Event Hubs Namespace IDs in an Event Hubs Dedicated Cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: cluster_name
+    type: text
+    description: The name of the Event Hubs Cluster.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Event Hubs Namespace Enumeration in Cluster
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/clusters/{{cluster_name}}/namespaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: configuration_get
+  name: Configuration_Get
+  description: >-
+    Get all Event Hubs Cluster settings - a collection of key/value pairs which
+    represent the quotas and settings imposed on the cluster.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: cluster_name
+    type: text
+    description: The name of the Event Hubs Cluster.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Event Hubs Cluster Configuration
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/clusters/{{cluster_name}}/quotaConfiguration/default
+    query:
+      api-version: "{{api_version}}"
+- key: configuration_patch
+  name: Configuration_Patch
+  description: >-
+    Replace all specified Event Hubs Cluster settings with those contained in the
+    request body. Leaves the settings not specified in the request body unmodified.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: cluster_name
+    type: text
+    description: The name of the Event Hubs Cluster.
+  - name: body
+    type: json
+    description: "JSON body. Optional: settings."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Event Hubs Cluster Configuration
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/clusters/{{cluster_name}}/quotaConfiguration/default
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: namespaces_list_by_resource_group
+  name: Namespaces_ListByResourceGroup
+  description: Lists the available Namespaces within a resource group.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Namespaces
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/namespaces
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: namespaces_get
+  name: Namespaces_Get
+  description: Gets the description of the specified namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The Namespace name
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Namespaces
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/namespaces/{{namespace_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: namespaces_create_or_update
+  name: Namespaces_CreateOrUpdate
+  description: >-
+    Creates or updates a namespace. Once created, this namespace's resource
+    manifest is immutable. This operation is idempotent.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The Namespace name
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Namespaces
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/namespaces/{{namespace_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: namespaces_update
+  name: Namespaces_Update
+  description: >-
+    Creates or updates a namespace. Once created, this namespace's resource
+    manifest is immutable. This operation is idempotent.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The Namespace name
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, location, name, properties, sku, tags, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Namespaces
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/namespaces/{{namespace_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: namespaces_delete
+  name: Namespaces_Delete
+  description: >-
+    Deletes an existing namespace. This operation also removes all associated
+    resources under the namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The Namespace name
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Namespaces
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/namespaces/{{namespace_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: namespaces_list_ipfilter_rules
+  name: Namespaces_ListIPFilterRules
+  description: Gets a list of IP Filter rules for a Namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The Namespace name
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Namespaces
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/namespaces/{{namespace_name}}/ipfilterrules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: namespaces_get_ip_filter_rule
+  name: Namespaces_GetIpFilterRule
+  description: Gets an IpFilterRule for a Namespace by rule name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The Namespace name
+  - name: ip_filter_rule_name
+    type: text
+    description: The IP Filter Rule name.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Namespaces
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/namespaces/{{namespace_name}}/ipfilterrules/{{ip_filter_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: namespaces_create_or_update_ip_filter_rule
+  name: Namespaces_CreateOrUpdateIpFilterRule
+  description: Creates or updates an IpFilterRule for a Namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The Namespace name
+  - name: ip_filter_rule_name
+    type: text
+    description: The IP Filter Rule name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Namespaces
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/namespaces/{{namespace_name}}/ipfilterrules/{{ip_filter_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: namespaces_delete_ip_filter_rule
+  name: Namespaces_DeleteIpFilterRule
+  description: Deletes an IpFilterRule for a Namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The Namespace name
+  - name: ip_filter_rule_name
+    type: text
+    description: The IP Filter Rule name.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Namespaces
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/namespaces/{{namespace_name}}/ipfilterrules/{{ip_filter_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: namespaces_get_network_rule_set
+  name: Namespaces_GetNetworkRuleSet
+  description: Gets NetworkRuleSet for a Namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The Namespace name
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Namespaces
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/namespaces/{{namespace_name}}/networkRuleSets/default
+    query:
+      api-version: "{{api_version}}"
+- key: namespaces_create_or_update_network_rule_set
+  name: Namespaces_CreateOrUpdateNetworkRuleSet
+  description: Create or update NetworkRuleSet for a Namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The Namespace name
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Namespaces
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/namespaces/{{namespace_name}}/networkRuleSets/default
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: namespaces_list_virtual_network_rules
+  name: Namespaces_ListVirtualNetworkRules
+  description: Gets a list of VirtualNetwork rules for a Namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The Namespace name
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Namespaces
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/namespaces/{{namespace_name}}/virtualnetworkrules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: namespaces_get_virtual_network_rule
+  name: Namespaces_GetVirtualNetworkRule
+  description: Gets an VirtualNetworkRule for a Namespace by rule name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The Namespace name
+  - name: virtual_network_rule_name
+    type: text
+    description: The Virtual Network Rule name.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Namespaces
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/namespaces/{{namespace_name}}/virtualnetworkrules/{{virtual_network_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: namespaces_create_or_update_virtual_network_rule
+  name: Namespaces_CreateOrUpdateVirtualNetworkRule
+  description: Creates or updates an VirtualNetworkRule for a Namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The Namespace name
+  - name: virtual_network_rule_name
+    type: text
+    description: The Virtual Network Rule name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Namespaces
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/namespaces/{{namespace_name}}/virtualnetworkrules/{{virtual_network_rule_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: namespaces_delete_virtual_network_rule
+  name: Namespaces_DeleteVirtualNetworkRule
+  description: Deletes an VirtualNetworkRule for a Namespace.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Subscription credentials that uniquely identify a Microsoft Azure subscription.
+      The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of the resource group within the Azure subscription.
+  - name: namespace_name
+    type: text
+    description: The Namespace name
+  - name: virtual_network_rule_name
+    type: text
+    description: The Virtual Network Rule name.
+  - name: api_version
+    type: text
+    description: Client API version.
+  folder: EventHub2018PreviewManagementClient/Namespaces
+  connector: azure_com_eventhub_eventhub_preview
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.EventHub/namespaces/{{namespace_name}}/virtualnetworkrules/{{virtual_network_rule_name}}
+    query:
+      api-version: "{{api_version}}"

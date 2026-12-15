@@ -1,0 +1,56 @@
+key: remove_bg
+name: remove.bg
+version: "0.1.0"
+connectors:
+- name: remove_bg
+  kind: rest
+  host: api.remove.bg
+  port: 443
+  tls: true
+  rest:
+    base_path: /v1.0
+    auth: header
+    header_name: X-API-Key
+queries:
+- key: get_account
+  name: Fetch credit balance and free API calls.
+  description: Get the current credit balance and number of free API calls.
+  folder: Background Removal API/Fetch account info
+  connector: remove_bg
+  kind: http
+  request:
+    method: get
+    path: /account
+- key: post_improve
+  name: post_improve
+  description: >-
+    Submit an image to the remove.bg Improvement program * Contribute an image that
+    remove.bg is currently not able to remove the background from properly * Help us
+    make remove.bg better * Get better results for similiar images in the future
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: image_file_b64, image_filename, image_url, tag."
+  folder: Background Removal API/Improvement Program
+  connector: remove_bg
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /improve
+    body: "{{body}}"
+- key: post_removebg
+  name: Remove the background of an image
+  description: Removes the background of a JPG/PNG image.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: add_shadow, bg_color, bg_image_url, channels, crop, crop_margin, format, image_file_b64, image_url, position, roi, scale, semitransparency, size, type, type_level."
+  folder: Background Removal API/Background Removal
+  connector: remove_bg
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /removebg
+    body: "{{body}}"

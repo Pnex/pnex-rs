@@ -1,0 +1,149 @@
+key: azure_com_resourcegraph_graphquery
+name: azure.com:resourcegraph-graphquery
+version: "0.1.0"
+connectors:
+- name: azure_com_resourcegraph_graphquery
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: graph_query_list
+  name: GraphQuery_List
+  description: >-
+    Get all graph queries defined within a specified subscription and resource
+    group.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Resource Graph Query
+  connector: azure_com_resourcegraph_graphquery
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ResourceGraph/queries
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: graph_query_get
+  name: GraphQuery_Get
+  description: Get a single graph query by its resourceName.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the Graph Query resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Resource Graph Query
+  connector: azure_com_resourcegraph_graphquery
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ResourceGraph/queries/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: graph_query_create_or_update
+  name: GraphQuery_CreateOrUpdate
+  description: Create a new graph query.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the Graph Query resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: eTag, id, name, properties, tags, type."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Resource Graph Query
+  connector: azure_com_resourcegraph_graphquery
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ResourceGraph/queries/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: graph_query_update
+  name: GraphQuery_Update
+  description: Updates a graph query that has already been added.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the Graph Query resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: eTag, properties, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Resource Graph Query
+  connector: azure_com_resourcegraph_graphquery
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ResourceGraph/queries/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: graph_query_delete
+  name: GraphQuery_Delete
+  description: Delete a graph query.
+  params:
+  - name: subscription_id
+    type: text
+    description: The Azure subscription Id.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group.
+  - name: resource_name
+    type: text
+    description: The name of the Graph Query resource.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: Azure Resource Graph Query
+  connector: azure_com_resourcegraph_graphquery
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.ResourceGraph/queries/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"

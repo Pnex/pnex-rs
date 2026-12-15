@@ -1,0 +1,102 @@
+key: balldontlie_io
+name: balldontlie.io
+version: "0.1.0"
+connectors:
+- name: balldontlie_io
+  kind: rest
+  host: balldontlie.io
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: all_games_example_parameters
+  name: all games (example parameters)
+  description: all games (example parameters)
+  params:
+  - name: seasons
+    type: text
+    optional: true
+  - name: team_ids
+    type: text
+    optional: true
+  folder: balldontlie/games
+  connector: balldontlie_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/games
+    query:
+      "seasons[]": "{{seasons}}"
+      "team_ids[]": "{{team_ids}}"
+- key: specific_game
+  name: specific game
+  description: specific game
+  folder: balldontlie/games
+  connector: balldontlie_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/games/32881
+- key: all_players_search
+  name: all players (search)
+  description: all players (search)
+  params:
+  - name: search
+    type: text
+    optional: true
+  folder: balldontlie/players
+  connector: balldontlie_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/players
+    query:
+      search: "{{search}}"
+- key: specific_player
+  name: specific player
+  description: specific player
+  folder: balldontlie/players
+  connector: balldontlie_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/players/237
+- key: all_stats_example_parameters
+  name: all stats (example parameters)
+  description: all stats (example parameters)
+  params:
+  - name: season
+    type: text
+    optional: true
+  - name: player_ids
+    type: text
+    optional: true
+  folder: balldontlie/stats
+  connector: balldontlie_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/stats
+    query:
+      "player_ids[]": "{{player_ids}}"
+      "season[]": "{{season}}"
+- key: all_teams
+  name: all teams
+  description: all teams
+  folder: balldontlie/teams
+  connector: balldontlie_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/teams
+- key: specific_team
+  name: specific team
+  description: specific team
+  folder: balldontlie/teams
+  connector: balldontlie_io
+  kind: http
+  request:
+    method: get
+    path: /api/v1/teams/1

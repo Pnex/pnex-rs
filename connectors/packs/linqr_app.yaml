@@ -1,0 +1,247 @@
+key: linqr_app
+name: linqr.app
+version: "0.1.0"
+connectors:
+- name: linqr_app
+  kind: rest
+  host: run.byvalue.org
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: header
+    header_name: Byvalue-Token
+queries:
+- key: qr_code_batch_batch_qrcode_post
+  name: QR Code Batch
+  description: >-
+    This endpoint allows you to generate an archive containing multiple QR Codes
+    with a single request. The endpoint response is the archive containing the
+    generated image files and `items.json` file which is a record of the specifications of
+    each of the files in the archive.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: items. Optional: output."
+  folder: LinQR/Multiple QR Codes
+  connector: linqr_app
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /batch/qrcode
+    body: "{{body}}"
+- key: image_list_all_images_get
+  name: List all images
+  description: >-
+    This endpoint allows you to list images hosted in the LinQR storage. If there
+    are no images hosted, an empty array is returned.
+  folder: LinQR/Image management
+  connector: linqr_app
+  kind: http
+  request:
+    method: get
+    path: /images
+- key: image_list_images_id_get
+  name: List image
+  description: This endpoint allows you to list single image hosted in the LinQR storage.
+  params:
+  - name: id
+    type: text
+  folder: LinQR/Image management
+  connector: linqr_app
+  kind: http
+  request:
+    method: get
+    path: /images/{{id}}
+- key: image_delete_images_id_delete
+  name: Delete image
+  description: This endpoint allows you to delete images hosted in the LinQR storage.
+  params:
+  - name: id
+    type: text
+  folder: LinQR/Image management
+  connector: linqr_app
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /images/{{id}}
+- key: dispatcher_qrcode_post
+  name: Arbitrary data type QR Code
+  description: >-
+    This endpoint aggregates the functionality of all other endpoints in the group.
+    The data type in the `data` field is recognized automatically and the data is
+    encoded in an appropriate way.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: data. Optional: image, output, size, style."
+  folder: LinQR/Single QR Code
+  connector: linqr_app
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /qrcode
+    body: "{{body}}"
+- key: dispatcher_qrcode_contact_post
+  name: Contact QR Code
+  description: >-
+    This endpoint allows you to create a QR Code that allows user to quickly add
+    contact information to the phone book. The code contains an appropriately encoded
+    electronic business card. After scanning, the device prompts to save the contact
+    in the phone book.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: data. Optional: image, output, size, style."
+  folder: LinQR/Single QR Code
+  connector: linqr_app
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /qrcode/contact
+    body: "{{body}}"
+- key: dispatcher_qrcode_crypto_post
+  name: Cryptocurrency payment QR Code
+  description: >-
+    This endpoint allows you to create a QR Code that allows user to make a quick
+    cryptocurrency transfer. The code contains appropriately encoded data for the
+    payment. After scanning the code, the cryptocurrency wallet application asks user to
+    perform the transfer without rewriting all necessary data.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: data. Optional: image, output, size, style."
+  folder: LinQR/Single QR Code
+  connector: linqr_app
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /qrcode/crypto
+    body: "{{body}}"
+- key: dispatcher_qrcode_email_post
+  name: Email QR Code
+  description: >-
+    This endpoint allows the creation of a QR Code allowing the user to quickly
+    send an email. The code contains an appropriately encoded message template. After
+    scanning, the device starts the e-mail client with pre-filled specified fields.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: data. Optional: image, output, size, style."
+  folder: LinQR/Single QR Code
+  connector: linqr_app
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /qrcode/email
+    body: "{{body}}"
+- key: dispatcher_qrcode_geo_post
+  name: Geolocation QR Code
+  description: >-
+    This endpoint allows you to create a QR Code that allows to share location with
+    the user. The code contains appropriately encoded geographic coordinates. After
+    scanning the code, device maps application is invoked, pointing to the selected
+    location (address).
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: data. Optional: image, output, size, style."
+  folder: LinQR/Single QR Code
+  connector: linqr_app
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /qrcode/geo
+    body: "{{body}}"
+- key: dispatcher_qrcode_phone_post
+  name: Telephone QR Code
+  description: >-
+    This endpoint allows you to create a QR Code that allows user to make quick
+    telephone call. The code contains appropriately encoded telephone number. After
+    scanning the code, device dialer is invoked with prefilled phone number. To make a
+    call, the user only needs to press the green phone key.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: data. Optional: image, output, size, style."
+  folder: LinQR/Single QR Code
+  connector: linqr_app
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /qrcode/phone
+    body: "{{body}}"
+- key: dispatcher_qrcode_sms_post
+  name: SMS QR Code
+  description: >-
+    This endpoint allows you to create a QR Code that allows user to quickly send
+    SMS. The code contains appropriately encoded recipient number and message
+    template. After scanning the code, device message application is invoked with prefilled
+    phone number and text, ready to be sent. To send a SMS, the user only needs to
+    press *Send* button.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: data. Optional: image, output, size, style."
+  folder: LinQR/Single QR Code
+  connector: linqr_app
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /qrcode/sms
+    body: "{{body}}"
+- key: dispatcher_qrcode_text_post
+  name: Text QR Code
+  description: >-
+    This endpoint allows you to create a QR Code containing any text, in
+    particular, an URL that may redirect the user to the website. After QR code is scanned,
+    website will be displayed to the user.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: data. Optional: image, output, size, style."
+  folder: LinQR/Single QR Code
+  connector: linqr_app
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /qrcode/text
+    body: "{{body}}"
+- key: dispatcher_qrcode_wifi_post
+  name: WiFi QR Code
+  description: >-
+    This endpoint allows you to create a QR Code that allows user to quickly
+    connect to a WiFi network. The code contains properly encoded network credentials.
+    After scanning, the device can automatically connect to the network without having to
+    enter the password manually.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: data. Optional: image, output, size, style."
+  folder: LinQR/Single QR Code
+  connector: linqr_app
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /qrcode/wifi
+    body: "{{body}}"

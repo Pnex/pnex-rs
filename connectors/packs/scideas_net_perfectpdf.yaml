@@ -1,0 +1,32 @@
+key: scideas_net_perfectpdf
+name: scideas.net:perfectpdf
+version: "0.1.0"
+connectors:
+- name: scideas_net_perfectpdf
+  kind: rest
+  host: services.scideas.net
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: post_perfectpdf_api
+  name: Returns PDF document.
+  params:
+  - name: api_key
+    type: text
+    description: api key
+  - name: html
+    type: text
+    description: html/css markup
+  folder: perfectpdf api
+  connector: scideas_net_perfectpdf
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /perfectpdf/api
+    body:
+      api_key: "{{api_key}}"
+      html: "{{html}}"

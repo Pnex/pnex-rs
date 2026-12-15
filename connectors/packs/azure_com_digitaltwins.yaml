@@ -1,0 +1,455 @@
+key: azure_com_digitaltwins
+name: azure.com:digitaltwins
+version: "0.1.0"
+connectors:
+- name: azure_com_digitaltwins
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: operations_list
+  name: Operations_List
+  description: Lists all of the available DigitalTwins service REST API operations.
+  params:
+  - name: api_version
+    type: choice
+    values:
+    - 2020-03-01-preview
+    description: Version of the DigitalTwinsInstance Management API.
+  folder: AzureDigitalTwinsManagementClient/Operations
+  connector: azure_com_digitaltwins
+  kind: http
+  request:
+    method: get
+    path: /providers/Microsoft.DigitalTwins/operations
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: digital_twins_list
+  name: DigitalTwins_List
+  description: Get all the DigitalTwinsInstances in a subscription.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The subscription identifier.
+  - name: api_version
+    type: choice
+    values:
+    - 2020-03-01-preview
+    description: Version of the DigitalTwinsInstance Management API.
+  folder: AzureDigitalTwinsManagementClient/DigitalTwinsInstance
+  connector: azure_com_digitaltwins
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DigitalTwins/digitalTwinsInstances
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: digital_twins_check_name_availability
+  name: DigitalTwins_CheckNameAvailability
+  description: Check if a DigitalTwinsInstance name is available.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The subscription identifier.
+  - name: location
+    type: text
+    description: Location of DigitalTwinsInstance.
+  - name: name
+    type: text
+    description: Resource name.
+  - name: type
+    type: choice
+    values:
+    - Microsoft.DigitalTwins/digitalTwinsInstances
+    description: The type of resource, for instance Microsoft.DigitalTwins/digitalTwinsInstances.
+  - name: api_version
+    type: choice
+    values:
+    - 2020-03-01-preview
+    description: Version of the DigitalTwinsInstance Management API.
+  folder: AzureDigitalTwinsManagementClient/CheckNameAvailability
+  connector: azure_com_digitaltwins
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /subscriptions/{{subscription_id}}/providers/Microsoft.DigitalTwins/locations/{{location}}/checkNameAvailability
+    query:
+      api-version: "{{api_version}}"
+    body:
+      name: "{{name}}"
+      type: "{{type}}"
+- key: digital_twins_list_by_resource_group
+  name: DigitalTwins_ListByResourceGroup
+  description: Get all the DigitalTwinsInstances in a resource group.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the DigitalTwinsInstance.
+  - name: api_version
+    type: choice
+    values:
+    - 2020-03-01-preview
+    description: Version of the DigitalTwinsInstance Management API.
+  folder: AzureDigitalTwinsManagementClient/DigitalTwinsInstance
+  connector: azure_com_digitaltwins
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DigitalTwins/digitalTwinsInstances
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: digital_twins_get
+  name: DigitalTwins_Get
+  description: Get DigitalTwinsInstances resource.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the DigitalTwinsInstance.
+  - name: resource_name
+    type: text
+    description: The name of the DigitalTwinsInstance.
+  - name: api_version
+    type: choice
+    values:
+    - 2020-03-01-preview
+    description: Version of the DigitalTwinsInstance Management API.
+  folder: AzureDigitalTwinsManagementClient/DigitalTwinsInstance
+  connector: azure_com_digitaltwins
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DigitalTwins/digitalTwinsInstances/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: digital_twins_create_or_update
+  name: DigitalTwins_CreateOrUpdate
+  description: >-
+    Create or update the metadata of a DigitalTwinsInstance. The usual pattern to
+    modify a property is to retrieve the DigitalTwinsInstance and security metadata,
+    and then combine them with the modified values in a new body to update the
+    DigitalTwinsInstance.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the DigitalTwinsInstance.
+  - name: resource_name
+    type: text
+    description: The name of the DigitalTwinsInstance.
+  - name: body
+    type: json
+    description: "JSON body. Required: location, sku. Optional: id, name, properties, tags, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2020-03-01-preview
+    description: Version of the DigitalTwinsInstance Management API.
+  folder: AzureDigitalTwinsManagementClient/DigitalTwinsInstance
+  connector: azure_com_digitaltwins
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DigitalTwins/digitalTwinsInstances/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: digital_twins_update
+  name: DigitalTwins_Update
+  description: Update metadata of DigitalTwinsInstance.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the DigitalTwinsInstance.
+  - name: resource_name
+    type: text
+    description: The name of the DigitalTwinsInstance.
+  - name: body
+    type: json
+    description: "JSON body. Optional: tags."
+  - name: api_version
+    type: choice
+    values:
+    - 2020-03-01-preview
+    description: Version of the DigitalTwinsInstance Management API.
+  folder: AzureDigitalTwinsManagementClient/DigitalTwinsInstance
+  connector: azure_com_digitaltwins
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DigitalTwins/digitalTwinsInstances/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: digital_twins_delete
+  name: DigitalTwins_Delete
+  description: Delete a DigitalTwinsInstance.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the DigitalTwinsInstance.
+  - name: resource_name
+    type: text
+    description: The name of the DigitalTwinsInstance.
+  - name: api_version
+    type: choice
+    values:
+    - 2020-03-01-preview
+    description: Version of the DigitalTwinsInstance Management API.
+  folder: AzureDigitalTwinsManagementClient/DigitalTwinsInstance
+  connector: azure_com_digitaltwins
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DigitalTwins/digitalTwinsInstances/{{resource_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: digital_twins_endpoint_list
+  name: DigitalTwinsEndpoint_List
+  description: Get DigitalTwinsInstance Endpoints.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the DigitalTwinsInstance.
+  - name: resource_name
+    type: text
+    description: The name of the DigitalTwinsInstance.
+  - name: api_version
+    type: choice
+    values:
+    - 2020-03-01-preview
+    description: Version of the DigitalTwinsInstance Management API.
+  folder: AzureDigitalTwinsManagementClient/Endpoints
+  connector: azure_com_digitaltwins
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DigitalTwins/digitalTwinsInstances/{{resource_name}}/endpoints
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: digital_twins_endpoint_get
+  name: DigitalTwinsEndpoint_Get
+  description: Get DigitalTwinsInstances Endpoint.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the DigitalTwinsInstance.
+  - name: resource_name
+    type: text
+    description: The name of the DigitalTwinsInstance.
+  - name: endpoint_name
+    type: text
+    description: Name of Endpoint Resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2020-03-01-preview
+    description: Version of the DigitalTwinsInstance Management API.
+  folder: AzureDigitalTwinsManagementClient/Endpoints
+  connector: azure_com_digitaltwins
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DigitalTwins/digitalTwinsInstances/{{resource_name}}/endpoints/{{endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: digital_twins_endpoint_create_or_update
+  name: DigitalTwinsEndpoint_CreateOrUpdate
+  description: Create or update DigitalTwinsInstance endpoint.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the DigitalTwinsInstance.
+  - name: resource_name
+    type: text
+    description: The name of the DigitalTwinsInstance.
+  - name: endpoint_name
+    type: text
+    description: Name of Endpoint Resource.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  - name: api_version
+    type: choice
+    values:
+    - 2020-03-01-preview
+    description: Version of the DigitalTwinsInstance Management API.
+  folder: AzureDigitalTwinsManagementClient/Endpoints
+  connector: azure_com_digitaltwins
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DigitalTwins/digitalTwinsInstances/{{resource_name}}/endpoints/{{endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: digital_twins_endpoint_delete
+  name: DigitalTwinsEndpoint_Delete
+  description: Delete a DigitalTwinsInstance endpoint.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the DigitalTwinsInstance.
+  - name: resource_name
+    type: text
+    description: The name of the DigitalTwinsInstance.
+  - name: endpoint_name
+    type: text
+    description: Name of Endpoint Resource.
+  - name: api_version
+    type: choice
+    values:
+    - 2020-03-01-preview
+    description: Version of the DigitalTwinsInstance Management API.
+  folder: AzureDigitalTwinsManagementClient/Endpoints
+  connector: azure_com_digitaltwins
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DigitalTwins/digitalTwinsInstances/{{resource_name}}/endpoints/{{endpoint_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: digital_twins_io_thubs_list
+  name: DigitalTwinsIoTHubs_List
+  description: Get DigitalTwinsInstance IoTHubs.
+  params:
+  - name: subscription_id
+    type: uuid
+    description: The subscription identifier.
+  - name: resource_group_name
+    type: text
+    description: The name of the resource group that contains the DigitalTwinsInstance.
+  - name: resource_name
+    type: text
+    description: The name of the DigitalTwinsInstance.
+  - name: api_version
+    type: choice
+    values:
+    - 2020-03-01-preview
+    description: Version of the DigitalTwinsInstance Management API.
+  folder: AzureDigitalTwinsManagementClient/IoTHub Integration
+  connector: azure_com_digitaltwins
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.DigitalTwins/digitalTwinsInstances/{{resource_name}}/integrationResources
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: io_thub_get
+  name: IoTHub_Get
+  description: Gets properties of an IoTHub Integration.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope of the Digital Twins Integration. The scope has to be an IoTHub
+      resource. For example,
+      /{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Devices/IoTHubs/{resourceName}.
+  - name: integration_resource_name
+    type: text
+    description: Name of IoTHub and DigitalTwinsInstance integration instance.
+  folder: AzureDigitalTwinsManagementClient/IoTHub Integration
+  connector: azure_com_digitaltwins
+  kind: http
+  request:
+    method: get
+    path: >-
+      /{{scope}}/providers/Microsoft.DigitalTwins/integrationResources/{{integration_resource_name}}
+- key: io_thub_create_or_update
+  name: IoTHub_CreateOrUpdate
+  description: Creates or Updates an IoTHub Integration with DigitalTwinsInstances.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope of the Digital Twins Integration. The scope has to be an IoTHub
+      resource. For example,
+      /{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Devices/IoTHubs/{resourceName}.
+  - name: integration_resource_name
+    type: text
+    description: Name of IoTHub and DigitalTwinsInstance integration instance.
+  - name: body
+    type: json
+    description: "JSON body. Optional: id, name, properties, type."
+  folder: AzureDigitalTwinsManagementClient/IoTHub Integration
+  connector: azure_com_digitaltwins
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /{{scope}}/providers/Microsoft.DigitalTwins/integrationResources/{{integration_resource_name}}
+    body: "{{body}}"
+- key: io_thub_delete
+  name: IoTHub_Delete
+  description: Deletes a DigitalTwinsInstance link with IoTHub.
+  params:
+  - name: scope
+    type: text
+    description: >-
+      The scope of the Digital Twins Integration. The scope has to be an IoTHub
+      resource. For example,
+      /{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Devices/IoTHubs/{resourceName}.
+  - name: integration_resource_name
+    type: text
+    description: Name of IoTHub and DigitalTwinsInstance integration instance.
+  folder: AzureDigitalTwinsManagementClient/IoTHub Integration
+  connector: azure_com_digitaltwins
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /{{scope}}/providers/Microsoft.DigitalTwins/integrationResources/{{integration_resource_name}}

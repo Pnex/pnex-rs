@@ -1,0 +1,1179 @@
+key: configcat
+name: ConfigCat
+version: "0.1.0"
+connectors:
+- name: configcat
+  kind: rest
+  host: api.configcat.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: post_v1_code_references
+  name: post_v1_code_references
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: branch, configId, repository. Optional: activeBranches, commitHash, commitUrl, flagReferences, uploader."
+  folder: ConfigCat Public Management API/Code References
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/code-references
+    body: "{{body}}"
+- key: post_v1_code_references_delete_reports
+  name: post_v1_code_references_delete_reports
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: configId, repository. Optional: branch, settingId."
+  folder: ConfigCat Public Management API/Code References
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/code-references/delete-reports
+    body: "{{body}}"
+- key: get_config
+  name: Get Config
+  description: This endpoint returns the metadata of a Config identified by the `configId`.
+  params:
+  - name: config_id
+    type: uuid
+    description: The identifier of the Config.
+  folder: ConfigCat Public Management API/Configs
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/configs/{{config_id}}
+- key: update_config
+  name: Update Config
+  description: This endpoint updates a Config identified by the `configId` parameter.
+  params:
+  - name: config_id
+    type: uuid
+    description: The identifier of the Config.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name."
+  folder: ConfigCat Public Management API/Configs
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/configs/{{config_id}}
+    body: "{{body}}"
+- key: delete_config
+  name: Delete Config
+  description: This endpoint removes a Config identified by the `configId` parameter.
+  params:
+  - name: config_id
+    type: uuid
+    description: The identifier of the Config.
+  folder: ConfigCat Public Management API/Configs
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/configs/{{config_id}}
+- key: get_deleted_settings
+  name: List Deleted Settings
+  description: >-
+    This endpoint returns the list of Feature Flags and Settings that were deleted
+    from the given Config.
+  params:
+  - name: config_id
+    type: uuid
+    description: The identifier of the Config.
+  folder: ConfigCat Public Management API/Audit logs
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/configs/{{config_id}}/deleted-settings
+- key: get_sdk_keys
+  name: Get SDK Key
+  description: This endpoint returns the SDK Key for your Config in a specified Environment.
+  params:
+  - name: config_id
+    type: uuid
+    description: The identifier of the Config.
+  - name: environment_id
+    type: uuid
+    description: The identifier of the Environment.
+  folder: ConfigCat Public Management API/SDK Keys
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/configs/{{config_id}}/environments/{{environment_id}}
+- key: get_setting_values
+  name: Get values
+  description: >-
+    This endpoint returns the value of a specified Config's Feature Flags or
+    Settings identified by the `configId` parameter in a specified Environment identified
+    by the `environmentId` parameter.
+  params:
+  - name: config_id
+    type: uuid
+    description: The identifier of the Config.
+  - name: environment_id
+    type: uuid
+    description: The identifier of the Environment.
+  folder: ConfigCat Public Management API/Feature Flag & Setting values
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/configs/{{config_id}}/environments/{{environment_id}}/values
+  records: /settingValues
+- key: get_settings
+  name: List Flags
+  description: >-
+    This endpoint returns the list of the Feature Flags and Settings defined in a
+    specified Config, identified by the `configId` parameter.
+  params:
+  - name: config_id
+    type: uuid
+    description: The identifier of the Config.
+  folder: ConfigCat Public Management API/Feature Flags & Settings
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/configs/{{config_id}}/settings
+- key: create_setting
+  name: Create Flag
+  description: >-
+    This endpoint creates a new Feature Flag or Setting in a specified Config
+    identified by the `configId` parameter.
+  params:
+  - name: config_id
+    type: uuid
+    description: The identifier of the Config.
+  - name: body
+    type: json
+    description: "JSON body. Required: key, name, settingType. Optional: hint, initialValues, tags."
+  folder: ConfigCat Public Management API/Feature Flags & Settings
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/configs/{{config_id}}/settings
+    body: "{{body}}"
+- key: get_environment
+  name: Get Environment
+  description: >-
+    This endpoint returns the metadata of an Environment identified by the
+    `environmentId`.
+  params:
+  - name: environment_id
+    type: uuid
+    description: The identifier of the Environment.
+  folder: ConfigCat Public Management API/Environments
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/environments/{{environment_id}}
+- key: update_environment
+  name: Update Environment
+  description: >-
+    This endpoint updates an Environment identified by the `environmentId`
+    parameter.
+  params:
+  - name: environment_id
+    type: uuid
+    description: The identifier of the Environment.
+  - name: body
+    type: json
+    description: "JSON body. Optional: color, description, name."
+  folder: ConfigCat Public Management API/Environments
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/environments/{{environment_id}}
+    body: "{{body}}"
+- key: delete_environment
+  name: Delete Environment
+  description: >-
+    This endpoint removes an Environment identified by the `environmentId`
+    parameter.
+  params:
+  - name: environment_id
+    type: uuid
+    description: The identifier of the Environment.
+  folder: ConfigCat Public Management API/Environments
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/environments/{{environment_id}}
+- key: add_or_update_integration_link
+  name: Add or update Integration link
+  params:
+  - name: environment_id
+    type: uuid
+    description: The identifier of the Environment.
+  - name: setting_id
+    type: integer
+    description: The id of the Setting.
+  - name: integration_link_type
+    type: choice
+    values:
+    - trello
+    - jira
+    - monday
+    description: The integration link's type.
+  - name: key
+    type: text
+    description: The key of the integration link.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, url."
+  folder: ConfigCat Public Management API/Integration links
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1/environments/{{environment_id}}/settings/{{setting_id}}/integrationLinks/{{integration_link_type}}/{{key}}
+    body: "{{body}}"
+- key: delete_integration_link
+  name: Delete Integration link
+  params:
+  - name: environment_id
+    type: uuid
+    description: The identifier of the Environment.
+  - name: setting_id
+    type: integer
+    description: The id of the Setting.
+  - name: integration_link_type
+    type: choice
+    values:
+    - trello
+    - jira
+    - monday
+    description: The integration's type.
+  - name: key
+    type: text
+    description: The key of the integration link.
+  folder: ConfigCat Public Management API/Integration links
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /v1/environments/{{environment_id}}/settings/{{setting_id}}/integrationLinks/{{integration_link_type}}/{{key}}
+- key: get_setting_value
+  name: Get value
+  description: >-
+    This endpoint returns the value of a Feature Flag or Setting in a specified
+    Environment identified by the `environmentId` parameter.
+  params:
+  - name: environment_id
+    type: uuid
+    description: The identifier of the Environment.
+  - name: setting_id
+    type: integer
+    description: The id of the Setting.
+  folder: ConfigCat Public Management API/Feature Flag & Setting values
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/environments/{{environment_id}}/settings/{{setting_id}}/value
+- key: replace_setting_value
+  name: Replace value
+  description: >-
+    This endpoint replaces the whole value of a Feature Flag or Setting in a
+    specified Environment.
+  params:
+  - name: environment_id
+    type: uuid
+    description: The identifier of the Environment.
+  - name: setting_id
+    type: integer
+    description: The id of the Setting.
+  - name: body
+    type: json
+    description: "JSON body. Optional: rolloutPercentageItems, rolloutRules, value."
+  - name: reason
+    type: text
+    optional: true
+    description: >-
+      The reason note for the Audit Log if the Product's "Config changes require a
+      reason" preference is turned on.
+  folder: ConfigCat Public Management API/Feature Flag & Setting values
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/environments/{{environment_id}}/settings/{{setting_id}}/value
+    query:
+      reason: "{{reason}}"
+    body: "{{body}}"
+- key: update_setting_value
+  name: Update value
+  description: >-
+    This endpoint updates the value of a Feature Flag or Setting with a collection
+    of [JSON Patch](http://jsonpatch.com) operations in a specified Environment.
+  params:
+  - name: environment_id
+    type: uuid
+    description: The identifier of the Environment.
+  - name: setting_id
+    type: integer
+    description: The id of the Setting.
+  - name: body
+    type: json
+    description: "JSON body. Optional: operations."
+  - name: reason
+    type: text
+    optional: true
+    description: >-
+      The reason note for the Audit Log if the Product's "Config changes require a
+      reason" preference is turned on.
+  folder: ConfigCat Public Management API/Feature Flag & Setting values
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/environments/{{environment_id}}/settings/{{setting_id}}/value
+    query:
+      reason: "{{reason}}"
+    body: "{{body}}"
+- key: get_integration_link_details
+  name: Get Integration link
+  params:
+  - name: integration_link_type
+    type: choice
+    values:
+    - trello
+    - jira
+    - monday
+    description: The integration link's type.
+  - name: key
+    type: text
+    description: The key of the integration link.
+  folder: ConfigCat Public Management API/Integration links
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/integrationLink/{{integration_link_type}}/{{key}}/details
+  records: /details
+- key: post_v1_jira_connect
+  name: post_v1_jira_connect
+  params:
+  - name: client_key
+    type: text
+  - name: jira_jwt_token
+    type: text
+  folder: ConfigCat Public Management API/Integration links
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/jira/Connect
+    body:
+      clientKey: "{{client_key}}"
+      jiraJwtToken: "{{jira_jwt_token}}"
+- key: jira_add_or_update_integration_link
+  name: jira-add-or-update-integration-link
+  params:
+  - name: environment_id
+    type: uuid
+    description: The identifier of the Environment.
+  - name: setting_id
+    type: integer
+    description: The id of the Setting.
+  - name: key
+    type: text
+    description: The key of the integration link.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: clientKey, jiraJwtToken. Optional: description, url."
+  folder: ConfigCat Public Management API/Integration links
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: >-
+      /v1/jira/environments/{{environment_id}}/settings/{{setting_id}}/integrationLinks/{{key}}
+    body: "{{body}}"
+- key: get_me
+  name: Get authenticated user details
+  folder: ConfigCat Public Management API/Me
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/me
+- key: get_organizations
+  name: List Organizations
+  description: This endpoint returns the list of the Organizations that belongs to the user.
+  folder: ConfigCat Public Management API/Organizations
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/organizations
+- key: get_organization_auditlogs
+  name: List Audit log items for Organization
+  description: >-
+    This endpoint returns the list of Audit log items for a given Organization and
+    the result can be optionally filtered by Product and/or Config and/or Environment.
+  params:
+  - name: organization_id
+    type: uuid
+    description: The identifier of the Organization.
+  - name: product_id
+    type: uuid
+    optional: true
+    description: The identifier of the Product.
+  - name: config_id
+    type: uuid
+    optional: true
+    description: The identifier of the Config.
+  - name: environment_id
+    type: uuid
+    optional: true
+    description: The identifier of the Environment.
+  - name: from_utc_date_time
+    type: timestamp
+    optional: true
+    description: Filter Audit logs by starting UTC date.
+  - name: to_utc_date_time
+    type: timestamp
+    optional: true
+    description: Filter Audit logs by ending UTC date.
+  folder: ConfigCat Public Management API/Audit logs
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/organizations/{{organization_id}}/auditlogs
+    query:
+      configId: "{{config_id}}"
+      environmentId: "{{environment_id}}"
+      fromUtcDateTime: "{{from_utc_date_time}}"
+      productId: "{{product_id}}"
+      toUtcDateTime: "{{to_utc_date_time}}"
+- key: get_organization_members
+  name: List Organization Members
+  description: >-
+    This endpoint returns the list of Members that belongs to the given
+    Organization, identified by the `organizationId` parameter.
+  params:
+  - name: organization_id
+    type: uuid
+    description: The identifier of the Organization.
+  folder: ConfigCat Public Management API/Members
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/organizations/{{organization_id}}/members
+- key: add_member_to_group
+  name: Update Member Permissions
+  description: >-
+    This endpoint adds a Member identified by the `userId` to one or more
+    Permission Groups. This endpoint can also be used to move a Member between Permission
+    Groups within a Product. Only a single Permission Group can be set per Product.
+  params:
+  - name: organization_id
+    type: uuid
+    description: The identifier of the Organization.
+  - name: user_id
+    type: text
+    description: The identifier of the Member.
+  - name: permission_group_ids
+    type: json
+  folder: ConfigCat Public Management API/Members
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/organizations/{{organization_id}}/members/{{user_id}}
+    body:
+      permissionGroupIds: "{{permission_group_ids}}"
+- key: delete_organization_member
+  name: Delete Member from Organization
+  description: >-
+    This endpoint removes a Member identified by the `userId` from the given
+    Organization identified by the `organizationId` parameter.
+  params:
+  - name: organization_id
+    type: uuid
+    description: The identifier of the Organization.
+  - name: user_id
+    type: text
+    description: The identifier of the Member.
+  folder: ConfigCat Public Management API/Members
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/organizations/{{organization_id}}/members/{{user_id}}
+- key: create_product
+  name: Create Product
+  description: >-
+    This endpoint creates a new Product in a specified Organization identified by
+    the `organizationId` parameter, which can be obtained from the [List
+    Organizations](#operation/get-organizations) endpoint.
+  params:
+  - name: organization_id
+    type: uuid
+    description: The identifier of the Organization.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: description."
+  folder: ConfigCat Public Management API/Products
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/organizations/{{organization_id}}/products
+    body: "{{body}}"
+- key: get_permission_group
+  name: Get Permission Group
+  description: >-
+    This endpoint returns the metadata of a Permission Group identified by the
+    `permissionGroupId`.
+  params:
+  - name: permission_group_id
+    type: integer
+    description: The identifier of the Permission Group.
+  folder: ConfigCat Public Management API/Permission Groups
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/permissions/{{permission_group_id}}
+- key: update_permission_group
+  name: Update Permission Group
+  description: >-
+    This endpoint updates a Permission Group identified by the `permissionGroupId`
+    parameter.
+  params:
+  - name: permission_group_id
+    type: integer
+    description: The identifier of the Permission Group.
+  - name: body
+    type: json
+    description: "JSON body. Optional: accessType, canCreateOrUpdateConfig, canCreateOrUpdateEnvironment, canCreateOrUpdateSegments, canCreateOrUpdateSetting, canCreateOrUpdateTag, canDeleteConfig, canDeleteEnvironment, canDeleteSegments, canDeleteSetting, canDeleteTag, canManageIntegrations, canManageMembers, canManageProductPreferences, canManageWebhook, canRotateSdkKey, canTagSetting, canUseExportImport, canViewProductAuditLog, canViewProductStatistics, canViewSdkKey, environmentAccesses, name, newEnvironmentAccessType."
+  folder: ConfigCat Public Management API/Permission Groups
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/permissions/{{permission_group_id}}
+    body: "{{body}}"
+- key: delete_permission_group
+  name: Delete Permission Group
+  description: >-
+    This endpoint removes a Permission Group identified by the `permissionGroupId`
+    parameter.
+  params:
+  - name: permission_group_id
+    type: integer
+    description: The identifier of the Permission Group.
+  folder: ConfigCat Public Management API/Permission Groups
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/permissions/{{permission_group_id}}
+- key: get_products
+  name: List Products
+  description: This endpoint returns the list of the Products that belongs to the user.
+  folder: ConfigCat Public Management API/Products
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/products
+- key: get_product
+  name: Get Product
+  description: This endpoint returns the metadata of a Product identified by the `productId`.
+  params:
+  - name: product_id
+    type: uuid
+    description: The identifier of the Product.
+  folder: ConfigCat Public Management API/Products
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/products/{{product_id}}
+- key: update_product
+  name: Update Product
+  description: This endpoint updates a Product identified by the `productId` parameter.
+  params:
+  - name: product_id
+    type: uuid
+    description: The identifier of the Product.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name."
+  folder: ConfigCat Public Management API/Products
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/products/{{product_id}}
+    body: "{{body}}"
+- key: delete_product
+  name: Delete Product
+  description: This endpoint removes a Product identified by the `productId` parameter.
+  params:
+  - name: product_id
+    type: uuid
+    description: The identifier of the Product.
+  folder: ConfigCat Public Management API/Products
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/products/{{product_id}}
+- key: get_auditlogs
+  name: List Audit log items for Product
+  description: >-
+    This endpoint returns the list of Audit log items for a given Product and the
+    result can be optionally filtered by Config and/or Environment.
+  params:
+  - name: product_id
+    type: uuid
+    description: The identifier of the Product.
+  - name: config_id
+    type: uuid
+    optional: true
+    description: The identifier of the Config.
+  - name: environment_id
+    type: uuid
+    optional: true
+    description: The identifier of the Environment.
+  - name: from_utc_date_time
+    type: timestamp
+    optional: true
+    description: Filter Audit logs by starting UTC date.
+  - name: to_utc_date_time
+    type: timestamp
+    optional: true
+    description: Filter Audit logs by ending UTC date.
+  folder: ConfigCat Public Management API/Audit logs
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/products/{{product_id}}/auditlogs
+    query:
+      configId: "{{config_id}}"
+      environmentId: "{{environment_id}}"
+      fromUtcDateTime: "{{from_utc_date_time}}"
+      toUtcDateTime: "{{to_utc_date_time}}"
+- key: get_configs
+  name: List Configs
+  description: >-
+    This endpoint returns the list of the Configs that belongs to the given Product
+    identified by the `productId` parameter, which can be obtained from the [List
+    Products](#operation/get-products) endpoint.
+  params:
+  - name: product_id
+    type: uuid
+    description: The identifier of the Product.
+  folder: ConfigCat Public Management API/Configs
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/products/{{product_id}}/configs
+- key: create_config
+  name: Create Config
+  description: >-
+    This endpoint creates a new Config in a specified Product identified by the
+    `productId` parameter, which can be obtained from the [List
+    Products](#operation/get-products) endpoint.
+  params:
+  - name: product_id
+    type: uuid
+    description: The identifier of the Product.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: description."
+  folder: ConfigCat Public Management API/Configs
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/products/{{product_id}}/configs
+    body: "{{body}}"
+- key: get_environments
+  name: List Environments
+  description: >-
+    This endpoint returns the list of the Environments that belongs to the given
+    Product identified by the `productId` parameter, which can be obtained from the
+    [List Products](#operation/get-products) endpoint.
+  params:
+  - name: product_id
+    type: uuid
+    description: The identifier of the Product.
+  folder: ConfigCat Public Management API/Environments
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/products/{{product_id}}/environments
+- key: create_environment
+  name: Create Environment
+  description: >-
+    This endpoint creates a new Environment in a specified Product identified by
+    the `productId` parameter, which can be obtained from the [List
+    Products](#operation/get-products) endpoint.
+  params:
+  - name: product_id
+    type: uuid
+    description: The identifier of the Product.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: color, description."
+  folder: ConfigCat Public Management API/Environments
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/products/{{product_id}}/environments
+    body: "{{body}}"
+- key: get_product_members
+  name: List Product Members
+  description: >-
+    This endpoint returns the list of Members that belongs to the given Product,
+    identified by the `productId` parameter.
+  params:
+  - name: product_id
+    type: uuid
+    description: The identifier of the Product.
+  folder: ConfigCat Public Management API/Members
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/products/{{product_id}}/members
+- key: invite_member
+  name: Invite Member
+  description: >-
+    This endpoint invites a Member into the given Product identified by the
+    `productId` parameter.
+  params:
+  - name: product_id
+    type: uuid
+    description: The identifier of the Product.
+  - name: emails
+    type: json
+  - name: permission_group_id
+    type: integer
+  folder: ConfigCat Public Management API/Members
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/products/{{product_id}}/members/invite
+    body:
+      emails: "{{emails}}"
+      permissionGroupId: "{{permission_group_id}}"
+- key: delete_product_member
+  name: Delete Member from Product
+  description: >-
+    This endpoint removes a Member identified by the `userId` from the given
+    Product identified by the `productId` parameter.
+  params:
+  - name: product_id
+    type: uuid
+    description: The identifier of the Product.
+  - name: user_id
+    type: text
+    description: The identifier of the Member.
+  folder: ConfigCat Public Management API/Members
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/products/{{product_id}}/members/{{user_id}}
+- key: get_permission_groups
+  name: List Permission Groups
+  description: >-
+    This endpoint returns the list of the Permission Groups that belongs to the
+    given Product identified by the `productId` parameter, which can be obtained from
+    the [List Products](#operation/get-products) endpoint.
+  params:
+  - name: product_id
+    type: uuid
+    description: The identifier of the Product.
+  folder: ConfigCat Public Management API/Permission Groups
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/products/{{product_id}}/permissions
+- key: create_permission_group
+  name: Create Permission Group
+  description: >-
+    This endpoint creates a new Permission Group in a specified Product identified
+    by the `productId` parameter, which can be obtained from the [List
+    Products](#operation/get-products) endpoint.
+  params:
+  - name: product_id
+    type: uuid
+    description: The identifier of the Product.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: accessType, canCreateOrUpdateConfig, canCreateOrUpdateEnvironment, canCreateOrUpdateSegments, canCreateOrUpdateSetting, canCreateOrUpdateTag, canDeleteConfig, canDeleteEnvironment, canDeleteSegments, canDeleteSetting, canDeleteTag, canManageIntegrations, canManageMembers, canManageProductPreferences, canManageWebhook, canRotateSdkKey, canTagSetting, canUseExportImport, canViewProductAuditLog, canViewProductStatistics, canViewSdkKey, environmentAccesses, newEnvironmentAccessType."
+  folder: ConfigCat Public Management API/Permission Groups
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/products/{{product_id}}/permissions
+    body: "{{body}}"
+- key: get_segments
+  name: List Segments
+  description: >-
+    This endpoint returns the list of the Segments that belongs to the given
+    Product identified by the `productId` parameter, which can be obtained from the [List
+    Products](#operation/get-products) endpoint.
+  params:
+  - name: product_id
+    type: uuid
+    description: The identifier of the Product.
+  folder: ConfigCat Public Management API/Segments
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/products/{{product_id}}/segments
+- key: create_segment
+  name: Create Segment
+  description: >-
+    This endpoint creates a new Segment in a specified Product identified by the
+    `productId` parameter, which can be obtained from the [List
+    Products](#operation/get-products) endpoint.
+  params:
+  - name: product_id
+    type: uuid
+    description: The identifier of the Product.
+  - name: body
+    type: json
+    description: "JSON body. Required: comparator, comparisonAttribute, comparisonValue, name. Optional: description."
+  folder: ConfigCat Public Management API/Segments
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/products/{{product_id}}/segments
+    body: "{{body}}"
+- key: get_tags
+  name: List Tags
+  description: >-
+    This endpoint returns the list of the Tags in a specified Product, identified
+    by the `productId` parameter.
+  params:
+  - name: product_id
+    type: uuid
+    description: The identifier of the Product.
+  folder: ConfigCat Public Management API/Tags
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/products/{{product_id}}/tags
+- key: create_tag
+  name: Create Tag
+  description: >-
+    This endpoint creates a new Tag in a specified Product identified by the
+    `productId` parameter, which can be obtained from the [List
+    Products](#operation/get-products) endpoint.
+  params:
+  - name: product_id
+    type: uuid
+    description: The identifier of the Organization.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: color."
+  folder: ConfigCat Public Management API/Tags
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/products/{{product_id}}/tags
+    body: "{{body}}"
+- key: get_segment
+  name: Get Segment
+  description: This endpoint returns the metadata of a Segment identified by the `segmentId`.
+  params:
+  - name: segment_id
+    type: uuid
+    description: The identifier of the Segment.
+  folder: ConfigCat Public Management API/Segments
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/segments/{{segment_id}}
+- key: update_segment
+  name: Update Segment
+  description: This endpoint updates a Segment identified by the `segmentId` parameter.
+  params:
+  - name: segment_id
+    type: uuid
+    description: The identifier of the Segment.
+  - name: body
+    type: json
+    description: "JSON body. Optional: comparator, comparisonAttribute, comparisonValue, description, name."
+  folder: ConfigCat Public Management API/Segments
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/segments/{{segment_id}}
+    body: "{{body}}"
+- key: delete_segment
+  name: Delete Segment
+  description: This endpoint removes a Segment identified by the `segmentId` parameter.
+  params:
+  - name: segment_id
+    type: uuid
+    description: The identifier of the Segment.
+  folder: ConfigCat Public Management API/Segments
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/segments/{{segment_id}}
+- key: get_setting
+  name: Get Flag
+  description: >-
+    This endpoint returns the metadata attributes of a Feature Flag or Setting
+    identified by the `settingId` parameter.
+  params:
+  - name: setting_id
+    type: integer
+    description: The identifier of the Setting.
+  folder: ConfigCat Public Management API/Feature Flags & Settings
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/settings/{{setting_id}}
+- key: update_setting
+  name: Update Flag
+  description: >-
+    This endpoint updates the metadata of a Feature Flag or Setting with a
+    collection of [JSON Patch](http://jsonpatch.com) operations in a specified Config.
+  params:
+  - name: setting_id
+    type: integer
+    description: The identifier of the Setting.
+  - name: body
+    type: json
+    description: "JSON body. Optional: operations."
+  folder: ConfigCat Public Management API/Feature Flags & Settings
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/settings/{{setting_id}}
+    body: "{{body}}"
+- key: delete_setting
+  name: Delete Flag
+  description: >-
+    This endpoint removes a Feature Flag or Setting from a specified Config,
+    identified by the `configId` parameter.
+  params:
+  - name: setting_id
+    type: integer
+    description: The identifier of the Setting.
+  folder: ConfigCat Public Management API/Feature Flags & Settings
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/settings/{{setting_id}}
+- key: get_setting_value_by_sdkkey
+  name: Get value (get_setting_value_by_sdkkey)
+  description: >-
+    This endpoint returns the value of a Feature Flag or Setting in a specified
+    Environment identified by the <a target="_blank" rel="noopener noreferrer"
+    href="https://app.configcat.com/sdkkey">SDK key</a> passed in the `X-CONFIGCAT-SDKKEY`
+    header.
+  params:
+  - name: setting_key_or_id
+    type: text
+    description: The key or id of the Setting.
+  folder: ConfigCat Public Management API/Feature Flag & Setting values using SDK Key
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/settings/{{setting_key_or_id}}/value
+- key: replace_setting_value_by_sdkkey
+  name: Replace value (replace_setting_value_by_sdkkey)
+  description: >-
+    This endpoint replaces the value of a Feature Flag or Setting in a specified
+    Environment identified by the <a target="_blank" rel="noopener noreferrer"
+    href="https://app.configcat.com/sdkkey">SDK key</a> passed in the `X-CONFIGCAT-SDKKEY`
+    header.
+  params:
+  - name: setting_key_or_id
+    type: text
+    description: The key or id of the Setting.
+  - name: body
+    type: json
+    description: "JSON body. Optional: rolloutPercentageItems, rolloutRules, value."
+  - name: reason
+    type: text
+    optional: true
+    description: >-
+      The reason note for the Audit Log if the Product's "Config changes require a
+      reason" preference is turned on.
+  folder: ConfigCat Public Management API/Feature Flag & Setting values using SDK Key
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/settings/{{setting_key_or_id}}/value
+    query:
+      reason: "{{reason}}"
+    body: "{{body}}"
+- key: update_setting_value_by_sdkkey
+  name: Update value (update_setting_value_by_sdkkey)
+  description: >-
+    This endpoint updates the value of a Feature Flag or Setting with a collection
+    of [JSON Patch](http://jsonpatch.com) operations in a specified Environment
+    identified by the <a target="_blank" rel="noopener noreferrer"
+    href="https://app.configcat.com/sdkkey">SDK key</a> passed in the `X-CONFIGCAT-SDKKEY` header.
+  params:
+  - name: setting_key_or_id
+    type: text
+    description: The key or id of the Setting.
+  - name: body
+    type: json
+    description: "JSON body. Optional: operations."
+  - name: reason
+    type: text
+    optional: true
+    description: >-
+      The reason note for the Audit Log if the Product's "Config changes require a
+      reason" preference is turned on.
+  folder: ConfigCat Public Management API/Feature Flag & Setting values using SDK Key
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/settings/{{setting_key_or_id}}/value
+    query:
+      reason: "{{reason}}"
+    body: "{{body}}"
+- key: get_tag
+  name: Get Tag
+  description: This endpoint returns the metadata of a Tag identified by the `tagId`.
+  params:
+  - name: tag_id
+    type: integer
+    description: The identifier of the Tag.
+  folder: ConfigCat Public Management API/Tags
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/tags/{{tag_id}}
+- key: update_tag
+  name: Update Tag
+  description: This endpoint updates a Tag identified by the `tagId` parameter.
+  params:
+  - name: tag_id
+    type: integer
+    description: The identifier of the Tag.
+  - name: body
+    type: json
+    description: "JSON body. Optional: color, name."
+  folder: ConfigCat Public Management API/Tags
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/tags/{{tag_id}}
+    body: "{{body}}"
+- key: delete_tag
+  name: Delete Tag
+  description: >-
+    This endpoint deletes a Tag identified by the `tagId` parameter. To remove a
+    Tag from a Feature Flag or Setting use the [Update Flag](#operation/update-setting)
+    endpoint.
+  params:
+  - name: tag_id
+    type: integer
+    description: The identifier of the Tag.
+  folder: ConfigCat Public Management API/Tags
+  connector: configcat
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/tags/{{tag_id}}
+- key: get_settings_by_tag
+  name: List Settings by Tag
+  description: >-
+    This endpoint returns the list of the Settings that has the specified Tag,
+    identified by the `tagId` parameter.
+  params:
+  - name: tag_id
+    type: integer
+    description: The identifier of the Tag.
+  folder: ConfigCat Public Management API/Tags
+  connector: configcat
+  kind: http
+  request:
+    method: get
+    path: /v1/tags/{{tag_id}}/settings

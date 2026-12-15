@@ -1,0 +1,299 @@
+key: mastercard_com_locations
+name: mastercard.com:Locations
+version: "0.1.0"
+connectors:
+- name: mastercard_com_locations
+  kind: rest
+  host: api.mastercard.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: get_atms_v1_atm
+  name: >-
+    Returns detailed information about an ATM location. This information can be
+    used to display ATMs on a map, provide driving directions, or show specia…
+  description: >-
+    Returns detailed information about an ATM location. This information can be
+    used to display ATMs on a map, provide driving directions, or show special ATM
+    features.
+  params:
+  - name: page_offset
+    type: integer
+    description: >-
+      Zero-based offset where the response will start. The actual start position is
+      this value +1. An offset of 10 starts at item 11. Combined with the PageLength
+      option this allows pagination to be supported through the service requests.
+  - name: page_length
+    type: integer
+    description: Maximum number of items to retrieve within the current "page" of results.
+  - name: address_line1
+    type: text
+    optional: true
+    description: >-
+      Line 1 of the street address for the merchant location. Usually includes the
+      street number and name. This parameter is ignored if latitude and longitude are
+      provided. If you provide this parameter you must also provide the Country parameter
+      and either City parameter or PostalCode parameter.
+  - name: address_line2
+    type: text
+    optional: true
+    description: >-
+      Line 2 of the street address usually an apartment number or suite number. This
+      parameter is used rarely and is ignored if latitude and longitude are provided.
+      If you provide this parameter you must also provide the Country parameter and
+      either City parameter or PostalCode parameter.
+  - name: city
+    type: text
+    optional: true
+    description: >-
+      The name of the city for a merchant location. This parameter is ignored if
+      latitude and longitude are provided. If you provide this parameter you must also
+      provide the Country parameter.
+  - name: country_subdivision
+    type: text
+    optional: true
+    description: >-
+      The state or province for a merchant location (only supported for US and Canada
+      locations). This parameter is ignored if latitude and longitude are provided. If
+      you provide this parameter you must also provide the Country parameter.
+  - name: postal_code
+    type: text
+    optional: true
+    description: >-
+      The zip code or postal code for a merchant location. This parameter is ignored
+      if latitude and longitude are provided. If you provide this parameter you must
+      also provide the Country parameter.
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Any three digit country code for an ATM location. Valid values are Three digit
+      alpha country code as defined in ISO 3166-1. This parameter is ignored if
+      latitude and longitude are provided. This parameter is required if any other address
+      information is provided including AddressLine1 AddressLine2 C…
+  - name: latitude
+    type: number
+    optional: true
+    description: >-
+      The latitude of a merchant location. If latitude is provided longitude must
+      also be provided.
+  - name: longitude
+    type: number
+    optional: true
+    description: >-
+      The longitude of a merchant location. If longitude is provided latitude must
+      also be provided.
+  - name: distance_unit
+    type: text
+    optional: true
+    description: >-
+      Indicates the unit for the radius as well as the units of the distance of each
+      location from the basepoint in the response.
+  - name: radius
+    type: integer
+    optional: true
+    description: >-
+      This is the radius from the search point in the distance unit you set. For
+      example if you want to search for locations within 50 miles of a certain point you
+      would set DistanceUnit=mile and Radius=50. This parameter is ignored in
+      non-geocoded countries.
+  folder: Locations API/ATM Locations
+  connector: mastercard_com_locations
+  kind: http
+  request:
+    method: get
+    path: /atms/v1/atm
+    query:
+      AddressLine1: "{{address_line1}}"
+      AddressLine2: "{{address_line2}}"
+      City: "{{city}}"
+      Country: "{{country}}"
+      CountrySubdivision: "{{country_subdivision}}"
+      DistanceUnit: "{{distance_unit}}"
+      Latitude: "{{latitude}}"
+      Longitude: "{{longitude}}"
+      PageLength: "{{page_length}}"
+      PageOffset: "{{page_offset}}"
+      PostalCode: "{{postal_code}}"
+      Radius: "{{radius}}"
+- key: get_atms_v1_country
+  name: Returns countries with valid ATM locations.
+  description: Returns countries with valid ATM locations.
+  folder: Locations API/ATM Countries
+  connector: mastercard_com_locations
+  kind: http
+  request:
+    method: get
+    path: /atms/v1/country
+- key: get_atms_v1_countrysubdivision
+  name: >-
+    Returns country subdivisions that have ATM locations. A country subdivision is
+    a segment within a country (ex state or province). Country subdivision…
+  description: >-
+    Returns country subdivisions that have ATM locations. A country subdivision is
+    a segment within a country (ex state or province). Country subdivisions are only
+    available for the US and Canada.
+  params:
+  - name: country
+    type: text
+    description: Any three digit country code as defined in ISO 3166-1. "USA" or "CAN"
+  folder: Locations API/ATM Country Subdivisions
+  connector: mastercard_com_locations
+  kind: http
+  request:
+    method: get
+    path: /atms/v1/countrysubdivision
+    query:
+      Country: "{{country}}"
+- key: get_merchants_v1_category
+  name: "Returns a list of all merchant categories for contactless and cash back merchants (example: Airline, Retail, etc.)."
+  description: "Returns a list of all merchant categories for contactless and cash back merchants (example: Airline, Retail, etc.)."
+  folder: Locations API/Merchant Categories
+  connector: mastercard_com_locations
+  kind: http
+  request:
+    method: get
+    path: /merchants/v1/category
+- key: get_merchants_v1_country
+  name: "Returns countries that have Merchants offering the following services: accept contactless-enabled cards and devices, allow customers to add money to…"
+  description: "Returns countries that have Merchants offering the following services: accept contactless-enabled cards and devices, allow customers to add money to an eligible MasterCard or Maestro prepaid card, issue MasterCard Prepaid Travel cards, offer cash at checkout when paying with a Debit MasterCard or Maestro Card."
+  params:
+  - name: details
+    type: text
+    description: >-
+      This is the type of merchant location. Options "acceptance.paypass"
+      "topup.repower" "products.prepaidtravelcard" and "offers.easysavings"
+  folder: Locations API/Merchant Countries
+  connector: mastercard_com_locations
+  kind: http
+  request:
+    method: get
+    path: /merchants/v1/country
+    query:
+      details: "{{details}}"
+- key: get_merchants_v1_countrysubdivision
+  name: "Returns country subdivisions that have Merchants offering the following services: accept contactless-enabled cards and devices, allow customers to ad…"
+  description: "Returns country subdivisions that have Merchants offering the following services: accept contactless-enabled cards and devices, allow customers to add money to an eligible MasterCard or Maestro prepaid card, issue MasterCard Prepaid Travel cards, offer cash at checkout when paying with a Debit MasterCard or Maestro Card. A country subdivision is a segment within a country (ex state or province). Please note country subdivisions are only available for the US and Canada."
+  params:
+  - name: details
+    type: text
+    description: >-
+      This is the type of merchant location. Options "acceptance.paypass"
+      "topup.repower" "products.prepaidtravelcard" and "offers.easysavings"
+  - name: country
+    type: text
+    description: Any three digit country code as defined in ISO 3166-1. For example "USA or "CAN"
+  folder: Locations API/Merchant Country Subdivisions
+  connector: mastercard_com_locations
+  kind: http
+  request:
+    method: get
+    path: /merchants/v1/countrysubdivision
+    query:
+      country: "{{country}}"
+      details: "{{details}}"
+- key: get_merchants_v1_merchant
+  name: "Returns merchant location information for merchants offering the following services: accept contactless-enabled cards and devices, allow customers to…"
+  description: "Returns merchant location information for merchants offering the following services: accept contactless-enabled cards and devices, allow customers to add money to an eligible MasterCard or Maestro prepaid card, issue MasterCard Prepaid Travel cards, participate in the MasterCard Easy Savings program, and offer cash at checkout when paying with a Debit MasterCard or Maestro Card."
+  params:
+  - name: details
+    type: text
+    description: >-
+      Type of merchant location. Options are "acceptance.paypass" "topup.repower"
+      "products.prepaidtravelcard" "offers.easysavings" and "features.cashback". Cash Back
+      is currently only available in the US.
+  - name: page_offset
+    type: integer
+    description: >-
+      Zero-based offset where the response will start. The actual start position is
+      this value +1. An offset of 10 starts at item 11. Combined with the PageLength
+      option this allows pagination to be supported through the service requests.
+  - name: page_length
+    type: integer
+    description: Maximum number of items to retrieve within the current "page" of results.
+  - name: category
+    type: text
+    optional: true
+    description: >-
+      Category of the merchant location. See the Categories (Merchant) resource for a
+      list of valid categories. This parameter is only valid for merchant queries with
+      Details = "acceptance.paypass" or "features.cashback".
+  - name: address_line1
+    type: text
+    optional: true
+    description: >-
+      Line 1 of the street address for the merchant location. Usually includes the
+      street number and name. This parameter is ignored if latitude and longitude are
+      provided. If you provide this parameter you must also provide the Country parameter
+      and either City parameter or PostalCode parameter.
+  - name: address_line2
+    type: text
+    optional: true
+    description: >-
+      Line 2 of the street address usually an apartment number or suite number. This
+      parameter is used rarely and is ignored if latitude and longitude are provided.
+      If you provide this parameter you must also provide the Country parameter and
+      either City parameter or PostalCode parameter.
+  - name: city
+    type: text
+    optional: true
+    description: >-
+      Name of the city for a merchant location. This parameter is ignored if latitude
+      and longitude are provided. If you provide this parameter you must also provide
+      the Country parameter.
+  - name: country_subdivision
+    type: text
+    optional: true
+    description: >-
+      State or province for a merchant location (only supported for US and Canada
+      locations). This parameter is ignored if latitude and longitude are provided. If you
+      provide this parameter you must also provide the Country parameter.
+  - name: postal_code
+    type: text
+    optional: true
+    description: >-
+      Zip code or postal code for a merchant location. This parameter is ignored if
+      latitude and longitude are provided. If you provide this parameter you must also
+      provide the Country parameter.
+  - name: country
+    type: text
+    optional: true
+    description: >-
+      Any three digit country code for an ATM location. Valid values are Three digit
+      alpha country code as defined in ISO 3166-1. This parameter is ignored if
+      latitude and longitude are provided. This parameter is required if any other address
+      information is provided including AddressLine1 AddressLine2 C…
+  - name: latitude
+    type: number
+    optional: true
+    description: >-
+      Latitude of a merchant location. If latitude is provided longitude must also be
+      provided.
+  - name: longitude
+    type: number
+    optional: true
+    description: >-
+      Longitude of a merchant location. If longitude is provided latitude must also
+      be provided.
+  folder: Locations API/Merchant Locations
+  connector: mastercard_com_locations
+  kind: http
+  request:
+    method: get
+    path: /merchants/v1/merchant
+    query:
+      AddressLine1: "{{address_line1}}"
+      AddressLine2: "{{address_line2}}"
+      Category: "{{category}}"
+      City: "{{city}}"
+      Country: "{{country}}"
+      CountrySubdivision: "{{country_subdivision}}"
+      Details: "{{details}}"
+      Latitude: "{{latitude}}"
+      Longitude: "{{longitude}}"
+      PageLength: "{{page_length}}"
+      PageOffset: "{{page_offset}}"
+      PostalCode: "{{postal_code}}"

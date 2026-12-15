@@ -1,0 +1,490 @@
+key: twilio_com_twilio_microvisor_v1
+name: twilio.com:twilio_microvisor_v1
+version: "0.1.0"
+connectors:
+- name: twilio_com_twilio_microvisor_v1
+  kind: rest
+  host: microvisor.twilio.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: basic
+queries:
+- key: list_app
+  name: ListApp
+  description: Retrieve a list of all Apps for an Account.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Apps
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /apps
+- key: fetch_app_manifest
+  name: FetchAppManifest
+  description: Retrieve the Manifest for an App.
+  params:
+  - name: app_sid
+    type: text
+    description: A 34-character string that uniquely identifies this App.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Apps/{{app_sid}}/Manifest
+- key: fetch_app
+  name: FetchApp
+  description: Fetch a specific App.
+  params:
+  - name: sid
+    type: text
+    description: A 34-character string that uniquely identifies this App.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Apps/{{sid}}
+- key: delete_app
+  name: DeleteApp
+  description: Delete a specific App.
+  params:
+  - name: sid
+    type: text
+    description: A 34-character string that uniquely identifies this App.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Apps/{{sid}}
+- key: list_account_config
+  name: ListAccountConfig
+  description: Retrieve a list of all Configs for an Account.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Configs
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /configs
+- key: create_account_config
+  name: CreateAccountConfig
+  description: Create a config for an Account.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Configs
+- key: fetch_account_config
+  name: FetchAccountConfig
+  description: Retrieve a Config for an Account.
+  params:
+  - name: key
+    type: text
+    description: The config key; up to 100 characters.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Configs/{{key}}
+- key: update_account_config
+  name: UpdateAccountConfig
+  description: Update a config for an Account.
+  params:
+  - name: key
+    type: text
+    description: The config key; up to 100 characters.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Configs/{{key}}
+- key: delete_account_config
+  name: DeleteAccountConfig
+  description: Delete a config for an Account.
+  params:
+  - name: key
+    type: text
+    description: The config key; up to 100 characters.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Configs/{{key}}
+- key: list_device
+  name: ListDevice
+  description: Retrieve a list of all Devices registered with the Account.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Devices
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /devices
+- key: list_device_config
+  name: ListDeviceConfig
+  description: Retrieve a list of all Configs for a Device.
+  params:
+  - name: device_sid
+    type: text
+    description: A 34-character string that uniquely identifies the Device.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Devices/{{device_sid}}/Configs
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /configs
+- key: create_device_config
+  name: CreateDeviceConfig
+  description: Create a config for a Microvisor Device.
+  params:
+  - name: device_sid
+    type: text
+    description: A 34-character string that uniquely identifies the Device.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Devices/{{device_sid}}/Configs
+- key: fetch_device_config
+  name: FetchDeviceConfig
+  description: Retrieve a Config for a Device.
+  params:
+  - name: device_sid
+    type: text
+    description: A 34-character string that uniquely identifies the Device.
+  - name: key
+    type: text
+    description: The config key; up to 100 characters.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Devices/{{device_sid}}/Configs/{{key}}
+- key: update_device_config
+  name: UpdateDeviceConfig
+  description: Update a config for a Microvisor Device.
+  params:
+  - name: device_sid
+    type: text
+    description: A 34-character string that uniquely identifies the Device.
+  - name: key
+    type: text
+    description: The config key; up to 100 characters.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Devices/{{device_sid}}/Configs/{{key}}
+- key: delete_device_config
+  name: DeleteDeviceConfig
+  description: Delete a config for a Microvisor Device.
+  params:
+  - name: device_sid
+    type: text
+    description: A 34-character string that uniquely identifies the Device.
+  - name: key
+    type: text
+    description: The config key; up to 100 characters.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Devices/{{device_sid}}/Configs/{{key}}
+- key: list_device_secret
+  name: ListDeviceSecret
+  description: Retrieve a list of all Secrets for a Device.
+  params:
+  - name: device_sid
+    type: text
+    description: A 34-character string that uniquely identifies the Device.
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Devices/{{device_sid}}/Secrets
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /secrets
+- key: create_device_secret
+  name: CreateDeviceSecret
+  description: Create a secret for a Microvisor Device.
+  params:
+  - name: device_sid
+    type: text
+    description: A 34-character string that uniquely identifies the Device.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Devices/{{device_sid}}/Secrets
+- key: fetch_device_secret
+  name: FetchDeviceSecret
+  description: Retrieve a Secret for a Device.
+  params:
+  - name: device_sid
+    type: text
+    description: A 34-character string that uniquely identifies the Device.
+  - name: key
+    type: text
+    description: The secret key; up to 100 characters.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Devices/{{device_sid}}/Secrets/{{key}}
+- key: update_device_secret
+  name: UpdateDeviceSecret
+  description: Update a secret for a Microvisor Device.
+  params:
+  - name: device_sid
+    type: text
+    description: A 34-character string that uniquely identifies the Device.
+  - name: key
+    type: text
+    description: The secret key; up to 100 characters.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Devices/{{device_sid}}/Secrets/{{key}}
+- key: delete_device_secret
+  name: DeleteDeviceSecret
+  description: Delete a secret for a Microvisor Device.
+  params:
+  - name: device_sid
+    type: text
+    description: A 34-character string that uniquely identifies the Device.
+  - name: key
+    type: text
+    description: The secret key; up to 100 characters.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Devices/{{device_sid}}/Secrets/{{key}}
+- key: fetch_device
+  name: FetchDevice
+  description: Fetch a specific Device.
+  params:
+  - name: sid
+    type: text
+    description: A 34-character string that uniquely identifies this Device.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Devices/{{sid}}
+- key: update_device
+  name: UpdateDevice
+  description: Update a specific Device.
+  params:
+  - name: sid
+    type: text
+    description: A 34-character string that uniquely identifies this Device.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Devices/{{sid}}
+- key: list_account_secret
+  name: ListAccountSecret
+  description: Retrieve a list of all Secrets for an Account.
+  params:
+  - name: page_size
+    type: integer
+    optional: true
+    description: >-
+      How many resources to return in each list page. The default is 50, and the
+      maximum is 1000.
+  - name: page
+    type: integer
+    optional: true
+    description: The page index. This value is simply for client state.
+  - name: page_token
+    type: text
+    optional: true
+    description: The page token. This is provided by the API.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Secrets
+    query:
+      Page: "{{page}}"
+      PageSize: "{{page_size}}"
+      PageToken: "{{page_token}}"
+  records: /secrets
+- key: create_account_secret
+  name: CreateAccountSecret
+  description: Create a secret for an Account.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Secrets
+- key: fetch_account_secret
+  name: FetchAccountSecret
+  description: Retrieve a Secret for an Account.
+  params:
+  - name: key
+    type: text
+    description: The secret key; up to 100 characters.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  request:
+    method: get
+    path: /v1/Secrets/{{key}}
+- key: update_account_secret
+  name: UpdateAccountSecret
+  description: Update a secret for an Account.
+  params:
+  - name: key
+    type: text
+    description: The secret key; up to 100 characters.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/Secrets/{{key}}
+- key: delete_account_secret
+  name: DeleteAccountSecret
+  description: Delete a secret for an Account.
+  params:
+  - name: key
+    type: text
+    description: The secret key; up to 100 characters.
+  folder: Twilio - Microvisor
+  connector: twilio_com_twilio_microvisor_v1
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/Secrets/{{key}}

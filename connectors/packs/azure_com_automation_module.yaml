@@ -1,0 +1,335 @@
+key: azure_com_automation_module
+name: azure.com:automation-module
+version: "0.1.0"
+connectors:
+- name: azure_com_automation_module
+  kind: rest
+  host: management.azure.com
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: none
+queries:
+- key: module_list_by_automation_account
+  name: Module_ListByAutomationAccount
+  description: Retrieve a list of modules.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Module
+  connector: azure_com_automation_module
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/modules
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: module_get
+  name: Module_Get
+  description: Retrieve the module identified by module name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: module_name
+    type: text
+    description: The module name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Module
+  connector: azure_com_automation_module
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/modules/{{module_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: module_create_or_update
+  name: Module_CreateOrUpdate
+  description: Create or Update the module identified by module name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: module_name
+    type: text
+    description: The name of module.
+  - name: body
+    type: json
+    description: "JSON body. Required: properties. Optional: location, name, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Module
+  connector: azure_com_automation_module
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/modules/{{module_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: module_update
+  name: Module_Update
+  description: Update the module identified by module name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: module_name
+    type: text
+    description: The name of module.
+  - name: body
+    type: json
+    description: "JSON body. Optional: location, name, properties, tags."
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Module
+  connector: azure_com_automation_module
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/modules/{{module_name}}
+    query:
+      api-version: "{{api_version}}"
+    body: "{{body}}"
+- key: module_delete
+  name: Module_Delete
+  description: Delete the module by name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: module_name
+    type: text
+    description: The module name.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Module
+  connector: azure_com_automation_module
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/modules/{{module_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: activity_list_by_module
+  name: Activity_ListByModule
+  description: Retrieve a list of activities in the module identified by module name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: module_name
+    type: text
+    description: The name of module.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Activity
+  connector: azure_com_automation_module
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/modules/{{module_name}}/activities
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: activity_get
+  name: Activity_Get
+  description: Retrieve the activity in the module identified by module name and activity name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: module_name
+    type: text
+    description: The name of module.
+  - name: activity_name
+    type: text
+    description: The name of activity.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/Activity
+  connector: azure_com_automation_module
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/modules/{{module_name}}/activities/{{activity_name}}
+    query:
+      api-version: "{{api_version}}"
+- key: object_data_types_list_fields_by_module_and_type
+  name: ObjectDataTypes_ListFieldsByModuleAndType
+  description: Retrieve a list of fields of a given type identified by module name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: module_name
+    type: text
+    description: The name of module.
+  - name: type_name
+    type: text
+    description: The name of type.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/ObjectDataTypes
+  connector: azure_com_automation_module
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/modules/{{module_name}}/objectDataTypes/{{type_name}}/fields
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: fields_list_by_type
+  name: Fields_ListByType
+  description: Retrieve a list of fields of a given type identified by module name.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: module_name
+    type: text
+    description: The name of module.
+  - name: type_name
+    type: text
+    description: The name of type.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/TypeFields
+  connector: azure_com_automation_module
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/modules/{{module_name}}/types/{{type_name}}/fields
+    query:
+      api-version: "{{api_version}}"
+  records: /value
+- key: object_data_types_list_fields_by_type
+  name: ObjectDataTypes_ListFieldsByType
+  description: Retrieve a list of fields of a given type across all accessible modules.
+  params:
+  - name: subscription_id
+    type: text
+    description: >-
+      Gets subscription credentials which uniquely identify Microsoft Azure
+      subscription. The subscription ID forms part of the URI for every service call.
+  - name: resource_group_name
+    type: text
+    description: Name of an Azure Resource group.
+  - name: automation_account_name
+    type: text
+    description: The name of the automation account.
+  - name: type_name
+    type: text
+    description: The name of type.
+  - name: api_version
+    type: text
+    description: Client Api Version.
+  folder: AutomationManagement/ObjectDataTypes
+  connector: azure_com_automation_module
+  kind: http
+  request:
+    method: get
+    path: >-
+      /subscriptions/{{subscription_id}}/resourceGroups/{{resource_group_name}}/providers/Microsoft.Automation/automationAccounts/{{automation_account_name}}/objectDataTypes/{{type_name}}/fields
+    query:
+      api-version: "{{api_version}}"
+  records: /value

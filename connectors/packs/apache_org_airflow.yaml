@@ -1,0 +1,1741 @@
+key: apache_org_airflow
+name: apache.org:airflow
+version: "0.1.0"
+connectors:
+- name: apache_org_airflow
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /api/v1
+    auth: basic
+queries:
+- key: get_config
+  name: Get current configuration
+  folder: Airflow API (Stable)/Config
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /config
+  records: /sections
+- key: get_connections
+  name: List connections
+  params:
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      The name of the field to order the results by. Prefix a field name with `-` to
+      reverse the sort order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API (Stable)/Connection
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /connections
+    query:
+      order_by: "{{order_by}}"
+  records: /connections
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_connection
+  name: Create a connection
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: conn_type, connection_id, description, extra, host, login, password, port, schema."
+  folder: Airflow API (Stable)/Connection
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /connections
+    body: "{{body}}"
+- key: test_connection
+  name: Test a connection
+  description: Test a connection.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: conn_type, connection_id, description, extra, host, login, password, port, schema."
+  folder: Airflow API (Stable)/Connection
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /connections/test
+    body: "{{body}}"
+- key: get_connection
+  name: Get a connection
+  params:
+  - name: connection_id
+    type: text
+    description: The connection ID.
+  folder: Airflow API (Stable)/Connection
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /connections/{{connection_id}}
+- key: patch_connection
+  name: Update a connection
+  params:
+  - name: connection_id
+    type: text
+    description: The connection ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: conn_type, connection_id, description, extra, host, login, password, port, schema."
+  - name: update_mask
+    type: text
+    optional: true
+    description: >-
+      The fields to update on the resource. If absent or empty, all modifiable fields
+      are updated. A comma-separated list of fully qualified names of fields.
+  folder: Airflow API (Stable)/Connection
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /connections/{{connection_id}}
+    query:
+      update_mask: "{{update_mask}}"
+    body: "{{body}}"
+- key: delete_connection
+  name: Delete a connection
+  params:
+  - name: connection_id
+    type: text
+    description: The connection ID.
+  folder: Airflow API (Stable)/Connection
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /connections/{{connection_id}}
+- key: get_dag_source
+  name: Get a source code
+  description: Get a source code using file token.
+  params:
+  - name: file_token
+    type: text
+    description: >-
+      The key containing the encrypted path to the file. Encryption and decryption
+      take place only on the server. This prevents the client from reading an non-DAG
+      file. This also ensures API extensibility, because the format of encrypted data may
+      change.
+  folder: Airflow API (Stable)/DAG
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /dagSources/{{file_token}}
+- key: get_dag_warnings
+  name: List dag warnings
+  params:
+  - name: dag_id
+    type: text
+    optional: true
+    description: If set, only return DAG warnings with this dag_id.
+  - name: warning_type
+    type: text
+    optional: true
+    description: If set, only return DAG warnings with this type.
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      The name of the field to order the results by. Prefix a field name with `-` to
+      reverse the sort order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API (Stable)/DagWarning
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /dagWarnings
+    query:
+      dag_id: "{{dag_id}}"
+      order_by: "{{order_by}}"
+      warning_type: "{{warning_type}}"
+  records: /import_errors
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_dags
+  name: List DAGs
+  description: >-
+    List DAGs in the database. `dag_id_pattern` can be set to match dags of a
+    specific pattern
+  params:
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      The name of the field to order the results by. Prefix a field name with `-` to
+      reverse the sort order.
+  - name: tags
+    type: text
+    optional: true
+    description: List of tags to filter results.
+  - name: only_active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Only filter active DAGs.
+  - name: dag_id_pattern
+    type: text
+    optional: true
+    description: If set, only return DAGs with dag_ids matching this pattern.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API (Stable)/DAG
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /dags
+    query:
+      dag_id_pattern: "{{dag_id_pattern}}"
+      only_active: "{{only_active}}"
+      order_by: "{{order_by}}"
+      tags: "{{tags}}"
+  records: /dags
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: patch_dags
+  name: Update DAGs
+  description: >-
+    Update DAGs of a given dag_id_pattern using UpdateMask. This endpoint allows
+    specifying `~` as the dag_id_pattern to update all DAGs. *New in version 2.3.0*
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: dag_id, default_view, description, file_token, fileloc, has_import_errors, has_task_concurrency_limits, is_active, is_paused, is_subdag, last_expired, last_parsed_time, last_pickled, max_active_runs, max_active_tasks, next_dagrun, next_dagrun_create_after, next_dagrun_data_interval_end, next_dagrun_data_interval_start, owners, pickle_id, root_dag_id, schedule_interval, scheduler_lock, tags, timetable_description."
+  - name: dag_id_pattern
+    type: text
+    description: If set, only update DAGs with dag_ids matching this pattern.
+  - name: limit
+    type: integer
+    optional: true
+    description: The numbers of items to return.
+  - name: offset
+    type: integer
+    optional: true
+    description: The number of items to skip before starting to collect the result set.
+  - name: tags
+    type: text
+    optional: true
+    description: List of tags to filter results.
+  - name: update_mask
+    type: text
+    optional: true
+    description: >-
+      The fields to update on the resource. If absent or empty, all modifiable fields
+      are updated. A comma-separated list of fully qualified names of fields.
+  - name: only_active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Only filter active DAGs.
+  folder: Airflow API (Stable)/DAG
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /dags
+    query:
+      dag_id_pattern: "{{dag_id_pattern}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      only_active: "{{only_active}}"
+      tags: "{{tags}}"
+      update_mask: "{{update_mask}}"
+    body: "{{body}}"
+- key: get_dag
+  name: Get basic information about a DAG
+  description: >-
+    Presents only information available in database (DAGModel). If you need
+    detailed information, consider using GET /dags/{dag_id}/details.
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  folder: Airflow API (Stable)/DAG
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /dags/{{dag_id}}
+- key: patch_dag
+  name: Update a DAG
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: dag_id, default_view, description, file_token, fileloc, has_import_errors, has_task_concurrency_limits, is_active, is_paused, is_subdag, last_expired, last_parsed_time, last_pickled, max_active_runs, max_active_tasks, next_dagrun, next_dagrun_create_after, next_dagrun_data_interval_end, next_dagrun_data_interval_start, owners, pickle_id, root_dag_id, schedule_interval, scheduler_lock, tags, timetable_description."
+  - name: update_mask
+    type: text
+    optional: true
+    description: >-
+      The fields to update on the resource. If absent or empty, all modifiable fields
+      are updated. A comma-separated list of fully qualified names of fields.
+  folder: Airflow API (Stable)/DAG
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /dags/{{dag_id}}
+    query:
+      update_mask: "{{update_mask}}"
+    body: "{{body}}"
+- key: delete_dag
+  name: Delete a DAG
+  description: >-
+    Deletes all metadata related to the DAG, including finished DAG Runs and Tasks.
+    Logs are not deleted. This action cannot be undone.
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  folder: Airflow API (Stable)/DAG
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /dags/{{dag_id}}
+- key: post_clear_task_instances
+  name: Clear a set of task instances
+  description: >-
+    Clears a set of task instances associated with the DAG for a specified date
+    range.
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: dag_run_id, dry_run, end_date, include_downstream, include_future, include_parentdag, include_past, include_subdags, include_upstream, only_failed, only_running, reset_dag_runs, start_date, task_ids."
+  folder: Airflow API (Stable)/DAG
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dags/{{dag_id}}/clearTaskInstances
+    body: "{{body}}"
+- key: get_dag_runs
+  name: List DAG runs
+  description: >-
+    This endpoint allows specifying `~` as the dag_id to retrieve DAG runs for all
+    DAGs.
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: execution_date_gte
+    type: timestamp
+    optional: true
+    description: Returns objects greater or equal to the specified date.
+  - name: execution_date_lte
+    type: timestamp
+    optional: true
+    description: Returns objects less than or equal to the specified date.
+  - name: start_date_gte
+    type: timestamp
+    optional: true
+    description: Returns objects greater or equal the specified date.
+  - name: start_date_lte
+    type: timestamp
+    optional: true
+    description: Returns objects less or equal the specified date.
+  - name: end_date_gte
+    type: timestamp
+    optional: true
+    description: Returns objects greater or equal the specified date.
+  - name: end_date_lte
+    type: timestamp
+    optional: true
+    description: Returns objects less than or equal to the specified date.
+  - name: state
+    type: text
+    optional: true
+    description: The value can be repeated to retrieve multiple matching values (OR condition).
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      The name of the field to order the results by. Prefix a field name with `-` to
+      reverse the sort order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API (Stable)/DAGRun
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /dags/{{dag_id}}/dagRuns
+    query:
+      end_date_gte: "{{end_date_gte}}"
+      end_date_lte: "{{end_date_lte}}"
+      execution_date_gte: "{{execution_date_gte}}"
+      execution_date_lte: "{{execution_date_lte}}"
+      order_by: "{{order_by}}"
+      start_date_gte: "{{start_date_gte}}"
+      start_date_lte: "{{start_date_lte}}"
+      state: "{{state}}"
+  records: /dag_runs
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_dag_run
+  name: Trigger a new DAG run
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: conf, dag_id, dag_run_id, data_interval_end, data_interval_start, end_date, execution_date, external_trigger, last_scheduling_decision, logical_date, note, run_type, start_date, state."
+  folder: Airflow API (Stable)/DAGRun
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dags/{{dag_id}}/dagRuns
+    body: "{{body}}"
+- key: get_dag_run
+  name: Get a DAG run
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: dag_run_id
+    type: text
+    description: The DAG run ID.
+  folder: Airflow API (Stable)/DAGRun
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /dags/{{dag_id}}/dagRuns/{{dag_run_id}}
+- key: update_dag_run_state
+  name: Modify a DAG run
+  description: Modify a DAG run.
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: dag_run_id
+    type: text
+    description: The DAG run ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: state."
+  folder: Airflow API (Stable)/DAGRun
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /dags/{{dag_id}}/dagRuns/{{dag_run_id}}
+    body: "{{body}}"
+- key: delete_dag_run
+  name: Delete a DAG run
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: dag_run_id
+    type: text
+    description: The DAG run ID.
+  folder: Airflow API (Stable)/DAGRun
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /dags/{{dag_id}}/dagRuns/{{dag_run_id}}
+- key: clear_dag_run
+  name: Clear a DAG run
+  description: Clear a DAG run.
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: dag_run_id
+    type: text
+    description: The DAG run ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: dry_run."
+  folder: Airflow API (Stable)/DAGRun
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dags/{{dag_id}}/dagRuns/{{dag_run_id}}/clear
+    body: "{{body}}"
+- key: set_dag_run_note
+  name: Update the DagRun note.
+  description: Update the manual user note of a DagRun.
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: dag_run_id
+    type: text
+    description: The DAG run ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: note."
+  folder: Airflow API (Stable)/DAGRun
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /dags/{{dag_id}}/dagRuns/{{dag_run_id}}/setNote
+    body: "{{body}}"
+- key: get_task_instances
+  name: List task instances
+  description: >-
+    This endpoint allows specifying `~` as the dag_id, dag_run_id to retrieve DAG
+    runs for all DAGs and DAG runs.
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: dag_run_id
+    type: text
+    description: The DAG run ID.
+  - name: execution_date_gte
+    type: timestamp
+    optional: true
+    description: Returns objects greater or equal to the specified date.
+  - name: execution_date_lte
+    type: timestamp
+    optional: true
+    description: Returns objects less than or equal to the specified date.
+  - name: start_date_gte
+    type: timestamp
+    optional: true
+    description: Returns objects greater or equal the specified date.
+  - name: start_date_lte
+    type: timestamp
+    optional: true
+    description: Returns objects less or equal the specified date.
+  - name: end_date_gte
+    type: timestamp
+    optional: true
+    description: Returns objects greater or equal the specified date.
+  - name: end_date_lte
+    type: timestamp
+    optional: true
+    description: Returns objects less than or equal to the specified date.
+  - name: duration_gte
+    type: number
+    optional: true
+    description: Returns objects greater than or equal to the specified values.
+  - name: duration_lte
+    type: number
+    optional: true
+    description: Returns objects less than or equal to the specified values.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API (Stable)/TaskInstance
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances
+    query:
+      duration_gte: "{{duration_gte}}"
+      duration_lte: "{{duration_lte}}"
+      end_date_gte: "{{end_date_gte}}"
+      end_date_lte: "{{end_date_lte}}"
+      execution_date_gte: "{{execution_date_gte}}"
+      execution_date_lte: "{{execution_date_lte}}"
+      start_date_gte: "{{start_date_gte}}"
+      start_date_lte: "{{start_date_lte}}"
+  records: /task_instances
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_task_instance
+  name: Get a task instance
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: dag_run_id
+    type: text
+    description: The DAG run ID.
+  - name: task_id
+    type: text
+    description: The task ID.
+  folder: Airflow API (Stable)/TaskInstance
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}
+- key: patch_task_instance
+  name: Updates the state of a task instance
+  description: Updates the state for single task instance. *New in version 2.5.0*
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: dag_run_id
+    type: text
+    description: The DAG run ID.
+  - name: task_id
+    type: text
+    description: The task ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: dry_run, new_state."
+  folder: Airflow API (Stable)/TaskInstance
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}
+    body: "{{body}}"
+- key: get_extra_links
+  name: List extra links
+  description: List extra links for task instance.
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: dag_run_id
+    type: text
+    description: The DAG run ID.
+  - name: task_id
+    type: text
+    description: The task ID.
+  folder: Airflow API (Stable)/TaskInstance
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/links
+  records: /extra_links
+- key: get_mapped_task_instances
+  name: List mapped task instances
+  description: Get details of all mapped task instances.
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: dag_run_id
+    type: text
+    description: The DAG run ID.
+  - name: task_id
+    type: text
+    description: The task ID.
+  - name: execution_date_gte
+    type: timestamp
+    optional: true
+    description: Returns objects greater or equal to the specified date.
+  - name: execution_date_lte
+    type: timestamp
+    optional: true
+    description: Returns objects less than or equal to the specified date.
+  - name: start_date_gte
+    type: timestamp
+    optional: true
+    description: Returns objects greater or equal the specified date.
+  - name: start_date_lte
+    type: timestamp
+    optional: true
+    description: Returns objects less or equal the specified date.
+  - name: end_date_gte
+    type: timestamp
+    optional: true
+    description: Returns objects greater or equal the specified date.
+  - name: end_date_lte
+    type: timestamp
+    optional: true
+    description: Returns objects less than or equal to the specified date.
+  - name: duration_gte
+    type: number
+    optional: true
+    description: Returns objects greater than or equal to the specified values.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API (Stable)/TaskInstance
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/listMapped
+    query:
+      duration_gte: "{{duration_gte}}"
+      end_date_gte: "{{end_date_gte}}"
+      end_date_lte: "{{end_date_lte}}"
+      execution_date_gte: "{{execution_date_gte}}"
+      execution_date_lte: "{{execution_date_lte}}"
+      start_date_gte: "{{start_date_gte}}"
+      start_date_lte: "{{start_date_lte}}"
+  records: /task_instances
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_log
+  name: Get logs
+  description: Get logs for a specific task instance and its try number.
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: dag_run_id
+    type: text
+    description: The DAG run ID.
+  - name: task_id
+    type: text
+    description: The task ID.
+  - name: task_try_number
+    type: integer
+    description: The task try number.
+  - name: full_content
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A full content will be returned. By default, only the first fragment will be
+      returned.
+  - name: map_index
+    type: integer
+    optional: true
+    description: Filter on map index for mapped task.
+  - name: token
+    type: text
+    optional: true
+    description: >-
+      A token that allows you to continue fetching logs. If passed, it will specify
+      the location from which the download should be continued.
+  folder: Airflow API (Stable)/TaskInstance
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: >-
+      /dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/logs/{{task_try_number}}
+    query:
+      full_content: "{{full_content}}"
+      map_index: "{{map_index}}"
+      token: "{{token}}"
+- key: set_task_instance_note
+  name: Update the TaskInstance note.
+  description: Update the manual user note of a non-mapped Task Instance.
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: dag_run_id
+    type: text
+    description: The DAG run ID.
+  - name: task_id
+    type: text
+    description: The task ID.
+  - name: note
+    type: text
+    description: The custom note to set for this Task Instance.
+  folder: Airflow API (Stable)/TaskInstance
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/setNote
+    body:
+      note: "{{note}}"
+- key: get_xcom_entries
+  name: List XCom entries
+  description: >-
+    This endpoint allows specifying `~` as the dag_id, dag_run_id, task_id to
+    retrieve XCOM entries for for all DAGs, DAG runs and task instances. XCom values won't
+    be returned as they can be large. Use this endpoint to get a list of XCom
+    entries and then fetch individual entry to get value.
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: dag_run_id
+    type: text
+    description: The DAG run ID.
+  - name: task_id
+    type: text
+    description: The task ID.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API (Stable)/XCom
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/xcomEntries
+  records: /xcom_entries
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_xcom_entry
+  name: Get an XCom entry
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: dag_run_id
+    type: text
+    description: The DAG run ID.
+  - name: task_id
+    type: text
+    description: The task ID.
+  - name: xcom_key
+    type: text
+    description: The XCom key.
+  - name: deserialize
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to deserialize an XCom value when using a custom XCom backend.
+  folder: Airflow API (Stable)/XCom
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: >-
+      /dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/xcomEntries/{{xcom_key}}
+    query:
+      deserialize: "{{deserialize}}"
+- key: get_mapped_task_instance
+  name: Get a mapped task instance
+  description: Get details of a mapped task instance.
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: dag_run_id
+    type: text
+    description: The DAG run ID.
+  - name: task_id
+    type: text
+    description: The task ID.
+  - name: map_index
+    type: integer
+    description: The map index.
+  folder: Airflow API (Stable)/TaskInstance
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/{{map_index}}
+- key: patch_mapped_task_instance
+  name: Updates the state of a mapped task instance
+  description: Updates the state for single mapped task instance. *New in version 2.5.0*
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: dag_run_id
+    type: text
+    description: The DAG run ID.
+  - name: task_id
+    type: text
+    description: The task ID.
+  - name: map_index
+    type: integer
+    description: The map index.
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: dry_run, new_state."
+  folder: Airflow API (Stable)/TaskInstance
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/{{map_index}}
+    body: "{{body}}"
+- key: set_mapped_task_instance_note
+  name: Update the TaskInstance note. (set_mapped_task_instance_note)
+  description: Update the manual user note of a mapped Task Instance.
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: dag_run_id
+    type: text
+    description: The DAG run ID.
+  - name: task_id
+    type: text
+    description: The task ID.
+  - name: map_index
+    type: integer
+    description: The map index.
+  - name: note
+    type: text
+    description: The custom note to set for this Task Instance.
+  folder: Airflow API (Stable)/TaskInstance
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: >-
+      /dags/{{dag_id}}/dagRuns/{{dag_run_id}}/taskInstances/{{task_id}}/{{map_index}}/setNote
+    body:
+      note: "{{note}}"
+- key: get_upstream_dataset_events
+  name: Get dataset events for a DAG run
+  description: Get datasets for a dag run.
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: dag_run_id
+    type: text
+    description: The DAG run ID.
+  folder: Airflow API (Stable)/DAGRun
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /dags/{{dag_id}}/dagRuns/{{dag_run_id}}/upstreamDatasetEvents
+  records: /dataset_events
+- key: get_dag_details
+  name: Get a simplified representation of DAG
+  description: >-
+    The response contains many DAG attributes, so the response can be large. If
+    possible, consider using GET /dags/{dag_id}.
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  folder: Airflow API (Stable)/DAG
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /dags/{{dag_id}}/details
+- key: get_tasks
+  name: Get tasks for DAG
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      The name of the field to order the results by. Prefix a field name with `-` to
+      reverse the sort order.
+  folder: Airflow API (Stable)/DAG
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /dags/{{dag_id}}/tasks
+    query:
+      order_by: "{{order_by}}"
+  records: /tasks
+- key: get_task
+  name: Get simplified representation of a task
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: task_id
+    type: text
+    description: The task ID.
+  folder: Airflow API (Stable)/DAG
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /dags/{{dag_id}}/tasks/{{task_id}}
+- key: post_set_task_instances_state
+  name: Set a state of task instances
+  description: Updates the state for multiple task instances simultaneously.
+  params:
+  - name: dag_id
+    type: text
+    description: The DAG ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: dag_run_id, dry_run, execution_date, include_downstream, include_future, include_past, include_upstream, new_state, task_id."
+  folder: Airflow API (Stable)/DAG
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dags/{{dag_id}}/updateTaskInstancesState
+    body: "{{body}}"
+- key: get_dag_runs_batch
+  name: List DAG runs (batch)
+  description: >-
+    This endpoint is a POST to allow filtering across a large number of DAG IDs,
+    where as a GET it would run in to maximum HTTP request URL length limit.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: dag_ids, end_date_gte, end_date_lte, execution_date_gte, execution_date_lte, order_by, page_limit, page_offset, start_date_gte, start_date_lte, states."
+  folder: Airflow API (Stable)/DAGRun
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dags/~/dagRuns/list
+    body: "{{body}}"
+- key: get_task_instances_batch
+  name: List task instances (batch)
+  description: >-
+    List task instances from all DAGs and DAG runs. This endpoint is a POST to
+    allow filtering across a large number of DAG IDs, where as a GET it would run in to
+    maximum HTTP request URL length limits.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: dag_ids, duration_gte, duration_lte, end_date_gte, end_date_lte, execution_date_gte, execution_date_lte, pool, queue, start_date_gte, start_date_lte, state."
+  folder: Airflow API (Stable)/TaskInstance
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dags/~/dagRuns/~/taskInstances/list
+    body: "{{body}}"
+- key: get_datasets
+  name: List datasets
+  params:
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      The name of the field to order the results by. Prefix a field name with `-` to
+      reverse the sort order.
+  - name: uri_pattern
+    type: text
+    optional: true
+    description: If set, only return datasets with uris matching this pattern.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API (Stable)/Dataset
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /datasets
+    query:
+      order_by: "{{order_by}}"
+      uri_pattern: "{{uri_pattern}}"
+  records: /datasets
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_dataset_events
+  name: Get dataset events
+  description: Get dataset events
+  params:
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      The name of the field to order the results by. Prefix a field name with `-` to
+      reverse the sort order.
+  - name: dataset_id
+    type: integer
+    optional: true
+    description: The Dataset ID that updated the dataset.
+  - name: source_dag_id
+    type: text
+    optional: true
+    description: The DAG ID that updated the dataset.
+  - name: source_task_id
+    type: text
+    optional: true
+    description: The task ID that updated the dataset.
+  - name: source_run_id
+    type: text
+    optional: true
+    description: The DAG run ID that updated the dataset.
+  - name: source_map_index
+    type: integer
+    optional: true
+    description: The map index that updated the dataset.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API (Stable)/Dataset
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /datasets/events
+    query:
+      dataset_id: "{{dataset_id}}"
+      order_by: "{{order_by}}"
+      source_dag_id: "{{source_dag_id}}"
+      source_map_index: "{{source_map_index}}"
+      source_run_id: "{{source_run_id}}"
+      source_task_id: "{{source_task_id}}"
+  records: /dataset_events
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_dataset
+  name: Get a dataset
+  description: Get a dataset by uri.
+  params:
+  - name: uri
+    type: text
+    description: The encoded Dataset URI
+  folder: Airflow API (Stable)/Dataset
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /datasets/{{uri}}
+- key: get_event_logs
+  name: List log entries
+  description: List log entries from event log.
+  params:
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      The name of the field to order the results by. Prefix a field name with `-` to
+      reverse the sort order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API (Stable)/EventLog
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /eventLogs
+    query:
+      order_by: "{{order_by}}"
+  records: /event_logs
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_event_log
+  name: Get a log entry
+  params:
+  - name: event_log_id
+    type: integer
+    description: The event log ID.
+  folder: Airflow API (Stable)/EventLog
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /eventLogs/{{event_log_id}}
+- key: get_health
+  name: Get instance status
+  description: >-
+    Get the status of Airflow's metadatabase and scheduler. It includes info about
+    metadatabase and last heartbeat of scheduler.
+  folder: Airflow API (Stable)/Monitoring
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /health
+- key: get_import_errors
+  name: List import errors
+  params:
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      The name of the field to order the results by. Prefix a field name with `-` to
+      reverse the sort order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API (Stable)/ImportError
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /importErrors
+    query:
+      order_by: "{{order_by}}"
+  records: /import_errors
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_import_error
+  name: Get an import error
+  params:
+  - name: import_error_id
+    type: integer
+    description: The import error ID.
+  folder: Airflow API (Stable)/ImportError
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /importErrors/{{import_error_id}}
+- key: get_permissions
+  name: List permissions
+  description: Get a list of permissions.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API (Stable)/Permission
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /permissions
+  records: /actions
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_plugins
+  name: Get a list of loaded plugins
+  description: Get a list of loaded plugins.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API (Stable)/Plugin
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /plugins
+  records: /plugins
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_pools
+  name: List pools
+  params:
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      The name of the field to order the results by. Prefix a field name with `-` to
+      reverse the sort order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API (Stable)/Pool
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /pools
+    query:
+      order_by: "{{order_by}}"
+  records: /pools
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_pool
+  name: Create a pool
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name, occupied_slots, open_slots, queued_slots, slots, used_slots."
+  folder: Airflow API (Stable)/Pool
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /pools
+    body: "{{body}}"
+- key: get_pool
+  name: Get a pool
+  params:
+  - name: pool_name
+    type: text
+    description: The pool name.
+  folder: Airflow API (Stable)/Pool
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /pools/{{pool_name}}
+- key: patch_pool
+  name: Update a pool
+  params:
+  - name: pool_name
+    type: text
+    description: The pool name.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name, occupied_slots, open_slots, queued_slots, slots, used_slots."
+  - name: update_mask
+    type: text
+    optional: true
+    description: >-
+      The fields to update on the resource. If absent or empty, all modifiable fields
+      are updated. A comma-separated list of fully qualified names of fields.
+  folder: Airflow API (Stable)/Pool
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /pools/{{pool_name}}
+    query:
+      update_mask: "{{update_mask}}"
+    body: "{{body}}"
+- key: delete_pool
+  name: Delete a pool
+  params:
+  - name: pool_name
+    type: text
+    description: The pool name.
+  folder: Airflow API (Stable)/Pool
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /pools/{{pool_name}}
+- key: get_providers
+  name: List providers
+  description: Get a list of providers.
+  folder: Airflow API (Stable)/Provider
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /providers
+  records: /providers
+- key: get_roles
+  name: List roles
+  description: Get a list of roles.
+  params:
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      The name of the field to order the results by. Prefix a field name with `-` to
+      reverse the sort order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API (Stable)/Role
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /roles
+    query:
+      order_by: "{{order_by}}"
+  records: /roles
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_role
+  name: Create a role
+  description: Create a new role.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: actions, name."
+  folder: Airflow API (Stable)/Role
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /roles
+    body: "{{body}}"
+- key: get_role
+  name: Get a role
+  description: Get a role.
+  params:
+  - name: role_name
+    type: text
+    description: The role name
+  folder: Airflow API (Stable)/Role
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /roles/{{role_name}}
+- key: patch_role
+  name: Update a role
+  description: Update a role.
+  params:
+  - name: role_name
+    type: text
+    description: The role name
+  - name: body
+    type: json
+    description: "JSON body. Optional: actions, name."
+  - name: update_mask
+    type: text
+    optional: true
+    description: >-
+      The fields to update on the resource. If absent or empty, all modifiable fields
+      are updated. A comma-separated list of fully qualified names of fields.
+  folder: Airflow API (Stable)/Role
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /roles/{{role_name}}
+    query:
+      update_mask: "{{update_mask}}"
+    body: "{{body}}"
+- key: delete_role
+  name: Delete a role
+  description: Delete a role.
+  params:
+  - name: role_name
+    type: text
+    description: The role name
+  folder: Airflow API (Stable)/Role
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /roles/{{role_name}}
+- key: get_users
+  name: List users
+  description: Get a list of users.
+  params:
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      The name of the field to order the results by. Prefix a field name with `-` to
+      reverse the sort order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API (Stable)/User
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /users
+    query:
+      order_by: "{{order_by}}"
+  records: /users
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_user
+  name: Create a user
+  description: Create a new user with unique username and email.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: active, changed_on, created_on, email, failed_login_count, first_name, last_login, last_name, login_count, password, roles, username."
+  folder: Airflow API (Stable)/User
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+    body: "{{body}}"
+- key: get_user
+  name: Get a user
+  description: Get a user with a specific username.
+  params:
+  - name: username
+    type: text
+    description: The username of the user.
+  folder: Airflow API (Stable)/User
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /users/{{username}}
+- key: patch_user
+  name: Update a user
+  description: Update fields for a user.
+  params:
+  - name: username
+    type: text
+    description: The username of the user.
+  - name: body
+    type: json
+    description: "JSON body. Optional: active, changed_on, created_on, email, failed_login_count, first_name, last_login, last_name, login_count, password, roles, username."
+  - name: update_mask
+    type: text
+    optional: true
+    description: >-
+      The fields to update on the resource. If absent or empty, all modifiable fields
+      are updated. A comma-separated list of fully qualified names of fields.
+  folder: Airflow API (Stable)/User
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/{{username}}
+    query:
+      update_mask: "{{update_mask}}"
+    body: "{{body}}"
+- key: delete_user
+  name: Delete a user
+  description: Delete a user with a specific username.
+  params:
+  - name: username
+    type: text
+    description: The username of the user.
+  folder: Airflow API (Stable)/User
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{username}}
+- key: get_variables
+  name: List variables
+  description: The collection does not contain data. To get data, you must get a single entity.
+  params:
+  - name: order_by
+    type: text
+    optional: true
+    description: >-
+      The name of the field to order the results by. Prefix a field name with `-` to
+      reverse the sort order.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Airflow API (Stable)/Variable
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /variables
+    query:
+      order_by: "{{order_by}}"
+  records: /variables
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: post_variables
+  name: Create a variable
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, key, value."
+  folder: Airflow API (Stable)/Variable
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /variables
+    body: "{{body}}"
+- key: get_variable
+  name: Get a variable
+  description: Get a variable by key.
+  params:
+  - name: variable_key
+    type: text
+    description: The variable Key.
+  folder: Airflow API (Stable)/Variable
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /variables/{{variable_key}}
+- key: patch_variable
+  name: Update a variable
+  description: Update a variable by key.
+  params:
+  - name: variable_key
+    type: text
+    description: The variable Key.
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, key, value."
+  - name: update_mask
+    type: text
+    optional: true
+    description: >-
+      The fields to update on the resource. If absent or empty, all modifiable fields
+      are updated. A comma-separated list of fully qualified names of fields.
+  folder: Airflow API (Stable)/Variable
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /variables/{{variable_key}}
+    query:
+      update_mask: "{{update_mask}}"
+    body: "{{body}}"
+- key: delete_variable
+  name: Delete a variable
+  params:
+  - name: variable_key
+    type: text
+    description: The variable Key.
+  folder: Airflow API (Stable)/Variable
+  connector: apache_org_airflow
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /variables/{{variable_key}}
+- key: get_version
+  name: Get version information
+  folder: Airflow API (Stable)/Monitoring
+  connector: apache_org_airflow
+  kind: http
+  request:
+    method: get
+    path: /version

@@ -1,0 +1,1949 @@
+key: rudder_example_local
+name: rudder.example.local
+version: "0.1.0"
+connectors:
+- name: rudder_example_local
+  kind: rest
+  host: rudder.example.local
+  port: 443
+  tls: true
+  rest:
+    base_path: /rudder/api/latest
+    auth: header
+    header_name: X-API-Token
+queries:
+- key: list_change_requests
+  name: List all change requests
+  description: List all change requests
+  folder: Rudder API/🧩 Change requests
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /api/changeRequests
+  records: /data/rules
+- key: import
+  name: Import a ZIP archive of policies into Rudder
+  description: >-
+    Import a ZIP archive of techniques, directives, groups and rules in a saved in
+    a normalized format into Rudder
+  folder: Rudder API/Archives
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /archives/import
+- key: get_branding_conf
+  name: Get branding configuration
+  description: Get all web interface customization parameters
+  folder: Rudder API/🧩 Branding
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /branding
+- key: update_branding_conf
+  name: Update web interface customization
+  description: change color, logo, label etc.
+  params:
+  - name: bar_color
+    type: json
+  - name: display_bar
+    type: json
+    description: Whether header bar is displayed or not
+  - name: display_bar_login
+    type: json
+    description: Whether header bar is displayed in login page or not
+  - name: display_label
+    type: json
+    description: Whether header bar's label is displayed or not
+  - name: display_motd
+    type: json
+    description: Whether the message of the day is displayed in login page or not
+  - name: label_color
+    type: json
+  - name: label_text
+    type: text
+    description: The header bar's label title
+  - name: motd
+    type: text
+    description: Message of the day in login page
+  - name: small_logo
+    type: json
+  - name: wide_logo
+    type: json
+  folder: Rudder API/🧩 Branding
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /branding
+    body:
+      barColor: "{{bar_color}}"
+      displayBar: "{{display_bar}}"
+      displayBarLogin: "{{display_bar_login}}"
+      displayLabel: "{{display_label}}"
+      displayMotd: "{{display_motd}}"
+      labelColor: "{{label_color}}"
+      labelText: "{{label_text}}"
+      motd: "{{motd}}"
+      smallLogo: "{{small_logo}}"
+      wideLogo: "{{wide_logo}}"
+- key: reload_branding_conf
+  name: Reload branding file
+  description: Reload the configuration from file
+  folder: Rudder API/🧩 Branding
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /branding/reload
+- key: change_request_details
+  name: Get a change request details
+  description: Get a change request details
+  params:
+  - name: change_request_id
+    type: integer
+    description: Change request id
+  folder: Rudder API/🧩 Change requests
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /changeRequests/{{change_request_id}}
+- key: update_change_request
+  name: Update a request details
+  description: Update a change request
+  params:
+  - name: change_request_id
+    type: integer
+    description: Change request id
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name."
+  folder: Rudder API/🧩 Change requests
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /changeRequests/{{change_request_id}}
+    body: "{{body}}"
+- key: decline_change_request
+  name: Decline a request details
+  description: Refuse a change request
+  params:
+  - name: change_request_id
+    type: integer
+    description: Change request id
+  folder: Rudder API/🧩 Change requests
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /changeRequests/{{change_request_id}}
+- key: accept_change_request
+  name: Accept a request details
+  description: Accept a change request
+  params:
+  - name: change_request_id
+    type: integer
+    description: Change request id
+  - name: body
+    type: json
+    description: "JSON body. Optional: status."
+  folder: Rudder API/🧩 Change requests
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /changeRequests/{{change_request_id}}/accept
+    body: "{{body}}"
+- key: get_global_compliance
+  name: Global compliance
+  description: Get current global compliance of a Rudder server
+  params:
+  - name: precision
+    type: integer
+    optional: true
+    description: Number of digits after comma in compliance percent figures
+  folder: Rudder API/Compliance
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /compliance
+    query:
+      precision: "{{precision}}"
+- key: get_nodes_compliance
+  name: Compliance details for all nodes
+  description: Get current compliance of all the nodes of a Rudder server
+  params:
+  - name: level
+    type: integer
+    optional: true
+    description: >-
+      Number of depth level of compliance objects to display (1:rules, 2:directives,
+      3:components, 4:nodes, 5:values, 6:reports)
+  - name: precision
+    type: integer
+    optional: true
+    description: Number of digits after comma in compliance percent figures
+  folder: Rudder API/Compliance
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /compliance/nodes
+    query:
+      level: "{{level}}"
+      precision: "{{precision}}"
+  records: /data/nodes
+- key: get_node_compliance
+  name: Compliance details by node
+  description: Get current compliance of a node of a Rudder server
+  params:
+  - name: node_id
+    type: text
+    description: Id of the target node
+  - name: level
+    type: integer
+    optional: true
+    description: >-
+      Number of depth level of compliance objects to display (1:rules, 2:directives,
+      3:components, 4:nodes, 5:values, 6:reports)
+  - name: precision
+    type: integer
+    optional: true
+    description: Number of digits after comma in compliance percent figures
+  folder: Rudder API/Compliance
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /compliance/nodes/{{node_id}}
+    query:
+      level: "{{level}}"
+      precision: "{{precision}}"
+- key: get_rules_compliance
+  name: Compliance details for all rules
+  description: Get current compliance of all the rules of a Rudder server
+  params:
+  - name: level
+    type: integer
+    optional: true
+    description: >-
+      Number of depth level of compliance objects to display (1:rules, 2:directives,
+      3:components, 4:nodes, 5:values, 6:reports)
+  - name: precision
+    type: integer
+    optional: true
+    description: Number of digits after comma in compliance percent figures
+  folder: Rudder API/Compliance
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /compliance/rules
+    query:
+      level: "{{level}}"
+      precision: "{{precision}}"
+  records: /data/rules
+- key: get_rule_compliance
+  name: Compliance details by rule
+  description: Get current compliance of a rule of a Rudder server
+  params:
+  - name: rule_id
+    type: uuid
+    description: Id of the target rule
+  - name: level
+    type: integer
+    optional: true
+    description: >-
+      Number of depth level of compliance objects to display (1:rules, 2:directives,
+      3:components, 4:nodes, 5:values, 6:reports)
+  - name: precision
+    type: integer
+    optional: true
+    description: Number of digits after comma in compliance percent figures
+  folder: Rudder API/Compliance
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /compliance/rules/{{rule_id}}
+    query:
+      level: "{{level}}"
+      precision: "{{precision}}"
+- key: get_all_cve
+  name: Get all CVE details
+  description: Get all CVE details
+  folder: Rudder API/🧩 CVE
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /cve
+  records: /data/CVEs
+- key: check_cve
+  name: Trigger a CVE check
+  description: Trigger a CVE check
+  folder: Rudder API/🧩 CVE
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cve/check
+- key: get_cvecheck_configuration
+  name: Get CVE check config
+  description: Get CVE check config
+  folder: Rudder API/🧩 CVE
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /cve/check/config
+- key: update_cvecheck_configuration
+  name: Update cve check config
+  description: Update cve check config
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: apiKey, url."
+  folder: Rudder API/🧩 CVE
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cve/check/config
+    body: "{{body}}"
+- key: get_last_cvecheck
+  name: Get last CVE check result
+  description: Get last CVE check result
+  folder: Rudder API/🧩 CVE
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /cve/check/last
+  records: /data/CVEChecks
+- key: get_cvelist
+  name: Get a list of CVE details
+  description: Get CVE details, from a list passed as parameter
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: cveIds."
+  folder: Rudder API/🧩 CVE
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cve/list
+    body: "{{body}}"
+- key: update_cve
+  name: Update CVE database from remote source
+  description: Update CVE database from remote source
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: url, years."
+  folder: Rudder API/🧩 CVE
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cve/update/
+    body: "{{body}}"
+- key: read_cvefrom_fs
+  name: Update CVE database from file system
+  description: Update CVE database from file system
+  folder: Rudder API/🧩 CVE
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /cve/update/fs
+- key: get_all_data_sources
+  name: List all data sources
+  description: Get the configuration of all present data sources
+  folder: Rudder API/🧩 Data sources
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /datasources
+  records: /data/datasources
+- key: create_data_source
+  name: Create a data source
+  description: Create a new data source
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, enabled, id, name, runParameters, type, updateTimeout."
+  folder: Rudder API/🧩 Data sources
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /datasources
+    body: "{{body}}"
+- key: reload_all_datasources_all_nodes
+  name: Update properties from data sources
+  description: Update properties from all data source on all nodes. The call is asynchronous.
+  folder: Rudder API/🧩 Data sources
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasources/reload
+- key: reload_one_datasource_all_nodes
+  name: Update properties from data sources (reload_one_datasource_all_nodes)
+  description: Update properties from all data source on all nodes. The call is asynchronous.
+  params:
+  - name: datasource_id
+    type: text
+    description: Id of the data source
+  folder: Rudder API/🧩 Data sources
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasources/reload/{{datasource_id}}
+- key: get_data_source
+  name: Get data source configuration
+  description: Get the configuration of a data source
+  params:
+  - name: datasource_id
+    type: text
+    description: Id of the data source
+  folder: Rudder API/🧩 Data sources
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /datasources/{{datasource_id}}
+- key: update_data_source
+  name: Update a data source configuration
+  description: Update the configuration of a data source
+  params:
+  - name: datasource_id
+    type: text
+    description: Id of the data source
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, enabled, id, name, runParameters, type, updateTimeout."
+  folder: Rudder API/🧩 Data sources
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /datasources/{{datasource_id}}
+    body: "{{body}}"
+- key: delete_data_source
+  name: Delete a data source
+  description: Delete a data source configuration
+  params:
+  - name: datasource_id
+    type: text
+    description: Id of the data source
+  folder: Rudder API/🧩 Data sources
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /datasources/{{datasource_id}}
+- key: list_directives
+  name: List all directives
+  description: List all directives
+  folder: Rudder API/Directives
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /directives
+  records: /data/directives
+- key: create_directive
+  name: Create a directive
+  description: >-
+    Create a new directive from provided parameters. You can specify a source
+    directive to clone it.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: displayName, enabled, id, longDescription, parameters, priority, shortDescription, source, system, tags, techniqueName, techniqueVersion."
+  folder: Rudder API/Directives
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /directives
+    body: "{{body}}"
+- key: directive_details
+  name: Get directive details
+  description: Get all information about a given directive
+  params:
+  - name: directive_id
+    type: uuid
+    description: Id of the directive
+  folder: Rudder API/Directives
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /directives/{{directive_id}}
+- key: update_directive
+  name: Update a directive details
+  description: Update directive information
+  params:
+  - name: directive_id
+    type: uuid
+    description: Id of the directive
+  - name: body
+    type: json
+    description: "JSON body. Optional: displayName, enabled, id, longDescription, parameters, policyMode, priority, shortDescription, system, tags, techniqueName, techniqueVersion."
+  folder: Rudder API/Directives
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /directives/{{directive_id}}
+    body: "{{body}}"
+- key: delete_directive
+  name: Delete a directive
+  description: Delete a directive
+  params:
+  - name: directive_id
+    type: uuid
+    description: Id of the directive
+  folder: Rudder API/Directives
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /directives/{{directive_id}}
+- key: check_directive
+  name: Check that update on a directive is valid
+  description: Check that update on a directive is valid
+  params:
+  - name: directive_id
+    type: uuid
+    description: Id of the directive
+  - name: body
+    type: json
+    description: "JSON body. Optional: displayName, enabled, id, longDescription, parameters, policyMode, priority, shortDescription, system, tags, techniqueName, techniqueVersion."
+  folder: Rudder API/Directives
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /directives/{{directive_id}}/check
+    body: "{{body}}"
+- key: list_groups
+  name: List all groups
+  description: List all groups
+  folder: Rudder API/Groups
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /groups
+  records: /data/groups
+- key: create_group
+  name: Create a group
+  description: Create a new group based in provided parameters
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: category, displayName. Optional: description, dynamic, enabled, id, properties, query, source."
+  folder: Rudder API/Groups
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /groups
+    body: "{{body}}"
+- key: create_group_category
+  name: Create a group category
+  description: Create a new group category
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, parent. Optional: description, id."
+  folder: Rudder API/Groups
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /groups/categories
+    body: "{{body}}"
+- key: get_group_category_details
+  name: Get group category details
+  description: Get detailed information about a group category
+  params:
+  - name: group_category_id
+    type: uuid
+    description: Group category id
+  folder: Rudder API/Groups
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /groups/categories/{{group_category_id}}
+- key: update_group_category
+  name: Update group category details
+  description: Update detailed information about a group category
+  params:
+  - name: group_category_id
+    type: uuid
+    description: Group category id
+  - name: body
+    type: json
+    description: "JSON body. Required: name, parent. Optional: description."
+  folder: Rudder API/Groups
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/categories/{{group_category_id}}
+    body: "{{body}}"
+- key: delete_group_category
+  name: Delete group category
+  description: >-
+    Delete a group category. It must have no child groups and no children
+    categories.
+  params:
+  - name: group_category_id
+    type: uuid
+    description: Group category id
+  folder: Rudder API/Groups
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/categories/{{group_category_id}}
+- key: get_group_tree
+  name: Get groups tree
+  description: Get all available groups and their categories in a tree
+  folder: Rudder API/Groups
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /groups/tree
+- key: group_details
+  name: Get group details
+  description: Get detailed information about a group
+  params:
+  - name: group_id
+    type: uuid
+    description: Id of the group
+  folder: Rudder API/Groups
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /groups/{{group_id}}
+- key: update_group
+  name: Update group details
+  description: Update detailed information about a group
+  params:
+  - name: group_id
+    type: uuid
+    description: Id of the group
+  - name: body
+    type: json
+    description: "JSON body. Optional: category, description, displayName, dynamic, enabled, query."
+  folder: Rudder API/Groups
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/{{group_id}}
+    body: "{{body}}"
+- key: delete_group
+  name: Delete a group
+  description: Update detailed information about a group
+  params:
+  - name: group_id
+    type: uuid
+    description: Id of the group
+  folder: Rudder API/Groups
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /groups/{{group_id}}
+- key: reload_group
+  name: Reload a group
+  description: Recompute the content of a group
+  params:
+  - name: group_id
+    type: uuid
+    description: Id of the group
+  folder: Rudder API/Groups
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /groups/{{group_id}}/reload
+- key: api_general_informations
+  name: List all endoints
+  description: List all endpoints and their version
+  folder: Rudder API/API Info
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /info
+- key: api_informations
+  name: Get information about one API endpoint
+  description: Get the description and the list of supported version for one API endpoint
+  params:
+  - name: endpoint_name
+    type: text
+    description: Name of the endpoint for which one wants information
+  folder: Rudder API/API Info
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /info/details/{{endpoint_name}}
+- key: api_sub_informations
+  name: Get information on endpoint in a section
+  description: Get all endpoints in the given section with their supported version.
+  params:
+  - name: section_id
+    type: text
+    description: Id of the API section
+  folder: Rudder API/API Info
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /info/{{section_id}}
+- key: queue_information
+  name: Get information about inventory processing queue
+  description: Provide information about the current state of the inventory processor
+  folder: Rudder API/Inventories
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /inventories/info
+- key: upload_inventory
+  name: Upload an inventory for processing
+  description: Upload an inventory to the web application
+  folder: Rudder API/Inventories
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inventories/upload
+- key: file_watcher_restart
+  name: Restart inventory watcher
+  description: Restart the inventory watcher if necessary
+  folder: Rudder API/Inventories
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inventories/watcher/restart
+- key: file_watcher_start
+  name: Start inventory watcher
+  description: Start the inventory watcher if necessary
+  folder: Rudder API/Inventories
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inventories/watcher/start
+- key: file_watcher_stop
+  name: Stop inventory watcher
+  description: Stop the inventory watcher if necessary
+  folder: Rudder API/Inventories
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /inventories/watcher/stop
+- key: methods
+  name: List methods
+  description: Get all generic methods metadata
+  folder: Rudder API/Techniques
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /methods
+- key: reload_methods
+  name: Reload methods
+  description: Reload methods metadata from file system
+  folder: Rudder API/Techniques
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /methods/reload
+- key: list_accepted_nodes
+  name: List managed nodes
+  description: Get information about the nodes managed by the target server
+  params:
+  - name: include
+    type: text
+    optional: true
+    description: >-
+      Level of information to include from the node inventory. Some base levels are
+      defined (**minimal**, **default**, **full**). You can add fields you want to a
+      base level by adding them to the list, possible values are keys from json answer. If
+      you don't provide a base level, they will be added to `de…
+  - name: where
+    type: text
+    optional: true
+    description: The criterion you want to find for your nodes
+  - name: composition
+    type: choice
+    values:
+    - and
+    - or
+    optional: true
+    description: Boolean operator to use between each `where` criteria.
+  - name: select
+    type: text
+    optional: true
+    description: >-
+      What kind of data we want to include. Here we can get policy servers/relay by
+      setting `nodeAndPolicyServer`. Only used if `where` is defined.
+  folder: Rudder API/Nodes
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /nodes
+    query:
+      composition: "{{composition}}"
+      include: "{{include}}"
+      select: "{{select}}"
+      where: "{{where}}"
+  records: /data/nodes
+- key: create_nodes
+  name: Create one or several new nodes
+  description: Use the provided array of node information to create new nodes
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Rudder API/Nodes
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /nodes
+    body: "{{body}}"
+- key: apply_policy_all_nodes
+  name: Trigger an agent run on all nodes
+  description: >-
+    This API allows to trigger an agent run on all nodes. Response contains a json
+    stating if agent could be started on each node, but not if the run went fine and
+    do not display any output from it. You can see the result of the run in Rudder
+    web interface or in the each agent logs.
+  folder: Rudder API/Nodes
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nodes/applyPolicy
+- key: list_pending_nodes
+  name: List pending nodes
+  description: Get information about the nodes pending acceptation
+  params:
+  - name: include
+    type: text
+    optional: true
+    description: >-
+      Level of information to include from the node inventory. Some base levels are
+      defined (**minimal**, **default**, **full**). You can add fields you want to a
+      base level by adding them to the list, possible values are keys from json answer. If
+      you don't provide a base level, they will be added to `de…
+  - name: where
+    type: text
+    optional: true
+    description: The criterion you want to find for your nodes
+  - name: composition
+    type: choice
+    values:
+    - and
+    - or
+    optional: true
+    description: Boolean operator to use between each `where` criteria.
+  - name: select
+    type: text
+    optional: true
+    description: >-
+      What kind of data we want to include. Here we can get policy servers/relay by
+      setting `nodeAndPolicyServer`. Only used if `where` is defined.
+  folder: Rudder API/Nodes
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /nodes/pending
+    query:
+      composition: "{{composition}}"
+      include: "{{include}}"
+      select: "{{select}}"
+      where: "{{where}}"
+  records: /data/nodes
+- key: change_pending_node_status
+  name: Update pending Node status
+  description: Accept or refuse a pending node
+  params:
+  - name: node_id
+    type: text
+    description: Id of the target node
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: status."
+  folder: Rudder API/Nodes
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nodes/pending/{{node_id}}
+    body: "{{body}}"
+- key: get_nodes_status
+  name: Get nodes acceptation status
+  description: Get acceptation status (pending, accepted, deleted, unknown) of a list of nodes
+  params:
+  - name: ids
+    type: text
+    description: Comma separated list of node Ids
+  folder: Rudder API/Nodes
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /nodes/status
+    query:
+      ids: "{{ids}}"
+  records: /data/nodes
+- key: node_details
+  name: Get information about a node
+  description: Get details about a given node
+  params:
+  - name: node_id
+    type: text
+    description: Id of the target node
+  - name: include
+    type: text
+    optional: true
+    description: >-
+      Level of information to include from the node inventory. Some base levels are
+      defined (**minimal**, **default**, **full**). You can add fields you want to a
+      base level by adding them to the list, possible values are keys from json answer. If
+      you don't provide a base level, they will be added to `de…
+  folder: Rudder API/Nodes
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}
+    query:
+      include: "{{include}}"
+- key: update_node
+  name: Update node settings and properties
+  description: Update node settings and properties
+  params:
+  - name: node_id
+    type: text
+    description: Id of the target node
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: agentKey, policyMode, properties, state."
+  folder: Rudder API/Nodes
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nodes/{{node_id}}
+    body: "{{body}}"
+- key: delete_node
+  name: Delete a node
+  description: Remove a node from the Rudder server. It won't be managed anymore.
+  params:
+  - name: node_id
+    type: text
+    description: Id of the target node
+  - name: mode
+    type: choice
+    values:
+    - move
+    - erase
+    optional: true
+    description: Deletion mode to use, either move to trash ('move', default) or erase ('erase')
+  folder: Rudder API/Nodes
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /nodes/{{node_id}}
+    query:
+      mode: "{{mode}}"
+- key: apply_node
+  name: Trigger an agent run
+  description: >-
+    This API allows to trigger an agent run on the target node. Response is a
+    stream of the actual agent run on the node.
+  params:
+  - name: node_id
+    type: text
+    description: Id of the target node
+  folder: Rudder API/Nodes
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nodes/{{node_id}}/applyPolicy
+- key: reload_all_datasources_one_node
+  name: Update properties for one node from all data sources
+  description: Update properties from all data sources on one nodes. The call is asynchronous.
+  params:
+  - name: node_id
+    type: text
+    description: Id of the target node
+  folder: Rudder API/🧩 Data sources
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nodes/{{node_id}}/fetchData
+- key: reload_one_datasource_one_node
+  name: Update properties for one node from a data source
+  description: Update properties from a data source on one nodes. The call is asynchronous.
+  params:
+  - name: node_id
+    type: text
+    description: Id of the target node
+  - name: datasource_id
+    type: text
+    description: Id of the data source
+  folder: Rudder API/🧩 Data sources
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /nodes/{{node_id}}/fetchData/{{datasource_id}}
+- key: node_inherited_properties
+  name: Get inherited node properties for a node
+  description: This API returns all node properties for a node, including group inherited ones.
+  params:
+  - name: node_id
+    type: text
+    description: Id of the target node
+  folder: Rudder API/Nodes
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /nodes/{{node_id}}/inheritedProperties
+  records: /data
+- key: list_parameters
+  name: List all global parameters
+  description: Get the current value of all the global parameters
+  folder: Rudder API/Parameters
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /parameters
+  records: /data/parameters
+- key: create_parameter
+  name: Create a new parameter
+  description: Create a new global parameter
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: id. Optional: description, overridable, value."
+  folder: Rudder API/Parameters
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /parameters
+    body: "{{body}}"
+- key: parameter_details
+  name: Get the value of a parameter
+  description: Get the current value of a given parameter
+  params:
+  - name: parameter_id
+    type: text
+    description: Id of the parameter to manage
+  folder: Rudder API/Parameters
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /parameters/{{parameter_id}}
+- key: update_parameter
+  name: Update a parameter's value
+  description: Update the properties of a parameter
+  params:
+  - name: parameter_id
+    type: text
+    description: Id of the parameter to manage
+  folder: Rudder API/Parameters
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /parameters/{{parameter_id}}
+- key: delete_parameter
+  name: Delete a parameter
+  description: Delete an existing parameter
+  params:
+  - name: parameter_id
+    type: text
+    description: Id of the parameter to manage
+  folder: Rudder API/Parameters
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /parameters/{{parameter_id}}
+- key: list_rules
+  name: List all rules
+  description: List all rules
+  folder: Rudder API/Rules
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /rules
+  records: /data/rules
+- key: create_rule
+  name: Create a rule
+  description: Create a new rule. You can specify a source rule to clone it.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: category, directives, displayName, enabled, id, longDescription, shortDescription, source, system, tags, targets."
+  folder: Rudder API/Rules
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rules
+    body: "{{body}}"
+- key: create_rule_category
+  name: Create a rule category
+  description: Create a new rule category
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, parent. Optional: description, id."
+  folder: Rudder API/Rules
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /rules/categories
+    body: "{{body}}"
+- key: get_rule_category_details
+  name: Get rule category details
+  description: Get detailed information about a rule category
+  params:
+  - name: rule_category_id
+    type: uuid
+    description: Rule category id
+  folder: Rudder API/Rules
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /rules/categories/{{rule_category_id}}
+- key: update_rule_category
+  name: Update rule category details
+  description: Update detailed information about a rule category
+  params:
+  - name: rule_category_id
+    type: uuid
+    description: Rule category id
+  - name: body
+    type: json
+    description: "JSON body. Required: name, parent. Optional: description."
+  folder: Rudder API/Rules
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rules/categories/{{rule_category_id}}
+    body: "{{body}}"
+- key: delete_rule_category
+  name: Delete group category (delete_rule_category)
+  description: >-
+    Delete a group category. It must have no child groups and no children
+    categories.
+  params:
+  - name: rule_category_id
+    type: uuid
+    description: Rule category id
+  folder: Rudder API/Rules
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rules/categories/{{rule_category_id}}
+- key: get_rule_tree
+  name: Get rules tree
+  description: Get all available rules and their categories in a tree
+  folder: Rudder API/Rules
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /rules/tree
+- key: rule_details
+  name: Get a rule details
+  description: Get the details of a rule
+  params:
+  - name: rule_id
+    type: uuid
+    description: Id of the target rule
+  folder: Rudder API/Rules
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /rules/{{rule_id}}
+- key: update_rule
+  name: Update a rule details
+  description: Update the details of a rule
+  params:
+  - name: rule_id
+    type: uuid
+    description: Id of the target rule
+  - name: body
+    type: json
+    description: "JSON body. Optional: category, directives, displayName, enabled, id, longDescription, shortDescription, system, tags, targets."
+  folder: Rudder API/Rules
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /rules/{{rule_id}}
+    body: "{{body}}"
+- key: delete_rule
+  name: Delete a rule
+  description: Delete a rule.
+  params:
+  - name: rule_id
+    type: uuid
+    description: Id of the target rule
+  folder: Rudder API/Rules
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /rules/{{rule_id}}
+- key: demote_to_node
+  name: Demote a relay to simple node
+  description: Demote a relay to a simple node.
+  params:
+  - name: node_id
+    type: text
+    description: Id of the target node
+  folder: Rudder API/🧩 Scale out Relay
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scaleoutrelay/demote/{{node_id}}
+- key: promote_to_relay
+  name: Promote a node to relay
+  description: Promote a node to relay
+  params:
+  - name: node_id
+    type: text
+    description: Id of the target node
+  folder: Rudder API/🧩 Scale out Relay
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scaleoutrelay/promote/{{node_id}}
+- key: get_all_secrets
+  name: List all secrets
+  description: Get the list of all secrets without their value
+  folder: Rudder API/🧩 Secret Management
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /secret/
+  records: /data/secrets
+- key: update_secret
+  name: Update a secret
+  description: Update a secret and override the value, the name cannot be overridden
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name, value."
+  folder: Rudder API/🧩 Secret Management
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /secret/
+    body: "{{body}}"
+- key: add_secret
+  name: Create a secret
+  description: Add a secret
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, name, value."
+  folder: Rudder API/🧩 Secret Management
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /secret/
+    body: "{{body}}"
+- key: get_secret
+  name: Get one secret
+  description: Get one secret by his unique name
+  params:
+  - name: name
+    type: text
+    description: Unique name of the secret
+  folder: Rudder API/🧩 Secret Management
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /secret/{{name}}
+- key: delete_secret
+  name: Delete a secret
+  description: Remove the secret by his unique name
+  params:
+  - name: name
+    type: text
+    description: Unique name of the secret
+  folder: Rudder API/🧩 Secret Management
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /secret/{{name}}
+- key: get_all_settings
+  name: List all settings
+  description: Get the current value of all the settings
+  folder: Rudder API/Settings
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /settings
+- key: get_allowed_networks
+  name: Get allowed networks for a policy server
+  description: Get the list of allowed networks for a policy server
+  params:
+  - name: node_id
+    type: text
+    description: Policy server ID for which you want to manage allowed networks.
+  folder: Rudder API/Settings
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /settings/allowed_networks/{{node_id}}
+- key: set_allowed_networks
+  name: Set allowed networks for a policy server
+  description: Set the list of allowed networks for a policy server
+  params:
+  - name: node_id
+    type: text
+    description: Policy server ID for which you want to manage allowed networks.
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: Rudder API/Settings
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /settings/allowed_networks/{{node_id}}
+    body: "{{body}}"
+- key: modify_allowed_networks
+  name: Modify allowed networks for a policy server
+  description: Add or delete allowed networks for a policy server
+  params:
+  - name: node_id
+    type: text
+    description: Policy server ID for which you want to manage allowed networks.
+  - name: body
+    type: json
+    description: "JSON body. Optional: allowed_networks."
+  folder: Rudder API/Settings
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /settings/allowed_networks/{{node_id}}/diff
+    body: "{{body}}"
+- key: get_setting
+  name: Get the value of a setting
+  description: Get the current value of a specific setting
+  params:
+  - name: setting_id
+    type: text
+    description: Id of the setting to set
+  folder: Rudder API/Settings
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /settings/{{setting_id}}
+- key: modify_setting
+  name: Set the value of a setting
+  description: Set the current value of a specific setting
+  params:
+  - name: setting_id
+    type: text
+    description: Id of the setting to set
+  - name: body
+    type: json
+    description: "JSON body. Optional: value."
+  folder: Rudder API/Settings
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /settings/{{setting_id}}
+    body: "{{body}}"
+- key: list_archives
+  name: List archives
+  description: List configuration archives
+  params:
+  - name: archive_kind
+    type: choice
+    values:
+    - full
+    - groups
+    - rules
+    - directives
+    - parameters
+    description: Type of archive to make
+  folder: Rudder API/System
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /system/archives/{{archive_kind}}
+- key: create_archive
+  name: Create an archive
+  description: Create new archive of the given kind
+  params:
+  - name: archive_kind
+    type: choice
+    values:
+    - full
+    - groups
+    - rules
+    - directives
+    - parameters
+    description: Type of archive to make
+  folder: Rudder API/System
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /system/archives/{{archive_kind}}
+- key: restore_archive
+  name: Restore an archive
+  description: Restore an archive of the given kind for the given moment
+  params:
+  - name: archive_kind
+    type: choice
+    values:
+    - full
+    - groups
+    - rules
+    - directives
+    - parameters
+    description: Type of archive to make
+  - name: archive_restore_kind
+    type: choice
+    values:
+    - latestArchive
+    - latestCommit
+    - archive ID
+    description: >-
+      What archive to restore (latest archive, latest commit in configuration
+      repository, or archive with ID as given by listArchive)
+  folder: Rudder API/System
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /system/archives/{{archive_kind}}/restore/{{archive_restore_kind}}
+- key: get_healthcheck_result
+  name: Get healthcheck
+  description: Run and get the result of all checks
+  folder: Rudder API/System
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /system/healthcheck
+  records: /data
+- key: get_system_info
+  name: Get server information
+  description: Get information about the server version
+  folder: Rudder API/System
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /system/info
+- key: purge_software
+  name: Trigger batch for cleaning unreferenced software
+  description: Start the software cleaning batch asynchronously.
+  folder: Rudder API/System
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /system/maintenance/purgeSoftware
+- key: regenerate_policies
+  name: Trigger a new policy generation
+  description: Trigger a full policy generation
+  folder: Rudder API/System
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /system/regenerate/policies
+- key: reload_all
+  name: Reload both techniques and dynamic groups
+  description: Reload both techniques and dynamic groups
+  folder: Rudder API/System
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /system/reload
+- key: reload_groups
+  name: Reload dynamic groups
+  description: Reload dynamic groups
+  folder: Rudder API/System
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /system/reload/groups
+- key: reload_techniques
+  name: Reload techniques
+  description: Reload techniques from local technique library
+  folder: Rudder API/System
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /system/reload/techniques
+- key: get_status
+  name: Get server status
+  description: Get information about current server status
+  folder: Rudder API/System
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /system/status
+- key: update_policies
+  name: Trigger update of policies
+  description: Update configuration policies if needed
+  folder: Rudder API/System
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /system/update/policies
+- key: list_techniques
+  name: List all techniques
+  description: List all technique with their versions
+  folder: Rudder API/Techniques
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /techniques
+  records: /data/techniques
+- key: create_technique
+  name: Create technique
+  description: Create a new technique in Rudder from a technique in the technique editor
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Rudder API/Techniques
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /techniques
+    body: "{{body}}"
+- key: technique_categories
+  name: List categories
+  description: Get all technique categories
+  folder: Rudder API/Techniques
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /techniques/categories
+- key: techniques
+  name: Reload techniques (techniques)
+  description: Reload all techniques metadata from file system
+  folder: Rudder API/Techniques
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /techniques/reload
+- key: list_techniques_versions
+  name: List versions
+  description: List all techniques version
+  folder: Rudder API/Techniques
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /techniques/versions
+  records: /data/techniques
+- key: get_technique_all_version
+  name: Technique metadata by ID
+  description: Get each Technique's versions with their metadata by ID
+  params:
+  - name: technique_id
+    type: text
+    description: Technique ID
+  folder: Rudder API/Techniques
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /techniques/{{technique_id}}
+- key: list_techniques_directives
+  name: List all directives based on a technique
+  description: List all directives based on all version of a technique
+  params:
+  - name: technique_id
+    type: text
+    description: Technique ID
+  folder: Rudder API/Techniques
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /techniques/{{technique_id}}/directives
+  records: /data/directives
+- key: get_technique_all_version_id
+  name: Technique metadata by version and ID
+  description: Get Technique metadata
+  params:
+  - name: technique_id
+    type: text
+    description: Technique ID
+  - name: technique_version
+    type: text
+    description: Technique version
+  folder: Rudder API/Techniques
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /techniques/{{technique_id}}/{{technique_version}}
+- key: update_technique
+  name: Update technique
+  description: Update technique created with technique editor
+  params:
+  - name: technique_id
+    type: text
+    description: Technique ID
+  - name: technique_version
+    type: text
+    description: Technique version
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Rudder API/Techniques
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /techniques/{{technique_id}}/{{technique_version}}
+    body: "{{body}}"
+- key: delete_technique
+  name: Delete technique
+  description: Delete a technique from technique editor
+  params:
+  - name: technique_id
+    type: text
+    description: Technique ID
+  - name: technique_version
+    type: text
+    description: Technique version
+  folder: Rudder API/Techniques
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /techniques/{{technique_id}}/{{technique_version}}
+- key: list_technique_version_directives
+  name: List all directives based on a version of a technique
+  description: List all directives based on a version of a technique
+  params:
+  - name: technique_id
+    type: text
+    description: Technique ID
+  - name: technique_version
+    type: text
+    description: Technique version
+  folder: Rudder API/Techniques
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /techniques/{{technique_id}}/{{technique_version}}/directives
+  records: /data/directives
+- key: get_techniques_resources
+  name: Technique's resources
+  description: Get currently deployed resources of a technique
+  params:
+  - name: technique_id
+    type: text
+    description: Technique ID
+  - name: technique_version
+    type: text
+    description: Technique version
+  folder: Rudder API/Techniques
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /techniques/{{technique_id}}/{{technique_version}}/resources
+  records: /data/resources
+- key: technique_revisions
+  name: Technique's revisions
+  description: Get revisions for given technique
+  params:
+  - name: technique_id
+    type: text
+    description: Technique ID
+  - name: technique_version
+    type: text
+    description: Technique version
+  folder: Rudder API/Techniques
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /techniques/{{technique_id}}/{{technique_version}}/revisions
+  records: /data/techniques
+- key: add_user
+  name: Add user
+  description: Add a new user
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: isPreHahed, password, role, username."
+  folder: Rudder API/🧩 User Management
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /usermanagement
+    body: "{{body}}"
+- key: get_role
+  name: List all roles
+  description: Get all available roles and their rights
+  folder: Rudder API/🧩 User Management
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /usermanagement/roles
+  records: /data
+- key: update_user
+  name: Update user's infos
+  description: >-
+    Rename, change password (pre-hashed or not) and change permission of an user.
+    If a parameter is empty, it will be ignored.
+  params:
+  - name: username
+    type: text
+    description: Username of an user (unique)
+  - name: body
+    type: json
+    description: "JSON body. Optional: isPreHahed, password, role, username."
+  folder: Rudder API/🧩 User Management
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /usermanagement/update/{{username}}
+    body: "{{body}}"
+- key: get_user_info
+  name: List all users
+  description: Get the list of all present users and their permissions
+  folder: Rudder API/🧩 User Management
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /usermanagement/users
+  records: /data/users
+- key: reload_user_conf
+  name: Reload user
+  description: Reload the users from the file system, in the configuration file
+  folder: Rudder API/🧩 User Management
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /usermanagement/users/reload
+- key: delete_user
+  name: Delete an user
+  description: Delete the user and his permissions
+  params:
+  - name: username
+    type: text
+    description: Username of an user (unique)
+  folder: Rudder API/🧩 User Management
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /usermanagement/{{username}}
+- key: list_users
+  name: List user
+  description: List all validated and unvalidated users
+  folder: Rudder API/🧩 Change requests
+  connector: rudder_example_local
+  kind: http
+  request:
+    method: get
+    path: /users
+  records: /data
+- key: save_workflow_user
+  name: Update validated user list
+  description: Add and remove user from validated users
+  params:
+  - name: validated_users
+    type: json
+    description: list of user to put in validated list
+  folder: Rudder API/🧩 Change requests
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /validatedUsers
+    body:
+      validatedUsers: "{{validated_users}}"
+- key: remove_validated_user
+  name: Remove an user from validated user list
+  description: The user is again subject to workflow validation
+  params:
+  - name: username
+    type: text
+    description: Username of an user (unique)
+  folder: Rudder API/🧩 Change requests
+  connector: rudder_example_local
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /validatedUsers/{{username}}

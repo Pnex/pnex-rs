@@ -1,0 +1,293 @@
+key: nytimes_com_books_api
+name: nytimes.com:books_api
+version: "0.1.0"
+connectors:
+- name: nytimes_com_books_api
+  kind: rest
+  host: api.nytimes.com
+  port: 443
+  tls: true
+  rest:
+    base_path: /svc/books/v3
+    auth: none
+queries:
+- key: get_lists_format
+  name: Best Seller List
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+  - name: list
+    type: text
+    optional: true
+    description: >-
+      The name of the Times best-seller list. To get valid values, use a list names
+      request.
+  - name: weeks_on_list
+    type: integer
+    optional: true
+    description: >-
+      The number of weeks that the best seller has been on list-name, as of
+      bestsellers-date
+  - name: bestsellers_date
+    type: timestamp
+    optional: true
+    description: YYYY-MM-DD
+  - name: date
+    type: text
+    optional: true
+    description: >-
+      YYYY-MM-DD The date the best-seller list was published on NYTimes.com (compare
+      bestsellers-date)
+  - name: isbn
+    type: text
+    optional: true
+    description: International Standard Book Number, 10 or 13 digits
+  - name: published_date
+    type: text
+    optional: true
+    description: YYYY-MM-DD
+  - name: rank
+    type: integer
+    optional: true
+    description: The rank of the best seller on list-name as of bestsellers-date
+  - name: rank_last_week
+    type: integer
+    optional: true
+    description: The rank of the best seller on list-name one week prior to bestsellers-date
+  - name: offset
+    type: integer
+    optional: true
+    description: Sets the starting point of the result set
+  - name: sort_order
+    type: choice
+    values:
+    - ASC
+    - DESC
+    optional: true
+    description: Sets the sort order of the result set
+  folder: Books API
+  connector: nytimes_com_books_api
+  kind: http
+  request:
+    method: get
+    path: /lists.{{format}}
+    query:
+      bestsellers-date: "{{bestsellers_date}}"
+      date: "{{date}}"
+      isbn: "{{isbn}}"
+      list: "{{list}}"
+      offset: "{{offset}}"
+      published-date: "{{published_date}}"
+      rank: "{{rank}}"
+      rank-last-week: "{{rank_last_week}}"
+      sort-order: "{{sort_order}}"
+      weeks-on-list: "{{weeks_on_list}}"
+  records: /results
+- key: get_lists_best_sellers_history_json
+  name: Best Seller History List
+  params:
+  - name: age_group
+    type: text
+    optional: true
+    description: The target age group for the best seller.
+  - name: author
+    type: text
+    optional: true
+    description: >-
+      The author of the best seller. The author field does not include additional
+      contributors (see Data Structure for more details about the author and contributor
+      fields).
+  - name: contributor
+    type: text
+    optional: true
+    description: >-
+      The author of the best seller, as well as other contributors such as the
+      illustrator (to search or sort by author name only, use author instead).
+  - name: isbn
+    type: text
+    optional: true
+    description: International Standard Book Number, 10 or 13 digits
+  - name: price
+    type: text
+    optional: true
+    description: The publisher's list price of the best seller, including decimal point
+  - name: publisher
+    type: text
+    optional: true
+    description: The standardized name of the publisher
+  - name: title
+    type: text
+    optional: true
+    description: The title of the best seller
+  folder: Books API
+  connector: nytimes_com_books_api
+  kind: http
+  request:
+    method: get
+    path: /lists/best-sellers/history.json
+    query:
+      age-group: "{{age_group}}"
+      author: "{{author}}"
+      contributor: "{{contributor}}"
+      isbn: "{{isbn}}"
+      price: "{{price}}"
+      publisher: "{{publisher}}"
+      title: "{{title}}"
+  records: /results
+- key: get_lists_names_format
+  name: Best Seller List Names
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+  - name: api_key
+    type: text
+    optional: true
+  folder: Books API
+  connector: nytimes_com_books_api
+  kind: http
+  request:
+    method: get
+    path: /lists/names.{{format}}
+    query:
+      api-key: "{{api_key}}"
+  records: /results
+- key: get_lists_overview_format
+  name: Best Seller List Overview
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+  - name: published_date
+    type: text
+    optional: true
+    description: The best-seller list publication date. YYYY-MM-DD
+  - name: api_key
+    type: text
+    optional: true
+  folder: Books API
+  connector: nytimes_com_books_api
+  kind: http
+  request:
+    method: get
+    path: /lists/overview.{{format}}
+    query:
+      api-key: "{{api_key}}"
+      published_date: "{{published_date}}"
+- key: get_lists_date_list_json
+  name: Best Seller List by Date
+  params:
+  - name: date
+    type: text
+  - name: list
+    type: text
+    description: Name of the Best Sellers List. You can get the full list from /lists/names.json
+  - name: isbn
+    type: integer
+    optional: true
+    description: International Standard Book Number, 10 or 13 digits
+  - name: list_name
+    type: text
+    optional: true
+    description: >-
+      The name of the Times best-seller list. To get valid values, use a list names
+      request.
+  - name: published_date
+    type: timestamp
+    optional: true
+    description: YYYY-MM-DD
+  - name: bestsellers_date
+    type: text
+    optional: true
+    description: YYYY-MM-DD
+  - name: weeks_on_list
+    type: integer
+    optional: true
+    description: >-
+      The number of weeks that the best seller has been on list-name, as of
+      bestsellers-date
+  - name: rank
+    type: text
+    optional: true
+    description: The rank of the best seller on list-name as of bestsellers-date
+  - name: rank_last_week
+    type: integer
+    optional: true
+    description: The rank of the best seller on list-name one week prior to bestsellers-date
+  - name: offset
+    type: integer
+    optional: true
+    description: Sets the starting point of the result set
+  - name: sort_order
+    type: choice
+    values:
+    - ASC
+    - DESC
+    optional: true
+    description: >-
+      The default is ASC (ascending). The sort-order parameter is used with the
+      sort-by parameter — for details, see each request type.
+  folder: Books API
+  connector: nytimes_com_books_api
+  kind: http
+  request:
+    method: get
+    path: /lists/{{date}}/{{list}}.json
+    query:
+      bestsellers-date: "{{bestsellers_date}}"
+      isbn: "{{isbn}}"
+      list-name: "{{list_name}}"
+      offset: "{{offset}}"
+      published-date: "{{published_date}}"
+      rank: "{{rank}}"
+      rank-last-week: "{{rank_last_week}}"
+      sort-order: "{{sort_order}}"
+      weeks-on-list: "{{weeks_on_list}}"
+- key: get_reviews_format
+  name: Reviews
+  params:
+  - name: format
+    type: choice
+    values:
+    - json
+    - jsonp
+  - name: isbn
+    type: integer
+    optional: true
+    description: >-
+      Searching by ISBN is the recommended method. You can enter 10- or 13-digit
+      ISBNs.
+  - name: title
+    type: text
+    optional: true
+    description: >-
+      You’ll need to enter the full title of the book. Spaces in the title will be
+      converted into the characters %20.
+  - name: author
+    type: text
+    optional: true
+    description: >-
+      You’ll need to enter the author’s first and last name, separated by a space.
+      This space will be converted into the characters %20.
+  - name: api_key
+    type: text
+    optional: true
+  folder: Books API
+  connector: nytimes_com_books_api
+  kind: http
+  request:
+    method: get
+    path: /reviews.{{format}}
+    query:
+      api-key: "{{api_key}}"
+      author: "{{author}}"
+      isbn: "{{isbn}}"
+      title: "{{title}}"
+  records: /results

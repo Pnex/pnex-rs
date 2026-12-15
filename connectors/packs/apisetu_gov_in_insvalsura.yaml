@@ -1,0 +1,46 @@
+key: apisetu_gov_in_insvalsura
+name: apisetu.gov.in:insvalsura
+version: "0.1.0"
+connectors:
+- name: apisetu_gov_in_insvalsura
+  kind: rest
+  host: apisetu.gov.in
+  port: 443
+  tls: true
+  rest:
+    base_path: /insvalsura/v3
+    auth: header
+    header_name: X-APISETU-APIKEY
+queries:
+- key: skcer
+  name: Skill Certificate
+  description: API to verify Skill Certificate.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Indian Navy (INS Valsura)/APIs
+  connector: apisetu_gov_in_insvalsura
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /skcer/certificate
+    body: "{{body}}"
+- key: skmst
+  name: Skill Marksheet/ Score Card
+  description: API to verify Skill Marksheet/ Score Card.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: format, txnId. Optional: certificateParameters, consentArtifact."
+  folder: Indian Navy (INS Valsura)/APIs
+  connector: apisetu_gov_in_insvalsura
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /skmst/certificate
+    body: "{{body}}"

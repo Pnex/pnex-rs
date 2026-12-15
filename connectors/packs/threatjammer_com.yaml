@@ -1,0 +1,1513 @@
+key: threatjammer_com
+name: threatjammer.com
+version: "0.1.0"
+connectors:
+- name: threatjammer_com
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: create_private_allowlist_of_the_user_v1_allowlist_private_post
+  name: Creates a new private allowlist binded to the user.
+  description: "### What Creates a new allowlist with the information given and binded to the current user. The parameters are: - name - description - tags - expiry - Time to Live (TTL) - Resource Type (`CIDR`, `AS`, `COUNTRY`, `CONTINENT`, `DATACENTER_ID` and `USER AGENT`)"
+  params:
+  - name: payload
+    type: json
+    description: The information needed to create a new allowlist
+  folder: ThreatJammer.com User API/Allowlist data query and management
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/allowlist/private
+    body:
+      payload: "{{payload}}"
+- key: get_all_private_allowlists_v1_allowlist_private_all_get
+  name: Get the set of private allowlists of the user.
+  description: "### What Obtain the set of private allow lists of the user available in the service."
+  folder: ThreatJammer.com User API/Allowlist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/allowlist/private/all
+  records: /lists
+- key: get_all_private_allowlists_by_resource_type_v1_allowlist_private
+  name: Get the set of private allowlists of the user by resource type.
+  description: "### What Obtain the set of private allow lists of the user available in the service filtering by resource type. It can be ``CIDR``, ``AS``, ``COUNTRY``, ``CONTINENT`` or ``DATACENTER_ID``"
+  params:
+  - name: resource_type
+    type: choice
+    values:
+    - cidr
+    - country
+    - continent
+    - as
+    - datacenter
+    - useragent
+  folder: ThreatJammer.com User API/Allowlist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/allowlist/private/all/{{resource_type}}
+- key: query_resource_denylists_v1_allowlist_private_ip_address_get
+  name: Get the different private allowlists where the IP address was found.
+  description: "### What Obtain the list of all the different private allowlists where the IP address entered by the user. The allowlisted forbidden datasets are the ones submitted manually by the user from files or indidual items."
+  params:
+  - name: address
+    type: text
+  folder: ThreatJammer.com User API/Allowlist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/allowlist/private/ip/{{address}}
+- key: get_single_allowlist_v1_allowlist_private_allowlist_id_get
+  name: Get the details of a specific private allowlist of the user.
+  description: "### What Obtain the details of the private allow list of the user available in the service."
+  params:
+  - name: allowlist_id
+    type: uuid
+  folder: ThreatJammer.com User API/Allowlist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/allowlist/private/{{allowlist_id}}
+- key: update_private_allowlist_of_the_user_v1_allowlist_private_allowl
+  name: Update the information of an existing private allowlist of the user.
+  description: "### What Updates the information that describes the allowlist of the user in the system. The parameters that can be modified are: - name - description - tags - expiry"
+  params:
+  - name: allowlist_id
+    type: uuid
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, name, tags, ttl."
+  folder: ThreatJammer.com User API/Allowlist data query and management
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/allowlist/private/{{allowlist_id}}
+    body: "{{body}}"
+- key: delete_the_allowlist_v1_allowlist_private_allowlist_id_delete
+  name: Delete all the bindings between a user and a private allowlist.
+  description: "### What Delete all the bindings between a user and a private allowlist. This will remove the content of the allowlist, the allowlist from the user and also all the origins that are using the allowlist."
+  params:
+  - name: allowlist_id
+    type: uuid
+  folder: ThreatJammer.com User API/Allowlist data query and management
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/allowlist/private/{{allowlist_id}}
+- key: get_allowlist_content_v1_allowlist_private_allowlist_id_content_
+  name: Get the content of a private allowlist of the user.
+  description: "### What Returns the content of the private allowlist of the user. The content can be CIDRs, ASNs, countries, continents or datacenter IDs."
+  params:
+  - name: allowlist_id
+    type: uuid
+  folder: ThreatJammer.com User API/Allowlist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/allowlist/private/{{allowlist_id}}/content
+- key: update_private_content_of_the_allowlist_of_the_user_v1_allowlist
+  name: Add or remove content of a private allowlist of the user.
+  description: "### What Add or remove content of a private allowlist of the user. The content can be CIDRs, ASNs, countries, continents or datacenter IDs."
+  params:
+  - name: allowlist_id
+    type: uuid
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: append, remove."
+  folder: ThreatJammer.com User API/Allowlist data query and management
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/allowlist/private/{{allowlist_id}}/content
+    body: "{{body}}"
+- key: delete_the_allowlist_content_v1_allowlist_private_allowlist_id_c
+  name: Delete all the content of a private allowlist of the user.
+  description: "### What Delete all the content of a private allowlist of the user. This will remove all the elements, and there is no way to recover them."
+  params:
+  - name: allowlist_id
+    type: uuid
+  folder: ThreatJammer.com User API/Allowlist data query and management
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/allowlist/private/{{allowlist_id}}/content
+- key: change_status_of_the_origin_allowlist_v1_allowlist_private_allow
+  name: Toogle the status of the origin in an allow list.
+  description: "### What Change the status of the origin of an allow list to ``ACTIVE``, ``INACTIVE`` or ``DELETED``."
+  params:
+  - name: allowlist_id
+    type: uuid
+  - name: origin
+    type: text
+    description: The protocol and domain of the origin to change the status
+  - name: status
+    type: choice
+    values:
+    - ACTIVE
+    - INACTIVE
+    - DELETED
+    description: The status of the list. ACTIVE, INACTIVE, DELETED
+  folder: ThreatJammer.com User API/Allowlist data query and management
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/allowlist/private/{{allowlist_id}}/origin
+    body:
+      origin: "{{origin}}"
+      status: "{{status}}"
+- key: get_all_public_allowlists_v1_allowlist_public_all_get
+  name: Get the set of public allowlists.
+  description: "### What Obtain the set of public allow lists available in the service and also which ones are already selected by the user and wich ones are not."
+  folder: ThreatJammer.com User API/Allowlist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/allowlist/public/all
+  records: /lists
+- key: get_all_public_allowlists_by_resource_type_v1_allowlist_public_a
+  name: Get the set of public allowlists by resource type.
+  description: "### What Obtain the set of public allow lists available in the service and also which ones are already selected by the user and wich ones are not filtering by the resource type."
+  params:
+  - name: resource_type
+    type: choice
+    values:
+    - cidr
+    - country
+    - continent
+    - as
+    - datacenter
+    - useragent
+  folder: ThreatJammer.com User API/Allowlist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/allowlist/public/all/{{resource_type}}
+- key: query_resource_allowlists_v1_allowlist_public_ip_address_get
+  name: Get the different public allowlists where the IP address was found.
+  description: "### What Obtain the list of all the different public allowlists where the IP address entered by the user is. The public allowlists are the ones activated by the user, but managed by Threatjammer administrators."
+  params:
+  - name: address
+    type: text
+  folder: ThreatJammer.com User API/Allowlist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/allowlist/public/ip/{{address}}
+- key: get_public_allowlists_owned_by_the_user_v1_allowlist_public_owne
+  name: Get the set of owned allowlists.
+  description: "### What Obtain the set of public allow lists available in the service selected by the user."
+  folder: ThreatJammer.com User API/Allowlist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/allowlist/public/owned
+  records: /lists
+- key: get_all_owned_allowlists_by_resource_type_v1_allowlist_public_ow
+  name: Get the set of public allowlists of a user by resource type.
+  description: "### What Obtain the set of public allow lists selected by the user and wich ones are not filtering by the resource type."
+  params:
+  - name: resource_type
+    type: choice
+    values:
+    - cidr
+    - country
+    - continent
+    - as
+    - datacenter
+    - useragent
+  folder: ThreatJammer.com User API/Allowlist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/allowlist/public/owned/{{resource_type}}
+- key: get_single_allowlist_v1_allowlist_public_allowlist_id_get
+  name: Get the details of the allowlist.
+  description: "### What Obtain the details of an allow list available in the service."
+  params:
+  - name: allowlist_id
+    type: uuid
+  folder: ThreatJammer.com User API/Allowlist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/allowlist/public/{{allowlist_id}}
+- key: change_status_of_the_allowlist_v1_allowlist_public_allowlist_id_
+  name: Toogle the status of an allow list.
+  description: "### What Change the status of an allow list to ``ACTIVE`` or ``INACTIVE``. An ``INACTIVE`` list will not be used by the service. An ``ACTIVE`` list will be used by the service. As an optional parameter it can be provided an ``expiry`` date in seconds since epoch. If not provided, the list will never expire."
+  params:
+  - name: allowlist_id
+    type: uuid
+  - name: status
+    type: choice
+    values:
+    - ACTIVE
+    - INACTIVE
+    description: The status of the list. ACTIVE or INACTIVE
+  folder: ThreatJammer.com User API/Allowlist data query and management
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/allowlist/public/{{allowlist_id}}
+    body:
+      status: "{{status}}"
+- key: delete_the_allowlist_v1_allowlist_public_allowlist_id_delete
+  name: Delete all the bindings between a user and an allowlist.
+  description: "### What Delete all the bindings between a user and an allowlist. This will remove the allowlist from the user and also all the origins that are using the allowlist."
+  params:
+  - name: allowlist_id
+    type: uuid
+  folder: ThreatJammer.com User API/Allowlist data query and management
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/allowlist/public/{{allowlist_id}}
+- key: change_status_of_the_origin_allowlist_v1_allowlist_public_allowl
+  name: >-
+    Toogle the status of the origin in an allow list.
+    (change_status_of_the_origin_allowlist_v1_allowlist_public_allowl)
+  description: "### What Change the status of the origin of an allow list to ``ACTIVE``, ``INACTIVE`` or ``DELETED``."
+  params:
+  - name: allowlist_id
+    type: uuid
+  - name: origin
+    type: text
+    description: The protocol and domain of the origin to change the status
+  - name: status
+    type: choice
+    values:
+    - ACTIVE
+    - INACTIVE
+    - DELETED
+    description: The status of the list. ACTIVE, INACTIVE, DELETED
+  folder: ThreatJammer.com User API/Allowlist data query and management
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/allowlist/public/{{allowlist_id}}/origin
+    body:
+      origin: "{{origin}}"
+      status: "{{status}}"
+- key: query_ip_address_network_information_v1_asn_ip_ip_address_get
+  name: Get the IPv4 or IPv6 prefix of the IP address given.
+  description: "### What Obtain the IPv4 or IPv6 prefix and the Autonomous System information of the IP address passed as a parameter."
+  params:
+  - name: ip_address
+    type: text
+  folder: ThreatJammer.com User API/Autonomous Systems information
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/asn/ip/{{ip_address}}
+- key: query_asn_prefix_information_v1_asn_prefix_post
+  name: Get the IPv4 or IPv6 prefix of the CIDR given.
+  description: "### What Obtain the IPv4 or IPv6 prefix and the Autonomous System information of the CIDR passed in the body as a POST method. This endpoint works around the problem of passing '/' addresses in the URI."
+  params:
+  - name: prefix
+    type: text
+  folder: ThreatJammer.com User API/Autonomous Systems information
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/asn/prefix
+    body:
+      prefix: "{{prefix}}"
+- key: query_registry_names_v1_asn_registry_all_get
+  name: Get the list of the Regional Internet Registries (RIRs) entities worldwide.
+  description: "### What Obtain the list of Regional Internet Registries (RIRs) entities worldwide."
+  folder: ThreatJammer.com User API/Autonomous Systems information
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/asn/registry/all
+- key: query_registry_by_the_name_v1_asn_registry_code_get
+  name: Get the information of a Regional Internet Registries (RIRs) given.
+  description: "### What Obtain the information about the Regional Internet Registries (RIRs) given as a parameter."
+  params:
+  - name: code
+    type: choice
+    values:
+    - iana
+    - arin
+    - ripencc
+    - afrinic
+    - apnic
+    - lacnic
+  folder: ThreatJammer.com User API/Autonomous Systems information
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/asn/registry/{{code}}
+- key: query_status_names_v1_asn_status_all_get
+  name: Get the list of status of an object in a registry.
+  description: "### What Obtain the list of status of an object can be in a registry."
+  folder: ThreatJammer.com User API/Autonomous Systems information
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/asn/status/all
+- key: query_status_by_the_name_v1_asn_status_code_get
+  name: Get the information of a status given.
+  description: "### What Obtain the information about the status of an object in the registry as a parameter."
+  params:
+  - name: code
+    type: choice
+    values:
+    - assigned
+    - reserved
+    - available
+    - allocated
+  folder: ThreatJammer.com User API/Autonomous Systems information
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/asn/status/{{code}}
+- key: query_asn_v1_asn_number_get
+  name: Get the Autonomous System details of the AS number given.
+  description: "### What Obtain the full details of the Autonomous System Number (ASN) passed as a parameter."
+  params:
+  - name: number
+    type: integer
+  folder: ThreatJammer.com User API/Autonomous Systems information
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/asn/{{number}}
+- key: query_asn_prefixes_list_v1_asn_number_prefixes_get
+  name: Get the list of IPv4 and IPv6 prefixes of the AS number given.
+  description: "### What Obtain the full list of IPv4 and IPv6 prefixes of the Autonomous System Number (ASN) passed as a parameter."
+  params:
+  - name: number
+    type: integer
+  folder: ThreatJammer.com User API/Autonomous Systems information
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/asn/{{number}}/prefixes
+- key: assess_ip_set_v1_assess_ip_post
+  name: Get the risk score of all IP address passed in the body and other data signals.
+  description: "### What Obtain a numerical score and a risk assessment of all the IP addresses passed as argument."
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: ThreatJammer.com User API/Data assessment
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/assess/ip
+    body: "{{body}}"
+- key: assess_ip_v1_assess_ip_ip_address_get
+  name: Get a risk score of the IP address and different data signals.
+  description: "### What Obtain a numerical score and a risk assessment of the IP address passed as argument."
+  params:
+  - name: ip_address
+    type: text
+  folder: ThreatJammer.com User API/Data assessment
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/assess/ip/{{ip_address}}
+- key: query_ip_address_network_information_v1_datacenter_ip_ip_address
+  name: >-
+    Get the IPv4 or IPv6 prefix of the IP address given.
+    (query_ip_address_network_information_v1_datacenter_ip_ip_address)
+  description: "### What Obtain the IPv4 or IPv6 prefix and the Datacenter information of the IP address passed as a parameter."
+  params:
+  - name: ip_address
+    type: text
+  folder: ThreatJammer.com User API/Datacenter information
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/datacenter/ip/{{ip_address}}
+- key: query_datacenter_prefix_information_v1_datacenter_prefix_post
+  name: >-
+    Get the IPv4 or IPv6 prefix of the CIDR given.
+    (query_datacenter_prefix_information_v1_datacenter_prefix_post)
+  description: "### What Obtain the IPv4 or IPv6 prefix and the Datacenter information of the CIDR passed in the body as a POST method. This endpoint works around the problem of passing '/' addresses in the URI."
+  params:
+  - name: prefix
+    type: text
+  folder: ThreatJammer.com User API/Datacenter information
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/datacenter/prefix
+    body:
+      prefix: "{{prefix}}"
+- key: query_datacenter_v1_datacenter_datacenter_id_get
+  name: Get the Datacenter details of datacente given.
+  description: "### What Obtain the details of the Datacenter ID passed as a parameter."
+  params:
+  - name: datacenter_id
+    type: text
+  folder: ThreatJammer.com User API/Datacenter information
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/datacenter/{{datacenter_id}}
+- key: query_datacenter_prefixes_list_v1_datacenter_datacenter_id_prefi
+  name: Get the list of IPv4 and IPv6 prefixes of the Datacenter given.
+  description: "### What Obtain the full list of IPv4 and IPv6 prefixes of the Datacenter passed as a parameter."
+  params:
+  - name: datacenter_id
+    type: text
+  folder: ThreatJammer.com User API/Datacenter information
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/datacenter/{{datacenter_id}}/prefixes
+- key: query_datataset_information_of_all_the_resource_types_v1_dataset
+  name: Get the list of all the datasets available in the platform.
+  description: "### What Obtain the list of all the datasets available in the platform. A dataset is a collection of different data sources that are related to a specific topic. The name of the dataset describes the specific topic."
+  folder: ThreatJammer.com User API/Platform datasets
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/dataset/ip
+  records: /types
+- key: query_datataset_information_of_the_resource_type_v1_dataset_ip_n
+  name: Get the detailed information of the dataset queried.
+  description: "### What Get the detailed information of the dataset queried by the name. A dataset is a collection of different data sources that are related to a specific topic. The name of the dataset describes the specific topic."
+  params:
+  - name: name
+    type: text
+  folder: ThreatJammer.com User API/Platform datasets
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/dataset/ip/{{name}}
+- key: create_private_denylist_of_the_user_v1_denylist_private_post
+  name: Creates a new private denylist binded to the user.
+  description: "### What Creates a new denylist with the information given and binded to the current user. The parameters are: - name - description - tags - expiry - Time to Live (TTL) - Resource Type (`CIDR`, `AS`, `COUNTRY`, `CONTINENT`, `DATACENTER_ID` and `USER AGENT`)"
+  params:
+  - name: payload
+    type: json
+    description: The information needed to create a new denylist
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/denylist/private
+    body:
+      payload: "{{payload}}"
+- key: get_all_private_denylists_v1_denylist_private_all_get
+  name: Get the set of private denylists of the user.
+  description: "### What Obtain the set of private deny lists of the user available in the service. These lists are different datasets: - Lists that are part of the automatically reported data from the Report IP, focused on honeypots and automaticreporting from external sources. The name is `External sources reported CIDRs`. - Lists that are part of the automatically denylisted by the Threat Jammer service. The name is `Default denylist`. - Lists that are created by the user."
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/denylist/private/all
+  records: /lists
+- key: get_all_private_denylists_by_resource_type_v1_denylist_private_a
+  name: Get the set of private denylists of the user by resource type.
+  description: "### What Obtain the set of private deny lists of the user available in the service filtering by resource type. It can be ``CIDR``, ``AS``, ``COUNTRY``, ``CONTINENT`` or ``DATACENTER_ID``"
+  params:
+  - name: resource_type
+    type: choice
+    values:
+    - cidr
+    - country
+    - continent
+    - as
+    - datacenter
+    - useragent
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/denylist/private/all/{{resource_type}}
+- key: query_resource_denylists_v1_denylist_private_ip_address_get
+  name: Get the different denylists where the IP address was found.
+  description: "### What Obtain the list of all the different denylists where the IP address entered by the user. The denylisted forbidden datasets are the ones submitted manually by the user from files or indidual items."
+  params:
+  - name: address
+    type: text
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/denylist/private/ip/{{address}}
+- key: get_single_denylist_v1_denylist_private_denylist_id_get
+  name: Get the details of a specific private denylist of the user.
+  description: "### What Obtain the details of the private deny list of the user available in the service."
+  params:
+  - name: denylist_id
+    type: uuid
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/denylist/private/{{denylist_id}}
+- key: update_private_denylist_of_the_user_v1_denylist_private_denylist
+  name: Update the information of an existing private denylist of the user.
+  description: "### What Updates the information that describes the denylist of the user in the system. The parameters that can be modified are: - name - description - tags - expiry"
+  params:
+  - name: denylist_id
+    type: uuid
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: description, name, tags, ttl."
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/denylist/private/{{denylist_id}}
+    body: "{{body}}"
+- key: delete_the_denylist_v1_denylist_private_denylist_id_delete
+  name: Delete all the bindings between a user and a private denylist.
+  description: "### What Delete all the bindings between a user and a private denylist. This will remove the content of the denylist, the denylist from the user and also all the origins that are using the denylist."
+  params:
+  - name: denylist_id
+    type: uuid
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/denylist/private/{{denylist_id}}
+- key: get_denylist_content_v1_denylist_private_denylist_id_content_get
+  name: Get the content of a private denylist of the user.
+  description: "### What Returns the content of the private denylist of the user. The content can be CIDRs, ASNs, countries, continents or datacenter IDs."
+  params:
+  - name: denylist_id
+    type: uuid
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/denylist/private/{{denylist_id}}/content
+- key: update_private_content_of_the_denylist_of_the_user_v1_denylist_p
+  name: Add or remove content of a private denylist of the user.
+  description: "### What Add or remove content of a private denylist of the user. The content can be CIDRs, ASNs, countries, continents or datacenter IDs."
+  params:
+  - name: denylist_id
+    type: uuid
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: append, remove."
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/denylist/private/{{denylist_id}}/content
+    body: "{{body}}"
+- key: delete_the_denylist_content_v1_denylist_private_denylist_id_cont
+  name: Delete all the content of a private denylist of the user.
+  description: "### What Delete all the content of a private denylist of the user. This will remove all the elements, and there is no way to recover them."
+  params:
+  - name: denylist_id
+    type: uuid
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/denylist/private/{{denylist_id}}/content
+- key: change_status_of_the_origin_denylist_v1_denylist_private_denylis
+  name: Toogle the status of the origin in a deny list.
+  description: "### What Change the status of the origin of a deny list to ``ACTIVE``, ``INACTIVE`` or ``DELETED``."
+  params:
+  - name: denylist_id
+    type: uuid
+  - name: origin
+    type: text
+    description: The protocol and domain of the origin to change the status
+  - name: status
+    type: choice
+    values:
+    - ACTIVE
+    - INACTIVE
+    - DELETED
+    description: The status of the list. ACTIVE, INACTIVE, DELETED
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/denylist/private/{{denylist_id}}/origin
+    body:
+      origin: "{{origin}}"
+      status: "{{status}}"
+- key: get_all_public_denylists_v1_denylist_public_all_get
+  name: Get the set of public denylists.
+  description: "### What Obtain the set of public deny lists available in the service and also which ones are already selected by the user and wich ones are not."
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/denylist/public/all
+  records: /lists
+- key: get_all_public_denylists_by_resource_type_v1_denylist_public_all
+  name: Get the set of public denylists by resource type.
+  description: "### What Obtain the set of public deny lists available in the service and also which ones are already selected by the user and wich ones are not filtering by the resource type."
+  params:
+  - name: resource_type
+    type: choice
+    values:
+    - cidr
+    - country
+    - continent
+    - as
+    - datacenter
+    - useragent
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/denylist/public/all/{{resource_type}}
+- key: query_resource_denylists_v1_denylist_public_ip_address_get
+  name: Get the different public denylists where the IP address was found.
+  description: "### What Obtain the list of all the different public denylists where the IP address entered by the user is. The public denylists are the ones activated by the user, but managed by Threatjammer administrators."
+  params:
+  - name: address
+    type: text
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/denylist/public/ip/{{address}}
+- key: get_public_denylists_owned_by_the_user_v1_denylist_public_owned_
+  name: Get the set of owned denylists.
+  description: "### What Obtain the set of public deny lists available in the service selected by the user."
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/denylist/public/owned
+  records: /lists
+- key: get_all_owned_denylists_by_resource_type_v1_denylist_public_owne
+  name: Get the set of public denylists of a user by resource type.
+  description: "### What Obtain the set of public deny lists selected by the user and wich ones are not filtering by the resource type."
+  params:
+  - name: resource_type
+    type: choice
+    values:
+    - cidr
+    - country
+    - continent
+    - as
+    - datacenter
+    - useragent
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/denylist/public/owned/{{resource_type}}
+- key: get_single_denylist_v1_denylist_public_denylist_id_get
+  name: Get the details of the denylist.
+  description: "### What Obtain the details of an deny list available in the service."
+  params:
+  - name: denylist_id
+    type: uuid
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/denylist/public/{{denylist_id}}
+- key: change_status_of_the_denylist_v1_denylist_public_denylist_id_put
+  name: Toogle the status of an deny list.
+  description: "### What Change the status of an deny list to ``ACTIVE`` or ``INACTIVE``. An ``INACTIVE`` list will not be used by the service. An ``ACTIVE`` list will be used by the service. As an optional parameter it can be provided an ``expiry`` date in seconds since epoch. If not provided, the list will never expire."
+  params:
+  - name: denylist_id
+    type: uuid
+  - name: status
+    type: choice
+    values:
+    - ACTIVE
+    - INACTIVE
+    description: The status of the list. ACTIVE or INACTIVE
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/denylist/public/{{denylist_id}}
+    body:
+      status: "{{status}}"
+- key: delete_the_denylist_v1_denylist_public_denylist_id_delete
+  name: Delete all the bindings between a user and an denylist.
+  description: "### What Delete all the bindings between a user and an denylist. This will remove the denylist from the user and also all the origins that are using the denylist."
+  params:
+  - name: denylist_id
+    type: uuid
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/denylist/public/{{denylist_id}}
+- key: change_status_of_the_origin_denylist_v1_denylist_public_denylist
+  name: >-
+    Toogle the status of the origin in a deny list.
+    (change_status_of_the_origin_denylist_v1_denylist_public_denylist)
+  description: "### What Change the status of the origin of a deny list to ``ACTIVE``, ``INACTIVE`` or ``DELETED``."
+  params:
+  - name: denylist_id
+    type: uuid
+  - name: origin
+    type: text
+    description: The protocol and domain of the origin to change the status
+  - name: status
+    type: choice
+    values:
+    - ACTIVE
+    - INACTIVE
+    - DELETED
+    description: The status of the list. ACTIVE, INACTIVE, DELETED
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/denylist/public/{{denylist_id}}/origin
+    body:
+      origin: "{{origin}}"
+      status: "{{status}}"
+- key: query_all_the_ip_addresses_reported_by_the_user_v1_denylist_repo
+  name: Get the list of automatically reported IP addresses by the user.
+  description: "### What Obtain the list of all the IPv4 or IPv6 addresses that have been automatically reported by the user. A user can report automatically an IP address with the asynchronous API. The reported IP addresses differ from the ones managed with the endpoint ``/v1/denylist/private/ip/%s``. As a rule of thumb, the reported IP addresses are the ones submitted by devices like honeypots, firewalls, log engines, etc. The denylisted IP addresses are the ones submitted manually by the user from files or…"
+  params:
+  - name: dataset
+    type: text
+    optional: true
+    description: The dataset list type to filter for. Must be uppercase, numbers and underscore
+  - name: reported_before
+    type: integer
+    optional: true
+    description: >-
+      Restricts the result displaying only the IP addresses reported before
+      `reported_before`. It must be a UNIX timestamp in seconds.
+  - name: reported_after
+    type: integer
+    optional: true
+    description: >-
+      Restricts the result displaying only the IP addresses reported after
+      `reported_after`. It must be a UNIX timestamp in seconds.
+  - name: expires_before
+    type: integer
+    optional: true
+    description: >-
+      Restricts the result displaying only the IP addresses that will expire before
+      `expires_before`. It must be a UNIX timestamp in seconds greater than the current
+      UNIX timestamp.
+  - name: expires_after
+    type: integer
+    optional: true
+    description: >-
+      Restricts the result displaying only the IP addresses that will expire after
+      `expires_after`. It must be a UNIX timestamp in seconds greater than the current
+      UNIX timestamp.
+  - name: greater_than
+    type: integer
+    optional: true
+    description: >-
+      Restricts the result displaying only the IP addresses reported more times than
+      `greater_than`. It must be an integer greater than 0.
+  - name: less_than
+    type: integer
+    optional: true
+    description: >-
+      Restricts the result displaying only the IP addresses reported less times than
+      `less_than`. It must be an integer greater than 1.
+  - name: ip_protocol_version
+    type: choice
+    values:
+    - ALL
+    - IPV4
+    - IPV6
+    optional: true
+    description: >-
+      Restrict the result displaying the IP protocol version requested (IPV4 or IPV6)
+      or both (ALL). Some output formats MUST filter by IP protocol version first.
+  - name: output_format
+    type: choice
+    values:
+    - JSON
+    - CSV
+    - AWS-WAF
+    optional: true
+    description: The output format of the datasets.
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/denylist/reported/ip
+    query:
+      dataset: "{{dataset}}"
+      expires_after: "{{expires_after}}"
+      expires_before: "{{expires_before}}"
+      greater_than: "{{greater_than}}"
+      ip_protocol_version: "{{ip_protocol_version}}"
+      less_than: "{{less_than}}"
+      output_format: "{{output_format}}"
+      reported_after: "{{reported_after}}"
+      reported_before: "{{reported_before}}"
+  records: /addresses
+- key: delete_all_ip_addresses_reported_by_the_user_v1_denylist_reporte
+  name: Delete all the automatically reported IP addresses by the user.
+  description: "### What Delete all the IP addresses that have been automatically reported by the user. This option cannot be reverted."
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/denylist/reported/ip/all
+- key: query_an_ip_addresses_reported_by_the_user_v1_denylist_reported_
+  name: Get the details of an automatically reported IP addresses by the user.
+  description: "### What Obtain the details of an IPv4 or IPv6 addresses that have been automatically reported by the user. A user can report automatically an IP address with the asynchronous API. The reported IP address differs from the ones managed with the endpoint ``/v1/denylist/private/ip/%s``. As a rule of thumb, the reported IP addresses are the ones submitted by devices like honeypots, firewalls, log engines, etc. The denylisted IP addresses are the ones submitted manually by the user from files or ind…"
+  params:
+  - name: ip_address
+    type: text
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/denylist/reported/ip/{{ip_address}}
+- key: delete_an_ip_address_reported_by_the_user_v1_denylist_reported_i
+  name: Delete the automatically reported IP address by the user.
+  description: "### What Delete an IP address that was automatically reported by the user. This option cannot be reverted."
+  params:
+  - name: ip_address
+    type: text
+  folder: ThreatJammer.com User API/Denylist data query and management
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/denylist/reported/ip/{{ip_address}}
+- key: geolocate_ip_set_v1_geo_post
+  name: Get the geolocation data of the IP addresses set.
+  description: "### What Get the geo location data of all the IP addresses passed as argument. This information includes: - Latitude and longitude - Time zone - Accuracy radius - Postal code - City name - Region - Country - Country of the service provider - Continent - Reverse PTR hostnames"
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: ThreatJammer.com User API/Geolocation
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/geo
+    body: "{{body}}"
+- key: geolocate_ip_v1_geo_ip_address_get
+  name: Get the geo location data of the IP address.
+  description: "### What Get the geo location data of the IP address passed as argument. This information includes: - Latitude and longitude - Time zone - Accuracy radius - Postal code - City name - Region - Country - Country of the service provider - Continent - Reverse PTR hostnames"
+  params:
+  - name: ip_address
+    type: text
+  folder: ThreatJammer.com User API/Geolocation
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/geo/{{ip_address}}
+- key: log_change_id_v1_log_ip_id_logchange_id_get
+  name: Get a log event.
+  description: "### What Obtain the full detail of a specific log change."
+  params:
+  - name: logchange_id
+    type: integer
+  folder: ThreatJammer.com User API/Data logging
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/log/ip/id/{{logchange_id}}
+- key: logchanges_ip_v1_log_ip_ip_address_get
+  name: Get the changes logged in the different datasets of an IP address.
+  description: "### What Obtain a list of changes logged in the different datasets of the IP address given."
+  params:
+  - name: ip_address
+    type: text
+    description: The IPv4 or IPv6 address to asses the risk
+  - name: dataset
+    type: text
+    optional: true
+    description: The name of the dataset to restrict the query
+  - name: logged_after
+    type: integer
+    optional: true
+    description: >-
+      A UNIX timestamp in milliseconds to restrict the results of the query to
+      entries logged after this value.
+  folder: ThreatJammer.com User API/Data logging
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/log/ip/{{ip_address}}
+    query:
+      dataset: "{{dataset}}"
+      logged_after: "{{logged_after}}"
+- key: query_origin_information_v1_origin_get
+  name: Get the information of an origin of the user in the region.
+  description: "### What Obtain the attributes of the origin of the user passed as argument in the selected region. The purpose of this function is to display the information of configuration of the origin and also access to the live data of the origin."
+  params:
+  - name: query
+    type: text
+    description: The origin site to query
+  folder: ThreatJammer.com User API/Origin management in this region
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/origin
+    query:
+      query: "{{query}}"
+- key: update_configuration_origin_v1_origin_put
+  name: Update the configuration of an origin of the user in the region.
+  description: "### What Modify the configuration metadata of the origin of the user in the selected region."
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: origin. Optional: config."
+  folder: ThreatJammer.com User API/Origin management in this region
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/origin
+    body: "{{body}}"
+- key: query_origin_address_status_information_v1_origin_addresses_get
+  name: Get the address status of the origin of the user in the region.
+  description: "### What"
+  params:
+  - name: query
+    type: text
+    description: The origin site to query
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ThreatJammer.com User API/Origin management in this region
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/origin/addresses
+    query:
+      query: "{{query}}"
+  records: /addresses
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: query_all_origin_information_v1_origin_all_get
+  name: Get the information of the origins of the user in the region.
+  description: "### What Obtain the attributes of all the origins of the user in the selected region. The purpose of this function is to display the information of configuration of the origins and also access to the live data of the origins."
+  folder: ThreatJammer.com User API/Origin management in this region
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/origin/all
+  records: /origins
+- key: query_origin_traffic_client_v1_origin_client_analysis_get
+  name: Get the type of clients of the trafffic of the origin.
+  description: "### What Obtain the type of clients of trhe traffic in the specified time range and interval. Thequery will return the number of requests and the different type of CLIENTs and CRAWLERs."
+  params:
+  - name: query
+    type: text
+    description: The origin site to query
+  - name: interval
+    type: choice
+    values:
+    - HOURLY
+    description: The data inteval to aggregate the result dataset
+  - name: from_timestamp
+    type: integer
+    description: >-
+      A UNIX timestamp in milliseconds to restrict the results of the query to
+      entries logged after or equal to this value.
+  - name: to_timestamp
+    type: integer
+    optional: true
+    description: >-
+      A UNIX timestamp in milliseconds to restrict the results of the query to
+      entries logged before this value.
+  folder: ThreatJammer.com User API/Origin management in this region
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/origin/client/analysis
+    query:
+      from_timestamp: "{{from_timestamp}}"
+      interval: "{{interval}}"
+      query: "{{query}}"
+      to_timestamp: "{{to_timestamp}}"
+  records: /data
+- key: query_origin_cookie_id_status_information_v1_origin_cookies_get
+  name: Get the tracking cookie ID status of the origin of the user in the region.
+  description: "### What"
+  params:
+  - name: query
+    type: text
+    description: The origin site to query
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ThreatJammer.com User API/Origin management in this region
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/origin/cookies
+    query:
+      query: "{{query}}"
+  records: /cookie_ids
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: query_origin_scripts_v1_origin_scripts_get
+  name: Get the code snippets of an origin of the user in the region.
+  description: "### What Obtain the code snippets of the origin of the user passed as argument in the selected region. The purpose of this function is to help the user to integrate the javascript library in their website with a preconfigured script that contains the origin token."
+  params:
+  - name: query
+    type: text
+    description: The origin site to query
+  folder: ThreatJammer.com User API/Origin management in this region
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/origin/scripts
+    query:
+      query: "{{query}}"
+- key: query_origin_status_v1_origin_status_post
+  name: >-
+    Get the current cookie ID and IP address status of the origin of user in the
+    region.
+  description: "### What"
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: address, cookie_id."
+  - name: query
+    type: text
+    description: The origin site to query
+  folder: ThreatJammer.com User API/Origin management in this region
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/origin/status
+    query:
+      query: "{{query}}"
+    body: "{{body}}"
+- key: query_origin_status_detail_v1_origin_status_detail_status_id_get
+  name: Get detail of a status available in the platform.
+  description: "### What Obtain the description of a status available in the platform."
+  params:
+  - name: status_id
+    type: choice
+    values:
+    - pass
+    - block
+    - challenge
+    - bypass
+    - ignore
+    description: The status id to query the details
+  folder: ThreatJammer.com User API/Origin management in this region
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/origin/status/detail/{{status_id}}
+- key: query_origin_status_details_v1_origin_status_details_get
+  name: Get the list of different status available in the platform.
+  description: "### What Obtain the full list and description of the different status available in the platform."
+  folder: ThreatJammer.com User API/Origin management in this region
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/origin/status/details
+  records: /list
+- key: query_origin_traffic_analysis_v1_origin_traffic_analysis_get
+  name: Get the traffic analysis of the origin.
+  description: "### What Obtain the traffic analysis of the origin in the specified time range and interval. Theanalysis will return the number of requests and the anomalies detected like:"
+  params:
+  - name: query
+    type: text
+    description: The origin site to query
+  - name: interval
+    type: choice
+    values:
+    - HOURLY
+    description: The data inteval to aggregate the result dataset
+  - name: from_timestamp
+    type: integer
+    description: >-
+      A UNIX timestamp in milliseconds to restrict the results of the query to
+      entries logged after or equal to this value.
+  - name: to_timestamp
+    type: integer
+    optional: true
+    description: >-
+      A UNIX timestamp in milliseconds to restrict the results of the query to
+      entries logged before this value.
+  folder: ThreatJammer.com User API/Origin management in this region
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/origin/traffic/analysis
+    query:
+      from_timestamp: "{{from_timestamp}}"
+      interval: "{{interval}}"
+      query: "{{query}}"
+      to_timestamp: "{{to_timestamp}}"
+  records: /data
+- key: query_origin_token_info_v1_origin_token_post
+  name: Get the information of an origin token of the user in the region.
+  description: "### What Obtain the attributes of the given origin token of the user in the selected region. The purpose of this function is to show what protocol and domain is linked to the token."
+  params:
+  - name: origin_token_id
+    type: text
+  folder: ThreatJammer.com User API/Origin Token management in this region
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/origin_token
+    body:
+      origin_token_id: "{{origin_token_id}}"
+- key: delete_token_v1_origin_token_delete
+  name: Delete an origin token of the user in the region.
+  description: "### What Deletes the origin token passed as argument of the user in the selected region. Once the token is deleted, it will no longer be valid and the protocol and domain of the origin will no longer be under protection."
+  params:
+  - name: origin_token_id
+    type: text
+  folder: ThreatJammer.com User API/Origin Token management in this region
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/origin_token
+    body:
+      origin_token_id: "{{origin_token_id}}"
+- key: query_all_origin_tokens_in_the_region_v1_origin_token_all_get
+  name: Get the information of the origin tokens of the user in the region.
+  description: "### What Obtain the attributes of all the origin tokens of the user in the selected region. The purpose of this function is to show what protocol and domain is linked to all the tokens."
+  folder: ThreatJammer.com User API/Origin Token management in this region
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/origin_token/all
+  records: /tokens
+- key: disable_origin_token_v1_origin_token_disable_put
+  name: Disable a enabled origin token of the user in the region.
+  description: "### What Disable an enabled origin token passed as argument of the user in the selected region. When a token is enabled, it will participate in the protection of the origin protocol and domain. If the token is disabled, it will not participate in the protection of the origin protocol and domain."
+  params:
+  - name: origin_token_id
+    type: text
+  folder: ThreatJammer.com User API/Origin Token management in this region
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/origin_token/disable
+    body:
+      origin_token_id: "{{origin_token_id}}"
+- key: enable_origin_token_v1_origin_token_enable_put
+  name: Enable a disabled origin token of the user in the region.
+  description: "### What Enable a disabled origin token passed as argument of the user in the selected region. When a token is enabled, it will participate in the protection of the origin protocol and domain. If the token is disabled, it will not participate in the protection of the origin protocol and domain."
+  params:
+  - name: origin_token_id
+    type: text
+  folder: ThreatJammer.com User API/Origin Token management in this region
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/origin_token/enable
+    body:
+      origin_token_id: "{{origin_token_id}}"
+- key: create_a_new_origin_token_v1_origin_token_new_post
+  name: Create an origin token of the user in the region.
+  description: "### What Creates a new origin token for the user passing as argument the origin. The origin parameter is the protocol and the domain where the origin token is valid."
+  params:
+  - name: origin
+    type: text
+  folder: ThreatJammer.com User API/Origin Token management in this region
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/origin_token/new
+    body:
+      origin: "{{origin}}"
+- key: get_all_sources_v1_source_ip_get
+  name: >-
+    Get the full information of all the source lists for the subscription level
+    given.
+  description: "### What Obtain the full meta information of all the source lists available for the subscription level of the user. A source list is a collection of resources combined together with other sources to create a dataset."
+  folder: ThreatJammer.com User API/Data sources
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/source/ip
+  records: /sources
+- key: get_source_info_v1_source_ip_source_get
+  name: Get the full information of the source list given as argument.
+  description: "### What Obtain the full meta information of the source list given as argument. A source list is a collection of resources combined together with other sources to create a dataset. A source list has some unique properties. The most relevant ones are the score and risk. The score is a number **between 0 and 99** describing the probability of the IP address being a malicious one, being **0** means that the IP address is not malicious and is not a threat. Being **99** means that the service behind…"
+  params:
+  - name: source
+    type: text
+  folder: ThreatJammer.com User API/Data sources
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/source/ip/{{source}}
+- key: get_source_and_timerange_info_v1_source_ip_source_range_time_ran
+  name: Get the information of the source list given for a specific time range.
+  description: "### What Obtain the meta information of the source list and the time range given as arguments. A source list is a collection of resources combined together with other sources to create a dataset. A source list has some unique properties. The most relevant ones are the score and risk. The score is a number **between 0 and 99** describing the probability of the IP address being a malicious one, being **0** means that the IP address is not malicious and is not a threat. Being **99** means that the…"
+  params:
+  - name: source
+    type: text
+  - name: time_range
+    type: choice
+    values:
+    - 1H
+    - 6H
+    - 12H
+    - 1D
+    - 7D
+    - 30D
+    - 90D
+    - 180D
+    - 365D
+  folder: ThreatJammer.com User API/Data sources
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/source/ip/{{source}}/range/{{time_range}}
+- key: query_token_info_v1_token_get
+  name: Get the information of the user's token in the region.
+  description: "### What Obtain the list of all the token attributes of the current user in the selected region. The purpose of this function is to show the current values of the user's quota."
+  folder: ThreatJammer.com User API/Authentication Token management in this region
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/token
+- key: query_token_activity_v1_token_activity_get
+  name: Get the activity information of the token in the region.
+  description: "### What Obtain the list of all the activity events of the current user in the selected region. The purpose of this function is to show what actions performed a user with the specific token."
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: ThreatJammer.com User API/Authentication Token management in this region
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/token/activity
+  records: /activities
+  paging:
+    paging: page
+    page_param: page
+    size_param: page_size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: parse_user_agents_v1_ua_post
+  name: Get the information found in a set of User Agents.
+  description: "### What Get the information found in the list of User Agents passed as argument. This information includes: - Type - Render Engine - Version - Vendor - Operating System - Device - How common is the agent worldwide"
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: ThreatJammer.com User API/User Agent
+  connector: threatjammer_com
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/ua
+    body: "{{body}}"
+- key: query_device_by_code_v1_ua_device_code_get
+  name: Get the information of the device of a user agent.
+  description: "### What Obtain the details of a device of a User Agent."
+  params:
+  - name: code
+    type: text
+  folder: ThreatJammer.com User API/User Agent
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/ua/device/{{code}}
+- key: query_family_by_code_v1_ua_family_code_get
+  name: Get the information of the family of a user agent.
+  description: "### What Obtain the details of a family of a User Agent."
+  params:
+  - name: code
+    type: text
+  folder: ThreatJammer.com User API/User Agent
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/ua/family/{{code}}
+- key: query_os_by_code_v1_ua_os_code_get
+  name: Get the information of the Operating System of a user agent.
+  description: "### What Obtain the details of the Operating System of a User Agent."
+  params:
+  - name: code
+    type: text
+  folder: ThreatJammer.com User API/User Agent
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/ua/os/{{code}}
+- key: query_type_by_code_v1_ua_type_code_get
+  name: Get the information of the type of a user agent.
+  description: "### What Obtain the details of a type of a User Agent."
+  params:
+  - name: code
+    type: text
+  folder: ThreatJammer.com User API/User Agent
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/ua/type/{{code}}
+- key: query_vendor_by_code_v1_ua_vendor_code_get
+  name: Get the information of the vendor of a user agent.
+  description: "### What Obtain the details of a vendor of a User Agent."
+  params:
+  - name: code
+    type: text
+  folder: ThreatJammer.com User API/User Agent
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/ua/vendor/{{code}}
+- key: parse_user_agent_v1_ua_user_agent_urlencoded_get
+  name: Get the information found in an User Agent.
+  description: "### What Get the information found in the User Agent passed as argument. This information includes: - Type - Render Engine - Version - Vendor - Operating System - Device - How common is the agent worldwide"
+  params:
+  - name: user_agent_urlencoded
+    type: text
+  folder: ThreatJammer.com User API/User Agent
+  connector: threatjammer_com
+  kind: http
+  request:
+    method: get
+    path: /v1/ua/{{user_agent_urlencoded}}
