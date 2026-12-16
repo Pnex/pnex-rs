@@ -39,10 +39,8 @@ const HOPS_MAX: u32 = 5;
 const SIGNED_FOR: Duration = Duration::from_secs(24 * 3600);
 /// An object nobody holds any more is removed after this many hours.
 pub const ABANDONED_HOURS: i32 = 48;
-/// A run of the org `o.org_id` is alive: what it reads must stay, however long it
-/// lasts.
-const ORG_RUNS: &str = "EXISTS (SELECT 1 FROM pipeline_runs r WHERE r.org_id = o.org_id \
-     AND r.state = 'running' AND r.heartbeat_at > now() - interval '10 minutes')";
+/// The run `r` is alive: what it holds must stay, however long it lasts.
+const ALIVE: &str = "r.state = 'running' AND r.heartbeat_at > now() - interval '10 minutes'";
 
 /// The bytes a run may collect and unpack, counted over all its steps.
 #[derive(Debug)]
@@ -573,7 +571,8 @@ pub async fn sweep(db: &DatabaseConnection, store: &S3Store) -> Result<usize, St
             &format!(
                 "SELECT o.id, o.org_id FROM pipeline_raw_objects o WHERE CASE o.state \
                    WHEN 'open' THEN o.beat_at < now() - interval '24 hours' \
-                   ELSE o.beat_at < now() - make_interval(hours => $1::int) AND NOT {ORG_RUNS} END"
+                   ELSE o.beat_at < now() - make_interval(hours => $1::int) AND NOT EXISTS \
+                     (SELECT 1 FROM pipeline_runs r WHERE r.id = o.run_id AND {ALIVE}) END"
             ),
             vec![ABANDONED_HOURS.into()],
         ))
@@ -588,29 +587,37 @@ pub async fn sweep(db: &DatabaseConnection, store: &S3Store) -> Result<usize, St
     Ok(n)
 }
 
-/// Removes the working files a server or a worker left when it was killed: those
-/// older than `age`, in the orgs where nothing runs. Returns how many.
+/// Removes the working files nobody took charge of (a killed server or worker, a step
+/// left by a failed run): those older than `age` whose run is over. Returns how many.
 pub async fn sweep_steps(
     db: &DatabaseConnection,
     store: &S3Store,
     age: chrono::Duration,
 ) -> Result<usize, String> {
-    let orgs = db
-        .query_all_raw(stmt(
-            &format!("SELECT o.org_id FROM (SELECT id AS org_id FROM organizations) o WHERE NOT {ORG_RUNS}"),
-            vec![],
-        ))
-        .await
-        .map_err(|e| e.to_string())?;
+    let ids = async |sql: &str| -> Result<Vec<String>, String> {
+        db.query_all_raw(stmt(sql, vec![]))
+            .await
+            .and_then(|rows| rows.iter().map(|r| r.try_get("", "id")).collect())
+            .map_err(|e| e.to_string())
+    };
     let before = chrono::Utc::now() - age;
     let mut n = 0;
-    for o in orgs {
-        let org: i64 = o.try_get("", "org_id").map_err(|e| e.to_string())?;
-        for (key, _, at) in store
-            .list_prefix(&format!("org_{org}/pipeline-steps/"))
-            .await?
-        {
-            if at.is_some_and(|at| at < before) {
+    for org in ids("SELECT id::text AS id FROM organizations").await? {
+        let prefix = format!("org_{org}/pipeline-steps/");
+        let mut old = store.list_prefix(&prefix).await?;
+        old.retain(|(_, _, at)| at.is_some_and(|at| at < before));
+        if old.is_empty() {
+            continue;
+        }
+        // The folder of a step is the id of its job.
+        let held = ids(&format!(
+            "SELECT j.id::text AS id FROM pipeline_step_jobs j \
+             JOIN pipeline_runs r ON r.id = j.run_id WHERE j.org_id = {org} AND {ALIVE}"
+        ))
+        .await?;
+        for (key, ..) in old {
+            let job = key[prefix.len()..].split('/').next().unwrap_or_default();
+            if !held.iter().any(|h| h == job) {
                 store.delete_key(&key).await?;
                 n += 1;
             }

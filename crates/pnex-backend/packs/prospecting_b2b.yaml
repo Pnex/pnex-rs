@@ -91,10 +91,11 @@
 # Since 5.0.0 (breaking, business-relations.md D1266, D1267) a competitor and a partner are links
 # of the `business_relations` pack, no longer a status: a customer may be a competitor too. The
 # product an account uses is a `supplier_of` or a `uses_product`; `uses_solution` is gone.
+# Since 5.1.0 the latest revenue says its scope: some registers publish the consolidated one.
 key: prospecting_b2b
 name: B2B account mapping
 names: {fr: "Cartographie commerciale"}
-version: "5.0.0"
+version: "5.1.0"
 requires: [companies, business_relations, web_presence, watch]
 description: "Accounts as a dated network: group and subsidiaries, sites with their commercial status, contacts by persona, who recommended whom. Questions: which subsidiaries of this group have no contact yet? Who follows this account? Which sites are customers?"
 descriptions: {fr: "Les comptes vus comme un réseau daté : groupe et filiales, sites avec leur statut commercial, contacts par persona, qui a recommandé qui. Questions : quelles filiales de ce groupe n'ont encore aucun contact ? Qui suit ce compte ? Quels sites sont clients ?"}
@@ -163,8 +164,16 @@ extends:
         colors: { customer: green, prospect: amber, target: blue, former_customer: gray, excluded: gray }
       - { key: current_users, name: Current users, names: {fr: "Utilisateurs actuels"}, description: "People of this organization who use the solution today, without its subsidiaries: the group total is computed when read.", descriptions: {fr: "Personnes de cette organisation qui utilisent la solution aujourd'hui, sans ses filiales : le total du groupe est calculé à la lecture."}, kind: number, min: 0 }
       - { key: potential_users, name: Potential users, names: {fr: "Utilisateurs potentiels"}, description: "People who could use the solution, as estimated by the organization. Not a headcount.", descriptions: {fr: "Personnes qui pourraient utiliser la solution, selon l'estimation de l'organisation. Pas un effectif."}, kind: number, min: 0 }
-      - { key: last_revenue, name: Latest revenue, names: {fr: "Dernier chiffre d'affaires"}, description: "Latest published revenue of the company itself. It is not what it buys from us.", descriptions: {fr: "Dernier chiffre d'affaires publié de la société elle-même. Ce n'est pas ce qu'elle nous achète."}, kind: money }
+      - { key: last_revenue, name: Latest revenue, names: {fr: "Dernier chiffre d'affaires"}, description: "Latest published revenue, of the company or of its group: see the revenue scope. It is not what it buys from us.", descriptions: {fr: "Dernier chiffre d'affaires publié, de la société ou de son groupe : voir le périmètre. Ce n'est pas ce qu'elle nous achète."}, kind: money }
       - { key: revenue_year, name: Revenue fiscal year, names: {fr: "Exercice du chiffre d'affaires"}, description: "Fiscal year of the latest revenue. Always quote it with the amount.", descriptions: {fr: "Exercice du dernier chiffre d'affaires. Toujours le citer avec le montant."}, kind: number, min: 1900, max: 2100 }
+      - key: revenue_scope
+        name: Revenue scope
+        names: {fr: "Périmètre du chiffre d'affaires"}
+        description: "Whose revenue the latest revenue is: the company alone, or its whole group (consolidated accounts). Empty: not known."
+        descriptions: {fr: "De qui est le dernier chiffre d'affaires : la société seule, ou tout son groupe (comptes consolidés). Vide : inconnu."}
+        kind: enum
+        values: [company, group]
+        labels: {company: {fr: "Société seule", en: "Company alone"}, group: {fr: "Groupe", en: "Group"}}
       - { key: target_score, name: Target score, names: {fr: "Score de ciblage"}, description: "Sum of the points of the targeting criteria the organization chose. Not a probability, and not out of 100.", descriptions: {fr: "Somme des points des critères de ciblage choisis par l'organisation. Pas une probabilité, et pas sur 100."}, kind: number }
       - { key: score_detail, name: Score detail, names: {fr: "Détail du score"}, kind: text, max_len: 4000 }
       - { key: scored_on, name: Scored on, names: {fr: "Score calculé le"}, kind: date }

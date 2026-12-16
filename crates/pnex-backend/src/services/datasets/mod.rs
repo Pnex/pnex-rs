@@ -982,7 +982,7 @@ async fn commit(
              SELECT $1, t.id, $4, coalesce($5, 0), $6 FROM datasets o \
              JOIN datasets d ON d.org_id = o.org_id AND d.name = ANY($3) AND d.id <> o.id \
              CROSS JOIN LATERAL dataset_view(d.id) t \
-             WHERE o.id = $2 AND t.purged_at IS NULL \
+             WHERE o.id = $2 \
              ON CONFLICT DO NOTHING",
             vec![
                 transaction_id.into(),

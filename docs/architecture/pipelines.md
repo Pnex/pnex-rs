@@ -387,7 +387,11 @@ La mesure OP1.0 a retenu DataFusion contre Polars (Q-O1). DataFusion refuse sur 
 | Pod de 4 Go au moins, pool à 75 % | Le moteur alloue aussi hors de son pool |
 | `emptyDir` vidé à chaque job | Un job tué laisse ses fichiers de débordement |
 
-Un dépassement d'agrégat finit en `pipeline-memory-exceeded`. DataFusion met en minuscules les noms sans guillemets : le SQL doit citer une colonne à casse mixte (`"Numero_Fiche"`). L'exception `deny.toml` sur `quick-xml` (RUSTSEC-2026-0194, -0195) part avec la montée vers `object_store` 0.14.
+Un dépassement d'agrégat finit en `pipeline-memory-exceeded`.
+
+**Attention :** n'écrivez pas `count(DISTINCT x)` à côté d'un autre agrégat sur une grande Table. Le moteur garde alors toutes les valeurs en mémoire, sans débordement sur disque, et peut dépasser son pool. Groupez d'abord par `x`, puis comptez les lignes : cette forme déborde sur disque (mesures : `docs/journal/grand-volume-2026-12-15.md`).
+
+DataFusion met en minuscules les noms sans guillemets : le SQL doit citer une colonne à casse mixte (`"Numero_Fiche"`). L'exception `deny.toml` sur `quick-xml` (RUSTSEC-2026-0194, -0195) part avec la montée vers `object_store` 0.14.
 
 ### 3.9 Exécutions enchaînées et événements
 
@@ -1058,7 +1062,7 @@ Limites encore en constantes :
 
 - Un objet brut part à la fin de l'exécution qui l'a collecté. Garder le brut plus longtemps attend Q-GV2.
 - Une collecte ouverte sans battement part après 24 h.
-- Les fichiers de travail d'une exécution partent à sa fin, réussie ou non. Après un arrêt brutal, un nettoyage quotidien supprime ceux de plus de 48 h, si aucune exécution de l'org n'est en cours.
+- Les fichiers de travail d'une exécution partent à sa fin, réussie ou non. Après un arrêt brutal, un nettoyage quotidien supprime ceux de plus de 48 h, sauf si l'exécution qui les tient est encore en cours (SEC-113).
 - La tâche de rapprochement S3 (`storage_reconcile`) doit connaître la zone brute.
 
 **Danger :** si le brut est gardé après l'exécution (Q-GV2), un effacement (§3.11) doit aussi supprimer les objets bruts de la Table visée. Un objet brut ne se réécrit pas sans la personne. Sinon, la valeur effacée reste lisible dans la zone brute.

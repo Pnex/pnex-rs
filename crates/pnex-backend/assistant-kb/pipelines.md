@@ -80,6 +80,7 @@ A **webhook** connector receives the calls another system sends to its own addre
 - **A run stays queued, then ends in *build-timeout*, or a save with tests waits then fails.** No pipeline worker runs the SQL on this server: ask the platform admin.
 - ***pipeline-input-missing* or *pipeline-input-empty*.** A table read does not exist or has no version: load it or run what fills it.
 - ***pipeline-sql-invalid*.** The query was refused: it can only read, and only the tables listed in its step's `tables:`, under the names given there. To keep a personal value out of a computed table while still joining on it, write `pseudonym(column)`: the same value gives the same stand-in within the organization, and the real value never enters the new table.
+- ***pipeline-memory-exceeded*.** A query holds more than the worker may keep in memory. The usual cause on a large table is `count(DISTINCT x)` beside another aggregate: group first, then count, as in `SELECT grp, sum(n) AS n, count(*) AS ids FROM (SELECT grp, x, count(*) AS n FROM t GROUP BY grp, x) GROUP BY grp`. That form uses the disk when memory runs short.
 - ***dataset-unchanged*.** The file is identical to the current version: nothing new was kept.
 - ***dataset-schema-mismatch*.** The columns of the file differ from those of the table: create another table, or fix the file.
 

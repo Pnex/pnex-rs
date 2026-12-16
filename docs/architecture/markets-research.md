@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | Codé : packs `markets` 1.22.0, `world_events` 1.4.0, `prediction_markets` 2.0.0, `trading_accounts` 2.0.0, `trade_flows` 1.1.0, `real_estate`, `consumer_prices`, `investment_thesis`, `market_attribution` 1.0.0. Proposé : la suite de l'ingestion de contenus (§3.17). |
+| **Statut** | Codé : packs `markets` 1.22.0, `world_events` 1.4.0, `prediction_markets` 2.0.0, `trading_accounts` 2.0.0, `trade_flows` 1.1.1, `real_estate`, `consumer_prices`, `investment_thesis`, `market_attribution` 1.0.0. Proposé : la suite de l'ingestion de contenus (§3.17). |
 | **Numérotation** | Décisions **D523–D546**, **D734–D743**, **D807–D849**, **D880–D933**, **D986–D993**. Lots **MK0–MK45**, **MT5-1–MT5-4**, **L1–L8** (§6.4). Questions **Q-MK**, **Q-MT**, **Q-F**, **Q-MD**, **Q-PT**, **Q-BT**, **Q-PM**, **Q-TA**, **Q-IN** (§6.5). Le code cite ces numéros. |
 | **Repose sur** | `ontology.md` (D176–D191), `pipelines.md` (D934–D953), `cases.md` (D904–D911), `proposals.md` (D371–D377), `iam.md`, `api.md`, `security.md` (§6, R1–R16), `ai-assistant.md`, `due-diligence.md` (D476), `media.md`, `mail.md` |
 

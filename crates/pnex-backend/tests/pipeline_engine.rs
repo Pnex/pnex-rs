@@ -695,6 +695,30 @@ async fn a_table_write_names_only_the_tables_its_rows_come_from() {
             .unwrap()
             .unwrap();
         assert_eq!(orphans.try_get::<i64>("", "n").unwrap(), 0);
+
+        // SEC-112: after a compaction the writes of a table are purged; an erasure
+        // must still reach what is built from it.
+        for sql in [
+            "UPDATE dataset_transactions SET purged_at = now() \
+             WHERE dataset_id = (SELECT id FROM datasets WHERE name = 'wages')",
+            "DELETE FROM dataset_transaction_inputs",
+        ] {
+            ctx.db.execute_unprepared(sql).await.unwrap();
+        }
+        let late = "- sql: { as: w, tables: { s: wages }, sql: \"SELECT k FROM s\" }\n\
+                    - write: { from: w, table: { name: late, replace: true } }\n";
+        let out = run_steps(&ctx, org, late).await;
+        assert!(out.failure.is_none(), "{:?}", out.failure);
+        let inputs = ctx
+            .db
+            .query_one_raw(Statement::from_string(
+                sea_orm::DatabaseBackend::Postgres,
+                "SELECT count(*) AS n FROM dataset_transaction_inputs",
+            ))
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(inputs.try_get::<i64>("", "n").unwrap(), 1);
     })
     .await;
 }
@@ -1336,8 +1360,34 @@ async fn a_worker_reads_a_file_in_slices_and_unpacks_an_archive() {
         let day = chrono::Duration::days(1);
         raw::sweep_steps(&ctx.db, &store, day).await.unwrap();
         assert!(kept(org).await.contains(&lost), "too recent");
+        // SEC-113: spared by its own run, not by any run of the org.
+        let (run, job) = (uuid::Uuid::new_v4(), uuid::Uuid::new_v4());
+        ctx.db
+            .execute_unprepared(&format!(
+                "INSERT INTO pipeline_runs (id, org_id, pipeline, version, state, started_at, \
+                   heartbeat_at) VALUES ('{run}', {org}, 'test/held', '1', 'running', now(), now()); \
+                 INSERT INTO pipeline_step_jobs (id, org_id, sql, staged, tables, output_key, kind, \
+                   settings, run_id, state) \
+                 VALUES ('{job}', {org}, '', '{{}}', '{{}}', 'x', 'read', '{{}}', '{run}', 'done')"
+            ))
+            .await
+            .unwrap();
+        let held = format!("org_{org}/pipeline-steps/{job}/out");
+        store
+            .put_bytes(&held, bytes::Bytes::from_static(b"x"))
+            .await
+            .unwrap();
         raw::sweep_steps(&ctx.db, &store, -day).await.unwrap();
-        assert!(!kept(org).await.contains(&lost));
+        let left = kept(org).await;
+        assert!(!left.contains(&lost) && left.contains(&held), "{left:?}");
+        ctx.db
+            .execute_unprepared(&format!(
+                "UPDATE pipeline_runs SET state = 'done' WHERE id = '{run}'"
+            ))
+            .await
+            .unwrap();
+        raw::sweep_steps(&ctx.db, &store, -day).await.unwrap();
+        assert!(!kept(org).await.contains(&held));
     })
     .await;
 }

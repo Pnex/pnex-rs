@@ -17,3 +17,20 @@ Spécification : `docs/architecture/pipelines.md` §3.18, D1297–D1310. Les con
 - Le worker lit et écrit déjà S3 avec `object_store`. Une étape y dure 10 min au plus (`STEP_TIMEOUT`), même si `PNEX_PIPELINE_TRANSFORM_TIMEOUT_SECS` vaut plus.
 - Le serveur écrit S3 par parties de 8 Mio (`S3Store::writer`). Avec 1 000 parties au plus, un objet s'arrête donc à 7,8 Gio chez Scaleway.
 - GLEIF (D1271) n'attend pas ce chantier. Le fichier des entités fait 516 Mo en zip et 5,1 Go décompressé. Un correctif du même jour lit le CSV dans son zip. Le lot GV4 retire ce chemin.
+
+## Essais locaux de bout en bout (2026-12-16)
+
+Test `crates/pnex-backend/tests/large_volume.rs` : collecte d'un CSV par HTTP, lecture, un regroupement SQL, écriture de deux Tables Iceberg. Le worker est le vrai binaire. Les builds sont en mode debug : les durées n'ont pas valeur de mesure.
+
+| Fichier | Pool du worker | Regroupement | Pic du serveur | Pic du worker | Résultat |
+|---|---|---|---|---|---|
+| 300 Mo | 512 Mo | simple, 1 000 groupes | 395 Mo | 300 Mo | juste |
+| 1 Go | 512 Mo | simple, 1 000 groupes | 412 Mo | 395 Mo | juste |
+| 1 Go | 512 Mo | en deux temps, 15 millions de groupes | 392 Mo | 654 Mo | juste |
+| 200 Mo | 3 Go | `count(*)` et `count(DISTINCT id)` | 391 Mo | 592 Mo | juste |
+| 1 Go | 3 Go | `count(*)` et `count(DISTINCT id)` | 408 Mo | 2 430 Mo | juste |
+| 1 Go | 512 Mo | `count(*)` et `count(DISTINCT id)` | 394 Mo | 2 312 Mo | `pipeline-memory-exceeded` |
+
+- Le pic du serveur ne suit pas la taille du fichier.
+- Le pic du worker est borné par son pool, sauf pour `count(DISTINCT …)` à côté d'un autre agrégat. Cette forme ne déborde pas sur disque et dépasse le pool. La règle est dans `pipelines.md` §3.8.
+- Ces tailles ne prouvent pas le comportement au-delà de 1 Go. Le banc GV0 le mesure.

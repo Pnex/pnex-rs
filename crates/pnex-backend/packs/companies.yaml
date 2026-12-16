@@ -32,6 +32,7 @@
 # Since 2.6.0 `manages` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
 # Since 2.7.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
+# Since 2.7.1 `subsidiary_of` carries its certainty, as the links of `business_relations` (D1261).
 # Since 2.8.0 the worldwide register of legal entity identifiers is also two
 # Tables, read once a month from the files of GLEIF (gleif_entities, gleif_relations).
 key: companies
@@ -127,6 +128,14 @@ link_types:
         kind: enum
         values: [direct_consolidation, ultimate_consolidation, declared, wikidata, manual_entry]
         labels: {direct_consolidation: {fr: "Consolidation directe", en: "Direct consolidation"}, ultimate_consolidation: {fr: "Consolidation ultime", en: "Ultimate consolidation"}, declared: {fr: "Déclarée", en: "Declared"}, wikidata: {fr: "Wikidata", en: "Wikidata"}, manual_entry: {fr: "Saisie", en: "Entered"}}
+      - key: certainty
+        name: "Certainty"
+        names: {fr: "Certitude"}
+        description: "Confirmed by a deed or an official source, reported by the press or a third party, or supposed by someone. Say it whenever the fact is quoted."
+        descriptions: {fr: "Confirmé par un acte ou une source officielle, rapporté par la presse ou un tiers, ou supposé par quelqu'un. À dire chaque fois que le fait est cité."}
+        kind: enum
+        values: [confirmed, reported, supposed]
+        labels: {confirmed: {fr: "Confirmé", en: "Confirmed"}, reported: {fr: "Rapporté", en: "Reported"}, supposed: {fr: "Supposé", en: "Supposed"}}
       - { key: source, name: Source, names: {fr: "Source"}, kind: text, max_len: 1000 }
       - { key: retrieved_on, name: Retrieved on, names: {fr: "Consulté le"}, kind: date }
 hierarchies:
