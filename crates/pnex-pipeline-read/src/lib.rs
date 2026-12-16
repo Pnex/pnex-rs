@@ -3,6 +3,7 @@
 //! keeps no file. Runs in the pipeline worker, on blocking threads.
 
 mod archive;
+mod documents;
 pub mod erased;
 mod formats;
 mod plan;
@@ -18,7 +19,10 @@ use serde_json::{Map, Value};
 
 pub use archive::{unpack, Entry};
 pub use formats::READ_MAX_BYTES;
-pub use plan::{held, needs, parts, place, File, Object, Part, ReadJob, Segment, UnpackJob};
+pub use plan::{
+    held, needs, output, parts, place, File, Object, Part, ReadJob, Segment, UnpackJob,
+    OUTPUT_BYTES,
+};
 pub use source::{Chunks, Reader, Source};
 pub use typed::{decimal, fields, UTC};
 
@@ -35,6 +39,7 @@ pub fn fail(code: &'static str, args: Value) -> Failure {
 
 /// Every code this crate fails with.
 const CODES: &[&str] = &[
+    "budget_exceeded",
     "entry_missing",
     "invalid_value",
     "missing_value",

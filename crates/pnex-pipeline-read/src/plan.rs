@@ -45,6 +45,22 @@ pub struct File {
     pub slice: Option<Slice>,
 }
 
+/// Bytes of one file or object a job writes at most: past it, it opens the
+/// next one. A lost upload costs no more, and no object nears S3's limits.
+pub const OUTPUT_BYTES: u64 = 1024 * 1024 * 1024;
+
+/// Where attempt `attempt` (from 1) of a job writes its output `n` (from 0).
+/// Both sides compute it: a worker taken for lost never writes where the next
+/// one does, and the server never reads a key a worker chose.
+pub fn output(key: &str, attempt: i32, n: usize) -> String {
+    if attempt <= 1 && n == 0 {
+        return key.to_string();
+    }
+    let name = key.rfind('/').map_or(0, |i| i + 1);
+    let dot = key[name..].rfind('.').map_or(key.len(), |i| name + i);
+    format!("{}-{attempt}-{n}{}", &key[..dot], &key[dot..])
+}
+
 /// The job of a `read` step: a slice of a file, or several small files.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ReadJob {
@@ -61,6 +77,8 @@ pub struct UnpackJob {
     pub file: File,
     /// Unpacked bytes allowed.
     pub max: u64,
+    /// Bytes of each object written but the last.
+    pub part: u64,
 }
 
 /// A part of a file read by one job, and the bytes it looks at.
@@ -189,6 +207,13 @@ mod tests {
             "as": "t", "from": "f", "format": format, "columns": [{"name": "n"}]
         }))
         .unwrap()
+    }
+
+    #[test]
+    fn each_attempt_writes_its_own_outputs() {
+        assert_eq!(output("a.b/out.parquet", 1, 0), "a.b/out.parquet");
+        assert_eq!(output("a.b/out.parquet", 1, 2), "a.b/out-1-2.parquet");
+        assert_eq!(output("a.b/out", 2, 0), "a.b/out-2-0");
     }
 
     #[test]

@@ -30,11 +30,14 @@ use uuid::Uuid;
 use self::csv::{CsvBatches, CsvError};
 use self::parquet::S3Sink;
 use crate::services::artifact_store::{S3Config, S3Store};
+use crate::services::pipeline_engine::raw;
 
 /// Parquet bytes an org holds in its datasets, unless a platform admin set
 /// another value for it (D821).
 // shortcut: a per-org platform setting, move it to the tier (D569) when tiers sell storage.
 pub const QUOTA_BYTES: u64 = 20 * 1024 * 1024 * 1024;
+/// Bytes of a run for each byte of the quota.
+const RUN_PER_QUOTA: u64 = 4;
 /// CSV bytes of one load.
 pub use pnex_core::datasets::SOURCE_MAX_BYTES;
 /// A transaction with no heartbeat for this long is dead (same as D345).
@@ -674,6 +677,13 @@ pub async fn set_quota(
     }
     .await?;
     Ok(())
+}
+
+/// Bytes one run of the org's pipelines may collect, unpack, and write in a
+/// step: several times its quota, a source being larger than its Table.
+pub async fn run_bytes(db: &DatabaseConnection, org_id: i64) -> Result<u64, DbErr> {
+    let quota = quota_override(db, org_id).await?.unwrap_or(QUOTA_BYTES);
+    Ok(quota.saturating_mul(RUN_PER_QUOTA))
 }
 
 /// Bytes the org may still write, refused when none.
@@ -1579,10 +1589,16 @@ pub fn spawn_purge(ctx: &loco_rs::app::AppContext) {
             }
             if crate::services::singleton::my_turn(&db, "dataset-orphans", ORPHANS_EVERY).await {
                 if let Ok(store) = store_of(&config) {
-                    match crate::services::pipeline_engine::raw::sweep(&db, &store).await {
+                    match raw::sweep(&db, &store).await {
                         Ok(0) => {}
                         Ok(n) => tracing::info!(removed = n, "raw files left behind"),
                         Err(e) => tracing::warn!("raw files not swept: {e}"),
+                    }
+                    let age = chrono::Duration::hours(raw::ABANDONED_HOURS.into());
+                    match raw::sweep_steps(&db, &store, age).await {
+                        Ok(0) => {}
+                        Ok(n) => tracing::info!(removed = n, "working files left behind"),
+                        Err(e) => tracing::warn!("working files not swept: {e}"),
                     }
                     match sweep_orphans(&db, &store).await {
                         Ok(0) => {}

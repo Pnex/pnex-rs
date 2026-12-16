@@ -10,7 +10,7 @@ use chrono::{DateTime, Utc};
 use pnex_core::pipelines::{
     CursorPosition, Eta, HostPause, InboxPosition, ItemCounts, ItemsPosition, PartitionState,
     PipelineItemPlace, PipelineProgress, PipelineReason, PipelineRunEnd, PipelineRunSummary,
-    PipelineState, Position, Rate, TableCommit, Throughput,
+    PipelineState, Position, Rate, RunWork, TableCommit, Throughput,
 };
 use sea_orm::{ConnectionTrait, DatabaseConnection, DbErr, Statement, TransactionTrait};
 use serde_json::{json, Map, Value};
@@ -102,7 +102,7 @@ pub async fn open(
             let beat = db
                 .execute_raw(stmt(
                     "UPDATE pipeline_runs SET heartbeat_at = now(), current_item = $2, \
-                       items = $3, done = $4, empty = $5, failed = $6, rows = $7 \
+                       items = $3, done = $4, empty = $5, failed = $6, rows = $7, work = $8 \
                      WHERE id = $1 AND state = 'running'",
                     vec![
                         id.into(),
@@ -112,6 +112,9 @@ pub async fn open(
                         l.empty.into(),
                         l.failed.into(),
                         (l.rows as i64).into(),
+                        l.budget
+                            .and_then(|b| serde_json::to_value(b.work()).ok())
+                            .into(),
                     ],
                 ))
                 .await;
@@ -912,17 +915,23 @@ pub async fn read(
     let last = db
         .query_one_raw(stmt(
             "SELECT state, started_at, finished_at, heartbeat_at, current_item, items, rows, \
-               bytes, code, args FROM pipeline_runs \
+               bytes, code, args, work FROM pipeline_runs \
              WHERE org_id = $1 AND pipeline = $2 ORDER BY started_at DESC LIMIT 1",
             vec![org.into(), pipeline.into()],
         ))
         .await?;
-    let mut run = None;
+    let (mut run, mut work) = (None, None);
     if let Some(r) = last {
         let mut state: String = r.try_get("", "state")?;
         let beat: DateTime<Utc> = r.try_get("", "heartbeat_at")?;
         if state == "running" && (now - beat).num_seconds() > LOST_AFTER_SECS {
             state = "lost".into();
+        }
+        if state == "running" && full {
+            work = r
+                .try_get::<Option<Value>>("", "work")?
+                .and_then(|w| serde_json::from_value::<RunWork>(w).ok())
+                .filter(|w| w.collected_bytes > 0 || w.slices > 0);
         }
         let code: Option<String> = r.try_get("", "code")?;
         let args: Option<Value> = r.try_get("", "args")?;
@@ -1035,6 +1044,7 @@ pub async fn read(
         last_run: last_run.filter(|_| full),
         next_run_at: schedule.next_run_at.map(iso),
         current_item,
+        work,
         pause: pause.filter(|_| full),
         eta: match counted {
             Some(n) => eta(n, throughput.h24.items, now),

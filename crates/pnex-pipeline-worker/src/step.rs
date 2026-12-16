@@ -13,10 +13,14 @@ use datafusion::parquet::basic::{Compression, ZstdLevel};
 use datafusion::parquet::file::properties::WriterProperties;
 use datafusion::prelude::{ParquetReadOptions, SessionContext};
 use futures::StreamExt;
+use object_store::aws::AmazonS3;
 use object_store::buffered::BufWriter;
 use object_store::path::Path as StorePath;
+use object_store::ObjectStoreExt;
 use pnex_core::err_codes;
+use pnex_pipeline_read as reader;
 use pnex_pipeline_read::erased::{without, Targets};
+use serde::Serialize;
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 use sqlx::Row;
@@ -26,13 +30,17 @@ use super::{cut, engine, Failure, Sink, Worker};
 
 /// A row group past this size goes to the store: memory stays bounded.
 const ROW_GROUP_BYTES: usize = 64 * 1024 * 1024;
-/// How long one step may run.
-const STEP_TIMEOUT: Duration = Duration::from_secs(10 * 60);
+/// How long a step that only moves bytes may run: its size is bounded already,
+/// by the budget of the run.
+const MOVE_TIMEOUT: Duration = Duration::from_secs(24 * 3600);
+/// A running step says it is alive this often.
+const BEAT: Duration = Duration::from_secs(20);
+/// Silent for this long, its worker is gone: another takes the step.
+const LOST_AFTER: &str = "2 minutes";
+/// Workers a step may lose before it fails: one that kills them all stops.
+const ATTEMPTS_MAX: i32 = 3;
 /// Any value: identifies the claim of steps among advisory locks.
 const COMPACT_LOCK: i64 = 0x7063_6d70;
-/// Largest result of one step.
-pub(crate) const RESULT_MAX_BYTES: u64 = 4 * 1024 * 1024 * 1024;
-
 /// What a step wrote: no byte, no file.
 pub(crate) struct Written {
     pub rows: u64,
@@ -66,6 +74,122 @@ pub(crate) struct Queued {
     /// `sql`, or `call` (the text is Starlark code reading the staged `input`).
     pub kind: String,
     pub settings: Map<String, Value>,
+}
+
+impl Queued {
+    /// Where this attempt writes.
+    pub fn output(&self, n: usize) -> StorePath {
+        StorePath::from(reader::output(&self.output_key, self.attempts, n))
+    }
+}
+
+/// One of the files a step wrote.
+#[derive(Serialize)]
+struct OutFile {
+    rows: u64,
+    bytes: u64,
+}
+
+/// The typed rows of a step as Parquet files of [`reader::OUTPUT_BYTES`] at
+/// most, the first one opened with the first batch.
+pub(crate) struct Files<'a> {
+    q: &'a Queued,
+    store: std::sync::Arc<AmazonS3>,
+    writer: Option<AsyncArrowWriter<Sink>>,
+    rows: u64,
+    done: Vec<OutFile>,
+    max: u64,
+    /// Bytes of them all.
+    total: u64,
+}
+
+impl<'a> Files<'a> {
+    pub fn new(worker: &Worker, q: &'a Queued) -> Self {
+        let set = |k: &str| q.settings.get(k).and_then(Value::as_u64);
+        Files {
+            q,
+            store: worker.store.clone(),
+            writer: None,
+            rows: 0,
+            done: Vec::new(),
+            max: set("file_bytes").unwrap_or(reader::OUTPUT_BYTES),
+            total: set("max_bytes").unwrap_or(reader::OUTPUT_BYTES),
+        }
+    }
+
+    pub async fn write(&mut self, b: &RecordBatch) -> Result<(), Failure> {
+        let w = match &mut self.writer {
+            Some(w) => w,
+            None => {
+                let properties = WriterProperties::builder()
+                    .set_compression(Compression::ZSTD(ZstdLevel::default()))
+                    .build();
+                let to = self.q.output(self.done.len());
+                let sink = Sink {
+                    writer: BufWriter::new(self.store.clone(), to),
+                    hash: Sha256::new(),
+                    bytes: 0,
+                };
+                self.writer.insert(
+                    AsyncArrowWriter::try_new(sink, b.schema(), Some(properties))
+                        .map_err(Failure::storage)?,
+                )
+            }
+        };
+        w.write(b).await.map_err(Failure::storage)?;
+        self.rows += b.num_rows() as u64;
+        if w.in_progress_size().max(w.memory_size()) > ROW_GROUP_BYTES {
+            w.flush().await.map_err(Failure::storage)?;
+        }
+        if (w.bytes_written() + w.in_progress_size()) as u64 > self.max {
+            self.close().await?;
+        }
+        Ok(())
+    }
+
+    async fn close(&mut self) -> Result<(), Failure> {
+        let Some(mut w) = self.writer.take() else {
+            return Ok(());
+        };
+        w.finish().await.map_err(Failure::storage)?;
+        self.done.push(OutFile {
+            rows: std::mem::take(&mut self.rows),
+            bytes: w.into_inner().bytes,
+        });
+        if self.done.iter().map(|f| f.bytes).sum::<u64>() > self.total {
+            return Err(Failure::new(
+                "budget_exceeded",
+                json!({ "max": self.total }),
+            ));
+        }
+        Ok(())
+    }
+
+    /// What was written, `result` completed with the files.
+    pub async fn finish(mut self, mut result: Value) -> Result<Written, Failure> {
+        self.close().await?;
+        result["files"] = json!(self.done);
+        Ok(Written {
+            rows: self.done.iter().map(|f| f.rows).sum(),
+            bytes: self.done.iter().map(|f| f.bytes).sum(),
+            sha256: None,
+            result: Some(result),
+        })
+    }
+
+    /// Leaves nothing of a step that failed.
+    pub async fn abort(self) {
+        if let Some(w) = self.writer {
+            if let Err(e) = w.into_inner().writer.abort().await {
+                tracing::debug!("pipeline step upload not aborted: {e}");
+            }
+        }
+        for n in 0..self.done.len() {
+            if let Err(e) = self.store.delete(&self.q.output(n)).await {
+                tracing::debug!("pipeline step file not deleted: {e}");
+            }
+        }
+    }
 }
 
 /// How long a `call` may run, and the most rows it reads or writes.
@@ -233,12 +357,16 @@ pub async fn run_in_memory(
 impl Worker {
     /// The oldest queued step, now running.
     pub(crate) async fn claim_step(&self) -> Result<Option<Queued>, sqlx::Error> {
-        // A worker killed mid-step leaves it running: failed after its deadline.
-        sqlx::query(
-            "UPDATE pipeline_step_jobs SET state = 'failed', code = $1, finished_at = now() \
-             WHERE state = 'running' AND started_at < now() - interval '15 minutes'",
-        )
+        // A worker killed mid-step leaves it running: the next one takes it.
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "UPDATE pipeline_step_jobs SET \
+               state = CASE WHEN attempts < $2 THEN 'queued' ELSE 'failed' END, \
+               code = CASE WHEN attempts < $2 THEN NULL ELSE $1 END, \
+               finished_at = CASE WHEN attempts < $2 THEN NULL ELSE now() END \
+             WHERE state = 'running' AND heartbeat_at < now() - interval '{LOST_AFTER}'"
+        )))
         .bind(err_codes::PIPELINE_TIMEOUT)
+        .bind(ATTEMPTS_MAX)
         .execute(&self.pool)
         .await?;
         // A compaction comes after every other step, and only a few run at once
@@ -251,14 +379,16 @@ impl Worker {
             .await?;
         let row = sqlx::query(
             "UPDATE pipeline_step_jobs SET state = 'running', attempts = attempts + 1, \
-               started_at = now() \
+               started_at = now(), heartbeat_at = now() \
              WHERE id = (SELECT id FROM pipeline_step_jobs WHERE state = 'queued' \
                AND (kind <> 'compact' OR (SELECT count(*) FROM pipeline_step_jobs r \
                  WHERE r.kind = 'compact' AND r.state = 'running') < $1) \
+               AND (cardinality($2::text[]) = 0 OR kind = ANY($2)) \
                ORDER BY (kind = 'compact'), created_at LIMIT 1 FOR UPDATE SKIP LOCKED) \
              RETURNING id, org_id, sql, staged, tables, output_key, attempts, kind, settings",
         )
         .bind(pnex_core::datasets::COMPACT_MAX_RUNNING)
+        .bind(&self.config.kinds)
         .fetch_optional(&mut *tx)
         .await?;
         tx.commit().await?;
@@ -280,11 +410,34 @@ impl Worker {
     /// Runs one step and records its rows or why it stopped.
     pub(crate) async fn run_step(&self, q: Queued) -> Result<(), sqlx::Error> {
         self.empty_spill_dir();
-        // The setting may only shorten it: past 15 min a step is taken for dead.
-        let limit = self.config.transform_timeout.min(STEP_TIMEOUT);
-        let outcome = tokio::time::timeout(limit, self.step_rows(&q))
-            .await
-            .unwrap_or_else(|_| Err(Failure::new(err_codes::PIPELINE_TIMEOUT, Value::Null)));
+        let limit = match q.kind.as_str() {
+            "sql" | "call" => self.config.transform_timeout,
+            _ => MOVE_TIMEOUT,
+        };
+        let beat = async {
+            loop {
+                tokio::time::sleep(BEAT).await;
+                let alive = sqlx::query(
+                    "UPDATE pipeline_step_jobs SET heartbeat_at = now() \
+                     WHERE id = $1 AND state = 'running' AND attempts = $2",
+                )
+                .bind(q.id)
+                .bind(q.attempts)
+                .execute(&self.pool)
+                .await;
+                match alive {
+                    Ok(r) if r.rows_affected() == 0 => break,
+                    Ok(_) => {}
+                    Err(e) => tracing::warn!("pipeline step beat: {e}"),
+                }
+            }
+        };
+        let outcome = tokio::select! {
+            out = tokio::time::timeout(limit, self.step_rows(&q)) => out
+                .unwrap_or_else(|_| Err(Failure::new(err_codes::PIPELINE_TIMEOUT, Value::Null))),
+            // Given to another worker, or its run is gone: nobody reads it.
+            () = beat => return Ok(()),
+        };
         let (state, out, code, args) = match outcome {
             Ok(out) => ("done", Some(out), None, None),
             Err(f) => {
@@ -349,7 +502,7 @@ impl Worker {
             .set_compression(Compression::ZSTD(ZstdLevel::default()))
             .build();
         let sink = Sink {
-            writer: BufWriter::new(self.store.clone(), StorePath::from(q.output_key.as_str())),
+            writer: BufWriter::new(self.store.clone(), q.output(0)),
             hash: Sha256::new(),
             bytes: 0,
         };
@@ -450,7 +603,7 @@ impl Worker {
             .set_compression(Compression::ZSTD(ZstdLevel::default()))
             .build();
         let sink = Sink {
-            writer: BufWriter::new(self.store.clone(), StorePath::from(q.output_key.as_str())),
+            writer: BufWriter::new(self.store.clone(), q.output(0)),
             hash: Sha256::new(),
             bytes: 0,
         };
@@ -511,40 +664,23 @@ impl Worker {
             .await
             .map_err(|e| invalid(&e))?;
         let mut stream = frame.execute_stream().await.map_err(|e| invalid(&e))?;
-        let properties = WriterProperties::builder()
-            .set_compression(Compression::ZSTD(ZstdLevel::default()))
-            .build();
-        let sink = Sink {
-            writer: BufWriter::new(self.store.clone(), StorePath::from(q.output_key.as_str())),
-            hash: Sha256::new(),
-            bytes: 0,
-        };
-        let mut writer = AsyncArrowWriter::try_new(sink, stream.schema(), Some(properties))
-            .map_err(Failure::storage)?;
-        let mut rows = 0u64;
-        let out = async {
-            while let Some(batch) = stream.next().await {
-                let batch = batch.map_err(|e| invalid(&e))?;
-                rows += batch.num_rows() as u64;
-                writer.write(&batch).await.map_err(Failure::storage)?;
-                if writer.bytes_written() as u64 > RESULT_MAX_BYTES {
-                    return Err(Failure::new(
-                        err_codes::DATASET_QUOTA,
-                        json!({ "max": RESULT_MAX_BYTES }),
-                    ));
-                }
-            }
-            writer.finish().await.map_err(Failure::storage)?;
-            Ok(())
+        let mut files = Files::new(self, q);
+        // An empty result keeps its columns.
+        let mut out = files.write(&RecordBatch::new_empty(stream.schema())).await;
+        while out.is_ok() {
+            out = match stream.next().await {
+                Some(Ok(b)) => files.write(&b).await,
+                Some(Err(e)) => Err(invalid(&e)),
+                None => break,
+            };
         }
-        .await;
-        if let Err(f) = out {
-            if let Err(e) = writer.into_inner().writer.abort().await {
-                tracing::debug!("pipeline step upload not aborted: {e}");
+        match out {
+            Ok(()) => files.finish(json!({})).await,
+            Err(f) => {
+                files.abort().await;
+                Err(f)
             }
-            return Err(f);
         }
-        Ok(Written::of(rows, writer.into_inner()))
     }
 }
 

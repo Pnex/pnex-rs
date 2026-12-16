@@ -124,6 +124,19 @@ impl Blob {
         Ok(hex::encode(h.finalize()))
     }
 
+    /// Names the bytes of this file: two files of one name hold the same.
+    pub fn identity(&self) -> Result<String, Failure> {
+        Ok(match self {
+            Blob::Entry { object, at, len } => format!("{}:{at}:{len}", object.key),
+            Blob::Joined(parts) => parts
+                .iter()
+                .map(Blob::identity)
+                .collect::<Result<Vec<_>, _>>()?
+                .join("+"),
+            _ => self.fingerprint()?,
+        })
+    }
+
     /// Where a worker finds the bytes `needs` of this file. What is in memory
     /// is added to `inline`, an object the caller writes at `key`.
     pub async fn segments(

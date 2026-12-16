@@ -968,7 +968,7 @@ async fn source(
 #[tokio::test(flavor = "multi_thread")]
 #[serial]
 async fn a_cut_collection_goes_on_and_gives_the_same_file() {
-    use pnex_backend::services::pipeline_engine::raw::{self, Zone};
+    use pnex_backend::services::pipeline_engine::raw::{self, Budget, Zone};
     with_app(|server, ctx, token| async move {
         let org = first_org(&server, &token).await;
         let store = pnex_backend::services::datasets::store_of(&ctx.config).unwrap();
@@ -978,6 +978,8 @@ async fn a_cut_collection_goes_on_and_gives_the_same_file() {
             org,
             pipeline: "test/raw".into(),
             part_bytes: 1_000_000,
+            budget: Budget::new(u64::MAX),
+            run: None,
         };
         let http = reqwest::Client::new();
         let get = |url: reqwest::Url, max: u64| {
@@ -1031,6 +1033,12 @@ async fn a_cut_collection_goes_on_and_gives_the_same_file() {
             panic!("raw file left behind: {:?}", left().await);
         };
 
+        // A test stopped halfway left its objects, and the org's number comes back.
+        let prefix = format!("org_{org}/datasets/_raw/");
+        for (key, ..) in store.list_prefix(&prefix).await.unwrap() {
+            store.delete_key(&key).await.unwrap();
+        }
+
         // No cut: the reference.
         let (url, _) = source(Serves::Ranges, vec![]).await;
         let (bytes, whole) = read(get(url, u64::MAX).await.unwrap().unwrap()).await;
@@ -1071,12 +1079,28 @@ async fn a_cut_collection_goes_on_and_gives_the_same_file() {
         // The run stops at once (a killed pod): its stored parts stay, and
         // the next run takes them once the beat is old.
         let (url, asked) = source(Serves::Ranges, vec![2_500_000]).await;
-        let first = tokio::time::timeout(
-            std::time::Duration::from_millis(900),
-            get(url.clone(), u64::MAX),
-        )
-        .await;
-        assert!(first.is_err(), "still waiting to ask again");
+        let stored = async {
+            // Noted, not only sent: a part without its row is collected again.
+            loop {
+                let noted = ctx
+                    .db
+                    .query_one_raw(Statement::from_string(
+                        sea_orm::DbBackend::Postgres,
+                        "SELECT count(*) AS n FROM pipeline_raw_parts",
+                    ))
+                    .await
+                    .unwrap()
+                    .unwrap();
+                if noted.try_get::<i64>("", "n").unwrap() == 2 {
+                    break;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+            }
+        };
+        tokio::select! {
+            _ = get(url.clone(), u64::MAX) => panic!("killed too late"),
+            () = stored => {}
+        }
         assert_eq!(left().await, (1, 2));
         ctx.db
             .execute_unprepared(
@@ -1099,7 +1123,7 @@ async fn a_cut_collection_goes_on_and_gives_the_same_file() {
 #[tokio::test(flavor = "multi_thread")]
 #[serial]
 async fn a_worker_reads_a_file_in_slices_and_unpacks_an_archive() {
-    use pnex_backend::services::pipeline_engine::raw::{Collector, Zone};
+    use pnex_backend::services::pipeline_engine::raw::{self, Budget, Collector, Zone};
     use pnex_backend::services::pipeline_engine::sql::{SqlRunner, WorkerSql};
     use pnex_backend::services::pipeline_engine::{records, Row, Table};
     with_app(|server, ctx, token| async move {
@@ -1118,12 +1142,15 @@ async fn a_worker_reads_a_file_in_slices_and_unpacks_an_archive() {
             keys
         };
         let before = kept(org).await;
+        let budget = Budget::new(u64::MAX);
         let zone = Zone {
             db: ctx.db.clone(),
             store: store.clone(),
             org,
             pipeline: "test/slices".into(),
             part_bytes: 1_000_003,
+            budget: budget.clone(),
+            run: None,
         };
         let keep = |bytes: Vec<u8>, name: &str| {
             let (zone, url) = (zone.clone(), format!("https://data.example.io/{name}"));
@@ -1138,8 +1165,10 @@ async fn a_worker_reads_a_file_in_slices_and_unpacks_an_archive() {
                 row
             }
         };
-        let mut sql = WorkerSql::new(&ctx.db, &store, org);
+        let mut sql = WorkerSql::new(&ctx.db, &store, org, &budget);
         sql.slice_bytes = 700_001;
+        // An archive in several objects, an entry across them.
+        sql.output_bytes = 1_000_000;
         let step = serde_json::from_value(json!({
             "as": "t", "from": "f", "format": "csv",
             "columns": [{"name": "id", "type": "integer"}, {"name": "note"}]
@@ -1173,6 +1202,42 @@ async fn a_worker_reads_a_file_in_slices_and_unpacks_an_archive() {
         assert!(read.len() >= 8, "in slices: {}", read.len());
         check(Table::Batches(read.clone())).await;
 
+        // A server killed halfway deletes nothing: the next run takes what its
+        // steps wrote, and reads no slice again.
+        let keys = |b: &[std::sync::Arc<pnex_backend::services::pipeline_engine::blob::Batches>]| -> Vec<String> {
+            b.iter().map(|f| f.key().unwrap().to_string()).collect()
+        };
+        let (lost, next) = (uuid::Uuid::new_v4(), uuid::Uuid::new_v4());
+        for id in [lost, next] {
+            ctx.db
+                .execute_unprepared(&format!(
+                    "INSERT INTO pipeline_runs (id, org_id, pipeline, version, state, started_at, \
+                     heartbeat_at) VALUES ('{id}', {org}, 'test/slices', '1', 'running', now(), now())"
+                ))
+                .await
+                .unwrap();
+        }
+        sql.run = Some(lost);
+        let first = sql.read(&step, vec![row.clone()]).await.unwrap();
+        sql.run = Some(next);
+        let alive = sql.read(&step, vec![row.clone()]).await.unwrap();
+        assert!(keys(&alive).iter().all(|k| !keys(&first).contains(k)), "a live run keeps its own");
+        drop(alive);
+        let wrote = keys(&first);
+        std::mem::forget(first);
+        ctx.db
+            .execute_unprepared(&format!("UPDATE pipeline_runs SET state = 'lost' WHERE id = '{lost}'"))
+            .await
+            .unwrap();
+        let taken = sql.read(&step, vec![row.clone()]).await.unwrap();
+        assert_eq!(keys(&taken), wrote);
+        check(Table::Batches(taken)).await;
+        ctx.db
+            .execute_unprepared(&format!("DELETE FROM pipeline_runs WHERE org_id = {org}"))
+            .await
+            .unwrap();
+        sql.run = None;
+
         // Written by the worker, a file for each slice, in order, without the
         // person erased.
         let table = datasets::create(&ctx.db, org, "slices").await.unwrap().id;
@@ -1198,6 +1263,7 @@ async fn a_worker_reads_a_file_in_slices_and_unpacks_an_archive() {
             counts: None,
             run: None,
             pack_version: None,
+            budget: budget.clone(),
         };
         let target = serde_json::from_value(json!({ "name": "slices", "replace": true })).unwrap();
         let slices = read.len();
@@ -1231,15 +1297,15 @@ async fn a_worker_reads_a_file_in_slices_and_unpacks_an_archive() {
             "as": "f", "from": "z", "entries": ["*.csv"]
         }))
         .unwrap();
-        let entries = sql
-            .unpack(&unpack, vec![archive.clone()], 1 << 30)
-            .await
-            .unwrap();
+        let entries = sql.unpack(&unpack, vec![archive.clone()]).await.unwrap();
         assert_eq!(entries.len(), 1);
         assert_eq!(entries[0].cols["entry"], "a.csv");
         check(Table::Batches(sql.read(&step, entries).await.unwrap())).await;
-        let refused = sql.unpack(&unpack, vec![archive], 1_000).await.unwrap_err();
+        // The budget of the run, said before the bytes are kept.
+        sql.budget = Budget::new(1_000);
+        let refused = sql.unpack(&unpack, vec![archive]).await.unwrap_err();
         assert_eq!(refused.code, "too_large");
+        sql.budget = budget.clone();
 
         // The last line is wrong: its number is the file's, not its slice's.
         let lines: String = (0..400_000).map(|i| format!("{i},n\n")).collect();
@@ -1260,6 +1326,18 @@ async fn a_worker_reads_a_file_in_slices_and_unpacks_an_archive() {
             left = kept(org).await;
         }
         assert!(left.is_subset(&before), "left in the store: {left:?}");
+
+        // A killed server deletes nothing: the sweep does, unless a run is alive.
+        let lost = format!("org_{org}/pipeline-steps/lost/out");
+        store
+            .put_bytes(&lost, bytes::Bytes::from_static(b"x"))
+            .await
+            .unwrap();
+        let day = chrono::Duration::days(1);
+        raw::sweep_steps(&ctx.db, &store, day).await.unwrap();
+        assert!(kept(org).await.contains(&lost), "too recent");
+        raw::sweep_steps(&ctx.db, &store, -day).await.unwrap();
+        assert!(!kept(org).await.contains(&lost));
     })
     .await;
 }

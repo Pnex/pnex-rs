@@ -1,8 +1,8 @@
-//! One reader per format. `csv`, `lines`, `binary` and `parquet` pass as a
-//! stream; a document (`json`, `xml`, `html`, `ical`) and a spreadsheet are
-//! read whole, under a cap.
+//! One reader per format. `csv`, `lines`, `binary`, `parquet`, `json` and
+//! `xml` pass as a stream; a web page, a calendar, a columnar JSON and a
+//! spreadsheet are read whole, under a cap.
 
-use std::io::{BufRead, Read as _, Seek, SeekFrom};
+use std::io::{BufRead, BufReader, Read as _, Seek, SeekFrom};
 use std::sync::Arc;
 
 use arrow_array::cast::AsArray;
@@ -13,14 +13,14 @@ use parquet::arrow::arrow_reader::{
     ArrowReaderMetadata, ArrowReaderOptions, ParquetRecordBatchReaderBuilder,
 };
 use parquet::arrow::ProjectionMask;
+use pnex_core::import_read;
 use pnex_core::pipeline::doc::{Column, ColumnType, Format, Header, Read};
 use serde_json::{json, Value};
 
 use crate::typed::{cell_of, cell_of_json, decode, At, Typed};
-use crate::{fail, Chunks, Cols, Done, Emit, Failure, Slice, Source};
+use crate::{documents, fail, Chunks, Cols, Done, Emit, Failure, Slice, Source};
 
-/// Largest document one `read` parses whole.
-// shortcut: json, xml, html and ical are parsed whole, read them by events in lot GV4.
+/// Largest record of a stream, and largest document one `read` parses whole.
 pub const READ_MAX_BYTES: usize = 64 * 1024 * 1024;
 /// Largest spreadsheet: its archive is read whole.
 const SHEET_MAX_BYTES: u64 = 512 * 1024 * 1024;
@@ -454,36 +454,95 @@ pub(crate) fn read_json<'a, S: Source>(
     file: &S,
     out: &'a mut Emit<'a>,
 ) -> Result<(), Failure> {
-    let unreadable = || fail("unreadable", json!({ "what": "json" }));
     // A file packed in gzip (each entry of a tar of traces) is read unpacked.
     let mut head = [0u8; 2];
     let n = file.reader().read(&mut head).map_err(unread)?;
-    let bytes = if n == 2 && head == [0x1f, 0x8b] {
-        let mut unpacked = Vec::new();
-        flate2::read::MultiGzDecoder::new(file.reader())
+    let packed = n == 2 && head == [0x1f, 0x8b];
+    let open = || -> BufReader<Box<dyn std::io::Read + '_>> {
+        let from = file.reader();
+        BufReader::with_capacity(
+            64 * 1024,
+            match packed {
+                true => Box::new(flate2::read::MultiGzDecoder::new(from)),
+                false => Box::new(from),
+            },
+        )
+    };
+    let pointer = r.records.as_deref().unwrap_or("");
+    // Records by position: their arrays are side by side in one object.
+    if r.columnar && r.format == Format::Json {
+        let mut bytes = Vec::new();
+        open()
             .take(READ_MAX_BYTES as u64 + 1)
-            .read_to_end(&mut unpacked)
-            .map_err(|_| unreadable())?;
-        if unpacked.len() > READ_MAX_BYTES {
+            .read_to_end(&mut bytes)
+            .map_err(unread)?;
+        if bytes.len() > READ_MAX_BYTES {
             return Err(fail("too_large", json!({ "max": READ_MAX_BYTES })));
         }
-        Bytes::from(unpacked)
-    } else {
-        whole(file, READ_MAX_BYTES as u64)?
+        let doc = serde_json::from_slice(&bytes)
+            .map_err(|_| fail("unreadable", json!({ "what": "json" })))?;
+        return records_of(r, row, &doc, pointer, out);
+    }
+    // The fields beside the records are found first: they may come after.
+    let beside = beside(r);
+    let doc = match beside.is_empty() || r.format == Format::Xml {
+        true => Value::Null,
+        false => documents::fields(open(), &beside)?,
+    };
+    let based = based(r, &doc)?;
+    let r = based.as_ref().unwrap_or(r);
+    let mut typed = Typed::new(r, row, &[], out)?;
+    let mut line = 0;
+    let mut each = |keys: &[String], record: Value| {
+        line += 1;
+        typed.push(line, |c, at| record_cell(r, c, at, &doc, keys, &record))?;
+        Ok::<_, Failure>(())
     };
     // XML: `records` is the element path (`FICHES/FICHE`), each element a
     // JSON-like record (attributes `@name`, repeated children as arrays).
-    let (doc, pointer) = if r.format == Format::Xml {
-        let text = pnex_core::import_read::text_of(&bytes);
-        let path = r.records.as_deref().unwrap_or("");
-        let records = pnex_core::import_read::xml_rows(&text, path)
-            .map_err(|_| fail("unreadable", json!({ "what": "xml" })))?;
-        (Value::Array(records), "")
-    } else {
-        let doc = serde_json::from_slice(&bytes).map_err(|_| unreadable())?;
-        (doc, r.records.as_deref().unwrap_or(""))
-    };
-    records_of(r, row, &doc, pointer, out)
+    match r.format {
+        Format::Xml => {
+            import_read::xml_each(open(), pointer, READ_MAX_BYTES, |v| Ok(each(&[], v)?))
+                .map_err(|XmlFailure(f)| f)?;
+        }
+        _ => documents::records(open(), pointer, &mut each)?,
+    }
+    typed.finish()
+}
+
+/// The failure of a record, or of the XML around it.
+struct XmlFailure(Failure);
+
+impl From<Failure> for XmlFailure {
+    fn from(f: Failure) -> Self {
+        XmlFailure(f)
+    }
+}
+
+impl From<import_read::ReadError> for XmlFailure {
+    fn from(e: import_read::ReadError) -> Self {
+        XmlFailure(match e {
+            import_read::ReadError::TooLarge(l) if l.what == "record_bytes" => {
+                fail("too_large", json!({ "max": READ_MAX_BYTES }))
+            }
+            _ => fail("unreadable", json!({ "what": "xml" })),
+        })
+    }
+}
+
+/// The pointers of the columns read beside the records (`^/…`).
+fn beside(r: &Read) -> Vec<String> {
+    fn find(v: &Value, out: &mut Vec<String>) {
+        match v {
+            Value::String(s) if s.starts_with("^/") => out.push(s[1..].to_string()),
+            Value::Array(a) => a.iter().for_each(|v| find(v, out)),
+            Value::Object(o) => o.values().for_each(|v| find(v, out)),
+            _ => {}
+        }
+    }
+    let mut out = Vec::new();
+    find(&json!(r.columns), &mut out);
+    out
 }
 
 /// A web page read as a document of three arrays: `ld` (every JSON-LD

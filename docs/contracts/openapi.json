@@ -28993,6 +28993,10 @@
           },
           "throughput": {
             "$ref": "#/components/schemas/Throughput"
+          },
+          "work": {
+            "$ref": "#/components/schemas/RunWork",
+            "description": "The bytes and slices it is at, during a run that handles files. Absent\nwithout `pipelines:read`."
           }
         },
         "required": [
@@ -32846,6 +32850,44 @@
           "status",
           "url",
           "ms"
+        ],
+        "type": "object"
+      },
+      "RunWork": {
+        "description": "How far a run is in the files it reads.",
+        "properties": {
+          "collected_bytes": {
+            "description": "Bytes received from the sources.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "expected_bytes": {
+            "description": "Bytes the sources announced so far, with those received; `null` when one\nof them does not say.",
+            "format": "int64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "slices": {
+            "description": "Slices of files given to the workers so far.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "slices_done": {
+            "description": "Those that ended.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "collected_bytes",
+          "slices",
+          "slices_done"
         ],
         "type": "object"
       },

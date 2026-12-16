@@ -50,7 +50,7 @@ Un pipeline fait entrer des données externes dans PNeX. Il lit une source (fich
 - **Source de format** : lecteur de format (D939) qui donne des lots Arrow en flux à DataFusion.
 - **Format découpable** : format qu'un worker peut lire à partir du milieu, par exemple Parquet ou un CSV sans compression.
 - **Fichier de travail** : fichier Parquet d'une table de travail, écrit sur S3 pour une exécution (D1300).
-- **Budget** : limite d'une org en octets et en temps de calcul. Il remplace une constante du code (D1301).
+- **Budget** : octets qu'une exécution peut collecter, décompresser ou écrire dans une étape. Il suit le quota de Tables de l'org et remplace une constante du code (D1301).
 
 ```mermaid
 ---
@@ -139,7 +139,7 @@ Le serveur va chercher et écrit. Il a l'egress, le coffre et l'ontologie. Le wo
 
 Le worker a son propre rôle PostgreSQL (`pnex_pipeline_worker`), limité au catalogue et aux files. Le chart `pnex-deploy` lui donne une `NetworkPolicy` vers PostgreSQL, S3 et DNS seulement. Ses identifiants S3 sont limités à `org_*/datasets/*` (SEC-61). L'isolation entre orgs repose sur la session SQL, qui n'enregistre que les tables du job (D572).
 
-**Attention :** `unpack`, `extract` et `read` tournent encore dans le serveur, en tâche bloquante, pas dans le worker. Le chantier « Grand volume » lève cet écart (§3.18, D1298).
+**Attention :** `extract` tourne encore dans le serveur, en tâche bloquante, pas dans le worker. Le lot GV4 lève cet écart (§3.18, D1298).
 
 ### 3.3 Exécution d'un pipeline du moteur
 
@@ -158,7 +158,7 @@ flowchart LR
   sq --> wr[write]
 ```
 
-Chaque étape lit une table de travail et en écrit une. Une colonne `file` porte une clé de fichier, jamais des octets. Un corps de plus de 4 Mo passe sur disque (`blob.rs`). Une archive se décompresse dans la limite de 4 Go. Dans un pipeline `large`, une entrée de zip plus grande (64 Go au plus) reste dans son archive, et seul le lecteur `csv` la lit, en flux. Un `read` CSV est lu en flux. Les lignes typées vont dans un fichier Arrow IPC, relu par lots par `write`.
+Chaque étape lit une table de travail et en écrit une. Une colonne `file` porte une clé de fichier, jamais des octets. Un corps de plus de 4 Mio va sur S3 (D1309). Le worker exécute `read` et `unpack` (§3.18). Le budget de l'exécution borne la collecte et la décompression. Les lignes typées vont dans des fichiers Parquet sur S3, que `write` relit.
 
 Le moteur garde un journal par étape : lignes, octets, première adresse, code d'erreur. La page d'une exécution affiche ce journal (`ingest_steps`). Un run de pack y écrit aussi ses étapes, sous `pipeline:<pack>/<key>`. Les étapes d'un pipeline s'effacent avec le journal des exécutions (`PNEX_PIPELINE_RUNS_RETENTION_DAYS`).
 
@@ -873,9 +873,9 @@ Une compaction annulée ne laisse rien : la purge supprime le préfixe des trans
 
 La validation est un snapshot Iceberg `Replace` (D1312).
 
-### 3.18 Grand volume : plusieurs To à ressources fixes (D1297–D1310, pas codé)
+### 3.18 Grand volume : plusieurs To à ressources fixes (D1297–D1313)
 
-Un pipeline doit ingérer et traiter un fichier de plusieurs To avec un pod de taille fixe. Aujourd'hui, le serveur copie un fichier sur son disque local, puis le décode. Un corps y fait 4 Go au plus, et une lecture de connecteur 500 Mo. Dans la cible, tout fichier va vers S3 dès son arrivée, sans être décodé. Le worker lit ensuite S3 par tranches. Une exécution coupée reprend à la tranche suivante, jamais au début.
+Un pipeline doit ingérer et traiter un fichier de plusieurs To avec un pod de taille fixe. Tout fichier va vers S3 dès son arrivée, sans être décodé. Le worker lit ensuite S3 par tranches. Le §7 dit quels lots sont codés.
 
 Ce chantier **défait et refait** (D1303). Chaque lot retire le chemin du serveur qu'il remplace. Aucun drapeau ne garde deux chemins.
 
@@ -976,7 +976,12 @@ sequenceDiagram
 - Le schéma vient toujours du document du pipeline. Le worker ne déduit jamais un schéma (§3.8).
 - Le serveur découpe un format découpable en tranches de taille cible. Un autre format donne une tranche par objet.
 - Un groupe de petits objets forme une seule tranche. Dix mille pages ne font pas dix mille jobs.
-- La clé du fichier de travail vient de l'exécution, de l'étape et du rang de la tranche. Une tranche rejouée écrit donc la même clé.
+- Un job écrit des fichiers de 1 Gio au plus, puis ouvre le suivant. `unpack` coupe aussi sa sortie en objets de 1 Gio. Une entrée d'archive peut traverser plusieurs objets.
+- Le worker signale toutes les 20 s que son job avance. Après 2 min de silence, un autre worker prend le job. Un job qui perd trois workers échoue (`pipeline-timeout`).
+- Après un arrêt du serveur, l'exécution suivante reprend les fichiers bruts et les jobs `read`, `unpack` et `sql` de l'exécution perdue. Un job se reconnaît à l'empreinte de son travail : étape, octets lus, versions des Tables. L'exécution suivante contrôle d'abord la taille de chaque fichier repris.
+- Un job `sql` dont une entrée est en mémoire se refait. Un job `write` se refait aussi, car sa transaction a disparu avec le serveur.
+- Chaque essai écrit sous ses propres clés. Un worker cru perdu ne peut donc pas abîmer la sortie du suivant.
+- Le délai de `PNEX_PIPELINE_TRANSFORM_TIMEOUT_SECS` (1 h par défaut) s'applique aux jobs `sql` et `call`. Les autres jobs déplacent des octets déjà bornés par le budget : leur délai est de 24 h.
 - Le code de typage d'une colonne (type, format de date, fuseau, échelle) passe du serveur au worker sans changement de règle.
 
 | Format | Découpable | Lecture |
@@ -985,7 +990,8 @@ sequenceDiagram
 | `csv`, `lines`, lignes JSON, sans compression | Oui, par plage d'octets | Le lecteur se recale sur la première ligne complète |
 | `csv` avec retour à la ligne dans un champ | Non | Flux, une tranche par objet |
 | Fichier compressé en gzip | Non | Flux sur un seul cœur |
-| `json` (document), `xml`, `html`, `ical` | Non | Flux par événements, sans plafond de 64 Mo |
+| `json` (document), `xml` | Non | Flux, un enregistrement à la fois (64 Mo au plus chacun) |
+| `html`, `ical`, `json` avec `columnar` | Non | Document entier, 64 Mo au plus |
 | `xlsx` | Non | Copie locale bornée dans l'`emptyDir` du worker |
 | Archive zip ou tar (`unpack`) | Par entrée | Index du zip lu par plages S3, chaque entrée en flux vers S3 |
 
@@ -1021,28 +1027,30 @@ La Table est une table Iceberg (D1311). Le crate `pnex-iceberg` lit et écrit se
 - Un job `write` par fichier de travail : le worker écrit le fichier Parquet final sous le préfixe de la Table, dans l'ordre des lignes. Il retire les personnes effacées (§3.11).
 - Le serveur ne relit aucune ligne d'un fichier de travail. Un contrôle au commit (D576) est une requête que le worker exécute. Le serveur écrit encore lui-même les lignes qu'il a déjà en mémoire, par exemple la réponse d'une API.
 
-Pas encore codé :
-
-- Une écriture `replace: true` fait un seul commit `snapshot` à la fin. Ce commit insère des lignes de catalogue et reste court.
-- Une écriture en ajout peut valider un commit `append` par groupe de tranches. La Table montre alors les lignes au fil de l'eau.
-- Dans les deux cas, la reprise garde les tranches finies. Le mode de commit ne change jamais le travail à refaire.
-- Une exécution reprise garde sa transaction ouverte. La règle « 10 min sans battement » de §3.7 annule seulement une exécution qui a épuisé ses essais.
+- Une écriture `replace: true` fait un seul commit `snapshot` à la fin. Ce commit reste court : il ne lit aucune ligne.
+- Une écriture en ajout fait aussi un seul commit. La Table montre donc les lignes à la fin de l'écriture.
 
 #### Budgets
 
-Une constante du code devient un réglage par org, avec un défaut prudent. Le défaut protège une instance partagée par plusieurs orgs.
+Le budget d'une exécution est de quatre fois le quota de Tables de l'org. Un admin plateforme règle déjà ce quota (SEC-82) : un seul réglage fixe donc le stockage et le travail. Avec le quota par défaut de 20 Go, une exécution dispose de 80 Go.
 
-| Limite actuelle | Valeur | Devient |
+| Mesure | Règle |
+|---|---|
+| Octets collectés et décompressés | Un seul compteur pour toutes les étapes de l'exécution |
+| Octets écrits par une étape `sql` ou `read` | Comparés au budget entier, étape par étape |
+| `fetch.max_bytes` | Limite d'un fichier, choisie par le document, sans plafond autre que le budget |
+| Lecture de connecteur coupée en tranches (D1090) | 4 Go par exécution pour PostgreSQL, 500 Mo pour MySQL et REST, car les lignes d'une valeur du curseur attendent en mémoire |
+| Page d'une API REST | 500 Mo : elle est lue en mémoire |
+
+Un dépassement arrête l'exécution avec `pipeline-budget-exceeded`. Si la source annonce une taille trop grande, la collecte s'arrête avant le premier octet.
+
+Limites encore en constantes :
+
+| Limite | Valeur | Devient |
 |---|---|---|
-| `DOWNLOAD_MAX_BYTES` (`connector`) | 500 Mo | Budget d'octets collectés par exécution |
-| `FETCH_MAX_BYTES` (`fetch`, archive décompressée, valeurs d'un `parquet`) | 4 Go | Budget d'octets collectés, et budget d'octets décompressés |
-| `LARGE_MAX_BYTES` (fichier d'un document `large`, ou son archive décompressée) | 64 Go | Budget d'octets collectés, et budget d'octets décompressés |
-| `QUOTA_BYTES` (`services/datasets/mod.rs`) | 20 Go | Quota de Tables de l'org, déjà réglable par un admin plateforme (SEC-82) |
-| Envoi par parties (§3.12) | 1 000 parties, 5 Gio | Budget d'octets collectés |
-| `PARQUET_ROWS_MAX` | 1 milliard de lignes | Supprimé : lecture en flux |
-| `READ_MAX_BYTES` (`xml`, `json`) | 64 Mo | Supprimé : lecture en flux |
-| `unpack` | 10 000 entrées | Budget d'octets décompressés, et rapport taille décompressée sur taille compressée |
-| `STEP_TIMEOUT` du worker, `run_timeout` | 10 min, 4 h | Délai par tranche, et budget de temps de calcul par exécution |
+| Envoi par parties (§3.12) | 1 000 parties, 5 Gio | Budget de l'org |
+| `READ_MAX_BYTES` | 64 Mo | Taille d'un seul enregistrement `json` ou `xml`, d'une page `html`, d'un `ical` ou d'un JSON `columnar` |
+| `run_timeout` | 4 h | Budget de temps de calcul par exécution |
 
 **Danger :** ne supprimez jamais une limite sans son budget. Une org peut sinon remplir le stockage de toutes les autres.
 
@@ -1050,7 +1058,7 @@ Une constante du code devient un réglage par org, avec un défaut prudent. Le d
 
 - Un objet brut part à la fin de l'exécution qui l'a collecté. Garder le brut plus longtemps attend Q-GV2.
 - Une collecte ouverte sans battement part après 24 h.
-- Les fichiers de travail d'une exécution partent à sa fin, réussie ou non.
+- Les fichiers de travail d'une exécution partent à sa fin, réussie ou non. Après un arrêt brutal, un nettoyage quotidien supprime ceux de plus de 48 h, si aucune exécution de l'org n'est en cours.
 - La tâche de rapprochement S3 (`storage_reconcile`) doit connaître la zone brute.
 
 **Danger :** si le brut est gardé après l'exécution (Q-GV2), un effacement (§3.11) doit aussi supprimer les objets bruts de la Table visée. Un objet brut ne se réécrit pas sans la personne. Sinon, la valeur effacée reste lisible dans la zone brute.
@@ -1148,7 +1156,7 @@ Une constante du code devient un réglage par org, avec un défaut prudent. Le d
 9. Une compaction validée ne doit pas changer `stale` ni la date de dernière version affichée.
 10. Toute lecture des fichiers d'une Table doit passer par le pointeur, y compris en lecture à une date passée. La fonction SQL `dataset_view(dataset)` sert seulement au lignage.
 11. La purge doit supprimer les fichiers remplacés seulement après sa rétention (`retain_days`).
-12. Un lot doit tenir dans le délai d'un step (15 min) : `target_bytes` ne doit pas dépasser 512 MiB.
+12. Un lot doit rester court pour un seul worker : `target_bytes` ne doit pas dépasser 512 MiB.
 13. La page d'une Table doit montrer le nombre de fichiers, le nombre de petits fichiers et la date de la dernière compaction.
 14. La liste des versions d'une Table doit montrer une compaction comme « Compaction », sans contrôles.
 
@@ -1170,7 +1178,7 @@ Tests attendus :
 7. Une question bornée (D1240) ne doit jamais rendre de `next`.
 8. Les pages d'un consommateur ne doivent jamais passer devant les événements temps réel.
 
-### 4.6 Grand volume (D1297–D1310, pas codé)
+### 4.6 Grand volume (D1297–D1313)
 
 Ressources :
 
@@ -1193,8 +1201,8 @@ Lecture et traitement :
 11. Une étape `unpack`, `read` ou `extract` doit s'exécuter dans le worker.
 12. Un lecteur ne doit jamais charger un objet entier en mémoire, sauf `xlsx` sous son budget.
 13. Le rejeu des tests de chaque pack (`tests:`, D945) doit donner les mêmes lignes avant et après le déplacement d'un lecteur.
-14. Une tranche rejouée doit écrire la même clé et le même contenu.
-15. Une exécution reprise ne doit refaire aucune tranche finie.
+14. Une tranche rejouée doit écrire le même contenu, sous la clé de son essai.
+15. Une exécution qui suit une exécution perdue ne doit refaire aucune tranche de lecture finie.
 16. Un job d'analyse d'un flow ne doit pas attendre une tranche de pipeline quand deux déploiements de workers existent.
 
 Écriture :
@@ -1213,7 +1221,7 @@ Sécurité (grille `security.md` §6) :
 Observation :
 
 24. La page d'une exécution doit montrer les octets collectés, et le total quand la source le donne.
-25. La page d'une exécution doit montrer les tranches finies et le total par étape.
+25. La page d'une exécution doit montrer les tranches finies et le nombre de tranches données aux workers.
 
 ## 5. Décisions
 
@@ -1536,7 +1544,7 @@ Choix de Shan (2026-12-04). Une transaction écrite par un pipeline de pack gard
 Choix de Shan (2026-12-04). Avant, une lecture `connector` qui dépassait son plafond d'octets échouait. Un gros import initial n'avançait donc jamais. Maintenant, une lecture à curseur lit dans l'ordre du curseur jusqu'au plafond. Elle coupe seulement entre deux valeurs différentes du curseur, pour ne jamais perdre une ligne. Le run commite cette tranche et avance le curseur. Il finit avec `capped: true`. Le pipeline passe en `catching_up`, et D1084 enchaîne les tranches. Une lecture sans curseur qui dépasse le plafond échoue toujours.
 
 Mise en œuvre (lot 2, 2026-12-04) :
-- **PostgreSQL** : le moteur mesure la tranche avant le `COPY`, à 80 % du plafond, dans le même instantané. Un `COPY` arrêté en route rend la connexion inutilisable. Si la tranche dépasse quand même le plafond, le run échoue (`too_large`).
+- **PostgreSQL** : le moteur mesure la tranche avant le `COPY`, à 80 % du plafond (4 Go), dans le même instantané. Un `COPY` arrêté en route rend la connexion inutilisable. Si la tranche dépasse quand même le plafond, le run échoue (`too_large`).
 - **MySQL** : la coupe se fait ligne à ligne, dans l'ordre du curseur.
 - **REST** : la coupe se fait ligne à ligne, page après page. La limite de pages coupe comme le plafond. L'ordre d'une API n'est pas connu, donc le moteur le vérifie, choix de Shan (2026-12-05). Si une valeur du curseur est plus petite que la précédente, le run échoue (`connector-cursor-unordered`) et le curseur reste. Une ligne sans valeur du curseur reste avec les lignes voisines.
 - **Pas de tranches avec `replace: true`** : chaque tranche remplacerait la précédente.
@@ -1681,10 +1689,10 @@ Choix de Shan (2026-12-15), pas codé. `unpack`, `extract` et `read` vont au wor
 Choix de Shan (2026-12-15), pas codé. Un lecteur de D939 est une source de format.
 
 ### D1300 — Une table de travail est un ensemble de fichiers Parquet sur S3
-Choix de Shan (2026-12-15), pas codé. Amende D935.
+Choix de Shan (2026-12-15), codé. Amende D935.
 
 ### D1301 — Une constante de taille devient un budget par org
-Choix de Shan (2026-12-15), pas codé.
+Choix de Shan (2026-12-15), codé pour la collecte, la décompression et l'écriture d'une étape : quatre fois le quota de Tables de l'org.
 
 ### D1302 — Pas de copie d'une autre plateforme
 Choix de Shan (2026-12-15). Le §3.18 tient la liste des erreurs à ne pas refaire.
@@ -2161,10 +2169,9 @@ PostgreSQL :
 
 | Réglage | Rôle |
 |---|---|
-| `PNEX_PIPELINE_TRANCHE_MB` | Taille cible d'une tranche. Départ : 512, comme `target_bytes` (Q-C1) |
-| `PNEX_PIPELINE_WORKER_KINDS` | Sortes de jobs qu'un déploiement de workers prend. Vide : toutes |
+| `PNEX_PIPELINE_WORKER_KINDS` | Sortes de jobs qu'un déploiement de workers prend, séparées par des virgules : `question`, `sql`, `call`, `read`, `unpack`, `write`, `compact`. Vide : toutes |
 
-Codes d'erreur : `pipeline-budget-exceeded`, `pipeline-source-changed`. Un `args` porte la limite et la valeur atteinte.
+Code d'erreur : `pipeline-budget-exceeded`. `args.max` porte le budget.
 
 Document du pipeline : aucun champ nouveau. Le champ `fetch.stream` n'existe plus : un document qui l'écrit est refusé.
 
@@ -2178,13 +2185,11 @@ Ordre (choix de Shan, 2026-12-15) : le code d'abord, avec des essais de petite t
 |---|---|---|
 | GV1 | Collecte vers la zone brute, reprise par `Range`, envoi par parties du client sur la même voie | Coupure réseau et arrêt du pod au milieu : l'objet fini a la même empreinte |
 | GV2 | Codé le 2026-12-15 : `read` et `unpack` au worker, par tranches pour `csv`, `lines`, lignes JSON et `parquet`. Retrait des fichiers temporaires du serveur et de `fetch.stream` | Test `a_worker_reads_a_file_in_slices_and_unpacks_an_archive`, rejeu des tests des packs |
-| GV3 | Écriture par le worker, contrôles par requête, commit Iceberg (D1311, D1312), reprise par tranche. Compaction, purge et effacement passent aussi à Iceberg | Exigences 17 à 19, arrêt du worker au milieu, relecture par un moteur externe |
-| GV4 | Autres lecteurs en flux (`json`, `xml`, `html`, `ical`, `xlsx`) au-delà de 64 Mo, `extract` au worker | Exigences 3 et 11 |
-| GV5 | Budgets par org, sortes de jobs par déploiement de workers | Exigences 9, 16 et 22 |
+| GV3 | Codé le 2026-12-15 : écriture par le worker, commit Iceberg (D1311, D1312), compaction, purge, effacement. Codé le 2026-12-16 : reprise d'un job dont le worker tombe, et reprise par tranche après un arrêt du serveur | Exigences 17 à 19, arrêt du worker au milieu, relecture par un moteur externe |
+| GV4 | Codé le 2026-12-16 : `json` et `xml` en flux, sans plafond de document. Reste : `extract` au worker (pages de 64 Mo au plus) | Exigences 3 et 11 |
+| GV5 | Budgets par org codés le 2026-12-16. Sortes de jobs par déploiement de workers codées le même jour. Reste : envoi par parties, temps de calcul | Exigences 9, 16 et 22 |
 | GV0 | Banc à grande taille, après GV1 à GV5 | Voir « Banc GV0 » |
 | GV6 | Ballista dans `vendor/`, aligné sur le DataFusion du worker | Points « Calcul réparti (D1058) » ci-dessous |
-
-**Attention :** un budget provisoire égal aux plafonds actuels doit accompagner GV1 à GV4. Sinon, une org perd ses plafonds avant GV5.
 
 **Banc GV0.** Le worker a 4 Go de mémoire et 20 Go d'`emptyDir` (`PNEX_PIPELINE_SPILL_MAX_GB` à 20, car son défaut est 50). Le build, la stack et le banc tournent sur une VM dédiée, jamais sur le poste de Shan (choix de Shan, 2026-12-15).
 
@@ -2241,8 +2246,7 @@ Hors du chantier : le flux continu (D1059), la capture de changements d'une base
 
 **Écarts connus du moteur :**
 
-- `unpack`, `extract` et `read` tournent dans le serveur, pas dans le worker (D943). Levé par les lots GV2 et GV4.
-- XML et JSON lus en mémoire, 64 Mo au plus. Levé par le lot GV4.
+- `extract` tourne dans le serveur, pas dans le worker (D943). Levé par le lot GV4.
 - Un événement archivé par un membre peut être recréé au run suivant : clé d'unicité sur les archivés, générique.
 - Les lignes passent au bac à sable Starlark en JSON : une table large de 200 000 lignes peut dépasser 64 Mo.
 - Pas de fonctions JSON ni de tableaux dans la liste blanche du worker.

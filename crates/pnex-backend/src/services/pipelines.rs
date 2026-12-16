@@ -86,13 +86,14 @@ const TESTS_WAIT: Duration = Duration::from_secs(60);
 /// Plays the document's `tests:` on the answers they hold (D934): a case
 /// that does not hold refuses the document.
 pub async fn tested(ctx: &AppContext, org_id: i64, doc: &Document) -> Result<(), PipelineError> {
-    use crate::services::pipeline_engine::{replay, sql::WorkerSql, store};
+    use crate::services::pipeline_engine::{raw::Budget, replay, sql::WorkerSql, store};
     if doc.tests.is_empty() {
         return Ok(());
     }
     let storage = crate::services::datasets::store_of(&ctx.config)
         .map_err(|e| PipelineError::Db(DbErr::Custom(e.code().to_string())))?;
-    let sql = WorkerSql::new(&ctx.db, &storage, org_id);
+    let bytes = crate::services::datasets::run_bytes(&ctx.db, org_id).await?;
+    let sql = WorkerSql::new(&ctx.db, &storage, org_id, &Budget::new(bytes));
     let own = replay::Replay {
         pack: None,
         given: HashMap::new(),
@@ -1134,6 +1135,7 @@ async fn run_job(ctx: &AppContext, job: &Job) -> Result<(), (String, serde_json:
                 "contact_required" => err_codes::IMPORT_CONTACT_REQUIRED,
                 "schema_changed" => err_codes::IMPORT_SCHEMA_CHANGED,
                 "entry_missing" => err_codes::INGEST_ENTRY_MISSING,
+                "budget_exceeded" => err_codes::PIPELINE_BUDGET_EXCEEDED,
                 code => code,
             }
             .to_string(),

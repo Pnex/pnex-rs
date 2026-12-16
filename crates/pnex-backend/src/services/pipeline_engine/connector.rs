@@ -24,8 +24,11 @@ use crate::services::external_calls::{Ended, Leaving};
 use crate::services::named_requests;
 
 const QUERY_TIMEOUT: Duration = Duration::from_secs(30 * 60);
-/// Bytes one read keeps at most.
-const MAX_BYTES: u64 = pnex_core::ingest::DOWNLOAD_MAX_BYTES;
+/// Bytes a sliced read takes at once: what a failed run reads again (D1090).
+const SLICE_BYTES: u64 = 4 * 1024 * 1024 * 1024;
+/// The same where the rows of one cursor value wait in memory, and the bytes
+/// of one page of an API.
+const HELD_MAX_BYTES: u64 = pnex_core::ingest::DOWNLOAD_MAX_BYTES;
 /// Calls read from an inbox per query.
 const INBOX_BATCH: i64 = 1_000;
 /// Records one run reads at most; the next run goes on from there.
@@ -287,16 +290,19 @@ fn checked_query(c: &Connector) -> Result<String, Failure> {
     Ok(c.query.clone())
 }
 
-fn too_large() -> Failure {
-    fail("too_large", json!({ "max": cap() }))
+fn too_large(cap: u64) -> Failure {
+    fail("too_large", json!({ "max": cap }))
 }
 
 /// Bytes a database read gives at most; lowered by tests only.
 #[doc(hidden)]
-pub static READ_CAP: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(MAX_BYTES);
+pub static READ_CAP: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(u64::MAX);
 
-fn cap() -> u64 {
-    READ_CAP.load(std::sync::atomic::Ordering::Relaxed)
+/// Bytes this read may give: what is left of the run's budget.
+fn cap(zone: &Zone) -> u64 {
+    READ_CAP
+        .load(std::sync::atomic::Ordering::Relaxed)
+        .min(zone.budget.left())
 }
 
 /// One read-only statement on a PostgreSQL connector, copied out as CSV.
@@ -334,7 +340,7 @@ async fn pg(
         .await
         .map_err(|e| invalid_sql(&e))?;
     let Some((cur, read)) = c.cursor.as_ref().zip(read) else {
-        let out = pg_copy(&mut conn, &query, cap(), zone).await?;
+        let out = pg_copy(&mut conn, &query, cap(zone), zone).await?;
         let _ = conn.close().await;
         return Ok((out, None));
     };
@@ -353,7 +359,7 @@ async fn pg(
     // Where a slice ends, measured first: a COPY stopped midway leaves the
     // connection unusable. The rows' text measures their CSV within a few quotes.
     let cut = if read.slices {
-        let budget = cap() / 10 * 8;
+        let budget = cap(zone).min(SLICE_BYTES) / 10 * 8;
         let sql = format!(
             "WITH s AS (SELECT q.{ident}::text AS v, sum(octet_length(q::text)) \
              OVER (ORDER BY q.{ident}) AS b FROM ({query}\n) q) \
@@ -367,7 +373,7 @@ async fn pg(
         match (over, cut) {
             (false, _) => None,
             // One value alone holds more than the cap: no slice keeps every row.
-            (true, None) => return Err(too_large()),
+            (true, None) => return Err(too_large(cap(zone))),
             (true, Some(cut)) => Some(cut),
         }
     } else {
@@ -375,7 +381,7 @@ async fn pg(
     };
     let next = match cut {
         None => {
-            let out = pg_copy(&mut conn, &query, cap(), zone).await?;
+            let out = pg_copy(&mut conn, &query, cap(zone), zone).await?;
             let sql = format!("SELECT max(q.{ident})::text FROM ({query}\n) q");
             let top = sqlx::query_scalar::<_, Option<String>>(sqlx::AssertSqlSafe(sql))
                 .fetch_one(&mut conn)
@@ -398,7 +404,7 @@ async fn pg(
                 .map_err(|_| refused(err_codes::CONNECTOR_UNREACHABLE))?;
             let slice =
                 format!("SELECT * FROM ({query}\n) q WHERE q.{ident} <= {lit} ORDER BY q.{ident}");
-            let out = pg_copy(&mut conn, &slice, cap(), zone).await?;
+            let out = pg_copy(&mut conn, &slice, cap(zone), zone).await?;
             (
                 out,
                 Next {
@@ -506,9 +512,9 @@ async fn mysql(
         .flatten();
     // The query orders by the cursor: no order check.
     let mut slicer = Slicer::new(
-        collector(zone, cap()),
+        collector(zone, cap(zone)),
         rest::csv_line(&names),
-        cap(),
+        cap(zone).min(HELD_MAX_BYTES),
         at.is_some(),
         None,
     );
@@ -646,7 +652,7 @@ impl Slicer {
                 if self.size() + line.len() as u64 > self.cap {
                     // One value alone holds more than the cap: no slice keeps every row.
                     if !self.cut() {
-                        return Err(too_large());
+                        return Err(too_large(self.cap));
                     }
                     return Ok(false);
                 }
@@ -703,7 +709,7 @@ async fn rest(
     let mut slicer = None::<Slicer>;
     let mut top = String::new();
     let first = t.url(&q.path);
-    let (mut received, mut columns) = (0u64, None::<Vec<RestColumn>>);
+    let mut columns = None::<Vec<RestColumn>>;
     let (mut cursor, mut link) = (None::<String>, None::<reqwest::Url>);
     let mut done = false;
     for n in 0..q.max_pages() {
@@ -729,10 +735,8 @@ async fn rest(
             None => t.get(url.clone(), &params).await,
         };
         let mut res = res.map_err(refused)?;
-        if slicing {
-            // The slicer bounds what is kept: here one page only.
-            received = 0;
-        }
+        // The budget bounds what is kept: here one page only.
+        let mut received = 0u64;
         let next = res
             .headers()
             .get(reqwest::header::LINK)
@@ -743,8 +747,8 @@ async fn rest(
             match res.chunk().await {
                 Ok(Some(chunk)) => {
                     received += chunk.len() as u64;
-                    if received > MAX_BYTES {
-                        return Err(too_large());
+                    if received > HELD_MAX_BYTES {
+                        return Err(too_large(HELD_MAX_BYTES));
                     }
                     raw.extend_from_slice(&chunk);
                 }
@@ -769,9 +773,9 @@ async fn rest(
         let cols = columns.get_or_insert_with(|| q.columns_for(records.first()));
         let out = slicer.get_or_insert_with(|| {
             Slicer::new(
-                collector(zone, cap()),
+                collector(zone, cap(zone)),
                 rest::csv_line(cols.iter().map(|c| c.name.as_str())),
-                cap(),
+                cap(zone).min(HELD_MAX_BYTES),
                 slicing,
                 c.cursor.as_ref().map(|cur| cur.column.clone()),
             )
@@ -877,7 +881,7 @@ async fn inbox(
             ],
         ))
         .await;
-    let mut out = collector(zone, MAX_BYTES);
+    let mut out = collector(zone, cap(zone));
     let (mut count, mut last) = (0u64, from);
     let mut columns = None::<Vec<RestColumn>>;
     loop {

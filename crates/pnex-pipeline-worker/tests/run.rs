@@ -41,6 +41,7 @@ fn config() -> Config {
                 .join(format!("pnex-worker-test-{}", std::process::id())),
             spill_max_bytes: 1024 * 1024 * 1024,
         },
+        kinds: Vec::new(),
         transform_timeout: Duration::from_secs(60),
         run_timeout: Duration::from_secs(300),
         pseudonym_key: Some(b"test-master-key-of-at-least-32-bytes!".to_vec()),
@@ -544,16 +545,17 @@ async fn a_step_over_its_time_limit_stops() {
     );
 }
 
-/// A step whose worker died fails after its deadline instead of staying
-/// running, so the server run waiting on it ends.
+/// A step whose worker died is taken by the next one; one that loses every
+/// worker fails, so the server run waiting on it ends.
 #[tokio::test]
 #[serial]
-async fn a_step_left_running_fails_after_its_deadline() {
+async fn a_step_left_running_is_taken_again_then_fails() {
     let e = env().await;
     let org = org(&e).await;
     let id: Uuid = sqlx::query(
-        "INSERT INTO pipeline_step_jobs (id, org_id, sql, output_key, state, attempts, started_at) \
-         VALUES (gen_random_uuid(), $1, 'SELECT 1', 'k', 'running', 1, now() - interval '16 minutes') \
+        "INSERT INTO pipeline_step_jobs (id, org_id, sql, output_key, state, attempts, heartbeat_at) \
+         VALUES (gen_random_uuid(), $1, 'SELECT 1 AS x', 'org_0/k.parquet', 'running', 1, \
+           now() - interval '3 minutes') \
          RETURNING id",
     )
     .bind(org)
@@ -561,6 +563,24 @@ async fn a_step_left_running_fails_after_its_deadline() {
     .await
     .unwrap()
     .get("id");
+    e.worker.run_next().await.unwrap();
+    let row = sqlx::query("SELECT state, attempts FROM pipeline_step_jobs WHERE id = $1")
+        .bind(id)
+        .fetch_one(&e.admin)
+        .await
+        .unwrap();
+    assert_eq!(
+        (row.get::<String, _>("state").as_str(), row.get("attempts")),
+        ("done", 2)
+    );
+    sqlx::query(
+        "UPDATE pipeline_step_jobs SET state = 'running', attempts = 3, \
+           heartbeat_at = now() - interval '3 minutes' WHERE id = $1",
+    )
+    .bind(id)
+    .execute(&e.admin)
+    .await
+    .unwrap();
     e.worker.run_next().await.unwrap();
     let row = sqlx::query("SELECT state, code FROM pipeline_step_jobs WHERE id = $1")
         .bind(id)

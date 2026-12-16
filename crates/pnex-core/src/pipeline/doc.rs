@@ -18,10 +18,6 @@ pub const AXES_MAX: usize = 4;
 pub const VALUES_MAX: usize = 1000;
 pub const TESTS_MAX: usize = 20;
 pub const AFTER_MAX: usize = 20;
-/// Largest fetched file, and most bytes one archive unpacks to.
-pub const FETCH_MAX_BYTES: u64 = 4 * 1024 * 1024 * 1024;
-/// The same of a `large` document.
-pub const LARGE_MAX_BYTES: u64 = 64 * 1024 * 1024 * 1024;
 /// Parts of one file at most.
 pub const PARTS_MAX: usize = 100;
 
@@ -1310,7 +1306,7 @@ impl Document {
             if matches!(step, Step::Enumerate(e) if e.track) && i != 0 {
                 bad(format!("{at}.track"), "first_step_only");
             }
-            step_violations(step, &at, &hosts, self.large, &mut bad);
+            step_violations(step, &at, &hosts, &mut bad);
             // Right after a tracked enumeration, on its rows: a paused run
             // keeps one row and a step number (D995).
             if let Step::Browse(b) = step {
@@ -1561,7 +1557,6 @@ fn step_violations(
     step: &Step,
     at: &str,
     hosts: &HashSet<String>,
-    large: bool,
     bad: &mut impl FnMut(String, &str),
 ) {
     match step {
@@ -1744,12 +1739,7 @@ fn step_violations(
             if f.proxy.as_ref().is_some_and(|p| !valid_name(p)) {
                 bad(format!("{at}.proxy"), "invalid");
             }
-            let cap = if large {
-                LARGE_MAX_BYTES
-            } else {
-                FETCH_MAX_BYTES
-            };
-            if f.max_bytes.is_some_and(|b| b == 0 || b > cap) {
+            if f.max_bytes == Some(0) {
                 bad(format!("{at}.max_bytes"), "invalid");
             }
         }

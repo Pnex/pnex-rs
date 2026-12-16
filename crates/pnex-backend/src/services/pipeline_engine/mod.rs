@@ -23,9 +23,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use chrono::NaiveDateTime;
-use pnex_core::pipeline::doc::{
-    Axis, Case, Document, Enumerate, Fetch, Method, Step, FETCH_MAX_BYTES, LARGE_MAX_BYTES,
-};
+use pnex_core::pipeline::doc::{Axis, Case, Document, Enumerate, Fetch, Method, Step};
 use pnex_core::pipeline::{periods, template, track};
 use serde_json::{json, Map, Value};
 
@@ -462,6 +460,8 @@ pub struct Live {
     pub empty: u32,
     pub failed: u32,
     pub rows: u64,
+    /// The bytes and the slices it works on.
+    pub budget: Option<Arc<raw::Budget>>,
 }
 
 /// The settings and objects a document reads.
@@ -1377,12 +1377,8 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                 Table::Rows(blocking(move || files::extract(&e, &input)).await?)
             }
             Step::Unpack(u) => {
-                let max = match self.doc.large {
-                    true => LARGE_MAX_BYTES,
-                    false => FETCH_MAX_BYTES,
-                };
                 let input = Self::rows(tables, &u.from)?.to_vec();
-                Table::Rows(self.sql.unpack(u, input, max).await?)
+                Table::Rows(self.sql.unpack(u, input).await?)
             }
             Step::Read(r) => {
                 let mut input = Self::rows(tables, &r.from)?.to_vec();

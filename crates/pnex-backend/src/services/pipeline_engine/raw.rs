@@ -3,10 +3,12 @@
 //! local disk. A collection cut by the network or a restart goes on from the
 //! last part kept, when the source allows it.
 
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use bytes::Bytes;
+use pnex_core::pipelines::RunWork;
 use reqwest::{header, StatusCode};
 use sea_orm::{ConnectionTrait, DatabaseConnection, Statement};
 use serde_json::json;
@@ -34,10 +36,78 @@ const RESTARTS_MAX: u32 = 2;
 /// Hosts one request may be sent on to.
 const HOPS_MAX: u32 = 5;
 /// How long a worker may wait for its turn with a signed address.
-const SIGNED_FOR: Duration = Duration::from_secs(6 * 3600);
+const SIGNED_FOR: Duration = Duration::from_secs(24 * 3600);
 /// An object nobody holds any more is removed after this many hours.
-// shortcut: also bounds a run that still reads a finished object, tie it to the run's row once one may last over 2 days.
-const ABANDONED_HOURS: i32 = 48;
+pub const ABANDONED_HOURS: i32 = 48;
+/// A run of the org `o.org_id` is alive: what it reads must stay, however long it
+/// lasts.
+const ORG_RUNS: &str = "EXISTS (SELECT 1 FROM pipeline_runs r WHERE r.org_id = o.org_id \
+     AND r.state = 'running' AND r.heartbeat_at > now() - interval '10 minutes')";
+
+/// The bytes a run may collect and unpack, counted over all its steps.
+#[derive(Debug)]
+pub struct Budget {
+    max: u64,
+    used: AtomicU64,
+    collected: AtomicU64,
+    expected: AtomicU64,
+    unknown: AtomicBool,
+    slices: AtomicU64,
+    slices_done: AtomicU64,
+}
+
+impl Budget {
+    pub fn new(max: u64) -> Arc<Self> {
+        Arc::new(Budget {
+            max,
+            used: AtomicU64::new(0),
+            collected: AtomicU64::new(0),
+            expected: AtomicU64::new(0),
+            unknown: AtomicBool::new(false),
+            slices: AtomicU64::new(0),
+            slices_done: AtomicU64::new(0),
+        })
+    }
+
+    pub fn max(&self) -> u64 {
+        self.max
+    }
+
+    /// Slices of files given to the workers, and those they ended.
+    pub fn slices(&self, asked: u64, ended: u64) {
+        self.slices.fetch_add(asked, Ordering::Relaxed);
+        self.slices_done.fetch_add(ended, Ordering::Relaxed);
+    }
+
+    /// Where the run is, for its page.
+    pub fn work(&self) -> RunWork {
+        let of = |n: &AtomicU64| n.load(Ordering::Relaxed);
+        let collected = of(&self.collected);
+        RunWork {
+            collected_bytes: collected,
+            expected_bytes: (!self.unknown.load(Ordering::Relaxed))
+                .then(|| of(&self.expected).max(collected)),
+            slices: of(&self.slices),
+            slices_done: of(&self.slices_done),
+        }
+    }
+
+    pub fn left(&self) -> u64 {
+        self.max.saturating_sub(self.used.load(Ordering::Relaxed))
+    }
+
+    pub fn take(&self, bytes: u64) -> Result<(), Failure> {
+        let used = self.used.fetch_add(bytes, Ordering::Relaxed);
+        match used.saturating_add(bytes) > self.max {
+            true => Err(fail("budget_exceeded", json!({ "max": self.max }))),
+            false => Ok(()),
+        }
+    }
+}
+
+/// The run `r` died with its server: what it left has no owner.
+pub(super) const LOST: &str =
+    "(r.state = 'lost' OR (r.state = 'running' AND r.heartbeat_at < now() - interval '2 minutes'))";
 
 /// Where the raw files of a run go.
 #[derive(Clone)]
@@ -47,6 +117,9 @@ pub struct Zone {
     pub org: i64,
     pub pipeline: String,
     pub part_bytes: usize,
+    pub budget: Arc<Budget>,
+    /// The run that collects: the one after it, if it is lost, takes its files.
+    pub run: Option<Uuid>,
 }
 
 impl std::fmt::Debug for Zone {
@@ -222,7 +295,8 @@ impl Collector {
         self.stored + self.buf.len() as u64
     }
 
-    /// Takes the collection of the same address an earlier run left open.
+    /// Takes the collection of the same address an earlier run left open, or the
+    /// finished file of a run that was lost: the source says if it still holds.
     async fn take_over(&mut self) -> Result<(), Failure> {
         let Some(zone) = &self.zone else {
             return Ok(());
@@ -230,13 +304,19 @@ impl Collector {
         let found = zone
             .db
             .query_one_raw(stmt(
-                "UPDATE pipeline_raw_objects SET holder = $4, beat_at = now() WHERE id = ( \
-                   SELECT id FROM pipeline_raw_objects \
-                   WHERE org_id = $1 AND pipeline = $2 AND url = $3 AND state = 'open' \
-                     AND validator IS NOT NULL AND part_bytes = $5 \
-                     AND (holder IS NULL OR beat_at < now() - make_interval(secs => $6::int)) \
-                   ORDER BY created_at DESC LIMIT 1 FOR UPDATE SKIP LOCKED) \
-                 RETURNING id, validator",
+                &format!(
+                    "UPDATE pipeline_raw_objects SET holder = $4, beat_at = now(), \
+                       state = 'open', run_id = $7 WHERE id = ( \
+                       SELECT o.id FROM pipeline_raw_objects o \
+                       WHERE o.org_id = $1 AND o.pipeline = $2 AND o.url = $3 \
+                         AND o.validator IS NOT NULL AND o.part_bytes = $5 \
+                         AND CASE o.state WHEN 'open' THEN o.holder IS NULL \
+                             OR o.beat_at < now() - make_interval(secs => $6::int) \
+                           ELSE EXISTS (SELECT 1 FROM pipeline_runs r \
+                             WHERE r.id = o.run_id AND {LOST}) END \
+                       ORDER BY o.created_at DESC LIMIT 1 FOR UPDATE SKIP LOCKED) \
+                     RETURNING id, validator"
+                ),
                 vec![
                     zone.org.into(),
                     zone.pipeline.clone().into(),
@@ -244,6 +324,7 @@ impl Collector {
                     self.holder.into(),
                     (self.part_bytes as i64).into(),
                     (STALE_SECS as i32).into(),
+                    zone.run.into(),
                 ],
             ))
             .await
@@ -288,6 +369,11 @@ impl Collector {
         if self.len() + chunk.len() as u64 > self.max {
             return Err(fail("too_large", json!({ "max": self.max })));
         }
+        if let Some(zone) = &self.zone {
+            zone.budget.take(chunk.len() as u64)?;
+            let n = chunk.len() as u64;
+            zone.budget.collected.fetch_add(n, Ordering::Relaxed);
+        }
         while !chunk.is_empty() {
             let n = chunk.len().min(self.part_bytes - self.buf.len());
             self.buf.extend_from_slice(&chunk[..n]);
@@ -312,8 +398,8 @@ impl Collector {
                 zone.db
                     .execute_raw(stmt(
                         "INSERT INTO pipeline_raw_objects \
-                           (id, org_id, pipeline, url, validator, part_bytes, holder) \
-                         VALUES ($1, $2, $3, $4, $5, $6, $7)",
+                           (id, org_id, pipeline, url, validator, part_bytes, holder, run_id) \
+                         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
                         vec![
                             id.into(),
                             zone.org.into(),
@@ -322,6 +408,7 @@ impl Collector {
                             self.validator.clone().into(),
                             (self.part_bytes as i64).into(),
                             self.holder.into(),
+                            zone.run.into(),
                         ],
                     ))
                     .await
@@ -483,8 +570,11 @@ async fn remove(
 pub async fn sweep(db: &DatabaseConnection, store: &S3Store) -> Result<usize, String> {
     let rows = db
         .query_all_raw(stmt(
-            "SELECT id, org_id FROM pipeline_raw_objects \
-             WHERE beat_at < now() - make_interval(hours => CASE state WHEN 'open' THEN 24 ELSE $1::int END)",
+            &format!(
+                "SELECT o.id, o.org_id FROM pipeline_raw_objects o WHERE CASE o.state \
+                   WHEN 'open' THEN o.beat_at < now() - interval '24 hours' \
+                   ELSE o.beat_at < now() - make_interval(hours => $1::int) AND NOT {ORG_RUNS} END"
+            ),
             vec![ABANDONED_HOURS.into()],
         ))
         .await
@@ -494,6 +584,37 @@ pub async fn sweep(db: &DatabaseConnection, store: &S3Store) -> Result<usize, St
         let id = r.try_get("", "id").map_err(|e| e.to_string())?;
         let org = r.try_get("", "org_id").map_err(|e| e.to_string())?;
         remove(db, store, org, id).await?;
+    }
+    Ok(n)
+}
+
+/// Removes the working files a server or a worker left when it was killed: those
+/// older than `age`, in the orgs where nothing runs. Returns how many.
+pub async fn sweep_steps(
+    db: &DatabaseConnection,
+    store: &S3Store,
+    age: chrono::Duration,
+) -> Result<usize, String> {
+    let orgs = db
+        .query_all_raw(stmt(
+            &format!("SELECT o.org_id FROM (SELECT id AS org_id FROM organizations) o WHERE NOT {ORG_RUNS}"),
+            vec![],
+        ))
+        .await
+        .map_err(|e| e.to_string())?;
+    let before = chrono::Utc::now() - age;
+    let mut n = 0;
+    for o in orgs {
+        let org: i64 = o.try_get("", "org_id").map_err(|e| e.to_string())?;
+        for (key, _, at) in store
+            .list_prefix(&format!("org_{org}/pipeline-steps/"))
+            .await?
+        {
+            if at.is_some_and(|at| at < before) {
+                store.delete_key(&key).await?;
+                n += 1;
+            }
+        }
     }
     Ok(n)
 }
@@ -537,7 +658,8 @@ pub async fn collect(
             Ok(None)
         }
         Err(f) => {
-            c.give_up(resumable && f.code != "too_large").await;
+            c.give_up(resumable && !matches!(f.code, "too_large" | "budget_exceeded"))
+                .await;
             Err(f)
         }
     }
@@ -671,6 +793,21 @@ async fn pull(
         };
         if total.is_some_and(|n| n > max) {
             return Err(fail("too_large", json!({ "max": max })));
+        }
+        if let (Some(zone), None) = (&c.zone, total) {
+            zone.budget.unknown.store(true, Ordering::Relaxed);
+        }
+        // Said before the first byte rather than after the last one.
+        if let (Some(zone), Some(n)) = (&c.zone, total) {
+            let left = n.saturating_sub(c.len());
+            // What was collected, then what is announced to come.
+            let seen = zone.budget.collected.load(Ordering::Relaxed);
+            zone.budget
+                .expected
+                .fetch_max(seen + left, Ordering::Relaxed);
+            if left > zone.budget.left() {
+                return Err(fail("budget_exceeded", json!({ "max": zone.budget.max() })));
+            }
         }
         cut = loop {
             match resp.chunk().await {

@@ -10553,6 +10553,7 @@ dependencies = [
  "pnex-pipeline-read",
  "reqwest 0.12.28",
  "sea-orm-migration",
+ "serde",
  "serde-saphyr",
  "serde_json",
  "serial_test",

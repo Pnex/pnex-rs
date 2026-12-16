@@ -606,13 +606,22 @@ pub async fn inputs(
 }
 
 /// Where the large files of a run go (D1297).
-fn zone(db: &DatabaseConnection, store: &S3Store, org: i64, pipeline: &str) -> raw::Zone {
+fn zone(
+    db: &DatabaseConnection,
+    store: &S3Store,
+    org: i64,
+    pipeline: &str,
+    budget: &Arc<raw::Budget>,
+    run: Option<Uuid>,
+) -> raw::Zone {
     raw::Zone {
         db: db.clone(),
         store: store.clone(),
         org,
         pipeline: pipeline.to_string(),
         part_bytes: raw::PART_BYTES,
+        budget: budget.clone(),
+        run,
     }
 }
 
@@ -642,6 +651,8 @@ pub struct DatasetSink<'a> {
     pub run: Option<Uuid>,
     /// The installed pack's version a pack pipeline writes with (D1085).
     pub pack_version: Option<&'a str>,
+    /// The bytes the run may still collect.
+    pub budget: Arc<raw::Budget>,
 }
 
 /// Starts the rows a run asked again, apart, once the run that asked them
@@ -741,7 +752,7 @@ impl DatasetSink<'_> {
                     columns: names.collect(),
                 });
             }
-            let sql = super::sql::WorkerSql::new(self.db, self.store, self.org);
+            let sql = super::sql::WorkerSql::new(self.db, self.store, self.org, &self.budget);
             let convert = |prefix: String, settings: Value| async move {
                 sql.table_files(files, &prefix, &settings)
                     .await
@@ -839,6 +850,7 @@ impl Sink for DatasetSink<'_> {
             asked: Vec::new(),
             cursors: Vec::new(),
             counts: None,
+            budget: self.budget.clone(),
             ..*self
         })
     }
@@ -1361,7 +1373,14 @@ impl Sink for DatasetSink<'_> {
         use super::connector;
         let kept = connector::kept(self.db, self.org, self.pipeline, &c.as_).await;
         let (file, next) = connector::read(
-            &zone(self.db, self.store, self.org, self.pipeline),
+            &zone(
+                self.db,
+                self.store,
+                self.org,
+                self.pipeline,
+                &self.budget,
+                self.run,
+            ),
             c,
             kept,
             slices,
@@ -1906,7 +1925,9 @@ async fn run_core(
     let (items, shas) = known(db, org, &id).await?;
     let mut inputs = inputs(db, org, &sp.doc, now.naive_utc(), shas).await?;
     inputs.functions = call_functions(&sp.pack, &sp.doc);
-    inputs.raw = Some(zone(db, store, org, &id));
+    let budget = raw::Budget::new(datasets::run_bytes(db, org).await?);
+    inputs.raw = Some(zone(db, store, org, &id, &budget, Some(line.id)));
+    line.live.lock().unwrap_or_else(|p| p.into_inner()).budget = Some(budget.clone());
     inputs.extractors = model_extractors(&sp.pack, &sp.doc);
     inputs.asked = asked;
     let mut sink = DatasetSink {
@@ -1922,8 +1943,10 @@ async fn run_core(
         counts: None,
         run: Some(line.id),
         pack_version: Some(&version),
+        budget: budget.clone(),
     };
-    let sql = super::sql::WorkerSql::new(db, store, org);
+    let mut sql = super::sql::WorkerSql::new(db, store, org, &budget);
+    sql.run = Some(line.id);
     inputs.live = Some(line.live.clone());
     inputs.items_at_once = allowed.items as usize;
     let mut own_steps = Vec::new();
@@ -1996,7 +2019,9 @@ pub async fn run_own(
     };
     let (items, shas) = known(&ctx.db, org, &key).await?;
     let mut inputs = inputs(&ctx.db, org, doc, Utc::now().naive_utc(), shas).await?;
-    inputs.raw = Some(zone(&ctx.db, &store, org, &key));
+    let budget = raw::Budget::new(datasets::run_bytes(&ctx.db, org).await?);
+    inputs.raw = Some(zone(&ctx.db, &store, org, &key, &budget, Some(line.id)));
+    line.live.lock().unwrap_or_else(|p| p.into_inner()).budget = Some(budget.clone());
     inputs.functions = own_functions(&ctx.db, org, doc).await?;
     inputs.extractors = model_extractors("", doc);
     inputs.asked = asked;
@@ -2013,8 +2038,10 @@ pub async fn run_own(
         counts: None,
         run: Some(line.id),
         pack_version: None,
+        budget: budget.clone(),
     };
-    let sql = super::sql::WorkerSql::new(&ctx.db, &store, org);
+    let mut sql = super::sql::WorkerSql::new(&ctx.db, &store, org, &budget);
+    sql.run = Some(line.id);
     inputs.live = Some(line.live.clone());
     inputs.items_at_once = allowed.items as usize;
     let mut own_steps = Vec::new();
@@ -2072,7 +2099,8 @@ pub async fn probe_own(
 ) -> Result<(Vec<super::StepRecord>, Option<super::Table>), DatasetError> {
     let store = datasets::store_of(&ctx.config)?;
     let mut inputs = inputs(&ctx.db, org, doc, Utc::now().naive_utc(), HashMap::new()).await?;
-    inputs.raw = Some(zone(&ctx.db, &store, org, "probe"));
+    let budget = raw::Budget::new(datasets::run_bytes(&ctx.db, org).await?);
+    inputs.raw = Some(zone(&ctx.db, &store, org, "probe", &budget, None));
     inputs.functions = own_functions(&ctx.db, org, doc).await?;
     inputs.extractors = model_extractors("", doc);
     inputs.asked = asked;
@@ -2089,8 +2117,9 @@ pub async fn probe_own(
         counts: None,
         run: None,
         pack_version: None,
+        budget: budget.clone(),
     };
-    let sql = super::sql::WorkerSql::new(&ctx.db, &store, org);
+    let sql = super::sql::WorkerSql::new(&ctx.db, &store, org, &budget);
     let (mut keep, mut journal) = (HashMap::new(), Vec::new());
     let out = run(
         doc,
@@ -2249,7 +2278,8 @@ async fn resume_locked(
     };
     inputs.extractors = model_extractors(pack, doc);
     let store = datasets::store_of(&ctx.config)?;
-    inputs.raw = Some(zone(&ctx.db, &store, org, id));
+    let budget = raw::Budget::new(datasets::run_bytes(&ctx.db, org).await?);
+    inputs.raw = Some(zone(&ctx.db, &store, org, id, &budget, None));
     let version = match pack {
         "" => None,
         _ => Some(pack_version(&ctx.db, org, pack).await?),
@@ -2267,8 +2297,9 @@ async fn resume_locked(
         counts: None,
         run: None,
         pack_version: version.as_deref(),
+        budget: budget.clone(),
     };
-    let sql = super::sql::WorkerSql::new(&ctx.db, &store, org);
+    let sql = super::sql::WorkerSql::new(&ctx.db, &store, org, &budget);
     let extracts = extracts.map(super::extract_rows);
     let (it, failure, rows) = super::resume(
         doc,

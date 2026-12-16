@@ -4,7 +4,7 @@ title: Open-data ingestion — a pipeline, from file to objects
 kind: howto
 pages: /ontology
 nodes: dataset_trigger
-err_codes: connector-not-found, connector-unreachable, connector-host-refused, connector-query-invalid, build-cycle, build-dependency-missing, build-too-long, build-author-forbidden, build-timeout, pipeline-check-failed, dataset-not-found, ingest-staging-unavailable, ingest-entry-missing, ingest-suspicious-closures, import-schema-changed, import-source-unreachable, import-source-too-large, import-source-unreadable, flow-node-retired, flow-node-unreadable
+err_codes: connector-not-found, connector-unreachable, connector-host-refused, connector-query-invalid, build-cycle, build-dependency-missing, build-too-long, build-author-forbidden, build-timeout, pipeline-check-failed, pipeline-budget-exceeded, dataset-not-found, ingest-staging-unavailable, ingest-entry-missing, ingest-suspicious-closures, import-schema-changed, import-source-unreachable, import-source-too-large, import-source-unreadable, flow-node-retired, flow-node-unreadable
 tags: table trigger, déclencheur de table, dataset_trigger, chained run, planification, schedule, dépendances, dependencies, after, ingestion, open data, données ouvertes, data.gouv, france compétences, télécharger, download, zip, archive, extraire, csv, filtre, filter, colonnes, columns, staging, zone de transit, import, rncp, rs, certificateurs, partenaires, habilitation, compétences, competencies, blocs, référentiel, programme, module, xml, étapes, steps
 ---
 To fetch an open-data file every night, write a **pipeline** (Pipelines): a `fetch` step downloads it, `unpack` opens an archive (zip, tar, tar.gz or gz) and keeps the files you list (`*Partenaires*.csv`), `read` turns a file into rows and checks its expected columns, `sql` filters them, and `write` keeps them in a **table**. Schedule the pipeline on its **Schedule** tab. A `write` of objects in the same pipeline, or in another one that reads that table, turns its rows into objects.
@@ -19,6 +19,7 @@ The RS register gives each **competency** of your RS certifications (one per par
 ## When it goes wrong
 - *ingest-entry-missing*: the pipeline has no source to read — load its table first.
 - *import-schema-changed*: the source renamed a column — the run's steps list the columns found; update the expected columns and the column mapping of its `write` of objects.
+- *pipeline-budget-exceeded*: the run collected, unpacked or wrote more than four times the table quota of the organization. Read less (a filter, a shorter period), or ask a platform administrator to raise the table quota in Administration.
 - *ingest-suspicious-closures*: the source suddenly lost much of what the step holds — check the table; a probe of the pipeline shows what it would close, and nothing is closed until the source holds its rows again.
 - *flow-node-retired* when deploying a flow: it still holds an old *Data ingestion* node, which no longer exists. Delete that node (or the flow) and write a pipeline instead.
 - *flow-node-retired* or *flow-node-unreadable* when opening a flow: the editor left that node out of the canvas. Save the flow to drop it for good, or delete the flow from the Flows list.

@@ -15,9 +15,11 @@ use pnex_core::pipeline::glob_match;
 use pnex_pipeline_read::{self as reader, Done, Entry, File, Part, ReadJob, Slice, UnpackJob};
 use sea_orm::{ConnectionTrait, DatabaseConnection, Statement};
 use serde_json::{json, Map, Value};
+use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
 use super::blob::{Batches, Blob, Stored};
+use super::raw::{Budget, LOST};
 use super::{blocking, fail, Failure, Row};
 use crate::services::artifact_store::S3Store;
 use crate::services::datasets::parquet::{self as pq, S3Sink};
@@ -57,9 +59,8 @@ pub trait SqlRunner {
     /// The typed rows of every file of the rows that matches `entry`.
     async fn read(&self, r: &Read, input: Vec<Row>) -> Result<Vec<Arc<Batches>>, Failure>;
 
-    /// One row per entry kept of each archive, `max` unpacked bytes at most in
-    /// each.
-    async fn unpack(&self, u: &Unpack, input: Vec<Row>, max: u64) -> Result<Vec<Row>, Failure>;
+    /// One row per entry kept of each archive.
+    async fn unpack(&self, u: &Unpack, input: Vec<Row>) -> Result<Vec<Row>, Failure>;
 }
 
 fn storage(e: impl std::fmt::Display) -> Failure {
@@ -132,8 +133,28 @@ fn units(parts: Vec<(u64, Vec<Part>)>) -> Vec<Unit> {
     out
 }
 
+/// A file a job wrote.
+#[derive(serde::Deserialize)]
+struct Out {
+    rows: u64,
+    bytes: u64,
+}
+
+fn files_written(ended: &Ended) -> Result<Vec<Out>, Failure> {
+    Ok(match ended.result.get("files") {
+        Some(f) => serde_json::from_value(f.clone()).map_err(storage)?,
+        None if ended.bytes == 0 => Vec::new(),
+        None => vec![Out {
+            rows: ended.rows,
+            bytes: ended.bytes,
+        }],
+    })
+}
+
 /// How a step ended in the queue.
 struct Ended {
+    /// The attempt that ended it: it says where it wrote.
+    attempt: i32,
     rows: u64,
     bytes: u64,
     result: Value,
@@ -146,15 +167,29 @@ pub struct WorkerSql<'a> {
     pub org: i64,
     /// Bytes of a slice ([`SLICE_BYTES`], fewer in a test).
     pub slice_bytes: u64,
+    /// Bytes of a file a job writes ([`reader::OUTPUT_BYTES`], fewer in a test).
+    pub output_bytes: u64,
+    /// What the run may unpack, and write in one step.
+    pub budget: Arc<Budget>,
+    /// The run of these steps: what a lost one did is not done again (D1303).
+    pub run: Option<Uuid>,
 }
 
 impl<'a> WorkerSql<'a> {
-    pub fn new(db: &'a DatabaseConnection, store: &'a S3Store, org: i64) -> Self {
+    pub fn new(
+        db: &'a DatabaseConnection,
+        store: &'a S3Store,
+        org: i64,
+        budget: &Arc<Budget>,
+    ) -> Self {
         WorkerSql {
             db,
             store,
             org,
             slice_bytes: SLICE_BYTES,
+            output_bytes: reader::OUTPUT_BYTES,
+            budget: budget.clone(),
+            run: None,
         }
     }
 }
@@ -198,11 +233,13 @@ impl SqlRunner for WorkerSql<'_> {
         })
         .await?;
         let units = units(parts);
+        self.budget.slices(units.len() as u64, 0);
         let mut jobs = futures_util::stream::iter(units.iter().cloned())
             .map(|u| {
                 let files = &files;
                 async move {
                     let out = self.read_unit(r, files, &u).await;
+                    self.budget.slices(0, 1);
                     (u, out)
                 }
             })
@@ -259,14 +296,35 @@ impl SqlRunner for WorkerSql<'_> {
         Ok(out)
     }
 
-    async fn unpack(&self, u: &Unpack, input: Vec<Row>, max: u64) -> Result<Vec<Row>, Failure> {
+    async fn unpack(&self, u: &Unpack, input: Vec<Row>) -> Result<Vec<Row>, Failure> {
         let found: Vec<Vec<Row>> = futures_util::stream::iter(input)
-            .map(|row| self.unpack_one(u, row, max))
+            .map(|row| self.unpack_one(u, row))
             .buffered(WINDOW)
             .try_collect()
             .await?;
         Ok(found.into_iter().flatten().collect())
     }
+}
+
+/// `len` bytes at `at` of what `objects` hold one after the other, `part`
+/// bytes each.
+fn entry_of(objects: &[Arc<Stored>], part: u64, at: u64, len: u64) -> Option<Blob> {
+    let end = at.checked_add(len)?;
+    let mut pieces = Vec::new();
+    for n in at / part..end.div_ceil(part) {
+        let (from, to) = (at.max(n * part), end.min((n + 1) * part));
+        if from < to {
+            pieces.push(Blob::Entry {
+                object: objects.get(n as usize)?.clone(),
+                at: from - n * part,
+                len: to - from,
+            });
+        }
+    }
+    Some(match pieces.len() {
+        1 => pieces.remove(0),
+        _ => Blob::Joined(pieces),
+    })
 }
 
 impl WorkerSql<'_> {
@@ -299,7 +357,7 @@ impl WorkerSql<'_> {
                 .db
                 .query_one_raw(Statement::from_sql_and_values(
                     sea_orm::DatabaseBackend::Postgres,
-                    "SELECT state, code, args, rows, bytes, result FROM pipeline_step_jobs \
+                    "SELECT state, code, args, rows, bytes, result, attempts FROM pipeline_step_jobs \
                      WHERE id = $1",
                     vec![id.into()],
                 ))
@@ -310,6 +368,7 @@ impl WorkerSql<'_> {
             if state == "done" {
                 let n = |k: &str| row.try_get::<Option<i64>>("", k).map_err(storage);
                 return Ok(Ended {
+                    attempt: row.try_get("", "attempts").map_err(storage)?,
                     rows: n("rows")?.unwrap_or(0).max(0) as u64,
                     bytes: n("bytes")?.unwrap_or(0).max(0) as u64,
                     result: row
@@ -343,7 +402,7 @@ impl WorkerSql<'_> {
                 sea_orm::DatabaseBackend::Postgres,
                 format!(
                     "SELECT 1 AS x FROM pipeline_step_jobs \
-                     WHERE greatest(started_at, finished_at) > now() - interval '{WAIT}' LIMIT 1"
+                     WHERE greatest(heartbeat_at, finished_at) > now() - interval '{WAIT}' LIMIT 1"
                 ),
             ))
             .await
@@ -362,12 +421,14 @@ impl WorkerSql<'_> {
         staged: Value,
         tables: Value,
         output: &str,
+        reuse: Option<&str>,
     ) -> Result<Ended, Failure> {
         self.db
             .execute_raw(Statement::from_sql_and_values(
                 sea_orm::DatabaseBackend::Postgres,
                 "INSERT INTO pipeline_step_jobs (id, org_id, sql, staged, tables, output_key, \
-                   kind, settings) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+                   kind, settings, run_id, reuse) \
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
                 vec![
                     id.into(),
                     self.org.into(),
@@ -377,6 +438,8 @@ impl WorkerSql<'_> {
                     output.into(),
                     kind.into(),
                     settings.into(),
+                    self.run.into(),
+                    reuse.into(),
                 ],
             ))
             .await
@@ -384,15 +447,99 @@ impl WorkerSql<'_> {
         self.wait(id).await
     }
 
-    /// The file a job wrote, as a table; none when it wrote nothing.
-    async fn written(&self, out: Stored, ended: &Ended) -> Result<Vec<Arc<Batches>>, Failure> {
-        if ended.bytes == 0 {
-            return Ok(Vec::new());
-        }
-        let schema = pq::schema(self.store, &out.key, ended.bytes)
+    /// Names a job by what it does to which bytes.
+    fn reuse(&self, kind: &str, what: &Value) -> String {
+        let of = json!([kind, what, self.output_bytes]).to_string();
+        hex::encode(Sha256::digest(of.as_bytes()))
+    }
+
+    /// The same job of a run lost with its server, done or still with a worker,
+    /// and where it writes: it becomes this run's.
+    async fn adopt(&self, reuse: &str) -> Result<Option<(String, Ended)>, Failure> {
+        let Some(run) = self.run else {
+            return Ok(None);
+        };
+        let Some(row) = self
+            .db
+            .query_one_raw(Statement::from_sql_and_values(
+                sea_orm::DatabaseBackend::Postgres,
+                format!(
+                    "UPDATE pipeline_step_jobs SET run_id = $3 WHERE id = ( \
+                       SELECT j.id FROM pipeline_step_jobs j JOIN pipeline_runs r ON r.id = j.run_id \
+                       WHERE j.org_id = $1 AND j.reuse = $2 AND j.state <> 'failed' AND {LOST} \
+                       ORDER BY j.created_at DESC LIMIT 1 FOR UPDATE OF j SKIP LOCKED) \
+                     RETURNING id, output_key"
+                ),
+                vec![self.org.into(), reuse.into(), run.into()],
+            ))
             .await
-            .map_err(storage)?;
-        Ok(vec![Batches::stored(out, schema, ended.rows, ended.bytes)])
+            .map_err(storage)?
+        else {
+            return Ok(None);
+        };
+        let key: String = row.try_get("", "output_key").map_err(storage)?;
+        // It failed after all: done again as any other.
+        let Ok(ended) = self.wait(row.try_get("", "id").map_err(storage)?).await else {
+            return Ok(None);
+        };
+        // The lost run may have deleted what it had already used.
+        for (n, bytes) in self.sizes(&ended)?.into_iter().enumerate() {
+            let at = reader::output(&key, ended.attempt, n);
+            if self.store.size(&at).await.map_err(storage)? != Some(bytes) {
+                return Ok(None);
+            }
+        }
+        tracing::info!(step = %key, "pipeline step taken from a lost run");
+        Ok(Some((key, ended)))
+    }
+
+    /// The bytes of each object a job wrote.
+    fn sizes(&self, ended: &Ended) -> Result<Vec<u64>, Failure> {
+        if ended.result.get("entries").is_none() {
+            return Ok(files_written(ended)?.iter().map(|f| f.bytes).collect());
+        }
+        let n = ended.bytes.div_ceil(self.output_bytes).max(1);
+        Ok((0..n)
+            .map(|n| (ended.bytes - n * self.output_bytes).min(self.output_bytes))
+            .collect())
+    }
+
+    /// The files a job wrote, as a table; none when it wrote nothing.
+    async fn written(&self, key: &str, ended: &Ended) -> Result<Vec<Arc<Batches>>, Failure> {
+        // Taken charge of at once: one that does not read leaves none behind.
+        let held: Vec<(Stored, Out)> = files_written(ended)?
+            .into_iter()
+            .enumerate()
+            .map(|(n, f)| {
+                let key = reader::output(key, ended.attempt, n);
+                (Stored::new(self.store, key), f)
+            })
+            .collect();
+        let mut out = Vec::new();
+        for (object, f) in held {
+            let schema = pq::schema(self.store, &object.key, f.bytes)
+                .await
+                .map_err(storage)?;
+            out.push(Batches::stored(object, schema, f.rows, f.bytes));
+        }
+        Ok(out)
+    }
+
+    /// The version each table is at: another one is another question.
+    async fn versions(&self, tables: &BTreeMap<String, String>) -> Result<Vec<String>, Failure> {
+        let names: Vec<String> = tables.values().cloned().collect();
+        self.db
+            .query_all_raw(Statement::from_sql_and_values(
+                sea_orm::DatabaseBackend::Postgres,
+                "SELECT coalesce(metadata, '') AS m FROM datasets \
+                 WHERE org_id = $1 AND name = ANY($2) ORDER BY name",
+                vec![self.org.into(), names.into()],
+            ))
+            .await
+            .map_err(storage)?
+            .into_iter()
+            .map(|r| r.try_get("", "m").map_err(storage))
+            .collect()
     }
 
     /// Stages the working tables in memory, queues the step, gives its result.
@@ -404,6 +551,23 @@ impl WorkerSql<'_> {
         staged: Vec<(String, Vec<Arc<Batches>>)>,
         tables: &BTreeMap<String, String>,
     ) -> Result<Vec<Arc<Batches>>, Failure> {
+        // Rows in memory are staged under a new key each time.
+        let stored: Option<Vec<(&String, Vec<&str>)>> = staged
+            .iter()
+            .map(|(a, f)| Some((a, f.iter().map(|f| f.key()).collect::<Option<_>>()?)))
+            .collect();
+        let reuse = match stored {
+            Some(stored) => {
+                let versions = self.versions(tables).await?;
+                Some(self.reuse(kind, &json!([text, settings, stored, tables, versions])))
+            }
+            None => None,
+        };
+        if let Some(reuse) = &reuse {
+            if let Some((out, ended)) = self.adopt(reuse).await? {
+                return self.written(&out, &ended).await;
+            }
+        }
         let id = Uuid::new_v4();
         let prefix = self.prefix(id);
         let (mut held, mut keys) = (Vec::new(), Map::new());
@@ -423,19 +587,25 @@ impl WorkerSql<'_> {
             }
             keys.insert(alias.clone(), json!(of));
         }
-        let out = Stored::new(self.store, format!("{prefix}out.parquet"));
+        let out = format!("{prefix}out.parquet");
+        let mut settings = Value::Object(settings.clone());
+        if kind == "sql" {
+            settings["file_bytes"] = json!(self.output_bytes);
+            settings["max_bytes"] = json!(self.budget.max());
+        }
         let ended = self
             .job(
                 id,
                 kind,
                 text,
-                Value::Object(settings.clone()),
+                settings,
                 Value::Object(keys),
                 json!(tables),
-                &out.key,
+                &out,
+                reuse.as_deref(),
             )
             .await?;
-        self.written(out, &ended).await
+        self.written(&out, &ended).await
     }
 
     /// Has the worker write the files of a Table under `prefix`, one for each of
@@ -462,10 +632,10 @@ impl WorkerSql<'_> {
                 let key = format!("{prefix}part-{n}.parquet");
                 let none = json!({});
                 let ended = self
-                    .job(id, "write", "", settings, none.clone(), none, &key)
+                    .job(id, "write", "", settings, none.clone(), none, &key, None)
                     .await?;
                 Ok(pnex_iceberg::File {
-                    key,
+                    key: reader::output(&key, ended.attempt, 0),
                     bytes: ended.bytes,
                     rows: ended.rows,
                 })
@@ -505,6 +675,21 @@ impl WorkerSql<'_> {
             }
             Unit::Files(parts) => parts,
         };
+        let named: Vec<_> = parts
+            .iter()
+            .map(|(i, p)| (files[*i].0.cols.clone(), files[*i].1.clone(), p.slice))
+            .collect();
+        let of = blocking(move || {
+            named
+                .iter()
+                .map(|(cols, file, slice)| Ok(json!([cols, file.identity()?, slice])))
+                .collect::<Result<Vec<_>, Failure>>()
+        })
+        .await?;
+        let reuse = self.reuse("read", &json!([r, of]));
+        if let Some((out, ended)) = self.adopt(&reuse).await? {
+            return self.read_by(&out, &ended).await;
+        }
         let (mut asked, mut inline) = (Vec::new(), Vec::new());
         for (i, part) in parts {
             let (row, file) = &files[*i];
@@ -516,23 +701,48 @@ impl WorkerSql<'_> {
             });
         }
         let _held = self.inline(key, inline).await?;
-        let job = serde_json::to_value(ReadJob {
+        let mut job = serde_json::to_value(ReadJob {
             read: r.clone(),
             files: asked,
         })
         .map_err(storage)?;
-        let out = Stored::new(self.store, format!("{prefix}out.parquet"));
+        job["file_bytes"] = json!(self.output_bytes);
+        job["max_bytes"] = json!(self.budget.max());
+        let out = format!("{prefix}out.parquet");
         let ended = self
-            .job(id, "read", "", job, json!({}), json!({}), &out.key)
+            .job(
+                id,
+                "read",
+                "",
+                job,
+                json!({}),
+                json!({}),
+                &out,
+                Some(&reuse),
+            )
             .await?;
-        let done = serde_json::from_value(ended.result["done"].clone()).map_err(storage)?;
-        Ok((self.written(out, &ended).await?, done))
+        self.read_by(&out, &ended).await
     }
 
-    async fn unpack_one(&self, u: &Unpack, row: Row, max: u64) -> Result<Vec<Row>, Failure> {
-        let Some(file) = &row.file else {
-            return Ok(Vec::new());
-        };
+    /// What a `read` job gave.
+    async fn read_by(
+        &self,
+        out: &str,
+        ended: &Ended,
+    ) -> Result<(Vec<Arc<Batches>>, Vec<Done>), Failure> {
+        let done = serde_json::from_value(ended.result["done"].clone()).map_err(storage)?;
+        Ok((self.written(out, ended).await?, done))
+    }
+
+    async fn unpack_job(
+        &self,
+        u: &Unpack,
+        row: &Row,
+        file: &Blob,
+        reuse: &str,
+    ) -> Result<(String, Ended), Failure> {
+        // shortcut: archives unpacked together each see the whole rest, reserve a share each if a run packs many large ones.
+        let max = self.budget.left();
         let id = Uuid::new_v4();
         let prefix = self.prefix(id);
         let key = format!("{prefix}in");
@@ -542,7 +752,7 @@ impl WorkerSql<'_> {
         let _held = self.inline(key, inline).await?;
         let job = serde_json::to_value(UnpackJob {
             unpack: u.clone(),
-            name: archive_name(&row),
+            name: archive_name(row),
             file: File {
                 cols: Map::new(),
                 bytes: file.len(),
@@ -550,25 +760,53 @@ impl WorkerSql<'_> {
                 slice: None,
             },
             max,
+            part: self.output_bytes,
         })
         .map_err(storage)?;
-        let out = Arc::new(Stored::new(self.store, format!("{prefix}out")));
+        let out = format!("{prefix}out");
         let ended = self
-            .job(id, "unpack", "", job, json!({}), json!({}), &out.key)
+            .job(
+                id,
+                "unpack",
+                "",
+                job,
+                json!({}),
+                json!({}),
+                &out,
+                Some(reuse),
+            )
             .await?;
+        Ok((out, ended))
+    }
+
+    async fn unpack_one(&self, u: &Unpack, row: Row) -> Result<Vec<Row>, Failure> {
+        let Some(file) = &row.file else {
+            return Ok(Vec::new());
+        };
+        let reuse = self.reuse("unpack", &json!([u, archive_name(&row), file.identity()?]));
+        let (out, ended) = match self.adopt(&reuse).await? {
+            Some(done) => done,
+            None => self.unpack_job(u, &row, file, &reuse).await?,
+        };
         let entries: Vec<Entry> =
             serde_json::from_value(ended.result["entries"].clone()).map_err(storage)?;
-        Ok(entries
+        // Before its size is believed.
+        self.budget.take(ended.bytes)?;
+        // One object is written even for an empty archive.
+        let objects: Vec<Arc<Stored>> = (0..self.sizes(&ended)?.len())
+            .map(|n| {
+                let key = reader::output(&out, ended.attempt, n);
+                Arc::new(Stored::new(self.store, key))
+            })
+            .collect();
+        entries
             .into_iter()
             .map(|e| {
-                let file = Blob::Entry {
-                    object: out.clone(),
-                    at: e.at,
-                    len: e.bytes,
-                };
-                entry_row(&row, e.name, file)
+                let file = entry_of(&objects, self.output_bytes, e.at, e.bytes)
+                    .ok_or_else(|| storage("an entry outside its archive"))?;
+                Ok(entry_row(&row, e.name, file))
             })
-            .collect())
+            .collect()
     }
 }
 

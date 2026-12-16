@@ -778,7 +778,7 @@ async fn a_rest_cursor_read_goes_on_in_slices_in_cursor_order() {
             )
             .await;
         let r = api.run(&ctx, &shuffled).await;
-        READ_CAP.store(pnex_core::ingest::DOWNLOAD_MAX_BYTES, Ordering::Relaxed);
+        READ_CAP.store(u64::MAX, Ordering::Relaxed);
         assert_eq!(
             capped,
             [("1".into(), true), ("2".into(), true), ("3".into(), false)]
@@ -1124,7 +1124,7 @@ async fn a_cursor_read_past_its_cap_goes_on_in_slices() {
             .await;
         assert_eq!(p["state"], "catching_up", "{p}");
         let r = api.run(&ctx, &id).await;
-        READ_CAP.store(pnex_core::ingest::DOWNLOAD_MAX_BYTES, Ordering::Relaxed);
+        READ_CAP.store(u64::MAX, Ordering::Relaxed);
         assert_eq!(r["state"], "done", "{r}");
         assert_eq!(kept().await, Some(("8".into(), false)));
         let (_, list) = api.call("GET", "/api/v1/datasets", None).await;

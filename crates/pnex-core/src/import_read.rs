@@ -152,7 +152,7 @@ pub fn read_records(bytes: &[u8], name: &str, m: &Mapping) -> Result<Vec<Value>,
             let doc: Value = serde_json::from_slice(bytes).map_err(|_| ReadError::Malformed)?;
             json_rows(&doc, &m.rows).ok_or(ReadError::Malformed)?
         }
-        SourceFormat::Xml => xml_rows(&text_of(bytes), &m.rows)?,
+        SourceFormat::Xml => xml_rows(bytes, &m.rows)?,
     };
     if rows.len() > ROWS_MAX {
         return Err(Limit::of("rows", rows.len(), ROWS_MAX));
@@ -230,16 +230,177 @@ fn sheet_rows(bytes: &[u8]) -> Result<Vec<Value>, ReadError> {
     Ok(table_rows(table))
 }
 
+/// Says how many bytes a [`Held`] reader may still give: what a parser keeps
+/// in memory stays bounded, whatever the file.
+#[derive(Clone)]
+pub struct Holder(std::rc::Rc<std::cell::Cell<Option<u64>>>);
+
+impl Holder {
+    /// What is read from here on is kept: `max` bytes at most.
+    pub fn hold(&self, max: u64) {
+        self.0.set(Some(max));
+    }
+
+    /// What is read from here on is dropped.
+    pub fn free(&self) {
+        if !self.over() {
+            self.0.set(None);
+        }
+    }
+
+    /// The reader stopped on its bound.
+    pub fn over(&self) -> bool {
+        self.0.get() == Some(0)
+    }
+}
+
+/// A reader that stops past what its [`Holder`] allows.
+pub struct Held<R> {
+    from: R,
+    left: Holder,
+}
+
+impl<R: std::io::BufRead> Held<R> {
+    pub fn new(from: R) -> Self {
+        let left = Holder(std::rc::Rc::new(std::cell::Cell::new(None)));
+        Held { from, left }
+    }
+
+    pub fn holder(&self) -> Holder {
+        self.left.clone()
+    }
+}
+
+impl<R: std::io::BufRead> std::io::BufRead for Held<R> {
+    fn fill_buf(&mut self) -> std::io::Result<&[u8]> {
+        if self.left.over() {
+            return Err(std::io::Error::other("past its bound"));
+        }
+        let max = self.left.0.get().unwrap_or(u64::MAX);
+        let buf = self.from.fill_buf()?;
+        Ok(&buf[..buf.len().min(usize::try_from(max).unwrap_or(usize::MAX))])
+    }
+
+    fn consume(&mut self, n: usize) {
+        if let Some(left) = self.left.0.get() {
+            self.left.0.set(Some(left.saturating_sub(n as u64)));
+        }
+        self.from.consume(n);
+    }
+}
+
+impl<R: std::io::BufRead> std::io::Read for Held<R> {
+    fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+        let buf = std::io::BufRead::fill_buf(self)?;
+        let n = buf.len().min(out.len());
+        out[..n].copy_from_slice(&buf[..n]);
+        std::io::BufRead::consume(self, n);
+        Ok(n)
+    }
+}
+
+/// A text as UTF-8: a byte that is not part of it is read as Latin-1, as
+/// [`text_of`] does for a whole text.
+struct Utf8<R> {
+    from: R,
+    /// Read, not decoded: the start of a character at most.
+    raw: Vec<u8>,
+    text: Vec<u8>,
+    at: usize,
+}
+
+impl<R: std::io::Read> std::io::Read for Utf8<R> {
+    fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+        while self.at == self.text.len() {
+            self.text.clear();
+            self.at = 0;
+            let held = self.raw.len();
+            self.raw.resize(held + 64 * 1024, 0);
+            let n = loop {
+                match self.from.read(&mut self.raw[held..]) {
+                    Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+                    got => break got?,
+                }
+            };
+            self.raw.truncate(held + n);
+            let mut done = 0;
+            while done < self.raw.len() {
+                match std::str::from_utf8(&self.raw[done..]) {
+                    Ok(s) => {
+                        self.text.extend_from_slice(s.as_bytes());
+                        done = self.raw.len();
+                    }
+                    Err(e) => {
+                        let valid = done + e.valid_up_to();
+                        self.text.extend_from_slice(&self.raw[done..valid]);
+                        done = valid;
+                        // Cut at the end of what was read: the rest may follow.
+                        if e.error_len().is_none() && n > 0 {
+                            break;
+                        }
+                        let c = self.raw[done] as char;
+                        self.text
+                            .extend_from_slice(c.encode_utf8(&mut [0; 2]).as_bytes());
+                        done += 1;
+                    }
+                }
+            }
+            self.raw.drain(..done);
+            if n == 0 && self.text.is_empty() {
+                return Ok(0);
+            }
+        }
+        let n = out.len().min(self.text.len() - self.at);
+        out[..n].copy_from_slice(&self.text[self.at..self.at + n]);
+        self.at += n;
+        Ok(n)
+    }
+}
+
 /// XML → JSON-like records: an element is an object of its attributes
 /// (`@name`) and children (repeated ones as arrays), or its text when it
 /// has neither. `path` names the record elements from the root
 /// (`root/item`; the root alone when empty).
-pub fn xml_rows(text: &str, path: &str) -> Result<Vec<Value>, ReadError> {
+pub fn xml_rows(bytes: &[u8], path: &str) -> Result<Vec<Value>, ReadError> {
+    let mut rows = Vec::new();
+    xml_each(bytes, path, usize::MAX, |v| {
+        if rows.len() >= ROWS_MAX {
+            return Err(Limit::of("rows", rows.len() + 1, ROWS_MAX));
+        }
+        rows.push(v);
+        Ok(())
+    })?;
+    Ok(rows)
+}
+
+/// The records of [`xml_rows`], one at a time: the memory holds one of them, of
+/// `max` bytes at most.
+pub fn xml_each<E: From<ReadError>>(
+    from: impl std::io::Read,
+    path: &str,
+    max: usize,
+    mut each: impl FnMut(Value) -> Result<(), E>,
+) -> Result<(), E> {
     use quick_xml::events::Event;
-    let mut reader = quick_xml::Reader::from_str(text);
+    let held = Held::new(std::io::BufReader::new(Utf8 {
+        from,
+        raw: Vec::new(),
+        text: Vec::new(),
+        at: 0,
+    }));
+    let holder = held.holder();
+    let malformed = |holder: &Holder| match holder.over() {
+        true => Limit::of("record_bytes", max, max),
+        false => ReadError::Malformed,
+    };
+    let mut reader = quick_xml::Reader::from_reader(held);
     // (name, attributes+children, text)
     let mut stack: Vec<(String, Map<String, Value>, String)> = Vec::new();
-    let mut root: Option<(String, Value)> = None;
+    let mut segs: Vec<&str> = path.split('/').filter(|s| !s.is_empty()).collect();
+    let (any_root, mut rooted) = (segs.is_empty(), false);
+    if any_root {
+        segs.push("");
+    }
     let attrs = |e: &quick_xml::events::BytesStart| -> Result<Map<String, Value>, ReadError> {
         let mut m = Map::new();
         for a in e.attributes() {
@@ -254,59 +415,53 @@ pub fn xml_rows(text: &str, path: &str) -> Result<Vec<Value>, ReadError> {
         }
         Ok(m)
     };
-    let close = |name: String, map: Map<String, Value>, txt: String| -> (String, Value) {
+    let close = |map: Map<String, Value>, txt: String| -> Value {
         // Text is trimmed once whole (references split it in fragments).
         let txt = txt.trim().to_string();
-        let v = if map.is_empty() {
-            Value::String(txt)
-        } else {
-            let mut map = map;
-            if !txt.is_empty() {
-                map.insert("#text".into(), Value::String(txt));
-            }
-            Value::Object(map)
-        };
-        (name, v)
+        if map.is_empty() {
+            return Value::String(txt);
+        }
+        let mut map = map;
+        if !txt.is_empty() {
+            map.insert("#text".into(), Value::String(txt));
+        }
+        Value::Object(map)
     };
-    let push_child =
-        |stack: &mut Vec<(String, Map<String, Value>, String)>, name: String, v: Value| {
-            if let Some((_, parent, _)) = stack.last_mut() {
-                match parent.get_mut(&name) {
-                    Some(Value::Array(a)) => a.push(v),
-                    Some(prev) => {
-                        let first = prev.take();
-                        *prev = Value::Array(vec![first, v]);
-                    }
-                    None => {
-                        parent.insert(name, v);
-                    }
-                }
-            }
-        };
+    // Whether the open elements lead to a record, or are in one.
+    let leads = |stack: &[(String, Map<String, Value>, String)]| {
+        any_root || stack.iter().zip(&segs).all(|((n, ..), s)| n == s)
+    };
+    let mut buf = Vec::new();
     loop {
-        match reader.read_event().map_err(|_| ReadError::Malformed)? {
+        buf.clear();
+        let inside = stack.len() >= segs.len() && leads(&stack);
+        if !inside {
+            holder.hold(max as u64);
+        }
+        let event = reader
+            .read_event_into(&mut buf)
+            .map_err(|_| malformed(&holder))?;
+        let ended = match event {
             // No DTD: no entity can be declared, expanded nor fetched.
-            Event::DocType(_) => return Err(ReadError::Malformed),
+            Event::DocType(_) => return Err(ReadError::Malformed.into()),
             Event::Start(e) => {
                 if stack.len() >= XML_DEPTH_MAX {
-                    return Err(Limit::of("depth", stack.len() + 1, XML_DEPTH_MAX));
+                    return Err(Limit::of("depth", stack.len() + 1, XML_DEPTH_MAX).into());
                 }
                 let name = e.local_name().as_ref().to_string();
                 stack.push((name, attrs(&e)?, String::new()));
+                false
             }
             Event::Empty(e) => {
                 let name = e.local_name().as_ref().to_string();
-                let (n, v) = close(name, attrs(&e)?, String::new());
-                if stack.is_empty() {
-                    root = Some((n, v));
-                } else {
-                    push_child(&mut stack, n, v);
-                }
+                stack.push((name, attrs(&e)?, String::new()));
+                true
             }
             Event::Text(t) => {
-                if let Some((_, _, txt)) = stack.last_mut() {
+                if let (true, Some((_, _, txt))) = (inside, stack.last_mut()) {
                     txt.push_str(&t);
                 }
+                false
             }
             // `&amp;`, `&#233;`…: predefined and character references only.
             Event::GeneralRef(r) => {
@@ -316,52 +471,48 @@ pub fn xml_rows(text: &str, path: &str) -> Result<Vec<Value>, ReadError> {
                         .ok_or(ReadError::Malformed)?
                         .to_string(),
                 };
-                if let Some((_, _, txt)) = stack.last_mut() {
+                if let (true, Some((_, _, txt))) = (inside, stack.last_mut()) {
                     txt.push_str(&c);
                 }
+                false
             }
             Event::CData(t) => {
-                if let Some((_, _, txt)) = stack.last_mut() {
+                if let (true, Some((_, _, txt))) = (inside, stack.last_mut()) {
                     txt.push_str(&t);
                 }
+                false
             }
-            Event::End(_) => {
-                let Some((name, map, txt)) = stack.pop() else {
-                    return Err(ReadError::Malformed);
-                };
-                let (n, v) = close(name, map, txt);
-                if stack.is_empty() {
-                    root = Some((n, v));
-                } else {
-                    push_child(&mut stack, n, v);
+            Event::End(_) => true,
+            Event::Eof => break,
+            _ => false,
+        };
+        if !ended {
+            continue;
+        }
+        let record = stack.len() == segs.len() && leads(&stack);
+        let part = stack.len() > segs.len() && leads(&stack);
+        let (name, map, txt) = stack.pop().ok_or(ReadError::Malformed)?;
+        rooted |= stack.is_empty();
+        if record {
+            each(close(map, txt))?;
+        } else if let (true, Some((_, parent, _))) = (part, stack.last_mut()) {
+            let v = close(map, txt);
+            match parent.get_mut(&name) {
+                Some(Value::Array(a)) => a.push(v),
+                Some(prev) => {
+                    let first = prev.take();
+                    *prev = Value::Array(vec![first, v]);
+                }
+                None => {
+                    parent.insert(name, v);
                 }
             }
-            Event::Eof => break,
-            _ => {}
         }
     }
-    let (root_name, root) = root.ok_or(ReadError::Malformed)?;
-    let mut segs = path.split('/').filter(|s| !s.is_empty());
-    match segs.next() {
-        None => return Ok(vec![root]),
-        Some(first) if first != root_name => return Ok(Vec::new()),
-        Some(_) => {}
+    match rooted && stack.is_empty() {
+        true => Ok(()),
+        false => Err(ReadError::Malformed.into()),
     }
-    let mut level = vec![root];
-    for seg in segs {
-        level = level
-            .iter()
-            .filter_map(|v| v.get(seg))
-            .flat_map(|v| match v {
-                Value::Array(a) => a.clone(),
-                other => vec![other.clone()],
-            })
-            .collect();
-        if level.len() > ROWS_MAX {
-            return Err(Limit::of("rows", level.len(), ROWS_MAX));
-        }
-    }
-    Ok(level)
 }
 
 #[cfg(test)]
@@ -387,6 +538,30 @@ mod tests {
         assert_eq!(rows[0]["code"], json!("RNCP1"));
         assert_eq!(rows[0]["t"], json!("A & B é"));
         assert_eq!(rows[0]["certificateurs"]["c"], json!(["A", "B"]));
+    }
+
+    #[test]
+    fn xml_records_come_one_at_a_time_under_a_bound() {
+        let mut got = Vec::new();
+        let mut xml = b"<r>pad<other><i>0</i></other>".to_vec();
+        // Latin-1, beside the start of a UTF-8 character cut by the end.
+        xml.extend(b"<i>caf\xe9</i><i a='1'><i>in</i></i><i/></r>");
+        let each = |v| {
+            got.push(v);
+            Ok::<_, ReadError>(())
+        };
+        xml_each(&xml[..], "r/i", 100, each).unwrap();
+        assert_eq!(
+            Value::Array(got),
+            json!(["café", {"@a": "1", "i": "in"}, ""])
+        );
+        let long = format!("<r><i>a</i><i><b>{}</b></i></r>", "x".repeat(200));
+        let refused = xml_each(long.as_bytes(), "r/i", 100, |_| Ok::<_, ReadError>(()));
+        assert!(
+            matches!(refused, Err(ReadError::TooLarge(_))),
+            "{refused:?}"
+        );
+        assert!(xml_each(&b"<r><i>a</i>"[..], "r/i", 100, |_| Ok::<_, ReadError>(())).is_err());
     }
 
     #[test]

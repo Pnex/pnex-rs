@@ -974,6 +974,21 @@ pub enum PipelineState {
     Failed,
 }
 
+/// How far a run is in the files it reads.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct RunWork {
+    /// Bytes received from the sources.
+    pub collected_bytes: u64,
+    /// Bytes the sources announced so far, with those received; `null` when one
+    /// of them does not say.
+    pub expected_bytes: Option<u64>,
+    /// Slices of files given to the workers so far.
+    pub slices: u64,
+    /// Those that ended.
+    pub slices_done: u64,
+}
+
 /// The progress of a pipeline (D1076–D1080): enough for a client to decide
 /// whether to read its Tables now or wait.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -991,6 +1006,10 @@ pub struct PipelineProgress {
     pub next_run_at: Option<String>,
     /// The row being read, during a run.
     pub current_item: Option<PipelineItemPlace>,
+    /// The bytes and slices it is at, during a run that handles files. Absent
+    /// without `pipelines:read`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub work: Option<RunWork>,
     /// The pause of a host the pipeline reads. Absent without `pipelines:read`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pause: Option<HostPause>,

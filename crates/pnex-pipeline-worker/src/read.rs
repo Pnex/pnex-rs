@@ -9,30 +9,24 @@ use std::time::Duration;
 
 use bytes::{Bytes, BytesMut};
 use datafusion::arrow::array::RecordBatch;
-use datafusion::parquet::arrow::async_writer::AsyncArrowWriter;
-use datafusion::parquet::basic::{Compression, ZstdLevel};
-use datafusion::parquet::file::properties::WriterProperties;
 use object_store::aws::AmazonS3;
 use object_store::buffered::BufWriter;
 use object_store::path::Path as StorePath;
 use object_store::ObjectStoreExt;
-use pnex_core::err_codes;
 use pnex_pipeline_read::{self as reader, Done, File, Object, ReadJob, Source, UnpackJob};
 use serde_json::{json, Value};
-use sha2::{Digest, Sha256};
 use tokio::io::AsyncWriteExt;
 use tokio::runtime::Handle;
 use tokio::sync::mpsc;
 
-use super::step::{Queued, Written, RESULT_MAX_BYTES};
-use super::{Failure, Sink, Worker};
+use super::step::{Files, Queued, Written};
+use super::{Failure, Worker};
 
 /// Tries of one range before the step stops.
 const TRIES: u32 = 4;
 /// A signed address that sends nothing for this long is cut.
 const STALL: Duration = Duration::from_secs(60);
-/// Part of the multipart upload of an unpacked archive: an object holds 10 000
-/// parts at most, so 640 GB.
+/// Part of the multipart upload of an unpacked archive.
 const UPLOAD_PART: usize = 64 * 1024 * 1024;
 
 /// A reader's failure keeps its code: the server gives it to the run as its
@@ -201,91 +195,50 @@ impl Worker {
             }
             Ok(done)
         });
-        let mut writer: Option<AsyncArrowWriter<Sink>> = None;
-        let mut rows = 0u64;
-        let wrote = async {
-            while let Some(b) = rx.recv().await {
-                rows += b.num_rows() as u64;
-                let w = match &mut writer {
-                    Some(w) => w,
-                    None => {
-                        let properties = WriterProperties::builder()
-                            .set_compression(Compression::ZSTD(ZstdLevel::default()))
-                            .build();
-                        let sink = Sink {
-                            writer: BufWriter::new(
-                                self.store.clone(),
-                                StorePath::from(q.output_key.as_str()),
-                            ),
-                            hash: Sha256::new(),
-                            bytes: 0,
-                        };
-                        writer.insert(
-                            AsyncArrowWriter::try_new(sink, b.schema(), Some(properties))
-                                .map_err(Failure::storage)?,
-                        )
-                    }
-                };
-                w.write(&b).await.map_err(Failure::storage)?;
-                if w.bytes_written() as u64 > RESULT_MAX_BYTES {
-                    return Err(Failure::new(
-                        err_codes::DATASET_QUOTA,
-                        json!({ "max": RESULT_MAX_BYTES }),
-                    ));
-                }
-            }
-            Ok(())
+        let mut out = Files::new(self, q);
+        let mut wrote = Ok(());
+        while let (true, Some(b)) = (wrote.is_ok(), rx.recv().await) {
+            wrote = out.write(&b).await;
         }
-        .await;
         drop(rx);
         let decoded = decode.await.map_err(Failure::storage)?.map_err(of);
-        let done = match wrote.and(decoded) {
-            Ok(done) => done,
+        match wrote.and(decoded) {
+            Ok(done) => out.finish(json!({ "done": done })).await,
             Err(f) => {
-                if let Some(w) = writer {
-                    if let Err(e) = w.into_inner().writer.abort().await {
-                        tracing::debug!("pipeline step upload not aborted: {e}");
-                    }
-                }
-                return Err(f);
+                out.abort().await;
+                Err(f)
             }
-        };
-        let result = Some(json!({ "done": done }));
-        let Some(mut w) = writer else {
-            return Ok(Written {
-                rows,
-                bytes: 0,
-                sha256: None,
-                result,
-            });
-        };
-        w.finish().await.map_err(Failure::storage)?;
-        Ok(Written {
-            result,
-            ..Written::of(rows, w.into_inner())
-        })
+        }
     }
 
-    /// The entries of an archive as one object, one after the other. Its result
-    /// says the place of each.
+    /// The entries of an archive, one after the other in objects of `part`
+    /// bytes. Its result says the place of each, as if they were one.
     pub(crate) async fn unpack_entries(&self, q: &Queued) -> Result<Written, Failure> {
         let job: UnpackJob =
             serde_json::from_value(Value::Object(q.settings.clone())).map_err(Failure::storage)?;
         let file = self.remote(job.file)?;
+        let part = job.part.max(1);
         let (tx, mut rx) = mpsc::channel::<Bytes>(16);
         let unpacked = tokio::task::spawn_blocking(move || {
             reader::unpack(&job.unpack, &job.name, &file, job.max, &mut Pipe(tx))
         });
-        let mut up = BufWriter::with_capacity(
-            self.store.clone(),
-            StorePath::from(q.output_key.as_str()),
-            UPLOAD_PART,
-        );
-        let mut bytes = 0u64;
+        let open =
+            |n: usize| BufWriter::with_capacity(self.store.clone(), q.output(n), UPLOAD_PART);
+        let (mut up, mut n) = (open(0), 0);
+        let (mut bytes, mut held) = (0u64, 0u64);
         let sent = async {
-            while let Some(b) = rx.recv().await {
-                bytes += b.len() as u64;
-                up.write_all(&b).await.map_err(Failure::storage)?;
+            while let Some(mut b) = rx.recv().await {
+                while !b.is_empty() {
+                    if held == part {
+                        up.shutdown().await.map_err(Failure::storage)?;
+                        n += 1;
+                        (up, held) = (open(n), 0);
+                    }
+                    let here = b.split_to(b.len().min((part - held) as usize));
+                    up.write_all(&here).await.map_err(Failure::storage)?;
+                    held += here.len() as u64;
+                    bytes += here.len() as u64;
+                }
             }
             Ok(())
         }
@@ -296,6 +249,11 @@ impl Worker {
             Err(f) => {
                 if let Err(e) = up.abort().await {
                     tracing::debug!("archive upload not aborted: {e}");
+                }
+                for n in 0..n {
+                    if let Err(e) = self.store.delete(&q.output(n)).await {
+                        tracing::debug!("archive object not deleted: {e}");
+                    }
                 }
                 return Err(f);
             }

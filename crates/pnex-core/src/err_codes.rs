@@ -755,6 +755,8 @@ pub const PIPELINE_SQL_INVALID: &str = "pipeline-sql-invalid";
 pub const PIPELINE_MEMORY_EXCEEDED: &str = "pipeline-memory-exceeded";
 /// The query outlasted its limit (args `output`, `secs`).
 pub const PIPELINE_TIMEOUT: &str = "pipeline-timeout";
+/// A run collected, unpacked or wrote more bytes than its org may (`args.max`).
+pub const PIPELINE_BUDGET_EXCEEDED: &str = "pipeline-budget-exceeded";
 /// The worker kept dying on this run.
 pub const PIPELINE_WORKER_LOST: &str = "pipeline-worker-lost";
 /// A blocking check refused the result (args `output`, `check`, `column`, `value`,
@@ -1495,6 +1497,7 @@ pub const ALL: &[&str] = &[
     PIPELINE_SQL_INVALID,
     PIPELINE_MEMORY_EXCEEDED,
     PIPELINE_TIMEOUT,
+    PIPELINE_BUDGET_EXCEEDED,
     PIPELINE_WORKER_LOST,
     PIPELINE_CHECK_FAILED,
     PIPELINE_HOST_PAUSED,

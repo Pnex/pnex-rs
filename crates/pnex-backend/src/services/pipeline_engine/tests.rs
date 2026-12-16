@@ -74,8 +74,8 @@ impl SqlRunner for InProcess {
         &self,
         u: &pnex_core::pipeline::doc::Unpack,
         input: Vec<super::Row>,
-        max: u64,
     ) -> Result<Vec<super::Row>, Failure> {
+        let max = 1 << 32;
         let mut rows = Vec::new();
         for row in input {
             let Some(file) = &row.file else { continue };

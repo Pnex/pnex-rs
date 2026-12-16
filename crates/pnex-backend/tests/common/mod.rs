@@ -517,6 +517,7 @@ pub fn spawn_pipeline_worker() -> tokio::task::JoinHandle<()> {
             spill_dir: std::env::temp_dir().join("pnex-test-spill"),
             spill_max_bytes: 1024 * 1024 * 1024,
         },
+        kinds: Vec::new(),
         transform_timeout: std::time::Duration::from_secs(60),
         run_timeout: std::time::Duration::from_secs(120),
         pseudonym_key: None,

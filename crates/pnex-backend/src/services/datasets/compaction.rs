@@ -176,7 +176,7 @@ async fn finish(db: &DatabaseConnection, store: &S3Store, id: Uuid) -> Result<()
     let current = versions::locked(&tx, store, dataset).await?;
     let jobs = tx
         .query_all_raw(stmt(
-            "SELECT output_key, rows, bytes, settings->'files' AS files \
+            "SELECT output_key, attempts, rows, bytes, settings->'files' AS files \
              FROM pipeline_step_jobs WHERE compaction_id = $1 ORDER BY output_key",
             vec![id.into()],
         ))
@@ -188,7 +188,11 @@ async fn finish(db: &DatabaseConnection, store: &S3Store, id: Uuid) -> Result<()
         read.extend(files);
         let count = |c: &str| Ok::<_, DbErr>(j.try_get::<Option<i64>>("", c)?.unwrap_or(0) as u64);
         add.push(File {
-            key: j.try_get("", "output_key")?,
+            key: pnex_pipeline_read::output(
+                &j.try_get::<String>("", "output_key")?,
+                j.try_get("", "attempts")?,
+                0,
+            ),
             bytes: count("bytes")?,
             rows: count("rows")?,
         });

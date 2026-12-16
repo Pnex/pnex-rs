@@ -324,6 +324,23 @@ fn ProgressView(
             .collect::<Vec<_>>()
             .join(" ")
     });
+    let size = |n: u64| crate::pages::system::format_bytes(n as f64);
+    let work = p.work.as_ref().map(|w| {
+        let collected = match w.expected_bytes {
+            Some(all) => {
+                t!("pipe-progress-collected-of", done : size(w.collected_bytes), total : size(all))
+            }
+            None => t!("pipe-progress-collected", done : size(w.collected_bytes)),
+        };
+        let slices = (w.slices > 0).then(|| {
+            t!("pipe-progress-slices", done : w.slices_done, total : w.slices).to_string()
+        });
+        [Some(collected.to_string()), slices]
+            .into_iter()
+            .flatten()
+            .collect::<Vec<_>>()
+            .join(" · ")
+    });
     rsx! {
         div { class: "space-y-5",
             section { class: "{PANEL} space-y-4 p-5",
@@ -339,6 +356,9 @@ fn ProgressView(
                             title: "{item}",
                             {t!("pipe-progress-current", item : item.clone())}
                         }
+                    }
+                    if let Some(work) = work {
+                        p { class: "text-sm tabular-nums text-slate", "{work}" }
                     }
                 }
                 if p.positions.is_empty() {

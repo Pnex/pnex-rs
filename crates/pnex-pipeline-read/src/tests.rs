@@ -327,3 +327,36 @@ fn slices_of_lines_and_of_a_parquet_give_the_rows_of_the_whole_file() {
     assert_eq!((a.len(), done.records, done.end), (6, 6, 2));
     assert_eq!([a, part(2, 9).0].concat(), rows(&r, &bytes).unwrap());
 }
+
+/// Larger than a document read whole: the records pass one by one, with a field
+/// written after them, through keys and under a pointer.
+#[test]
+fn a_large_json_is_read_record_by_record() {
+    let pad = "x".repeat(1000);
+    let n = READ_MAX_BYTES / 1000 + 10;
+    let list: Vec<String> = (0..n)
+        .map(|i| format!("{{\"id\":{i},\"pad\":\"{pad}\"}}"))
+        .collect();
+    let doc = format!(
+        "{{\"skip\":[{{\"id\":0}}],\"a\":{{\"k\":[{}]}},\"of\":[0,\"z\"]}}",
+        list.join(",")
+    );
+    let read = |records: &str, keys: Value| {
+        let r: Read = serde_json::from_value(json!({
+            "as": "t", "from": "f", "format": "json", "records": records, "keys": keys,
+            "columns": [{"name": "id", "at": "/id", "type": "integer"}, {"name": "of", "at": "^/of/1"}]
+        }))
+        .unwrap();
+        rows(&r, &doc)
+    };
+    for (records, keys) in [("/a/k", json!([])), ("/a/k/*", json!(["i"]))] {
+        let got = read(records, keys).unwrap();
+        assert_eq!(got.len(), n, "{records}");
+        let last = json!({"id": (n - 1).to_string(), "of": "z"});
+        assert_eq!(got.last(), Some(&last), "{records}");
+    }
+    assert_eq!(read("/none", json!([])).unwrap_err().code, "unreadable");
+    assert_eq!(read("/a", json!([])).unwrap_err().code, "unreadable");
+    // A single record past the bound is refused, not held.
+    assert_eq!(read("/a/*", json!(["k"])).unwrap_err().code, "too_large");
+}

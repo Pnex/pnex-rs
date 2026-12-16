@@ -47,7 +47,10 @@ pub struct Config {
     pub s3_secret_key: String,
     pub s3_path_style: bool,
     pub limits: Limits,
-    /// Longest `sql` or `call` step; capped at 10 minutes.
+    /// Kinds of steps this deployment takes, `question` for the queries of people
+    /// and flows (pipelines.md D1306); all of them when empty.
+    pub kinds: Vec<String>,
+    /// Longest `sql` or `call` step.
     pub transform_timeout: Duration,
     /// All the transforms of a run together: the worker runs one at a time, and a
     /// long document must not hold every other org back.
@@ -88,6 +91,11 @@ impl Config {
                 ),
                 spill_max_bytes: env_or("PNEX_PIPELINE_SPILL_MAX_GB", 50u64) * 1024 * 1024 * 1024,
             },
+            kinds: env_or("PNEX_PIPELINE_WORKER_KINDS", String::new())
+                .split(',')
+                .map(|k| k.trim().to_string())
+                .filter(|k| !k.is_empty())
+                .collect(),
             transform_timeout: Duration::from_secs(env_or(
                 "PNEX_PIPELINE_TRANSFORM_TIMEOUT_SECS",
                 3600u64,
@@ -168,7 +176,6 @@ impl AsyncFileWriter for Sink {
     }
 }
 
-/// One input as the transform reads it.
 /// The bucket, as the Iceberg tables read it. The server alone writes them.
 #[derive(Debug)]
 struct Bucket(Arc<AmazonS3>);
@@ -184,6 +191,7 @@ impl pnex_iceberg::Objects for Bucket {
     }
 }
 
+/// One input as the transform reads it.
 struct Input {
     alias: String,
     files: Vec<String>,
@@ -234,6 +242,10 @@ impl Worker {
 
     /// Runs the next queued run. `false` when there is none.
     pub async fn run_next(&self) -> Result<bool, sqlx::Error> {
+        let kinds = &self.config.kinds;
+        if !kinds.is_empty() && !kinds.iter().any(|k| k == "question") {
+            return self.run_shared(false).await;
+        }
         // A person waits on a query: it goes before any run (analysis.md D827).
         if let Some(q) = self.claim_query(false).await? {
             self.run_query(q).await?;
