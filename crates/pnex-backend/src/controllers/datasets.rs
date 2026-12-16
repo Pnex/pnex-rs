@@ -159,6 +159,12 @@ pub(crate) fn dataset_error(e: DatasetError) -> Result<Response> {
             "The file is not a CSV this server can read.",
             args,
         ),
+        DatasetError::Parquet { .. } => coded(
+            StatusCode::BAD_REQUEST,
+            err_codes::DATASET_PARQUET_INVALID,
+            "The file is not a Parquet a table can hold.",
+            args,
+        ),
         DatasetError::SchemaMismatch { .. } => coded(
             StatusCode::CONFLICT,
             err_codes::DATASET_SCHEMA_MISMATCH,
@@ -662,7 +668,7 @@ fn valid_delimiter(d: &str) -> bool {
     tag = "datasets",
     operation_id = "datasets_uploads_start",
     summary = "Open the upload of a file in parts",
-    description = "For a file over what a request may carry behind a proxy (Cloudflare: 100 MB). Send the parts with `PUT .../parts/{part}`, close with `POST .../complete`, then read the upload until it is `done` or `failed`. An upload still open on this table is replaced. Requires `datasets:write`.",
+    description = "A CSV, or a Parquet file, told by its first bytes: a Parquet file keeps its types, and a pipeline worker reads it. For a file over what a request may carry behind a proxy (Cloudflare: 100 MB). Send the parts with `PUT .../parts/{part}`, close with `POST .../complete`, then read the upload until it is `done` or `failed`. An upload still open on this table is replaced. Requires `datasets:write`.",
     params(("id" = String, Path, format = "uuid", description = "Dataset id (UUID)")),
     request_body = pnex_core::datasets::DatasetUploadInput,
     responses(

@@ -1,7 +1,8 @@
 //! A file sent in several requests (pipelines.md D569). A proxy limits each
 //! request (Cloudflare: 100 MB) and the time of its answer (about 100 s): parts wait on
 //! S3, one object each, and any pod converts them afterwards through [`load_csv`]. A part
-//! can be sent again, and a conversion lost with its pod starts again.
+//! can be sent again, and a conversion lost with its pod starts again. A Parquet file
+//! keeps its types: the server reads its footer only, the pipeline worker its rows.
 
 use std::collections::BTreeMap;
 use std::time::Duration;
@@ -16,8 +17,11 @@ use pnex_core::err_codes;
 use sea_orm::{ConnectionTrait, DatabaseConnection, DbErr, QueryResult};
 use uuid::Uuid;
 
-use super::{check_loadable, dataset_prefix, load_csv, remove_prefix, stmt, storage, DatasetError};
+use super::{
+    check_loadable, dataset_prefix, load_csv, parquet, remove_prefix, stmt, storage, DatasetError,
+};
 use crate::services::artifact_store::{S3Store, StreamWriteError};
+use crate::services::pipeline_engine::{blob, raw::Budget, sql::WorkerSql};
 
 /// Waiting parts an org can hold: each upload holds up to [`SOURCE_MAX_BYTES`], outside
 /// the quota until it is converted.
@@ -346,18 +350,26 @@ pub async fn convert_next(db: &DatabaseConnection, store: &S3Store) -> Result<bo
         }
     });
     let result = match check_loadable(db, org_id, dataset_id).await {
-        Ok(()) => load_csv(
-            db,
-            store,
-            org_id,
-            dataset_id,
-            kind,
-            delimiter,
-            by,
-            Box::pin(parts),
-        )
-        .await
-        .map(|t| t.id),
+        Ok(()) => match is_parquet(store, &part_key(org_id, dataset_id, id, 1)).await {
+            Ok(true) => {
+                let key = format!("{}file.parquet", upload_prefix(org_id, dataset_id, id));
+                let parts = Box::pin(parts);
+                load_parquet(db, store, org_id, dataset_id, kind, by, &key, parts).await
+            }
+            Ok(false) => load_csv(
+                db,
+                store,
+                org_id,
+                dataset_id,
+                kind,
+                delimiter,
+                by,
+                Box::pin(parts),
+            )
+            .await
+            .map(|t| t.id),
+            Err(e) => Err(e),
+        },
         Err(e) => Err(e),
     };
     beat.abort();
@@ -381,6 +393,91 @@ pub async fn convert_next(db: &DatabaseConnection, store: &S3Store) -> Result<bo
             finish(db, store, org_id, dataset_id, id, result).await?;
             Ok(true)
         }
+    }
+}
+
+const PARQUET_MAGIC: &[u8] = b"PAR1";
+/// Footer the server reads: one of a file of 5 GiB holds far less.
+const FOOTER_MAX: u32 = 16 * 1024 * 1024;
+
+/// Told by the first bytes of the first part.
+async fn is_parquet(store: &S3Store, first: &str) -> Result<bool, DatasetError> {
+    let part = store.get_bytes(first).await.map_err(storage)?;
+    Ok(part.is_some_and(|b| b.starts_with(PARQUET_MAGIC)))
+}
+
+/// Gathers the parts in one object, whose rows the pipeline worker writes to the Table:
+/// the file of a member is unpacked away from the server (D573).
+#[allow(clippy::too_many_arguments)]
+async fn load_parquet(
+    db: &DatabaseConnection,
+    store: &S3Store,
+    org_id: i64,
+    dataset_id: Uuid,
+    kind: DatasetTransactionKind,
+    by: Option<i64>,
+    key: &str,
+    parts: impl Stream<Item = Result<Bytes, String>> + Unpin,
+) -> Result<String, DatasetError> {
+    let bad = |reason, column| DatasetError::Parquet { reason, column };
+    let size = store
+        .write_stream(key, parts, SOURCE_MAX_BYTES)
+        .await
+        .map_err(|e| match e {
+            StreamWriteError::Interrupted => DatasetError::SourceInterrupted,
+            StreamWriteError::TooLarge => DatasetError::SourceTooLarge,
+            StreamWriteError::Storage(e) => storage(e),
+        })?;
+    if size < 12 {
+        return Err(bad("unreadable", None));
+    }
+    let tail = store
+        .get_range(key, size - 8..size)
+        .await
+        .map_err(storage)?;
+    match tail.split_first_chunk::<4>() {
+        Some((n, PARQUET_MAGIC)) if u32::from_le_bytes(*n) <= FOOTER_MAX => {}
+        Some((_, PARQUET_MAGIC)) => return Err(bad("footer_too_large", None)),
+        _ => return Err(bad("unreadable", None)),
+    }
+    let schema = parquet::schema(store, key, size)
+        .await
+        .map_err(|_| bad("unreadable", None))?;
+    if schema.fields().len() > super::csv::COLUMNS_MAX {
+        return Err(bad("too_many_columns", None));
+    }
+    let file = blob::Batches::stored(
+        blob::Stored::new(store, key.into()),
+        schema.clone(),
+        0,
+        size,
+    );
+    let sql = WorkerSql::new(db, store, org_id, &Budget::new(SOURCE_MAX_BYTES));
+    let convert = |prefix: String, settings: serde_json::Value| async move {
+        let written = sql.table_files(vec![file], &prefix, &settings).await;
+        written.map_err(|f| match f.code {
+            // The worker's engine refused what it read.
+            "sql_failed" => {
+                tracing::warn!(org = org_id, args = %f.args, "parquet upload not read");
+                bad("unreadable", None)
+            }
+            code => storage(format!("{code} {}", f.args)),
+        })
+    };
+    let read = super::Read {
+        by,
+        ..Default::default()
+    };
+    let done =
+        super::write_files(db, store, org_id, dataset_id, kind, &schema, read, convert).await;
+    match done {
+        Ok(t) => t.map(|t| t.id).ok_or(DatasetError::NotFound),
+        // A type no Table column holds.
+        Err(DatasetError::Invalid { field, .. }) => Err(bad(
+            "column",
+            Some(field.trim_start_matches("columns.").to_string()),
+        )),
+        Err(e) => Err(e),
     }
 }
 

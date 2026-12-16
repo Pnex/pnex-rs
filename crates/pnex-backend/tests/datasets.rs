@@ -1479,3 +1479,127 @@ async fn a_compaction_keeps_the_rows_in_fewer_sorted_files() {
     })
     .await;
 }
+
+/// A Parquet file sent in parts keeps its types; the pipeline worker reads its rows.
+#[tokio::test]
+#[serial]
+async fn a_parquet_file_sent_in_parts_keeps_its_types() {
+    use arrow_array::{Float64Array, RecordBatch, StringArray, TimestampMicrosecondArray};
+    use arrow_schema::{DataType, Field, Schema, TimeUnit};
+    let parquet = |price: &str, from: i64| {
+        let schema = std::sync::Arc::new(Schema::new(vec![
+            Field::new(
+                "at",
+                DataType::Timestamp(TimeUnit::Microsecond, Some("UTC".into())),
+                true,
+            ),
+            Field::new("symbol", DataType::Utf8, true),
+            Field::new(price, DataType::Float64, true),
+        ]));
+        let at =
+            TimestampMicrosecondArray::from_iter_values((from..from + 1000).map(|n| n * 1_000_000));
+        let batch = RecordBatch::try_new(
+            schema.clone(),
+            vec![
+                std::sync::Arc::new(at.with_timezone("UTC")),
+                std::sync::Arc::new(StringArray::from(vec!["eurusd"; 1000])),
+                std::sync::Arc::new(Float64Array::from_iter_values(
+                    (0..1000).map(|n| n as f64 / 4.0),
+                )),
+            ],
+        )
+        .unwrap();
+        let mut out = Vec::new();
+        let mut w = parquet::arrow::ArrowWriter::try_new(&mut out, schema, None).unwrap();
+        w.write(&batch).unwrap();
+        w.close().unwrap();
+        out
+    };
+    with_app(|server, env, ctx| async move {
+        let _worker = common::spawn_pipeline_worker();
+        let store = datasets::store_of(&ctx.config).unwrap();
+        let org = personal_org(&server, &env.alice).await;
+        let (_, d) = create(&server, &env.alice, org, "ticks").await;
+        let path = format!("/api/v1/datasets/{}", d["id"].as_str().unwrap());
+        let upload = async |kind: &str, file: &[u8]| {
+            let uploads = format!("{path}/uploads");
+            let (s, u) = send(
+                &server,
+                "POST",
+                &uploads,
+                &env.alice,
+                org,
+                json!({ "kind": kind }),
+            )
+            .await;
+            assert_eq!(s, 201, "{u}");
+            let upload = format!("{uploads}/{}", u["id"].as_str().unwrap());
+            let (a, b) = file.split_at(file.len() / 2);
+            for (n, part) in [(1, a), (2, b)] {
+                let to = format!("{upload}/parts/{n}");
+                let (s, u) = put_part(&server, &env.alice, org, &to, part.to_vec()).await;
+                assert_eq!(s, 200, "{u}");
+            }
+            let complete = format!("{upload}/complete");
+            let (s, u) = send(
+                &server,
+                "POST",
+                &complete,
+                &env.alice,
+                org,
+                json!({ "parts": 2 }),
+            )
+            .await;
+            assert_eq!(s, 202, "{u}");
+            upload_end(&server, &env.alice, org, &upload).await
+        };
+        let end = upload("snapshot", &parquet("bid", 0)).await;
+        assert_eq!(end["state"], "done", "{end}");
+        let end = upload("append", &parquet("bid", 1000)).await;
+        assert_eq!(end["state"], "done", "{end}");
+        let (_, d) = get(&server, &path, &env.alice, org).await;
+        assert_eq!(d["rows"], 2000, "{d}");
+        let types: Vec<_> = d["columns"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|c| &c["data_type"])
+            .collect();
+        assert_eq!(types, ["timestamp", "text", "float64"], "{d}");
+        let by = sql(
+            &ctx.db,
+            "SELECT created_by FROM dataset_transactions WHERE state = 'committed'",
+        )
+        .await;
+        assert!(by.iter().all(|r| r
+            .try_get::<Option<i64>>("", "created_by")
+            .unwrap()
+            .is_some()));
+
+        // Other columns, then a file cut short: the table keeps its version.
+        let end = upload("append", &parquet("ask", 2000)).await;
+        assert_eq!(end["code"], "dataset-schema-mismatch", "{end}");
+        let whole = parquet("bid", 2000);
+        let end = upload("append", &whole[..whole.len() - 100]).await;
+        assert_eq!(end["code"], "dataset-parquet-invalid", "{end}");
+        // Rows damaged, the footer whole: the worker says so.
+        let mut damaged = whole;
+        damaged[8..4000].fill(0xff);
+        let end = upload("append", &damaged).await;
+        assert_eq!(end["code"], "dataset-parquet-invalid", "{end}");
+        let (_, d) = get(&server, &path, &env.alice, org).await;
+        assert_eq!(d["rows"], 2000, "{d}");
+        let files = store
+            .list_prefix(&format!(
+                "org_{org}/datasets/{}/",
+                d["id"].as_str().unwrap()
+            ))
+            .await
+            .unwrap();
+        assert!(
+            files.iter().all(|f| !f.0.contains("/uploads/")),
+            "{files:?}"
+        );
+    })
+    .await;
+}

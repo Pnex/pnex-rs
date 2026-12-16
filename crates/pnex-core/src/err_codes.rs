@@ -1033,6 +1033,8 @@ pub const DATASET_TRANSACTION_OPEN: &str = "dataset-transaction-open";
 pub const DATASET_TRANSACTION_ABORTED: &str = "dataset-transaction-aborted";
 /// The file is not a CSV the server can read (args `reason`, `line`...).
 pub const DATASET_CSV_INVALID: &str = "dataset-csv-invalid";
+/// The file sent is not a Parquet file a Table can hold (args `reason`, `column`).
+pub const DATASET_PARQUET_INVALID: &str = "dataset-parquet-invalid";
 /// An append whose columns are not those of the dataset (args `columns`).
 pub const DATASET_SCHEMA_MISMATCH: &str = "dataset-schema-mismatch";
 /// The org's dataset storage is full (args `max`).
@@ -1648,6 +1650,7 @@ pub const ALL: &[&str] = &[
     DATASET_TRANSACTION_OPEN,
     DATASET_TRANSACTION_ABORTED,
     DATASET_CSV_INVALID,
+    DATASET_PARQUET_INVALID,
     DATASET_SCHEMA_MISMATCH,
     DATASET_QUOTA,
     DATASET_SOURCE_TOO_LARGE,

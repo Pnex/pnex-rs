@@ -69,6 +69,11 @@ pub enum DatasetError {
     /// The load lost its heartbeat before it could commit.
     TransactionAborted,
     Csv(CsvError),
+    /// A Parquet file no Table can hold, and the column at fault.
+    Parquet {
+        reason: &'static str,
+        column: Option<String>,
+    },
     /// An append whose columns are not those of the dataset.
     SchemaMismatch {
         columns: Vec<String>,
@@ -113,6 +118,7 @@ impl DatasetError {
     pub fn code(&self) -> &'static str {
         match self {
             Self::Csv(_) => err_codes::DATASET_CSV_INVALID,
+            Self::Parquet { .. } => err_codes::DATASET_PARQUET_INVALID,
             Self::SchemaMismatch { .. } => err_codes::DATASET_SCHEMA_MISMATCH,
             Self::QuotaExceeded => err_codes::DATASET_QUOTA,
             Self::SourceTooLarge => err_codes::DATASET_SOURCE_TOO_LARGE,
@@ -145,6 +151,7 @@ impl DatasetError {
             }) => {
                 json!({ "reason": "field_count", "line": line, "expected": expected, "got": got })
             }
+            Self::Parquet { reason, column } => json!({ "reason": reason, "column": column }),
             Self::SchemaMismatch { columns } => json!({ "columns": columns }),
             Self::SourceTooLarge => json!({ "max": SOURCE_MAX_BYTES }),
             _ => return None,
@@ -889,6 +896,8 @@ pub struct Read<'a> {
     pub pack_version: Option<&'a str>,
     /// The run that writes (D1229).
     pub run: Option<Uuid>,
+    /// The member who sent the file, when no pipeline writes.
+    pub by: Option<i64>,
 }
 
 /// Makes the transaction visible: the next version of the Iceberg table, then its
@@ -1365,7 +1374,7 @@ async fn open(
             .await?
             .and_then(|r| r.try_get::<String>("", "source_ref").ok())
             .and_then(|s| pnex_core::provenance::user_of(&s)),
-        None => None,
+        None => read.by,
     };
     let transaction_id = begin(db, org_id, id, kind, by).await?;
     Ok(Opened {

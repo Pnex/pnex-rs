@@ -1294,7 +1294,7 @@ D317 retiré, D318 gardé, D319–D321 repris par les étapes du moteur, D322 ab
 Pipeline, Étape, Exécution, Connecteur et Table sont dans `design-system.md` §7 (« Traitement » retiré avec D934). Origine, Correspondance, Aperçu et Rejeu n'y sont pas.
 
 ### D569 — Table versionnée par transactions
-Parquet sur S3, `datasets` et `dataset_transactions` dans PostgreSQL. Pas d'`update`. La liste des fichiers vient des métadonnées Iceberg (D1311, D1312).
+Parquet sur S3, `datasets` et `dataset_transactions` dans PostgreSQL. Pas d'`update`. La liste des fichiers vient des métadonnées Iceberg (D1311, D1312). Un fichier envoyé par parties est un CSV ou un Parquet, reconnu à ses premiers octets. Un Parquet garde ses types : le serveur lit seulement son pied de fichier (16 Mio au plus), et le worker de pipelines écrit ses lignes dans la Table.
 
 ### D570 — Une ligne n'est pas forcément un objet
 Une entité utile monte dans l'ontologie, le reste demeure dans une table lue en SQL.

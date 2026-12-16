@@ -742,6 +742,7 @@ impl DatasetSink<'_> {
             key: self.own.is_none().then_some(self.pipeline),
             pack_version: self.pack_version,
             run: self.run,
+            by: None,
         };
         // What the worker wrote stays with it; what this process holds is small.
         let written = if files.iter().any(|f| f.key().is_some()) {

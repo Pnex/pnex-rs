@@ -4947,6 +4947,7 @@ err-dataset-name-taken = A table of the organisation already has this name.
 err-dataset-transaction-open = A load of this table is already running.
 err-dataset-transaction-aborted = The load stopped before it was committed: run it again.
 err-dataset-csv-invalid = This file is not a readable CSV.
+err-dataset-parquet-invalid = A Table cannot hold this Parquet file.
 err-dataset-schema-mismatch = The columns of the file are not those of the table.
 err-dataset-quota = The organisation's table storage is full.
 err-dataset-source-too-large = This file is over the size a load accepts.
