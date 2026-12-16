@@ -142,20 +142,21 @@ async fn exec_js(
     let script = build_runner(wrapper);
     let msg_text = serde_json::to_string(msg)?;
 
-    let result = rquickjs::async_with!(ctx => |ctx| {
-        use rquickjs::context::EvalOptions;
-        use rquickjs::Function;
-        let mut opts = EvalOptions::default();
-        opts.promise = true;
-        opts.strict = false;
-        ctx.eval_with_options::<(), _>(script.as_bytes(), opts)?;
-        let run: Function = ctx.globals().get("__pnex_run")?;
-        let promised: rquickjs::Promise = run.call((msg_text,))?;
-        let res: Option<String> = promised.into_future().await?;
-        Ok::<Option<String>, rquickjs::Error>(res)
-    })
-    .await
-    .map_err(|e| anyhow::anyhow!("JS execution: {e}"))?;
+    let result = ctx
+        .async_with(async |ctx| {
+            use rquickjs::context::EvalOptions;
+            use rquickjs::Function;
+            let mut opts = EvalOptions::default();
+            opts.promise = true;
+            opts.strict = false;
+            ctx.eval_with_options::<(), _>(script.as_bytes(), opts)?;
+            let run: Function = ctx.globals().get("__pnex_run")?;
+            let promised: rquickjs::Promise = run.call((msg_text,))?;
+            let res: Option<String> = promised.into_future().await?;
+            Ok::<Option<String>, rquickjs::Error>(res)
+        })
+        .await
+        .map_err(|e| anyhow::anyhow!("JS execution: {e}"))?;
 
     let parsed: serde_json::Value = match result {
         None => serde_json::json!({"outputs": null, "logs": []}),

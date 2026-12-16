@@ -24,3 +24,9 @@ debug = false
 # serde_json/preserve_order through vendor/pnex-flow (2026-12-11).
 [env]
 RUST_MIN_STACK = "8388608"
+# GCC inlines the QuickJS functions again in position-independent code: without
+# it a long JS loop takes about 45 % more time. cargo does not read the config
+# of vendor/pnex-flow, so the flag is repeated here. It applies to every C
+# dependency of these targets; a CFLAGS_<target> already set in the environment wins.
+CFLAGS_x86_64_unknown_linux_gnu = "-fno-semantic-interposition"
+CFLAGS_aarch64_unknown_linux_gnu = "-fno-semantic-interposition"

@@ -200,7 +200,7 @@ checksum = "dbb4e440d04be07da1f1bf44fb4495ebd58669372fe0cffa6e48595ac5bd88a3"
 dependencies = [
  "android_log-sys",
  "env_filter 0.1.4",
- "log 0.4.35",
+ "log",
 ]
 
 [[package]]
@@ -304,7 +304,7 @@ dependencies = [
  "bon",
  "crc32fast",
  "digest 0.10.7",
- "log 0.4.35",
+ "log",
  "miniz_oxide 0.8.9",
  "num-bigint 0.4.8",
  "quad-rand",
@@ -1025,7 +1025,7 @@ dependencies = [
  "chrono",
  "futures-util",
  "imap-proto",
- "log 0.4.35",
+ "log",
  "nom 8.0.0",
  "pin-project",
  "pin-utils",
@@ -1518,7 +1518,7 @@ dependencies = [
  "cexpr",
  "clang-sys",
  "itertools 0.13.0",
- "log 0.4.35",
+ "log",
  "prettyplease 0.2.37",
  "proc-macro2",
  "quote",
@@ -1898,7 +1898,7 @@ dependencies = [
  "codepage",
  "encoding_rs",
  "fast-float2",
- "log 0.4.35",
+ "log",
  "quick-xml 0.42.0",
  "serde",
  "zip",
@@ -2443,6 +2443,15 @@ dependencies = [
 
 [[package]]
 name = "convert_case"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "affbf0190ed2caf063e3def54ff444b449371d55c58e513a95ab98eca50adb49"
+dependencies = [
+ "unicode-segmentation",
+]
+
+[[package]]
+name = "convert_case"
 version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1af709f1f33454bf52eadfc8c78b3b9ef9cb26fb54d16dc9cd9a7299f899fd1b"
@@ -2470,7 +2479,7 @@ dependencies = [
  "cookie",
  "document-features",
  "idna",
- "log 0.4.35",
+ "log",
  "publicsuffix",
  "serde",
  "serde_derive",
@@ -3111,7 +3120,7 @@ dependencies = [
  "futures",
  "indexmap 2.14.2",
  "itertools 0.15.0",
- "log 0.4.35",
+ "log",
  "object_store",
  "parking_lot 0.12.5",
  "parquet 59.3.3",
@@ -3141,7 +3150,7 @@ dependencies = [
  "datafusion-session",
  "futures",
  "itertools 0.15.0",
- "log 0.4.35",
+ "log",
  "object_store",
  "parking_lot 0.12.5",
  "tokio",
@@ -3166,7 +3175,7 @@ dependencies = [
  "datafusion-physical-plan",
  "futures",
  "itertools 0.15.0",
- "log 0.4.35",
+ "log",
  "object_store",
  "percent-encoding",
 ]
@@ -3187,7 +3196,7 @@ dependencies = [
  "indexmap 2.14.2",
  "itertools 0.15.0",
  "libc",
- "log 0.4.35",
+ "log",
  "num-traits",
  "object_store",
  "parquet 59.3.3",
@@ -3205,7 +3214,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2cbc1e45b0574bd727146ba04ee99de2d4b4e8fab19a89895f34c347639393e9"
 dependencies = [
  "futures",
- "log 0.4.35",
+ "log",
  "tokio",
 ]
 
@@ -3231,7 +3240,7 @@ dependencies = [
  "futures",
  "glob",
  "itertools 0.15.0",
- "log 0.4.35",
+ "log",
  "object_store",
  "parking_lot 0.12.5",
  "rand 0.9.5",
@@ -3334,7 +3343,7 @@ dependencies = [
  "datafusion-session",
  "futures",
  "itertools 0.15.0",
- "log 0.4.35",
+ "log",
  "object_store",
  "parking_lot 0.12.5",
  "parquet 59.3.3",
@@ -3362,7 +3371,7 @@ dependencies = [
  "datafusion-expr",
  "datafusion-physical-expr-common",
  "futures",
- "log 0.4.35",
+ "log",
  "object_store",
  "parking_lot 0.12.5",
  "pin-project-lite",
@@ -3431,7 +3440,7 @@ dependencies = [
  "datafusion-physical-expr-common",
  "hex",
  "itertools 0.15.0",
- "log 0.4.35",
+ "log",
  "md-5 0.11.0",
  "memchr",
  "num-traits",
@@ -3458,7 +3467,7 @@ dependencies = [
  "datafusion-physical-expr-common",
  "half",
  "hashbrown 0.17.2",
- "log 0.4.35",
+ "log",
  "num-traits",
 ]
 
@@ -3495,7 +3504,7 @@ dependencies = [
  "hashbrown 0.17.2",
  "itertools 0.15.0",
  "itoa",
- "log 0.4.35",
+ "log",
  "memchr",
 ]
 
@@ -3529,7 +3538,7 @@ dependencies = [
  "datafusion-macros",
  "datafusion-physical-expr",
  "datafusion-physical-expr-common",
- "log 0.4.35",
+ "log",
 ]
 
 [[package]]
@@ -3567,7 +3576,7 @@ dependencies = [
  "datafusion-physical-expr",
  "indexmap 2.14.2",
  "itertools 0.15.0",
- "log 0.4.35",
+ "log",
  "recursive",
  "regex",
  "regex-syntax 0.8.12",
@@ -3675,7 +3684,7 @@ dependencies = [
  "hashbrown 0.17.2",
  "indexmap 2.14.2",
  "itertools 0.15.0",
- "log 0.4.35",
+ "log",
  "num-traits",
  "parking_lot 0.12.5",
  "pin-project-lite",
@@ -3697,7 +3706,7 @@ dependencies = [
  "datafusion-physical-expr",
  "datafusion-physical-expr-common",
  "datafusion-physical-plan",
- "log 0.4.35",
+ "log",
 ]
 
 [[package]]
@@ -3728,7 +3737,7 @@ dependencies = [
  "datafusion-expr",
  "datafusion-functions-nested",
  "indexmap 2.14.2",
- "log 0.4.35",
+ "log",
  "recursive",
  "regex",
  "sqlparser",
@@ -4945,7 +4954,7 @@ version = "0.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1bf3c259d255ca70051b30e2e95b5446cdb8949ac4cd22c0d7fd634d89f568e2"
 dependencies = [
- "log 0.4.35",
+ "log",
  "regex",
 ]
 
@@ -4955,7 +4964,7 @@ version = "2.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "288efae2d67fb0418d01f837feb55c7a9cdc4c5db38d3dee91324a1c7ec6fd31"
 dependencies = [
- "log 0.4.35",
+ "log",
  "regex",
 ]
 
@@ -4966,7 +4975,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "82bdfc6e01c305a3ea46ed815b06ac0b379d7c5eac588fa4464048d731c4dcdf"
 dependencies = [
  "env_filter 2.1.0",
- "log 0.4.35",
+ "log",
 ]
 
 [[package]]
@@ -5857,7 +5866,7 @@ checksum = "71217a07f20b48b4938c14203b77b610f8a7fa6762c3f75394a10c5f31e5aee0"
 dependencies = [
  "aho-corasick",
  "bstr",
- "log 0.4.35",
+ "log",
  "regex-automata",
  "regex-syntax 0.8.12",
 ]
@@ -6019,7 +6028,7 @@ checksum = "131aec76030da5ef1abb6cc2690e6a003d99ab1a4a75abb1c30974c76d900e79"
 dependencies = [
  "bitstream-io",
  "hex-slice",
- "log 0.4.35",
+ "log",
  "memchr",
  "rfc6381-codec",
 ]
@@ -6324,7 +6333,7 @@ version = "0.36.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6452c4751a24e1b99c3260d505eaeee76a050573e61f30ac2c924ddc7236f01e"
 dependencies = [
- "log 0.4.35",
+ "log",
  "markup5ever 0.36.1",
 ]
 
@@ -6334,7 +6343,7 @@ version = "0.40.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "456a1a377e608e555d22ddab27ac0114bc7a7b4199078108e34c2aeae6c9b130"
 dependencies = [
- "log 0.4.35",
+ "log",
  "markup5ever 0.40.0",
  "memchr",
 ]
@@ -6495,7 +6504,7 @@ dependencies = [
  "core-foundation-sys",
  "iana-time-zone-haiku",
  "js-sys",
- "log 0.4.35",
+ "log",
  "wasm-bindgen",
  "windows-core",
 ]
@@ -6957,7 +6966,7 @@ dependencies = [
  "jiff-static 0.2.46",
  "jiff-tzdb-platform 0.1.3",
  "js-sys",
- "log 0.4.35",
+ "log",
  "portable-atomic",
  "portable-atomic-util",
  "serde_core",
@@ -6974,7 +6983,7 @@ dependencies = [
  "jiff-core 1.1.0",
  "jiff-static 1.1.0",
  "jiff-tzdb-platform 1.0.0",
- "log 0.4.35",
+ "log",
  "portable-atomic",
  "portable-atomic-util",
  "serde_core",
@@ -6987,7 +6996,7 @@ version = "0.1.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e599b80292e597019b8b3e392de3f4bea2959ddfb8c7dff60e035e9e311a2c1b"
 dependencies = [
- "log 0.4.35",
+ "log",
 ]
 
 [[package]]
@@ -6996,7 +7005,7 @@ version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0df46fc314b4f458aee614afcd8676ed6cb3637413aa359d47d2646cbc038b79"
 dependencies = [
- "log 0.4.35",
+ "log",
 ]
 
 [[package]]
@@ -7063,7 +7072,7 @@ dependencies = [
  "cfg-if",
  "combine",
  "jni-sys 0.3.1",
- "log 0.4.35",
+ "log",
  "thiserror 1.0.69",
  "walkdir",
  "windows-sys 0.45.0",
@@ -7079,7 +7088,7 @@ dependencies = [
  "combine",
  "jni-macros",
  "jni-sys 0.4.1",
- "log 0.4.35",
+ "log",
  "simd_cesu8",
  "thiserror 2.0.21",
  "walkdir",
@@ -7371,7 +7380,7 @@ dependencies = [
  "gtk",
  "gtk-sys",
  "libappindicator-sys",
- "log 0.4.35",
+ "log",
 ]
 
 [[package]]
@@ -7644,15 +7653,6 @@ dependencies = [
 
 [[package]]
 name = "log"
-version = "0.3.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e19e8d5c34a3e0e2223db8e060f9e8264aeeb5c5fc64a4ee9965c062211c024b"
-dependencies = [
- "log 0.4.35",
-]
-
-[[package]]
-name = "log"
 version = "0.4.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
@@ -7713,7 +7713,7 @@ dependencies = [
  "getrandom 0.4.3",
  "indexmap 2.14.2",
  "itoa",
- "log 0.4.35",
+ "log",
  "md-5 0.11.0",
  "nom 8.0.0",
  "rangemap",
@@ -7952,7 +7952,7 @@ version = "0.36.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6c3294c4d74d0742910f8c7b466f44dda9eb2d5742c1e430138df290a1e8451c"
 dependencies = [
- "log 0.4.35",
+ "log",
  "tendril 0.4.3",
  "web_atoms 0.2.6",
 ]
@@ -7963,7 +7963,7 @@ version = "0.40.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0ab3dc68ac4a0f5719e560136778c1ee716e296030d75dbd4484e37e39e3a842"
 dependencies = [
- "log 0.4.35",
+ "log",
  "tendril 0.5.1",
  "web_atoms 0.3.0",
 ]
@@ -8114,7 +8114,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "20521a903f02b0a573cd6840e9d0a5a0cc043d361fe924092cd70f8556cc9c4a"
 dependencies = [
  "libc",
- "log 0.4.35",
+ "log",
  "wasi",
  "windows-sys 0.61.2",
 ]
@@ -8236,16 +8236,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9252111cf132ba0929b6f8e030cac2a24b507f3a4d6db6fb2896f27b354c714b"
 
 [[package]]
-name = "mustache"
-version = "0.9.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "51956ef1c5d20a1384524d91e616fb44dfc7d8f249bf696d49c97dd3289ecab5"
-dependencies = [
- "log 0.3.9",
- "serde",
-]
-
-[[package]]
 name = "nalgebra"
 version = "0.35.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8283,7 +8273,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "465500e14ea162429d264d44189adc38b199b62b1c21eea9f69e4b73cb03bbf2"
 dependencies = [
  "libc",
- "log 0.4.35",
+ "log",
  "openssl",
  "openssl-probe",
  "openssl-sys",
@@ -8316,7 +8306,7 @@ checksum = "c3f42e7bbe13d351b6bead8286a43aac9534b82bd3cc43e47037f012ebfd62d4"
 dependencies = [
  "bitflags 2.13.2",
  "jni-sys 0.3.1",
- "log 0.4.35",
+ "log",
  "ndk-sys",
  "num_enum",
  "raw-window-handle 0.6.2",
@@ -8435,7 +8425,7 @@ dependencies = [
  "inotify",
  "kqueue",
  "libc",
- "log 0.4.35",
+ "log",
  "mio",
  "notify-types",
  "objc2-core-foundation",
@@ -8993,7 +8983,7 @@ dependencies = [
  "futures",
  "http",
  "jiff 0.2.46",
- "log 0.4.35",
+ "log",
  "md-5 0.11.0",
  "percent-encoding",
  "quick-xml 0.41.0",
@@ -9027,7 +9017,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e94db301964a25366090484d61e6da16d5979cc8faf02c3e12210dc74fafed38"
 dependencies = [
  "backon",
- "log 0.4.35",
+ "log",
  "opendal-core",
 ]
 
@@ -9041,7 +9031,7 @@ dependencies = [
  "bytes",
  "crc-fast",
  "http",
- "log 0.4.35",
+ "log",
  "md-5 0.11.0",
  "opendal-core",
  "quick-xml 0.41.0",
@@ -10022,7 +10012,7 @@ dependencies = [
 
 [[package]]
 name = "pnex-flow-core"
-version = "5.0.10-beta.1"
+version = "5.0.10-beta.3"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -10041,15 +10031,13 @@ dependencies = [
  "inventory",
  "itertools 0.14.0",
  "libc",
- "log 0.4.35",
+ "log",
  "md-5 0.10.6",
- "mustache",
  "nom 8.0.0",
  "pnex-flow-macro",
  "rand 0.9.5",
  "regex",
  "rquickjs",
- "rquickjs-extra",
  "semver",
  "serde",
  "serde_json",
@@ -10066,7 +10054,7 @@ dependencies = [
 
 [[package]]
 name = "pnex-flow-macro"
-version = "5.0.10-beta.1"
+version = "5.0.10-beta.3"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -10082,7 +10070,7 @@ dependencies = [
  "config",
  "hex",
  "libc",
- "log 0.4.35",
+ "log",
  "pnex-core",
  "pnex-flow-core",
  "pnex-node-camera",
@@ -10125,7 +10113,7 @@ dependencies = [
  "gloo-timers",
  "jni 0.22.4",
  "js-sys",
- "log 0.4.35",
+ "log",
  "ndk-context",
  "ndk-sys",
  "pnex-api-contract",
@@ -10215,7 +10203,7 @@ dependencies = [
  "config",
  "futures-util",
  "inventory",
- "log 0.4.35",
+ "log",
  "pnex-core",
  "pnex-flow-core",
  "pnex-flow-macro",
@@ -10234,7 +10222,7 @@ dependencies = [
  "async-trait",
  "config",
  "inventory",
- "log 0.4.35",
+ "log",
  "pnex-core",
  "pnex-flow-core",
  "pnex-flow-macro",
@@ -10251,7 +10239,7 @@ dependencies = [
  "async-trait",
  "config",
  "inventory",
- "log 0.4.35",
+ "log",
  "pnex-coolprop",
  "pnex-core",
  "pnex-flow-core",
@@ -10273,7 +10261,7 @@ dependencies = [
  "chrono",
  "config",
  "inventory",
- "log 0.4.35",
+ "log",
  "pnex-core",
  "pnex-flow-core",
  "pnex-flow-macro",
@@ -10295,7 +10283,7 @@ dependencies = [
  "async-trait",
  "config",
  "inventory",
- "log 0.4.35",
+ "log",
  "pnex-flow-core",
  "pnex-flow-macro",
  "serde",
@@ -10311,7 +10299,7 @@ dependencies = [
  "async-trait",
  "config",
  "inventory",
- "log 0.4.35",
+ "log",
  "pnex-core",
  "pnex-flow-core",
  "pnex-flow-macro",
@@ -10330,7 +10318,7 @@ dependencies = [
  "chrono",
  "config",
  "inventory",
- "log 0.4.35",
+ "log",
  "pnex-core",
  "pnex-flow-core",
  "pnex-flow-macro",
@@ -10350,7 +10338,7 @@ dependencies = [
  "chrono",
  "config",
  "inventory",
- "log 0.4.35",
+ "log",
  "pnex-core",
  "pnex-flow-core",
  "pnex-flow-macro",
@@ -10370,7 +10358,7 @@ dependencies = [
  "augurs",
  "config",
  "inventory",
- "log 0.4.35",
+ "log",
  "pnex-core",
  "pnex-flow-core",
  "pnex-flow-macro",
@@ -10390,7 +10378,7 @@ dependencies = [
  "async-trait",
  "config",
  "inventory",
- "log 0.4.35",
+ "log",
  "pnex-core",
  "pnex-flow-core",
  "pnex-flow-macro",
@@ -10412,7 +10400,7 @@ dependencies = [
  "config",
  "futures-util",
  "inventory",
- "log 0.4.35",
+ "log",
  "pnex-core",
  "pnex-flow-core",
  "pnex-flow-macro",
@@ -10432,7 +10420,7 @@ dependencies = [
  "async-trait",
  "config",
  "inventory",
- "log 0.4.35",
+ "log",
  "pnex-core",
  "pnex-flow-core",
  "pnex-flow-macro",
@@ -10450,7 +10438,7 @@ dependencies = [
  "chrono",
  "config",
  "inventory",
- "log 0.4.35",
+ "log",
  "pnex-core",
  "pnex-flow-core",
  "pnex-flow-macro",
@@ -10473,7 +10461,7 @@ dependencies = [
  "chrono",
  "config",
  "inventory",
- "log 0.4.35",
+ "log",
  "pnex-core",
  "pnex-flow-core",
  "pnex-flow-macro",
@@ -11076,7 +11064,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "95c589f335db0f6aaa168a7cd27b1fc6920f5e1470c804f814d9cd6e62a0f70b"
 dependencies = [
  "env_logger",
- "log 0.4.35",
+ "log",
  "rand 0.10.4",
 ]
 
@@ -11561,7 +11549,7 @@ dependencies = [
  "futures-timer",
  "hex",
  "http",
- "log 0.4.35",
+ "log",
  "percent-encoding",
  "quick-xml 0.42.0",
  "reqsign-core",
@@ -11580,7 +11568,7 @@ checksum = "acf0c8db7ea8b38ef70375e273b4992227f8c2e57ee8f0df2201b41ccbf1d7c1"
 dependencies = [
  "bytes",
  "http",
- "log 0.4.35",
+ "log",
  "quick-xml 0.42.0",
  "reqsign-aws-core",
  "reqsign-core",
@@ -11601,7 +11589,7 @@ dependencies = [
  "hmac",
  "http",
  "jiff 1.1.0",
- "log 0.4.35",
+ "log",
  "percent-encoding",
  "sha1 0.11.0",
  "sha2 0.11.3",
@@ -11638,7 +11626,7 @@ dependencies = [
  "hyper-rustls",
  "hyper-util",
  "js-sys",
- "log 0.4.35",
+ "log",
  "percent-encoding",
  "pin-project-lite",
  "quinn",
@@ -11682,7 +11670,7 @@ dependencies = [
  "hyper-rustls",
  "hyper-util",
  "js-sys",
- "log 0.4.35",
+ "log",
  "mime_guess",
  "percent-encoding",
  "pin-project-lite",
@@ -11736,7 +11724,7 @@ dependencies = [
  "hex",
  "http-auth",
  "jiff 0.2.46",
- "log 0.4.35",
+ "log",
  "memchr",
  "pin-project",
  "pretty-hex",
@@ -11778,7 +11766,7 @@ dependencies = [
  "dispatch2",
  "js-sys",
  "libc",
- "log 0.4.35",
+ "log",
  "objc2",
  "objc2-app-kit",
  "objc2-core-foundation",
@@ -11838,9 +11826,9 @@ checksum = "082f11ffa03bbef6c2c6ea6bea1acafaade2fd9050ae0234ab44a2153742b058"
 
 [[package]]
 name = "rquickjs"
-version = "0.11.0"
+version = "0.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c50dc6d6c587c339edb4769cf705867497a2baf0eca8b4645fa6ecd22f02c77a"
+checksum = "4e04e4eedfb060b503b5f0a2644abb890b0b3620d3fb674f9455f230014964e4"
 dependencies = [
  "either",
  "rquickjs-core",
@@ -11849,56 +11837,25 @@ dependencies = [
 
 [[package]]
 name = "rquickjs-core"
-version = "0.11.0"
+version = "0.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b8bf7840285c321c3ab20e752a9afb95548c75cd7f4632a0627cea3507e310c1"
+checksum = "16e4f499ac5b943d97ee6dbc44f23c2c10426f420f7d2f1793d6318911b6608c"
 dependencies = [
  "async-lock",
  "chrono",
  "either",
- "hashbrown 0.16.1",
+ "hashbrown 0.17.2",
  "relative-path",
  "rquickjs-sys",
 ]
 
 [[package]]
-name = "rquickjs-extra"
-version = "0.2.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "df58ac0d6ec3b0ce06d58f756ddbdac0a006db4ecb1801c80248be2dd1bcc0d7"
-dependencies = [
- "rquickjs-extra-console",
- "rquickjs-extra-timers",
-]
-
-[[package]]
-name = "rquickjs-extra-console"
-version = "0.2.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bf3db7865177c3e3454099155514248d21f21a24a9f5dacdf3e5baf1e5d619d5"
-dependencies = [
- "log 0.4.35",
- "rquickjs",
-]
-
-[[package]]
-name = "rquickjs-extra-timers"
-version = "0.2.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "345b35e379c7816bab3c1a6ad34ef4dc56852a2836d6f7ffa1c1bea867f8286f"
-dependencies = [
- "log 0.4.35",
- "rquickjs",
- "tokio",
-]
-
-[[package]]
 name = "rquickjs-macro"
-version = "0.11.0"
+version = "0.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7106215ff41a5677b104906a13e1a440b880f4b6362b5dc4f3978c267fad2b80"
+checksum = "3cbcc8219b70ee2faa08d5339f47f15741cba2ce0cb9640e8495f2ab51293f50"
 dependencies = [
- "convert_case 0.10.0",
+ "convert_case 0.11.0",
  "fnv",
  "ident_case",
  "indexmap 2.14.2",
@@ -11911,9 +11868,9 @@ dependencies = [
 
 [[package]]
 name = "rquickjs-sys"
-version = "0.11.0"
+version = "0.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "27344601ef27460e82d6a4e1ecb9e7e99f518122095f3c51296da8e9be2b9d83"
+checksum = "a13ac243b86a74120814ef7e9e30ad5a2c1199b7b9963b1cf7c84e4cdc1cad99"
 dependencies = [
  "cc",
 ]
@@ -12079,7 +12036,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "86c8de8f13bac4bb046743409c751e2343621c0293a805c143ede57c5c95c3f8"
 dependencies = [
  "aws-lc-rs",
- "log 0.4.35",
+ "log",
  "once_cell",
  "ring",
  "rustls-pki-types",
@@ -12119,7 +12076,7 @@ dependencies = [
  "core-foundation",
  "core-foundation-sys",
  "jni 0.22.4",
- "log 0.4.35",
+ "log",
  "once_cell",
  "rustls",
  "rustls-native-certs",
@@ -12167,7 +12124,7 @@ dependencies = [
  "fd-lock",
  "home",
  "libc",
- "log 0.4.35",
+ "log",
  "memchr",
  "nix 0.28.0",
  "radix_trie",
@@ -12364,7 +12321,7 @@ dependencies = [
  "derive_more 2.1.1",
  "futures-util",
  "itertools 0.14.0",
- "log 0.4.35",
+ "log",
  "mac_address",
  "ouroboros",
  "pgvector",
@@ -12560,7 +12517,7 @@ dependencies = [
  "bitflags 2.13.2",
  "cssparser 0.36.0",
  "derive_more 2.1.1",
- "log 0.4.35",
+ "log",
  "new_debug_unreachable",
  "phf 0.13.1",
  "phf_codegen 0.13.1",
@@ -12579,7 +12536,7 @@ dependencies = [
  "bitflags 2.13.2",
  "cssparser 0.38.0",
  "derive_more 2.1.1",
- "log 0.4.35",
+ "log",
  "new_debug_unreachable",
  "precomputed-hash",
  "rustc-hash 2.1.4",
@@ -12864,7 +12821,7 @@ checksum = "a6df5ed973ad8d834e09f824f9e9f449af6b9a3745f78dec7cc752770bd3bf11"
 dependencies = [
  "futures-executor",
  "futures-util",
- "log 0.4.35",
+ "log",
  "once_cell",
  "parking_lot 0.12.5",
  "serial_test_derive",
@@ -13339,7 +13296,7 @@ version = "0.62.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "13c6d1b651dc4edf07eead2a0c6c78016ce971bc2c10da5266861b13f25e7cec"
 dependencies = [
- "log 0.4.35",
+ "log",
  "recursive",
  "sqlparser_derive",
 ]
@@ -13389,7 +13346,7 @@ dependencies = [
  "hashbrown 0.16.1",
  "hashlink 0.11.1",
  "indexmap 2.14.2",
- "log 0.4.35",
+ "log",
  "memchr",
  "percent-encoding",
  "rust_decimal",
@@ -13463,7 +13420,7 @@ dependencies = [
  "futures-core",
  "futures-util",
  "generic-array",
- "log 0.4.35",
+ "log",
  "percent-encoding",
  "rust_decimal",
  "serde",
@@ -13497,7 +13454,7 @@ dependencies = [
  "hkdf",
  "hmac",
  "itoa",
- "log 0.4.35",
+ "log",
  "md-5 0.11.0",
  "memchr",
  "rand 0.10.4",
@@ -13531,7 +13488,7 @@ dependencies = [
  "futures-intrusive",
  "futures-util",
  "libsqlite3-sys",
- "log 0.4.35",
+ "log",
  "percent-encoding",
  "serde",
  "sqlx-core",
@@ -14013,7 +13970,7 @@ dependencies = [
  "gtk",
  "jni 0.21.1",
  "libc",
- "log 0.4.35",
+ "log",
  "ndk",
  "ndk-context",
  "ndk-sys",
@@ -14278,7 +14235,7 @@ dependencies = [
  "esaxx-rs",
  "getrandom 0.3.4",
  "itertools 0.14.0",
- "log 0.4.35",
+ "log",
  "macro_rules_attribute",
  "monostate",
  "onig",
@@ -14369,7 +14326,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7a9daff607c6d2bf6c16fd681ccb7eecc83e4e2cdc1ca067ffaadfca5de7f084"
 dependencies = [
  "futures-util",
- "log 0.4.35",
+ "log",
  "tokio",
  "tungstenite 0.26.2",
 ]
@@ -14381,7 +14338,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8f72a05e828585856dacd553fba484c242c46e391fb0e58917c942ee9202915c"
 dependencies = [
  "futures-util",
- "log 0.4.35",
+ "log",
  "tokio",
  "tungstenite 0.29.0",
 ]
@@ -14393,7 +14350,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "17a073bfed563fa236697a068031408a93cd9522e08abf9933ead3e73411bd71"
 dependencies = [
  "futures-util",
- "log 0.4.35",
+ "log",
  "rustls",
  "rustls-pki-types",
  "tokio",
@@ -14586,7 +14543,7 @@ version = "0.1.44"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "63e71662fa4b2a2c3a26f570f037eb95bb1f85397f3cd8076caed2f026a6d100"
 dependencies = [
- "log 0.4.35",
+ "log",
  "pin-project-lite",
  "tracing-attributes",
  "tracing-core",
@@ -14632,7 +14589,7 @@ version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee855f1f400bd0e5c02d150ae5de3840039a3f54b025156404e34c23c03f47c3"
 dependencies = [
- "log 0.4.35",
+ "log",
  "once_cell",
  "tracing-core",
 ]
@@ -14683,7 +14640,7 @@ dependencies = [
  "erased-serde 0.4.11",
  "inventory",
  "lazy_static",
- "log 0.4.35",
+ "log",
  "maplit",
  "metrics",
  "ndarray",
@@ -14740,7 +14697,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "02ebc78950b54e7c565eb77fe8cbee951672cba4dcf43b0e6c0ed91e0410c002"
 dependencies = [
  "derive-new",
- "log 0.4.35",
+ "log",
  "tract-core",
 ]
 
@@ -14760,7 +14717,7 @@ dependencies = [
  "inventory",
  "lazy_static",
  "libc",
- "log 0.4.35",
+ "log",
  "minijinja",
  "num-traits",
  "pastey",
@@ -14776,7 +14733,7 @@ checksum = "fdec7117f248d8243fecba656c3f6b60283c9012eb932d1fcc40e009789cad89"
 dependencies = [
  "byteorder",
  "erased-serde 0.4.11",
- "log 0.4.35",
+ "log",
  "nom 8.0.0",
  "nom-language",
  "serde",
@@ -14795,7 +14752,7 @@ checksum = "16baa7c8d80bfd43cff4b287eedce660186e151b8d523694d42d10d79fc84613"
 dependencies = [
  "bytes",
  "derive-new",
- "log 0.4.35",
+ "log",
  "memmap2",
  "nom 8.0.0",
  "nom-language",
@@ -14818,7 +14775,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8ff2e6a8daf63905ab610851dc67b68011cbb96dd5cfae4d7e1acefc52877bf0"
 dependencies = [
  "getrandom 0.4.3",
- "log 0.4.35",
+ "log",
  "rand 0.10.4",
  "rand_distr 0.6.0",
  "rustfft",
@@ -14904,7 +14861,7 @@ dependencies = [
  "data-encoding",
  "http",
  "httparse",
- "log 0.4.35",
+ "log",
  "rand 0.9.5",
  "sha1 0.10.7",
  "thiserror 2.0.21",
@@ -14921,7 +14878,7 @@ dependencies = [
  "data-encoding",
  "http",
  "httparse",
- "log 0.4.35",
+ "log",
  "native-tls",
  "rand 0.9.5",
  "rustls",
@@ -14939,7 +14896,7 @@ dependencies = [
  "data-encoding",
  "http",
  "httparse",
- "log 0.4.35",
+ "log",
  "rand 0.10.4",
  "rustls",
  "rustls-pki-types",
@@ -15201,7 +15158,7 @@ checksum = "02d1a66277ed75f640d608235660df48c8e3c19f3b4edb6a263315626cc3c01d"
 dependencies = [
  "base64 0.22.1",
  "flate2",
- "log 0.4.35",
+ "log",
  "once_cell",
  "rustls",
  "rustls-pki-types",
@@ -15217,7 +15174,7 @@ checksum = "d14ef2a0a9a4a8ae4425f87bf7e33a29dcbb7ccfa382d5becaae62dca7e588a4"
 dependencies = [
  "base64 0.23.1",
  "der 0.8.3",
- "log 0.4.35",
+ "log",
  "native-tls",
  "percent-encoding",
  "rustls-pki-types",
@@ -15235,7 +15192,7 @@ dependencies = [
  "base64 0.23.1",
  "http",
  "httparse",
- "log 0.4.35",
+ "log",
 ]
 
 [[package]]
@@ -15566,7 +15523,7 @@ name = "webbrowser"
 version = "1.2.4"
 dependencies = [
  "jni 0.22.4",
- "log 0.4.35",
+ "log",
  "ndk-context",
  "objc2",
  "objc2-app-kit",
@@ -16144,7 +16101,7 @@ dependencies = [
  "font-types 0.11.3",
  "indexmap 2.14.2",
  "kurbo",
- "log 0.4.35",
+ "log",
  "read-fonts 0.39.2",
 ]
 
@@ -16479,7 +16436,7 @@ checksum = "aaf7fc5d30c28483d93805c4a5e12b05bbb52407fa67c5f8bd552374cd01fb11"
 dependencies = [
  "bumpalo",
  "crc32fast",
- "log 0.4.35",
+ "log",
  "simd-adler32",
 ]
 
