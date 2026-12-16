@@ -245,25 +245,33 @@ USER 65532
 ENTRYPOINT ["/usr/local/bin/pnex-runner"]
 
 # Outpost (it-operations.md D1018, D1030): one binary, no shell, next to a private source.
-FROM toolchain AS outpost-build
+FROM toolchain-base AS outpost-build
 ARG TARGETARCH
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends xz-utils \
+ && rm -rf /var/lib/apt/lists/*
+RUN cargo binstall -y --locked cargo-zigbuild
+COPY . .
 RUN --mount=type=cache,target=/usr/local/cargo/registry,id=pnex-cargo-registry-${TARGETARCH} \
     --mount=type=cache,target=/usr/local/cargo/git,id=pnex-cargo-git-${TARGETARCH} \
     --mount=type=cache,target=/src/target,id=pnex-target-outpost-${TARGETARCH} \
     set -eux; \
     case "$TARGETARCH" in \
-      amd64) triple=x86_64-unknown-linux-gnu ;; \
-      arm64) triple=aarch64-unknown-linux-gnu ;; \
+      amd64) arch=x86_64 ;; \
+      arm64) arch=aarch64 ;; \
       *) echo "unsupported TARGETARCH=$TARGETARCH" >&2; exit 1 ;; \
     esac; \
     deploy/docker/touch-changed.sh target/.src-manifest; \
-    cargo build --release --locked --target "$triple" -p pnex-outpost; \
+    deploy/outpost/build-dist.sh /out/dist "$arch"; \
     mv target/.src-manifest.new target/.src-manifest; \
-    mkdir -p /out/bin; \
-    cp "target/$triple/release/pnex-outpost" /out/bin/
+    install -D -m 0755 "/out/dist/pnex-outpost-$arch-linux" /out/bin/pnex-outpost; \
+    mkdir -p /out/identity
 
-FROM cgr.dev/chainguard/glibc-dynamic:latest AS outpost
+# The static binary of deploy/outpost/build-dist.sh, the public authorities, nothing else.
+FROM cgr.dev/chainguard/static:latest AS outpost
 COPY --from=outpost-build /out/bin/ /usr/local/bin/
+# A named volume inherits this ownership (nonroot = 65532).
+COPY --from=outpost-build --chown=65532:65532 /out/identity/ /var/lib/pnex-outpost/
 USER 65532:65532
 ENTRYPOINT ["/usr/local/bin/pnex-outpost"]
 

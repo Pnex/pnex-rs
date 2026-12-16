@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# run.sh [up|image|test|cnpg|stores|cluster|down] — the two real programs together, on this machine only: pnex-server
+# run.sh [up|image|test|cnpg|stores|cluster|docker|vm|down] — the two real programs together, on this machine only: pnex-server
 # behind the real edge template, and an outpost in a kind cluster of its own next to a
 # PostgreSQL replica. Made-up data. Without an argument: up, test, down.
 #
@@ -37,7 +37,8 @@ cert() {
 
 down() {
   [ -f "$work/server.pid" ] && kill "$(cat "$work/server.pid")" 2>/dev/null || true
-  docker rm -f "$edge" >/dev/null 2>&1 || true
+  docker rm -f "$edge" pnex-outpost-bench-outpost-1 >/dev/null 2>&1 || true
+  docker volume rm pnex-outpost-bench_identity >/dev/null 2>&1 || true
   kind delete cluster --name "$cluster" 2>/dev/null || true
   sleep 1
   pg postgres -c "DROP DATABASE IF EXISTS $db WITH (FORCE)" || true
@@ -300,7 +301,7 @@ run_stores() {
 # The cluster the outpost runs in: what crashed, why, and probes in a pod (D1330).
 run_cluster() {
   failed=0
-  local got rule=pnex-outpost-default-cluster as=--as=system:serviceaccount:default:cluster
+  local got rule=pnex-outpost.default.cluster as=--as=system:serviceaccount:default:cluster
   login
   kubectl apply -f "$here/cluster.yaml"
   kubectl -n shop wait --for=condition=Ready pod/api --timeout=120s
@@ -362,6 +363,97 @@ run_cluster() {
   return "$failed"
 }
 
+# declare_one <environment>: sets `outpost` and `code`.
+declare_one() {
+  local made; made="$(api POST /outposts "{\"environment\":\"$1\"}")"
+  outpost="$(jq -re .outpost_id <<<"$made")"
+  code="$(jq -re .code <<<"$made")"
+}
+
+# host_policy <environment> <folder>: the policy of an outpost outside Kubernetes.
+host_policy() { sed -e "s|@environment@|$1|" -e "s|@folder@|$2|" "$here/host-policy.yaml"; }
+
+# The same reads, outside Kubernetes.
+host_reads() {
+  is "$1: the fingerprint of a file" "$(read_it app-config '{}' | jq -r '.rows[0].sha256')" "$(printf 'mode: demo\n' | sha256sum | cut -d' ' -f1)"
+  is "$1: a link out of the folder" "$(read_it app-link '{}' | jq -r .code)" denied_by_source
+  is "$1: a certificate" "$(read_it certificate '{}' | jq -c '.rows[0] | [.failed_at, .certificate.days_left]')" '[null,1]'
+}
+
+# The image as it ships and compose.yaml. Build it first:
+#   docker build -f deploy/docker/Dockerfile --target outpost -t pnex-outpost:ship .
+run_docker() {
+  failed=0
+  local dir="$work/compose" outpost code
+  login
+  declare_one bench-docker
+  mkdir -p "$dir/secrets" "$dir/app"
+  printf 'mode: demo\n' > "$dir/app/config.yaml"
+  ln -s /etc/pnex-outpost/policy.yaml "$dir/app/link"
+  host_policy bench-docker /mnt/app > "$dir/policy.yaml"
+  cp "$work/ca.pem" "$dir/server-ca.pem"
+  cp "$here/../compose.yaml" "$dir/compose.yaml"
+  chmod -R a+rX "$dir"
+  cat > "$dir/compose.override.yaml" <<'Y'
+services:
+  outpost:
+    volumes: ["./app:/mnt/app:ro"]
+networks:
+  default: { name: kind, external: true }
+Y
+  # The private folder of the bench is closed to the user of the container, not to Docker.
+  compose() { PNEX_OUTPOST_IMAGE=pnex-outpost:ship docker compose -p pnex-outpost-bench --project-directory "$dir" "$@"; }
+  PNEX_OUTPOST_CODE="$code" compose up -d --quiet-pull
+  host_reads docker
+  compose up -d # without the code
+  is "docker: it comes back without the code" "$(read_it app-config '{}' | jq -r .state)" succeeded
+  is "docker: the code is gone" "$(compose exec -T outpost /usr/local/bin/pnex-outpost check /etc/pnex-outpost/policy.yaml 2>&1 | grep -c valid; docker inspect "$(compose ps -q outpost)" -f '{{json .Config.Env}}' | grep -c "$code" || true)" $'1\n0'
+  compose down -v
+  api DELETE "/outposts/$outpost" >/dev/null
+  return "$failed"
+}
+
+# The static binary and the systemd unit, on a Debian: the node of kind is one. Build first:
+#   scripts/guarded.sh deploy/outpost/build-dist.sh target/outpost-dist x86_64
+run_vm() {
+  failed=0
+  local outpost code vm="$cluster-control-plane" dir="$work/vm"
+  login
+  declare_one bench-vm
+  mkdir -p "$dir"
+  host_policy bench-vm /srv/app > "$dir/policy.yaml"
+  cp "$work/ca.pem" "$dir/server-ca.pem"
+  echo "PNEX_OUTPOST_CODE=$code" > "$dir/code.env"
+  cp "$repo/target/outpost-dist/pnex-outpost-x86_64-linux" "$dir/pnex-outpost"
+  cp "$here/../pnex-outpost.service" "$dir/"
+  docker cp -q "$dir" "$vm:/root/outpost"
+  docker exec -i "$vm" sh -eu <<'S'
+cd /root/outpost
+useradd --system --no-create-home --shell /usr/sbin/nologin pnex-outpost
+install -m 755 pnex-outpost /usr/local/bin/pnex-outpost
+install -d -m 755 /etc/pnex-outpost /srv/app && install -d -m 700 /etc/pnex-outpost/secrets
+install -m 644 policy.yaml server-ca.pem /etc/pnex-outpost/
+install -m 600 code.env /etc/pnex-outpost/code.env
+echo made-up-private > /etc/pnex-outpost/secrets/reader
+printf 'mode: demo\n' > /srv/app/config.yaml
+ln -s /etc/shadow /srv/app/link
+install -m 644 pnex-outpost.service /etc/systemd/system/
+systemctl daemon-reload && systemctl enable --now pnex-outpost 2>/dev/null
+S
+  host_reads vm
+  on() { docker exec "$vm" "$@"; }
+  on rm /etc/pnex-outpost/code.env
+  on systemctl restart pnex-outpost
+  is "vm: it comes back without the code" "$(read_it app-config '{}' | jq -r .state)" succeeded
+  is "vm: not root" "$(on sh -c 'ps -o user= -p $(systemctl show -p MainPID --value pnex-outpost)' | grep -c root || true)" 0
+  is "vm: its secrets are its own" "$(on sh -c 'cat /proc/$(systemctl show -p MainPID --value pnex-outpost)/root/run/credentials/pnex-outpost.service/secrets_reader')" made-up-private
+  is "vm: its journal" "$(on journalctl -u pnex-outpost -o cat | jq -rR 'fromjson? | select(.record.event == "enrolled") | .record.event')" enrolled
+  is "vm: the exposure systemd sees" "$(on systemd-analyze security --no-pager pnex-outpost | grep -oE 'OK|MEDIUM|EXPOSED|UNSAFE' | tail -1)" OK
+  on systemctl disable --now pnex-outpost 2>/dev/null
+  api DELETE "/outposts/$outpost" >/dev/null
+  return "$failed"
+}
+
 case "${1:-all}" in
   up) up ;;
   image) image ;;
@@ -369,7 +461,9 @@ case "${1:-all}" in
   cnpg) run_cnpg ;;
   stores) run_stores ;;
   cluster) run_cluster ;;
+  docker) run_docker ;;
+  vm) run_vm ;;
   down) down ;;
   all) trap down EXIT; up; run_test ;;
-  *) echo "usage: run.sh [up|image|test|cnpg|stores|cluster|down]" >&2; exit 64 ;;
+  *) echo "usage: run.sh [up|image|test|cnpg|stores|cluster|docker|vm|down]" >&2; exit 64 ;;
 esac

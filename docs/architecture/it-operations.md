@@ -526,11 +526,17 @@ L'outpost reprend l'enrôlement de l'agent edge (`edge.md` §3.5) : code à usag
 
 ### D1030 — Un binaire, un fichier, trois emballages (proposée)
 
-Le même binaire et le même YAML servent partout. La construction et l'installation reprennent celles de l'agent edge (`deploy/agent/`) : binaire statique, commande unique affichée par l'UI, service `systemd`. Un chart Helm pour Kubernetes et un fichier Compose pour Docker s'ajoutent, dans `deploy/outpost/`. Les deux emploient la même image.
+Le même binaire statique et le même YAML servent partout. `deploy/outpost/build-dist.sh` le construit, avec les outils de l'agent edge. Chaque emballage est essayé contre le vrai serveur sur le banc local (`deploy/outpost/bench/run.sh`) :
+
+| Lieu | Emballage | Essai |
+|---|---|---|
+| Kubernetes | `deploy/outpost/chart` | `run.sh test`, `cluster`, `stores`, `cnpg` |
+| Docker | `deploy/outpost/compose.yaml`, même image | `run.sh docker` |
+| VM | `deploy/outpost/pnex-outpost.service` | `run.sh vm`, sur Debian 12 |
 
 **Danger :** ne montez jamais `docker.sock` dans l'outpost. Ce fichier donne les droits root sur la machine. L'outpost n'a donc aucun genre d'action Docker.
 
-Une différence est obligatoire. L'agent edge télécharge son binaire et la somme de contrôle depuis le même serveur PNeX. Un serveur compromis peut donc fournir un faux binaire avec une somme juste. Le binaire et l'image de l'outpost portent une signature faite hors de PNeX. L'installation la vérifie avec une clé publique obtenue par une autre voie. L'outpost ne se met jamais à jour seul.
+Une différence est obligatoire. L'agent edge télécharge son binaire et la somme de contrôle depuis le même serveur PNeX. Un serveur compromis peut donc fournir un faux binaire avec une somme juste. Le binaire et l'image de l'outpost portent une signature faite hors de PNeX. L'installation la vérifie avec une clé publique obtenue par une autre voie. L'outpost ne se met jamais à jour seul. La signature n'existe pas encore (Q-IT19), donc aucune image ni aucun binaire n'est publié.
 
 ### D1325 — Tout ce qui touche un outpost est audité (demande de Shan, 2026-12-16)
 
@@ -628,6 +634,8 @@ Un SRE garde dans sa tête, ou dans un script, des commandes que nulle API ne re
 
 **Danger :** une commande de lecture peut rendre un secret (`env`, `cat` d'une configuration). Une sonde doit rendre une empreinte ou des champs choisis, jamais un fichier de secrets.
 
+**Danger :** ne calculez pas l'empreinte d'un fichier qui contient un mot de passe, ni par `file.stat`, ni par une commande. Qui connaît le reste du fichier peut deviner un mot de passe faible, essai après essai, avec la taille et l'empreinte.
+
 | Lieu | Comment la sonde s'exécute | Droit nécessaire |
 |---|---|---|
 | VM | Processus enfant de l'outpost, sans root, système de fichiers en lecture seule | Lecture des dossiers ouverts par l'unité `systemd` |
@@ -653,7 +661,7 @@ sequenceDiagram
 
 - Sans refus de la commande témoin, l'outpost ne joue rien (`exec_not_locked`).
 - Le cluster refuse donc une commande non déclarée, même si l'outpost est compromis. Une personne avec ses propres droits n'est pas touchée.
-- Cette règle est un objet du cluster entier : un administrateur du client doit installer le chart.
+- Cette règle est un objet du cluster entier : un administrateur du client doit installer le chart. Il emploie `helm upgrade --install --atomic` : une installation à moitié faite laisserait le droit `exec` sans la règle.
 - Dans un pod, `argv` n'accepte aucun paramètre. Seul le sélecteur en accepte, et une valeur ne nomme qu'une étiquette.
 - La règle ne voit pas les étiquettes d'un pod. Un outpost compromis peut donc jouer une commande déclarée dans un autre pod du même namespace.
 - Après le délai, l'outpost ferme la connexion, mais Kubernetes peut laisser la commande finir. Déclarez une commande qui se termine seule, au besoin avec `/usr/bin/timeout`.
@@ -669,7 +677,7 @@ La plupart des images durcies (`distroless`, Chainguard) ne contiennent ni shell
 
 - Un échec de ces contrôles est une réponse, pas une erreur : la lecture réussit et sa ligne dit ce qui a échoué.
 - `http.get` ne suit aucune redirection et n'envoie aucun identifiant.
-- `file.stat` refuse un lien qui sort du dossier.
+- `file.stat` refuse un lien qui sort du dossier. Le noyau fait ce contrôle (Linux 5.6 au moins).
 - `net.check` ne lit pas le certificat d'un service qui passe en TLS après un échange en clair, comme PostgreSQL.
 
 Le débogage par conteneur éphémère (`kubectl debug`) est écarté (choix de Shan, 2026-12-16) : il modifie un pod qu'un outil GitOps gère (exigence 39).
@@ -910,7 +918,7 @@ stateDiagram-v2
   claimed --> lost : aucun résultat ne revient
 ```
 
-État du code : `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, `k8s.list`, `k8s.logs`, `http.get`, `net.check`, `file.stat`, `command.run` dans un pod, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` est refusée par l'outpost, car aucune proposition ne s'y attache encore. Le chart (`deploy/outpost/chart`) est essayé sur `kind`. Il manque l'écran, l'outil de l'agent (D1017), la comparaison automatique des deux journaux, les autres genres, et les paquets Docker et `systemd`.
+État du code : `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, `k8s.list`, `k8s.logs`, `http.get`, `net.check`, `file.stat`, `command.run` dans un pod, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` est refusée par l'outpost, car aucune proposition ne s'y attache encore. Le chart (`deploy/outpost/chart`) est essayé sur `kind`. Il manque l'écran, l'outil de l'agent (D1017), la comparaison automatique des deux journaux, les autres genres, les commandes sur une VM et la signature des paquets.
 
 Le banc `deploy/outpost/bench/run.sh` lance les deux vrais programmes en local, avec un primaire et son réplica. `run.sh up`, puis `run.sh cnpg`, essaie les Secrets de CloudNativePG (D1328). `run.sh stores` essaie MinIO, RustFS et Valkey (D1329). `run.sh cluster` essaie les lectures du cluster et les sondes (D1330, D1331).
 
@@ -921,7 +929,7 @@ Le banc `deploy/outpost/bench/run.sh` lance les deux vrais programmes en local, 
 | `k8s.list`, `k8s.logs` | Oui | Non | Non |
 | `systemd.status`, `journal.read`, `disk.usage` | Non | Non | Oui |
 
-Le chart pose un `Role` par namespace, déduit des actions ouvertes, et une `NetworkPolicy` limitée aux cibles, au DNS et à PNeX. Le fichier Compose emploie un utilisateur non root, `read_only`, `cap_drop: [ALL]` et `no-new-privileges`. L'unité `systemd` emploie `DynamicUser`, `NoNewPrivileges`, `ProtectSystem=strict` et `IPAddressAllow`.
+Le chart pose un `Role` par namespace, déduit des actions ouvertes, et une `NetworkPolicy` limitée aux cibles, au DNS et à PNeX. Le fichier Compose emploie un utilisateur non root, `read_only`, `cap_drop: [ALL]` et `no-new-privileges`. L'unité `systemd` emploie un utilisateur système dédié, `NoNewPrivileges`, `ProtectSystem=strict` et `LoadCredential`. Elle n'emploie pas `DynamicUser` : ce réglage bloque `openat2`, qui garde `file.stat` dans son dossier.
 
 Connecteurs : mêmes routes que les connecteurs OP2 (`pipelines.md`). Un lecteur a un test de connexion et un aperçu de requête.
 
@@ -972,3 +980,5 @@ Questions pour Shan :
 - **Q-IT16** (tranchée par Shan le 2026-12-16) : la MFA du fournisseur d'identité d'abord (mode `mfa`). La clé matérielle attend la première écriture.
 - **Q-IT17** (tranchée par Shan le 2026-12-16) : oui, en mode `mfa` sur le texte exact (D1028). Ce cas est fermé par défaut.
 - **Q-IT18** (tranchée par Shan le 2026-12-16) : les sondes dans un pod sont permises, fermées par défaut, ouvertes par namespace, et seulement avec la règle d'admission de D1330.
+- **Q-IT19** : comment signer l'image et le binaire de l'outpost (D1030) ? Une clé `cosign` que Shan garde hors de PNeX et hors de la CI, ou la signature sans clé de la CI, qui fait confiance au compte GitHub. La publication attend ce choix.
+- **Q-IT20** : `file.stat` rend-il une empreinte simple, ou une empreinte avec une clé locale ? La seconde protège un mot de passe faible, mais elle ne se compare plus à l'empreinte d'un fichier connu. Aujourd'hui : simple, avec un avertissement (D1330).

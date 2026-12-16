@@ -6,29 +6,14 @@
 # plus SHA256SUMS. Usage: deploy/agent/build-dist.sh [OUT_DIR]
 #
 # Linux targets link through zig (cargo-zigbuild): no per-target C cross
-# toolchain for ring and aws-lc. zig is fetched (pinned sha256) when not on PATH.
+# toolchain for ring and aws-lc.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="${1:-$ROOT/target/agent-dist}"
-ZIG_VERSION=0.14.1
-ZIG_SHA256=24aeeec8af16c381934a6cd7d95c807a8cb2cf7df9fa40d359aa884195c4716c
 
 cd "$ROOT"
-if ! command -v zig >/dev/null 2>&1; then
-  ZIG_HOME="$ROOT/target/tools/zig-x86_64-linux-$ZIG_VERSION"
-  if [ ! -x "$ZIG_HOME/zig" ]; then
-    [ "$(uname -m)" = "x86_64" ] || { echo "zig not found: install zig $ZIG_VERSION" >&2; exit 1; }
-    mkdir -p "$ROOT/target/tools"
-    TARBALL="$ROOT/target/tools/zig-$ZIG_VERSION.tar.xz"
-    curl -fsSL "https://ziglang.org/download/$ZIG_VERSION/zig-x86_64-linux-$ZIG_VERSION.tar.xz" -o "$TARBALL"
-    echo "$ZIG_SHA256  $TARBALL" | sha256sum -c -
-    tar -xJf "$TARBALL" -C "$ROOT/target/tools"
-    rm -f "$TARBALL"
-  fi
-  export PATH="$ZIG_HOME:$PATH"
-fi
-command -v cargo-zigbuild >/dev/null 2>&1 || { echo "cargo-zigbuild missing: cargo install --locked cargo-zigbuild" >&2; exit 1; }
+. deploy/agent/zig.sh
 
 LINUX_TARGETS=(
   "x86_64-unknown-linux-musl:x86_64-linux"

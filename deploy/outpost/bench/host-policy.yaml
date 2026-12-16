@@ -1,0 +1,15 @@
+# An outpost outside Kubernetes: Docker or a machine. `run.sh` fills the two marks.
+apiVersion: pnex.io/outpost/v1
+environment: "@environment@"
+server:
+  url: https://outpost-bench-edge:4443
+  ca_file: /etc/pnex-outpost/server-ca.pem
+  identity_file: /var/lib/pnex-outpost/identity.pem
+limits: { actions_per_hour: 100, rows_per_day: 1000 }
+targets:
+  app: { kind: files, root: "@folder@" }
+  edge: { kind: net, host: outpost-bench-edge, port: 4443, tls: true, ca_file: /etc/pnex-outpost/server-ca.pem }
+actions:
+  - { use: file.stat, name: app-config, version: 1, target: app, path: config.yaml, timeout_secs: 5, max_rows: 1, approval: none }
+  - { use: file.stat, name: app-link, version: 1, target: app, path: link, timeout_secs: 5, max_rows: 1, approval: none }
+  - { use: net.check, name: certificate, version: 1, target: edge, timeout_secs: 5, max_rows: 1, approval: none }

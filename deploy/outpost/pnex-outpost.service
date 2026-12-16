@@ -1,0 +1,68 @@
+# The outpost on a VM or a bare machine. As root:
+#
+#   useradd --system --no-create-home --shell /usr/sbin/nologin pnex-outpost
+#   install -m 755 pnex-outpost-x86_64-linux /usr/local/bin/pnex-outpost
+#   install -d -m 755 /etc/pnex-outpost && install -d -m 700 /etc/pnex-outpost/secrets
+#   install -m 644 policy.yaml server-ca.pem /etc/pnex-outpost/
+#   install -m 600 <accounts of the sources> /etc/pnex-outpost/secrets/
+#   install -m 600 /dev/null /etc/pnex-outpost/code.env    # PNEX_OUTPOST_CODE=<single-use code>
+#   install -m 644 pnex-outpost.service /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now pnex-outpost
+#   rm /etc/pnex-outpost/code.env                          # it served once
+#
+# Paths in the policy: server.ca_file /etc/pnex-outpost/server-ca.pem, server.identity_file
+# /var/lib/pnex-outpost/identity.pem, and for the file `reader` of the folder of secrets
+# /run/credentials/pnex-outpost.service/secrets_reader.
+#
+# Its journal: journalctl -u pnex-outpost -o cat
+[Unit]
+Description=PNeX Outpost
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/pnex-outpost /etc/pnex-outpost/policy.yaml
+EnvironmentFile=-/etc/pnex-outpost/code.env
+# The folder stays closed to all but root; the service gets a copy of its own in memory.
+LoadCredential=secrets:/etc/pnex-outpost/secrets
+Restart=on-failure
+RestartSec=5
+# An action lasts a minute at most, and always ends.
+TimeoutStopSec=90
+
+# A user without a home, a shell or a right. To let `file.stat` see a file closed to others,
+# add its group: SupplementaryGroups=
+# Neither DynamicUser= nor RestrictSUIDSGID=, which the first brings along: they close
+# `openat2`, the call that keeps `file.stat` inside its folder.
+User=pnex-outpost
+Group=pnex-outpost
+RemoveIPC=yes
+StateDirectory=pnex-outpost
+StateDirectoryMode=0700
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+UMask=0077
+MemoryMax=64M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

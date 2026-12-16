@@ -1,0 +1,40 @@
+# The outpost next to a source that runs in Docker. It opens no port, and only reads.
+#
+#   1. Put policy.yaml and server-ca.pem here (see policy.example.yaml), and the accounts of
+#      the sources in ./secrets, readable by the user 65532 and nobody else.
+#   2. PNEX_OUTPOST_CODE=<single-use code> docker compose up -d
+#   3. docker compose up -d      # again, without the code: it served once
+#
+# Paths in the policy: server.ca_file /etc/pnex-outpost/server-ca.pem, server.identity_file
+# /var/lib/pnex-outpost/identity.pem, accounts under /run/secrets/pnex-outpost/.
+#
+# Never mount docker.sock here: it gives the rights of root on the machine.
+services:
+  outpost:
+    image: ${PNEX_OUTPOST_IMAGE:?set the image of the outpost, with its digest}
+    command: ["/etc/pnex-outpost/policy.yaml"]
+    environment:
+      PNEX_OUTPOST_CODE: ${PNEX_OUTPOST_CODE:-}
+    user: "65532:65532"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    pids_limit: 64
+    restart: unless-stopped
+    # An action lasts a minute at most, and always ends.
+    stop_grace_period: 90s
+    volumes:
+      - ./policy.yaml:/etc/pnex-outpost/policy.yaml:ro
+      - ./server-ca.pem:/etc/pnex-outpost/server-ca.pem:ro
+      - ./secrets:/run/secrets/pnex-outpost:ro
+      - identity:/var/lib/pnex-outpost
+      # What `file.stat` may look at, read-only:
+      # - /srv/app/config:/mnt/app-config:ro
+    # To reach a source by its name, join its network:
+    # networks: [app_default]
+
+volumes:
+  identity:
+# networks:
+#   app_default: { external: true }
