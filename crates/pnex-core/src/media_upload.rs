@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 /// Largest part, under the request limit of proxies. Same bound as dataset parts.
 pub const PART_MAX_BYTES: u64 = crate::datasets::UPLOAD_PART_MAX_BYTES;
-pub const PARTS_MAX: i32 = crate::datasets::UPLOAD_PARTS_MAX;
+pub const PARTS_MAX: i32 = 1000;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]

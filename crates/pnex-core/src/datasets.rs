@@ -199,9 +199,8 @@ pub struct TransactionWriter {
 
 /// Largest part of an upload, under the request limit of proxies (Cloudflare: 100 MB).
 pub const UPLOAD_PART_MAX_BYTES: u64 = 64 * 1024 * 1024;
-pub const UPLOAD_PARTS_MAX: i32 = 1000;
-/// Largest source file a load accepts.
-pub const SOURCE_MAX_BYTES: u64 = 5 * 1024 * 1024 * 1024;
+/// Parts any upload may have; an org with a large budget gets more.
+pub const UPLOAD_PARTS: i32 = 1000;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]

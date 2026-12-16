@@ -10,21 +10,22 @@ use std::time::Duration;
 use axum::body::Bytes;
 use futures_util::{Stream, StreamExt};
 use pnex_core::datasets::{
-    DatasetTransactionKind, DatasetUpload, DatasetUploadState, SOURCE_MAX_BYTES, UPLOAD_PARTS_MAX,
-    UPLOAD_PART_MAX_BYTES,
+    DatasetTransactionKind, DatasetUpload, DatasetUploadState, UPLOAD_PARTS, UPLOAD_PART_MAX_BYTES,
 };
 use pnex_core::err_codes;
+use pnex_pipeline_read::OUTPUT_BYTES;
 use sea_orm::{ConnectionTrait, DatabaseConnection, DbErr, QueryResult};
 use uuid::Uuid;
 
 use super::{
-    check_loadable, dataset_prefix, load_csv, parquet, remove_prefix, stmt, storage, DatasetError,
+    check_loadable, dataset_prefix, load_csv, parquet, remove_prefix, run_bytes, stmt, storage,
+    DatasetError,
 };
 use crate::services::artifact_store::{S3Store, StreamWriteError};
 use crate::services::pipeline_engine::{blob, raw::Budget, sql::WorkerSql};
 
-/// Waiting parts an org can hold: each upload holds up to [`SOURCE_MAX_BYTES`], outside
-/// the quota until it is converted.
+/// Uploads an org may have at once. Their parts, outside the quota until converted, are
+/// held to [`run_bytes`] all together.
 const ACTIVE_MAX: i64 = 4;
 const CONVERT_EVERY: Duration = Duration::from_secs(5);
 const HEARTBEAT_EVERY: Duration = Duration::from_secs(60);
@@ -147,6 +148,12 @@ pub async fn start(
     get(db, org_id, dataset_id, row.try_get("", "id")?).await
 }
 
+/// Parts an upload may have: enough for the budget in full parts.
+fn parts_max(budget: u64) -> i32 {
+    let full = budget.div_ceil(UPLOAD_PART_MAX_BYTES);
+    i32::try_from(full).unwrap_or(i32::MAX).max(UPLOAD_PARTS)
+}
+
 /// Stores one part. Sending a part again replaces it.
 pub async fn put_part<S, E>(
     db: &DatabaseConnection,
@@ -160,10 +167,12 @@ pub async fn put_part<S, E>(
 where
     S: Stream<Item = Result<Bytes, E>> + Unpin,
 {
-    if !(1..=UPLOAD_PARTS_MAX).contains(&part) {
+    let max = run_bytes(db, org_id).await?;
+    let parts_max = parts_max(max);
+    if !(1..=parts_max).contains(&part) {
         return Err(DatasetError::Invalid {
             field: "part".into(),
-            token: format!("max:{UPLOAD_PARTS_MAX}"),
+            token: format!("max:{parts_max}"),
         });
     }
     let before = get(db, org_id, dataset_id, id).await?;
@@ -184,7 +193,9 @@ where
             "UPDATE dataset_uploads \
              SET parts = parts || jsonb_build_object($4::text, $5::bigint), updated_at = now() \
              WHERE id = $1 AND org_id = $2 AND dataset_id = $3 AND state = 'open' \
-             AND (SELECT coalesce(sum(value::bigint), 0) FROM jsonb_each_text(parts - $4::text)) \
+             AND (SELECT coalesce(sum(p.value::bigint), 0) FROM dataset_uploads o, \
+                    jsonb_each_text(CASE o.id WHEN $1 THEN o.parts - $4::text ELSE o.parts END) p \
+                  WHERE o.org_id = $2 AND o.state IN ('open', 'ready', 'converting')) \
                  + $5::bigint <= $6::bigint \
              RETURNING id",
             vec![
@@ -193,7 +204,7 @@ where
                 dataset_id.into(),
                 part.to_string().into(),
                 (size as i64).into(),
-                (SOURCE_MAX_BYTES as i64).into(),
+                i64::try_from(max).unwrap_or(i64::MAX).into(),
             ],
         ))
         .await?;
@@ -201,7 +212,7 @@ where
         store.delete_key(&key).await.map_err(storage)?;
         let now = get(db, org_id, dataset_id, id).await?;
         return Err(if now.state == DatasetUploadState::Open {
-            DatasetError::SourceTooLarge
+            DatasetError::SourceTooLarge(max)
         } else {
             DatasetError::UploadClosed
         });
@@ -364,6 +375,7 @@ pub async fn convert_next(db: &DatabaseConnection, store: &S3Store) -> Result<bo
                 kind,
                 delimiter,
                 by,
+                OUTPUT_BYTES,
                 Box::pin(parts),
             )
             .await
@@ -397,7 +409,7 @@ pub async fn convert_next(db: &DatabaseConnection, store: &S3Store) -> Result<bo
 }
 
 const PARQUET_MAGIC: &[u8] = b"PAR1";
-/// Footer the server reads: one of a file of 5 GiB holds far less.
+/// Footer the server reads: a file holds far less, unless made to fill the memory.
 const FOOTER_MAX: u32 = 16 * 1024 * 1024;
 
 /// Told by the first bytes of the first part.
@@ -405,6 +417,12 @@ async fn is_parquet(store: &S3Store, first: &str) -> Result<bool, DatasetError> 
     let part = store.get_bytes(first).await.map_err(storage)?;
     Ok(part.is_some_and(|b| b.starts_with(PARQUET_MAGIC)))
 }
+
+/// A whole Parquet file sent: gathered in one object, of 1 000 pieces at most on some
+/// stores, each held in memory.
+/// shortcut: a larger file must be sent as several, read the parts in the worker when one is.
+const PARQUET_MAX: u64 = 900 * PIECE_BYTES;
+const PIECE_BYTES: u64 = 64 * 1024 * 1024;
 
 /// Gathers the parts in one object, whose rows the pipeline worker writes to the Table:
 /// the file of a member is unpacked away from the server (D573).
@@ -420,12 +438,14 @@ async fn load_parquet(
     parts: impl Stream<Item = Result<Bytes, String>> + Unpin,
 ) -> Result<String, DatasetError> {
     let bad = |reason, column| DatasetError::Parquet { reason, column };
+    let max = run_bytes(db, org_id).await?;
+    let whole = max.min(PARQUET_MAX);
     let size = store
-        .write_stream(key, parts, SOURCE_MAX_BYTES)
+        .write_stream_by(key, parts, whole, PIECE_BYTES as usize)
         .await
         .map_err(|e| match e {
             StreamWriteError::Interrupted => DatasetError::SourceInterrupted,
-            StreamWriteError::TooLarge => DatasetError::SourceTooLarge,
+            StreamWriteError::TooLarge => DatasetError::SourceTooLarge(whole),
             StreamWriteError::Storage(e) => storage(e),
         })?;
     if size < 12 {
@@ -452,7 +472,7 @@ async fn load_parquet(
         0,
         size,
     );
-    let sql = WorkerSql::new(db, store, org_id, &Budget::new(SOURCE_MAX_BYTES));
+    let sql = WorkerSql::new(db, store, org_id, &Budget::new(max));
     let convert = |prefix: String, settings: serde_json::Value| async move {
         let written = sql.table_files(vec![file], &prefix, &settings).await;
         written.map_err(|f| match f.code {
@@ -585,5 +605,12 @@ mod tests {
         let parts = BTreeMap::from([("1".to_string(), 5), ("3".to_string(), 5)]);
         assert_eq!(missing_parts(&parts, 3), vec![2]);
         assert_eq!(missing_parts(&parts, 1), Vec::<i32>::new());
+    }
+
+    #[test]
+    fn the_budget_fits_in_the_parts() {
+        assert_eq!(parts_max(1), 1000);
+        let terabyte = 1 << 40;
+        assert!(parts_max(terabyte) as u64 * UPLOAD_PART_MAX_BYTES >= terabyte);
     }
 }

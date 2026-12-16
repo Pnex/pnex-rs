@@ -25,6 +25,7 @@ use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, QueryResult, Statement,
     TransactionTrait,
 };
+use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
 use self::csv::{CsvBatches, CsvError};
@@ -38,8 +39,6 @@ use crate::services::pipeline_engine::raw;
 pub const QUOTA_BYTES: u64 = 20 * 1024 * 1024 * 1024;
 /// Bytes of a run for each byte of the quota.
 const RUN_PER_QUOTA: u64 = 4;
-/// CSV bytes of one load.
-pub use pnex_core::datasets::SOURCE_MAX_BYTES;
 /// A transaction with no heartbeat for this long is dead (same as D345).
 const DEAD_AFTER_MINUTES: i64 = 10;
 const HEARTBEAT_EVERY: Duration = Duration::from_secs(60);
@@ -79,7 +78,8 @@ pub enum DatasetError {
         columns: Vec<String>,
     },
     QuotaExceeded,
-    SourceTooLarge,
+    /// Over the bytes an org may send, given here.
+    SourceTooLarge(u64),
     /// The body stopped before its end.
     SourceInterrupted,
     /// The version asked for has left its retention.
@@ -121,7 +121,7 @@ impl DatasetError {
             Self::Parquet { .. } => err_codes::DATASET_PARQUET_INVALID,
             Self::SchemaMismatch { .. } => err_codes::DATASET_SCHEMA_MISMATCH,
             Self::QuotaExceeded => err_codes::DATASET_QUOTA,
-            Self::SourceTooLarge => err_codes::DATASET_SOURCE_TOO_LARGE,
+            Self::SourceTooLarge(_) => err_codes::DATASET_SOURCE_TOO_LARGE,
             Self::SourceInterrupted => err_codes::DATASET_SOURCE_INTERRUPTED,
             Self::Reserved => err_codes::DATASET_RESERVED,
             Self::UploadLost => err_codes::DATASET_UPLOAD_LOST,
@@ -153,7 +153,7 @@ impl DatasetError {
             }
             Self::Parquet { reason, column } => json!({ "reason": reason, "column": column }),
             Self::SchemaMismatch { columns } => json!({ "columns": columns }),
-            Self::SourceTooLarge => json!({ "max": SOURCE_MAX_BYTES }),
+            Self::SourceTooLarge(max) => json!({ "max": max }),
             _ => return None,
         })
     }
@@ -687,7 +687,7 @@ pub async fn set_quota(
 }
 
 /// Bytes one run of the org's pipelines may collect, unpack, and write in a
-/// step: several times its quota, a source being larger than its Table.
+/// step, and bytes its members may send: several times its quota, a source being larger than its Table.
 pub async fn run_bytes(db: &DatabaseConnection, org_id: i64) -> Result<u64, DbErr> {
     let quota = quota_override(db, org_id).await?.unwrap_or(QUOTA_BYTES);
     Ok(quota.saturating_mul(RUN_PER_QUOTA))
@@ -757,16 +757,18 @@ async fn schema_for(
     })
 }
 
-/// Streams a CSV body into one Parquet object.
+/// Streams a CSV body into Parquet objects of `file_bytes` under `prefix`.
 #[allow(clippy::too_many_arguments)]
 async fn write_csv<S, E>(
     db: &DatabaseConnection,
     store: &S3Store,
     id: Uuid,
-    key: &str,
+    prefix: &str,
     transaction_id: Uuid,
     expected: Option<&[DatasetColumn]>,
     room: u64,
+    max: u64,
+    file_bytes: u64,
     delimiter: Option<u8>,
     erased: &pnex_pipeline_read::erased::Targets,
     mut body: S,
@@ -777,6 +779,8 @@ where
     let mut csv = CsvBatches::new(delimiter);
     let mut writer: Option<AsyncArrowWriter<S3Sink>> = None;
     let mut table = None;
+    let mut files: Vec<pnex_iceberg::File> = Vec::new();
+    let mut hashes = Vec::new();
     let out = async {
         let (mut read, mut rows) = (0u64, 0u64);
         let mut beat = Instant::now();
@@ -785,8 +789,8 @@ where
             let batches = match body.next().await {
                 Some(Ok(chunk)) => {
                     read += chunk.len() as u64;
-                    if read > SOURCE_MAX_BYTES {
-                        return Err(DatasetError::SourceTooLarge);
+                    if read > max {
+                        return Err(DatasetError::SourceTooLarge(max));
                     }
                     csv.push(&chunk).map_err(DatasetError::Csv)?
                 }
@@ -796,7 +800,7 @@ where
                     csv.finish().map_err(DatasetError::Csv)?
                 }
             };
-            if writer.is_none() {
+            if table.is_none() {
                 if let Some(schema) = csv.schema() {
                     if let Some(want) = expected {
                         let got: Vec<&String> = schema.fields().iter().map(|f| f.name()).collect();
@@ -808,21 +812,35 @@ where
                             });
                         }
                     }
-                    let properties = WriterProperties::builder()
-                        .set_compression(Compression::ZSTD(ZstdLevel::default()))
-                        .build();
                     let columns = schema_for(db, store, id, &schema).await?;
                     let schema = pnex_iceberg::arrow_of(&columns);
-                    let sink = S3Sink::new(store.writer(key).await.map_err(storage)?);
-                    writer = Some(
-                        AsyncArrowWriter::try_new(sink, schema.clone(), Some(properties))
-                            .map_err(storage)?,
-                    );
                     table = Some((columns, schema));
                 }
             }
-            if let (Some(w), Some((_, schema))) = (writer.as_mut(), &table) {
-                for batch in &batches {
+            if let Some((_, schema)) = &table {
+                // A file without a row keeps its columns.
+                let none = [arrow_array::RecordBatch::new_empty(schema.clone())];
+                let first = writer.is_none() && files.is_empty();
+                for batch in none.iter().filter(|_| first).chain(&batches) {
+                    let w = match &mut writer {
+                        Some(w) => w,
+                        None => {
+                            let key = format!("{prefix}part-{}.parquet", files.len());
+                            let sink = S3Sink::new(store.writer(&key).await.map_err(storage)?);
+                            let properties = WriterProperties::builder()
+                                .set_compression(Compression::ZSTD(ZstdLevel::default()))
+                                .build();
+                            files.push(pnex_iceberg::File {
+                                key,
+                                bytes: 0,
+                                rows: 0,
+                            });
+                            writer.insert(
+                                AsyncArrowWriter::try_new(sink, schema.clone(), Some(properties))
+                                    .map_err(storage)?,
+                            )
+                        }
+                    };
                     let batch = &pnex_iceberg::conform(batch, schema).map_err(storage)?;
                     let kept;
                     let batch = if erased.is_empty() {
@@ -838,8 +856,12 @@ where
                     if w.in_progress_size().max(w.memory_size()) > ROW_GROUP_BYTES {
                         w.flush().await.map_err(storage)?;
                     }
-                    if w.bytes_written() as u64 > room {
+                    let written = w.bytes_written() as u64;
+                    if files.iter().map(|f| f.bytes).sum::<u64>() + written > room {
                         return Err(DatasetError::QuotaExceeded);
+                    }
+                    if written >= file_bytes {
+                        end_file(&mut writer, &mut files, &mut rows, &mut hashes).await?;
                     }
                 }
             }
@@ -852,35 +874,46 @@ where
                 .await?;
             }
         }
-        Ok(rows)
+        end_file(&mut writer, &mut files, &mut rows, &mut hashes).await
     }
     .await;
-    let rows = match out {
-        Ok(rows) => rows,
-        Err(e) => {
-            if let Some(w) = writer {
-                w.into_inner().abort().await;
-            }
-            return Err(e);
+    if let Err(e) = out {
+        if let Some(w) = writer {
+            w.into_inner().abort().await;
         }
-    };
-    let (Some(mut w), Some((schema, _))) = (writer, table) else {
+        return Err(e);
+    }
+    let Some((schema, _)) = table else {
         return Err(DatasetError::Csv(CsvError::Empty));
+    };
+    Ok(Written {
+        schema,
+        files,
+        sha256: Some(match hashes.len() {
+            1 => hashes.remove(0),
+            _ => hex::encode(Sha256::digest(hashes.concat())),
+        }),
+    })
+}
+
+/// Closes the file being written, if any: the last of `files`.
+async fn end_file(
+    writer: &mut Option<AsyncArrowWriter<S3Sink>>,
+    files: &mut [pnex_iceberg::File],
+    rows: &mut u64,
+    hashes: &mut Vec<String>,
+) -> Result<(), DatasetError> {
+    let (Some(mut w), Some(file)) = (writer.take(), files.last_mut()) else {
+        return Ok(());
     };
     if let Err(e) = w.finish().await {
         w.into_inner().abort().await;
         return Err(storage(e));
     }
     let sink = w.into_inner();
-    Ok(Written {
-        schema,
-        files: vec![pnex_iceberg::File {
-            key: key.to_string(),
-            bytes: sink.bytes,
-            rows,
-        }],
-        sha256: Some(sink.sha256()),
-    })
+    (file.bytes, file.rows) = (sink.bytes, std::mem::take(rows));
+    hashes.push(sink.sha256());
+    Ok(())
 }
 
 /// The tables of the org a write comes from, and the pipeline that read
@@ -1030,6 +1063,7 @@ pub async fn check_loadable(
 
 /// Loads a CSV body as a new transaction: written in a stream, in memory bounded
 /// by the row group, and visible only once committed. `by`: the member who loads it.
+/// `file_bytes`: about the size of each file written ([`OUTPUT_BYTES`]).
 #[allow(clippy::too_many_arguments)]
 pub async fn load_csv<S, E>(
     db: &DatabaseConnection,
@@ -1039,6 +1073,7 @@ pub async fn load_csv<S, E>(
     kind: DatasetTransactionKind,
     delimiter: Option<u8>,
     by: Option<i64>,
+    file_bytes: u64,
     body: S,
 ) -> Result<DatasetTransaction, DatasetError>
 where
@@ -1046,14 +1081,12 @@ where
 {
     let dataset = get(db, org_id, id).await?;
     let room = room(db, org_id).await?;
+    let max = run_bytes(db, org_id).await?;
     // In this order: an erasure queued after `begin` waits for this transaction,
     // one queued before is read here.
     let transaction_id = begin(db, org_id, id, kind, by).await?;
     let erased = erasure::targets_of(db, id).await?;
-    let key = format!(
-        "{}part-0.parquet",
-        transaction_prefix(org_id, id, transaction_id)
-    );
+    let prefix = transaction_prefix(org_id, id, transaction_id);
     let expected = (kind == DatasetTransactionKind::Append && !dataset.columns.is_empty())
         .then_some(dataset.columns.as_slice());
     let result: Result<Option<Uuid>, DatasetError> = async {
@@ -1061,10 +1094,12 @@ where
             db,
             store,
             id,
-            &key,
+            &prefix,
             transaction_id,
             expected,
             room,
+            max,
+            file_bytes,
             delimiter,
             &erased,
             body,

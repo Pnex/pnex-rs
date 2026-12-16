@@ -374,6 +374,7 @@ async fn half_a_gigabyte_is_not_held_in_memory() {
             pnex_core::datasets::DatasetTransactionKind::Snapshot,
             None,
             None,
+            100 * 1024 * 1024,
             futures_util::stream::iter(chunks),
         )
         .await
@@ -987,6 +988,89 @@ async fn parts_at_once_all_count_and_a_cut_one_does_not() {
         assert_eq!(end["state"], "done", "{end}");
         let (_, t) = get(&server, &format!("/api/v1/datasets/{id}"), &env.alice, org).await;
         assert_eq!(t["rows"], 8, "{t}");
+    })
+    .await;
+}
+
+/// A large load is cut into several files, and the same one again is no new version.
+#[tokio::test]
+#[serial]
+async fn a_large_csv_is_written_in_several_files() {
+    with_app(|server, env, ctx| async move {
+        let store = datasets::store_of(&ctx.config).unwrap();
+        let org = personal_org(&server, &env.alice).await;
+        let (_, d) = create(&server, &env.alice, org, "large").await;
+        let id: uuid::Uuid = d["id"].as_str().unwrap().parse().unwrap();
+        // Values that do not shrink, to fill row groups of 64 MiB.
+        let line = |i: u64| {
+            let h = |k: u64| pnex_core::datasets::fingerprint(&format!("{i}-{k}")).unwrap();
+            format!("{i},{}{}{}{}\n", h(1), h(2), h(3), h(4))
+        };
+        const ROWS: u64 = 600_000;
+        let load = || {
+            let chunks = (0..ROWS / 1000).map(move |c| {
+                let head = if c == 0 { "n,v\n" } else { "" };
+                let body: String = (c * 1000..(c + 1) * 1000).map(line).collect();
+                Ok::<_, std::io::Error>(bytes::Bytes::from(format!("{head}{body}")))
+            });
+            datasets::load_csv(
+                &ctx.db,
+                &store,
+                org,
+                id,
+                pnex_core::datasets::DatasetTransactionKind::Snapshot,
+                None,
+                None,
+                1024 * 1024,
+                futures_util::stream::iter(chunks),
+            )
+        };
+        let t = load().await.unwrap();
+        assert_eq!(t.rows, ROWS as i64);
+        let files = datasets::current_files(&ctx.db, &store, org, id)
+            .await
+            .unwrap();
+        assert!(files.len() > 1, "{} file", files.len());
+        assert_eq!(files.iter().map(|f| f.bytes).sum::<u64>(), t.bytes as u64);
+        assert_eq!(load().await.unwrap().id, t.id, "the same file again");
+    })
+    .await;
+}
+
+/// The bytes waiting in parts are held to the org's budget, all its uploads together.
+#[tokio::test]
+#[serial]
+async fn the_parts_of_an_org_keep_to_its_budget() {
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        datasets::set_quota(&ctx.db, org, Some(10), 1)
+            .await
+            .unwrap();
+        let budget = datasets::run_bytes(&ctx.db, org).await.unwrap() as usize;
+        let mut uploads = Vec::new();
+        for name in ["first", "second"] {
+            let (_, d) = create(&server, &env.alice, org, name).await;
+            let path = format!("/api/v1/datasets/{}/uploads", d["id"].as_str().unwrap());
+            let (s, u) = send(&server, "POST", &path, &env.alice, org, json!({})).await;
+            assert_eq!(s, 201, "{u}");
+            uploads.push(format!("{path}/{}/parts", u["id"].as_str().unwrap()));
+        }
+        let put = |upload: usize, part: i32, bytes: usize| {
+            let path = format!("{}/{part}", uploads[upload]);
+            let (server, token) = (&server, &env.alice);
+            async move { put_part(server, token, org, &path, vec![b'a'; bytes]).await }
+        };
+        let (s, u) = put(0, 1, budget - 5).await;
+        assert_eq!(s, 200, "{u}");
+        let (s, e) = put(1, 1, 6).await;
+        assert_eq!(s, 413, "{e}");
+        assert_eq!(e["error"], "dataset-source-too-large", "{e}");
+        assert_eq!(e["errors"]["args"]["max"], json!(budget), "{e}");
+        let (s, u) = put(1, 1, 5).await;
+        assert_eq!(s, 200, "{u}");
+        // Sent again, a part takes the place of itself.
+        let (s, u) = put(0, 1, budget - 5).await;
+        assert_eq!(s, 200, "{u}");
     })
     .await;
 }

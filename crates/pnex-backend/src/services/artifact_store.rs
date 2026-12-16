@@ -391,6 +391,11 @@ impl S3Store {
     /// from elsewhere (ingestion staging, D318). Its sha256 is not known
     /// up front: the caller journals it instead of the object metadata.
     pub async fn writer(&self, key: &str) -> Result<opendal::Writer, String> {
+        self.writer_by(key, 8 * 1024 * 1024).await
+    }
+
+    /// [`Self::writer`] by parts of `chunk` bytes: a store takes 1 000 to 10 000 of them.
+    async fn writer_by(&self, key: &str, chunk: usize) -> Result<opendal::Writer, String> {
         if key.is_empty() {
             return Err("empty key".into());
         }
@@ -398,7 +403,7 @@ impl S3Store {
         meta.retain(|(k, _)| k != "pnex-sha256");
         self.operator
             .writer_with(key)
-            .chunk(8 * 1024 * 1024)
+            .chunk(chunk)
             .user_metadata(meta)
             .await
             .map_err(|e| format!("S3 writer {key}: {e}"))
@@ -409,14 +414,31 @@ impl S3Store {
     pub async fn write_stream<S, E>(
         &self,
         key: &str,
-        mut body: S,
+        body: S,
         max: u64,
     ) -> Result<u64, StreamWriteError>
     where
         S: futures_util::Stream<Item = Result<Bytes, E>> + Unpin,
     {
+        self.write_stream_by(key, body, max, 8 * 1024 * 1024).await
+    }
+
+    /// [`Self::write_stream`] by parts of `chunk` bytes, for a very large body.
+    pub async fn write_stream_by<S, E>(
+        &self,
+        key: &str,
+        mut body: S,
+        max: u64,
+        chunk: usize,
+    ) -> Result<u64, StreamWriteError>
+    where
+        S: futures_util::Stream<Item = Result<Bytes, E>> + Unpin,
+    {
         use futures_util::StreamExt;
-        let mut writer = self.writer(key).await.map_err(StreamWriteError::Storage)?;
+        let mut writer = self
+            .writer_by(key, chunk)
+            .await
+            .map_err(StreamWriteError::Storage)?;
         let mut size = 0u64;
         let failure = loop {
             let chunk = match body.next().await {

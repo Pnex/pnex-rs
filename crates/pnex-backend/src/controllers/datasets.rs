@@ -177,10 +177,10 @@ pub(crate) fn dataset_error(e: DatasetError) -> Result<Response> {
             "The org's dataset storage is full.",
             args,
         ),
-        DatasetError::SourceTooLarge => coded(
+        DatasetError::SourceTooLarge(_) => coded(
             StatusCode::PAYLOAD_TOO_LARGE,
             err_codes::DATASET_SOURCE_TOO_LARGE,
-            "The file is over the size a load accepts.",
+            "The file is over the bytes this organization may send.",
             args,
         ),
         DatasetError::UploadNotFound => Error::CustomError(
@@ -648,6 +648,7 @@ async fn load_csv(
         kind,
         delimiter,
         Some(org.auth.user.id),
+        pnex_pipeline_read::OUTPUT_BYTES,
         stream,
     )
     .await
