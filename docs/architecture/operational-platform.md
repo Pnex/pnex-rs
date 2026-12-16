@@ -56,9 +56,10 @@ et ne se vend jamais par comparaison à un éditeur nommé.
 
 ### D553 — Le cœur reste en Rust
 
-Tout ce qui est requis pour faire tourner PNeX est en Rust. Python et la JVM entrent seulement dans
-un **déploiement optionnel, séparé et débranchable** (D559), jamais comme dépendance du cœur. PNeX
-n'embarque ni Spark ni Flink. Les transformations et le streaming passent par un moteur Rust (Q-O1).
+Tout ce qui est requis pour faire tourner PNeX est en Rust. Python est exclu, même en déploiement
+séparé. Seule exception : la chaîne de build du firmware (PlatformIO, esptool), dans l'image
+`pnex-builder` (D1314, `notebooks.md`). La JVM entre seulement dans un **déploiement optionnel,
+séparé et débranchable**, jamais comme dépendance du cœur. PNeX n'embarque ni Spark ni Flink. Les transformations et le streaming passent par un moteur Rust (Q-O1).
 Les gros traitements répartis passent par Ballista (`pipelines.md` D1058).
 Les règles de licence (briques permissives) ne changent pas.
 
@@ -74,7 +75,7 @@ Relevé du 2026-11-03. L'état détaillé de chaque capacité est dans les docs 
 | **OP4** | Branches transverses : données, ontologie, applications, flows ; revue et fusion ; polymorphisme (interfaces) d'ontologie | Versions par document | OP1 |
 | **OP5** | Agrégats d'objets, analyse tabulaire sans code, canevas d'analyse objets et séries, SQL en lecture, règles sans code avec rejeu historique, blocs vivants dans les pages | Dashboards de type, flows | OP1 |
 | **OP6** | Tableur et traitement de texte (D558) | `sheet_write`, `document_text`, pages | — |
-| **OP7** | Notebooks Python en déploiement séparé, SDK d'accès aux données (D559) | Client OpenAPI | OP1, OP3 |
+| **OP7** | Remplacé par les lots NB0 à NB8 : carnets Starlark, entraînements, modèles (D1314, `notebooks.md`) | Requêtes SQL (OP5), registre de modèles | OP1, OP3 |
 | **OP8** | SDK typés générés, applications en code sur origine isolée, génération d'application par l'IA, formulaires hors ligne (D560) | App builder AB0–AB5 | OP3 |
 | **OP9** | Validation générique (D563) | Propositions D367, A0–A2 | P2.29 |
 | **OP10** | Action physique gouvernée (D564) | Surfaces D123, acquittements, HIL | OP9, P0.1, P0.3 |
@@ -249,30 +250,16 @@ droits de l'objet qui le porte.
 
 ### D559 — Notebooks : déploiement séparé, API standard
 
-JupyterHub (BSD-3) est un **profil de déploiement optionnel**, dans son propre namespace, désactivé
-par défaut. Le cœur le connaît seulement comme un client de l'API.
-
-- **Accès aux données** : seulement le SDK Python généré du spec OpenAPI, et un transport colonnaire
-  (Parquet ou Arrow) pour le volume. Aucun accès direct à PostgreSQL, S3, Valkey ou O2.
-- **Identité** : connexion OIDC par Rauthy, jeton de l'utilisateur. Le SDK a exactement ses droits.
-  L'org vient du principal (R1). Le backend re-vérifie lignes, colonnes et marquages.
-- **Écriture** : par les actions de l'ontologie, jamais sur les tables.
-- **Exécution** : un kernel = un pod durci (D387), ressources bornées, egress en liste blanche,
-  volume par utilisateur. Le pod ne reçoit aucun secret de plateforme.
-- **Physique** : aucun chemin. Un notebook n'a ni accès device, ni accès contrôle. Il passe par une
-  action soumise à D563 et D564, comme tout client.
-- **Export** : journalisé. Selon le marquage, il est bloqué ou soumis à justification.
-
-Le SDK Python et le SDK Rust sont générés du même spec et testés par la même garde que `task sdk`.
-Un notebook ne se déploie jamais en production. Une revue promeut son résultat en Table ou en
-fonction.
+Levée par D1314 (`notebooks.md`, choix de Shan du 2026-12-16). Le carnet est une page de PNeX, en
+Starlark, sans Python.
 
 ### D560 — SDK typés et applications en code
 
 D438 et D512 sont amendées. PNeX génère, en plus du client générique, un SDK **typé par ontologie**
 (TypeScript, Python, Rust). Le builder sans code reste la voie par défaut. Une application en code
 s'exécute sur **une origine isolée** (R11–R13), avec un jeton borné à l'application et à ses
-ensembles d'objets. Rien d'utilisateur en HTML sur l'origine de l'app.
+ensembles d'objets. Rien d'utilisateur en HTML sur l'origine de l'app. Le SDK Python sert des
+programmes hors de PNeX. Rien dans PNeX n'en dépend (D1314).
 
 ## 6. Agents et validation générique (D561, D563)
 
@@ -452,9 +439,10 @@ noyau.
 | Décision | Avant | Maintenant |
 |---|---|---|
 | `ontology.md` §3 | Parité fonctionnelle exclue | Levée (D551) |
-| `ontology.md` §3 | Notebooks exclus | Déploiement séparé (D559) |
+| `ontology.md` §3 | Notebooks exclus | Carnet Starlark dans le cœur (D1314) |
+| D559 | JupyterHub en déploiement séparé | Levée : carnet Starlark, sans Python (D1314) |
 | `ontology.md` §3, R1 | Pas de fédération | Partage contractuel explicite (D567) |
-| Tout-Rust (`pipelines.md`, décisions #5, #18) | Ni Python ni JVM | Cœur en Rust ; Python en déploiement séparé (D553) |
+| Tout-Rust (`pipelines.md`, décisions #5, #18) | Ni Python ni JVM | Cœur en Rust. Pas de Python, sauf la chaîne de build du firmware (D553, D1314) |
 | D353 | Moteur SQL « sur besoin mesuré » | Retenu (D557) |
 | D355 | Studio sans canevas de graphe | Canevas admis pour les pipelines à plusieurs étapes (OP1) |
 | D369 | Identité externe codée au premier connecteur CRM ou ERP, non planifié | Connecteurs planifiés à OP2, écriture retour par action et D563 (D555). D369 est livrée (`ontology.md`) |
@@ -498,4 +486,5 @@ Décisions des lots : D791–D806 (OP2, OP3), D825–D832 (OP5), D833–D840 (OP
 | OP3 | Livré (G1–G7) | `governance.md` §7 | SAML à la première demande client, I4 général |
 | OP5 | Livré (AN1–AN4, D829) + agrégats | `analysis.md` §2, `viz.md` | voir le PRD |
 | OP9 | Livré (VG1–VG3) | `agents.md` §3.12 | voir le PRD |
-| OP4, OP6–OP8, OP10–OP15 | Non commencés | — | OP10 dépend aussi de P0.1 et P0.3 |
+| OP7 | Remplacé par NB0–NB8, rien de codé | `notebooks.md` | voir le PRD |
+| OP4, OP6, OP8, OP10–OP15 | Non commencés | — | OP10 dépend aussi de P0.1 et P0.3 |

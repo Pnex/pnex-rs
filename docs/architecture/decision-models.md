@@ -194,7 +194,7 @@ Un modèle se lance depuis un flow, l'interface, l'API, la commande `pnex`, un o
 
 ### 3.8 La page d'exploration
 
-PNeX n'ajoute pas de notebook à part pour ce besoin. Une page sait déjà afficher le résultat d'une requête. Elle reçoit deux blocs : l'étiquetage ligne à ligne, et les erreurs du modèle. Un data scientist qui veut du Python garde le déploiement séparé de D559.
+PNeX n'ajoute pas de notebook à part pour ce besoin. Une page sait déjà afficher le résultat d'une requête. Elle reçoit deux blocs : l'étiquetage ligne à ligne, et les erreurs du modèle. Un data scientist qui veut écrire du code utilise un carnet Starlark (`notebooks.md` D1314).
 
 ### 3.9 Une version, son évaluation, son activation
 
@@ -247,7 +247,7 @@ Texte, image et son passent chacun dans un modèle d'encodage ouvert et figé. S
 Candle (MIT ou Apache 2.0) sait entraîner en Rust. L'usage garde la crate `pnex-decide`. Un modèle servi par deux moteurs doit donner les mêmes réponses sur le jeu de test, à 0,001 près.
 
 ### D1211 — La page d'exploration remplace un notebook intégré
-Les blocs d'une page suffisent pour lire, étiqueter et corriger. D559 reste la voie du Python.
+Les blocs d'une page suffisent pour lire, étiqueter et corriger. Amendée par D1314 (`notebooks.md`) : le carnet Starlark est la voie du code.
 
 ### D1212 — 5 % des cas vont toujours à une personne
 Réglable par question, jamais zéro.
@@ -281,7 +281,8 @@ Choix de Shan, 2026-12-12. Manuel, assisté, automatique (§3.5). L'entraînemen
 | Routes | `/api/v1/decision-models` : versions, entraînement, évaluation, activation, et `…/{id}/decide` |
 | MCP, CLI | Outils et commandes générés du contrat d'API (D245, D251), sans l'activation en MCP |
 | Permissions | `decision-models:read`, `decision-models:write`, `decision-models:activate` |
-| Fichiers | `safetensors` dans le stockage de PNeX, avec l'empreinte du jeu d'exemples |
+| Fichiers | `safetensors`, en média `kind = model` de la bibliothèque (`notebooks.md` D1316), avec l'empreinte du jeu d'exemples |
+| Entraînements | Lignes `ml_runs`, communes aux carnets et au Vision Lab (`notebooks.md` D1317) |
 
 ## 7. Reste à faire
 

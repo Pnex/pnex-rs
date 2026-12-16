@@ -160,7 +160,7 @@ L'UI affiche ce guide avant l'envoi d'une source multi-vues :
 - D21 : bibliothèque média, `kind = splat`, visionneuse gsplat.
 - D147 : annotations ancrées sur un splat.
 - D212–D215 : analyses d'un fichier. Une vidéo propose « Reconstruire en 3D » dans la carte Analyses. L'action crée une reconstruction.
-- D553 : cœur en Rust, Python seulement en déploiement séparé et optionnel.
+- D553, D1314 : cœur en Rust, pas de Python, sauf la chaîne de build du firmware.
 
 ## 6. Interfaces
 

@@ -325,6 +325,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Suivi d'un contrôle en échec (catalog.md D1194) | Incident de données | Data incident | pas « incident » seul (= exploitation, it-operations.md) |
 | Avis daté d'une personne qui recommande une Table (catalog.md D1198) | Certification | Certification | pas « validation » (= proposition) |
 | Petit modèle de l'org qui imite un expert sur une question fermée (decision-models.md D1214) | Modèle de décision | Decision model | pas « décision de modèle » (= distribution datée, D894) |
+| Document de cellules SQL et Starlark qui explore les Tables (notebooks.md D1314) | Carnet | Notebook | pas « notebook » en français, pas « Lab » (= Vision Lab), pas « feuille » |
 | Accès enregistré à une base ou une API externe, ou point d'arrivée d'appels signés, identifiants au coffre (D352, D791) | Connecteur | Connector | pas « connexion » (= se connecter), pas « source » |
 | Outil hors de PNeX qui donne ses propres identifiants (`erp`, `crm`) (ontology.md D369) | Système externe | External system | pas « système tiers », pas « outil tiers » |
 | Couple (système externe, identifiant) d'un objet ou d'un lien (ontology.md D369) | Identité externe | External identity | distincte de l'« identifiant externe » d'une plage (ranges) |

@@ -4,7 +4,7 @@
 
 - Cible : toute capacité civile d'une plateforme opérationnelle ontologique (`docs/architecture/operational-platform.md`). Militaire exclu.
 - **Ne jamais nommer l'éditeur de référence ni ses produits**, ni dans le repo, ni dans l'UI, ni dans un commit (D552).
-- Cœur en Rust ; Python seulement en déploiement séparé et optionnel (D553, D559).
+- Cœur en Rust ; pas de Python, même en déploiement séparé, sauf la chaîne de build du firmware (D553, D1314).
 
 ## Façon de travailler (lignes directrices Karpathy, règle permanente, 2026-11-20)
 
@@ -184,7 +184,7 @@ Cause réelle, 5ᵉ fois : un build Rust lancé depuis un terminal vit dans le c
 
 ## Organisation de `docs/` (passe STE terminée le 2026-11-20)
 
-- `docs/architecture/` : 47 docs de domaine, tous au gabarit STE ci-dessus. Un sujet = un doc. Un nouveau sujet va d'abord dans le doc de son domaine ; un nouveau doc seulement pour un domaine nouveau.
+- `docs/architecture/` : 50 docs de domaine, tous au gabarit STE ci-dessus. Un sujet = un doc. Un nouveau sujet va d'abord dans le doc de son domaine ; un nouveau doc seulement pour un domaine nouveau.
 - `docs/journal/` : constats datés (audits, tests grandeur nature, observations, inventaire de migration D1–D72, benchmarks). On ne les réécrit pas ; on ajoute.
 - `roadmap.md` ne dit que ce qui vient ensuite : une ligne par domaine, renvoi au « Reste à faire » du doc qui le porte.
 - Retouche d'un doc : il reste à l'état actuel (le périmé se supprime, git le garde) ; les renvois `§n` cités par le code ou d'autres docs se mettent à jour dans le même commit.

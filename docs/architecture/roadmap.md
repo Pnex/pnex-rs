@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Statut** | Vue de pilotage, revue le 2026-12-10. Les docs de domaine font foi pour le détail. |
-| **Numérotation** | Entrées **P0.1…P2.56** (§2), registre des décisions produit **#1…#32** (§4). Le code et les docs citent ces numéros. |
+| **Numérotation** | Entrées **P0.1…P2.57** (§2), registre des décisions produit **#1…#33** (§4). Le code et les docs citent ces numéros. |
 
 ## Résumé
 
@@ -105,7 +105,7 @@ OP10 dépend aussi d'OP9, livré.
 
 | Domaine | État | Doc | Prochains lots | P |
 |---|---|---|---|---|
-| Plateforme opérationnelle | OP1 en grande partie livré. OP2, OP3, OP5 (AN1–AN4), OP9 livrés. | `operational-platform.md` §11 | OP4, OP6–OP8, OP10–OP15 selon la demande client | P2.36 |
+| Plateforme opérationnelle | OP1 en grande partie livré. OP2, OP3, OP5 (AN1–AN4), OP9 livrés. | `operational-platform.md` §11 | OP4, OP6, OP8, OP10–OP15 selon la demande client | P2.36 |
 | Ontologie | Noyau 0.2.0 livré (D176–D191), actions D183, D367, D368, D369. | `ontology.md` | Éditeur d'actions, mesures 100 k objets, calendrier GMAO (compteurs, équipes, `.ics`), annexe C | P2.14, P2.20 |
 | Pipelines, Tables, connecteurs | Moteur codé (D934–D953), lots PE0–PE9 livrés, connecteurs OP2 livrés. | `pipelines.md` §7 | Écarts connus du moteur, compaction (D1116–D1118, à valider), consommateur de Table (D1241–D1242) | P2.53 |
 | Gouvernance | G1–G7 livrés (D798–D806), D801 et marquages livrés. | `governance.md` §7 | SAML à la demande | — |
@@ -130,7 +130,8 @@ OP10 dépend aussi d'OP9, livré.
 | Assistant IA | Registre fermé d'outils (`ai-assistant.md` §4), D142–D145. Assistant vocal : dictée codée, lecture audio proposée (D1120–D1122). | `ai-assistant.md` | Suit chaque fonctionnalité (D142) | P2.44 |
 | Agents, environnements | D700–D720, unification des agents (D780–D790), porte OP9 livrés. Traces, évaluations, reprise, boucle, budget proposés (D1031–D1037). Sessions de site proposées (D1091–D1099). | `agents.md` §7 | Missions de l'extension en règles (`browser-agents.md` §7), forge GitLab et Forgejo, AE1 → AE7 | P1.6, P2.7, P2.29, P2.41, P2.43 |
 | Agents navigateur | v2 codée (L0–L5, D254–D270, D281–D284). | `browser-agents.md` §7 | Campagne de test réelle, publication, D268 | P2.1 |
-| Analyse | AN1–AN4 et la règle qui propose (D829) livrés. | `analysis.md` §7 | D827 (choix de Shan), poste d'analyse (Q-UI1–Q-UI4) | P2.36 |
+| Analyse | AN1–AN4 et la règle qui propose (D829) livrés. | `analysis.md` §7 | D827 (choix de Shan) | P2.36 |
+| Carnets, entraînements, modèles | PRD proposé (D1314–D1323), rien de codé. | `notebooks.md` §7 | NB0 : étude des outils du marché. NB8 : section « ML ». NB1 après P2.56 | P2.57 |
 | Propositions | P0–P4 codés. Paire IA / humain D1135–D1146 acceptée le 2026-12-10. | `proposals.md` | Paire IA / humain, lots 1 à 5 (§7) ; acceptation automatique (D377) | — |
 | CRM, comptes | Packs `crm`, `prospecting_b2b`, CRM1–CRM7, D341. | `crm.md` §7 | Registres étrangers, prospection | P2.27, P2.28, P2.31 |
 | Présence web | W0–W4 codés (D359–D366). | `web-presence.md` | `address_proof`, captures en Vision Lab | — |
@@ -222,6 +223,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.54 | Relations d'affaires : concurrence, appels d'offres, contrats, litiges, carte « Écosystème » (D1260–D1270) | Codé le 2026-12-14. Reste : lecture de la presse (BR6), contrats de tiers (BR7). | `business-relations.md` |
 | P2.55 | Catalogue de connecteurs : inventaire, import OpenAPI vers des requêtes nommées, preuve contre un vrai serveur (D1280–D1288) | Inventaire fait le 2026-12-15, rien de codé. Q-CO1 à Q-CO3 à trancher. | `connector-catalog.md` |
 | P2.56 | Grand volume : collecter et traiter plusieurs To à ressources fixes (D1297–D1310) | **Priorité** depuis le 2026-12-15 (#32). Rien de codé. Ordre : GV1 à GV5, puis le banc GV0 sur une VM dédiée. Q-GV1 à Q-GV5, Q-GV7 à Q-GV9 à trancher. | `pipelines.md` §3.18, §7 |
+| P2.57 | Carnets Starlark, entraînements et registre de modèles, sans Python (D1314–D1323) | Proposé le 2026-12-16, rien de codé. NB0 (étude) et NB8 (section « ML » du menu) peuvent démarrer. NB1 attend la fin de P2.56. | `notebooks.md` |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :
 
@@ -294,6 +296,7 @@ Le code et les docs citent ces numéros. Une ligne close garde son numéro.
 | 30 | Catalogue de données | Tranché le 2026-12-12 : PNeX vise le remplacement d'un catalogue séparé. Le catalogue vit dans l'ontologie. Les décisions qui bornaient les sources du client sont levées (`catalog.md` §5) |
 | 31 | Petits modèles de décision | Tranché le 2026-12-12 : exception encadrée à D1135 (`decision-models.md`) |
 | 32 | Grand volume | Tranché le 2026-12-15 : le chantier P2.56 devient la priorité. Il défait et refait le chemin des fichiers du moteur de pipelines, sans garder l'ancien |
+| 33 | Carnets et Python | Tranché le 2026-12-16 : carnet Starlark dans le cœur, JupyterHub abandonné, pas de Python sauf la chaîne de build du firmware (`notebooks.md`) |
 
 Outils externes retenus, sans code : anydoc (extraction de documents, avec P2.18) et fframes (export vidéo d'un replay, après validation du rendu SVG serveur). Sidecars possibles : Stirling-PDF (cœur MIT seulement), navigateurs headless. Écartés : Typst (remplacé par krilla, D209), OmniParse, Reticulum (licence non OSI).
 
@@ -327,7 +330,8 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `partners.md` §7 | 9 | Q-PW1, Q-PW2, Q-PW5, Q-N2, Q-N5, Q-N9 → Q-N12 | aucun ; défauts tenus |
 | `crm.md` §7 | 5 | Q-CC1, Q-CC2, Q-CC4, Q-CC6 | aucun |
 | `cases.md` §7 | 10 | Q-T1, Q-T2, Q-T4, Q-M4, Q-GS2 | aucun |
-| `analysis.md` §7 | 5 | Q-UI1 → Q-UI4 | poste d'analyse |
+| `analysis.md` §7 | 1 | — | aucun (D827) |
+| `notebooks.md` §7 | 4 | Q-NB2, Q-NB9, Q-NB10, Q-UI4 | NB1 (Q-NB2, Q-UI4), NB2 (Q-NB9, Q-NB10) |
 | `pipelines.md` §7 | 18 | Q-BD2, Q-TC1 → Q-TC5, Q-GV1 → Q-GV5, Q-GV7 → Q-GV9 | compaction (Q-BD2), P2.53 (Q-TC1 → Q-TC5), GV2 (Q-GV9) |
 | `connector-catalog.md` §7 | 3 | Q-CO1 → Q-CO3 | CO3 (Q-CO2), Google et Microsoft (Q-CO3) |
 | `due-diligence.md` §7 | 6 | — | DD4 (n°5) |

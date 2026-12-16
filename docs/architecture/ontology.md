@@ -140,9 +140,9 @@ normalement.
 ## 3. Non-objectifs
 
 - **Base graphe dédiée** : tout reste dans PostgreSQL (annexe A, D589).
-- **Notebook dans le cœur** : le calcul passe par les flows et les fonctions. Le tableau local d'une
-  page est admis, car une formule lit seulement (`pages.md` P7b). Les notebooks Python existent en
-  déploiement séparé (D559).
+- **Notebook Python** : le calcul passe par les flows, les fonctions et le carnet Starlark, qui lit
+  seulement (D1314, `notebooks.md`). Le tableau local d'une page est admis, car une formule lit
+  seulement (`pages.md` P7b).
 - **Fédération implicite entre orgs** : le partage entre orgs est explicite et contractuel (D567).
 - **Décision par l'IA** : l'assistant propose, l'humain ou un flow déployé agit (D123).
 
