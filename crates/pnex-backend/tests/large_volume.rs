@@ -4,7 +4,8 @@
 //!
 //! `PNEX_WORKER_BIN=… PNEX_TRIAL_MB=300,1500 cargo test -p pnex-backend
 //! --test large_volume -- --ignored --nocapture`; `PNEX_TRIAL_DOC` adds a pipeline
-//! document, played on its real source. Killing the worker meanwhile is part of the
+//! document, played on its real source. `PNEX_BENCH_S3_*` (`ENDPOINT`, `BUCKET`,
+//! `REGION`, `ACCESS_KEY`, `SECRET_KEY`) names another store than the local one. Killing the worker meanwhile is part of the
 //! bench: it starts again, as a pod does.
 
 mod common;
@@ -163,6 +164,12 @@ async fn the_peaks_do_not_follow_the_size() {
                 Arc::new(AtomicU64::new(0)),
             );
             let (stopped, peak) = (stop.clone(), worker_peak.clone());
+            // The store of the server (config/test.yaml, `PNEX_BENCH_S3_*`).
+            let store = &ctx.config.settings.as_ref().unwrap()["storage"];
+            let s3 = ["endpoint", "bucket", "region", "access_key", "secret_key"].map(|k| {
+                let value = store[k].as_str().unwrap().to_string();
+                (format!("PNEX_S3_{}", k.to_uppercase()), value)
+            });
             let worker = std::thread::spawn(move || {
                 let start = || {
                     std::process::Command::new(&bin)
@@ -171,8 +178,7 @@ async fn the_peaks_do_not_follow_the_size() {
                             std::env::var("TEST_DATABASE_URL").unwrap(),
                         )
                         .env("PNEX_PIPELINE_DATABASE_ROLE", "pnex_pipeline_worker")
-                        .env("PNEX_S3_ENDPOINT", "http://localhost:9000")
-                        .env("PNEX_S3_BUCKET", "pnex-test")
+                        .envs(s3.clone())
                         .spawn()
                         .unwrap()
                 };
@@ -206,6 +212,10 @@ async fn the_peaks_do_not_follow_the_size() {
             };
             let me = call("GET", "/api/v1/user-info".into(), 0, json!(null)).await;
             let org = me["orgs"][0]["id"].as_i64().unwrap();
+            // The bench measures the engine, not the quota of an org.
+            pnex_backend::services::datasets::set_quota(&ctx.db, org, Some(10 << 40), 1)
+                .await
+                .unwrap();
             for (i, (name, document, rows)) in trials.into_iter().enumerate() {
                 let begin = Instant::now();
                 let body = json!({ "name": format!("trial {i}"), "document": document });

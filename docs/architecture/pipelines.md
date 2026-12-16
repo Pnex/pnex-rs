@@ -2215,10 +2215,25 @@ Préparation de la phase A :
 1. Créez des clés S3 limitées au bucket du banc. Ne les mettez jamais dans le dépôt.
 2. Videz le bucket après chaque essai.
 
+Le test `crates/pnex-backend/tests/large_volume.rs` joue l'essai complet à la taille demandée. Il fabrique le CSV à la volée, sans le garder sur disque. Il refuse un résultat faux et affiche les pics de mémoire :
+
+```bash
+docker compose up -d postgres valkey rustfs rustfs-init   # la stack de test
+scripts/guarded.sh cargo build --release -p pnex-pipeline-worker
+export TEST_DATABASE_URL=postgres://pnex:pnex@localhost:5432/pnex_test
+export PNEX_WORKER_BIN=$PWD/target/release/pnex-pipeline-worker
+export PNEX_PIPELINE_SPILL_MAX_GB=20
+# Phase A seulement. Les clés viennent de la console S3, limitées à ce bucket.
+export PNEX_BENCH_S3_ENDPOINT=… PNEX_BENCH_S3_REGION=… PNEX_BENCH_S3_BUCKET=…
+export PNEX_BENCH_S3_ACCESS_KEY=… PNEX_BENCH_S3_SECRET_KEY=…
+PNEX_TRIAL_MB=7500,75000,750000 scripts/guarded.sh cargo test --release -p pnex-backend \
+  --test large_volume -- --ignored --nocapture
+```
+
 Essais :
 
-1. Générez la table `lineitem` de TPC-H en CSV à trois tailles : environ 7,5 Go, 75 Go et 750 Go.
-2. Servez chaque fichier par un serveur HTTP local, avec `Range`, puis sans `Range`, puis en gzip.
+1. Lancez le test aux trois tailles : 7,5 Go, 75 Go et 750 Go.
+2. Refaites l'essai à 7,5 Go avec une source sans `Range`, puis en gzip.
 3. Mesurez le pic de mémoire, le pic de disque et la durée, pour la collecte, la lecture et un `GROUP BY`.
 4. Coupez le réseau, puis arrêtez le pod, au milieu de chaque phase. Comparez le résultat à celui d'un essai sans coupure.
 5. Refaites l'essai sur une source à beaucoup de petites archives (GDELT), pour `unpack` et les tranches groupées.

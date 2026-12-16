@@ -102,11 +102,13 @@ settings:
   # (`docker compose up -d rustfs rustfs-init`).
   storage:
     # Fixed on purpose: a dev shell exporting PNEX_S3_* never points the
-    # tests at a real bucket.
-    endpoint: http://localhost:9000
-    bucket: pnex-test
-    access_key: rustfsadmin
-    secret_key: rustfsadmin
+    # tests at a real bucket. Only the bench of large files (tests/large_volume.rs)
+    # names another one, by variables of its own.
+    endpoint: '<%= get_env(name="PNEX_BENCH_S3_ENDPOINT", default="http://localhost:9000") %>'
+    bucket: '<%= get_env(name="PNEX_BENCH_S3_BUCKET", default="pnex-test") %>'
+    region: '<%= get_env(name="PNEX_BENCH_S3_REGION", default="us-east-1") %>'
+    access_key: '<%= get_env(name="PNEX_BENCH_S3_ACCESS_KEY", default="rustfsadmin") %>'
+    secret_key: '<%= get_env(name="PNEX_BENCH_S3_SECRET_KEY", default="rustfsadmin") %>'
     path_style: true
   firmware:
     pio_cmd: ./tests/fixtures/firmware/fake_pio.sh

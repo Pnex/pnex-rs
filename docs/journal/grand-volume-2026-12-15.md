@@ -30,7 +30,10 @@ Test `crates/pnex-backend/tests/large_volume.rs` : collecte d'un CSV par HTTP, l
 | 200 Mo | 3 Go | `count(*)` et `count(DISTINCT id)` | 391 Mo | 592 Mo | juste |
 | 1 Go | 3 Go | `count(*)` et `count(DISTINCT id)` | 408 Mo | 2 430 Mo | juste |
 | 1 Go | 512 Mo | `count(*)` et `count(DISTINCT id)` | 394 Mo | 2 312 Mo | `pipeline-memory-exceeded` |
+| Archive zip réelle de GLEIF, environ 500 Mo (5 Go décompressée) | 3 Go | aucun | 406 Mo | 674 Mo, pendant `unpack` | 3 392 216 lignes écrites, en 5 min 17 s |
 
 - Le pic du serveur ne suit pas la taille du fichier.
 - Le pic du worker est borné par son pool, sauf pour `count(DISTINCT …)` à côté d'un autre agrégat. Cette forme ne déborde pas sur disque et dépasse le pool. La règle est dans `pipelines.md` §3.8.
 - Ces tailles ne prouvent pas le comportement au-delà de 1 Go. Le banc GV0 le mesure.
+- RustFS 1.0.0-rc.2 garde les objets supprimés quelques minutes dans sa corbeille interne (5,6 Go après l'essai GLEIF). Le disque de la phase B doit compter cette place en plus.
+- PyIceberg et DuckDB lisent la Table de 14 925 373 lignes, avec autant d'identifiants distincts.
