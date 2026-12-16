@@ -441,7 +441,7 @@ La politique locale fixe le mode de chaque action :
 | `pnex` | Une personne ou plusieurs, dans « À valider » | Lecture sensible ou lourde |
 | `signed` | Une personne, avec sa clé matérielle | Requête inédite, future écriture |
 
-Sans mode écrit, l'outpost applique `pnex`. PNeX peut demander un mode plus strict, jamais un mode plus souple.
+Le mode se règle par action, par cible ou pour tout l'environnement (choix de Shan, 2026-12-16). Le réglage le plus précis gagne. Sans mode écrit, l'outpost applique `pnex`. PNeX peut demander un mode plus strict, jamais un mode plus souple.
 
 **Attention :** l'outpost ne peut pas vérifier un accord `pnex`, car PNeX le déclare. Ce mode protège d'une erreur de l'agent, pas d'un serveur compromis. Le mode `signed` protège des deux : la politique liste les clés publiques, et l'outpost vérifie la signature du contenu exact.
 
@@ -645,7 +645,7 @@ Lots proposés. IT0 → IT2 forment le socle commun, puis deux pistes en parall�
 | IT7 | Mesure sur un jeu d'incidents étiquetés (critère de `cases.md` §3.6) | Précision mesurée avant d'activer par défaut |
 | IT8 (applications LLM) | Lecteur des traces d'applications LLM tierces : appels, jetons, coûts, latence, contenu hors charte. Rattachement de chaque trace à son application et à son utilisateur. Ajouté le 2026-11-30, aucune décision prise | Une alerte de budget et une trace hors charte rattachées à leur application |
 
-Lots de la demande à la réponse. Ils ne dépendent pas d'IT0 à IT7.
+Lots de la demande à la réponse. Ils ne dépendent pas d'IT0 à IT7. Chaque lot se prouve d'abord en local : un cluster `kind`, un PostgreSQL avec réplica et un stockage S3, remplis de données fictives.
 
 | Lot | Contenu | Preuve |
 |---|---|---|
@@ -666,11 +666,11 @@ Questions pour Shan :
 - **Q-IT7** (tranchée par Shan le 2026-12-03) : au choix de l'org. Par défaut, le LLM du run d'enquête ne reçoit aucun contenu de log. Si l'org active le réglage, il reçoit un extrait borné, avec les marquages appliqués (D188), et seulement le LLM de l'org (D119).
 - **Q-IT8** : premier format de trace LLM lu par IT8 ? L'API d'un outil d'observabilité LLM (Langfuse, traces LangGraph), ou OTLP avec les conventions `gen_ai` d'OpenTelemetry.
 - **Q-IT9** : le texte des prompts et des réponses entre-t-il dans PNeX, ou seulement les métadonnées (jetons, coût, modèle) ? Le texte peut porter des données personnelles (`governance.md`, marquages).
-- **Q-IT10** : l'outpost s'installe dans chaque cluster, ou un seul outpost joint plusieurs clusters avec une identité de lecture chacun ? Proposition : un par cluster, pour qu'une fuite reste dans un seul client.
+- **Q-IT10** (tranchée par Shan le 2026-12-16, réponse générale) : c'est un choix d'installation. Un outpost porte un environnement. Une org en installe autant qu'elle veut.
 - **Q-IT11** : PostgREST reste un repli, ou faut-il le prévoir dès TK3 pour les clusters sans outpost ?
-- **Q-IT12** : quel LLM peut lire les lignes SQL et les logs d'un client ? Sans réponse, Q-IT7 s'applique : le LLM ne reçoit aucun contenu.
+- **Q-IT12** (tranchée par Shan le 2026-12-16) : l'org fournit son LLM, PNeX n'en impose aucun. Le réglage de Q-IT7 dit si ce LLM reçoit du contenu.
 - **Q-IT13** : `software-delivery.md` interdit toute écriture vers une source, sauf les branches d'agent (exigence 1). D850 admet les actions gouvernées. La réponse à un ticket demande la seconde lecture.
 - **Q-IT14** : un flow déployé peut écrire au-dehors sans proposition. L'exigence 21 vaut-elle pour tous les flows, ou seulement pour les connecteurs marqués ?
-- **Q-IT15** : où tourne PNeX pour ce produit ? Un cluster qui porte aussi un outil GitOps administrateur annule la protection de l'outpost.
+- **Q-IT15** (tranchée par Shan le 2026-12-16) : PNeX se déploie où l'org le veut. Le développement et les essais tournent en local, sur `kind` avec PostgreSQL. L'avertissement sur l'outil GitOps reste un conseil d'installation.
 - **Q-IT16** : quelle clé signe une action sensible (D1028) ? Clé matérielle FIDO2, ou clé SSH sur matériel.
-- **Q-IT17** : en incident urgent, une requête inédite peut-elle passer sans fusion, avec la signature d'une personne sur son texte exact (D1028) ? Proposition : oui, mais fermé par défaut et réservé à l'opérateur.
+- **Q-IT17** (tranchée par Shan le 2026-12-16) : oui. Une requête inédite peut partir avec la signature d'une personne sur son texte exact (D1028). Ce cas est fermé par défaut.
