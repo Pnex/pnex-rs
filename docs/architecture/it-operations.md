@@ -178,7 +178,7 @@ flowchart LR
   P[PNeX] -->|demande une action| V{Politique locale}
   V -->|absente de la liste| X[Refus, journal local]
   V -->|lecture permise| D{Droits de la source}
-  V -->|mode signed| C{Signature d'une personne}
+  V -->|mode mfa ou signed| C{Preuve d'une personne}
   C -->|absente ou fausse| X
   C -->|valide| D
   D -->|permis| E[Exécution]
@@ -238,7 +238,7 @@ Donner `kubectl` et un kubeconfig à un bac casserait donc une règle de sécuri
 18. Toute lecture doit passer par une requête nommée. Une requête SQL doit viser un réplica, avec une durée, un nombre de lignes et une taille bornés.
 19. Chaque action doit être inscrite avant son départ : demandeur, dossier, cible, requête, version. Sans ligne au journal, l'action ne part pas.
 20. Le texte envoyé en réponse à une demande doit être celui que la personne a accepté, au caractère près.
-21. Un flow qui écrit dans un outil de tickets ou en production doit passer par une proposition. Le moteur doit le vérifier au déploiement.
+21. Un connecteur doit pouvoir exiger un accord pour ses écritures. Le serveur doit alors refuser toute écriture sans proposition acceptée, flow compris.
 22. Un secret de source ne doit jamais entrer dans le contexte du LLM ni dans un bac.
 23. L'outpost doit tenir dans un seul pod sans droit root, aux ressources plafonnées. Il ne doit demander ni ingress, ni volume, ni opérateur, ni CRD, ni droit sur tout le cluster.
 24. L'outpost doit jouer une requête SQL à la fois, avec un nombre de connexions plafonné par le rôle de la base.
@@ -439,11 +439,39 @@ La politique locale fixe le mode de chaque action :
 |---|---|---|
 | `none` | Personne, l'action est auditée | Lecture courante et sans donnée sensible |
 | `pnex` | Une personne ou plusieurs, dans « À valider » | Lecture sensible ou lourde |
-| `signed` | Une personne, avec sa clé matérielle | Requête inédite, future écriture |
+| `mfa` | Une personne, qui se reconnecte avec sa MFA pour cette action | Requête inédite, lecture très sensible |
+| `signed` | Une personne, avec sa clé matérielle | Plus tard, pour les écritures |
 
 Le mode se règle par action, par cible ou pour tout l'environnement (choix de Shan, 2026-12-16). Le réglage le plus précis gagne. Sans mode écrit, l'outpost applique `pnex`. PNeX peut demander un mode plus strict, jamais un mode plus souple.
 
-**Attention :** l'outpost ne peut pas vérifier un accord `pnex`, car PNeX le déclare. Ce mode protège d'une erreur de l'agent, pas d'un serveur compromis. Le mode `signed` protège des deux : la politique liste les clés publiques, et l'outpost vérifie la signature du contenu exact.
+**Attention :** l'outpost ne peut pas vérifier un accord `pnex`, car PNeX le déclare. Ce mode protège d'une erreur de l'agent, pas d'un serveur compromis.
+
+En mode `mfa`, l'outpost vérifie lui-même un jeton d'identité OIDC, sans croire PNeX :
+
+```mermaid
+sequenceDiagram
+  participant H as Personne
+  participant P as PNeX
+  participant I as Fournisseur d'identité
+  participant O as Outpost
+  H->>P: accepte l'action
+  P->>I: nouvelle connexion, nonce = empreinte de l'action
+  I->>H: demande la MFA
+  I-->>P: jeton signé
+  P->>O: action et jeton
+  O->>O: contrôle signature, nonce, date, MFA, personne
+```
+
+- Le `nonce` est l'empreinte de l'action exacte. Le jeton ne vaut pour aucune autre action.
+- `prompt=login` force une connexion nouvelle. `auth_time` date de 5 minutes au plus.
+- `amr` contient une valeur permise par la politique. `aud` est un client OIDC réservé aux accords.
+- La politique liste les personnes par `sub` et donne l'émetteur. L'outpost lit les clés publiques chez l'émetteur, jamais par PNeX.
+
+Tout fournisseur OIDC convient. Rauthy, déjà livré avec PNeX, donne ces champs (code 0.38.0 lu le 2026-12-16, la version livrée est 0.36.2, à contrôler).
+
+**Attention :** chez Rauthy, `amr = mfa` dit que le compte possède une clé d'accès. Ce champ ne dit pas qu'elle a servi à cette connexion. Réglez `force_mfa` sur le client réservé, et prouvez par un test que la connexion forcée demande bien la clé.
+
+**Danger :** le mode `mfa` ne protège plus si PNeX et le fournisseur d'identité tombent ensemble. Un PNeX compromis peut aussi afficher un texte et en faire approuver un autre. Le mode `signed` couvre ces deux cas, car la personne lit et signe hors de PNeX. Il reste donc la condition d'une future écriture.
 
 Une nouvelle requête nommée suit le même écran. Une fois acceptée, PNeX rend le bloc YAML à fusionner dans le dépôt du client. L'accord dans PNeX ne la rend pas active.
 
@@ -500,7 +528,7 @@ Deux journaux portent le même numéro d'action. PNeX tient le sien (`external_c
 - PNeX compare les deux journaux. Une action présente d'un seul côté lève une alerte.
 - La durée de garde se règle par environnement.
 
-**Attention :** l'outpost connaît la personne par ce que PNeX lui dit. Si PNeX est compromis, ce nom peut être faux. Seule une action signée (D1028) prouve qui l'a demandée.
+**Attention :** l'outpost connaît la personne par ce que PNeX lui dit. Si PNeX est compromis, ce nom peut être faux. Seule une action en mode `mfa` ou `signed` (D1028) le prouve.
 
 ### D1326 — Une demande, un dossier d'enquête (demande de Shan, 2026-12-16)
 
@@ -670,7 +698,7 @@ Questions pour Shan :
 - **Q-IT11** : PostgREST reste un repli, ou faut-il le prévoir dès TK3 pour les clusters sans outpost ?
 - **Q-IT12** (tranchée par Shan le 2026-12-16) : l'org fournit son LLM, PNeX n'en impose aucun. Le réglage de Q-IT7 dit si ce LLM reçoit du contenu.
 - **Q-IT13** : `software-delivery.md` interdit toute écriture vers une source, sauf les branches d'agent (exigence 1). D850 admet les actions gouvernées. La réponse à un ticket demande la seconde lecture.
-- **Q-IT14** : un flow déployé peut écrire au-dehors sans proposition. L'exigence 21 vaut-elle pour tous les flows, ou seulement pour les connecteurs marqués ?
+- **Q-IT14** (tranchée par Shan le 2026-12-16) : le réglage vit sur le connecteur. Un connecteur qui exige un accord refuse toute écriture sans proposition acceptée, et le serveur l'impose. Les flows existants ne changent pas.
 - **Q-IT15** (tranchée par Shan le 2026-12-16) : PNeX se déploie où l'org le veut. Le développement et les essais tournent en local, sur `kind` avec PostgreSQL. L'avertissement sur l'outil GitOps reste un conseil d'installation.
-- **Q-IT16** : quelle clé signe une action sensible (D1028) ? Clé matérielle FIDO2, ou clé SSH sur matériel.
-- **Q-IT17** (tranchée par Shan le 2026-12-16) : oui. Une requête inédite peut partir avec la signature d'une personne sur son texte exact (D1028). Ce cas est fermé par défaut.
+- **Q-IT16** (tranchée par Shan le 2026-12-16) : la MFA du fournisseur d'identité d'abord (mode `mfa`). La clé matérielle attend la première écriture.
+- **Q-IT17** (tranchée par Shan le 2026-12-16) : oui, en mode `mfa` sur le texte exact (D1028). Ce cas est fermé par défaut.
