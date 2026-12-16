@@ -3,6 +3,8 @@
 use std::io::Read;
 use std::path::Path;
 
+use rustix::fs::{openat2, Mode, OFlags, ResolveFlags};
+use rustix::io::Errno;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
@@ -17,16 +19,22 @@ fn stat(root: &Path, path: &str) -> Result<Option<Value>, &'static str> {
         std::io::ErrorKind::PermissionDenied => "denied_by_source",
         _ => "source_unreachable",
     };
-    let root = root.canonicalize().map_err(code)?;
-    let file = match root.join(path).canonicalize() {
-        Ok(file) => file,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-        Err(e) => return Err(code(e)),
+    let root = std::fs::File::open(root).map_err(code)?;
+    // The kernel keeps the whole way inside the folder, links included, as a ConfigMap has.
+    // Everything after reads this one open file: no link can take its place in between.
+    let opened = openat2(
+        &root,
+        path,
+        OFlags::RDONLY | OFlags::NONBLOCK | OFlags::CLOEXEC,
+        Mode::empty(),
+        ResolveFlags::BENEATH | ResolveFlags::NO_MAGICLINKS,
+    );
+    let mut file = match opened {
+        Ok(file) => std::fs::File::from(file),
+        Err(Errno::NOENT) => return Ok(None),
+        Err(Errno::XDEV | Errno::LOOP) => return Err("denied_by_source"),
+        Err(e) => return Err(code(e.into())),
     };
-    // A link may stay in the folder, as those of a ConfigMap do, never leave it.
-    if !file.starts_with(&root) {
-        return Err("denied_by_source");
-    }
     let meta = file.metadata().map_err(code)?;
     // A pipe or a device would block or never end.
     if !meta.is_file() {
@@ -34,7 +42,7 @@ fn stat(root: &Path, path: &str) -> Result<Option<Value>, &'static str> {
     }
     let mut sha256 = None;
     if meta.len() <= HASH_MAX {
-        let mut content = std::fs::File::open(&file).map_err(code)?.take(HASH_MAX);
+        let mut content = (&mut file).take(HASH_MAX);
         let (mut hash, mut part) = (Sha256::new(), [0; 64 * 1024]);
         loop {
             match content.read(&mut part).map_err(code)? {

@@ -7,7 +7,8 @@ use serde_json::{json, Map, Value};
 use crate::policy::{Action, Request, Service};
 use crate::sql::Rows;
 
-const BODY_MAX: usize = 1024 * 1024;
+/// A health page is small, and once parsed it takes up to a hundred times its size.
+const BODY_MAX: usize = 64 * 1024;
 
 /// Scheme, host and port, and nothing else.
 pub fn is_base(url: &str) -> bool {
@@ -29,6 +30,27 @@ fn kept(body: &[u8], fields: &[String]) -> Map<String, Value> {
         .iter()
         .filter_map(|f| Some((f.clone(), body.get(f)?.clone())))
         .collect()
+}
+
+fn why(e: &reqwest::Error) -> &'static str {
+    if e.is_timeout() {
+        "timeout"
+    } else if e.is_connect() {
+        "no_connection"
+    } else {
+        "no_answer"
+    }
+}
+
+async fn body(mut res: reqwest::Response) -> Result<Vec<u8>, &'static str> {
+    let mut body = Vec::new();
+    while let Some(part) = res.chunk().await.map_err(|e| why(&e))? {
+        if body.len() + part.len() > BODY_MAX {
+            return Err("answer_too_large");
+        }
+        body.extend_from_slice(&part);
+    }
+    Ok(body)
 }
 
 /// A service that does not answer gives a row too: this is what was asked.
@@ -57,29 +79,19 @@ pub async fn read(
     let started = Instant::now();
     let mut row = json!({ "at": at });
     match http.get(url).send().await {
-        Ok(mut res) => {
+        Ok(res) => {
             row["status"] = json!(res.status().as_u16());
             row["answered_ms"] = json!(started.elapsed().as_millis() as u64);
             if !fields.is_empty() {
-                let mut body = Vec::new();
-                while let Ok(Some(part)) = res.chunk().await {
-                    if body.len() + part.len() > BODY_MAX {
-                        break;
-                    }
-                    body.extend_from_slice(&part);
+                match body(res).await {
+                    Ok(body) => row["fields"] = Value::Object(kept(&body, fields)),
+                    Err(code) => row["error"] = json!(code),
                 }
-                row["fields"] = Value::Object(kept(&body, fields));
             }
         }
         Err(e) => {
             row["status"] = Value::Null;
-            row["error"] = json!(if e.is_timeout() {
-                "timeout"
-            } else if e.is_connect() {
-                "no_connection"
-            } else {
-                "no_answer"
-            });
+            row["error"] = json!(why(&e));
         }
     }
     let mut out = Rows::default();

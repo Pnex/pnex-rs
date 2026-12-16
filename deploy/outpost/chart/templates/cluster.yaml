@@ -50,7 +50,8 @@ subjects:
 {{- end }}
 {{- end }}
 {{- if $commands }}
-{{- $name := printf "pnex-outpost-%s-%s" .Release.Namespace .Release.Name }}
+{{- /* A dot, which no namespace holds: two outposts never share a name. */ -}}
+{{- $name := printf "pnex-outpost.%s.%s" .Release.Namespace .Release.Name }}
 ---
 # The cluster itself refuses a command the policy does not declare, even to a compromised
 # outpost. Kubernetes 1.30 or later. Without this rule the outpost runs no command.

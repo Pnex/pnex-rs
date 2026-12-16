@@ -8,6 +8,7 @@ use futures_util::StreamExt;
 use reqwest::{Response, StatusCode, Url};
 use rustls::pki_types::pem::PemObject;
 use rustls::pki_types::CertificateDer;
+use serde::de::{DeserializeSeed, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde_json::{json, Value};
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 use tokio_tungstenite::tungstenite::{Error as WsError, Message};
@@ -18,10 +19,11 @@ use crate::sql::Rows;
 const SA_DIR: &str = "/var/run/secrets/kubernetes.io/serviceaccount";
 const OUTPUT_MAX: usize = 64 * 1024;
 const LOG_MAX: usize = 512 * 1024;
-/// Objects asked at a time, and the memory one answer may take: the pod has 64 MiB.
+/// Objects asked at a time, and the bytes of one page and of all the rows kept: the pod has
+/// 64 MiB, and JSON takes many times its size once parsed.
 const PAGE: &str = "50";
-const PAGE_BYTES_MAX: usize = 8 * 1024 * 1024;
-const OBJECTS_MAX: usize = 5_000;
+const PAGE_BYTES_MAX: usize = 4 * 1024 * 1024;
+const ROWS_BYTES_MAX: usize = 2 * 1024 * 1024;
 /// Never declared: the cluster must refuse it before a real command is asked.
 const CANARY: &str = "/pnex-outpost-canary";
 
@@ -99,7 +101,7 @@ impl Api {
         query: &[(&str, &str)],
         keep: impl Fn(&Value) -> Value,
     ) -> Result<Vec<Value>, &'static str> {
-        let mut out = Vec::new();
+        let (mut out, mut size) = (Vec::new(), 0);
         let mut next = String::new();
         loop {
             let mut query = query.to_vec();
@@ -115,23 +117,21 @@ impl Api {
                 }
                 text.extend_from_slice(&part);
             }
-            let body: Value = serde_json::from_slice(&text).map_err(|_| "query_invalid")?;
-            out.extend(
-                body["items"]
-                    .as_array()
-                    .ok_or("query_invalid")?
-                    .iter()
-                    .map(&keep),
-            );
+            let body = pruned(&text).map_err(|_| "query_invalid")?;
+            for object in body["items"].as_array().ok_or("query_invalid")? {
+                let row = keep(object);
+                size += row.to_string().len();
+                if size > ROWS_BYTES_MAX {
+                    return Err("answer_too_large");
+                }
+                out.push(row);
+            }
             next = body["metadata"]["continue"]
                 .as_str()
                 .unwrap_or_default()
                 .to_string();
             if next.is_empty() {
                 return Ok(out);
-            }
-            if out.len() >= OBJECTS_MAX {
-                return Err("answer_too_large");
             }
         }
     }
@@ -156,6 +156,7 @@ impl Api {
         // The first line lost its start.
         let whole = match text.split_once('\n') {
             Some((_, rest)) if cut => rest.to_string(),
+            None if cut => String::new(),
             _ => text,
         };
         Ok((whole, cut))
@@ -207,6 +208,137 @@ impl Api {
 
 type Socket =
     tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
+
+/// Every key `row` and `container` read. The rest is skipped while the answer is read: an
+/// object can be made to hold a huge list, and holds environment variables.
+const KEYS: &[&str] = &[
+    "items",
+    "metadata",
+    "continue",
+    "name",
+    "creationTimestamp",
+    "generation",
+    "spec",
+    "status",
+    "phase",
+    "reason",
+    "nodeName",
+    "containers",
+    "image",
+    "resources",
+    "containerStatuses",
+    "ready",
+    "restartCount",
+    "state",
+    "lastState",
+    "running",
+    "waiting",
+    "terminated",
+    "startedAt",
+    "finishedAt",
+    "exitCode",
+    "type",
+    "involvedObject",
+    "kind",
+    "message",
+    "count",
+    "lastTimestamp",
+    "eventTime",
+    "replicas",
+    "readyReplicas",
+    "updatedReplicas",
+    "template",
+    "conditions",
+    "lastTransitionTime",
+    "desiredNumberScheduled",
+    "numberReady",
+    "updatedNumberScheduled",
+    "startTime",
+    "completionTime",
+    "succeeded",
+    "failed",
+    "schedule",
+    "suspend",
+    "lastScheduleTime",
+    "lastSuccessfulTime",
+    "capacity",
+    "storage",
+    "storageClassName",
+    "limits",
+    "requests",
+    "cpu",
+    "memory",
+    "ephemeral-storage",
+];
+
+struct Pruned;
+
+impl<'de> DeserializeSeed<'de> for Pruned {
+    type Value = Value;
+
+    fn deserialize<D: Deserializer<'de>>(self, d: D) -> Result<Value, D::Error> {
+        d.deserialize_any(self)
+    }
+}
+
+impl<'de> Visitor<'de> for Pruned {
+    type Value = Value;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str("JSON")
+    }
+
+    fn visit_bool<E>(self, v: bool) -> Result<Value, E> {
+        Ok(v.into())
+    }
+
+    fn visit_i64<E>(self, v: i64) -> Result<Value, E> {
+        Ok(v.into())
+    }
+
+    fn visit_u64<E>(self, v: u64) -> Result<Value, E> {
+        Ok(v.into())
+    }
+
+    fn visit_f64<E>(self, v: f64) -> Result<Value, E> {
+        Ok(v.into())
+    }
+
+    fn visit_str<E>(self, v: &str) -> Result<Value, E> {
+        Ok(v.into())
+    }
+
+    fn visit_unit<E>(self) -> Result<Value, E> {
+        Ok(Value::Null)
+    }
+
+    fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Value, A::Error> {
+        let mut out = Vec::new();
+        while let Some(v) = seq.next_element_seed(Pruned)? {
+            out.push(v);
+        }
+        Ok(Value::Array(out))
+    }
+
+    fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Value, A::Error> {
+        let mut out = serde_json::Map::new();
+        while let Some(key) = map.next_key::<String>()? {
+            if KEYS.contains(&key.as_str()) {
+                out.insert(key, map.next_value_seed(Pruned)?);
+            } else {
+                map.next_value::<IgnoredAny>()?;
+            }
+        }
+        Ok(Value::Object(out))
+    }
+}
+
+fn pruned(text: &[u8]) -> serde_json::Result<Value> {
+    let mut d = serde_json::Deserializer::from_slice(text);
+    let value = Pruned.deserialize(&mut d)?;
+    d.end()?;
+    Ok(value)
+}
 
 /// The last state of a container, the reason of a restart included.
 fn container(status: &Value, spec: Option<&Value>) -> Value {
@@ -423,6 +555,9 @@ fn with_log<'a>(
         // Never guessed: an empty answer would read as "nothing died".
         (None, _) => return Err("container_expected"),
     };
+    if found.is_none() && !all.is_empty() {
+        return Err("container_not_found");
+    }
     Ok(found
         .filter(|c| {
             let restarted = c["restarts"].as_i64() > Some(0);
@@ -497,7 +632,9 @@ async fn command(
     let mut out = Rows::default();
     out.push(
         json!({
-            "pod": name, "at": at, "exit_code": exit, "sha256": crate::sha256(&output),
+            "pod": name, "at": at, "exit_code": exit,
+            // Two long outputs with the same start must not look the same.
+            "sha256": (!truncated).then(|| crate::sha256(&output)),
             "output": String::from_utf8_lossy(&output), "truncated": truncated,
         }),
         action.max_rows,
@@ -552,7 +689,7 @@ mod tests {
                 "lastState": { "terminated": { "exitCode": 137, "reason": "OOMKilled" } },
             }] },
         });
-        let row = row(Resource::Pods, &pod);
+        let row = row(Resource::Pods, &pruned(pod.to_string().as_bytes()).unwrap());
         let c = &row["containers"][0];
         assert_eq!(c["state"], "waiting");
         assert_eq!(c["reason"], "CrashLoopBackOff");
@@ -560,6 +697,65 @@ mod tests {
         assert_eq!(c["last_exit_code"], 137);
         assert_eq!(c["resources"]["limits"]["memory"], "64Mi");
         assert!(!row.to_string().contains("private"));
+    }
+
+    /// A key that `row` reads and `KEYS` forgets would give an empty column, silently.
+    #[test]
+    fn no_column_is_lost_when_an_answer_is_pruned() {
+        let meta = json!({ "name": "x", "creationTimestamp": "t", "generation": 2 });
+        let conditions =
+            json!([{ "type": "a", "status": "b", "reason": "c", "lastTransitionTime": "t" }]);
+        let template = json!({ "spec": { "containers": [{ "name": "c", "image": "i" }] } });
+        let ended = json!({ "terminated": { "reason": "Error", "exitCode": 1,
+            "startedAt": "t", "finishedAt": "t" } });
+        let cases = [
+            (
+                Resource::Pods,
+                json!({ "metadata": meta, "spec": { "nodeName": "n", "containers": [
+                    { "name": "c", "resources": { "limits": { "cpu": "1", "memory": "1Mi" } } }] },
+                    "status": { "phase": "Failed", "reason": "Evicted", "containerStatuses": [
+                    { "name": "c", "image": "i", "ready": false, "restartCount": 1,
+                        "state": ended, "lastState": ended }] } }),
+            ),
+            (
+                Resource::Events,
+                json!({ "metadata": meta, "lastTimestamp": "t", "type": "Warning", "reason": "r",
+                    "involvedObject": { "kind": "Pod", "name": "x" }, "message": "m", "count": 3 }),
+            ),
+            (
+                Resource::Deployments,
+                json!({ "metadata": meta, "spec": { "replicas": 1, "template": template },
+                    "status": { "readyReplicas": 1, "updatedReplicas": 1,
+                        "conditions": conditions } }),
+            ),
+            (
+                Resource::DaemonSets,
+                json!({ "metadata": meta, "spec": { "template": template }, "status": {
+                    "desiredNumberScheduled": 1, "numberReady": 1,
+                    "updatedNumberScheduled": 1 } }),
+            ),
+            (
+                Resource::Jobs,
+                json!({ "metadata": meta, "status": { "startTime": "t", "completionTime": "t",
+                    "succeeded": 1, "failed": 1, "conditions": conditions } }),
+            ),
+            (
+                Resource::CronJobs,
+                json!({ "metadata": meta, "spec": { "schedule": "s", "suspend": false },
+                    "status": { "lastScheduleTime": "t", "lastSuccessfulTime": "t" } }),
+            ),
+            (
+                Resource::PersistentVolumeClaims,
+                json!({ "metadata": meta, "spec": { "storageClassName": "c" },
+                    "status": { "phase": "Bound", "capacity": { "storage": "1Gi" } } }),
+            ),
+        ];
+        for (resource, whole) in cases {
+            let after = row(resource, &pruned(whole.to_string().as_bytes()).unwrap());
+            assert_eq!(after, row(resource, &whole));
+            assert!(!after.to_string().contains("null"), "{after}");
+        }
+        assert!(pruned(b"{} {}").is_err());
     }
 
     #[test]
@@ -578,6 +774,14 @@ mod tests {
         assert_eq!(with_log(&two, None, true), Err("container_expected"));
         assert_eq!(with_log(&two, Some("api"), true), Ok(Some("api")));
         assert_eq!(with_log(&two, Some("proxy"), true), Ok(None));
+        assert_eq!(
+            with_log(&two, Some("prxy"), true),
+            Err("container_not_found")
+        );
+        assert_eq!(
+            with_log(&json!({ "containers": [] }), Some("api"), true),
+            Ok(None)
+        );
     }
 
     #[test]

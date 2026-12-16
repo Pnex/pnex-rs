@@ -195,4 +195,6 @@ async fn main() {
         tracing::error!("{e}");
         std::process::exit(1);
     }
+    // A read stuck on a dead network volume must not hold the stop.
+    std::process::exit(0);
 }

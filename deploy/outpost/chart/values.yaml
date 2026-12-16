@@ -2,7 +2,8 @@
 # source it reads. It opens no port and reaches only the destinations of `egress`. Its rights
 # on the Kubernetes API come from the policy: none without an action that reads the cluster,
 # never a Secret. A `command.run` also lays an admission rule, which takes a cluster
-# administrator to install.
+# administrator to install, with `helm upgrade --install --atomic`: half an installation would
+# leave the right to `exec` without its rule.
 
 # -- The whole policy file (see ../policy.example.yaml), reviewed in your own git. Paths:
 # `server.ca_file` /etc/pnex-outpost/server-ca.pem, `server.identity_file`

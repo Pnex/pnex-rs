@@ -135,7 +135,8 @@ actions:
     timeout_secs: 10
     max_rows: 1
     approval: none
-  # Size, date and fingerprint, never the content.
+  # Size, date and fingerprint, never the content. Not for a file that holds a password:
+  # size and fingerprint together let someone guess a weak one, try after try.
   - use: file.stat
     name: api-config
     version: 1

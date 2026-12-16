@@ -201,31 +201,50 @@ pub async fn revoke(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<()
     Ok(())
 }
 
-/// Signs, then records in `txn`: a failure leaves what the caller did there undone.
-async fn certify<C: ConnectionTrait>(
+/// Signed, worth nothing until it is recorded.
+struct Signed {
+    certificate: OutpostCertificate,
+    fingerprint: String,
+    expires: DateTime<Utc>,
+}
+
+/// Reads the CA on a connection of its own: never call it inside a transaction, where a few
+/// requests at once would each hold one connection and wait for a second.
+async fn sign(
     db: &DatabaseConnection,
-    txn: &C,
     ring: &Keyring,
     org_id: i64,
     id: Uuid,
     csr: rcgen::CertificateSigningRequestParams,
-) -> Result<OutpostCertificate, OutpostError> {
+) -> Result<Signed, OutpostError> {
     let not_after = time::OffsetDateTime::now_utc() + time::Duration::days(CERT_DAYS);
     let (cert_pem, fingerprint) =
         device_pki::sign_outpost_cert(db, ring, org_id, id, csr, not_after)
             .await
             .map_err(OutpostError::Pki)?;
     let expires = DateTime::from_timestamp(not_after.unix_timestamp(), 0).unwrap_or_default();
+    Ok(Signed {
+        certificate: OutpostCertificate {
+            cert_pem,
+            expires_at: expires.to_rfc3339(),
+        },
+        fingerprint,
+        expires,
+    })
+}
+
+async fn record<C: ConnectionTrait>(
+    txn: &C,
+    id: Uuid,
+    signed: Signed,
+) -> Result<OutpostCertificate, DbErr> {
     txn.execute_raw(stmt(
         "INSERT INTO outpost_certificates (fingerprint_sha256, outpost_id, not_after) \
          VALUES ($1, $2, $3)",
-        vec![fingerprint.into(), id.into(), expires.into()],
+        vec![signed.fingerprint.into(), id.into(), signed.expires.into()],
     ))
     .await?;
-    Ok(OutpostCertificate {
-        cert_pem,
-        expires_at: expires.to_rfc3339(),
-    })
+    Ok(signed.certificate)
 }
 
 /// Consumes the code and signs the key the outpost made. An installation made again cuts
@@ -236,23 +255,33 @@ pub async fn enrol(
     body: &OutpostEnrol,
 ) -> Result<OutpostCertificate, OutpostError> {
     let csr = device_pki::read_csr(&body.csr_pem).ok_or(OutpostError::CsrInvalid)?;
-    let txn = db.begin().await?;
-    let row = txn
+    const GOOD: &str = "code_hash = $1 AND environment = $2 \
+         AND code_expires_at > now() AND revoked_at IS NULL";
+    let code = || vec![hash(&body.code).into(), body.environment.as_str().into()];
+    let row = db
         .query_one_raw(stmt(
-            "UPDATE outposts SET code_hash = NULL WHERE code_hash = $1 AND environment = $2 \
-               AND code_expires_at > now() AND revoked_at IS NULL RETURNING id, org_id",
-            vec![hash(&body.code).into(), body.environment.as_str().into()],
+            &format!("SELECT id, org_id FROM outposts WHERE {GOOD}"),
+            code(),
         ))
         .await?
         .ok_or(OutpostError::CodeInvalid)?;
     let (id, org_id): (Uuid, i64) = (row.try_get("", "id")?, row.try_get("", "org_id")?);
+    let signed = sign(db, ring, org_id, id, csr).await?;
+    let txn = db.begin().await?;
+    // The code is spent here, once: of two calls with it, the second finds nothing.
+    txn.query_one_raw(stmt(
+        &format!("UPDATE outposts SET code_hash = NULL WHERE {GOOD} RETURNING id"),
+        code(),
+    ))
+    .await?
+    .ok_or(OutpostError::CodeInvalid)?;
     txn.execute_raw(stmt(
         "UPDATE outpost_certificates SET revoked_at = now() \
          WHERE outpost_id = $1 AND revoked_at IS NULL",
         vec![id.into()],
     ))
     .await?;
-    let certificate = certify(db, &txn, ring, org_id, id, csr).await?;
+    let certificate = record(&txn, id, signed).await?;
     txn.commit().await?;
     tracing::info!(org_id, outpost = %id, "outpost enrolled");
     Ok(certificate)
@@ -267,6 +296,7 @@ pub async fn renew(
     csr_pem: &str,
 ) -> Result<OutpostCertificate, OutpostError> {
     let csr = device_pki::read_csr(csr_pem).ok_or(OutpostError::CsrInvalid)?;
+    let signed = sign(db, ring, who.org_id, who.id, csr).await?;
     let txn = db.begin().await?;
     // A new enrolment writes this row first: one of the two waits for the other, so a
     // certificate it cuts can no longer give birth to a newer one.
@@ -282,7 +312,7 @@ pub async fn renew(
     ))
     .await?
     .ok_or(OutpostError::Cut)?;
-    let certificate = certify(db, &txn, ring, who.org_id, who.id, csr).await?;
+    let certificate = record(&txn, who.id, signed).await?;
     txn.commit().await?;
     Ok(certificate)
 }

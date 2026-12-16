@@ -10504,6 +10504,7 @@ dependencies = [
  "rcgen",
  "redis",
  "reqwest 0.12.28",
+ "rustix",
  "rustls",
  "rustls-native-certs",
  "serde",

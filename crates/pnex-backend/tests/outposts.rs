@@ -235,6 +235,12 @@ async fn an_identity_opens_one_environment_until_it_is_cut() {
 
         // A new installation cuts the one before; a revocation cuts all.
         let late = outposts::authenticate(&e.db, &second).await.unwrap().unwrap();
+        // More renewals at once than the pool has connections: none waits for a second one.
+        let request = csr();
+        let many = (0..24).map(|_| outposts::renew(&e.db, &e.ring, &late, &request));
+        for done in futures_util::future::join_all(many).await {
+            done.unwrap();
+        }
         let (_, again) = e.user(&e.alice, "POST", &code_path, json!({})).await;
         let (_, signed) = e.enrol("client-prod", again["code"].as_str().unwrap()).await;
         let third = cert(&signed);
