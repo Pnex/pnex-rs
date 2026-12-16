@@ -10493,6 +10493,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "pnex-outpost"
+version = "0.3.0"
+dependencies = [
+ "chrono",
+ "futures-util",
+ "hex",
+ "pnex-core",
+ "reqwest 0.12.28",
+ "serde",
+ "serde-saphyr",
+ "serde_json",
+ "sha2 0.11.3",
+ "sqlx",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
+]
+
+[[package]]
 name = "pnex-pdf"
 version = "0.3.0"
 dependencies = [

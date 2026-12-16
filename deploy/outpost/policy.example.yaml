@@ -1,0 +1,33 @@
+# Policy of one outpost. Keep it in your own git and review it like code: PneX can only
+# play what is written here. Check a change with `pnex-outpost check policy.yaml`.
+apiVersion: pnex.io/outpost/v1
+environment: example-prod
+server:
+  url: https://pnex.example.com
+  ca_file: /etc/pnex-outpost/server-ca.pem
+  identity_file: /run/secrets/pnex-outpost/identity.pem
+limits:
+  actions_per_hour: 200
+  rows_per_day: 50000
+targets:
+  main-db:
+    kind: postgres
+    host: db-ro.app.svc
+    database: app
+    username: pnex_reader
+    password_file: /run/secrets/db-reader/password
+    ca_file: /etc/pnex-outpost/db-ca.pem
+actions:
+  - use: sql.select
+    name: licence-by-site
+    version: 1
+    target: main-db
+    sql: >-
+      SELECT id, start_date, end_date, is_active
+      FROM licenses WHERE site_id = {{site_id}}
+    params:
+      - { name: site_id, type: integer }
+    sensitive: []
+    timeout_secs: 10
+    max_rows: 20
+    approval: none

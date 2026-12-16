@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | **Proposé, rien n'est codé.** D1001–D1030 et D1325–D1327 sont proposées, sauf D1019, choisie par Shan. Q-IT1 à Q-IT5 et Q-IT7 sont tranchées, les autres questions attendent Shan. |
+| **Statut** | **Proposé. Seul le premier morceau de l'outpost est écrit, sans être compilé ni testé (§ Interfaces).** D1001–D1030 et D1325–D1327 sont proposées, sauf D1019, choisie par Shan. Q-IT1 à Q-IT5 et Q-IT7 sont tranchées, les autres questions attendent Shan. |
 | **Numérotation** | D1001–D1030 réservées, toutes utilisées, plus D1325 à D1327, lots IT0–IT8 et TK0–TK5, questions Q-IT1–Q-IT17. |
 | **Renvois** | `software-delivery.md` (D850–D866 : code → artefact → déploiement → CVE), `ontology.md` (D179 liens datés, D184 provenance, D190 packs), `pipelines.md` (OP1, OP2 connecteurs D791–D797), `cases.md` §3.6 (chaînes causales D904–D911), `analysis.md` (OP5), `agents.md` (D780–D786, porte D833–D840), `operational-platform.md` (D998), benchmark `docs/journal/bench/agents-ops-correlation.md` et ses fiches (Coroot, Keep, HolmesGPT, Cartography, NetBox) |
 
@@ -698,13 +698,15 @@ environment: client-a-prod
 server:
   url: https://pnex.example.com
   ca_file: /etc/pnex-outpost/server-ca.pem
-limits: { concurrency: 1, actions_per_hour: 200, rows_per_day: 50000 }
+  identity_file: /run/secrets/pnex-outpost/identity.pem
+limits: { actions_per_hour: 200, rows_per_day: 50000 }
 targets:
   main-db:
     kind: postgres
     host: db-ro.app.svc
     database: app
-    credentials_file: /run/secrets/db-reader
+    username: pnex_reader
+    password_file: /run/secrets/db-reader/password
   cluster: { kind: kubernetes, namespaces: [app] }
 actions:
   - use: sql.select
@@ -713,10 +715,10 @@ actions:
     target: main-db
     sql: >-
       SELECT id, start_date, end_date, is_active
-      FROM licenses WHERE site_id = :site_id
+      FROM licenses WHERE site_id = {{site_id}}
     params:
-      site_id: { int: { min: 1 } }
-    timeout: 10s
+      - { name: site_id, type: integer }
+    timeout_secs: 10
     max_rows: 20
     approval: none
   - use: k8s.list
@@ -727,11 +729,15 @@ actions:
     max_lines: 2000
   - use: command.run
     name: queue-status
-    argv: [/usr/local/bin/queuectl, status, "--queue={queue}"]
+    argv: [/usr/local/bin/queuectl, status, "--queue={{queue}}"]
     params:
-      queue: { one_of: [default, mail, video] }
-    timeout: 5s
+      - { name: queue, type: choice, values: [default, mail, video] }
+    timeout_secs: 5
 ```
+
+Les paramètres ont la forme des requêtes nommées (`pnex_core::named_query`, D1162). Une requête sur un primaire est refusée, sauf `allow_primary: true` sur la cible.
+
+État du code (`crates/pnex-outpost`, écrit mais ni compilé ni testé) : `sql.select`, politique, contrôles, journal chaîné et boucle sortante existent. Les modes `mfa` et `signed` font refuser la politique. Les routes du serveur, l'enrôlement, les autres genres et les emballages restent à faire.
 
 | Genre d'action | Kubernetes | Docker | VM |
 |---|---|---|---|

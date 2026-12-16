@@ -1,0 +1,364 @@
+//! Decides and plays one action at a time. Every demand gets its line in the journal
+//! before anything else, refusals included; without that line nothing runs (D1325).
+
+use std::collections::HashMap;
+use std::io::Write;
+use std::time::Instant;
+
+use chrono::{DateTime, Duration, Utc};
+use pnex_core::named_query::external::BoundSql;
+use pnex_core::outposts::{OutpostAction, OutpostOutcome, OutpostResult};
+use serde_json::{json, Map, Value};
+
+use crate::audit::Audit;
+use crate::policy::{Action, Approval, Policy};
+use crate::sql::{self, Rows};
+
+/// An action that lives longer is refused, so the numbers to remember stay few.
+fn life_max() -> Duration {
+    Duration::hours(1)
+}
+
+/// How much was used since the window opened.
+struct Window {
+    length: Duration,
+    opened: Option<DateTime<Utc>>,
+    used: u64,
+}
+
+impl Window {
+    fn new(length: Duration) -> Self {
+        Self {
+            length,
+            opened: None,
+            used: 0,
+        }
+    }
+
+    fn used(&mut self, now: DateTime<Utc>) -> u64 {
+        if self.opened.is_none_or(|o| now - o >= self.length) {
+            self.opened = Some(now);
+            self.used = 0;
+        }
+        self.used
+    }
+}
+
+pub struct Engine<W> {
+    policy: Policy,
+    audit: Audit<W>,
+    /// Numbers already taken, until they expire.
+    /// shortcut: in memory like the counters, so a restart forgets them; keep them on disk
+    /// the day an action can write.
+    seen: HashMap<String, DateTime<Utc>>,
+    hour: Window,
+    day: Window,
+}
+
+impl<W: Write> Engine<W> {
+    pub fn new(policy: Policy, audit: Audit<W>) -> Self {
+        Self {
+            policy,
+            audit,
+            seen: HashMap::new(),
+            hour: Window::new(Duration::hours(1)),
+            day: Window::new(Duration::days(1)),
+        }
+    }
+
+    pub fn policy(&self) -> &Policy {
+        &self.policy
+    }
+
+    pub fn audit(&mut self) -> &mut Audit<W> {
+        &mut self.audit
+    }
+
+    /// The place of the action in the policy and its bound request, or why it is refused.
+    fn check(
+        &mut self,
+        a: &OutpostAction,
+        now: DateTime<Utc>,
+    ) -> Result<(usize, BoundSql), &'static str> {
+        uuid::Uuid::parse_str(&a.id).map_err(|_| "id_invalid")?;
+        if a.environment != self.policy.environment {
+            return Err("wrong_environment");
+        }
+        let expires = DateTime::parse_from_rfc3339(&a.expires_at)
+            .map_err(|_| "expiry_invalid")?
+            .with_timezone(&Utc);
+        if expires <= now {
+            return Err("expired");
+        }
+        if expires > now + life_max() {
+            return Err("expiry_too_far");
+        }
+        self.seen.retain(|_, until| *until > now);
+        if self.seen.insert(a.id.clone(), expires).is_some() {
+            return Err("already_seen");
+        }
+        if a.requested_by.trim().is_empty() || a.case_id.trim().is_empty() {
+            return Err("origin_missing");
+        }
+        let at = self
+            .policy
+            .actions
+            .iter()
+            .position(|p| p.name == a.name && p.version == a.version)
+            .ok_or("not_in_policy")?;
+        let action = &self.policy.actions[at];
+        let accepted = a.proposal_id.as_ref().is_some_and(|p| !p.trim().is_empty());
+        if action.approval != Approval::None && !accepted {
+            return Err("approval_required");
+        }
+        let sql = action
+            .query
+            .bound(&a.params, true)
+            .map_err(|_| "param_invalid")?;
+        if self.hour.used(now) >= self.policy.limits.actions_per_hour {
+            return Err("actions_limit");
+        }
+        if self.day.used(now) >= self.policy.limits.rows_per_day {
+            return Err("rows_limit");
+        }
+        self.hour.used += 1;
+        Ok((at, sql))
+    }
+
+    pub async fn handle(&mut self, a: &OutpostAction, now: DateTime<Utc>) -> OutpostResult {
+        let started = Instant::now();
+        let (outcome, code, rows) = match self.play(a, now).await {
+            Ok(rows) => (OutpostOutcome::Succeeded, None, rows),
+            Err((outcome, code)) => (outcome, Some(code.to_string()), Rows::default()),
+        };
+        OutpostResult {
+            id: a.id.clone(),
+            outcome,
+            code,
+            rows: rows.rows,
+            truncated: rows.truncated,
+            duration_ms: started.elapsed().as_millis() as u64,
+        }
+    }
+
+    async fn play(
+        &mut self,
+        a: &OutpostAction,
+        now: DateTime<Utc>,
+    ) -> Result<Rows, (OutpostOutcome, &'static str)> {
+        use OutpostOutcome::{Failed, Refused};
+        let no_journal = |_| "audit_unavailable";
+        self.audit
+            .write(
+                "action_requested",
+                json!({
+                    "action": a.id, "name": a.name, "version": a.version,
+                    "requested_by": a.requested_by, "on_behalf_of": a.on_behalf_of,
+                    "case": a.case_id, "proposal": a.proposal_id,
+                }),
+            )
+            .map_err(|e| (Refused, no_journal(e)))?;
+        let (at, sql) = match self.check(a, now) {
+            Ok(found) => found,
+            Err(code) => {
+                self.audit
+                    .write("action_refused", json!({ "action": a.id, "code": code }))
+                    .map_err(|e| (Refused, no_journal(e)))?;
+                return Err((Refused, code));
+            }
+        };
+        let action = &self.policy.actions[at];
+        let target = &self.policy.targets[&action.target];
+        self.audit
+            .write(
+                "action_started",
+                json!({
+                    "action": a.id, "target": action.target, "digest": action.digest,
+                    "params": masked(action, &a.params),
+                }),
+            )
+            .map_err(|e| (Refused, no_journal(e)))?;
+        let started = Instant::now();
+        let done = sql::select(target, action, sql, &a.id).await;
+        let duration_ms = started.elapsed().as_millis() as u64;
+        let line = match &done {
+            Ok(r) => {
+                let count = r.rows.len() as u64;
+                self.day.used += count;
+                json!({
+                    "action": a.id, "outcome": "succeeded", "rows": count,
+                    "bytes": r.bytes, "truncated": r.truncated, "duration_ms": duration_ms,
+                })
+            }
+            Err(code) => json!({
+                "action": a.id, "outcome": "failed", "code": code, "duration_ms": duration_ms,
+            }),
+        };
+        // The rows stay here when their line cannot be written.
+        self.audit
+            .write("action_finished", line)
+            .map_err(|e| (Failed, no_journal(e)))?;
+        done.map_err(|code| (Failed, code))
+    }
+}
+
+fn masked(action: &Action, params: &Map<String, Value>) -> Map<String, Value> {
+    params
+        .iter()
+        .map(|(k, v)| {
+            let v = if action.sensitive.contains(k) {
+                json!("***")
+            } else {
+                v.clone()
+            };
+            (k.clone(), v)
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const EXAMPLE: &str = include_str!("../../../deploy/outpost/policy.example.yaml");
+
+    fn engine(yaml: &str) -> Engine<Vec<u8>> {
+        let policy = Policy::parse(yaml).expect("a valid policy");
+        let audit = Audit::new(Vec::new(), &policy.environment);
+        Engine::new(policy, audit)
+    }
+
+    fn action(now: DateTime<Utc>) -> OutpostAction {
+        OutpostAction {
+            id: uuid::Uuid::new_v4().to_string(),
+            environment: "example-prod".into(),
+            name: "licence-by-site".into(),
+            version: 1,
+            params: json!({ "site_id": 14 }).as_object().unwrap().clone(),
+            requested_by: "agent:7@run".into(),
+            on_behalf_of: Some("user:1".into()),
+            case_id: "case-1".into(),
+            proposal_id: None,
+            expires_at: (now + Duration::minutes(5)).to_rfc3339(),
+        }
+    }
+
+    fn refusal(e: &mut Engine<Vec<u8>>, a: &OutpostAction, now: DateTime<Utc>) -> &'static str {
+        e.check(a, now).expect_err("a refusal")
+    }
+
+    #[test]
+    fn a_value_is_bound_and_never_becomes_sql() {
+        let now = Utc::now();
+        let mut e = engine(EXAMPLE);
+        let (_, sql) = e.check(&action(now), now).expect("allowed");
+        assert!(sql.text.contains("$1"));
+        assert_eq!(sql.values[0].1.as_deref(), Some("14"));
+        let mut a = action(now);
+        a.params.insert("site_id".into(), json!("1 OR 1=1"));
+        assert_eq!(refusal(&mut e, &a, now), "param_invalid");
+        let mut a = action(now);
+        a.params.insert("sql".into(), json!("DELETE FROM licenses"));
+        assert_eq!(refusal(&mut e, &a, now), "param_invalid");
+    }
+
+    #[test]
+    fn what_a_hostile_server_sends_is_refused() {
+        let now = Utc::now();
+        let mut e = engine(EXAMPLE);
+        type Change = fn(&mut OutpostAction, DateTime<Utc>);
+        let cases: [(&str, Change); 8] = [
+            ("not_in_policy", |a, _| a.name = "all-users".into()),
+            ("not_in_policy", |a, _| a.version = 2),
+            ("wrong_environment", |a, _| a.environment = "other".into()),
+            ("id_invalid", |a, _| a.id = "1".into()),
+            ("expired", |a, now| a.expires_at = now.to_rfc3339()),
+            ("expiry_too_far", |a, now| {
+                a.expires_at = (now + Duration::days(1)).to_rfc3339()
+            }),
+            ("origin_missing", |a, _| a.case_id = " ".into()),
+            ("origin_missing", |a, _| a.requested_by = String::new()),
+        ];
+        for (code, change) in cases {
+            let mut a = action(now);
+            change(&mut a, now);
+            assert_eq!(refusal(&mut e, &a, now), code);
+        }
+        // The text of a request has no place in the contract.
+        let mut raw = serde_json::to_value(action(now)).unwrap();
+        raw["sql"] = json!("SELECT 1");
+        assert!(serde_json::from_value::<OutpostAction>(raw).is_err());
+    }
+
+    #[test]
+    fn a_number_plays_once() {
+        let now = Utc::now();
+        let mut e = engine(EXAMPLE);
+        let a = action(now);
+        assert!(e.check(&a, now).is_ok());
+        assert_eq!(refusal(&mut e, &a, now), "already_seen");
+    }
+
+    #[test]
+    fn an_action_waits_for_its_proposal() {
+        let now = Utc::now();
+        let mut e = engine(&EXAMPLE.replace("approval: none", "approval: pnex"));
+        let mut a = action(now);
+        assert_eq!(refusal(&mut e, &a, now), "approval_required");
+        a.id = uuid::Uuid::new_v4().to_string();
+        a.proposal_id = Some("42".into());
+        assert!(e.check(&a, now).is_ok());
+    }
+
+    #[test]
+    fn the_hourly_limit_holds_then_opens_again() {
+        let now = Utc::now();
+        let mut e = engine(&EXAMPLE.replace("actions_per_hour: 200", "actions_per_hour: 1"));
+        assert!(e.check(&action(now), now).is_ok());
+        assert_eq!(refusal(&mut e, &action(now), now), "actions_limit");
+        let later = now + Duration::hours(1);
+        assert!(e.check(&action(later), later).is_ok());
+    }
+
+    #[tokio::test]
+    async fn a_refusal_is_in_the_journal() {
+        let now = Utc::now();
+        let mut e = engine(EXAMPLE);
+        let mut a = action(now);
+        a.name = "all-users".into();
+        let r = e.handle(&a, now).await;
+        assert_eq!(r.outcome, OutpostOutcome::Refused);
+        let text = String::from_utf8(e.audit.out().clone()).unwrap();
+        assert!(text.contains("action_requested") && text.contains("not_in_policy"));
+        assert!(text.contains("agent:7@run") && text.contains("case-1"));
+    }
+
+    struct Broken;
+    impl Write for Broken {
+        fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+            Err(std::io::Error::other("full"))
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[tokio::test]
+    async fn without_a_journal_nothing_runs() {
+        let now = Utc::now();
+        let policy = Policy::parse(EXAMPLE).unwrap();
+        let mut e = Engine::new(policy, Audit::new(Broken, "example-prod"));
+        let r = e.handle(&action(now), now).await;
+        assert_eq!(r.outcome, OutpostOutcome::Refused);
+        assert_eq!(r.code.as_deref(), Some("audit_unavailable"));
+        assert!(e.seen.is_empty());
+    }
+
+    #[test]
+    fn a_sensitive_value_is_masked() {
+        let e = engine(&EXAMPLE.replace("sensitive: []", "sensitive: [site_id]"));
+        let params = json!({ "site_id": 14 }).as_object().unwrap().clone();
+        let shown = masked(&e.policy.actions[0], &params);
+        assert_eq!(shown["site_id"], json!("***"));
+    }
+}

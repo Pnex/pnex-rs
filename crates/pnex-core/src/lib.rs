@@ -29,6 +29,8 @@ pub mod mt5;
 pub mod named_query;
 /// QR tags of objects (parts-docs.md D962–D963).
 pub mod qr;
+/// Actions an outpost takes and gives back (it-operations.md D1018).
+pub mod outposts;
 /// Causal chain detector (cases.md §3.6, D904–D908).
 pub mod rca;
 /// Runners of the worker fabric (agents.md §3.3).
