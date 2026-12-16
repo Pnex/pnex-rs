@@ -573,6 +573,7 @@ Deux journaux portent le même numéro d'action. PNeX tient le sien (`external_c
 | Résultat | État, nombre de lignes, taille |
 
 - Un paramètre marqué `sensitive` dans la politique est masqué. Les données lues et les secrets n'entrent jamais au journal.
+- Les plafonds et les numéros déjà joués survivent à un redémarrage (`usage.json`, à côté de l'identité). Un plantage en pleine lecture compte le maximum de lignes. Si ce fichier est illisible, l'outpost ne démarre pas. S'il ne peut pas l'écrire, il ne joue rien (`usage_not_kept`).
 - Chaque ligne porte un rang et l'empreinte de la ligne précédente. Une ligne retirée ou changée se voit.
 - PNeX compare les deux journaux. Une action présente d'un seul côté lève une alerte.
 - PNeX efface les lignes lues après une durée réglée par environnement : 24 heures par défaut, 30 jours au plus (choix de Shan, 2026-12-16). Le journal des demandes reste 90 jours.

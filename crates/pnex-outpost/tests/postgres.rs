@@ -54,7 +54,10 @@ GRANT SELECT ON outpost_test.licenses TO pnex_outpost_test;
 
 fn policy(allow_primary: bool) -> Policy {
     let at: PgConnectOptions = database_url().parse().unwrap();
-    let secret = std::env::temp_dir().join("pnex-outpost-test-password");
+    // A folder of its own: the limits already used are kept in it.
+    let dir = std::env::temp_dir().join(format!("outpost-{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir(&dir).unwrap();
+    let secret = dir.join("password");
     std::fs::write(&secret, "outpost-test\n").unwrap();
     let action = |name: &str, sql: &str| {
         json!({
@@ -71,7 +74,7 @@ fn policy(allow_primary: bool) -> Policy {
     let doc = json!({
         "apiVersion": "pnex.io/outpost/v1",
         "environment": "test",
-        "server": { "url": "https://localhost", "ca_file": "/none", "identity_file": "/none" },
+        "server": { "url": "https://localhost", "ca_file": "/none", "identity_file": secret.with_file_name("identity.pem") },
         "limits": { "actions_per_hour": 100, "rows_per_day": 100 },
         "targets": { "db": {
             "kind": "postgres", "host": at.get_host(), "port": at.get_port(),
@@ -112,7 +115,7 @@ async fn only_the_named_read_gives_rows() {
     let mut admin = PgConnection::connect(&database_url()).await.unwrap();
     admin.execute(SETUP).await.unwrap();
     let journal = Journal::default();
-    let engine = |allow| Engine::new(policy(allow), Audit::new(journal.clone(), "test"));
+    let engine = |allow| Engine::new(policy(allow), Audit::new(journal.clone(), "test")).unwrap();
     let mut e = engine(true);
 
     let r = play(&mut e, "by-site", json!({ "site_id": 14 })).await;

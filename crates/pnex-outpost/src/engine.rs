@@ -3,17 +3,19 @@
 
 use std::collections::HashMap;
 use std::io::Write;
+use std::path::PathBuf;
 use std::time::Instant;
 
 use chrono::{DateTime, Duration, Utc};
 use pnex_core::named_query::external::BoundSql;
 use pnex_core::outposts::{OutpostAction, OutpostOutcome, OutpostResult};
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
 use crate::audit::Audit;
 use crate::policy::{Action, Approval, Policy, Request, Target};
 use crate::sql::{self, Rows};
-use crate::{files, http, k8s, net, redis, s3};
+use crate::{files, http, identity, k8s, net, redis, s3};
 
 /// An action that lives longer is refused, so the numbers to remember stay few.
 fn life_max() -> Duration {
@@ -28,23 +30,15 @@ enum Call {
 }
 
 /// How much was used since the window opened.
+#[derive(Default, Serialize, Deserialize)]
 struct Window {
-    length: Duration,
     opened: Option<DateTime<Utc>>,
     used: u64,
 }
 
 impl Window {
-    fn new(length: Duration) -> Self {
-        Self {
-            length,
-            opened: None,
-            used: 0,
-        }
-    }
-
-    fn used(&mut self, now: DateTime<Utc>) -> u64 {
-        if self.opened.is_none_or(|o| now - o >= self.length) {
+    fn used(&mut self, length: Duration, now: DateTime<Utc>) -> u64 {
+        if self.opened.is_none_or(|o| now - o >= length) {
             self.opened = Some(now);
             self.used = 0;
         }
@@ -52,26 +46,48 @@ impl Window {
     }
 }
 
-pub struct Engine<W> {
-    policy: Policy,
-    audit: Audit<W>,
+/// What a restart must not forget: a server able to crash the outpost would otherwise get
+/// its limits back each time.
+#[derive(Default, Serialize, Deserialize)]
+struct Usage {
     /// Numbers already taken, until they expire.
-    /// shortcut: in memory like the counters, so a restart forgets them; keep them on disk
-    /// the day an action can write.
     seen: HashMap<String, DateTime<Utc>>,
     hour: Window,
     day: Window,
 }
 
+pub struct Engine<W> {
+    policy: Policy,
+    audit: Audit<W>,
+    usage: Usage,
+    usage_file: PathBuf,
+}
+
 impl<W: Write> Engine<W> {
-    pub fn new(policy: Policy, audit: Audit<W>) -> Self {
-        Self {
+    /// The usage is kept next to the identity. One that cannot be read stops the start: the
+    /// limits are never guessed.
+    pub fn new(policy: Policy, audit: Audit<W>) -> Result<Self, String> {
+        let usage_file = policy.server.identity_file.with_file_name("usage.json");
+        let usage = match std::fs::read(&usage_file) {
+            Ok(text) => serde_json::from_slice(&text).map_err(|e| e.to_string()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Usage::default()),
+            Err(e) => Err(e.to_string()),
+        }
+        .map_err(|e| format!("{}: {e}", usage_file.display()))?;
+        Ok(Self {
             policy,
             audit,
-            seen: HashMap::new(),
-            hour: Window::new(Duration::hours(1)),
-            day: Window::new(Duration::days(1)),
-        }
+            usage,
+            usage_file,
+        })
+    }
+
+    fn keep_usage(&self) -> Result<(), &'static str> {
+        let text = serde_json::to_string(&self.usage).map_err(|_| "usage_not_kept")?;
+        identity::save(&self.usage_file, &text).map_err(|e| {
+            tracing::error!("{e}");
+            "usage_not_kept"
+        })
     }
 
     pub fn policy(&self) -> &Policy {
@@ -101,8 +117,8 @@ impl<W: Write> Engine<W> {
         if expires > now + life_max() {
             return Err("expiry_too_far");
         }
-        self.seen.retain(|_, until| *until > now);
-        if self.seen.insert(a.id.clone(), expires).is_some() {
+        self.usage.seen.retain(|_, until| *until > now);
+        if self.usage.seen.insert(a.id.clone(), expires).is_some() {
             return Err("already_seen");
         }
         if a.requested_by.trim().is_empty() || a.case_id.trim().is_empty() {
@@ -145,13 +161,16 @@ impl<W: Write> Engine<W> {
                 .map(Call::Words),
         }
         .map_err(|_| "param_invalid")?;
-        if self.hour.used(now) >= self.policy.limits.actions_per_hour {
+        let usage = &mut self.usage;
+        if usage.hour.used(Duration::hours(1), now) >= self.policy.limits.actions_per_hour {
             return Err("actions_limit");
         }
-        if self.day.used(now) >= self.policy.limits.rows_per_day {
+        if usage.day.used(Duration::days(1), now) >= self.policy.limits.rows_per_day {
             return Err("rows_limit");
         }
-        self.hour.used += 1;
+        usage.hour.used += 1;
+        // All the rows it may give, until their number is known: a crash counts them all.
+        usage.day.used += self.policy.actions[at].max_rows as u64;
         Ok((at, call))
     }
 
@@ -188,7 +207,9 @@ impl<W: Write> Engine<W> {
                 }),
             )
             .map_err(|e| (Refused, no_journal(e)))?;
-        let (at, call) = match self.check(a, now) {
+        let checked = self.check(a, now);
+        let checked = checked.and_then(|found| self.keep_usage().map(|()| found));
+        let (at, call) = match checked {
             Ok(found) => found,
             Err(code) => {
                 self.audit
@@ -221,10 +242,13 @@ impl<W: Write> Engine<W> {
             _ => Err("not_in_policy"),
         };
         let duration_ms = started.elapsed().as_millis() as u64;
+        let count = done.as_ref().map_or(0, |r| r.rows.len() as u64);
+        let day = &mut self.usage.day;
+        day.used = (day.used + count).saturating_sub(action.max_rows as u64);
+        // Not kept: the file still holds the higher number.
+        let _ = self.keep_usage();
         let line = match &done {
             Ok(r) => {
-                let count = r.rows.len() as u64;
-                self.day.used += count;
                 json!({
                     "action": a.id, "outcome": "succeeded", "rows": count,
                     "bytes": r.bytes, "truncated": r.truncated, "duration_ms": duration_ms,
@@ -263,9 +287,12 @@ mod tests {
     const EXAMPLE: &str = include_str!("../../../deploy/outpost/policy.example.yaml");
 
     fn engine(yaml: &str) -> Engine<Vec<u8>> {
-        let policy = Policy::parse(yaml).expect("a valid policy");
+        let mut policy = Policy::parse(yaml).expect("a valid policy");
+        let dir = std::env::temp_dir().join(format!("outpost-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir(&dir).unwrap();
+        policy.server.identity_file = dir.join("identity.pem");
         let audit = Audit::new(Vec::new(), &policy.environment);
-        Engine::new(policy, audit)
+        Engine::new(policy, audit).expect("no usage yet")
     }
 
     fn action(now: DateTime<Utc>) -> OutpostAction {
@@ -285,6 +312,26 @@ mod tests {
 
     fn refusal(e: &mut Engine<Vec<u8>>, a: &OutpostAction, now: DateTime<Utc>) -> &'static str {
         e.check(a, now).expect_err("a refusal")
+    }
+
+    #[tokio::test]
+    async fn a_restart_gives_no_limit_back() {
+        let now = Utc::now();
+        // Nothing listens there: the read fails, and still counts.
+        let yaml = EXAMPLE.replace("actions_per_hour: 200", "actions_per_hour: 1");
+        assert_ne!(yaml, EXAMPLE);
+        let mut e = engine(&yaml);
+        let first = action(now);
+        assert_eq!(e.handle(&first, now).await.outcome, OutpostOutcome::Failed);
+        assert_eq!(e.usage.day.used, 0, "a failed read gave no row");
+        let file = e.usage_file.clone();
+        let again = |e: Engine<Vec<u8>>| Engine::new(e.policy, Audit::new(Vec::new(), "x"));
+        let mut e = again(e).unwrap();
+        assert_eq!(refusal(&mut e, &first, now), "already_seen");
+        assert_eq!(refusal(&mut e, &action(now), now), "actions_limit");
+        std::fs::write(&file, "spoiled").unwrap();
+        assert!(again(e).is_err());
+        std::fs::remove_dir_all(file.parent().unwrap()).unwrap();
     }
 
     #[test]
@@ -407,11 +454,11 @@ mod tests {
     async fn without_a_journal_nothing_runs() {
         let now = Utc::now();
         let policy = Policy::parse(EXAMPLE).unwrap();
-        let mut e = Engine::new(policy, Audit::new(Broken, "example-prod"));
+        let mut e = Engine::new(policy, Audit::new(Broken, "example-prod")).unwrap();
         let r = e.handle(&action(now), now).await;
         assert_eq!(r.outcome, OutpostOutcome::Refused);
         assert_eq!(r.code.as_deref(), Some("audit_unavailable"));
-        assert!(e.seen.is_empty());
+        assert!(e.usage.seen.is_empty());
     }
 
     #[test]

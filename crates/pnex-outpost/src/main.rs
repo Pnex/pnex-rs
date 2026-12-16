@@ -124,7 +124,7 @@ async fn serve(path: &str) -> Result<(), String> {
         policy_digest: policy.digest.clone(),
         outpost_version: env!("CARGO_PKG_VERSION").into(),
     };
-    let mut engine = Engine::new(policy, audit);
+    let mut engine = Engine::new(policy, audit)?;
     let about = json!({
         "version": claim.outpost_version, "policy": claim.policy_digest,
         "actions": engine.policy().actions.len(),
