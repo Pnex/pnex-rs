@@ -63,3 +63,30 @@ spec:
   containers:
     - { name: pay, image: "valkey/valkey:9-alpine", command: [sleep, infinity] }
     - { name: proxy, image: "valkey/valkey:9-alpine", command: [sleep, infinity] }
+---
+# A service whose health page says too much.
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: web }
+data:
+  default.conf: |
+    server {
+      listen 80;
+      location /health { default_type application/json; return 200 '{"status":"degraded","version":"1.2","db_password":"made-up-private"}'; }
+      location /broken { return 503; }
+    }
+---
+apiVersion: v1
+kind: Pod
+metadata: { name: web, labels: { app: web } }
+spec:
+  containers:
+    - name: web
+      image: nginx:1.29-alpine
+      volumeMounts: [{ name: config, mountPath: /etc/nginx/conf.d }]
+  volumes: [{ name: config, configMap: { name: web } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: web }
+spec: { selector: { app: web }, ports: [{ port: 80 }] }

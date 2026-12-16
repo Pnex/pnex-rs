@@ -13,7 +13,7 @@ use serde_json::{json, Map, Value};
 use crate::audit::Audit;
 use crate::policy::{Action, Approval, Policy, Request, Target};
 use crate::sql::{self, Rows};
-use crate::{k8s, redis, s3};
+use crate::{files, http, k8s, net, redis, s3};
 
 /// An action that lives longer is refused, so the numbers to remember stay few.
 fn life_max() -> Duration {
@@ -128,13 +128,14 @@ impl<W: Write> Engine<W> {
         {
             return Err("param_invalid");
         }
-        // A comma or a slash would widen what the value names in the cluster.
-        if matches!(self.policy.targets[&action.target], Target::Kubernetes(_))
-            && !a.params.values().all(|v| match v {
-                Value::String(s) => k8s::is_label(s),
-                other => k8s::is_label(&other.to_string()),
-            })
-        {
+        // A comma, a slash or a question mark would widen what the value names.
+        if matches!(
+            self.policy.targets[&action.target],
+            Target::Kubernetes(_) | Target::Http(_) | Target::Files(_)
+        ) && !a.params.values().all(|v| match v {
+            Value::String(s) => k8s::is_label(s),
+            other => k8s::is_label(&other.to_string()),
+        }) {
             return Err("param_invalid");
         }
         let call = match &action.request {
@@ -213,6 +214,9 @@ impl<W: Write> Engine<W> {
             (Target::S3(t), Call::Words(r)) => s3::read(t, action, r).await,
             (Target::Redis(t), Call::Words(r)) => redis::read(t, action, r).await,
             (Target::Kubernetes(t), Call::Words(r)) => k8s::read(t, action, r).await,
+            (Target::Http(t), Call::Words(r)) => http::read(t, action, r).await,
+            (Target::Net(t), Call::Words(_)) => net::check(t, action).await,
+            (Target::Files(t), Call::Words(r)) => files::read(t, action, r).await,
             // The policy already refused such a pair.
             _ => Err("not_in_policy"),
         };

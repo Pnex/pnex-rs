@@ -72,6 +72,41 @@ pub enum Target {
     Redis(Cache),
     /// The cluster the outpost runs in, by its own service account.
     Kubernetes(Cluster),
+    Http(Service),
+    Net(Endpoint),
+    Files(Folder),
+}
+
+/// A service seen from the inside, without any account.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Service {
+    /// Scheme, host and port: the path belongs to the action.
+    pub url: String,
+    /// Authority of the service; absent, the public ones.
+    #[serde(default)]
+    pub ca_file: Option<PathBuf>,
+}
+
+/// One port of one host.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Endpoint {
+    pub host: String,
+    pub port: u16,
+    /// Absent: the port is opened and closed, nothing more.
+    #[serde(default)]
+    pub tls: bool,
+    /// Authority of the certificate; absent, the public ones.
+    #[serde(default)]
+    pub ca_file: Option<PathBuf>,
+}
+
+/// A folder mounted read-only for the outpost: a ConfigMap, a volume, a folder of the host.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Folder {
+    pub root: PathBuf,
 }
 
 #[derive(Debug, Deserialize)]
@@ -166,6 +201,17 @@ pub enum Request {
         #[serde(default)]
         previous: bool,
     },
+    #[serde(rename = "http.get")]
+    HttpGet {
+        path: String,
+        /// First-level fields of a JSON answer to give back. The rest of the body stays.
+        #[serde(default)]
+        fields: Vec<String>,
+    },
+    #[serde(rename = "net.check")]
+    NetCheck {},
+    #[serde(rename = "file.stat")]
+    FileStat { path: String },
     #[serde(rename = "command.run")]
     Command {
         argv: Vec<String>,
@@ -180,15 +226,17 @@ impl Request {
     pub fn map<E>(&self, mut f: impl FnMut(&String) -> Result<String, E>) -> Result<Self, E> {
         let mut out = self.clone();
         match &mut out {
-            Self::Sql { sql: t } | Self::S3List { prefix: t } | Self::S3Stat { key: t } => {
-                *t = f(t)?
-            }
+            Self::Sql { sql: t }
+            | Self::S3List { prefix: t }
+            | Self::S3Stat { key: t }
+            | Self::HttpGet { path: t, .. }
+            | Self::FileStat { path: t } => *t = f(t)?,
             Self::Redis { command: words } => {
                 for w in words {
                     *w = f(w)?;
                 }
             }
-            Self::K8sList { .. } => {}
+            Self::K8sList { .. } | Self::NetCheck {} => {}
             Self::K8sLogs { selector, .. } | Self::Command { selector, .. } => {
                 *selector = f(selector)?
             }
@@ -200,7 +248,14 @@ impl Request {
         match (self, target) {
             (Self::Sql { .. }, Target::Postgres(_))
             | (Self::S3List { .. } | Self::S3Stat { .. }, Target::S3(_))
-            | (Self::K8sList { .. }, Target::Kubernetes(_)) => None,
+            | (Self::K8sList { .. }, Target::Kubernetes(_))
+            | (Self::NetCheck {}, Target::Net(_)) => None,
+            (Self::HttpGet { path, .. }, Target::Http(_)) => (!path.starts_with('/')
+                || path.contains(['?', '#']))
+            .then_some("path: from /, without a query"),
+            (Self::FileStat { path }, Target::Files(_)) => (path.starts_with('/')
+                || path.split('/').any(|p| p == ".."))
+            .then_some("path: inside the folder"),
             (Self::Redis { command }, Target::Redis(_)) => {
                 (!crate::redis::inspects(command)).then_some("command not allowed")
             }
@@ -340,6 +395,9 @@ impl Policy {
                     if !b.endpoint.starts_with(scheme) {
                         bad.push(format!("targets.{name}: endpoint: {scheme} expected"));
                     }
+                }
+                Target::Http(h) if !crate::http::is_base(&h.url) => {
+                    bad.push(format!("targets.{name}: url: scheme, host and port only"));
                 }
                 // It goes into the path of the API.
                 Target::Kubernetes(c) if !crate::k8s::is_label(&c.namespace) => {
@@ -489,6 +547,9 @@ mod tests {
         assert!(refused("[/usr/bin/sha256sum,", "[sha256sum,").contains("full path"));
         assert!(refused("/etc/app/config.yaml", "\"{{app}}\"").contains("no parameter"));
         assert!(refused("namespace: app", "namespace: ../x").contains("invalid name"));
+        assert!(refused("path: /health", "path: \"/health?x={{y}}\"").contains("without a query"));
+        assert!(refused("http://api.app.svc:8080", "http://u:p@api/x").contains("scheme, host"));
+        assert!(refused("path: config.yaml", "path: ../config.yaml").contains("inside"));
         let both = "username: pnex_reader\n    username_file: /run/secrets/db/username";
         assert!(refused("username: pnex_reader", both).contains("one of them"));
         assert!(refused("    username: pnex_reader\n", "").contains("one of them"));

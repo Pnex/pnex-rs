@@ -10505,16 +10505,19 @@ dependencies = [
  "redis",
  "reqwest 0.12.28",
  "rustls",
+ "rustls-native-certs",
  "serde",
  "serde-saphyr",
  "serde_json",
  "sha2 0.11.3",
  "sqlx",
  "tokio",
+ "tokio-rustls",
  "tokio-tungstenite 0.30.0",
  "tracing",
  "tracing-subscriber",
  "uuid",
+ "x509-parser",
 ]
 
 [[package]]

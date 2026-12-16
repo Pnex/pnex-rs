@@ -20,6 +20,12 @@ enrolmentSecret: pnex-outpost-code
 #   - { name: main-db-ca, keys: [ca.crt] }
 secrets: []
 
+# -- What `file.stat` may look at, mounted read-only at /mnt/<name>, from the namespace of the
+# outpost. Nothing changes for the program that uses it:
+#   - { name: api-config, configMap: api }
+#   - { name: uploads, claim: uploads }   # a volume several nodes can mount
+files: []
+
 # -- Where it may go, and nowhere else, DNS aside. Entries of a NetworkPolicy `egress`
 # list: the PNeX server and each target. Empty = DNS only.
 egress: []

@@ -8,6 +8,11 @@ limits: { actions_per_hour: 100, rows_per_day: 1000 }
 targets:
   shop: { kind: kubernetes, namespace: shop }
   pay: { kind: kubernetes, namespace: pay }
+  web: { kind: http, url: "http://web" }
+  edge: { kind: net, host: outpost-bench-edge, port: 4443, tls: true, ca_file: /etc/pnex-outpost/server-ca.pem }
+  edge-public: { kind: net, host: outpost-bench-edge, port: 4443, tls: true }
+  absent: { kind: net, host: absent.default.svc, port: 80 }
+  web-config: { kind: files, root: /mnt/web-config }
 actions:
   - { use: k8s.list, name: pods, version: 1, target: shop, resource: pods, timeout_secs: 10, max_rows: 50, approval: none }
   - { use: k8s.list, name: events, version: 1, target: shop, resource: events, timeout_secs: 10, max_rows: 50, approval: none }
@@ -17,3 +22,10 @@ actions:
   - { use: command.run, name: missing-file, version: 1, target: shop, selector: app=api, argv: [/bin/ls, /etc/app/absent], timeout_secs: 10, max_rows: 1, approval: none }
   - { use: command.run, name: missing-program, version: 1, target: shop, selector: app=api, argv: [/usr/bin/absent], timeout_secs: 10, max_rows: 1, approval: none }
   - { use: command.run, name: pay-disk, version: 1, target: pay, selector: app=pay, container: pay, argv: [/bin/df, /], timeout_secs: 10, max_rows: 1, approval: none }
+  - { use: http.get, name: health, version: 1, target: web, path: /health, fields: [status, version], timeout_secs: 5, max_rows: 1, approval: none }
+  - { use: http.get, name: broken-page, version: 1, target: web, path: /broken, timeout_secs: 5, max_rows: 1, approval: none }
+  - { use: net.check, name: certificate, version: 1, target: edge, timeout_secs: 5, max_rows: 1, approval: none }
+  - { use: net.check, name: certificate-public, version: 1, target: edge-public, timeout_secs: 5, max_rows: 1, approval: none }
+  - { use: net.check, name: absent-name, version: 1, target: absent, timeout_secs: 5, max_rows: 1, approval: none }
+  - { use: file.stat, name: web-config, version: 1, target: web-config, path: default.conf, timeout_secs: 5, max_rows: 1, approval: none }
+  - { use: file.stat, name: web-absent, version: 1, target: web-config, path: absent.conf, timeout_secs: 5, max_rows: 1, approval: none }

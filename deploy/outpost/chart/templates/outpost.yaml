@@ -94,6 +94,9 @@ spec:
           volumeMounts:
             - { name: config, mountPath: /etc/pnex-outpost, readOnly: true }
             - { name: identity, mountPath: /var/lib/pnex-outpost }
+            {{- range .Values.files }}
+            - { name: file-{{ .name }}, mountPath: /mnt/{{ .name }}, readOnly: true }
+            {{- end }}
             {{- range .Values.secrets }}
             - { name: secret-{{ .name }}, mountPath: /run/secrets/{{ .name }}, readOnly: true }
             {{- end }}
@@ -102,6 +105,14 @@ spec:
           configMap: { name: {{ .Release.Name }} }
         - name: identity
           persistentVolumeClaim: { claimName: {{ .Release.Name }}-identity }
+        {{- range .Values.files }}
+        - name: file-{{ .name }}
+          {{- if .configMap }}
+          configMap: { name: {{ .configMap }} }
+          {{- else }}
+          persistentVolumeClaim: { claimName: {{ required "files: configMap or claim" .claim }}, readOnly: true }
+          {{- end }}
+        {{- end }}
         {{- range .Values.secrets }}
         - name: secret-{{ .name }}
           secret:

@@ -148,7 +148,7 @@ login() {
   case="$(api POST /ontology/objects '{"type_key":"case","title":"Bench","properties":{"status":"open"}}' | jq -re .id)"
 }
 
-# install <release> <environment> <policy> <secrets> <labels of the sources> [their ports]
+# install <release> <environment> <policy> <secrets> <labels of the sources> [their ports] [files]
 install() {
   local made net
   made="$(api POST /outposts "{\"environment\":\"$2\"}")"
@@ -156,7 +156,7 @@ install() {
   kubectl create secret generic "$1-code" --from-literal=code="$(jq -re .code <<<"$made")"
   net="$(docker network inspect kind -f '{{range .IPAM.Config}}{{.Subnet}}{{"\n"}}{{end}}' | grep -v : | grep -F . | head -1)"
   helm upgrade --install "$1" "$here/../chart" --set image.repository=pnex-outpost --set image.tag=bench \
-    --set image.pullPolicy=Never --set enrolmentSecret="$1-code" --set-json "secrets=$4" \
+    --set image.pullPolicy=Never --set enrolmentSecret="$1-code" --set-json "secrets=$4" --set-json "files=${7:-[]}" \
     --set-file policy="$here/$3" --set-file serverCa="$work/ca.pem" \
     --set-json "egress=[{\"to\":[{\"ipBlock\":{\"cidr\":\"$net\"}}],\"ports\":[{\"port\":4443},{\"port\":6443}]},{\"to\":[{\"podSelector\":{\"matchLabels\":$5}}],\"ports\":${6:-[{\"port\":5432\}]}}]" >/dev/null
   kubectl rollout status "deploy/$1" --timeout=90s
@@ -305,9 +305,10 @@ run_cluster() {
   kubectl apply -f "$here/cluster.yaml"
   kubectl -n shop wait --for=condition=Ready pod/api --timeout=120s
   kubectl -n pay wait --for=condition=Ready pod/pay --timeout=120s
+  kubectl wait --for=condition=Ready pod/web --timeout=120s
   # Each has to die and come back once.
   kubectl -n shop wait --for=jsonpath='{.status.containerStatuses[0].lastState.terminated.exitCode}' pod/worker pod/hungry --timeout=120s
-  install cluster bench-cluster cluster-policy.yaml '[]' '{"app":"none"}'
+  install cluster bench-cluster cluster-policy.yaml '[]' '{"app":"web"}' '[{"port":80}]' '[{"name":"web-config","configMap":"web"}]'
   sleep 10 # the admission rule reaches the API server after a few seconds
 
   got="$(read_it pods '{}')"
@@ -329,6 +330,16 @@ run_cluster() {
   is "a probe and its dated result" "$(jq -r '.rows[0] | [.exit_code, (.at | length > 20), (.output | split(" ")[0])] | @csv' <<<"$got")" "0,true,\"$(printf 'mode: demo\n' | sha256sum | cut -d' ' -f1)\""
   is "a probe that fails gives its exit code" "$(read_it missing-file '{}' | jq -c '[.state, .rows[0].exit_code]')" '["succeeded",1]'
   is "a missing program" "$(read_it missing-program '{}' | jq -r .code)" command_not_started
+
+  # From the outside, with no tool in the image of the service.
+  got="$(read_it health '{}')"
+  is "a service answers, with its declared fields" "$(jq -c '.rows[0] | [.status, .fields]' <<<"$got")" '[200,{"status":"degraded","version":"1.2"}]'
+  is "a broken page" "$(read_it broken-page '{}' | jq -c '.rows[0].status')" 503
+  is "a certificate and its last days" "$(read_it certificate '{}' | jq -c '.rows[0] | [.failed_at, .certificate.days_left, .certificate.names[0]]')" '[null,1,"outpost-bench-edge"]'
+  is "a certificate of an unknown authority" "$(read_it certificate-public '{}' | jq -c '.rows[0] | [.failed_at, .error]')" '["tls","unknown_authority"]'
+  is "a name that does not exist" "$(read_it absent-name '{}' | jq -r '.rows[0].failed_at')" name
+  is "the fingerprint of a file" "$(read_it web-config '{}' | jq -r '.rows[0].sha256')" "$(kubectl get configmap web -o json | jq -j '.data["default.conf"]' | sha256sum | cut -d' ' -f1)"
+  is "an absent file is an answer" "$(read_it web-absent '{}' | jq -c '[.state, .row_count]')" '["succeeded",0]'
 
   # exec <namespace/pod> <query>: straight to the API with the rights of the outpost. A command
   # the rule accepts stops one step later, as this call is no WebSocket.

@@ -186,9 +186,9 @@ Une panne se comprend en croisant des lectures prises au même moment. Ce tablea
 | Une file déborde-t-elle ? | Longueur, retard des consommateurs | `redis.inspect`, `sql.select`, API du courtier | Codé pour Redis et SQL |
 | La sauvegarde est-elle arrivée, avec une taille normale ? | Dernier objet, taille, date | `s3.list` | Codé |
 | Le fichier du client existe-t-il ? | Présence, taille, date | `s3.stat` | Codé |
-| Le service répond-il de l'intérieur ? | Code HTTP, durée, état de santé | `http.get` | À coder |
-| Le réseau, le DNS ou le certificat sont-ils en cause ? | Résolution, port ouvert, date de fin du certificat | `net.check` | À coder |
-| La configuration en place est-elle la bonne ? | Empreinte d'un fichier, nom et version des Secrets, jamais leur valeur | `command.run` | Empreinte codée |
+| Le service répond-il de l'intérieur ? | Code HTTP, durée, état de santé | `http.get` | Codé |
+| Le réseau, le DNS ou le certificat sont-ils en cause ? | Résolution, port ouvert, date de fin du certificat | `net.check` | Codé |
+| La configuration en place est-elle la bonne ? | Empreinte d'un fichier, nom et version des Secrets, jamais leur valeur | `file.stat` | Codé, sauf les Secrets |
 | Un travail planifié a-t-il manqué son heure ? | Dernier succès des `CronJob`, des minuteurs `systemd` | `k8s.list`, `systemd.status` | Codé pour Kubernetes |
 | Un tiers est-il en panne ? | Page d'état du fournisseur | Connecteur (public) | Existe |
 
@@ -283,6 +283,7 @@ Donner `kubectl` et un kubeconfig à un bac casserait donc une règle de sécuri
 36. Chaque environnement doit avoir ses propres accès de lecture. Une fuite doit rester dans un seul environnement.
 37. L'org doit pouvoir interdire à une même personne de préparer et d'accepter une écriture.
 38. PNeX doit mesurer la part des brouillons envoyés sans retouche, le délai du premier diagnostic et la part des diagnostics confirmés à la clôture.
+39. L'outpost ne doit jamais modifier la topologie qu'il observe (choix de Shan, 2026-12-16). Il ne doit créer, modifier ni supprimer aucun objet du cluster. Il est le seul service ajouté, et son retrait ne laisse rien (exigence 25).
 
 ## Décisions
 
@@ -660,13 +661,18 @@ sequenceDiagram
 
 La plupart des images durcies (`distroless`, Chainguard) ne contiennent ni shell ni outil (remarque de Shan, 2026-12-16). Une sonde dans un pod sert donc surtout à lancer un binaire que l'application livre déjà. Les autres vérifications sont compilées dans l'outpost et ne demandent aucun outil dans l'image observée :
 
-| Besoin | Genre compilé | Ce qu'il faut |
-|---|---|---|
-| Le service répond-il ? | `http.get` | Une sortie réseau vers le service |
-| DNS, port, date de fin du certificat | `net.check` | Une sortie réseau vers la cible |
-| Un fichier a-t-il changé, existe-t-il ? | `file.stat`, avec taille, date et empreinte | Le ConfigMap ou le volume monté en lecture seule dans l'outpost. Même principe pour Docker et une VM |
+| Besoin | Genre compilé | Rend | Ce qu'il faut |
+|---|---|---|---|
+| Le service répond-il ? | `http.get` | Code HTTP, durée, et les champs JSON nommés dans la politique | Une sortie réseau vers le service |
+| DNS, port, certificat | `net.check` | L'étape qui échoue (`name`, `port`, `tls`), le motif, la date de fin du certificat même expiré | Une sortie réseau vers la cible |
+| Un fichier a-t-il changé, existe-t-il ? | `file.stat` | Taille, date et empreinte, jamais le contenu | Le ConfigMap ou le volume monté en lecture seule dans l'outpost. Même principe pour Docker et une VM |
 
-Un conteneur de débogage éphémère apporterait des outils dans le pod, mais il modifie ce pod jusqu'à sa fin. Il reste hors du périmètre de lecture.
+- Un échec de ces contrôles est une réponse, pas une erreur : la lecture réussit et sa ligne dit ce qui a échoué.
+- `http.get` ne suit aucune redirection et n'envoie aucun identifiant.
+- `file.stat` refuse un lien qui sort du dossier.
+- `net.check` ne lit pas le certificat d'un service qui passe en TLS après un échange en clair, comme PostgreSQL.
+
+Le débogage par conteneur éphémère (`kubectl debug`) est écarté (choix de Shan, 2026-12-16) : il modifie un pod qu'un outil GitOps gère (exigence 39).
 
 ### D1331 — Lire l'état d'un cluster (demande de Shan, 2026-12-16)
 
@@ -904,13 +910,13 @@ stateDiagram-v2
   claimed --> lost : aucun résultat ne revient
 ```
 
-État du code : `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, `k8s.list`, `k8s.logs`, `command.run` dans un pod, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` est refusée par l'outpost, car aucune proposition ne s'y attache encore. Le chart (`deploy/outpost/chart`) est essayé sur `kind`. Il manque l'écran, l'outil de l'agent (D1017), la comparaison automatique des deux journaux, les autres genres, et les paquets Docker et `systemd`.
+État du code : `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, `k8s.list`, `k8s.logs`, `http.get`, `net.check`, `file.stat`, `command.run` dans un pod, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` est refusée par l'outpost, car aucune proposition ne s'y attache encore. Le chart (`deploy/outpost/chart`) est essayé sur `kind`. Il manque l'écran, l'outil de l'agent (D1017), la comparaison automatique des deux journaux, les autres genres, et les paquets Docker et `systemd`.
 
 Le banc `deploy/outpost/bench/run.sh` lance les deux vrais programmes en local, avec un primaire et son réplica. `run.sh up`, puis `run.sh cnpg`, essaie les Secrets de CloudNativePG (D1328). `run.sh stores` essaie MinIO, RustFS et Valkey (D1329). `run.sh cluster` essaie les lectures du cluster et les sondes (D1330, D1331).
 
 | Genre d'action | Kubernetes | Docker | VM |
 |---|---|---|---|
-| `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, `http.get`, `net.check`, `backup.fetch` | Oui | Oui | Oui |
+| `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, `http.get`, `net.check`, `file.stat`, `backup.fetch` | Oui | Oui | Oui |
 | `command.run` (D1330) | Oui | Oui | Oui |
 | `k8s.list`, `k8s.logs` | Oui | Non | Non |
 | `systemd.status`, `journal.read`, `disk.usage` | Non | Non | Oui |

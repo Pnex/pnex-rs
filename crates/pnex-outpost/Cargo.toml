@@ -21,13 +21,17 @@ serde_json = { workspace = true }
 serde-saphyr = "2"
 chrono = { workspace = true }
 uuid = { workspace = true }
-tokio = { version = "1.45", features = ["rt-multi-thread", "macros", "time", "signal"] }
+tokio = { version = "1.45", features = ["rt-multi-thread", "macros", "time", "signal", "net"] }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls-ring-webpki", "postgres", "uuid", "chrono"] }
 # The version DataFusion links in the pipeline worker.
 object_store = { version = "=0.13.2", default-features = false, features = ["aws"] }
 redis = { workspace = true, features = ["tokio-rustls-comp"] }
+# The certificate a service shows, read even when it is expired.
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }
+x509-parser = "0.18"
+rustls-native-certs = "0.8"
 # `exec` in a pod is a WebSocket, as the link of the edge agent.
 tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect", "__rustls-tls"] }
 # `redis` takes the provider of the process: the one of the project (D1106).

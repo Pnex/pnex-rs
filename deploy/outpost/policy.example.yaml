@@ -38,6 +38,19 @@ targets:
   cluster:
     kind: kubernetes
     namespace: app
+  # Seen from the inside, with nothing to install in the image of the service.
+  api:
+    kind: http
+    url: http://api.app.svc:8080
+  shop-front:
+    kind: net
+    host: shop.example.com
+    port: 443
+    tls: true
+  # A ConfigMap or a volume mounted read-only in the outpost.
+  api-config:
+    kind: files
+    root: /mnt/api-config
 actions:
   - use: sql.select
     name: licence-by-site
@@ -101,6 +114,33 @@ actions:
     target: cluster
     selector: app=api
     argv: [/usr/bin/sha256sum, /etc/app/config.yaml]
+    timeout_secs: 5
+    max_rows: 1
+    approval: none
+  # Status and time of the answer. Of the body, only these fields come back.
+  - use: http.get
+    name: api-health
+    version: 1
+    target: api
+    path: /health
+    fields: [status, version]
+    timeout_secs: 5
+    max_rows: 1
+    approval: none
+  # Name, port, certificate and its last day. A check that fails is an answer.
+  - use: net.check
+    name: shop-front
+    version: 1
+    target: shop-front
+    timeout_secs: 10
+    max_rows: 1
+    approval: none
+  # Size, date and fingerprint, never the content.
+  - use: file.stat
+    name: api-config
+    version: 1
+    target: api-config
+    path: config.yaml
     timeout_secs: 5
     max_rows: 1
     approval: none
