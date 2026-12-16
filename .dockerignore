@@ -38,5 +38,9 @@ deploy/edge/edge.env
 secrets/
 *.age
 
+# Downloads kept by local scripts (VM disks, OpenAPI documents)
+deploy/vm/.cache/
+connectors/.cache/
+
 # End-to-end suite (Playwright): never part of an image
 e2e/
