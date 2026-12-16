@@ -160,12 +160,14 @@ flowchart LR
 
 L'outpost tourne dans le namespace qu'il lit. Il joint la base et le stockage par leur nom de service, donc sans port ouvert ni redirection.
 
+L'outpost est la seule voie de PNeX vers une source privée (choix de Shan, 2026-12-16). Une source sans outpost reste hors d'atteinte. Une source qui a déjà une URL publique avec authentification garde son connecteur.
+
 | Voie | Requête SQL complète | Entrée ouverte | Limite | Avis |
 |---|---|---|---|---|
 | Outpost dans le cluster | Oui | Aucune | Un programme à livrer et à mettre à jour | Retenu (D1018) |
-| Redirection de port par l'API Kubernetes | Oui | Aucune | Le droit `pods/portforward` vise un pod, pas un port. Connexion fragile sur les gros transferts | Repli, si rien ne peut être installé |
+| Redirection de port par l'API Kubernetes | Oui | Aucune | Le droit `pods/portforward` vise un pod, pas un port. Connexion fragile sur les gros transferts | Pour une personne, pas pour un serveur |
 | Telepresence | Oui | Aucune | Démon root, DNS du poste modifié, un contexte à la fois | Pour une personne, pas pour un serveur |
-| PostgREST derrière un ingress | Non : vues, filtres et fonctions seulement | Une API de la base | Une surface publique par cluster | Repli, pour des vues fixes. Se lit par `GET` avec le connecteur `rest` actuel |
+| PostgREST derrière un ingress | Non : vues, filtres et fonctions seulement | Une API de la base | Une surface publique par cluster | Écarté (choix de Shan, 2026-12-16) |
 
 ### Si un côté est attaqué
 
@@ -413,7 +415,16 @@ Le genre `command.run` couvre un besoin que les autres genres ne couvrent pas. L
 - une valeur ne peut pas commencer par `-`, et aucun shell n'est lancé
 - le processus démarre avec un environnement vide (R10), une durée et une sortie bornées.
 
-Ce genre est fermé par défaut. **Danger :** une commande déclarée qui écrit donne une écriture à PNeX. La revue de la politique doit le vérifier.
+Ce genre sert aussi aux vérifications rares : certificat, DNS, port, file de messages, outil d'un éditeur. Une vérification ajoute ces règles :
+- le client fournit l'outil, par une image dérivée ou un binaire de la machine. PNeX n'envoie jamais de programme ni de script
+- la politique porte l'empreinte SHA-256 du binaire. Une empreinte différente refuse l'action
+- un secret vient d'un fichier local nommé dans la politique. Il n'entre ni dans les arguments ni dans le journal
+- la politique traduit le code de sortie : `ok`, `failed` ou `unknown`. Un code non prévu donne `unknown`
+- le processus tourne sans droit root, sur un disque en lecture seule.
+
+Une vérification fréquente devient un genre compilé, plus simple à borner.
+
+Ce genre est fermé par défaut. **Danger :** un interpréteur (`sh`, `python`, `psql`) ne doit pas recevoir de paramètre dans son code ou sa requête. L'outpost ne peut pas le détecter, la revue doit le refuser. **Danger :** une commande déclarée qui écrit donne une écriture à PNeX. La revue de la politique doit le vérifier.
 
 ### D1028 — Préparer, valider, exécuter (proposée, demande de Shan du 2026-12-16)
 
@@ -695,7 +706,7 @@ Questions pour Shan :
 - **Q-IT8** : premier format de trace LLM lu par IT8 ? L'API d'un outil d'observabilité LLM (Langfuse, traces LangGraph), ou OTLP avec les conventions `gen_ai` d'OpenTelemetry.
 - **Q-IT9** : le texte des prompts et des réponses entre-t-il dans PNeX, ou seulement les métadonnées (jetons, coût, modèle) ? Le texte peut porter des données personnelles (`governance.md`, marquages).
 - **Q-IT10** (tranchée par Shan le 2026-12-16, réponse générale) : c'est un choix d'installation. Un outpost porte un environnement. Une org en installe autant qu'elle veut.
-- **Q-IT11** : PostgREST reste un repli, ou faut-il le prévoir dès TK3 pour les clusters sans outpost ?
+- **Q-IT11** (tranchée par Shan le 2026-12-16) : pas de PostgREST. L'outpost couvre toutes les liaisons privées et les vérifications particulières.
 - **Q-IT12** (tranchée par Shan le 2026-12-16) : l'org fournit son LLM, PNeX n'en impose aucun. Le réglage de Q-IT7 dit si ce LLM reçoit du contenu.
 - **Q-IT13** : `software-delivery.md` interdit toute écriture vers une source, sauf les branches d'agent (exigence 1). D850 admet les actions gouvernées. La réponse à un ticket demande la seconde lecture.
 - **Q-IT14** (tranchée par Shan le 2026-12-16) : le réglage vit sur le connecteur. Un connecteur qui exige un accord refuse toute écriture sans proposition acceptée, et le serveur l'impose. Les flows existants ne changent pas.
