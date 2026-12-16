@@ -180,9 +180,9 @@ fn cli(ops: &[Op]) -> Command {
                 .subcommand_required(true)
                 .subcommand(
                     Command::new("load")
-                        .about("Send a CSV in parts, whatever a proxy allows per request, and wait for its conversion; exits non-zero unless it becomes a version")
+                        .about("Send a CSV or a Parquet file in parts, whatever a proxy allows per request, and wait for its conversion; exits non-zero unless it becomes a version")
                         .arg(Arg::new("id").required(true).help("Dataset id"))
-                        .arg(Arg::new("file").required(true).help("Path of the CSV file"))
+                        .arg(Arg::new("file").required(true).help("Path of the CSV or Parquet file"))
                         .arg(
                             Arg::new("delimiter")
                                 .long("delimiter")

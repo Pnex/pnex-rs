@@ -10,7 +10,8 @@ description = "The Iceberg tables behind the org Tables: read, commit, expire (D
 # The format only: no catalogue, no object store. Its own arrow is an older
 # version that PneX never touches, types cross through `schema.rs`.
 iceberg = "0.11.0"
-arrow-array = "59"
+# An instant of a table names its zone ("UTC"), and arrow reads no name without this.
+arrow-array = { version = "59", features = ["chrono-tz"] }
 arrow-cast = { version = "59", default-features = false }
 arrow-schema = "59"
 async-trait = "0.1"

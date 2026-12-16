@@ -175,3 +175,22 @@ pub fn conform(batch: &RecordBatch, to: &SchemaRef) -> Result<RecordBatch, Arrow
         .collect::<Result<_, _>>()?;
     RecordBatch::try_new(to.clone(), columns)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The zone of a table's instants is named: without the zones, the server could not
+    /// show a cell of one (2026-12-16).
+    #[test]
+    fn an_instant_of_a_table_shows_as_text() {
+        let of = |tz: &str| DataType::Timestamp(TimeUnit::Microsecond, Some(tz.into()));
+        let source = Arrow::new(vec![Field::new("at", of("+00:00"), true)]);
+        let at = arrow_array::TimestampMicrosecondArray::from(vec![0]).with_timezone("+00:00");
+        let batch = RecordBatch::try_new(Arc::new(source.clone()), vec![Arc::new(at)]).unwrap();
+        let table = arrow_of(&iceberg_of(&source, None, 0).unwrap());
+        let batch = conform(&batch, &table).unwrap();
+        let shown = arrow_cast::display::array_value_to_string(batch.column(0), 0).unwrap();
+        assert_eq!(shown, "1970-01-01T00:00:00Z");
+    }
+}
