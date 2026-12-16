@@ -211,16 +211,31 @@ impl Worker {
         }
     }
 
-    /// The entries of an archive, one after the other in objects of `part`
-    /// bytes. Its result says the place of each, as if they were one.
+    /// The entries of the archives, one after the other in objects of `part`
+    /// bytes. Its result says the place of each, as if they were one, by archive.
     pub(crate) async fn unpack_entries(&self, q: &Queued) -> Result<Written, Failure> {
         let job: UnpackJob =
             serde_json::from_value(Value::Object(q.settings.clone())).map_err(Failure::storage)?;
-        let file = self.remote(job.file)?;
+        let archives = job
+            .archives
+            .into_iter()
+            .map(|(name, f)| Ok((name, self.remote(f)?)))
+            .collect::<Result<Vec<_>, Failure>>()?;
         let part = job.part.max(1);
         let (tx, mut rx) = mpsc::channel::<Bytes>(16);
         let unpacked = tokio::task::spawn_blocking(move || {
-            reader::unpack(&job.unpack, &job.name, &file, job.max, &mut Pipe(tx))
+            let (mut all, mut at) = (Vec::with_capacity(archives.len()), 0);
+            let mut out = Pipe(tx);
+            for (name, file) in &archives {
+                let mut entries = reader::unpack(&job.unpack, name, file, job.max - at, &mut out)?;
+                let start = at;
+                for e in &mut entries {
+                    e.at += start;
+                    at = e.at + e.bytes;
+                }
+                all.push(entries);
+            }
+            Ok::<_, reader::Failure>(all)
         });
         let open =
             |n: usize| BufWriter::with_capacity(self.store.clone(), q.output(n), UPLOAD_PART);
@@ -260,7 +275,7 @@ impl Worker {
         };
         up.shutdown().await.map_err(Failure::storage)?;
         Ok(Written {
-            rows: entries.len() as u64,
+            rows: entries.iter().map(Vec::len).sum::<usize>() as u64,
             bytes,
             sha256: None,
             result: Some(json!({ "entries": entries })),

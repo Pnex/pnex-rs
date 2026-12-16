@@ -72,10 +72,9 @@ pub struct ReadJob {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UnpackJob {
     pub unpack: Unpack,
-    /// The archive's own name: what a single packed file is called.
-    pub name: String,
-    pub file: File,
-    /// Unpacked bytes allowed.
+    /// Each with its own name: what a single packed file is called.
+    pub archives: Vec<(String, File)>,
+    /// Unpacked bytes allowed, all together.
     pub max: u64,
     /// Bytes of each object written but the last.
     pub part: u64,

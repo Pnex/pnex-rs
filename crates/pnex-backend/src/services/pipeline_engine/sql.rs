@@ -30,7 +30,7 @@ const WAIT_SECS: u64 = 15 * 60;
 const POLL: Duration = Duration::from_millis(500);
 /// Bytes of a slice: what a worker decodes again when it is lost.
 const SLICE_BYTES: u64 = 256 * 1024 * 1024;
-/// Small files read by one job at most.
+/// Small files read or unpacked by one job at most.
 const GROUP_FILES: usize = 2_000;
 /// Jobs of one step in the queue at once: another org's step waits behind few.
 const WINDOW: usize = 8;
@@ -297,8 +297,25 @@ impl SqlRunner for WorkerSql<'_> {
     }
 
     async fn unpack(&self, u: &Unpack, input: Vec<Row>) -> Result<Vec<Row>, Failure> {
-        let found: Vec<Vec<Row>> = futures_util::stream::iter(input)
-            .map(|row| self.unpack_one(u, row))
+        let mut groups: Vec<Vec<(Row, Arc<Blob>)>> = Vec::new();
+        let mut held = 0;
+        for mut row in input {
+            let Some(file) = row.file.take() else {
+                continue;
+            };
+            match groups.last_mut() {
+                Some(g) if g.len() < GROUP_FILES && held + file.len() <= SLICE_BYTES => {
+                    held += file.len();
+                    g.push((row, file));
+                }
+                _ => {
+                    held = file.len();
+                    groups.push(vec![(row, file)]);
+                }
+            }
+        }
+        let found: Vec<Vec<Row>> = futures_util::stream::iter(groups)
+            .map(|archives| self.unpack_unit(u, archives))
             .buffered(WINDOW)
             .try_collect()
             .await?;
@@ -737,8 +754,7 @@ impl WorkerSql<'_> {
     async fn unpack_job(
         &self,
         u: &Unpack,
-        row: &Row,
-        file: &Blob,
+        archives: &[(Row, Arc<Blob>)],
         reuse: &str,
     ) -> Result<(String, Ended), Failure> {
         // shortcut: archives unpacked together each see the whole rest, reserve a share each if a run packs many large ones.
@@ -746,19 +762,21 @@ impl WorkerSql<'_> {
         let id = Uuid::new_v4();
         let prefix = self.prefix(id);
         let key = format!("{prefix}in");
-        let mut inline = Vec::new();
-        let whole = std::iter::once(0..file.len()).collect::<Vec<_>>();
-        let segments = file.segments(&whole, &key, &mut inline).await?;
+        let (mut asked, mut inline) = (Vec::new(), Vec::new());
+        for (row, file) in archives {
+            let whole = std::iter::once(0..file.len()).collect::<Vec<_>>();
+            let file = File {
+                cols: Map::new(),
+                bytes: file.len(),
+                segments: file.segments(&whole, &key, &mut inline).await?,
+                slice: None,
+            };
+            asked.push((archive_name(row), file));
+        }
         let _held = self.inline(key, inline).await?;
         let job = serde_json::to_value(UnpackJob {
             unpack: u.clone(),
-            name: archive_name(row),
-            file: File {
-                cols: Map::new(),
-                bytes: file.len(),
-                segments,
-                slice: None,
-            },
+            archives: asked,
             max,
             part: self.output_bytes,
         })
@@ -779,16 +797,28 @@ impl WorkerSql<'_> {
         Ok((out, ended))
     }
 
-    async fn unpack_one(&self, u: &Unpack, row: Row) -> Result<Vec<Row>, Failure> {
-        let Some(file) = &row.file else {
-            return Ok(Vec::new());
-        };
-        let reuse = self.reuse("unpack", &json!([u, archive_name(&row), file.identity()?]));
+    async fn unpack_unit(
+        &self,
+        u: &Unpack,
+        archives: Vec<(Row, Arc<Blob>)>,
+    ) -> Result<Vec<Row>, Failure> {
+        let named: Vec<_> = archives
+            .iter()
+            .map(|(row, file)| (archive_name(row), file.clone()))
+            .collect();
+        let of = blocking(move || {
+            named
+                .iter()
+                .map(|(name, file)| Ok(json!([name, file.identity()?])))
+                .collect::<Result<Vec<_>, Failure>>()
+        })
+        .await?;
+        let reuse = self.reuse("unpack", &json!([u, of]));
         let (out, ended) = match self.adopt(&reuse).await? {
             Some(done) => done,
-            None => self.unpack_job(u, &row, file, &reuse).await?,
+            None => self.unpack_job(u, &archives, &reuse).await?,
         };
-        let entries: Vec<Entry> =
+        let entries: Vec<Vec<Entry>> =
             serde_json::from_value(ended.result["entries"].clone()).map_err(storage)?;
         // Before its size is believed.
         self.budget.take(ended.bytes)?;
@@ -799,14 +829,15 @@ impl WorkerSql<'_> {
                 Arc::new(Stored::new(self.store, key))
             })
             .collect();
-        entries
-            .into_iter()
-            .map(|e| {
+        let mut rows = Vec::new();
+        for ((row, _), entries) in archives.iter().zip(entries) {
+            for e in entries {
                 let file = entry_of(&objects, self.output_bytes, e.at, e.bytes)
                     .ok_or_else(|| storage("an entry outside its archive"))?;
-                Ok(entry_row(&row, e.name, file))
-            })
-            .collect()
+                rows.push(entry_row(row, e.name, file));
+            }
+        }
+        Ok(rows)
     }
 }
 

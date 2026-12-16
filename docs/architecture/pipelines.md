@@ -951,7 +951,8 @@ stateDiagram-v2
 - La garde d'egress (R8) et la cadence par hôte (D938) s'appliquent à chaque requête, reprise comprise.
 - Une partie fait 64 Mio, sauf la dernière. Elle est un objet S3 entier, pas un morceau d'envoi multipart. Les limites du stockage (nombre de parties, taille d'un objet) ne s'appliquent donc pas, et une source sans taille connue passe aussi (D1309).
 - La collecte garde en mémoire la partie en cours, 64 Mio au plus.
-- Un corps de 4 Mio au plus reste en mémoire et ne va pas sur S3 (Q-GV3).
+- Un corps de 4 Mio au plus reste en mémoire et ne va pas sur S3 (Q-GV3). Au-delà de 64 Mio gardés par l'exécution, les corps suivants vont aussi sur S3.
+- Les petits fichiers et les petites archives se lisent par groupes : un job en prend 2 000 au plus, pour 256 Mio au plus.
 - Un seul run tient une collecte ouverte. Il la perd après 3 min sans battement, et un autre run la reprend.
 - L'empreinte par parties se calcule sans relire l'objet. Elle sert à `skip_if_unchanged` (D349), avec l'`ETag` et la date de la source.
 

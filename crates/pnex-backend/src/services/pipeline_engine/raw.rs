@@ -21,8 +21,10 @@ use crate::services::artifact_store::S3Store;
 
 /// Bytes of a part: what one collection holds in memory.
 pub const PART_BYTES: usize = 64 * 1024 * 1024;
-/// A body up to this size stays in memory.
+/// A body up to this size stays in memory, as long as those of its run hold less
+/// than [`HELD_MAX`] together.
 pub const IN_MEMORY: usize = 4 * 1024 * 1024;
+const HELD_MAX: u64 = 64 * 1024 * 1024;
 /// A collection whose holder is silent this long is free to take: longer than
 /// a read may stall (120 s) plus a beat.
 const STALE_SECS: i64 = 180;
@@ -52,6 +54,25 @@ pub struct Budget {
     unknown: AtomicBool,
     slices: AtomicU64,
     slices_done: AtomicU64,
+    /// Bytes of the bodies in memory now.
+    held: AtomicU64,
+}
+
+/// A body in memory, counted as long as it lives.
+struct Held(Vec<u8>, Arc<Budget>);
+
+impl AsRef<[u8]> for Held {
+    fn as_ref(&self) -> &[u8] {
+        &self.0
+    }
+}
+
+impl Drop for Held {
+    fn drop(&mut self) {
+        self.1
+            .held
+            .fetch_sub(self.0.len() as u64, Ordering::Relaxed);
+    }
 }
 
 impl Budget {
@@ -64,11 +85,22 @@ impl Budget {
             unknown: AtomicBool::new(false),
             slices: AtomicU64::new(0),
             slices_done: AtomicU64::new(0),
+            held: AtomicU64::new(0),
         })
     }
 
     pub fn max(&self) -> u64 {
         self.max
+    }
+
+    /// `body` kept in memory, or given back when the run holds too much already.
+    fn hold(self: &Arc<Self>, body: Vec<u8>) -> Result<bytes::Bytes, Vec<u8>> {
+        let n = body.len() as u64;
+        if self.held.fetch_add(n, Ordering::Relaxed) + n > HELD_MAX {
+            self.held.fetch_sub(n, Ordering::Relaxed);
+            return Err(body);
+        }
+        Ok(bytes::Bytes::from_owner(Held(body, self.clone())))
     }
 
     /// Slices of files given to the workers, and those they ended.
@@ -452,7 +484,14 @@ impl Collector {
 
     pub async fn finish(mut self) -> Result<Blob, Failure> {
         if self.id.is_none() && self.buf.len() <= IN_MEMORY {
-            return Ok(Blob::Mem(std::mem::take(&mut self.buf).into()));
+            let body = std::mem::take(&mut self.buf);
+            let Some(zone) = &self.zone else {
+                return Ok(Blob::Mem(body.into()));
+            };
+            match zone.budget.hold(body) {
+                Ok(b) => return Ok(Blob::Mem(b)),
+                Err(body) => self.buf = body,
+            }
         }
         if !self.buf.is_empty() {
             self.store_part().await?;
@@ -520,6 +559,12 @@ impl Collector {
 }
 
 fn fingerprint(parts: &[Part]) -> String {
+    // A small body has the same one in memory and here.
+    if let [one] = parts {
+        if one.bytes <= IN_MEMORY as u64 {
+            return one.sha256.clone();
+        }
+    }
     let mut h = Sha256::new();
     for p in parts {
         h.update(p.sha256.as_bytes());
@@ -829,5 +874,30 @@ async fn pull(
         if !cut {
             return Ok(true);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn small_bodies_stay_in_memory_until_they_hold_too_much() {
+        let budget = Budget::new(u64::MAX);
+        let body = || vec![0u8; IN_MEMORY];
+        let mut held: Vec<_> = (0..16).map(|_| budget.hold(body()).unwrap()).collect();
+        assert_eq!(budget.hold(body()).unwrap_err().len(), IN_MEMORY);
+        // A copy counts once, and frees nothing while the other lives.
+        let copy = held[0].clone();
+        held.remove(0);
+        assert!(budget.hold(body()).is_err());
+        drop(copy);
+        assert!(budget.hold(body()).is_ok());
+        let body = Blob::Mem(bytes::Bytes::from_static(b"a body"));
+        let stored = [Part {
+            bytes: body.len(),
+            sha256: hex::encode(Sha256::digest(b"a body")),
+        }];
+        assert_eq!(body.fingerprint().unwrap(), fingerprint(&stored));
     }
 }
