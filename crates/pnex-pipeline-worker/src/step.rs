@@ -522,6 +522,7 @@ impl Worker {
             "compact" | "write" => self.table_file(q).await,
             "call" => self.call_rows(q).await,
             "read" => self.read_rows(q).await,
+            "extract" => self.extract_rows(q).await,
             "unpack" => self.unpack_entries(q).await,
             _ => self.sql_rows(q).await,
         }
@@ -540,7 +541,7 @@ impl Worker {
             .collect()
     }
 
-    /// One file of a Table, from others. `compact` (D1116): small files of the
+    /// Files of a Table, from others. `compact` (D1116): small files of the
     /// Table, sorted by its key. `write`: rows a step wrote, in their order,
     /// with the columns of the Table and without the people erased. The server
     /// commits it.
@@ -599,19 +600,15 @@ impl Worker {
             frame = frame.sort(sort).map_err(|e| invalid(&e))?;
         }
         let mut stream = frame.execute_stream().await.map_err(|e| invalid(&e))?;
-        let properties = WriterProperties::builder()
-            .set_compression(Compression::ZSTD(ZstdLevel::default()))
-            .build();
-        let sink = Sink {
-            writer: BufWriter::new(self.store.clone(), q.output(0)),
-            hash: Sha256::new(),
-            bytes: 0,
-        };
         let schema = columns.clone().unwrap_or_else(|| stream.schema());
-        let mut writer =
-            AsyncArrowWriter::try_new(sink, schema, Some(properties)).map_err(Failure::storage)?;
-        let mut rows = 0u64;
+        let mut files = Files::new(self, q);
+        if q.kind == "compact" {
+            // Its inputs bound it, and the server expects one file.
+            (files.max, files.total) = (u64::MAX, u64::MAX);
+        }
         let out = async {
+            // A Table keeps its columns without a row.
+            files.write(&RecordBatch::new_empty(schema)).await?;
             while let Some(batch) = stream.next().await {
                 let batch = batch.map_err(|e| invalid(&e))?;
                 let batch = match &columns {
@@ -622,23 +619,18 @@ impl Worker {
                     true => batch,
                     false => without(&batch, &erased).map_err(Failure::storage)?,
                 };
-                rows += batch.num_rows() as u64;
-                writer.write(&batch).await.map_err(Failure::storage)?;
-                if writer.in_progress_size().max(writer.memory_size()) > ROW_GROUP_BYTES {
-                    writer.flush().await.map_err(Failure::storage)?;
-                }
+                files.write(&batch).await?;
             }
-            writer.finish().await.map_err(Failure::storage)?;
             Ok(())
         }
         .await;
-        if let Err(f) = out {
-            if let Err(e) = writer.into_inner().writer.abort().await {
-                tracing::debug!("table upload not aborted: {e}");
+        match out {
+            Ok(()) => files.finish(json!({})).await,
+            Err(f) => {
+                files.abort().await;
+                Err(f)
             }
-            return Err(f);
         }
-        Ok(Written::of(rows, writer.into_inner()))
     }
 
     async fn sql_rows(&self, q: &Queued) -> Result<Written, Failure> {

@@ -222,7 +222,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.53 | Lire les Tables depuis un flow : question bornée, consommateur à curseur (D1240–D1242) | Question bornée codée (D1240). Consommateur pas codé. Q-TC1 à Q-TC5 à trancher. | `pipelines.md` §3.7 |
 | P2.54 | Relations d'affaires : concurrence, appels d'offres, contrats, litiges, carte « Écosystème » (D1260–D1270) | Codé le 2026-12-14. Reste : lecture de la presse (BR6), contrats de tiers (BR7). | `business-relations.md` |
 | P2.55 | Catalogue de connecteurs : inventaire, import OpenAPI vers des requêtes nommées, preuve contre un vrai serveur (D1280–D1288) | Catalogue dans l'application (D1324), aucune API essayée sur le vrai service. Q-CO2 et Q-CO3 à trancher. | `connector-catalog.md` |
-| P2.56 | Grand volume : collecter et traiter plusieurs To à ressources fixes (D1297–D1310) | **Priorité** depuis le 2026-12-15 (#32). Rien de codé. Ordre : GV1 à GV5, puis le banc GV0 sur une VM dédiée. Q-GV1 à Q-GV5, Q-GV7 à Q-GV9 à trancher. | `pipelines.md` §3.18, §7 |
+| P2.56 | Grand volume : collecter et traiter plusieurs To à ressources fixes (D1297–D1313) | **Priorité** depuis le 2026-12-15 (#32). GV1 à GV5 codés, essais locaux passés jusqu'à 5 Go. Suite : le banc GV0 sur une VM dédiée, puis GV6. Q-GV1 à Q-GV5, Q-GV7 à Q-GV11 à trancher. | `pipelines.md` §3.18, §7 |
 | P2.57 | Carnets Starlark, entraînements et registre de modèles, sans Python (D1314–D1323) | Proposé le 2026-12-16, rien de codé. NB0 (étude) et NB8 (section « ML » du menu) peuvent démarrer. NB1 attend la fin de P2.56. | `notebooks.md` |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :

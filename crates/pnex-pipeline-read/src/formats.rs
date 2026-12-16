@@ -34,7 +34,7 @@ fn unread(_: std::io::Error) -> Failure {
 }
 
 /// A file read whole, refused past `cap` bytes.
-fn whole<S: Source>(file: &S, cap: u64) -> Result<Bytes, Failure> {
+pub(crate) fn whole<S: Source>(file: &S, cap: u64) -> Result<Bytes, Failure> {
     if file.len() > cap {
         return Err(fail("too_large", json!({ "max": cap })));
     }

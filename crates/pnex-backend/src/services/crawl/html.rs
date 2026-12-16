@@ -2,25 +2,8 @@
 //! text (scripts, styles and hidden templates dropped, blocks on their own
 //! lines) and the links. Nothing is ever executed.
 
-use ego_tree::NodeRef;
-use scraper::{Html, Node, Selector};
-
-/// Elements whose content is never text.
-const SKIP: [&str; 7] = [
-    "script",
-    "style",
-    "noscript",
-    "template",
-    "svg",
-    "head",
-    // The hidden facts header of an inline XBRL filing.
-    "ix:header",
-];
-/// Elements that start a new line.
-const BLOCK: [&str; 22] = [
-    "p", "div", "br", "li", "ul", "ol", "tr", "td", "th", "table", "section", "article", "header",
-    "footer", "nav", "main", "aside", "h1", "h2", "h3", "h4", "h5",
-];
+use pnex_pipeline_read::page::{squash, text};
+use scraper::{Html, Selector};
 
 pub struct Page {
     pub title: String,
@@ -35,14 +18,7 @@ pub fn read(html: &str, base: &reqwest::Url) -> Page {
         .and_then(|s| doc.select(&s).next())
         .map(|t| squash(&t.text().collect::<String>()))
         .unwrap_or_default();
-    let mut raw = String::new();
-    walk(doc.tree.root(), &mut raw);
-    let text = raw
-        .lines()
-        .map(squash)
-        .filter(|l| !l.is_empty())
-        .collect::<Vec<_>>()
-        .join("\n");
+    let text = text(&doc);
     let mut links = Vec::new();
     if let Ok(sel) = Selector::parse("a[href]") {
         for a in doc.select(&sel) {
@@ -56,40 +32,6 @@ pub fn read(html: &str, base: &reqwest::Url) -> Page {
         }
     }
     Page { title, text, links }
-}
-
-fn walk(node: NodeRef<'_, Node>, out: &mut String) {
-    match node.value() {
-        Node::Text(t) => {
-            out.push_str(t);
-            out.push(' ');
-        }
-        Node::Element(e) => {
-            let name = e.name();
-            if SKIP.contains(&name) {
-                return;
-            }
-            let block = BLOCK.contains(&name) || name == "h6";
-            if block {
-                out.push('\n');
-            }
-            for child in node.children() {
-                walk(child, out);
-            }
-            if block {
-                out.push('\n');
-            }
-        }
-        _ => {
-            for child in node.children() {
-                walk(child, out);
-            }
-        }
-    }
-}
-
-fn squash(s: &str) -> String {
-    s.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 /// `<loc>` values of a sitemap or sitemap index (XML, no DTD).

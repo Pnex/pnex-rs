@@ -16,9 +16,12 @@ parquet = { version = "59", default-features = false, features = ["arrow", "snap
 bytes = "1"
 chrono = { workspace = true }
 csv = "1"
+ego-tree = "0.11"
 flate2 = "1"
+regex = "1"
 scraper = "0.29"
 serde = { workspace = true }
 serde_json = "1"
 tar = "0.4"
+url = "2"
 zip = { version = "9", default-features = false, features = ["deflate"] }

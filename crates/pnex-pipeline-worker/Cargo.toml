@@ -11,6 +11,9 @@ name = "pnex-pipeline-worker"
 path = "src/main.rs"
 
 [dependencies]
+# Same allocator as pnex-server: glibc keeps the memory one step freed, and the
+# next step adds to it.
+tikv-jemallocator = { version = "0.7", features = ["background_threads"] }
 # Apache-2.0. Features chosen for what the allow list of functions exposes.
 datafusion = { version = "=55.3.0", default-features = false, features = [
   "parquet",

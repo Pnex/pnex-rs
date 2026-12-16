@@ -6,6 +6,9 @@ use std::time::Duration;
 use pnex_pipeline_worker::{Config, Worker};
 use tokio::signal::unix::{signal, SignalKind};
 
+#[global_allocator]
+static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+
 // A flow's message waits on its question (D1240): half of this, on average.
 const IDLE: Duration = Duration::from_millis(500);
 

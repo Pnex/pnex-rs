@@ -5,7 +5,7 @@ use std::io::{Error, Result as IoResult};
 use std::ops::Range;
 
 use parquet::arrow::arrow_reader::ArrowReaderMetadata;
-use pnex_core::pipeline::doc::{Format, Read, Unpack};
+use pnex_core::pipeline::doc::{Extract, Format, Read, Unpack};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
@@ -65,6 +65,14 @@ pub fn output(key: &str, attempt: i32, n: usize) -> String {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ReadJob {
     pub read: Read,
+    pub files: Vec<File>,
+}
+
+/// The job of an `extract` step: whole files. It writes its rows as JSON texts
+/// in one column: a value may be an object.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ExtractJob {
+    pub extract: Extract,
     pub files: Vec<File>,
 }
 

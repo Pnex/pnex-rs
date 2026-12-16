@@ -1331,6 +1331,33 @@ async fn a_worker_reads_a_file_in_slices_and_unpacks_an_archive() {
         assert_eq!(refused.code, "too_large");
         sql.budget = budget.clone();
 
+        // Pages and documents: their rows drawn by the worker, values kept as they
+        // are, and one row for all the files when only the latest is asked.
+        let mut pages = Vec::new();
+        for (name, day) in [("1", "2026-01-01"), ("2", "2026-03-01"), ("3", "2026-02-01")] {
+            let pad = " ".repeat(1_100_000);
+            let body = json!({ "items": [{ "day": day, "of": { "n": name } }, { "day": "0" }] });
+            pages.push(keep(format!("{body}{pad}").into_bytes(), name).await);
+        }
+        pages.push(Row::default());
+        let draw = |latest: Value| {
+            serde_json::from_value(json!({
+                "as": "x", "from": "p", "json": "/items", "where": { "day": "2026*" },
+                "latest_by": latest
+            }))
+            .unwrap()
+        };
+        let all = sql.extract(&draw(Value::Null), pages.clone()).await.unwrap();
+        assert_eq!(all.len(), 3, "{all:?}");
+        assert_eq!(all[0].cols["url"], "https://data.example.io/1");
+        assert_eq!(all[0].cols["of"]["n"], "1", "an object stays one");
+        let last = sql.extract(&draw(json!("day")), pages).await.unwrap();
+        assert_eq!(last.len(), 1, "{last:?}");
+        assert_eq!(last[0].cols["of"]["n"], "2");
+        let bad = keep("no json ".repeat(150_000).into_bytes(), "bad").await;
+        let refused = sql.extract(&draw(Value::Null), vec![bad]).await.unwrap_err();
+        assert_eq!((refused.code, &refused.args["what"]), ("unreadable", &json!("json")));
+
         // The last line is wrong: its number is the file's, not its slice's.
         let lines: String = (0..400_000).map(|i| format!("{i},n\n")).collect();
         let bad = keep(format!("id,note\n{lines}oops,n\n").into_bytes(), "b.csv").await;

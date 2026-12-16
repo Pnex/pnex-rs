@@ -4,7 +4,8 @@
 //!
 //! `PNEX_WORKER_BIN=… PNEX_TRIAL_MB=300,1500 cargo test -p pnex-backend
 //! --test large_volume -- --ignored --nocapture`; `PNEX_TRIAL_DOC` adds a pipeline
-//! document, played on its real source. `PNEX_BENCH_S3_*` (`ENDPOINT`, `BUCKET`,
+//! document, played on its real source. `PNEX_TRIAL_EVERY_ROW` groups by a column
+//! unique to each row: the spill then follows the size of the file. `PNEX_BENCH_S3_*` (`ENDPOINT`, `BUCKET`,
 //! `REGION`, `ACCESS_KEY`, `SECRET_KEY`) names another store than the local one. Killing the worker meanwhile is part of the
 //! bench: it starts again, as a pod does.
 
@@ -87,11 +88,15 @@ async fn serve() -> String {
 }
 
 fn document(rows: u64) -> String {
+    let sql = match std::env::var_os("PNEX_TRIAL_EVERY_ROW").is_some() {
+        true => "SELECT grp, sum(n) AS n FROM (SELECT grp, id, count(*) AS n FROM rows GROUP BY grp, id) GROUP BY grp",
+        false => "SELECT grp, count(*) AS n FROM rows GROUP BY grp",
+    };
     format!(
         "key: p\nhosts: [data.example.io]\nlarge: true\nsteps:\n  \
          - fetch: {{as: file, url: \"https://data.example.io/{rows}/a.csv\", max_bytes: 2000000000000}}\n  \
          - read: {{as: rows, from: file, format: csv, columns: [{{name: id, at: id}}, {{name: grp, at: grp}}, {{name: note, at: note}}]}}\n  \
-         - sql: {{as: groups, sql: \"SELECT grp, sum(n) AS n, count(*) AS ids FROM (SELECT grp, id, count(*) AS n FROM rows GROUP BY grp, id) GROUP BY grp\"}}\n  \
+         - sql: {{as: groups, sql: \"{sql}\"}}\n  \
          - write: {{from: rows, table: {{name: trial_rows, replace: true}}}}\n  \
          - write: {{from: groups, table: {{name: trial_groups, replace: true}}}}\n"
     )

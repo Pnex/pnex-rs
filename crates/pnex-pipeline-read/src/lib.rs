@@ -5,7 +5,9 @@
 mod archive;
 mod documents;
 pub mod erased;
+mod extract;
 mod formats;
+pub mod page;
 mod plan;
 mod source;
 #[cfg(test)]
@@ -18,9 +20,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 pub use archive::{unpack, Entry};
+pub use extract::{extract, latest};
 pub use formats::READ_MAX_BYTES;
 pub use plan::{
-    held, needs, output, parts, place, File, Object, Part, ReadJob, Segment, UnpackJob,
+    held, needs, output, parts, place, ExtractJob, File, Object, Part, ReadJob, Segment, UnpackJob,
     OUTPUT_BYTES,
 };
 pub use source::{Chunks, Reader, Source};

@@ -52,9 +52,6 @@ pub struct Config {
     pub kinds: Vec<String>,
     /// Longest `sql` or `call` step.
     pub transform_timeout: Duration,
-    /// All the transforms of a run together: the worker runs one at a time, and a
-    /// long document must not hold every other org back.
-    pub run_timeout: Duration,
     /// Master key of `pseudonym()` (governance.md D805); without it the function
     /// does not exist and a transform calling it fails.
     pub pseudonym_key: Option<Vec<u8>>,
@@ -100,7 +97,6 @@ impl Config {
                 "PNEX_PIPELINE_TRANSFORM_TIMEOUT_SECS",
                 3600u64,
             )),
-            run_timeout: Duration::from_secs(env_or("PNEX_PIPELINE_RUN_TIMEOUT_SECS", 4 * 3600u64)),
             // At least 32 bytes: a short key would make the stand-ins guessable.
             pseudonym_key: std::env::var("PNEX_PSEUDONYM_KEY")
                 .ok()

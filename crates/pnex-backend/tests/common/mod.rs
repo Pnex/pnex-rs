@@ -519,7 +519,6 @@ pub fn spawn_pipeline_worker() -> tokio::task::JoinHandle<()> {
         },
         kinds: Vec::new(),
         transform_timeout: std::time::Duration::from_secs(60),
-        run_timeout: std::time::Duration::from_secs(120),
         pseudonym_key: None,
     };
     tokio::spawn(async move {

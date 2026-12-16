@@ -1,5 +1,5 @@
 //! The steps the pipeline worker runs (pipelines.md D936, D943, §3.18): `sql`,
-//! `call`, `read` and `unpack`. The server queues them and waits; it decodes no
+//! `call`, `read`, `extract` and `unpack`. The server queues them and waits; it decodes no
 //! file, and user SQL never runs in it.
 
 use std::collections::BTreeMap;
@@ -10,9 +10,9 @@ use futures_util::{StreamExt, TryStreamExt};
 use parquet::arrow::AsyncArrowWriter;
 use parquet::basic::{Compression, ZstdLevel};
 use parquet::file::properties::WriterProperties;
-use pnex_core::pipeline::doc::{Read, Unpack};
+use pnex_core::pipeline::doc::{Extract, Read, Unpack};
 use pnex_core::pipeline::glob_match;
-use pnex_pipeline_read::{self as reader, Done, Entry, File, Part, ReadJob, Slice, UnpackJob};
+use pnex_pipeline_read::{self as reader, Done, Entry, File, Part, Slice, UnpackJob};
 use sea_orm::{ConnectionTrait, DatabaseConnection, Statement};
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
@@ -59,6 +59,9 @@ pub trait SqlRunner {
     /// The typed rows of every file of the rows that matches `entry`.
     async fn read(&self, r: &Read, input: Vec<Row>) -> Result<Vec<Arc<Batches>>, Failure>;
 
+    /// The rows drawn from the files of the rows.
+    async fn extract(&self, e: &Extract, input: Vec<Row>) -> Result<Vec<Row>, Failure>;
+
     /// One row per entry kept of each archive.
     async fn unpack(&self, u: &Unpack, input: Vec<Row>) -> Result<Vec<Row>, Failure>;
 }
@@ -80,6 +83,33 @@ pub fn files_of(r: &Read, input: Vec<Row>) -> Vec<(Row, Arc<Blob>)> {
                 .is_none_or(|glob| row.text("entry").is_some_and(|e| glob_match(glob, &e)));
             kept.then_some((row, file))
         })
+        .collect()
+}
+
+/// The rows `extract` jobs gave, a JSON text each, as the step gives them.
+fn extracted(e: &Extract, files: &[Arc<Batches>]) -> Result<Vec<Row>, Failure> {
+    use arrow_array::cast::AsArray;
+    let mut rows = Vec::new();
+    for f in files {
+        for b in f.read()? {
+            let b = b?;
+            let texts = b
+                .columns()
+                .first()
+                .and_then(|c| c.as_string_opt::<i32>())
+                .ok_or_else(|| storage("no row column"))?;
+            for text in texts.iter().flatten() {
+                rows.push(serde_json::from_str(text).map_err(storage)?);
+            }
+        }
+    }
+    Ok(rows_of(reader::latest(e, rows)))
+}
+
+/// Rows without a file.
+pub fn rows_of(rows: Vec<reader::Cols>) -> Vec<Row> {
+    rows.into_iter()
+        .map(|cols| Row { cols, file: None })
         .collect()
 }
 
@@ -238,7 +268,7 @@ impl SqlRunner for WorkerSql<'_> {
             .map(|u| {
                 let files = &files;
                 async move {
-                    let out = self.read_unit(r, files, &u).await;
+                    let out = self.read_unit("read", r, files, &u).await;
                     self.budget.slices(0, 1);
                     (u, out)
                 }
@@ -278,7 +308,8 @@ impl SqlRunner for WorkerSql<'_> {
                         needs: reader::needs(slice, files[i].1.len()),
                         slice: Some(slice),
                     };
-                    self.read_unit(r, &files, &Unit::Slice(i, part)).await
+                    self.read_unit("read", r, &files, &Unit::Slice(i, part))
+                        .await
                 }
             };
             let (batches, done) = read.map_err(|mut f| {
@@ -294,6 +325,37 @@ impl SqlRunner for WorkerSql<'_> {
             out.extend(batches);
         }
         Ok(out)
+    }
+
+    async fn extract(&self, e: &Extract, input: Vec<Row>) -> Result<Vec<Row>, Failure> {
+        let files: Vec<(Row, Arc<Blob>)> = input
+            .into_iter()
+            .filter_map(|mut row| row.file.take().map(|f| (row, f)))
+            .collect();
+        let whole = |f: &Blob| Part {
+            slice: None,
+            needs: std::iter::once(0..f.len()).collect(),
+        };
+        let units = units(
+            files
+                .iter()
+                .map(|(_, f)| (f.len(), vec![whole(f)]))
+                .collect(),
+        );
+        let got: Vec<_> = futures_util::stream::iter(units)
+            .map(|u| {
+                let files = &files;
+                async move { self.read_unit("extract", e, files, &u).await }
+            })
+            .buffered(WINDOW)
+            .try_collect()
+            .await?;
+        let e = e.clone();
+        blocking(move || {
+            let files: Vec<_> = got.into_iter().flat_map(|(f, _)| f).collect();
+            extracted(&e, &files)
+        })
+        .await
     }
 
     async fn unpack(&self, u: &Unpack, input: Vec<Row>) -> Result<Vec<Row>, Failure> {
@@ -625,15 +687,15 @@ impl WorkerSql<'_> {
         self.written(&out, &ended).await
     }
 
-    /// Has the worker write the files of a Table under `prefix`, one for each of
-    /// `files`, with the columns and the erasures `settings` gives.
+    /// Has the worker write the files of a Table under `prefix`, one job for each
+    /// of `files`, with the columns and the erasures `settings` gives.
     pub async fn table_files(
         &self,
         files: Vec<Arc<Batches>>,
         prefix: &str,
         settings: &Value,
     ) -> Result<Vec<pnex_iceberg::File>, Failure> {
-        futures_util::stream::iter(files.into_iter().enumerate())
+        let written: Vec<Vec<_>> = futures_util::stream::iter(files.into_iter().enumerate())
             .map(|(n, f)| async move {
                 let id = Uuid::new_v4();
                 let mut held = None;
@@ -646,20 +708,28 @@ impl WorkerSql<'_> {
                 };
                 let mut settings = settings.clone();
                 settings["files"] = json!([from]);
+                settings["file_bytes"] = json!(self.output_bytes);
+                settings["max_bytes"] = json!(self.budget.max());
                 let key = format!("{prefix}part-{n}.parquet");
                 let none = json!({});
                 let ended = self
                     .job(id, "write", "", settings, none.clone(), none, &key, None)
                     .await?;
-                Ok(pnex_iceberg::File {
-                    key: reader::output(&key, ended.attempt, 0),
-                    bytes: ended.bytes,
-                    rows: ended.rows,
-                })
+                let files = files_written(&ended)?.into_iter().enumerate();
+                Ok::<Vec<_>, Failure>(
+                    files
+                        .map(|(n, f)| pnex_iceberg::File {
+                            key: reader::output(&key, ended.attempt, n),
+                            bytes: f.bytes,
+                            rows: f.rows,
+                        })
+                        .collect(),
+                )
             })
             .buffered(WINDOW)
             .try_collect()
-            .await
+            .await?;
+        Ok(written.into_iter().flatten().collect())
     }
 
     /// Writes what the files of a job hold in memory, where they say it is.
@@ -675,9 +745,11 @@ impl WorkerSql<'_> {
         Ok(Some(kept))
     }
 
+    /// One `read` or `extract` job: `step` is the step it plays.
     async fn read_unit(
         &self,
-        r: &Read,
+        kind: &str,
+        step: &impl serde::Serialize,
         files: &[(Row, Arc<Blob>)],
         unit: &Unit,
     ) -> Result<(Vec<Arc<Batches>>, Vec<Done>), Failure> {
@@ -703,7 +775,7 @@ impl WorkerSql<'_> {
                 .collect::<Result<Vec<_>, Failure>>()
         })
         .await?;
-        let reuse = self.reuse("read", &json!([r, of]));
+        let reuse = self.reuse(kind, &json!([step, of]));
         if let Some((out, ended)) = self.adopt(&reuse).await? {
             return self.read_by(&out, &ended).await;
         }
@@ -718,30 +790,21 @@ impl WorkerSql<'_> {
             });
         }
         let _held = self.inline(key, inline).await?;
-        let mut job = serde_json::to_value(ReadJob {
-            read: r.clone(),
-            files: asked,
-        })
-        .map_err(storage)?;
-        job["file_bytes"] = json!(self.output_bytes);
-        job["max_bytes"] = json!(self.budget.max());
+        // A `ReadJob` or an `ExtractJob`: its step goes under its kind.
+        let job = json!({
+            kind: step,
+            "files": asked,
+            "file_bytes": self.output_bytes,
+            "max_bytes": self.budget.max(),
+        });
         let out = format!("{prefix}out.parquet");
         let ended = self
-            .job(
-                id,
-                "read",
-                "",
-                job,
-                json!({}),
-                json!({}),
-                &out,
-                Some(&reuse),
-            )
+            .job(id, kind, "", job, json!({}), json!({}), &out, Some(&reuse))
             .await?;
         self.read_by(&out, &ended).await
     }
 
-    /// What a `read` job gave.
+    /// What a `read` or an `extract` job gave.
     async fn read_by(
         &self,
         out: &str,

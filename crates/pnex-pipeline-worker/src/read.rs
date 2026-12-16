@@ -1,4 +1,4 @@
-//! The `read` and `unpack` steps (pipelines.md §3.18, D1299): the server says
+//! The `read`, `extract` and `unpack` steps (pipelines.md §3.18, D1299): the server says
 //! where the bytes of a file are, this decodes them and writes a working file.
 //! The decoders block: they run on their own thread, fed by ranges and emptied
 //! through a channel, so that neither side holds more than a few batches.
@@ -8,12 +8,14 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use bytes::{Bytes, BytesMut};
-use datafusion::arrow::array::RecordBatch;
+use datafusion::arrow::array::{ArrayRef, RecordBatch, StringArray};
 use object_store::aws::AmazonS3;
 use object_store::buffered::BufWriter;
 use object_store::path::Path as StorePath;
 use object_store::ObjectStoreExt;
-use pnex_pipeline_read::{self as reader, Done, File, Object, ReadJob, Source, UnpackJob};
+use pnex_pipeline_read::{
+    self as reader, Done, Emit, ExtractJob, File, Object, ReadJob, Source, UnpackJob,
+};
 use serde_json::{json, Value};
 use tokio::io::AsyncWriteExt;
 use tokio::runtime::Handle;
@@ -149,6 +151,14 @@ impl Write for Pipe {
     }
 }
 
+/// Rows as JSON texts in one column.
+fn json_rows(rows: Vec<reader::Cols>) -> Result<RecordBatch, reader::Failure> {
+    let texts = rows.into_iter().map(|r| Value::Object(r).to_string());
+    let column: ArrayRef = Arc::new(StringArray::from_iter_values(texts));
+    RecordBatch::try_from_iter([("row", column)])
+        .map_err(|_| reader::fail("unreadable", json!({ "what": "batch" })))
+}
+
 impl Worker {
     fn remote(&self, file: File) -> Result<Remote, Failure> {
         Ok(Remote {
@@ -170,30 +180,59 @@ impl Worker {
     pub(crate) async fn read_rows(&self, q: &Queued) -> Result<Written, Failure> {
         let job: ReadJob =
             serde_json::from_value(Value::Object(q.settings.clone())).map_err(Failure::storage)?;
-        let files = job
-            .files
+        let step = job.read;
+        self.decoded(q, job.files, move |files, out| {
+            let mut done = Vec::new();
+            for f in files {
+                let mut out = |b| out(b);
+                let read = reader::read(&step, &f.file.cols, f, f.file.slice, &mut out)?;
+                done.push(read);
+            }
+            Ok(done)
+        })
+        .await
+    }
+
+    /// The rows drawn from the job's pages and documents.
+    pub(crate) async fn extract_rows(&self, q: &Queued) -> Result<Written, Failure> {
+        let job: ExtractJob =
+            serde_json::from_value(Value::Object(q.settings.clone())).map_err(Failure::storage)?;
+        let step = job.extract;
+        self.decoded(q, job.files, move |files, out| {
+            let mut best = Vec::new();
+            for f in files {
+                let rows = reader::extract(&step, &f.file.cols, f)?;
+                if step.latest_by.is_some() {
+                    best.extend(rows);
+                    best = reader::latest(&step, best);
+                } else if !rows.is_empty() {
+                    out(json_rows(rows)?)?;
+                }
+            }
+            if !best.is_empty() {
+                out(json_rows(best)?)?;
+            }
+            Ok(Vec::new())
+        })
+        .await
+    }
+
+    /// What `decode` gives of `files`, on its own thread, as working files.
+    async fn decoded<F>(&self, q: &Queued, files: Vec<File>, decode: F) -> Result<Written, Failure>
+    where
+        F: FnOnce(&[Remote], &mut Emit) -> Result<Vec<Done>, reader::Failure> + Send + 'static,
+    {
+        let files = files
             .into_iter()
             .map(|f| self.remote(f))
             .collect::<Result<Vec<_>, _>>()?;
-        let step = job.read;
         let (tx, mut rx) = mpsc::channel::<RecordBatch>(2);
-        let decode = tokio::task::spawn_blocking(move || -> Result<Vec<Done>, reader::Failure> {
-            let mut done = Vec::new();
-            for f in &files {
-                let mut out = |b| {
-                    // The other side stopped first: its failure is the cause.
-                    tx.blocking_send(b)
-                        .map_err(|_| reader::fail("storage", json!({ "what": "batches" })))
-                };
-                done.push(reader::read(
-                    &step,
-                    &f.file.cols,
-                    f,
-                    f.file.slice,
-                    &mut out,
-                )?);
-            }
-            Ok(done)
+        let decode = tokio::task::spawn_blocking(move || {
+            decode(&files, &mut |b| {
+                // The other side stopped first: its failure is the cause.
+                tx.blocking_send(b)
+                    .map_err(|_| reader::fail("storage", json!({ "what": "batches" })))
+            })
         });
         let mut out = Files::new(self, q);
         let mut wrote = Ok(());

@@ -8,7 +8,6 @@ pub mod blob;
 pub mod board;
 pub mod concurrency;
 pub mod connector;
-mod files;
 pub mod flow_ask;
 pub mod observe;
 pub mod pace;
@@ -1373,8 +1372,8 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                 Table::Rows(vec![self.sink.connector(c, !self.doc.replaces()).await?])
             }
             Step::Extract(e) => {
-                let (e, input) = (e.clone(), Self::rows(tables, &e.from)?.to_vec());
-                Table::Rows(blocking(move || files::extract(&e, &input)).await?)
+                let input = Self::rows(tables, &e.from)?.to_vec();
+                Table::Rows(self.sql.extract(e, input).await?)
             }
             Step::Unpack(u) => {
                 let input = Self::rows(tables, &u.from)?.to_vec();

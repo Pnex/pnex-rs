@@ -70,6 +70,19 @@ impl SqlRunner for InProcess {
         Ok(table(out))
     }
 
+    async fn extract(
+        &self,
+        e: &pnex_core::pipeline::doc::Extract,
+        input: Vec<super::Row>,
+    ) -> Result<Vec<super::Row>, Failure> {
+        let mut rows = Vec::new();
+        for row in input {
+            let Some(file) = &row.file else { continue };
+            rows.extend(pnex_pipeline_read::extract(e, &row.cols, file.as_ref())?);
+        }
+        Ok(super::sql::rows_of(pnex_pipeline_read::latest(e, rows)))
+    }
+
     async fn unpack(
         &self,
         u: &pnex_core::pipeline::doc::Unpack,
