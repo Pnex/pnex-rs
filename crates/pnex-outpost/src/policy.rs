@@ -42,12 +42,6 @@ pub struct Limits {
     pub rows_per_day: u64,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
-#[serde(rename_all = "lowercase")]
-enum TargetKind {
-    Postgres,
-}
-
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Tls {
@@ -61,11 +55,65 @@ fn postgres_port() -> u16 {
     5432
 }
 
+fn redis_port() -> u16 {
+    6379
+}
+
+fn region() -> String {
+    "us-east-1".into()
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(tag = "kind", rename_all = "lowercase")]
+pub enum Target {
+    Postgres(Database),
+    S3(Bucket),
+    /// Redis and Valkey.
+    Redis(Cache),
+}
+
+/// One bucket of an object store that speaks S3.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Target {
-    #[allow(dead_code)] // One kind so far: an unknown one refuses the file.
-    kind: TargetKind,
+pub struct Bucket {
+    /// `https://`, unless `tls: disable`.
+    pub endpoint: String,
+    pub bucket: String,
+    #[serde(default = "region")]
+    pub region: String,
+    pub access_key_file: PathBuf,
+    pub secret_key_file: PathBuf,
+    #[serde(default)]
+    pub tls: Tls,
+    /// Authority of the store, next to the public ones.
+    #[serde(default)]
+    pub ca_file: Option<PathBuf>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Cache {
+    pub host: String,
+    #[serde(default = "redis_port")]
+    pub port: u16,
+    #[serde(default)]
+    pub database: i64,
+    /// Absent: the `default` account.
+    #[serde(default)]
+    pub username: Option<String>,
+    pub password_file: PathBuf,
+    #[serde(default)]
+    pub tls: Tls,
+    #[serde(default)]
+    pub ca_file: Option<PathBuf>,
+    /// Reads go to a replica unless the client says otherwise.
+    #[serde(default)]
+    pub allow_primary: bool,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Database {
     pub host: String,
     #[serde(default = "postgres_port")]
     pub port: u16,
@@ -90,6 +138,21 @@ pub struct Target {
 enum ActionKind {
     #[serde(rename = "sql.select")]
     SqlSelect,
+    #[serde(rename = "s3.list")]
+    S3List,
+    #[serde(rename = "s3.stat")]
+    S3Stat,
+    #[serde(rename = "redis.inspect")]
+    RedisInspect,
+}
+
+/// What an action reads. The words of `Redis` stay apart: a value never becomes a command.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Read<T = String> {
+    Sql(T),
+    S3List(String),
+    S3Stat(String),
+    Redis(Vec<String>),
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
@@ -107,12 +170,15 @@ pub enum Approval {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ActionDoc {
-    #[allow(dead_code)] // One kind so far: an unknown one refuses the file.
     r#use: ActionKind,
     name: String,
     version: u32,
     target: String,
-    sql: String,
+    // The text of the request: the one its kind wants, and no other.
+    sql: Option<String>,
+    prefix: Option<String>,
+    key: Option<String>,
+    command: Option<Vec<String>>,
     #[serde(default)]
     params: Vec<NamedParam>,
     /// Parameters masked in the journal.
@@ -130,6 +196,7 @@ pub struct Action {
     pub name: String,
     pub version: u32,
     pub target: String,
+    pub read: Read,
     pub query: NamedQuery,
     /// SHA-256 of the text of the request.
     pub digest: String,
@@ -173,10 +240,22 @@ impl Policy {
             bad.push("actions: none allowed".into());
         }
         for (name, t) in &doc.targets {
-            if t.username.is_some() == t.username_file.is_some() {
-                bad.push(format!(
-                    "targets.{name}: username or username_file, one of them"
-                ));
+            match t {
+                Target::Postgres(d) if d.username.is_some() == d.username_file.is_some() => {
+                    bad.push(format!(
+                        "targets.{name}: username or username_file, one of them"
+                    ));
+                }
+                Target::S3(b) => {
+                    let scheme = match b.tls {
+                        Tls::Verify => "https://",
+                        Tls::Disable => "http://",
+                    };
+                    if !b.endpoint.starts_with(scheme) {
+                        bad.push(format!("targets.{name}: endpoint: {scheme} expected"));
+                    }
+                }
+                _ => {}
             }
         }
         let mut seen = BTreeSet::new();
@@ -189,9 +268,36 @@ impl Policy {
             if !seen.insert((a.name.clone(), a.version)) {
                 bad.push(format!("{at}: declared twice"));
             }
-            if !doc.targets.contains_key(&a.target) {
-                bad.push(format!("{at}: unknown target {}", a.target));
+            let fits = match doc.targets.get(&a.target) {
+                None => {
+                    bad.push(format!("{at}: unknown target {}", a.target));
+                    true
+                }
+                Some(Target::Postgres(_)) => a.r#use == ActionKind::SqlSelect,
+                Some(Target::S3(_)) => matches!(a.r#use, ActionKind::S3List | ActionKind::S3Stat),
+                Some(Target::Redis(_)) => a.r#use == ActionKind::RedisInspect,
+            };
+            if !fits {
+                bad.push(format!("{at}: this target does not take this kind of read"));
             }
+            let (read, text) = match (a.r#use, a.sql, a.prefix, a.key, a.command) {
+                (ActionKind::SqlSelect, Some(t), None, None, None) => (Read::Sql(t.clone()), t),
+                (ActionKind::S3List, None, Some(t), None, None) => (Read::S3List(t.clone()), t),
+                (ActionKind::S3Stat, None, None, Some(t), None) => (Read::S3Stat(t.clone()), t),
+                (ActionKind::RedisInspect, None, None, None, Some(words)) => {
+                    if !crate::redis::inspects(&words) {
+                        bad.push(format!("{at}: command not allowed"));
+                    }
+                    let text = words.join(" ");
+                    (Read::Redis(words), text)
+                }
+                _ => {
+                    bad.push(format!(
+                        "{at}: one request: sql, prefix, key or command, as its kind wants"
+                    ));
+                    continue;
+                }
+            };
             if !(1..=TIMEOUT_MAX_SECS).contains(&a.timeout_secs) {
                 bad.push(format!("{at}: timeout_secs from 1 to {TIMEOUT_MAX_SECS}"));
             }
@@ -212,7 +318,12 @@ impl Policy {
             let query = NamedQuery {
                 name: a.name.clone(),
                 params: a.params,
-                sql: a.sql,
+                // SQL must be one SELECT; another text only has its parameters checked.
+                connector: match read {
+                    Read::Sql(_) => String::new(),
+                    _ => a.target.clone(),
+                },
+                sql: text,
                 ..Default::default()
             };
             bad.extend(
@@ -226,6 +337,7 @@ impl Policy {
                 name: a.name,
                 version: a.version,
                 target: a.target,
+                read,
                 query,
                 sensitive: a.sensitive,
                 timeout_secs: a.timeout_secs,
@@ -265,8 +377,11 @@ mod tests {
         let p = Policy::parse(EXAMPLE).expect("the example");
         assert_eq!(p.actions[0].name, "licence-by-site");
         assert_eq!(p.actions[0].approval, Approval::None);
-        assert_eq!(p.targets["main-db"].tls, Tls::Verify);
-        assert!(!p.targets["main-db"].allow_primary);
+        let Target::Postgres(db) = &p.targets["main-db"] else {
+            panic!("a database");
+        };
+        assert_eq!(db.tls, Tls::Verify);
+        assert!(!db.allow_primary);
     }
 
     #[test]
@@ -288,6 +403,12 @@ mod tests {
         assert!(refused("{{site_id}}", "{{other}}").contains("unknown_param:other"));
         assert!(refused("SELECT", "DELETE").contains("select_only"));
         assert!(refused("max_rows: 20", "max_rows: 100000").contains("max_rows"));
+        assert!(refused("use: s3.list", "use: s3.stat").contains("one request"));
+        assert!(refused("use: s3.list", "use: s3.list\n    sql: SELECT 1").contains("one request"));
+        assert!(refused("target: backups", "target: cache").contains("kind of read"));
+        assert!(refused("https://s3", "http://s3").contains("https:// expected"));
+        assert!(refused("{{day}}", "{{other}}").contains("unknown_param:other"));
+        assert!(refused("[INFO, memory]", "[FLUSHALL]").contains("not allowed"));
         let both = "username: pnex_reader\n    username_file: /run/secrets/db/username";
         assert!(refused("username: pnex_reader", both).contains("one of them"));
         assert!(refused("    username: pnex_reader\n", "").contains("one of them"));

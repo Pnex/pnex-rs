@@ -465,6 +465,22 @@ impl NamedQuery {
     }
 }
 
+impl NamedQuery {
+    /// `text` with the checked values as they are, for a source that takes separate words
+    /// and no language. An optional one left out is refused: a shorter key reads more.
+    pub fn plain(
+        &self,
+        text: &str,
+        given: &serde_json::Map<String, Value>,
+    ) -> Result<String, (String, String)> {
+        let values = self.values(given)?;
+        substitute(text, |name| {
+            let (_, v) = values.iter().find(|(p, _)| p.name == name)?;
+            v.clone()
+        })
+    }
+}
+
 /// `text` with each `{{name}}` replaced by what `value` gives for it.
 fn substitute(
     text: &str,

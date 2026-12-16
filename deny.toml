@@ -45,8 +45,8 @@ ignore = [
     # quick-xml 0.39 in object_store 0.13, pinned by DataFusion 55: it parses the
     # answers of our own S3, never a user file. Remove when DataFusion moves to
     # object_store 0.14, which fixes it (pipelines.md §3.8).
-    { id = "RUSTSEC-2026-0194", reason = "quick-xml in object_store 0.13, S3 answers only" },
-    { id = "RUSTSEC-2026-0195", reason = "quick-xml in object_store 0.13, S3 answers only" },
+    { id = "RUSTSEC-2026-0194", reason = "quick-xml in object_store 0.13, answers of our S3 or of the store an outpost policy names" },
+    { id = "RUSTSEC-2026-0195", reason = "quick-xml in object_store 0.13, answers of our S3 or of the store an outpost policy names" },
     { id = "RUSTSEC-2024-0370", reason = "proc-macro-error unmaintained (unic-langid macros, build time)" },
 ]
 

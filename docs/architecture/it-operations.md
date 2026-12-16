@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Statut** | **Proposé. La lecture PostgreSQL par l'outpost est codée et testée en local, des deux côtés (§ Interfaces).** D1001–D1030 et D1325–D1328 sont proposées, sauf D1019, choisie par Shan. Q-IT1 à Q-IT5 et Q-IT7 sont tranchées, les autres questions attendent Shan. |
-| **Numérotation** | D1001–D1030 réservées, toutes utilisées, plus D1325 à D1328, lots IT0–IT8 et TK0–TK5, questions Q-IT1–Q-IT17. |
+| **Statut** | **Proposé. La lecture PostgreSQL par l'outpost est codée et testée en local, des deux côtés (§ Interfaces).** D1001–D1030 et D1325–D1330 sont proposées, sauf D1019, choisie par Shan. Q-IT1 à Q-IT5 et Q-IT7 sont tranchées, les autres questions attendent Shan. |
+| **Numérotation** | D1001–D1030 réservées, toutes utilisées, plus D1325 à D1330, lots IT0–IT8 et TK0–TK5, questions Q-IT1–Q-IT17. |
 | **Renvois** | `software-delivery.md` (D850–D866 : code → artefact → déploiement → CVE), `ontology.md` (D179 liens datés, D184 provenance, D190 packs), `pipelines.md` (OP1, OP2 connecteurs D791–D797), `cases.md` §3.6 (chaînes causales D904–D911), `analysis.md` (OP5), `agents.md` (D780–D786, porte D833–D840), `operational-platform.md` (D998), benchmark `docs/journal/bench/agents-ops-correlation.md` et ses fiches (Coroot, Keep, HolmesGPT, Cartography, NetBox) |
 
 ## Résumé
@@ -30,6 +30,8 @@ Une organisation a déjà ses journaux d'audit, ses logs applicatifs, son SIEM, 
 | **Outpost** | Programme installé près des sources privées. Il sort vers PNeX, prend une action et rend son résultat. |
 | **Action de lecture** | Opération nommée de l'outpost, avec des paramètres typés : lire des logs, lister des pods, jouer une requête SQL. |
 | **Requête nommée** | Requête au texte fixe, avec un nom, une version et des paramètres typés. Même notion que dans `pipelines.md` §3.10, mais son texte vit ici dans la politique locale. |
+| **Sonde** | Commande de vérification au texte fixe, jouée dans une VM, un conteneur ou un pod quand aucune API ne donne l'information. |
+| **Constat** | Résultat daté d'une sonde ou d'une lecture, gardé dans le dossier d'enquête. |
 | **Politique locale** | Fichier YAML posé chez le client, qui liste les actions permises à l'outpost. PNeX ne peut pas le changer. |
 | **Identité de lecture** | Compte de la source qui ne possède aucun droit d'écriture. |
 
@@ -169,6 +171,29 @@ L'outpost est la seule voie de PNeX vers une source privée (choix de Shan, 2026
 | Telepresence | Oui | Aucune | Démon root, DNS du poste modifié, un contexte à la fois | Pour une personne, pas pour un serveur |
 | PostgREST derrière un ingress | Non : vues, filtres et fonctions seulement | Une API de la base | Une surface publique par cluster | Écarté (choix de Shan, 2026-12-16) |
 
+### Faire le tour d'une panne
+
+Une panne se comprend en croisant des lectures prises au même moment. Ce tableau donne les questions d'un SRE, dans l'ordre conseillé. « Public » désigne une source qui a déjà une URL : elle garde son connecteur.
+
+| Question | Lecture | Voie | État |
+|---|---|---|---|
+| Qu'est-ce qui a changé juste avant ? | Déploiements, commits, version d'image, migrations jouées | GitOps et forge (public), `sql.select` | SQL codé |
+| Le programme a-t-il redémarré, et pourquoi ? | État, code de sortie, `OOMKilled`, événements, sondes de vie | `k8s.list` | À coder |
+| Que disait-il avant de mourir ? | Logs du conteneur précédent | `k8s.logs`, logs centraux (public) | À coder |
+| Manque-t-il de mémoire, de processeur ou de disque ? | Limites et usage, volumes, inodes | Métriques (public), `command.run` | À coder |
+| La base souffre-t-elle ? | Connexions, verrous, requêtes longues, retard du réplica, `autovacuum`, taille | `sql.select` sur `pg_stat_*` | Codé |
+| Le cache souffre-t-il ? | Mémoire, évictions, commandes lentes, réplication | `redis.inspect` | Codé |
+| Une file déborde-t-elle ? | Longueur, retard des consommateurs | `redis.inspect`, `sql.select`, API du courtier | Codé pour Redis et SQL |
+| La sauvegarde est-elle arrivée, avec une taille normale ? | Dernier objet, taille, date | `s3.list` | Codé |
+| Le fichier du client existe-t-il ? | Présence, taille, date | `s3.stat` | Codé |
+| Le service répond-il de l'intérieur ? | Code HTTP, durée, état de santé | `http.get` | À coder |
+| Le réseau, le DNS ou le certificat sont-ils en cause ? | Résolution, port ouvert, date de fin du certificat | `net.check` | À coder |
+| La configuration en place est-elle la bonne ? | Empreinte d'un fichier, nom et version des Secrets, jamais leur valeur | `command.run`, `k8s.list` | À coder |
+| Un travail planifié a-t-il manqué son heure ? | Dernier succès des `CronJob`, des minuteurs `systemd` | `k8s.list`, `systemd.status` | À coder |
+| Un tiers est-il en panne ? | Page d'état du fournisseur | Connecteur (public) | Existe |
+
+Un flow peut jouer ces lectures ensemble dès l'ouverture du dossier. Chaque constat porte sa date, donc une frise montre ce qui a bougé en premier. Deux horloges décalées faussent cette frise : l'outpost doit aussi rendre l'écart entre son heure et celle de la source.
+
 ### Si un côté est attaqué
 
 ```mermaid
@@ -210,7 +235,7 @@ Lecture statique du code, 2026-12-16. Rien n'a été essayé sur un vrai service
 | Lire une API HTTP | Connecteur `rest`, requêtes nommées | Lecture en `POST` (D1286), autorité de certification privée (D1021) |
 | Enquêter | Nœuds `named_request` et `agent_run` | Outil de lecture donné à l'agent (D1017) |
 | Lire un cluster, une base privée | Runner sortant (D764), mais le serveur y choisit l'image et la commande | Outpost à part (D1018), politique locale (D1027) |
-| Lire un stockage objet, une sauvegarde | Rien | Action de l'outpost (D1024) |
+| Lire un stockage objet, une sauvegarde | Présence, taille et date (D1329) | Contenu d'une sauvegarde (D1024) |
 
 Deux blocages expliquent le choix de l'outpost :
 - Le réseau d'un bac s'ouvre seulement vers la passerelle LLM et les dépôts déclarés (`services/agent_runs.rs`).
@@ -556,7 +581,7 @@ Une base a souvent déjà un compte dans un Secret. CloudNativePG, par exemple, 
 | Rôle de lecture dédié (`postgres-reader.sql`, D1020) | `username` et `password_file` | Conseillé : la base ferme elle-même les colonnes |
 | Compte de l'application déjà présent | `username_file` et `password_file`, clés choisies dans le Secret | Accepté sur un réplica |
 | Superutilisateur | Aucun | Refusé par l'outpost |
-| Secret du coffre de PNeX | À concevoir | Demandé par Shan, pas codé |
+| Secret du coffre de PNeX | Aucun | Écarté (choix de Shan, 2026-12-16) : l'exigence 28 reste entière |
 
 - L'outpost vise le service des réplicas. Un primaire est refusé sans `allow_primary: true`.
 - Le chart monte seulement les clés nommées d'un Secret.
@@ -564,7 +589,57 @@ Une base a souvent déjà un compte dans un Secret. CloudNativePG, par exemple, 
 
 **Attention :** le compte de l'application lit toutes les colonnes. Seul le texte fixe de la politique protège alors les mots de passe et les jetons. Relisez chaque requête avec ce point en tête.
 
-Le secret fourni par PNeX contredit l'exigence 28 : aucun message de PNeX ne change un secret de l'outpost. La politique locale devra donc l'ouvrir cible par cible. PNeX connaîtra ce mot de passe, donc une attaque de PNeX le donne aussi.
+### D1329 — Lire l'état du stockage objet et du cache (demande de Shan, 2026-12-16)
+
+| Genre | Rend | Ne rend jamais |
+|---|---|---|
+| `s3.list` | Nom, taille et date des objets d'un dossier, les plus récents d'abord | Le contenu |
+| `s3.stat` | Taille et date d'un objet. Aucune ligne si l'objet est absent | Le contenu |
+| `redis.inspect` | Mémoire, réplication, latence, longueur d'une file, retard d'un groupe, nom des commandes lentes | Une valeur stockée, les arguments d'une commande lente |
+
+- `redis.inspect` accepte une liste fermée de commandes, écrite dans le code (`crates/pnex-outpost/src/redis.rs`). `GET`, `KEYS` et `CONFIG` n'y sont pas.
+- Chaque mot d'une commande reste séparé. Une valeur ne devient donc jamais une commande.
+- Un primaire Redis ou Valkey est refusé sans `allow_primary: true`.
+- Un dossier de plus de 50 000 objets est refusé (`prefix_too_wide`). Une liste coupée cacherait l'objet le plus récent.
+- Le client doit créer une clé S3 limitée à `s3:ListBucket` et `s3:GetObject` sur un bucket, et un compte Valkey limité aux commandes ouvertes.
+
+**Attention :** S3 n'a pas de droit séparé pour la taille et la date. La clé de `s3.stat` peut donc lire le contenu. L'outpost ne le demande jamais.
+
+### D1330 — Les sondes (demande de Shan, 2026-12-16, proposée)
+
+Un SRE garde dans sa tête, ou dans un script, des commandes que nulle API ne remplace. Une sonde donne à cette commande un nom, une version et une trace. Elle emploie le genre `command.run` et ses règles (D1027).
+
+```yaml
+- use: command.run
+  name: config-hash
+  version: 1
+  target: api-pods
+  argv: [/usr/bin/sha256sum, /etc/app/config.yaml]
+  timeout_secs: 5
+```
+
+- PNeX garde un constat : date, cible, nom et version de la sonde, code de sortie, empreinte de la sortie et texte borné.
+- Deux constats se comparent : « ce fichier a changé entre hier et la panne ».
+- La personne choisit les constats à garder dans le dossier. Les autres suivent la durée d'effacement de l'environnement (D1325).
+- Un agent peut proposer une sonde à partir d'un script existant. Une personne la fusionne dans la politique, comme une requête (D1019).
+
+**Danger :** une commande de lecture peut rendre un secret (`env`, `cat` d'une configuration). Une sonde doit rendre une empreinte ou des champs choisis, jamais un fichier de secrets.
+
+| Lieu | Comment la sonde s'exécute | Droit nécessaire |
+|---|---|---|
+| VM | Processus enfant de l'outpost, sans root, système de fichiers en lecture seule | Lecture des dossiers ouverts par l'unité `systemd` |
+| Docker | Dossiers du conteneur observé montés en lecture seule dans l'outpost | Aucun accès au socket Docker, qui vaut root sur l'hôte |
+| Pod | `exec` de l'API Kubernetes, borné par une règle d'admission | `pods/exec` : contredit les exigences 15 et 17 (Q-IT18) |
+
+Un droit `pods/exec` ouvre toutes les commandes : un `Role` ne connaît pas leur texte. Une `ValidatingAdmissionPolicy` les connaît. Essai du 2026-12-16 sur `kind` 1.33, avec un compte de service qui a `pods/exec` et deux commandes déclarées :
+
+| Demande | Réponse du cluster |
+|---|---|
+| `sha256sum /etc/hostname`, `df -h` (déclarées) | Acceptée |
+| `cat /etc/passwd`, `sha256sum /etc/passwd`, `sh -c …` | Refusée |
+| Commande déclarée avec une entrée standard, `attach` | Refusée |
+
+Le cluster refuse donc lui-même, même si l'outpost est compromis. Cette règle est un objet du cluster entier : un administrateur du client doit la poser. Une image sans la commande demandée (`distroless`) ne peut pas jouer de sonde.
 
 ### D1326 — Une demande, un dossier d'enquête (demande de Shan, 2026-12-16)
 
@@ -778,13 +853,14 @@ stateDiagram-v2
   claimed --> lost : aucun résultat ne revient
 ```
 
-État du code : `sql.select`, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` est refusée par l'outpost, car aucune proposition ne s'y attache encore. Le chart (`deploy/outpost/chart`) est essayé sur `kind`. Il manque l'écran, l'outil de l'agent (D1017), la comparaison automatique des deux journaux, les autres genres, et les paquets Docker et `systemd`.
+État du code : `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` est refusée par l'outpost, car aucune proposition ne s'y attache encore. Le chart (`deploy/outpost/chart`) est essayé sur `kind`. Il manque l'écran, l'outil de l'agent (D1017), la comparaison automatique des deux journaux, les autres genres, et les paquets Docker et `systemd`.
 
-Le banc `deploy/outpost/bench/run.sh` lance les deux vrais programmes en local, avec un primaire et son réplica. `run.sh up`, puis `run.sh cnpg`, essaie les Secrets de CloudNativePG (D1328).
+Le banc `deploy/outpost/bench/run.sh` lance les deux vrais programmes en local, avec un primaire et son réplica. `run.sh up`, puis `run.sh cnpg`, essaie les Secrets de CloudNativePG (D1328). `run.sh stores` essaie MinIO, RustFS et Valkey (D1329).
 
 | Genre d'action | Kubernetes | Docker | VM |
 |---|---|---|---|
-| `sql.select`, `s3.list`, `s3.stat`, `http.get`, `backup.fetch`, `command.run` | Oui | Oui | Oui |
+| `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, `http.get`, `net.check`, `backup.fetch` | Oui | Oui | Oui |
+| `command.run` (D1330) | Q-IT18 | Oui | Oui |
 | `k8s.list`, `k8s.logs` | Oui | Non | Non |
 | `systemd.status`, `journal.read`, `disk.usage` | Non | Non | Oui |
 
@@ -838,3 +914,4 @@ Questions pour Shan :
 - **Q-IT15** (tranchée par Shan le 2026-12-16) : PNeX se déploie où l'org le veut. Le développement et les essais tournent en local, sur `kind` avec PostgreSQL. L'avertissement sur l'outil GitOps reste un conseil d'installation.
 - **Q-IT16** (tranchée par Shan le 2026-12-16) : la MFA du fournisseur d'identité d'abord (mode `mfa`). La clé matérielle attend la première écriture.
 - **Q-IT17** (tranchée par Shan le 2026-12-16) : oui, en mode `mfa` sur le texte exact (D1028). Ce cas est fermé par défaut.
+- **Q-IT18** : les sondes dans un pod demandent `pods/exec`, que les exigences 15 et 17 interdisent. Proposition : l'ouvrir par namespace, fermé par défaut, et seulement si la règle d'admission de D1330 est en place. L'autre choix est de garder l'interdiction et de limiter les sondes aux VM et à Docker.

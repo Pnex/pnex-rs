@@ -7,9 +7,18 @@ pub mod audit;
 pub mod engine;
 pub mod identity;
 pub mod policy;
+pub mod redis;
+pub mod s3;
 pub mod sql;
 
 use sha2::{Digest, Sha256};
+
+/// Read at each action: a renewed secret needs no restart.
+pub(crate) fn secret(path: &std::path::Path) -> Result<String, &'static str> {
+    std::fs::read_to_string(path)
+        .map(|s| s.trim_end_matches(['\r', '\n']).to_string())
+        .map_err(|_| "credentials_unreadable")
+}
 
 pub(crate) fn sha256(bytes: &[u8]) -> String {
     hex::encode(Sha256::digest(bytes))

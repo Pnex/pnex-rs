@@ -1,0 +1,60 @@
+apiVersion: pnex.io/outpost/v1
+environment: bench-stores
+server:
+  url: https://outpost-bench-edge:4443
+  ca_file: /etc/pnex-outpost/server-ca.pem
+  identity_file: /var/lib/pnex-outpost/identity.pem
+limits: { actions_per_hour: 100, rows_per_day: 1000 }
+targets:
+  minio:
+    kind: s3
+    endpoint: https://minio:9000
+    bucket: backups
+    access_key_file: /run/secrets/store-reader/access_key
+    secret_key_file: /run/secrets/store-reader/secret_key
+    ca_file: /run/secrets/store-reader/ca.pem
+  minio-closed:
+    kind: s3
+    endpoint: https://minio:9000
+    bucket: closed
+    access_key_file: /run/secrets/store-reader/access_key
+    secret_key_file: /run/secrets/store-reader/secret_key
+    ca_file: /run/secrets/store-reader/ca.pem
+  rustfs:
+    kind: s3
+    endpoint: https://rustfs:9000
+    bucket: backups
+    access_key_file: /run/secrets/store-reader/access_key
+    secret_key_file: /run/secrets/store-reader/secret_key
+    ca_file: /run/secrets/store-reader/ca.pem
+  rustfs-closed:
+    kind: s3
+    endpoint: https://rustfs:9000
+    bucket: closed
+    access_key_file: /run/secrets/store-reader/access_key
+    secret_key_file: /run/secrets/store-reader/secret_key
+    ca_file: /run/secrets/store-reader/ca.pem
+  valkey-ro:
+    kind: redis
+    host: valkey-ro
+    username: pnex_inspect
+    password_file: /run/secrets/store-reader/secret_key
+    ca_file: /run/secrets/store-reader/ca.pem
+  valkey-rw:
+    kind: redis
+    host: valkey-rw
+    username: pnex_inspect
+    password_file: /run/secrets/store-reader/secret_key
+    ca_file: /run/secrets/store-reader/ca.pem
+actions:
+  - { use: s3.list, name: minio-backups, version: 1, target: minio, prefix: "{{folder}}", params: [{ name: folder, type: text }], timeout_secs: 10, max_rows: 10, approval: none }
+  - { use: s3.stat, name: minio-backup, version: 1, target: minio, key: "main-db/{{day}}/base.tar", params: [{ name: day, type: date }], timeout_secs: 10, max_rows: 1, approval: none }
+  - { use: s3.list, name: minio-closed, version: 1, target: minio-closed, prefix: main-db, timeout_secs: 10, max_rows: 10, approval: none }
+  - { use: s3.list, name: rustfs-backups, version: 1, target: rustfs, prefix: "{{folder}}", params: [{ name: folder, type: text }], timeout_secs: 10, max_rows: 10, approval: none }
+  - { use: s3.stat, name: rustfs-backup, version: 1, target: rustfs, key: "main-db/{{day}}/base.tar", params: [{ name: day, type: date }], timeout_secs: 10, max_rows: 1, approval: none }
+  - { use: s3.list, name: rustfs-closed, version: 1, target: rustfs-closed, prefix: main-db, timeout_secs: 10, max_rows: 10, approval: none }
+  - { use: redis.inspect, name: cache-memory, version: 1, target: valkey-ro, command: [INFO, memory], timeout_secs: 5, max_rows: 20, approval: none }
+  - { use: redis.inspect, name: cache-queue, version: 1, target: valkey-ro, command: [LLEN, "{{name}}"], params: [{ name: name, type: text }], timeout_secs: 5, max_rows: 20, approval: none }
+  - { use: redis.inspect, name: cache-slow, version: 1, target: valkey-ro, command: [SLOWLOG, GET, "10"], timeout_secs: 5, max_rows: 20, approval: none }
+  - { use: redis.inspect, name: cache-size, version: 1, target: valkey-ro, command: [DBSIZE], timeout_secs: 5, max_rows: 20, approval: none }
+  - { use: redis.inspect, name: cache-primary, version: 1, target: valkey-rw, command: [INFO, memory], timeout_secs: 5, max_rows: 20, approval: none }

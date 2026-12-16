@@ -20,6 +20,20 @@ targets:
     username: pnex_reader
     password_file: /run/secrets/db-reader/password
     ca_file: /etc/pnex-outpost/db-ca.pem
+  backups:
+    kind: s3
+    endpoint: https://s3.storage.svc:9000
+    bucket: backups
+    # A key that may only list and read this bucket.
+    access_key_file: /run/secrets/s3-reader/access_key
+    secret_key_file: /run/secrets/s3-reader/secret_key
+    ca_file: /etc/pnex-outpost/s3-ca.pem
+  cache:
+    kind: redis
+    host: valkey-ro.app.svc
+    username: pnex_inspect
+    password_file: /run/secrets/valkey-reader/password
+    ca_file: /etc/pnex-outpost/valkey-ca.pem
 actions:
   - use: sql.select
     name: licence-by-site
@@ -33,4 +47,24 @@ actions:
     sensitive: []
     timeout_secs: 10
     max_rows: 20
+    approval: none
+  # The newest objects first: did the backup of the day arrive, and how big is it?
+  - use: s3.list
+    name: backups-of-day
+    version: 1
+    target: backups
+    prefix: main-db/{{day}}
+    params:
+      - { name: day, type: date }
+    timeout_secs: 20
+    max_rows: 50
+    approval: none
+  # State only: no command that gives a stored value is allowed.
+  - use: redis.inspect
+    name: cache-memory
+    version: 1
+    target: cache
+    command: [INFO, memory]
+    timeout_secs: 5
+    max_rows: 1
     approval: none

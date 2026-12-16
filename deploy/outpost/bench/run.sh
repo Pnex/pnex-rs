@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# run.sh [up|image|test|cnpg|down] — the two real programs together, on this machine only: pnex-server
+# run.sh [up|image|test|cnpg|stores|down] — the two real programs together, on this machine only: pnex-server
 # behind the real edge template, and an outpost in a kind cluster of its own next to a
 # PostgreSQL replica. Made-up data. Without an argument: up, test, down.
 #
@@ -17,6 +17,7 @@ port=5170
 secret=bench-edge-secret-0123456789
 node="kindest/node:v1.33.1@sha256:050072256b9a903bd914c0b2866828150cb229cea0efe5892e2b644d5dd3b34f"
 cnpg=1.31.0
+mc_image="cgr.dev/chainguard/minio-client@sha256:22eb4134f7aeea47620be87eb369e39734a19aa4bd7914d58391e70c7b483dd0"
 pg_container="${PNEX_BENCH_PG:-pnex-postgres}"
 # A kubeconfig of its own: the one of the user may point at a real cluster.
 export KUBECONFIG="$work/kubeconfig"
@@ -147,7 +148,7 @@ login() {
   case="$(api POST /ontology/objects '{"type_key":"case","title":"Bench","properties":{"status":"open"}}' | jq -re .id)"
 }
 
-# install <release> <environment> <policy> <secrets> <labels of the database pods>
+# install <release> <environment> <policy> <secrets> <labels of the sources> [their ports]
 install() {
   local made net
   made="$(api POST /outposts "{\"environment\":\"$2\"}")"
@@ -157,7 +158,7 @@ install() {
   helm upgrade --install "$1" "$here/../chart" --set image.repository=pnex-outpost --set image.tag=bench \
     --set image.pullPolicy=Never --set enrolmentSecret="$1-code" --set-json "secrets=$4" \
     --set-file policy="$here/$3" --set-file serverCa="$work/ca.pem" \
-    --set-json "egress=[{\"to\":[{\"ipBlock\":{\"cidr\":\"$net\"}}],\"ports\":[{\"port\":4443}]},{\"to\":[{\"podSelector\":{\"matchLabels\":$5}}],\"ports\":[{\"port\":5432}]}]" >/dev/null
+    --set-json "egress=[{\"to\":[{\"ipBlock\":{\"cidr\":\"$net\"}}],\"ports\":[{\"port\":4443}]},{\"to\":[{\"podSelector\":{\"matchLabels\":$5}}],\"ports\":${6:-[{\"port\":5432\}]}}]" >/dev/null
   kubectl rollout status "deploy/$1" --timeout=90s
   kubectl delete secret "$1-code"
 }
@@ -181,7 +182,7 @@ run_test() {
   kubectl logs deploy/outpost | jq -c "select(.hash)" > "$work/journal.jsonl"
   is "the two journals agree" \
     "$(jq -r 'select(.record.event == "action_requested") | .record.action' "$work/journal.jsonl" | sort | md5sum)" \
-    "$(pg "$db" -c "SELECT id FROM external_calls" | sort | md5sum)"
+    "$(pg "$db" -c "SELECT e.id FROM external_calls e JOIN outpost_actions a ON a.id = e.id WHERE a.outpost_id = '$outpost'" | sort | md5sum)"
   is "no row read is in the journal" "$(grep -c '2026-12-31' "$work/journal.jsonl" || true)" 0
   is "the chain of the journal holds" "$(jq -s '[.[:-1], .[1:]] | transpose | all(.[0].hash == .[1].record.prev)' "$work/journal.jsonl")" true
 
@@ -232,12 +233,77 @@ run_cnpg() {
   return "$failed"
 }
 
+# seed <store> <port>: three backups and a key that may only list and read them.
+seed() {
+  local forward root url
+  root="$(kubectl get secret store-root -o jsonpath='{.data.password}' | base64 -d)"
+  url="https://benchroot:$root@localhost:$2"
+  kubectl port-forward "svc/$1" "$2:9000" >/dev/null & forward=$!
+  trap "kill $forward" EXIT
+  sleep 3
+  mc() { docker run --rm ${stdin:-} --network host -e MC_HOST_s="$url" "$mc_image" --insecure "$@"; }
+  mc mb s/backups >/dev/null
+  for day in 2026-12-14 2026-12-15 2026-12-16; do
+    head -c 2048 /dev/zero | stdin=-i mc pipe "s/backups/main-db/$day/base.tar" >/dev/null
+    sleep 1
+  done
+  echo private | stdin=-i mc pipe s/backups/other/notes.txt >/dev/null
+  mc mb s/closed >/dev/null
+  stdin=-i mc admin policy create s list-backups /dev/stdin >/dev/null <<'J'
+{"Version":"2012-10-17","Statement":[
+ {"Effect":"Allow","Action":["s3:ListBucket"],"Resource":["arn:aws:s3:::backups"]},
+ {"Effect":"Allow","Action":["s3:GetObject"],"Resource":["arn:aws:s3:::backups/*"]}]}
+J
+  mc admin user add s pnexreader "$reader" >/dev/null
+  mc admin policy attach s list-backups --user pnexreader >/dev/null
+  unset -f mc
+  kill "$forward"; trap - EXIT
+}
+
+# Object stores and a cache: MinIO, RustFS, Valkey with its replica, all with TLS.
+run_stores() {
+  failed=0
+  local reader store got; reader="$(openssl rand -hex 16)"
+  login
+  cert stores "DNS:minio,DNS:rustfs,DNS:valkey-rw,DNS:valkey-ro"
+  kubectl create secret generic store-tls --from-file=public.crt="$work/stores.crt" \
+    --from-file=private.key="$work/stores.key" --from-file=ca.pem="$work/ca.pem"
+  kubectl create secret generic store-root --from-literal=password="$(openssl rand -hex 16)"
+  kubectl create secret generic store-reader --from-literal=access_key=pnexreader \
+    --from-literal=secret_key="$reader" --from-file=ca.pem="$work/ca.pem"
+  kubectl apply -f "$here/stores.yaml"
+  kubectl wait --for=condition=Ready pod -l app=store --timeout=240s
+  kubectl exec valkey-rw -- sh -c 'REDISCLI_AUTH=$ROOT valkey-cli --tls --cacert /tls/ca.pem --sni valkey-rw -h valkey-rw rpush jobs a b c' >/dev/null
+  seed minio 19001
+  seed rustfs 19002
+  install stores bench-stores stores-policy.yaml '[{"name":"store-reader"}]' '{"app":"store"}' '[{"port":9000},{"port":6379}]'
+
+  for store in minio rustfs; do
+    got="$(read_it "$store-backups" '{"folder":"main-db"}')"
+    is "$store: the newest backup first" "$(jq -c '[.state, .row_count, .rows[0].key, .rows[0].size]' <<<"$got")" '["succeeded",3,"main-db/2026-12-16/base.tar",2048]'
+    is "$store: one object" "$(read_it "$store-backup" '{"day":"2026-12-15"}' | jq -c '[.state, .rows[0].size]')" '["succeeded",2048]'
+    is "$store: an absent object is an answer" "$(read_it "$store-backup" '{"day":"2026-12-01"}' | jq -c '[.state, .row_count]')" '["succeeded",0]'
+    is "$store: no way out of the folder" "$(read_it "$store-backups" '{"folder":"../closed"}' | jq -r .code)" param_invalid
+    is "$store: a closed bucket" "$(read_it "$store-closed" '{}' | jq -r .code)" denied_by_source
+  done
+  is "valkey: its memory" "$(read_it cache-memory '{}' | jq -c '[.state, (.rows[0] | has("used_memory"))]')" '["succeeded",true]'
+  is "valkey: the length of a queue" "$(read_it cache-queue '{"name":"jobs"}' | jq -c '[.state, .rows[0].value]')" '["succeeded",3]'
+  is "valkey: a value stays one word" "$(read_it cache-queue '{"name":"jobs FLUSHALL"}' | jq -c '[.state, .rows[0].value]')" '["succeeded",0]'
+  got="$(read_it cache-slow '{}')"
+  is "valkey: slow commands without their arguments" "$(jq -c '[.state, (.row_count > 0), ([.rows[] | keys] | flatten | unique)]' <<<"$got")" '["succeeded",true,["at","command","id","micros"]]'
+  is "valkey: closed by its account" "$(read_it cache-size '{}' | jq -r .code)" denied_by_source
+  is "valkey: a primary is refused" "$(read_it cache-primary '{}' | jq -r .code)" target_is_primary
+  api DELETE "/outposts/$outpost" >/dev/null
+  return "$failed"
+}
+
 case "${1:-all}" in
   up) up ;;
   image) image ;;
   test) run_test ;;
   cnpg) run_cnpg ;;
+  stores) run_stores ;;
   down) down ;;
   all) trap down EXIT; up; run_test ;;
-  *) echo "usage: run.sh [up|image|test|cnpg|down]" >&2; exit 64 ;;
+  *) echo "usage: run.sh [up|image|test|cnpg|stores|down]" >&2; exit 64 ;;
 esac

@@ -10,7 +10,7 @@ use serde_json::Value;
 use sqlx::postgres::{PgArguments, PgConnectOptions, PgSslMode};
 use sqlx::{Arguments, ConnectOptions, PgConnection};
 
-use crate::policy::{Action, Target, Tls};
+use crate::policy::{Action, Database, Tls};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const BYTES_MAX: usize = 1024 * 1024;
@@ -20,6 +20,20 @@ pub struct Rows {
     pub rows: Vec<Value>,
     pub truncated: bool,
     pub bytes: usize,
+}
+
+impl Rows {
+    /// Adds a row, or says that the answer stops here.
+    pub fn push(&mut self, row: Value, max: usize) -> bool {
+        let size = row.to_string().len();
+        if self.rows.len() == max || self.bytes + size > BYTES_MAX {
+            self.truncated = true;
+            return false;
+        }
+        self.bytes += size;
+        self.rows.push(row);
+        true
+    }
 }
 
 /// The text of the server can quote the data: only a code leaves this module.
@@ -38,17 +52,16 @@ fn code_of(e: sqlx::Error) -> &'static str {
     }
 }
 
-async fn connect(target: &Target, action: &Action, id: &str) -> Result<PgConnection, &'static str> {
+async fn connect(
+    target: &Database,
+    action: &Action,
+    id: &str,
+) -> Result<PgConnection, &'static str> {
     // Read each time: a renewed password needs no restart.
-    let secret = |path: &std::path::Path| {
-        std::fs::read_to_string(path)
-            .map(|s| s.trim_end_matches(['\r', '\n']).to_string())
-            .map_err(|_| "credentials_unreadable")
-    };
-    let password = secret(&target.password_file)?;
+    let password = crate::secret(&target.password_file)?;
     let username = match (&target.username, &target.username_file) {
         (Some(name), _) => name.clone(),
-        (None, Some(file)) => secret(file)?,
+        (None, Some(file)) => crate::secret(file)?,
         (None, None) => return Err("credentials_unreadable"),
     };
     let timeout = format!("{}s", action.timeout_secs);
@@ -102,7 +115,7 @@ fn arguments(values: &[(ParamKind, Option<String>)]) -> Result<PgArguments, &'st
 
 async fn read(
     conn: &mut PgConnection,
-    target: &Target,
+    target: &Database,
     action: &Action,
     sql: BoundSql,
 ) -> Result<Rows, &'static str> {
@@ -130,20 +143,17 @@ async fn read(
         sqlx::query_scalar_with::<_, String, _>(sqlx::AssertSqlSafe(wrapped), args).fetch(conn);
     let mut out = Rows::default();
     while let Some(text) = stream.try_next().await.map_err(code_of)? {
-        if out.rows.len() == action.max_rows || out.bytes + text.len() > BYTES_MAX {
-            out.truncated = true;
+        let row = serde_json::from_str(&text).map_err(|_| "query_invalid")?;
+        if !out.push(row, action.max_rows) {
             break;
         }
-        out.bytes += text.len();
-        out.rows
-            .push(serde_json::from_str(&text).map_err(|_| "query_invalid")?);
     }
     Ok(out)
 }
 
 /// Plays one action. The connection lives as long as it.
 pub async fn select(
-    target: &Target,
+    target: &Database,
     action: &Action,
     sql: BoundSql,
     id: &str,

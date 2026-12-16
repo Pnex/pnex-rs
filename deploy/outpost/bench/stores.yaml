@@ -1,0 +1,125 @@
+# Object stores and a cache with made-up data, TLS everywhere.
+apiVersion: v1
+kind: Pod
+metadata: { name: minio, labels: { app: store, role: minio } }
+spec:
+  containers:
+    - name: minio
+      image: cgr.dev/chainguard/minio@sha256:28f164c066f5ed71e8735361910308da83c38782dd239e9a1218f515063a4f9c
+      args: [server, /data, --certs-dir, /tls]
+      env:
+        - { name: MINIO_ROOT_USER, value: benchroot }
+        - name: MINIO_ROOT_PASSWORD
+          valueFrom: { secretKeyRef: { name: store-root, key: password } }
+      readinessProbe: { tcpSocket: { port: 9000 }, periodSeconds: 2 }
+      volumeMounts: [{ name: data, mountPath: /data }, { name: tls, mountPath: /tls }]
+  securityContext: { fsGroup: 65532 }
+  volumes:
+    - { name: data, emptyDir: {} }
+    - { name: logs, emptyDir: {} }
+    - { name: tls, secret: { secretName: store-tls, defaultMode: 0444, items: [{ key: public.crt, path: public.crt }, { key: private.key, path: private.key }] } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: minio }
+spec: { selector: { role: minio }, ports: [{ port: 9000 }] }
+---
+apiVersion: v1
+kind: Pod
+metadata: { name: rustfs, labels: { app: store, role: rustfs } }
+spec:
+  containers:
+    - name: rustfs
+      image: rustfs/rustfs:1.0.0-rc.2
+      env:
+        - { name: RUSTFS_ACCESS_KEY, value: benchroot }
+        - name: RUSTFS_SECRET_KEY
+          valueFrom: { secretKeyRef: { name: store-root, key: password } }
+        - { name: RUSTFS_TLS_PATH, value: /tls }
+      readinessProbe: { tcpSocket: { port: 9000 }, periodSeconds: 2 }
+      volumeMounts: [{ name: data, mountPath: /data }, { name: logs, mountPath: /logs }, { name: tls, mountPath: /tls }]
+  volumes:
+    - { name: data, emptyDir: {} }
+    - { name: logs, emptyDir: {} }
+    - { name: tls, secret: { secretName: store-tls, defaultMode: 0444, items: [{ key: public.crt, path: rustfs_cert.pem }, { key: private.key, path: rustfs_key.pem }] } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: rustfs }
+spec: { selector: { role: rustfs }, ports: [{ port: 9000 }] }
+---
+apiVersion: v1
+kind: Pod
+metadata: { name: valkey-rw, labels: { app: store, role: valkey-rw } }
+spec:
+  containers:
+    - name: valkey
+      image: valkey/valkey:9-alpine
+      env:
+        - name: ROOT
+          valueFrom: { secretKeyRef: { name: store-root, key: password } }
+        - name: READER
+          valueFrom: { secretKeyRef: { name: store-reader, key: secret_key } }
+      # The account sees the state, no value. DBSIZE is left out: the bench expects a refusal.
+      args:
+        - valkey-server
+        - --port 0
+        - --tls-port 6379
+        - --tls-cert-file /tls/public.crt
+        - --tls-key-file /tls/private.key
+        - --tls-ca-cert-file /tls/ca.pem
+        - --tls-auth-clients no
+        - --tls-replication yes
+        - --requirepass $(ROOT)
+        - --slowlog-log-slower-than 0
+        - --user pnex_inspect on >$(READER) ~* -@all +info +llen +slowlog|get
+      readinessProbe: { tcpSocket: { port: 6379 }, periodSeconds: 2 }
+      volumeMounts: [{ name: data, mountPath: /data }, { name: tls, mountPath: /tls }]
+  volumes:
+    - { name: data, emptyDir: {} }
+    - { name: logs, emptyDir: {} }
+    - { name: tls, secret: { secretName: store-tls, defaultMode: 0444, items: [{ key: public.crt, path: public.crt }, { key: private.key, path: private.key }, { key: ca.pem, path: ca.pem }] } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: valkey-rw }
+spec: { selector: { role: valkey-rw }, ports: [{ port: 6379 }] }
+---
+apiVersion: v1
+kind: Pod
+metadata: { name: valkey-ro, labels: { app: store, role: valkey-ro } }
+spec:
+  containers:
+    - name: valkey
+      image: valkey/valkey:9-alpine
+      env:
+        - name: ROOT
+          valueFrom: { secretKeyRef: { name: store-root, key: password } }
+        - name: READER
+          valueFrom: { secretKeyRef: { name: store-reader, key: secret_key } }
+      # The account sees the state, no value. DBSIZE is left out: the bench expects a refusal.
+      args:
+        - valkey-server
+        - --port 0
+        - --tls-port 6379
+        - --tls-cert-file /tls/public.crt
+        - --tls-key-file /tls/private.key
+        - --tls-ca-cert-file /tls/ca.pem
+        - --tls-auth-clients no
+        - --tls-replication yes
+        - --requirepass $(ROOT)
+        - --slowlog-log-slower-than 0
+        - --user pnex_inspect on >$(READER) ~* -@all +info +llen +slowlog|get
+        - --replicaof valkey-rw 6379
+        - --primaryauth $(ROOT)
+      readinessProbe: { tcpSocket: { port: 6379 }, periodSeconds: 2 }
+      volumeMounts: [{ name: data, mountPath: /data }, { name: tls, mountPath: /tls }]
+  volumes:
+    - { name: data, emptyDir: {} }
+    - { name: logs, emptyDir: {} }
+    - { name: tls, secret: { secretName: store-tls, defaultMode: 0444, items: [{ key: public.crt, path: public.crt }, { key: private.key, path: private.key }, { key: ca.pem, path: ca.pem }] } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: valkey-ro }
+spec: { selector: { role: valkey-ro }, ports: [{ port: 6379 }] }
