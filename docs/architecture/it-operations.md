@@ -1,9 +1,9 @@
-# Exploitation IT et sécurité : topologie, impact, exposition, tickets (D1001–D1030)
+# Exploitation IT et sécurité : topologie, impact, exposition, demandes (D1001–D1030)
 
 | | |
 |---|---|
-| **Statut** | **Proposé, rien n'est codé.** D1001–D1030 sont proposées. Q-IT1 à Q-IT5 et Q-IT7 sont tranchées, les autres questions attendent Shan. |
-| **Numérotation** | D1001–D1030 réservées, toutes utilisées, lots IT0–IT8 et TK0–TK4, questions Q-IT1–Q-IT16. |
+| **Statut** | **Proposé, rien n'est codé.** D1001–D1030, D1325 et D1326 sont proposées, sauf D1019, choisie par Shan. Q-IT1 à Q-IT5 et Q-IT7 sont tranchées, les autres questions attendent Shan. |
+| **Numérotation** | D1001–D1030 réservées, toutes utilisées, plus D1325 et D1326, lots IT0–IT8 et TK0–TK4, questions Q-IT1–Q-IT17. |
 | **Renvois** | `software-delivery.md` (D850–D866 : code → artefact → déploiement → CVE), `ontology.md` (D179 liens datés, D184 provenance, D190 packs), `pipelines.md` (OP1, OP2 connecteurs D791–D797), `cases.md` §3.6 (chaînes causales D904–D911), `analysis.md` (OP5), `agents.md` (D780–D786, porte D833–D840), `operational-platform.md` (D998), benchmark `docs/journal/bench/agents-ops-correlation.md` et ses fiches (Coroot, Keep, HolmesGPT, Cartography, NetBox) |
 
 ## Résumé
@@ -26,8 +26,10 @@ Une organisation a déjà ses journaux d'audit, ses logs applicatifs, son SIEM, 
 | **Incident** | Objet qui regroupe des signaux reliés par la topologie dans une fenêtre de temps. |
 | **Cause probable** | Actif le plus en amont, sur les liens d'impact, qui porte un signal de l'incident. C'est une déduction, jamais un fait. |
 | **Exposition** | Chemin du graphe qui relie une faille, un environnement, une entrée publique, une identité et une donnée marquée. |
+| **Demande** | Ce qui déclenche une enquête : ticket, mail, alerte ou saisie. |
 | **Outpost** | Programme installé près des sources privées. Il sort vers PNeX, prend une action et rend son résultat. |
 | **Action de lecture** | Opération nommée de l'outpost, avec des paramètres typés : lire des logs, lister des pods, jouer une requête SQL. |
+| **Requête nommée** | Requête au texte fixe, avec un nom, une version et des paramètres typés. Même notion que dans `pipelines.md` §3.10, mais son texte vit ici dans la politique locale. |
 | **Politique locale** | Fichier YAML posé chez le client, qui liste les actions permises à l'outpost. PNeX ne peut pas le changer. |
 | **Identité de lecture** | Compte de la source qui ne possède aucun droit d'écriture. |
 
@@ -121,24 +123,24 @@ Une faille seule n'est pas un risque. Une règle d'exposition est une requête n
 
 Un flow réagit à la création d'un incident (`ontology_trigger`). Il lance un seul run par incident avec le nœud `agent_run`. L'org choisit l'agent, son environnement (donc son harnais), ses compétences et ses secrets, comme pour tout agent (`agents.md` §3.2). Le run lit la topologie, les signaux et les sources. Il rédige une explication et propose des actions. Toute écriture passe la porte de validation (D833). Aucune écriture vers une source externe n'est autonome (D850, D838).
 
-### Du ticket à la réponse
+### De la demande à la réponse
 
 ```mermaid
 sequenceDiagram
-  participant J as Outil de tickets
+  participant J as Origine de la demande
   participant F as Flow
   participant S as Sources lues
   participant A as Run d'enquête
   participant V as À valider
-  J->>F: ticket nouveau ou modifié
+  J->>F: demande nouvelle ou modifiée
   F->>S: lectures communes (santé, erreurs, changements)
-  F->>A: ticket et résultats
-  A->>S: lectures de plus, SQL compris
+  F->>A: demande et résultats
+  A->>S: autres requêtes nommées
   A->>V: diagnostic, preuves, brouillon de réponse
   V->>J: texte accepté, envoyé tel quel
 ```
 
-Le flow joue d'abord les lectures que tout diagnostic demande. L'agent complète ensuite selon ce qu'il trouve. Le ticket est un texte de tiers : l'agent le lit comme une donnée, jamais comme une consigne.
+Le flow joue d'abord les lectures que tout diagnostic demande. L'agent complète ensuite selon ce qu'il trouve. La demande est un texte de tiers : l'agent la lit comme une donnée, jamais comme une consigne.
 
 ### Atteindre une source privée
 
@@ -158,7 +160,7 @@ flowchart LR
 
 L'outpost tourne dans le namespace qu'il lit. Il joint la base et le stockage par leur nom de service, donc sans port ouvert ni redirection.
 
-| Voie | SQL libre | Entrée ouverte | Limite | Avis |
+| Voie | Requête SQL complète | Entrée ouverte | Limite | Avis |
 |---|---|---|---|---|
 | Outpost dans le cluster | Oui | Aucune | Un programme à livrer et à mettre à jour | Retenu (D1018) |
 | Redirection de port par l'API Kubernetes | Oui | Aucune | Le droit `pods/portforward` vise un pod, pas un port. Connexion fragile sur les gros transferts | Repli, si rien ne peut être installé |
@@ -176,7 +178,7 @@ flowchart LR
   P[PNeX] -->|demande une action| V{Politique locale}
   V -->|absente de la liste| X[Refus, journal local]
   V -->|lecture permise| D{Droits de la source}
-  V -->|action sensible| C{Signature d'une personne}
+  V -->|mode signed| C{Signature d'une personne}
   C -->|absente ou fausse| X
   C -->|valide| D
   D -->|permis| E[Exécution]
@@ -187,7 +189,7 @@ flowchart LR
 |---|---|---|
 | PNeX compromis, demande une écriture | Rien | Politique locale, signature d'une personne (D1028), droits de la source |
 | PNeX compromis, veut changer les règles | Rien | Aucun message ne modifie la politique (D1027) |
-| PNeX compromis, demande des lectures permises | **Les données que l'agent peut lire** | Colonnes retirées, plafonds par jour, alerte locale, coupure. Ce risque reste |
+| PNeX compromis, demande des lectures permises | **Le résultat des requêtes déjà approuvées** | Texte fixe (D1019), colonnes retirées, plafonds par jour, alerte locale, coupure. Ce risque reste |
 | Outpost compromis, veut remonter vers PNeX | De faux résultats pour son seul environnement | Identité sans droit d'API (D1029), résultat lu comme une donnée |
 | Outpost compromis, veut s'étendre dans le cluster | Ce que ses identités de lecture lisent | Aucun droit sur les Secrets, aucun `exec`, sortie réseau fermée |
 | Ticket ou log piégé | Une conclusion fausse | L'agent n'a que des lectures. Une personne relit |
@@ -233,9 +235,9 @@ Donner `kubectl` et un kubeconfig à un bac casserait donc une règle de sécuri
 15. L'outpost ne doit accepter que des actions de lecture nommées, jamais une ligne de commande.
 16. L'interdiction d'écrire doit venir des droits de l'identité de lecture. Un filtre sur le texte d'une requête ne suffit pas.
 17. L'identité de lecture ne doit lire aucun Secret Kubernetes et ne doit pas pouvoir exécuter une commande dans un pod.
-18. Une requête SQL libre doit viser un réplica, avec une durée, un nombre de lignes et une taille bornés.
-19. Chaque action doit être inscrite avant son départ : demandeur, ticket, cible, paramètres.
-20. Le texte envoyé à l'outil de tickets doit être celui que la personne a accepté, au caractère près.
+18. Toute lecture doit passer par une requête nommée. Une requête SQL doit viser un réplica, avec une durée, un nombre de lignes et une taille bornés.
+19. Chaque action doit être inscrite avant son départ : demandeur, dossier, cible, requête, version. Sans ligne au journal, l'action ne part pas.
+20. Le texte envoyé en réponse à une demande doit être celui que la personne a accepté, au caractère près.
 21. Un flow qui écrit dans un outil de tickets ou en production doit passer par une proposition. Le moteur doit le vérifier au déploiement.
 22. Un secret de source ne doit jamais entrer dans le contexte du LLM ni dans un bac.
 23. L'outpost doit tenir dans un seul pod sans droit root, aux ressources plafonnées. Il ne doit demander ni ingress, ni volume, ni opérateur, ni CRD, ni droit sur tout le cluster.
@@ -245,7 +247,7 @@ Donner `kubectl` et un kubeconfig à un bac casserait donc une règle de sécuri
 27. L'outpost doit refuser toute action absente de sa politique locale. Une politique vide ou illisible doit tout refuser.
 28. Aucun message de PNeX ne doit pouvoir changer la politique, l'image, la version ni les secrets de l'outpost.
 29. Une action doit porter un numéro unique, un environnement et une expiration. L'outpost doit refuser un numéro déjà vu.
-30. L'outpost doit écrire son propre journal chez le client, avec les refus.
+30. L'outpost doit inscrire chaque demande dans son propre journal avant de la jouer, refus compris. Si le journal ne s'écrit pas, l'outpost doit tout refuser.
 31. L'identité d'un outpost doit seulement prendre les actions de son environnement et rendre leur résultat.
 32. PNeX doit borner et contrôler le format de chaque résultat, et ne jamais l'exécuter ni l'afficher en HTML.
 
@@ -333,17 +335,31 @@ L'outpost (`pnex-outpost`) est une crate de ce dépôt, `crates/pnex-outpost` (c
 
 L'outpost reprend seulement l'idée du runner : il sort, prend une action, rend un résultat. Il ne crée aucun pod. Il sert aussi de collecteur à D859 (Q-SD4).
 
-### D1019 — SQL libre en lecture (proposée, demande de Shan du 2026-12-16)
+### D1019 — Toute lecture est une requête nommée (choix de Shan, 2026-12-16)
 
-L'agent écrit son propre `SELECT`. Quatre protections le bornent :
+Cette décision remplace le SQL libre. Une requête a un nom, une version, un texte fixe et des paramètres typés. Son texte vit dans la politique locale (D1027). PNeX envoie seulement le nom, la version attendue et les valeurs. Un PNeX compromis ne peut donc pas écrire sa propre requête.
+
+```mermaid
+stateDiagram-v2
+  [*] --> proposee : l'agent écrit un SELECT
+  proposee --> refusee : une personne refuse
+  proposee --> relue : une personne accepte
+  relue --> active : fusion dans le dépôt du client
+  active --> active : jouée et journalisée
+  active --> retiree : retrait de la politique
+```
+
+L'agent peut toujours écrire du SQL, mais comme une proposition. Rien ne s'exécute avant la fusion.
+
+Les valeurs passent en paramètres liés, jamais par collage dans le texte. La base garde ses propres protections :
 - un rôle sans droit d'écriture, qui n'est ni superutilisateur ni propriétaire
 - le service du réplica, jamais le primaire
 - `default_transaction_read_only`, `statement_timeout` et un plafond de lignes
 - aucun droit sur les colonnes de mots de passe et de jetons.
 
-**Attention :** un réplica sert aussi de secours au primaire. Une requête longue peut retarder sa réplication ou être annulée. La durée permise reste donc courte.
+Chaque exécution est auditée selon D1325. Le numéro d'action va aussi dans `application_name`, donc les logs de la base le montrent.
 
-Une requête qui sert souvent devient une requête nommée, par une proposition.
+**Attention :** un réplica sert aussi de secours au primaire. Une requête longue peut retarder sa réplication ou être annulée. La durée permise reste donc courte.
 
 ### D1020 — Identités de lecture, une par cluster (proposée)
 
@@ -357,7 +373,7 @@ Un connecteur porte le certificat public de l'autorité privée de sa source. PN
 
 | Niveau | Exemples | Qui décide |
 |---|---|---|
-| Lecture bornée | Santé, logs, SQL en lecture, présence d'un fichier | Personne, l'action est journalisée |
+| Lecture bornée | Santé, logs, requête nommée, présence d'un fichier | Personne, l'action est journalisée |
 | Sortie d'information | Réponse à un ticket, fichier joint, export | Le demandeur relit et accepte |
 | Écriture | Donnée, configuration, redémarrage | Une personne habilitée, après un essai à blanc |
 
@@ -365,7 +381,7 @@ L'essai à blanc et l'exécution restent dans l'outil du client. PNeX prépare l
 
 ### D1023 — Le texte accepté est figé (proposée)
 
-L'écriture sortante lit aujourd'hui certaines valeurs au moment de l'envoi. Pour un ticket, elle doit envoyer la copie prise à l'acceptation.
+L'écriture sortante lit aujourd'hui certaines valeurs au moment de l'envoi. Pour une réponse, elle doit envoyer la copie prise à l'acceptation.
 
 ### D1024 — Lire une sauvegarde par une action étroite (proposée)
 
@@ -399,11 +415,39 @@ Le genre `command.run` couvre un besoin que les autres genres ne couvrent pas. L
 
 Ce genre est fermé par défaut. **Danger :** une commande déclarée qui écrit donne une écriture à PNeX. La revue de la politique doit le vérifier.
 
-### D1028 — Une action sensible porte la signature d'une personne (proposée)
+### D1028 — Préparer, valider, exécuter (proposée, demande de Shan du 2026-12-16)
 
-La politique marque une action `approval: signed` et liste les clés publiques des personnes habilitées. La personne signe le contenu exact de l'action avec une clé matérielle. L'outpost vérifie la signature lui-même. Un PNeX compromis ne peut donc pas fabriquer un accord.
+L'agent ou une personne prépare une action : requête nommée, valeurs, cible, dossier et raison. L'action devient une proposition dans « À valider ». Après l'accord, PNeX l'envoie telle quelle à l'outpost. Une valeur corrigée crée une nouvelle proposition.
 
-La première version de l'outpost ne contient aucune écriture. Cette règle est une condition pour en ajouter une.
+```mermaid
+sequenceDiagram
+  participant A as Agent
+  participant V as À valider
+  participant H as Personne
+  participant O as Outpost
+  A->>V: action préparée, raison, dossier
+  V->>H: texte, valeurs, cible
+  H->>V: accepte ou refuse avec un motif
+  V->>O: action acceptée, inchangée
+  O->>O: contrôle la politique
+  O->>V: résultat et numéro d'audit
+```
+
+La politique locale fixe le mode de chaque action :
+
+| `approval` | Qui décide | Usage |
+|---|---|---|
+| `none` | Personne, l'action est auditée | Lecture courante et sans donnée sensible |
+| `pnex` | Une personne ou plusieurs, dans « À valider » | Lecture sensible ou lourde |
+| `signed` | Une personne, avec sa clé matérielle | Requête inédite, future écriture |
+
+Sans mode écrit, l'outpost applique `pnex`. PNeX peut demander un mode plus strict, jamais un mode plus souple.
+
+**Attention :** l'outpost ne peut pas vérifier un accord `pnex`, car PNeX le déclare. Ce mode protège d'une erreur de l'agent, pas d'un serveur compromis. Le mode `signed` protège des deux : la politique liste les clés publiques, et l'outpost vérifie la signature du contenu exact.
+
+Une nouvelle requête nommée suit le même écran. Une fois acceptée, PNeX rend le bloc YAML à fusionner dans le dépôt du client. L'accord dans PNeX ne la rend pas active.
+
+La première version de l'outpost ne contient aucune écriture. Le mode `signed` est une condition pour en ajouter une.
 
 ### D1029 — Une identité étroite par outpost (proposée)
 
@@ -416,6 +460,105 @@ Le même binaire et le même YAML servent partout. La construction et l'installa
 **Danger :** ne montez jamais `docker.sock` dans l'outpost. Ce fichier donne les droits root sur la machine. L'outpost n'a donc aucun genre d'action Docker.
 
 Une différence est obligatoire. L'agent edge télécharge son binaire et la somme de contrôle depuis le même serveur PNeX. Un serveur compromis peut donc fournir un faux binaire avec une somme juste. Le binaire et l'image de l'outpost portent une signature faite hors de PNeX. L'installation la vérifie avec une clé publique obtenue par une autre voie. L'outpost ne se met jamais à jour seul.
+
+### D1325 — Tout ce qui touche un outpost est audité (demande de Shan, 2026-12-16)
+
+```mermaid
+sequenceDiagram
+  participant P as PNeX
+  participant O as Outpost
+  participant S as Source
+  participant L as Logs du client
+  P->>P: inscrit la demande
+  P->>O: action numérotée
+  O->>L: demande reçue, acceptée ou refusée
+  O->>S: lecture
+  O->>L: fin, durée, nombre de lignes
+  O->>P: résultat
+```
+
+Deux journaux portent le même numéro d'action. PNeX tient le sien (`external_calls`, D1238, à compléter). L'outpost écrit le sien en JSON sur sa sortie standard, et le collecteur de logs du client l'emporte. PNeX n'a aucun droit d'écriture ni de suppression sur ce second journal.
+
+| Famille | Événements |
+|---|---|
+| Actions | Demandée, refusée avec son motif, commencée, finie, en erreur, expirée |
+| Politique | Chargée, changée, illisible, avec l'empreinte avant et après |
+| Identité | Enrôlement, renouvellement, révocation, échec de connexion |
+| Programme | Démarrage, arrêt, version, plafond atteint |
+
+| Question | Champ d'une action |
+|---|---|
+| Qui | Personne, ou agent avec la personne ou le flow qui l'a lancé |
+| Quoi | Genre, nom et version de l'action, empreinte du texte, paramètres |
+| Quand | Réception, début et durée |
+| Où | Outpost, environnement et cible |
+| Pourquoi | Dossier et demande d'origine (D1326) |
+| Résultat | État, nombre de lignes, taille |
+
+- Un paramètre marqué `sensitive` dans la politique est masqué. Les données lues et les secrets n'entrent jamais au journal.
+- Chaque ligne porte un rang et l'empreinte de la ligne précédente. Une ligne retirée ou changée se voit.
+- PNeX compare les deux journaux. Une action présente d'un seul côté lève une alerte.
+- La durée de garde se règle par environnement.
+
+**Attention :** l'outpost connaît la personne par ce que PNeX lui dit. Si PNeX est compromis, ce nom peut être faux. Seule une action signée (D1028) prouve qui l'a demandée.
+
+### D1326 — Une demande, un dossier d'enquête (demande de Shan, 2026-12-16)
+
+Une demande est le point de départ, quelle que soit son origine. PNeX ouvre un dossier (`cases.md`) pour elle et y range tout ce qui sert l'enquête, jusqu'à la réponse. L'agent est un participant, au même titre qu'une personne.
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  T[Demande] --> D[Dossier]
+  D --> Q[Outpost]
+  D --> L[Logs et outils]
+  D --> F[Fichiers, sauvegardes]
+  D --> M[Appels LLM]
+  D --> H[Gestes d'une personne]
+  Q & L & F & M & H --> P[Preuves]
+  P --> C[Conclusion]
+  C --> V[Accords]
+  V --> R[Réponse publiée]
+  R -.->|nouveau commentaire| D
+```
+
+Chaque origine a un adaptateur, qui rend la même forme : origine, clé stable, auteur, texte, pièces jointes, date et voie de réponse. La suite de l'enquête ne dépend jamais de l'origine.
+
+| Origine | Clé stable | Voie de réponse |
+|---|---|---|
+| Outil de tickets (Jira, Redmine, GitLab…) | Adresse du ticket | Commentaire, par le connecteur |
+| Mail | `Message-ID` et fil | Réponse dans le fil, par la boîte (`mail.md`) |
+| Alerte de supervision | Empreinte de l'alerte (D1013) | Aucune, ou notification |
+| Saisie dans PNeX | Identifiant du dossier | Dans PNeX |
+
+Un connecteur ou une boîte mail suffit pour ajouter une origine. Le cœur ne contient aucun nom d'outil.
+
+| Étape | Ce que le dossier garde |
+|---|---|
+| Demande | Origine, clé, auteur, texte lu et sa version. Un texte modifié ajoute une version |
+| Requête d'outpost | Numéro d'action, nom, version, valeurs, état, nombre de lignes |
+| Logs et outils | Source, requête, fenêtre de temps, nombre de résultats |
+| Fichier | Nom, origine, empreinte SHA-256, qui l'a ouvert ou joint |
+| Appel LLM | Modèle, version des consignes, pièces fournies, jetons, sortie |
+| Geste humain | Auteur, note, accord, refus avec motif, correction |
+| Réponse | Brouillon de l'IA, texte publié, identifiant du commentaire, pièces citées |
+
+Règles :
+1. Aucune lecture ne part sans dossier. Sans demande externe, une personne ouvre le dossier.
+2. Chaque affirmation de la conclusion cite au moins une pièce. Sans pièce, elle s'affiche comme une hypothèse.
+3. Une lecture vide, refusée ou en échec reste dans le dossier. Elle dit ce qui n'a pas été vérifié.
+4. Le dossier garde l'extrait utile d'un résultat, borné et marqué (D188), jamais le résultat entier. Les journaux de D1325 ne gardent aucune donnée lue.
+5. Le brouillon et le texte publié restent tous les deux (D1135).
+6. À la clôture, le dossier est gelé avec son empreinte (`cases.md` §3.10). Il s'exporte pour un audit.
+7. Si la demande rouvre ou reçoit un message, le même dossier continue.
+8. Plusieurs demandes sur le même sujet peuvent rejoindre un dossier, sur proposition. Chacune reçoit sa réponse par sa propre voie.
+9. Un incident (D1026) relie plusieurs dossiers.
+10. L'auteur d'un mail n'est pas prouvé. Une demande par mail ne donne aucun droit à son auteur, et la réponse part seulement après un accord.
+
+À ajouter aux dossiers : l'ouverture depuis une demande, les pièces « requête » et « appel LLM », la durée de garde par client.
 
 ## Interfaces
 
@@ -451,9 +594,17 @@ targets:
   cluster: { kind: kubernetes, namespaces: [app] }
 actions:
   - use: sql.select
+    name: licence-by-site
+    version: 1
     target: main-db
+    sql: >-
+      SELECT id, start_date, end_date, is_active
+      FROM licenses WHERE site_id = :site_id
+    params:
+      site_id: { int: { min: 1 } }
     timeout: 10s
-    max_rows: 500
+    max_rows: 20
+    approval: none
   - use: k8s.list
     target: cluster
     resources: [pods, events, deployments]
@@ -494,14 +645,14 @@ Lots proposés. IT0 → IT2 forment le socle commun, puis deux pistes en parall�
 | IT7 | Mesure sur un jeu d'incidents étiquetés (critère de `cases.md` §3.6) | Précision mesurée avant d'activer par défaut |
 | IT8 (applications LLM) | Lecteur des traces d'applications LLM tierces : appels, jetons, coûts, latence, contenu hors charte. Rattachement de chaque trace à son application et à son utilisateur. Ajouté le 2026-11-30, aucune décision prise | Une alerte de budget et une trace hors charte rattachées à leur application |
 
-Lots du ticket à la réponse. Ils ne dépendent pas d'IT0 à IT7.
+Lots de la demande à la réponse. Ils ne dépendent pas d'IT0 à IT7.
 
 | Lot | Contenu | Preuve |
 |---|---|---|
-| TK0 | Essai réel de l'API de tickets, texte figé (D1023), champs du ticket (D1026) | Un commentaire accepté dans « À valider » arrive dans un projet de test |
+| TK0 | Essai réel de l'API de tickets, dossier ouvert depuis une demande (D1326), texte figé (D1023), champs du ticket (D1026) | Un commentaire accepté dans « À valider » arrive dans un projet de test |
 | TK1 | Sources HTTP centrales : logs, état des services, vulnérabilités, GitOps. Lecture en `POST` (D1286), outil de lecture de l'agent (D1017) | Un ticket reçoit un diagnostic sourcé, sans accès à un cluster |
-| TK2 | Outpost (D1018), politique locale (D1027), enrôlement (D1029), chart et paquet VM (D1030), lecture des sauvegardes (D1024) | Un faux serveur PNeX demande une action hors politique : refus. Une archive de fichiers contrôlés, sans clé visible |
-| TK3 | Identités de lecture (D1020), Kubernetes, SQL libre (D1019), stockage objet, profils (D1025) | Un `DELETE` de l'agent est refusé par la base, d'abord hors production |
+| TK2 | Outpost (D1018), politique locale (D1027), audit (D1325), enrôlement (D1029), chart et paquet VM (D1030), lecture des sauvegardes (D1024) | Un faux serveur PNeX demande une action hors politique : refus. Une archive de fichiers contrôlés, sans clé visible |
+| TK3 | Identités de lecture (D1020), Kubernetes, requêtes nommées (D1019), stockage objet, profils (D1025) | Hors production d'abord : une requête absente de la politique est refusée, un `DELETE` glissé dans la politique est refusé par la base, les deux journaux concordent |
 | TK4 | Demandes d'écriture préparées, puis exécutées par l'outil du client (D1022) | Une demande passe l'essai à blanc, l'accord, l'exécution et le contrôle |
 
 Questions pour Shan :
@@ -522,3 +673,4 @@ Questions pour Shan :
 - **Q-IT14** : un flow déployé peut écrire au-dehors sans proposition. L'exigence 21 vaut-elle pour tous les flows, ou seulement pour les connecteurs marqués ?
 - **Q-IT15** : où tourne PNeX pour ce produit ? Un cluster qui porte aussi un outil GitOps administrateur annule la protection de l'outpost.
 - **Q-IT16** : quelle clé signe une action sensible (D1028) ? Clé matérielle FIDO2, ou clé SSH sur matériel.
+- **Q-IT17** : en incident urgent, une requête inédite peut-elle passer sans fusion, avec la signature d'une personne sur son texte exact (D1028) ? Proposition : oui, mais fermé par défaut et réservé à l'opérateur.
