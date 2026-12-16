@@ -16,6 +16,7 @@ targets:
     kind: postgres
     host: db-ro.app.svc
     database: app
+    # Or `username_file`, for a Secret that holds the account, as CloudNativePG makes.
     username: pnex_reader
     password_file: /run/secrets/db-reader/password
     ca_file: /etc/pnex-outpost/db-ca.pem

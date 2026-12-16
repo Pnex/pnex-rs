@@ -1,0 +1,243 @@
+#!/usr/bin/env bash
+# run.sh [up|image|test|cnpg|down] — the two real programs together, on this machine only: pnex-server
+# behind the real edge template, and an outpost in a kind cluster of its own next to a
+# PostgreSQL replica. Made-up data. Without an argument: up, test, down.
+#
+# Build first: scripts/guarded.sh cargo build -p pnex-backend --bin pnex-server -p pnex-outpost
+# Needs docker, kind, helm, kubectl, jq, openssl, and the compose PostgreSQL and Valkey.
+set -euo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+repo="$(cd "$here/../../.." && pwd)"
+work="${XDG_RUNTIME_DIR:-/tmp}/pnex-outpost-bench"
+cluster=pnex-outpost-bench
+edge=outpost-bench-edge
+db=pnex_outpost_bench
+port=5170
+secret=bench-edge-secret-0123456789
+node="kindest/node:v1.33.1@sha256:050072256b9a903bd914c0b2866828150cb229cea0efe5892e2b644d5dd3b34f"
+cnpg=1.31.0
+pg_container="${PNEX_BENCH_PG:-pnex-postgres}"
+# A kubeconfig of its own: the one of the user may point at a real cluster.
+export KUBECONFIG="$work/kubeconfig"
+
+pg() { docker exec -i "$pg_container" psql -qAtX -v ON_ERROR_STOP=1 -U pnex -d "$@"; }
+host_ip() { docker network inspect kind -f '{{range .IPAM.Config}}{{.Gateway}}{{"\n"}}{{end}}' | grep -F . | grep -v : | head -1; }
+b64() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
+
+# cert <file> <names>: a key and its certificate, signed by the bench authority.
+cert() {
+  openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -subj "/CN=$1" \
+    -keyout "$work/$1.key" -out "$work/$1.csr" 2>/dev/null
+  openssl x509 -req -in "$work/$1.csr" -CA "$work/ca.pem" -CAkey "$work/ca.key" -days 2 \
+    -extfile <(printf 'subjectAltName=%s\nbasicConstraints=CA:FALSE\n' "$2") \
+    -out "$work/$1.crt" 2>/dev/null
+}
+
+down() {
+  [ -f "$work/server.pid" ] && kill "$(cat "$work/server.pid")" 2>/dev/null || true
+  docker rm -f "$edge" >/dev/null 2>&1 || true
+  kind delete cluster --name "$cluster" 2>/dev/null || true
+  sleep 1
+  pg postgres -c "DROP DATABASE IF EXISTS $db WITH (FORCE)" || true
+  rm -rf "$work"
+}
+
+up() {
+  [ -d "$work" ] && { echo "already up: run.sh down first" >&2; exit 1; }
+  (umask 077 && mkdir -p "$work")
+  kind create cluster --name "$cluster" --image "$node" --wait 120s
+  local host; host="$(host_ip)"
+
+  openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 \
+    -subj "/CN=outpost bench" -keyout "$work/ca.key" -out "$work/ca.pem" 2>/dev/null
+  cert edge "DNS:$edge"
+  cert db "DNS:db-ro"
+
+  # The edge: the template of the repository, and the keys of a made-up identity provider.
+  mkdir -p "$work/pki/current" "$work/idp/auth/v1/oidc"
+  cp "$work/edge.crt" "$work/pki/current/fullchain.pem"
+  cp "$work/edge.key" "$work/pki/current/privkey.pem"
+  local pem="$repo/crates/pnex-backend/tests/fixtures/jwks_test_key.pem" n
+  n="$(openssl rsa -in "$pem" -noout -modulus 2>/dev/null | cut -d= -f2 | xxd -r -p | b64)"
+  jq -n --arg n "$n" '{keys: [{kty: "RSA", kid: "test-key-1", alg: "RS256", n: $n, e: "AQAB"}]}' \
+    > "$work/idp/auth/v1/oidc/certs"
+  echo 'server { listen 8081; root /idp; default_type application/json; }' > "$work/idp.conf"
+  chmod -R a+rX "$work/pki" "$work/idp" "$work/idp.conf"
+  # Private as a whole, but the container reads these as another user.
+  docker create --name "$edge" --network kind \
+    -e PNEX_DOMAIN=localhost -e PNEX_DOMAIN_ALIAS=none.invalid -e PNEX_DEVICE_PORT=4443 \
+    -e PNEX_EDGE_SECRET="$secret" -e PNEX_BACKEND_UPSTREAM="$host:$port" \
+    nginx:1.29-alpine >/dev/null
+  docker cp -q "$work/pki" "$edge:/pki"
+  docker cp -q "$work/idp" "$edge:/idp"
+  docker cp -q "$work/idp.conf" "$edge:/etc/nginx/conf.d/idp.conf"
+  docker cp -q "$repo/deploy/edge/nginx/templates" "$edge:/etc/nginx/templates"
+  docker start "$edge" >/dev/null
+  local idp; idp="http://$(docker inspect "$edge" -f '{{.NetworkSettings.Networks.kind.IPAddress}}'):8081"
+  echo "$idp" > "$work/idp.url"
+
+  # The server, on a database of its own.
+  pg postgres -c "CREATE DATABASE $db"
+  (cd "$repo/crates/pnex-backend" && LOCO_ENV=test PNEX_TEST_LOG=true PNEX_TEST_PORT=$port \
+    TEST_DATABASE_URL="postgres://pnex:pnex@localhost:5432/$db" RAUTHY_URL="$idp" \
+    PNEX_FLOW_ENABLED=false PNEX_EDGE_SECRET="$secret" \
+    nohup "$repo/target/debug/pnex-server" start --binding "$host" > "$work/server.log" 2>&1 &
+    echo $! > "$work/server.pid")
+  for _ in $(seq 60); do curl -sf -o /dev/null "http://$host:$port/api/v1/meta" && break; sleep 1; done
+  curl -s -o /dev/null "http://$host:$port/" || { tail -20 "$work/server.log" >&2; exit 1; }
+
+  # The client's side: database, then the image of the outpost.
+  kubectl create secret generic db-admin --from-literal=password="$(openssl rand -hex 16)"
+  kubectl create secret tls db-tls --cert="$work/db.crt" --key="$work/db.key"
+  local reader; reader="$(openssl rand -hex 16)"
+  kubectl create secret generic db-reader --from-literal=password="$reader" --from-file=ca.pem="$work/ca.pem"
+  kubectl apply -f "$here/database.yaml"
+  kubectl wait --for=condition=Ready pod/db-primary pod/db-replica --timeout=180s
+  { cat "$here/../postgres-reader.sql"; echo "ALTER ROLE pnex_reader PASSWORD '$reader';"; } |
+    kubectl exec -i db-primary -- psql -q -v ON_ERROR_STOP=1 -U postgres
+  image
+}
+
+# The outpost as built now, in the cluster.
+image() {
+  mkdir -p "$work/image" && cp "$repo/target/debug/pnex-outpost" "$work/image/"
+  docker build -q -t pnex-outpost:bench -f - "$work/image" >/dev/null <<'D'
+FROM cgr.dev/chainguard/glibc-dynamic:latest
+COPY pnex-outpost /usr/local/bin/
+USER 65532:65532
+ENTRYPOINT ["/usr/local/bin/pnex-outpost"]
+D
+  kind load docker-image pnex-outpost:bench --name "$cluster"
+}
+
+# api <method> <path> [json]: a call of the person, straight to the server.
+api() {
+  curl -s -X "$1" "http://$(host_ip):$port/api/v1$2" -H "Authorization: Bearer $token" \
+    -H "X-Org-Id: ${org:-0}" -H 'Content-Type: application/json' ${3:+-d "$3"}
+}
+
+# read_it <name> <params>: asks, waits for the end, prints the action.
+read_it() {
+  local id out
+  id="$(api POST "/outposts/$outpost/actions" \
+    "{\"name\":\"$1\",\"version\":1,\"params\":$2,\"case_id\":\"$case\"}" | jq -re .id)"
+  for _ in $(seq 30); do
+    out="$(api GET "/outpost-actions/$id")"
+    case "$(jq -r .state <<<"$out")" in queued | claimed) sleep 1 ;; *) break ;; esac
+  done
+  echo "$out"
+}
+
+# is <what> <got> <expected>
+is() {
+  if [ "$2" = "$3" ]; then echo "ok    $1"; else echo "FAIL  $1: got '$2', expected '$3'"; failed=1; fi
+}
+
+# A person of the made-up identity provider, their org, and a case.
+login() {
+  local pem="$repo/crates/pnex-backend/tests/fixtures/jwks_test_key.pem" idp unsigned
+  idp="$(cat "$work/idp.url")"
+  unsigned="$(printf '{"alg":"RS256","typ":"JWT","kid":"test-key-1"}' | b64).$(jq -cn --arg iss "$idp/auth/v1/" \
+    '{sub: "00000000-0000-0000-0000-00000000000a", preferred_username: "alice", email: "alice@example.com",
+      email_verified: true, given_name: "Alice", family_name: "Martin", iss: $iss,
+      aud: ["account", "pnex"], exp: (now + 7200 | floor)}' | b64)"
+  token="$unsigned.$(printf %s "$unsigned" | openssl dgst -sha256 -sign "$pem" | b64)"
+  org="$(api GET /user-info | jq -re '.orgs[0].id')"
+  case="$(api POST /ontology/objects '{"type_key":"case","title":"Bench","properties":{"status":"open"}}' | jq -re .id)"
+}
+
+# install <release> <environment> <policy> <secrets> <labels of the database pods>
+install() {
+  local made net
+  made="$(api POST /outposts "{\"environment\":\"$2\"}")"
+  outpost="$(jq -re .outpost_id <<<"$made")"
+  kubectl create secret generic "$1-code" --from-literal=code="$(jq -re .code <<<"$made")"
+  net="$(docker network inspect kind -f '{{range .IPAM.Config}}{{.Subnet}}{{"\n"}}{{end}}' | grep -v : | grep -F . | head -1)"
+  helm upgrade --install "$1" "$here/../chart" --set image.repository=pnex-outpost --set image.tag=bench \
+    --set image.pullPolicy=Never --set enrolmentSecret="$1-code" --set-json "secrets=$4" \
+    --set-file policy="$here/$3" --set-file serverCa="$work/ca.pem" \
+    --set-json "egress=[{\"to\":[{\"ipBlock\":{\"cidr\":\"$net\"}}],\"ports\":[{\"port\":4443}]},{\"to\":[{\"podSelector\":{\"matchLabels\":$5}}],\"ports\":[{\"port\":5432}]}]" >/dev/null
+  kubectl rollout status "deploy/$1" --timeout=90s
+  kubectl delete secret "$1-code"
+}
+
+run_test() {
+  failed=0
+  local made got
+  login
+  install outpost bench policy.yaml '[{"name":"db-reader"}]' '{"app":"db","role":"replica"}'
+
+  got="$(read_it licence-by-site '{"site_id":14}')"
+  is "an allowed read gives its rows, capped" "$(jq -c '[.state, .row_count, .truncated, (.rows[0] | keys | length)]' <<<"$got")" '["succeeded",3,true,4]'
+  got="$(read_it licence-by-site '{"site_id":"14 OR 1=1"}')"
+  is "a value never becomes SQL" "$(jq -r .code <<<"$got")" param_invalid
+  is "a request out of the policy" "$(read_it drop-everything '{}' | jq -r .code)" not_in_policy
+  is "a closed column" "$(read_it hidden-column '{}' | jq -r .code)" denied_by_source
+  is "a hidden DELETE" "$(read_it hidden-delete '{}' | jq -r .code)" query_invalid
+  is "no row was lost" "$(kubectl exec db-primary -- psql -qAtU postgres -c 'SELECT count(*) FROM licenses')" 50
+
+  # Both journals hold the same actions, in the logs of the cluster and in PNeX.
+  kubectl logs deploy/outpost | jq -c "select(.hash)" > "$work/journal.jsonl"
+  is "the two journals agree" \
+    "$(jq -r 'select(.record.event == "action_requested") | .record.action' "$work/journal.jsonl" | sort | md5sum)" \
+    "$(pg "$db" -c "SELECT id FROM external_calls" | sort | md5sum)"
+  is "no row read is in the journal" "$(grep -c '2026-12-31' "$work/journal.jsonl" || true)" 0
+  is "the chain of the journal holds" "$(jq -s '[.[:-1], .[1:]] | transpose | all(.[0].hash == .[1].record.prev)' "$work/journal.jsonl")" true
+
+  # What its pod can reach: a pod with its label takes its place.
+  # The rules of kind reach a new pod after a few seconds.
+  local probe='sleep 8; nc -z -w 3 db-ro 5432 && echo -n "replica "; nc -z -w 3 db-rw 5432 && echo -n "primary "; nc -z -w 3 kube-dns.kube-system 9153 && echo -n other; true'
+  is "it reaches the replica only" "$(kubectl run probe --image=postgres:18-alpine --labels=app=outpost --restart=Never --rm -i -q --command -- sh -c "$probe" 2>/dev/null | xargs)" replica
+
+  # A restart needs no code; a cut by PNeX and a cut by the client both hold.
+  kubectl rollout restart deploy/outpost >/dev/null && kubectl rollout status deploy/outpost --timeout=120s
+  is "it comes back without a code" "$(read_it licence-by-site '{"site_id":11}' | jq -r .state)" succeeded
+  kubectl scale deploy/outpost --replicas=0 >/dev/null
+  kubectl wait --for=delete pod -l app=outpost --timeout=100s >/dev/null
+  got="$(api POST "/outposts/$outpost/actions" "{\"name\":\"licence-by-site\",\"version\":1,\"params\":{\"site_id\":11},\"case_id\":\"$case\"}" | jq -r .id)"
+  sleep 6
+  is "cut by the client, nothing is taken" "$(api GET "/outpost-actions/$got" | jq -r .state)" queued
+  api DELETE "/outposts/$outpost" >/dev/null
+  kubectl scale deploy/outpost --replicas=1 >/dev/null && kubectl rollout status deploy/outpost --timeout=90s
+  sleep 8
+  is "revoked, it is refused" "$(kubectl logs deploy/outpost | jq -r 'select(.record.event == "server_lost") | .record.reason' | head -1)" "actions/claim: 401 Unauthorized"
+  # A new declaration and its code: the old identity on the volume gives way.
+  made="$(api POST /outposts '{"environment":"bench"}')"
+  outpost="$(jq -re .outpost_id <<<"$made")"
+  kubectl create secret generic outpost-code --from-literal=code="$(jq -re .code <<<"$made")" >/dev/null
+  kubectl rollout restart deploy/outpost >/dev/null && kubectl rollout status deploy/outpost --timeout=120s
+  is "a new code replaces a refused identity" "$(read_it licence-by-site '{"site_id":12}' | jq -r .state)" succeeded
+  is "and the read stays untaken" "$(api GET "/outpost-actions/$got" | jq -r .state)" queued
+  return "$failed"
+}
+
+# The account and the replicas an operator already made (D1328). Installs CloudNativePG.
+run_cnpg() {
+  failed=0
+  login
+  kubectl apply --server-side -f "https://github.com/cloudnative-pg/cloudnative-pg/releases/download/v$cnpg/cnpg-$cnpg.yaml" >/dev/null
+  kubectl -n cnpg-system rollout status deploy/cnpg-controller-manager --timeout=180s
+  kubectl apply -f "$here/cnpg-cluster.yaml"
+  kubectl wait --for=condition=Ready cluster/demo --timeout=400s
+  # `demo-ca` also holds the private key of the authority: only its certificate is mounted.
+  # The primary is open here on purpose: the outpost itself must refuse it.
+  install cnpg bench-cnpg cnpg-policy.yaml \
+    '[{"name":"demo-app","keys":["username","password"]},{"name":"demo-superuser","keys":["username","password"]},{"name":"demo-ca","keys":["ca.crt"]}]' \
+    '{"cnpg.io/cluster":"demo"}'
+  is "the account of the operator reads a replica" "$(read_it parts '{}' | jq -c '[.state, .row_count]')" '["succeeded",5]'
+  is "a superuser is refused" "$(read_it parts-superuser '{}' | jq -r .code)" role_is_superuser
+  is "a primary is refused" "$(read_it parts-primary '{}' | jq -r .code)" target_is_primary
+  api DELETE "/outposts/$outpost" >/dev/null
+  return "$failed"
+}
+
+case "${1:-all}" in
+  up) up ;;
+  image) image ;;
+  test) run_test ;;
+  cnpg) run_cnpg ;;
+  down) down ;;
+  all) trap down EXIT; up; run_test ;;
+  *) echo "usage: run.sh [up|image|test|cnpg|down]" >&2; exit 64 ;;
+esac

@@ -20,8 +20,12 @@ pub fn request() -> Result<(KeyPair, String), String> {
     make().map_err(|e| format!("key: {e}"))
 }
 
+pub fn load(path: &Path) -> Result<String, String> {
+    std::fs::read_to_string(path).map_err(|e| format!("cannot read {}: {e}", path.display()))
+}
+
 /// Replaces the identity in one move: a stop in the middle leaves the old one whole.
-pub fn save(path: &Path, cert_pem: &str, key: &KeyPair) -> Result<(), String> {
+pub fn save(path: &Path, pem: &str) -> Result<(), String> {
     let next = path.with_extension("new");
     let write = || -> std::io::Result<()> {
         // A file left by a stop may have other rights: the mode below is for a new one.
@@ -34,8 +38,7 @@ pub fn save(path: &Path, cert_pem: &str, key: &KeyPair) -> Result<(), String> {
             .create_new(true)
             .mode(0o600)
             .open(&next)?;
-        file.write_all(cert_pem.as_bytes())?;
-        file.write_all(key.serialize_pem().as_bytes())?;
+        file.write_all(pem.as_bytes())?;
         file.sync_all()?;
         std::fs::rename(&next, path)
     };
@@ -52,12 +55,11 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("outpost-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir(&dir).unwrap();
         let path = dir.join("identity.pem");
-        let (key, csr) = request().unwrap();
-        assert!(!csr.contains("PRIVATE KEY"));
-        save(&path, "first\n", &key).unwrap();
-        save(&path, "second\n", &key).unwrap();
-        let text = std::fs::read_to_string(&path).unwrap();
-        assert!(text.starts_with("second") && text.contains("PRIVATE KEY"));
+        assert!(!request().unwrap().1.contains("PRIVATE KEY"));
+        save(&path, "first").unwrap();
+        save(&path, "second").unwrap();
+        assert_eq!(load(&path).unwrap(), "second");
+        assert!(save(&dir.join("absent/identity.pem"), "x").is_err());
         let mode = std::fs::metadata(&path).unwrap().permissions().mode();
         assert_eq!(mode & 0o777, 0o600);
         assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);

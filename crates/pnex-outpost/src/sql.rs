@@ -40,15 +40,24 @@ fn code_of(e: sqlx::Error) -> &'static str {
 
 async fn connect(target: &Target, action: &Action, id: &str) -> Result<PgConnection, &'static str> {
     // Read each time: a renewed password needs no restart.
-    let password =
-        std::fs::read_to_string(&target.password_file).map_err(|_| "credentials_unreadable")?;
+    let secret = |path: &std::path::Path| {
+        std::fs::read_to_string(path)
+            .map(|s| s.trim_end_matches(['\r', '\n']).to_string())
+            .map_err(|_| "credentials_unreadable")
+    };
+    let password = secret(&target.password_file)?;
+    let username = match (&target.username, &target.username_file) {
+        (Some(name), _) => name.clone(),
+        (None, Some(file)) => secret(file)?,
+        (None, None) => return Err("credentials_unreadable"),
+    };
     let timeout = format!("{}s", action.timeout_secs);
     let mut options = PgConnectOptions::new_without_pgpass()
         .host(&target.host)
         .port(target.port)
         .database(&target.database)
-        .username(&target.username)
-        .password(password.trim_end_matches(['\r', '\n']))
+        .username(&username)
+        .password(&password)
         .ssl_mode(match target.tls {
             Tls::Verify => PgSslMode::VerifyFull,
             Tls::Disable => PgSslMode::Disable,

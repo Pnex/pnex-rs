@@ -1,0 +1,14 @@
+# A CloudNativePG cluster as an operator leaves it: no reader role, its own Secrets.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata: { name: demo }
+spec:
+  instances: 2
+  enableSuperuserAccess: true # only to see the outpost refuse it
+  storage: { size: 256Mi }
+  bootstrap:
+    initdb:
+      postInitApplicationSQL:
+        - CREATE TABLE parts (id int, label text)
+        - ALTER TABLE parts OWNER TO app
+        - INSERT INTO parts SELECT n, 'part ' || n FROM generate_series(1, 5) n

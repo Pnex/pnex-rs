@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Statut** | **Proposé. La lecture PostgreSQL par l'outpost est codée et testée en local, des deux côtés (§ Interfaces).** D1001–D1030 et D1325–D1327 sont proposées, sauf D1019, choisie par Shan. Q-IT1 à Q-IT5 et Q-IT7 sont tranchées, les autres questions attendent Shan. |
-| **Numérotation** | D1001–D1030 réservées, toutes utilisées, plus D1325 à D1327, lots IT0–IT8 et TK0–TK5, questions Q-IT1–Q-IT17. |
+| **Statut** | **Proposé. La lecture PostgreSQL par l'outpost est codée et testée en local, des deux côtés (§ Interfaces).** D1001–D1030 et D1325–D1328 sont proposées, sauf D1019, choisie par Shan. Q-IT1 à Q-IT5 et Q-IT7 sont tranchées, les autres questions attendent Shan. |
+| **Numérotation** | D1001–D1030 réservées, toutes utilisées, plus D1325 à D1328, lots IT0–IT8 et TK0–TK5, questions Q-IT1–Q-IT17. |
 | **Renvois** | `software-delivery.md` (D850–D866 : code → artefact → déploiement → CVE), `ontology.md` (D179 liens datés, D184 provenance, D190 packs), `pipelines.md` (OP1, OP2 connecteurs D791–D797), `cases.md` §3.6 (chaînes causales D904–D911), `analysis.md` (OP5), `agents.md` (D780–D786, porte D833–D840), `operational-platform.md` (D998), benchmark `docs/journal/bench/agents-ops-correlation.md` et ses fiches (Coroot, Keep, HolmesGPT, Cartography, NetBox) |
 
 ## Résumé
@@ -547,6 +547,25 @@ Deux journaux portent le même numéro d'action. PNeX tient le sien (`external_c
 
 **Attention :** l'outpost connaît la personne par ce que PNeX lui dit. Si PNeX est compromis, ce nom peut être faux. Seule une action en mode `mfa` ou `signed` (D1028) le prouve.
 
+### D1328 — Le compte de lecture d'une base (demande de Shan, 2026-12-16)
+
+Une base a souvent déjà un compte dans un Secret. CloudNativePG, par exemple, crée `<cluster>-app` avec `username` et `password`, et un service `<cluster>-ro` vers les réplicas. L'outpost peut employer ce Secret sans le copier.
+
+| Compte | Réglage | Avis |
+|---|---|---|
+| Rôle de lecture dédié (`postgres-reader.sql`, D1020) | `username` et `password_file` | Conseillé : la base ferme elle-même les colonnes |
+| Compte de l'application déjà présent | `username_file` et `password_file`, clés choisies dans le Secret | Accepté sur un réplica |
+| Superutilisateur | Aucun | Refusé par l'outpost |
+| Secret du coffre de PNeX | À concevoir | Demandé par Shan, pas codé |
+
+- L'outpost vise le service des réplicas. Un primaire est refusé sans `allow_primary: true`.
+- Le chart monte seulement les clés nommées d'un Secret.
+- Un superutilisateur peut lire les fichiers du serveur et lancer un programme, même sur un réplica.
+
+**Attention :** le compte de l'application lit toutes les colonnes. Seul le texte fixe de la politique protège alors les mots de passe et les jetons. Relisez chaque requête avec ce point en tête.
+
+Le secret fourni par PNeX contredit l'exigence 28 : aucun message de PNeX ne change un secret de l'outpost. La politique locale devra donc l'ouvrir cible par cible. PNeX connaîtra ce mot de passe, donc une attaque de PNeX le donne aussi.
+
 ### D1326 — Une demande, un dossier d'enquête (demande de Shan, 2026-12-16)
 
 Une demande est le point de départ, quelle que soit son origine. PNeX ouvre un dossier (`cases.md`) pour elle et y range tout ce qui sert l'enquête, jusqu'à la réponse. L'agent est un participant, au même titre qu'une personne.
@@ -737,7 +756,7 @@ actions:
 
 Les paramètres ont la forme des requêtes nommées (`pnex_core::named_query`, D1162). Une requête sur un primaire est refusée, sauf `allow_primary: true` sur la cible.
 
-Au premier départ, l'outpost lit le code d'enrôlement dans `PNEX_OUTPOST_CODE`. Le code sert une fois et dure une heure. L'adresse du serveur est le port des appareils (4443), le seul qui demande un certificat client.
+Au premier départ, l'outpost lit le code d'enrôlement dans `PNEX_OUTPOST_CODE`. Le code sert une fois et dure une heure. Après une coupure, un nouveau code remplace l'identité refusée. L'adresse du serveur est le port des appareils (4443), le seul qui demande un certificat client.
 
 | Route | Appelant | Droit |
 |---|---|---|
@@ -759,7 +778,9 @@ stateDiagram-v2
   claimed --> lost : aucun résultat ne revient
 ```
 
-État du code : `sql.select`, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` est refusée par l'outpost, car aucune proposition ne s'y attache encore. Il manque l'écran, l'outil de l'agent (D1017), la comparaison des deux journaux, les autres genres et les emballages.
+État du code : `sql.select`, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` est refusée par l'outpost, car aucune proposition ne s'y attache encore. Le chart (`deploy/outpost/chart`) est essayé sur `kind`. Il manque l'écran, l'outil de l'agent (D1017), la comparaison automatique des deux journaux, les autres genres, et les paquets Docker et `systemd`.
+
+Le banc `deploy/outpost/bench/run.sh` lance les deux vrais programmes en local, avec un primaire et son réplica. `run.sh up`, puis `run.sh cnpg`, essaie les Secrets de CloudNativePG (D1328).
 
 | Genre d'action | Kubernetes | Docker | VM |
 |---|---|---|---|

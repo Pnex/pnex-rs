@@ -12,6 +12,8 @@ use serde::{de::DeserializeOwned, Serialize};
 use crate::policy::Server;
 
 const TIMEOUT: Duration = Duration::from_secs(30);
+/// What [`Api::renew`] says of an identity the server does not know any more.
+pub const IDENTITY_REFUSED: &str = "renew: 401 Unauthorized";
 const ANSWER_BYTES_MAX: usize = 64 * 1024;
 
 pub struct Api {
@@ -25,20 +27,18 @@ fn failed(e: reqwest::Error) -> String {
 
 impl Api {
     /// Without an identity, only the enrolment works.
-    pub fn new(server: &Server, with_identity: bool) -> Result<Self, String> {
-        let read = |p: &std::path::Path| {
-            std::fs::read(p).map_err(|e| format!("cannot read {}: {e}", p.display()))
-        };
+    pub fn new(server: &Server, identity: Option<&str>) -> Result<Self, String> {
+        let ca = std::fs::read(&server.ca_file)
+            .map_err(|e| format!("cannot read {}: {e}", server.ca_file.display()))?;
         let mut http = Client::builder()
             .https_only(true)
             .tls_built_in_root_certs(false)
             .redirect(redirect::Policy::none())
             .timeout(TIMEOUT);
-        if with_identity {
-            let identity = read(&server.identity_file)?;
-            http = http.identity(Identity::from_pem(&identity).map_err(failed)?);
+        if let Some(pem) = identity {
+            http = http.identity(Identity::from_pem(pem.as_bytes()).map_err(failed)?);
         }
-        for ca in Certificate::from_pem_bundle(&read(&server.ca_file)?).map_err(failed)? {
+        for ca in Certificate::from_pem_bundle(&ca).map_err(failed)? {
             http = http.add_root_certificate(ca);
         }
         Ok(Self {

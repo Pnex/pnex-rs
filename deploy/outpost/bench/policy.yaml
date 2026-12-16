@@ -1,0 +1,42 @@
+apiVersion: pnex.io/outpost/v1
+environment: bench
+server:
+  url: https://outpost-bench-edge:4443
+  ca_file: /etc/pnex-outpost/server-ca.pem
+  identity_file: /var/lib/pnex-outpost/identity.pem
+limits: { actions_per_hour: 100, rows_per_day: 1000 }
+targets:
+  replica:
+    kind: postgres
+    host: db-ro
+    database: postgres
+    username: pnex_reader
+    password_file: /run/secrets/db-reader/password
+    ca_file: /run/secrets/db-reader/ca.pem
+actions:
+  - use: sql.select
+    name: licence-by-site
+    version: 1
+    target: replica
+    sql: SELECT id, start_date, end_date, is_active FROM licenses WHERE site_id = {{site_id}} ORDER BY id
+    params: [{ name: site_id, type: integer }]
+    timeout_secs: 5
+    max_rows: 3
+    approval: none
+  # Two mistakes a review could miss: the rights of the role stop them.
+  - use: sql.select
+    name: hidden-column
+    version: 1
+    target: replica
+    sql: SELECT admin_password FROM licenses
+    timeout_secs: 5
+    max_rows: 3
+    approval: none
+  - use: sql.select
+    name: hidden-delete
+    version: 1
+    target: replica
+    sql: WITH d AS (DELETE FROM licenses RETURNING id) SELECT id FROM d
+    timeout_secs: 5
+    max_rows: 3
+    approval: none

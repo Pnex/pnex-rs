@@ -1,0 +1,8 @@
+apiVersion: v2
+name: pnex-outpost
+description: PNeX Outpost on Kubernetes — plays the named reads of a policy you own, next to a private source, and journals each one.
+type: application
+version: 0.1.0
+appVersion: "0.3.0"
+home: https://pnex.io
+kubeVersion: ">=1.27.0-0"

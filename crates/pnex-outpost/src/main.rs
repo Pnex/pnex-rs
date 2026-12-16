@@ -5,13 +5,14 @@
 use std::time::{Duration, Instant};
 
 use pnex_core::outposts::{
-    OutpostClaim, OutpostEnrol, OutpostOutcome, OutpostRenew, OutpostResult,
+    OutpostCertificate, OutpostClaim, OutpostEnrol, OutpostOutcome, OutpostRenew, OutpostResult,
 };
-use pnex_outpost::api::Api;
+use pnex_outpost::api::{Api, IDENTITY_REFUSED};
 use pnex_outpost::audit::Audit;
 use pnex_outpost::engine::Engine;
 use pnex_outpost::identity;
 use pnex_outpost::policy::{Policy, Server};
+use rcgen::KeyPair;
 use serde_json::json;
 use tokio::signal::unix::{signal, SignalKind};
 
@@ -19,7 +20,7 @@ const TICK: Duration = Duration::from_secs(3);
 const FINISH_TRIES: u32 = 3;
 const RENEW_EVERY: Duration = Duration::from_secs(24 * 3600);
 const RENEW_RETRY: Duration = Duration::from_secs(3600);
-/// Single-use code of the first start; useless afterwards.
+/// Single-use code of the first start, or of a new enrolment after a cut.
 const CODE_ENV: &str = "PNEX_OUTPOST_CODE";
 
 fn load(path: &str) -> Result<Policy, String> {
@@ -40,28 +41,58 @@ async fn give_back(api: &Api, result: &OutpostResult) -> Result<(), String> {
     }
 }
 
-/// First start: has the server sign a key made here.
-async fn enrol(policy: &Policy) -> Result<(), String> {
-    let code = std::env::var(CODE_ENV).map_err(|_| {
-        let file = policy.server.identity_file.display();
-        format!("no identity at {file}: set {CODE_ENV} to the enrolment code")
-    })?;
+/// Has the server sign a key made here, with the single-use code.
+async fn enrol(policy: &Policy, code: &str) -> Result<Api, String> {
+    let file = &policy.server.identity_file;
+    // The code serves once: a folder closed to writing must show before it is spent.
+    if !file.exists() {
+        identity::save(file, "")?;
+        std::fs::remove_file(file).map_err(|e| format!("{}: {e}", file.display()))?;
+    }
     let (key, csr_pem) = identity::request()?;
     let body = OutpostEnrol {
         environment: policy.environment.clone(),
         code: code.trim().into(),
         csr_pem,
     };
-    let signed = Api::new(&policy.server, false)?.enrol(&body).await?;
-    identity::save(&policy.server.identity_file, &signed.cert_pem, &key)
+    let signed = Api::new(&policy.server, None)?.enrol(&body).await?;
+    adopt(&policy.server, &signed, &key)
 }
 
 /// A new key and certificate; the old ones serve until this one is written.
 async fn renew(api: &Api, server: &Server) -> Result<Api, String> {
     let (key, csr_pem) = identity::request()?;
     let signed = api.renew(&OutpostRenew { csr_pem }).await?;
-    identity::save(&server.identity_file, &signed.cert_pem, &key)?;
-    Api::new(server, true)
+    adopt(server, &signed, &key)
+}
+
+/// Writes an identity only once it makes a client: a bad answer spoils nothing.
+fn adopt(server: &Server, signed: &OutpostCertificate, key: &KeyPair) -> Result<Api, String> {
+    let pem = format!("{}{}", signed.cert_pem, key.serialize_pem());
+    let api = Api::new(server, Some(&pem))?;
+    identity::save(&server.identity_file, &pem)?;
+    Ok(api)
+}
+
+/// The client of this outpost, and the event that tells how it got it. A code serves when
+/// there is no identity, or when the server does not know this one any more.
+async fn connect(policy: &Policy) -> Result<(Api, Option<&'static str>), String> {
+    let server = &policy.server;
+    let code = std::env::var(CODE_ENV)
+        .ok()
+        .filter(|c| !c.trim().is_empty());
+    let known = identity::load(&server.identity_file).and_then(|pem| Api::new(server, Some(&pem)));
+    match (known, code) {
+        (Ok(api), None) => Ok((api, None)),
+        (Ok(api), Some(code)) => match renew(&api, server).await {
+            Ok(fresh) => Ok((fresh, Some("identity_renewed"))),
+            Err(e) if e == IDENTITY_REFUSED => Ok((enrol(policy, &code).await?, Some("enrolled"))),
+            // The server may be away: the loop waits for it.
+            Err(_) => Ok((api, None)),
+        },
+        (Err(_), Some(code)) => Ok((enrol(policy, &code).await?, Some("enrolled"))),
+        (Err(e), None) => Err(format!("{e}; set {CODE_ENV} to an enrolment code")),
+    }
 }
 
 async fn serve(path: &str) -> Result<(), String> {
@@ -76,16 +107,17 @@ async fn serve(path: &str) -> Result<(), String> {
         }
     };
     let mut audit = Audit::new(std::io::stdout(), &policy.environment);
-    if !policy.server.identity_file.exists() {
-        let done = enrol(&policy).await;
-        let (event, why) = match &done {
-            Ok(()) => ("enrolled", json!({})),
-            Err(e) => ("enrolment_failed", json!({ "reason": e })),
-        };
-        audit.write(event, why).map_err(lost)?;
-        done?;
+    let (mut api, how) = match connect(&policy).await {
+        Ok(done) => done,
+        Err(e) => {
+            let why = json!({ "reason": e });
+            audit.write("enrolment_failed", why).map_err(lost)?;
+            return Err(e);
+        }
+    };
+    if let Some(event) = how {
+        audit.write(event, json!({})).map_err(lost)?;
     }
-    let mut api = Api::new(&policy.server, true)?;
     let mut renew_at = Instant::now();
     let claim = OutpostClaim {
         environment: policy.environment.clone(),
@@ -144,7 +176,9 @@ async fn serve(path: &str) -> Result<(), String> {
 
 #[tokio::main]
 async fn main() {
+    // Kubernetes mixes both outputs: each line stays JSON, and only the journal has a `hash`.
     tracing_subscriber::fmt()
+        .json()
         .with_writer(std::io::stderr)
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),

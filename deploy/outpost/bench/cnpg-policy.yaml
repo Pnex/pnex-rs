@@ -1,0 +1,33 @@
+apiVersion: pnex.io/outpost/v1
+environment: bench-cnpg
+server:
+  url: https://outpost-bench-edge:4443
+  ca_file: /etc/pnex-outpost/server-ca.pem
+  identity_file: /var/lib/pnex-outpost/identity.pem
+limits: { actions_per_hour: 100, rows_per_day: 1000 }
+targets:
+  replica:
+    kind: postgres
+    host: demo-ro # the replicas
+    database: app
+    username_file: /run/secrets/demo-app/username
+    password_file: /run/secrets/demo-app/password
+    ca_file: /run/secrets/demo-ca/ca.crt
+  superuser:
+    kind: postgres
+    host: demo-ro
+    database: app
+    username_file: /run/secrets/demo-superuser/username
+    password_file: /run/secrets/demo-superuser/password
+    ca_file: /run/secrets/demo-ca/ca.crt
+  primary:
+    kind: postgres
+    host: demo-rw
+    database: app
+    username_file: /run/secrets/demo-app/username
+    password_file: /run/secrets/demo-app/password
+    ca_file: /run/secrets/demo-ca/ca.crt
+actions:
+  - { use: sql.select, name: parts, version: 1, target: replica, sql: SELECT id FROM parts ORDER BY id, timeout_secs: 5, max_rows: 10, approval: none }
+  - { use: sql.select, name: parts-superuser, version: 1, target: superuser, sql: SELECT id FROM parts, timeout_secs: 5, max_rows: 10, approval: none }
+  - { use: sql.select, name: parts-primary, version: 1, target: primary, sql: SELECT id FROM parts, timeout_secs: 5, max_rows: 10, approval: none }

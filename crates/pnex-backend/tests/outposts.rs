@@ -184,6 +184,12 @@ async fn an_identity_opens_one_environment_until_it_is_cut() {
         let bad_csr = json!({ "environment": "client-prod", "code": code, "csr_pem": "x" });
         let (s, err) = e.machine("", "enrol", bad_csr).await;
         assert_eq!((s, err["error"].as_str()), (400, Some("outpost-csr-invalid")));
+        // A failure while signing spends nothing: here the certificate cannot be recorded.
+        e.sql("ALTER TABLE outpost_certificates ADD CONSTRAINT broken CHECK (false) NOT VALID")
+            .await;
+        assert_eq!(e.enrol("client-prod", &code).await.0, 500);
+        e.sql("ALTER TABLE outpost_certificates DROP CONSTRAINT broken")
+            .await;
         let (s, signed) = e.enrol("client-prod", &code).await;
         assert_eq!(s, 200, "{signed}");
         assert_eq!(e.enrol("client-prod", &code).await.0, 400);

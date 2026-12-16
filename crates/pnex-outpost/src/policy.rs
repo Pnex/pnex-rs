@@ -70,7 +70,11 @@ pub struct Target {
     #[serde(default = "postgres_port")]
     pub port: u16,
     pub database: String,
-    pub username: String,
+    /// The account, by its name or in a file: a Secret its operator already made holds both.
+    #[serde(default)]
+    pub username: Option<String>,
+    #[serde(default)]
+    pub username_file: Option<PathBuf>,
     pub password_file: PathBuf,
     #[serde(default)]
     pub tls: Tls,
@@ -167,6 +171,13 @@ impl Policy {
         }
         if doc.actions.is_empty() {
             bad.push("actions: none allowed".into());
+        }
+        for (name, t) in &doc.targets {
+            if t.username.is_some() == t.username_file.is_some() {
+                bad.push(format!(
+                    "targets.{name}: username or username_file, one of them"
+                ));
+            }
         }
         let mut seen = BTreeSet::new();
         let mut actions = Vec::new();
@@ -277,6 +288,9 @@ mod tests {
         assert!(refused("{{site_id}}", "{{other}}").contains("unknown_param:other"));
         assert!(refused("SELECT", "DELETE").contains("select_only"));
         assert!(refused("max_rows: 20", "max_rows: 100000").contains("max_rows"));
+        let both = "username: pnex_reader\n    username_file: /run/secrets/db/username";
+        assert!(refused("username: pnex_reader", both).contains("one of them"));
+        assert!(refused("    username: pnex_reader\n", "").contains("one of them"));
         assert!(refused("sensitive: []", "sensitive: [email]").contains("sensitive"));
     }
 }

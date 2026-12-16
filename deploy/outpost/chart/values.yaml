@@ -1,0 +1,40 @@
+# PNeX Outpost — default values. One release per environment, in the namespace of the
+# source it reads. It opens no port, has no right on the Kubernetes API, and reaches only
+# the destinations of `egress`.
+
+# -- The whole policy file (see ../policy.example.yaml), reviewed in your own git. Paths:
+# `server.ca_file` /etc/pnex-outpost/server-ca.pem, `server.identity_file`
+# /var/lib/pnex-outpost/identity.pem, secrets under /run/secrets/<name of the Secret>/.
+policy: ""
+# -- Authority that signed the certificate of the PNeX server, PEM.
+serverCa: ""
+# -- Secret with the enrolment code, key `code`. Read at the first start only: delete it
+# afterwards.
+enrolmentSecret: pnex-outpost-code
+# -- Secrets mounted read-only for the policy: accounts, authorities of the sources. `keys`
+# picks what the outpost sees; without it, the whole Secret. A Secret an operator made
+# works as it is, for example with CloudNativePG:
+#   - { name: main-db-app, keys: [username, password] }
+#   - { name: main-db-ca, keys: [ca.crt] }
+secrets: []
+
+# -- Where it may go, and nowhere else, DNS aside. Entries of a NetworkPolicy `egress`
+# list: the PNeX server and each target. Empty = DNS only.
+egress: []
+
+identity:
+  # -- The only volume: its key and its certificate, a few kilobytes.
+  size: 8Mi
+  storageClassName: ""
+
+image:
+  repository: docker.io/shanisma/pnex-outpost-rs
+  # -- Defaults to .Chart.AppVersion; `digest` wins over `tag`.
+  tag: ""
+  digest: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+resources:
+  requests: { cpu: 10m, memory: 16Mi }
+  limits: { cpu: 200m, memory: 64Mi }

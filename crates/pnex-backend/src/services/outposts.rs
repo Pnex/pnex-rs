@@ -198,8 +198,10 @@ pub async fn revoke(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<()
     Ok(())
 }
 
-async fn certify(
+/// Signs, then records in `txn`: a failure leaves what the caller did there undone.
+async fn certify<C: ConnectionTrait>(
     db: &DatabaseConnection,
+    txn: &C,
     ring: &Keyring,
     org_id: i64,
     id: Uuid,
@@ -211,7 +213,7 @@ async fn certify(
             .await
             .map_err(OutpostError::Pki)?;
     let expires = DateTime::from_timestamp(not_after.unix_timestamp(), 0).unwrap_or_default();
-    db.execute_raw(stmt(
+    txn.execute_raw(stmt(
         "INSERT INTO outpost_certificates (fingerprint_sha256, outpost_id, not_after) \
          VALUES ($1, $2, $3)",
         vec![fingerprint.into(), id.into(), expires.into()],
@@ -247,8 +249,8 @@ pub async fn enrol(
         vec![id.into()],
     ))
     .await?;
+    let certificate = certify(db, &txn, ring, org_id, id, csr).await?;
     txn.commit().await?;
-    let certificate = certify(db, ring, org_id, id, csr).await?;
     tracing::info!(org_id, outpost = %id, "outpost enrolled");
     Ok(certificate)
 }
@@ -262,7 +264,7 @@ pub async fn renew(
     csr_pem: &str,
 ) -> Result<OutpostCertificate, OutpostError> {
     let csr = device_pki::read_csr(csr_pem).ok_or(OutpostError::CsrInvalid)?;
-    certify(db, ring, who.org_id, who.id, csr).await
+    certify(db, db, ring, who.org_id, who.id, csr).await
 }
 
 /// The outpost behind a client certificate, seen now. `None`: unknown, revoked, expired, or

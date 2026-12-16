@@ -1,0 +1,111 @@
+{{- $image := .Values.image }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}
+data:
+  policy.yaml: |
+    {{- required "policy is required" .Values.policy | nindent 4 }}
+  server-ca.pem: |
+    {{- required "serverCa is required" .Values.serverCa | nindent 4 }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-identity
+spec:
+  accessModes: ["ReadWriteOnce"]
+  {{- with .Values.identity.storageClassName }}
+  storageClassName: {{ . }}
+  {{- end }}
+  resources:
+    requests: { storage: {{ .Values.identity.size }} }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  podSelector:
+    matchLabels: { app: {{ .Release.Name }} }
+  policyTypes: ["Ingress", "Egress"]
+  ingress: []
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    {{- with .Values.egress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels: { app: {{ .Release.Name }} }
+spec:
+  # One at a time: its identity, its limits and its journal are those of one process.
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: {{ .Release.Name }} }
+  template:
+    metadata:
+      labels: { app: {{ .Release.Name }} }
+      annotations:
+        # The policy is read at start: a change restarts the pod.
+        checksum/policy: {{ printf "%s%s" .Values.policy .Values.serverCa | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      # An action lasts a minute at most, and always ends.
+      terminationGracePeriodSeconds: 90
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: outpost
+          image: {{ if $image.digest }}{{ $image.repository }}@{{ $image.digest }}{{ else }}{{ $image.repository }}:{{ $image.tag | default .Chart.AppVersion }}{{ end }}
+          imagePullPolicy: {{ $image.pullPolicy }}
+          args: ["/etc/pnex-outpost/policy.yaml"]
+          env:
+            - name: PNEX_OUTPOST_CODE
+              valueFrom:
+                secretKeyRef: { name: {{ .Values.enrolmentSecret }}, key: code, optional: true }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - { name: config, mountPath: /etc/pnex-outpost, readOnly: true }
+            - { name: identity, mountPath: /var/lib/pnex-outpost }
+            {{- range .Values.secrets }}
+            - { name: secret-{{ .name }}, mountPath: /run/secrets/{{ .name }}, readOnly: true }
+            {{- end }}
+      volumes:
+        - name: config
+          configMap: { name: {{ .Release.Name }} }
+        - name: identity
+          persistentVolumeClaim: { claimName: {{ .Release.Name }}-identity }
+        {{- range .Values.secrets }}
+        - name: secret-{{ .name }}
+          secret:
+            secretName: {{ .name }}
+            defaultMode: 0440
+            {{- with .keys }}
+            items:
+              {{- range . }}
+              - { key: {{ . }}, path: {{ . }} }
+              {{- end }}
+            {{- end }}
+        {{- end }}
