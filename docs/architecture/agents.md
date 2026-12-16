@@ -459,7 +459,7 @@ Chaque écriture reste une proposition `tool_call`, même en autonome, pour un j
 - **Séparation (D837)** : le validateur n'est ni le demandeur, ni un agent de la chaîne du run demandeur. Sinon, la demande va à une personne.
 - **Jamais délégable (D838)** : un outil dont la permission relève de `iam`, `secrets`, `governance`, `devices`, `controls` ou `ota`, ou dont le verbe est `delete` ou `purge`, prend seulement `human` (`not_delegable`).
 - **Disjoncteur (D839)** : plus de 30 décisions dans l'heure, ou 20 acceptations d'affilée depuis le réarmement. Le validateur est alors déclenché (`agents.validator_tripped_at`). Ses demandes vont à une personne jusqu'au réarmement (`POST /agents/{id}/validator/rearm`).
-- **Lecture non fiable (D840)** : un run qui a lu un contenu extérieur (`UNTRUSTED_TOOLS`) ne fait plus d'écriture `autonomous`. Elle passe à une personne.
+- **Lecture non fiable (D840)** : un run qui a lu un contenu extérieur (`UNTRUSTED_TOOLS`) ne fait plus d'écriture `autonomous`. Elle passe à une personne. D1327 (`it-operations.md`, rien n'est codé) prévoit une exception pour une opération de connecteur nommée et contrôlée.
 
 Une personne peut toujours décider avant le validateur. Une demande en attente n'expire jamais : le contrôle de version protège d'une écriture périmée.
 

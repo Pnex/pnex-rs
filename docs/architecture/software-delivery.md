@@ -146,7 +146,7 @@ Chaque environnement garde ses deux états. Une dérive est un lien daté, avec 
 
 ## 4. Exigences
 
-1. PNeX ne doit jamais écrire vers une source, sauf D388 (branche et demande de fusion des agents codeurs).
+1. PNeX ne doit jamais écrire vers une source, sauf D388 (branche et demande de fusion des agents codeurs) et les opérations ouvertes par l'org selon D1327 (`it-operations.md`).
 2. Un tag, une version, une branche ou un nom de service doit être un alias daté, jamais une identité.
 3. Un tag déplacé doit ouvrir une nouvelle période, sans fermer l'historique de l'ancienne.
 4. Services, propriétaires et dépendances doivent être déduits des sources, jamais saisis dans un catalogue.
@@ -168,7 +168,7 @@ Toutes proposées le 2026-11-08, aucune tranchée.
 
 ### D850 — Ingérer, jamais remplacer ni réécrire (proposée)
 
-PNeX lit les sources par leurs API, webhooks et formats standard. Toute écriture vers elles reste une action gouvernée D563 (OP9).
+PNeX lit les sources par leurs API, webhooks et formats standard. Toute écriture vers elles reste une action gouvernée D563 (OP9). Son mode peut être autonome, dans le cadre de D1327 (`it-operations.md`, choix de Shan, 2026-12-16).
 
 ### D851 — Des identités canoniques, tout le reste est un alias daté (proposée)
 

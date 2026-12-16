@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Statut** | **Proposé, rien n'est codé.** D1001–D1030, D1325 et D1326 sont proposées, sauf D1019, choisie par Shan. Q-IT1 à Q-IT5 et Q-IT7 sont tranchées, les autres questions attendent Shan. |
-| **Numérotation** | D1001–D1030 réservées, toutes utilisées, plus D1325 et D1326, lots IT0–IT8 et TK0–TK4, questions Q-IT1–Q-IT17. |
+| **Statut** | **Proposé, rien n'est codé.** D1001–D1030 et D1325–D1327 sont proposées, sauf D1019, choisie par Shan. Q-IT1 à Q-IT5 et Q-IT7 sont tranchées, les autres questions attendent Shan. |
+| **Numérotation** | D1001–D1030 réservées, toutes utilisées, plus D1325 à D1327, lots IT0–IT8 et TK0–TK5, questions Q-IT1–Q-IT17. |
 | **Renvois** | `software-delivery.md` (D850–D866 : code → artefact → déploiement → CVE), `ontology.md` (D179 liens datés, D184 provenance, D190 packs), `pipelines.md` (OP1, OP2 connecteurs D791–D797), `cases.md` §3.6 (chaînes causales D904–D911), `analysis.md` (OP5), `agents.md` (D780–D786, porte D833–D840), `operational-platform.md` (D998), benchmark `docs/journal/bench/agents-ops-correlation.md` et ses fiches (Coroot, Keep, HolmesGPT, Cartography, NetBox) |
 
 ## Résumé
@@ -121,7 +121,7 @@ Une faille seule n'est pas un risque. Une règle d'exposition est une requête n
 
 ### Run d'enquête
 
-Un flow réagit à la création d'un incident (`ontology_trigger`). Il lance un seul run par incident avec le nœud `agent_run`. L'org choisit l'agent, son environnement (donc son harnais), ses compétences et ses secrets, comme pour tout agent (`agents.md` §3.2). Le run lit la topologie, les signaux et les sources. Il rédige une explication et propose des actions. Toute écriture passe la porte de validation (D833). Aucune écriture vers une source externe n'est autonome (D850, D838).
+Un flow réagit à la création d'un incident (`ontology_trigger`). Il lance un seul run par incident avec le nœud `agent_run`. L'org choisit l'agent, son environnement (donc son harnais), ses compétences et ses secrets, comme pour tout agent (`agents.md` §3.2). Le run lit la topologie, les signaux et les sources. Il rédige une explication et propose des actions. Toute écriture passe la porte de validation (D833). Une écriture vers une source externe suit le mode réglé par l'org (D1327), `human` par défaut.
 
 ### De la demande à la réponse
 
@@ -137,7 +137,7 @@ sequenceDiagram
   F->>A: demande et résultats
   A->>S: autres requêtes nommées
   A->>V: diagnostic, preuves, brouillon de réponse
-  V->>J: texte accepté, envoyé tel quel
+  V->>J: texte accepté, ou autonome selon D1327
 ```
 
 Le flow joue d'abord les lectures que tout diagnostic demande. L'agent complète ensuite selon ce qu'il trouve. La demande est un texte de tiers : l'agent la lit comme une donnée, jamais comme une consigne.
@@ -239,8 +239,8 @@ Donner `kubectl` et un kubeconfig à un bac casserait donc une règle de sécuri
 17. L'identité de lecture ne doit lire aucun Secret Kubernetes et ne doit pas pouvoir exécuter une commande dans un pod.
 18. Toute lecture doit passer par une requête nommée. Une requête SQL doit viser un réplica, avec une durée, un nombre de lignes et une taille bornés.
 19. Chaque action doit être inscrite avant son départ : demandeur, dossier, cible, requête, version. Sans ligne au journal, l'action ne part pas.
-20. Le texte envoyé en réponse à une demande doit être celui que la personne a accepté, au caractère près.
-21. Un connecteur doit pouvoir exiger un accord pour ses écritures. Le serveur doit alors refuser toute écriture sans proposition acceptée, flow compris.
+20. Le texte envoyé en réponse à une demande doit être celui que la personne a accepté, au caractère près. En mode autonome, il doit être celui que les contrôles ont lu.
+21. Un connecteur doit pouvoir exiger un accord pour ses écritures. Le serveur doit alors refuser toute écriture sans proposition acceptée, flow compris. Aucun agent ne doit pouvoir changer ce réglage ni son propre mode.
 22. Un secret de source ne doit jamais entrer dans le contexte du LLM ni dans un bac.
 23. L'outpost doit tenir dans un seul pod sans droit root, aux ressources plafonnées. Il ne doit demander ni ingress, ni volume, ni opérateur, ni CRD, ni droit sur tout le cluster.
 24. L'outpost doit jouer une requête SQL à la fois, avec un nombre de connexions plafonné par le rôle de la base.
@@ -376,7 +376,7 @@ Un connecteur porte le certificat public de l'autorité privée de sa source. PN
 | Niveau | Exemples | Qui décide |
 |---|---|---|
 | Lecture bornée | Santé, logs, requête nommée, présence d'un fichier | Personne, l'action est journalisée |
-| Sortie d'information | Réponse à un ticket, fichier joint, export | Le demandeur relit et accepte |
+| Sortie d'information | Réponse à un ticket, fichier joint, export | Le mode réglé par l'org (D1327), une personne par défaut |
 | Écriture | Donnée, configuration, redémarrage | Une personne habilitée, après un essai à blanc |
 
 L'essai à blanc et l'exécution restent dans l'outil du client. PNeX prépare la demande et garde la décision.
@@ -595,9 +595,78 @@ Règles :
 7. Si la demande rouvre ou reçoit un message, le même dossier continue.
 8. Plusieurs demandes sur le même sujet peuvent rejoindre un dossier, sur proposition. Chacune reçoit sa réponse par sa propre voie.
 9. Un incident (D1026) relie plusieurs dossiers.
-10. L'auteur d'un mail n'est pas prouvé. Une demande par mail ne donne aucun droit à son auteur, et la réponse part seulement après un accord.
+10. L'auteur d'un mail n'est pas prouvé. Une demande par mail ne donne aucun droit à son auteur, et la réponse part après un accord, sauf cadre autonome (D1327).
 
 À ajouter aux dossiers : l'ouverture depuis une demande, les pièces « requête » et « appel LLM », la durée de garde par client.
+
+### D1327 — Une autonomie réglable et cadrée (choix de Shan, 2026-12-16)
+
+L'org peut laisser un agent écrire seul vers une source externe, comme répondre à un ticket. Cette décision étend la porte existante (D563, D833) aux opérations des connecteurs. Elle ne crée pas de second système.
+
+| Mode | Effet |
+|---|---|
+| `human` | Une personne accepte. Valeur par défaut |
+| `validator` | Un autre agent accepte ou refuse |
+| `chain` | Un autre agent, puis une personne |
+| `shadow` | L'agent décide, rien ne part. PNeX compare avec la réponse de la personne |
+| `autonomous` | L'écriture part seule si tous les contrôles passent |
+
+Le mode se règle par opération, agent, origine et environnement. Le connecteur fixe le maximum d'autonomie. Un réglage plus précis peut seulement choisir un mode permis par ce maximum.
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  A[Écriture demandée] --> M{Mode}
+  M -->|human, validator, chain| V[À valider]
+  M -->|shadow| S[Comparaison, sans envoi]
+  M -->|autonomous| C{Contrôles du serveur}
+  C -->|tous bons| E[Envoi et audit]
+  C -->|un échec| V
+```
+
+```yaml
+operation: ticket.comment
+mode: autonomous
+origins: [ticket]
+limits:
+  per_hour: 10
+  per_case: 2
+require:
+  every_claim_cited: true
+  no_failed_read: true
+  same_client: true
+  attachments: false
+undo_delay: 5m
+```
+
+Contrôles faits par le serveur, hors du LLM :
+1. L'opération est dans la liste ouverte. Tout le reste passe à une personne.
+2. La réponse part seulement vers la demande d'origine. Le LLM ne choisit jamais le destinataire.
+3. Les lectures du dossier portent toutes sur le client de la demande. Le serveur déduit ce client de l'origine, jamais du texte.
+4. Chaque affirmation cite une pièce, et aucune lecture utile n'a échoué (D1326).
+5. Le texte ne contient ni secret, ni valeur marquée sensible.
+6. Les plafonds par heure et par dossier tiennent.
+
+Un contrôle qui échoue envoie la demande à une personne. Il ne bloque pas l'enquête.
+
+**Lecture non fiable.** D840 retire l'autonomie à un run qui a lu un texte extérieur. Une demande est toujours un texte extérieur, donc D840 interdirait toute réponse autonome. D1327 ouvre une exception pour une opération nommée, si les contrôles 1 à 6 passent. D840 reste entière pour les autres écritures.
+
+**Arrêt :**
+- le délai `undo_delay` laisse une personne annuler avant l'envoi
+- un geste coupe toute l'autonomie de l'org
+- le disjoncteur (D839) ramène à `human` après un dépassement ou une réponse corrigée par une personne
+- seule une personne habilitée réarme.
+
+**Ouverture :** un administrateur ouvre l'autonomie, avec sa MFA. L'opération passe d'abord par `shadow`. PNeX affiche le nombre de réponses comparées et la part jugée bonne, et l'administrateur décide.
+
+Un mail garde le mode `human`, sauf si l'expéditeur est connu et si son domaine est vérifié (DMARC).
+
+Restent hors de l'autonomie : les outils de D838, les suppressions, et toute écriture par l'outpost (D1028).
+
+**Danger :** une demande piégée peut tromper l'agent malgré ces contrôles. Les contrôles bornent le dommage à une réponse fausse, adressée au demandeur. Une citation prouve que la pièce existe, pas que la phrase est juste.
 
 ## Interfaces
 
@@ -693,6 +762,7 @@ Lots de la demande à la réponse. Ils ne dépendent pas d'IT0 à IT7. Chaque lo
 | TK2 | Outpost (D1018), politique locale (D1027), audit (D1325), enrôlement (D1029), chart et paquet VM (D1030), lecture des sauvegardes (D1024) | Un faux serveur PNeX demande une action hors politique : refus. Une archive de fichiers contrôlés, sans clé visible |
 | TK3 | Identités de lecture (D1020), Kubernetes, requêtes nommées (D1019), stockage objet, profils (D1025) | Hors production d'abord : une requête absente de la politique est refusée, un `DELETE` glissé dans la politique est refusé par la base, les deux journaux concordent |
 | TK4 | Demandes d'écriture préparées, puis exécutées par l'outil du client (D1022) | Une demande passe l'essai à blanc, l'accord, l'exécution et le contrôle |
+| TK5 | Autonomie réglable (D1327) : `shadow`, contrôles, plafonds, arrêt | Une demande piégée qui vise un autre client part à une personne. Un plafond dépassé ramène à `human` |
 
 Questions pour Shan :
 
@@ -708,7 +778,7 @@ Questions pour Shan :
 - **Q-IT10** (tranchée par Shan le 2026-12-16, réponse générale) : c'est un choix d'installation. Un outpost porte un environnement. Une org en installe autant qu'elle veut.
 - **Q-IT11** (tranchée par Shan le 2026-12-16) : pas de PostgREST. L'outpost couvre toutes les liaisons privées et les vérifications particulières.
 - **Q-IT12** (tranchée par Shan le 2026-12-16) : l'org fournit son LLM, PNeX n'en impose aucun. Le réglage de Q-IT7 dit si ce LLM reçoit du contenu.
-- **Q-IT13** : `software-delivery.md` interdit toute écriture vers une source, sauf les branches d'agent (exigence 1). D850 admet les actions gouvernées. La réponse à un ticket demande la seconde lecture.
+- **Q-IT13** (tranchée par Shan le 2026-12-16) : la réserve est levée. Un agent peut écrire seul vers une source externe, si l'org l'ouvre et dans le cadre de D1327.
 - **Q-IT14** (tranchée par Shan le 2026-12-16) : le réglage vit sur le connecteur. Un connecteur qui exige un accord refuse toute écriture sans proposition acceptée, et le serveur l'impose. Les flows existants ne changent pas.
 - **Q-IT15** (tranchée par Shan le 2026-12-16) : PNeX se déploie où l'org le veut. Le développement et les essais tournent en local, sur `kind` avec PostgreSQL. L'avertissement sur l'outil GitOps reste un conseil d'installation.
 - **Q-IT16** (tranchée par Shan le 2026-12-16) : la MFA du fournisseur d'identité d'abord (mode `mfa`). La clé matérielle attend la première écriture.
