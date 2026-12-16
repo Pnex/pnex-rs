@@ -88,6 +88,16 @@ pub const RULES: &[Rule] = &[
         code: pnex_core::err_codes::RATE_LIMITED,
         message: "Too many requests, retry later.",
     },
+    // Outpost enrolment (code guessing).
+    Rule {
+        name: "outpost-enrol",
+        path: "/api/v1/outpost/enrol",
+        exact: true,
+        limit: 10,
+        window: MINUTE,
+        code: pnex_core::err_codes::RATE_LIMITED,
+        message: "Too many requests, retry later.",
+    },
     // Device-token authenticated sockets: provisioning (Announce),
     // telemetry ingest, camera uplink (device token guessing).
     Rule {

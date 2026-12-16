@@ -154,6 +154,12 @@ server {
         proxy_send_timeout 1h;
     }
 
+    # Outposts: their client certificate is their only identity.
+    location ^~ /api/v1/outpost/ {
+        proxy_pass http://$pnex_backend;
+        client_max_body_size 2m;
+    }
+
     location ^~ /api/v1/ota/firmware/ {
         proxy_pass http://$pnex_backend;
         proxy_read_timeout 300s;

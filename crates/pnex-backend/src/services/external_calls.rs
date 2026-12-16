@@ -44,6 +44,15 @@ impl Leaving<'_> {
     /// Writes the line. No line, no call: the caller gives up on an error.
     pub async fn open(&self, db: &DatabaseConnection) -> Result<Entry, DbErr> {
         let id = Uuid::new_v4();
+        self.open_as(db, id).await?;
+        Ok(Entry {
+            id,
+            started: Instant::now(),
+        })
+    }
+
+    /// Writes the line under a number another journal shares (D1325); [`settle`] ends it.
+    pub async fn open_as<C: ConnectionTrait>(&self, db: &C, id: Uuid) -> Result<(), DbErr> {
         let short = |s: &str| s.chars().take(255).collect::<String>();
         db.execute_raw(stmt(
             "INSERT INTO external_calls (id, org_id, source, system, request, version, writes, method, \
@@ -62,11 +71,24 @@ impl Leaving<'_> {
             ],
         ))
         .await?;
-        Ok(Entry {
-            id,
-            started: Instant::now(),
-        })
+        Ok(())
     }
+}
+
+/// Completes the line of a call another program made.
+pub async fn settle<C: ConnectionTrait>(
+    db: &C,
+    id: Uuid,
+    error: Option<&str>,
+    rows: Option<i64>,
+    duration_ms: Option<i64>,
+) -> Result<(), DbErr> {
+    db.execute_raw(stmt(
+        "UPDATE external_calls SET rows = $2, error = $3, duration_ms = $4 WHERE id = $1",
+        vec![id.into(), rows.into(), error.into(), duration_ms.into()],
+    ))
+    .await?;
+    Ok(())
 }
 
 /// How a call ended.

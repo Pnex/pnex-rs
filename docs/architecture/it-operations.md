@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | **Proposé. Seul le premier morceau de l'outpost est écrit, sans être compilé ni testé (§ Interfaces).** D1001–D1030 et D1325–D1327 sont proposées, sauf D1019, choisie par Shan. Q-IT1 à Q-IT5 et Q-IT7 sont tranchées, les autres questions attendent Shan. |
+| **Statut** | **Proposé. La lecture PostgreSQL par l'outpost est codée et testée en local, des deux côtés (§ Interfaces).** D1001–D1030 et D1325–D1327 sont proposées, sauf D1019, choisie par Shan. Q-IT1 à Q-IT5 et Q-IT7 sont tranchées, les autres questions attendent Shan. |
 | **Numérotation** | D1001–D1030 réservées, toutes utilisées, plus D1325 à D1327, lots IT0–IT8 et TK0–TK5, questions Q-IT1–Q-IT17. |
 | **Renvois** | `software-delivery.md` (D850–D866 : code → artefact → déploiement → CVE), `ontology.md` (D179 liens datés, D184 provenance, D190 packs), `pipelines.md` (OP1, OP2 connecteurs D791–D797), `cases.md` §3.6 (chaînes causales D904–D911), `analysis.md` (OP5), `agents.md` (D780–D786, porte D833–D840), `operational-platform.md` (D998), benchmark `docs/journal/bench/agents-ops-correlation.md` et ses fiches (Coroot, Keep, HolmesGPT, Cartography, NetBox) |
 
@@ -242,7 +242,7 @@ Donner `kubectl` et un kubeconfig à un bac casserait donc une règle de sécuri
 20. Le texte envoyé en réponse à une demande doit être celui que la personne a accepté, au caractère près. En mode autonome, il doit être celui que les contrôles ont lu.
 21. Un connecteur doit pouvoir exiger un accord pour ses écritures. Le serveur doit alors refuser toute écriture sans proposition acceptée, flow compris. Aucun agent ne doit pouvoir changer ce réglage ni son propre mode.
 22. Un secret de source ne doit jamais entrer dans le contexte du LLM ni dans un bac.
-23. L'outpost doit tenir dans un seul pod sans droit root, aux ressources plafonnées. Il ne doit demander ni ingress, ni volume, ni opérateur, ni CRD, ni droit sur tout le cluster.
+23. L'outpost doit tenir dans un seul pod sans droit root, aux ressources plafonnées. Il ne doit demander ni ingress, ni opérateur, ni CRD, ni droit sur tout le cluster. Son seul volume est un petit dossier pour son identité (choix de Shan, 2026-12-16).
 24. L'outpost doit jouer une requête SQL à la fois, avec un nombre de connexions plafonné par le rôle de la base.
 25. Un outpost doit s'arrêter sans effet sur l'application du client. Le retrait de son manifeste et de ses identités de lecture doit suffire à le supprimer.
 26. Un opérateur doit pouvoir couper toutes les lectures d'un environnement par un seul geste, depuis le cluster et sans PNeX.
@@ -496,7 +496,7 @@ La première version de l'outpost ne contient aucune écriture. Le mode `signed`
 
 ### D1029 — Une identité étroite par outpost (proposée)
 
-L'outpost reprend l'enrôlement de l'agent edge (`edge.md` §3.5) : code à usage unique, empreinte de la CA, certificat client. Il crée sa clé privée sur place, et elle n'en sort jamais. Le certificat client est court et se renouvelle seul. L'outpost vérifie le serveur avec l'autorité inscrite dans sa politique. L'identité n'ouvre ni l'API, ni le MCP, ni un autre environnement. PNeX la révoque en un geste.
+L'outpost reprend l'enrôlement de l'agent edge (`edge.md` §3.5) : code à usage unique, empreinte de la CA, certificat client. Il crée sa clé privée sur place, et elle n'en sort jamais. Le certificat client dure 30 jours et se renouvelle chaque jour. L'ancien cesse de marcher dès que le nouveau est vu. L'outpost garde sa clé et son certificat dans un petit dossier à lui (choix de Shan, 2026-12-16). L'outpost vérifie le serveur avec l'autorité inscrite dans sa politique. L'identité n'ouvre ni l'API, ni le MCP, ni un autre environnement. PNeX la révoque en un geste.
 
 ### D1030 — Un binaire, un fichier, trois emballages (proposée)
 
@@ -543,7 +543,7 @@ Deux journaux portent le même numéro d'action. PNeX tient le sien (`external_c
 - Un paramètre marqué `sensitive` dans la politique est masqué. Les données lues et les secrets n'entrent jamais au journal.
 - Chaque ligne porte un rang et l'empreinte de la ligne précédente. Une ligne retirée ou changée se voit.
 - PNeX compare les deux journaux. Une action présente d'un seul côté lève une alerte.
-- La durée de garde se règle par environnement.
+- PNeX efface les lignes lues après une durée réglée par environnement : 24 heures par défaut, 30 jours au plus (choix de Shan, 2026-12-16). Le journal des demandes reste 90 jours.
 
 **Attention :** l'outpost connaît la personne par ce que PNeX lui dit. Si PNeX est compromis, ce nom peut être faux. Seule une action en mode `mfa` ou `signed` (D1028) le prouve.
 
@@ -696,9 +696,9 @@ Politique locale de l'outpost (D1027), forme proposée :
 apiVersion: pnex.io/outpost/v1
 environment: client-a-prod
 server:
-  url: https://pnex.example.com
+  url: https://pnex.example.com:4443
   ca_file: /etc/pnex-outpost/server-ca.pem
-  identity_file: /run/secrets/pnex-outpost/identity.pem
+  identity_file: /var/lib/pnex-outpost/identity.pem
 limits: { actions_per_hour: 200, rows_per_day: 50000 }
 targets:
   main-db:
@@ -737,7 +737,29 @@ actions:
 
 Les paramètres ont la forme des requêtes nommées (`pnex_core::named_query`, D1162). Une requête sur un primaire est refusée, sauf `allow_primary: true` sur la cible.
 
-État du code (`crates/pnex-outpost`, écrit mais ni compilé ni testé) : `sql.select`, politique, contrôles, journal chaîné et boucle sortante existent. Les modes `mfa` et `signed` font refuser la politique. Les routes du serveur, l'enrôlement, les autres genres et les emballages restent à faire.
+Au premier départ, l'outpost lit le code d'enrôlement dans `PNEX_OUTPOST_CODE`. Le code sert une fois et dure une heure. L'adresse du serveur est le port des appareils (4443), le seul qui demande un certificat client.
+
+| Route | Appelant | Droit |
+|---|---|---|
+| `GET /api/v1/outposts` | Personne | `outposts:read` |
+| `POST /api/v1/outposts`, `PATCH /api/v1/outposts/{id}`, `POST /api/v1/outposts/{id}/enrolment-code` | Personne | `outposts:manage` |
+| `DELETE /api/v1/outposts/{id}` | Personne | `outposts:delete` |
+| `GET` et `POST /api/v1/outposts/{id}/actions`, `GET /api/v1/outpost-actions/{id}` | Personne | `outposts:run` |
+| `POST /api/v1/outpost/enrol` | Outpost | Code d'enrôlement |
+| `POST /api/v1/outpost/renew`, `POST /api/v1/outpost/actions/claim`, `POST /api/v1/outpost/actions/finish` | Outpost | Certificat client |
+
+```mermaid
+stateDiagram-v2
+  [*] --> queued : une personne demande, le journal s'ouvre
+  queued --> claimed : l'outpost prend la lecture, une seule fois
+  queued --> expired : personne ne l'a prise en 5 minutes
+  claimed --> succeeded
+  claimed --> refused : hors politique
+  claimed --> failed
+  claimed --> lost : aucun résultat ne revient
+```
+
+État du code : `sql.select`, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` est refusée par l'outpost, car aucune proposition ne s'y attache encore. Il manque l'écran, l'outil de l'agent (D1017), la comparaison des deux journaux, les autres genres et les emballages.
 
 | Genre d'action | Kubernetes | Docker | VM |
 |---|---|---|---|

@@ -7,6 +7,7 @@ use serde_json::Value;
 
 /// Asks for the next action of one environment.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct OutpostClaim {
     pub environment: String,
     /// SHA-256 of the policy file in force.
@@ -16,14 +17,17 @@ pub struct OutpostClaim {
 
 /// One named read to play.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct OutpostAction {
     /// A UUID, the same in both journals.
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
     pub id: String,
     pub environment: String,
     pub name: String,
     pub version: u32,
     #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(value_type = std::collections::BTreeMap<String, Value>))]
     pub params: serde_json::Map<String, Value>,
     /// Who asked, as the server says: `user:<id>`, `agent:<id>@<run>`, `flow:<id>`.
     pub requested_by: String,
@@ -36,10 +40,12 @@ pub struct OutpostAction {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub proposal_id: Option<String>,
     /// RFC 3339.
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub expires_at: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(rename_all = "lowercase")]
 pub enum OutpostOutcome {
     Succeeded,
@@ -50,7 +56,9 @@ pub enum OutpostOutcome {
 
 /// How an action ended.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct OutpostResult {
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
     pub id: String,
     pub outcome: OutpostOutcome,
     /// Machine code of a refusal or a failure, never the text of the source.
@@ -62,4 +70,154 @@ pub struct OutpostResult {
     #[serde(default)]
     pub truncated: bool,
     pub duration_ms: u64,
+}
+
+pub const NAME_MAX: usize = 64;
+pub const ENROL_CODE_PREFIX: &str = "pnoutpost_";
+pub const KEEP_ROWS_HOURS_DEFAULT: i32 = 24;
+pub const KEEP_ROWS_HOURS_MAX: i32 = 720;
+
+fn keep_rows_hours_default() -> i32 {
+    KEEP_ROWS_HOURS_DEFAULT
+}
+
+/// Declares the outpost of one environment.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutpostCreate {
+    /// The `environment` of its policy.
+    pub environment: String,
+    /// How long the server keeps the rows it reads, 1 to 720 hours.
+    #[serde(default = "keep_rows_hours_default")]
+    pub keep_rows_hours: i32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutpostUpdate {
+    /// 1 to 720 hours; a shorter time also applies to the rows already there.
+    pub keep_rows_hours: i32,
+}
+
+/// The code is shown once and works once.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutpostCode {
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub outpost_id: String,
+    pub code: String,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub expires_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutpostView {
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub id: String,
+    pub environment: String,
+    pub keep_rows_hours: i32,
+    /// Seen within the last two minutes.
+    pub online: bool,
+    /// SHA-256 of the policy it announced last.
+    pub policy_digest: Option<String>,
+    pub outpost_version: Option<String>,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub last_seen_at: Option<String>,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub created_at: String,
+}
+
+/// First contact of an outpost: its key stays with it, only the request travels.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutpostEnrol {
+    pub environment: String,
+    pub code: String,
+    /// Certificate signing request, PEM.
+    pub csr_pem: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutpostRenew {
+    /// Certificate signing request, PEM.
+    pub csr_pem: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutpostCertificate {
+    pub cert_pem: String,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub expires_at: String,
+}
+
+/// Asks an outpost to play one read of its policy, for a case.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(deny_unknown_fields)]
+pub struct OutpostActionCreate {
+    pub name: String,
+    pub version: u32,
+    /// Values of the parameters: text, number or boolean.
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(value_type = std::collections::BTreeMap<String, Value>))]
+    pub params: serde_json::Map<String, Value>,
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub case_id: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum OutpostActionState {
+    Queued,
+    /// Given to the outpost, never given twice.
+    Claimed,
+    Succeeded,
+    Refused,
+    Failed,
+    /// No outpost took it in time.
+    Expired,
+    /// Taken, and no result came back: the journal of the outpost tells.
+    Lost,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutpostActionView {
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub id: String,
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub outpost_id: String,
+    pub environment: String,
+    pub name: String,
+    pub version: i32,
+    #[cfg_attr(feature = "openapi", schema(value_type = std::collections::BTreeMap<String, Value>))]
+    pub params: serde_json::Map<String, Value>,
+    pub requested_by: String,
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub case_id: String,
+    pub state: OutpostActionState,
+    /// Machine code of a refusal or a failure.
+    pub code: Option<String>,
+    /// Number of rows read, kept once the rows are gone.
+    pub row_count: Option<i32>,
+    pub truncated: bool,
+    /// The rows, only when one action is read; `null` before the end and once erased.
+    pub rows: Option<Vec<Value>>,
+    pub duration_ms: Option<i64>,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub created_at: String,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub finished_at: Option<String>,
+}
+
+/// Form of an environment and of the name of a read, the same on both sides.
+pub fn name_is_valid(s: &str) -> bool {
+    s.len() <= NAME_MAX
+        && s.starts_with(|c: char| c.is_ascii_lowercase())
+        && s.chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
 }

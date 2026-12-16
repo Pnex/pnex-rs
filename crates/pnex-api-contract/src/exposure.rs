@@ -411,6 +411,7 @@ pub const EXPOSED: &[&str] = &[
     "runner_jobs_get",
     "runner_jobs_list",
     "runners_list",
+    "outposts_list",
     "agent_runs_get",
     "agent_runs_list",
     "agent_runs_logs",
@@ -545,6 +546,9 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "agents_delete",
             "instructions_delete",
             "runners_delete",
+            // A shorter time erases the rows past it.
+            "outposts_update",
+            "outposts_delete",
             "ai_conversations_delete",
             "web_search_providers_delete",
             "mailboxes_delete",
@@ -661,6 +665,8 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
         "credential: sends or issues a secret, key or password (R4, R16)",
         &[
             "runners_join_tokens_create",
+            "outposts_create",
+            "outposts_enrolment_code_create",
             "iam_access_keys_create",
             "ai_providers_create",
             "ai_providers_update",
@@ -766,6 +772,11 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
         &[
             // The call leaves for an outside service (pipelines.md D1166).
             "named_requests_test",
+            // Rows of a private source: an agent reads them by its own tool, once the org
+            // lets its LLM see them (it-operations.md D1017, Q-IT7).
+            "outposts_actions_create",
+            "outposts_actions_list",
+            "outpost_actions_get",
             // The text goes to the LLM provider of the org (ai-instructions.md D1178).
             "instructions_test",
             "pipelines_items_retry",
@@ -886,6 +897,10 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
         "auth: login flows, device and agent channels, public links, probes",
         &[
             "runner_register",
+            "outpost_enrol",
+            "outpost_renew",
+            "outpost_actions_claim",
+            "outpost_actions_finish",
             "runner_jobs_claim",
             "agent_gateway_messages",
             "agent_gateway_chat_completions",

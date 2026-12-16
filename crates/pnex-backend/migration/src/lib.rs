@@ -221,6 +221,7 @@ mod m20261216_000226_iceberg_tables;
 mod m20261216_000227_step_heartbeat;
 mod m20261216_000228_api_services;
 mod m20261216_000229_extract_step;
+mod m20261216_000230_outposts;
 
 pub struct Migrator;
 
@@ -438,6 +439,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261216_000227_step_heartbeat::Migration),
             Box::new(m20261216_000228_api_services::Migration),
             Box::new(m20261216_000229_extract_step::Migration),
+            Box::new(m20261216_000230_outposts::Migration),
         ]
     }
 }

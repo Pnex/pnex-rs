@@ -10500,6 +10500,7 @@ dependencies = [
  "futures-util",
  "hex",
  "pnex-core",
+ "rcgen",
  "reqwest 0.12.28",
  "serde",
  "serde-saphyr",

@@ -227,6 +227,23 @@ pub(crate) fn arrived_over_tls(
 /// Close code of a device link refused for its client certificate.
 pub(crate) const CLOSE_CLIENT_CERT: u16 = 4014;
 
+/// PEM of the client certificate the edge saw on the TLS link, trusted only from the
+/// edge itself.
+pub(crate) fn presented_cert(
+    headers: &axum::http::HeaderMap,
+    settings: &crate::services::settings::IngestSettings,
+) -> Option<String> {
+    if !from_trusted_edge(headers, settings) {
+        return None;
+    }
+    let escaped = headers
+        .get("x-client-cert")
+        .and_then(|v| v.to_str().ok())
+        .filter(|v| !v.is_empty())?;
+    let pem = percent_encoding::percent_decode_str(escaped).decode_utf8_lossy();
+    Some(pem.into_owned())
+}
+
 /// D153 (L4): the client certificate the edge saw on the TLS link
 /// (`X-Client-Cert`, URL-encoded PEM — nginx `$ssl_client_escaped_cert`)
 /// must be a live certificate of device `device_pk`. `Ok(true)` when the
@@ -240,17 +257,9 @@ pub async fn client_cert_matches(
     if !settings.require_client_cert {
         return Ok(true);
     }
-    if !from_trusted_edge(headers, settings) {
-        return Ok(false);
-    }
-    let Some(escaped) = headers
-        .get("x-client-cert")
-        .and_then(|v| v.to_str().ok())
-        .filter(|v| !v.is_empty())
-    else {
+    let Some(pem) = presented_cert(headers, settings) else {
         return Ok(false);
     };
-    let pem = percent_encoding::percent_decode_str(escaped).decode_utf8_lossy();
     match crate::services::device_pki::verify_client_cert(db, &pem).await? {
         Ok((_, pk)) if pk == device_pk => Ok(true),
         Ok((_, pk)) => {

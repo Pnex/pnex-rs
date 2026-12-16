@@ -75,6 +75,7 @@ pub mod ontology_feed;
 pub mod ontology_outbox;
 pub mod orgs;
 pub mod ota;
+pub mod outposts;
 pub mod pagination;
 pub mod pins;
 pub mod pipelines;

@@ -3,9 +3,11 @@
 apiVersion: pnex.io/outpost/v1
 environment: example-prod
 server:
-  url: https://pnex.example.com
+  # The device port of the edge: the one that asks for a client certificate.
+  url: https://pnex.example.com:4443
   ca_file: /etc/pnex-outpost/server-ca.pem
-  identity_file: /run/secrets/pnex-outpost/identity.pem
+  # Written by the outpost at its first start, with PNEX_OUTPOST_CODE, then renewed.
+  identity_file: /var/lib/pnex-outpost/identity.pem
 limits:
   actions_per_hour: 200
   rows_per_day: 50000

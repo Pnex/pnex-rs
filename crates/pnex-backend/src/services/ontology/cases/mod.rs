@@ -133,6 +133,19 @@ async fn case_of<C: ConnectionTrait>(
     Ok(case)
 }
 
+/// Is this an open case of the org?
+pub(crate) async fn exists<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    case_id: Uuid,
+) -> std::result::Result<bool, sea_orm::DbErr> {
+    match case_of(db, org_id, case_id).await {
+        Ok(_) => Ok(true),
+        Err(OntologyError::Db(e)) => Err(e),
+        Err(_) => Ok(false),
+    }
+}
+
 pub(crate) async fn membership<C: ConnectionTrait>(
     db: &C,
     org_id: i64,

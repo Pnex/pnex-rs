@@ -1,0 +1,342 @@
+//! Outposts (it-operations.md D1018, D1029, D1325): enrolment, client certificates, and
+//! the path of a named read, through the real routes. `pnex-outpost` tests its own side.
+//!
+//! Needs PostgreSQL (TEST_DATABASE_URL) and the compose `valkey` service.
+
+mod common;
+
+use loco_rs::testing::request::{RequestConfig, RequestConfigBuilder};
+use pnex_backend::app::App;
+use pnex_backend::services::outposts;
+use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, Statement};
+use serde_json::{json, Value};
+use serial_test::serial;
+
+const EDGE: &str = "edge-secret-0123456789";
+
+struct Env {
+    server: axum_test::TestServer,
+    db: DatabaseConnection,
+    alice: (String, i64),
+    bob: (String, i64),
+}
+
+async fn with_app<F, Fut>(f: F)
+where
+    F: FnOnce(Env) -> Fut,
+    Fut: std::future::Future<Output = ()>,
+{
+    let base = common::spawn_mock_rauthy().await;
+    unsafe { std::env::set_var("RAUTHY_URL", &base) };
+    unsafe { std::env::set_var("PNEX_FLOW_ENABLED", "false") };
+    unsafe { std::env::set_var("PNEX_RATE_LIMIT", "off") };
+    unsafe { std::env::set_var("PNEX_EDGE_SECRET", EDGE) };
+    let config: RequestConfig = RequestConfigBuilder::new().build();
+    let token = |id: &str, name: &str| {
+        common::valid_token(
+            &base,
+            &format!("00000000-0000-0000-0000-00000000000{id}"),
+            name,
+            &format!("{name}@example.com"),
+        )
+    };
+    let (alice, bob) = (token("a", "alice"), token("b", "bob"));
+    loco_rs::testing::request::request_with_config::<App, _, _>(
+        config,
+        move |server, ctx| async move {
+            common::seed_catalogue(&ctx.db).await;
+            let alice = (alice.clone(), org_of(&server, &alice).await);
+            let bob = (bob.clone(), org_of(&server, &bob).await);
+            f(Env {
+                server,
+                db: ctx.db.clone(),
+                alice,
+                bob,
+            })
+            .await;
+        },
+    )
+    .await;
+}
+
+async fn org_of(server: &axum_test::TestServer, token: &str) -> i64 {
+    server
+        .get("/api/v1/user-info")
+        .add_header("Authorization", format!("Bearer {token}"))
+        .await
+        .json::<Value>()["orgs"][0]["id"]
+        .as_i64()
+        .unwrap()
+}
+
+impl Env {
+    async fn user(
+        &self,
+        who: &(String, i64),
+        method: &str,
+        path: &str,
+        body: Value,
+    ) -> (u16, Value) {
+        let path = format!("/api/v1{path}");
+        let req = match method {
+            "GET" => self.server.get(&path),
+            "DELETE" => self.server.delete(&path),
+            "PATCH" => self.server.patch(&path).json(&body),
+            _ => self.server.post(&path).json(&body),
+        };
+        let res = req
+            .add_header("Authorization", format!("Bearer {}", who.0))
+            .add_header("X-Org-Id", who.1.to_string())
+            .await;
+        let text = res.text();
+        (
+            res.status_code().as_u16(),
+            serde_json::from_str(&text).unwrap_or(Value::Null),
+        )
+    }
+
+    /// A call as the edge passes it, with the certificate of the link.
+    async fn machine(&self, cert: &str, path: &str, body: Value) -> (u16, Value) {
+        let escaped =
+            percent_encoding::utf8_percent_encode(cert, percent_encoding::NON_ALPHANUMERIC);
+        let res = self
+            .server
+            .post(&format!("/api/v1/outpost/{path}"))
+            .add_header("X-Pnex-Edge", EDGE)
+            .add_header("X-Client-Cert", escaped.to_string())
+            .json(&body)
+            .await;
+        let text = res.text();
+        (
+            res.status_code().as_u16(),
+            serde_json::from_str(&text).unwrap_or(Value::Null),
+        )
+    }
+
+    async fn enrol(&self, environment: &str, code: &str) -> (u16, Value) {
+        let body = json!({ "environment": environment, "code": code, "csr_pem": csr() });
+        self.machine("", "enrol", body).await
+    }
+
+    async fn claim(&self, cert: &str, environment: &str) -> (u16, Value) {
+        let body = json!({
+            "environment": environment, "policy_digest": "d".repeat(64), "outpost_version": "0.1",
+        });
+        self.machine(cert, "actions/claim", body).await
+    }
+
+    async fn sql(&self, sql: &str) {
+        self.db.execute_unprepared(sql).await.unwrap();
+    }
+
+    async fn text(&self, sql: &str) -> Option<String> {
+        self.db
+            .query_one_raw(Statement::from_string(DatabaseBackend::Postgres, sql))
+            .await
+            .unwrap()
+            .unwrap()
+            .try_get("", "v")
+            .unwrap()
+    }
+
+    async fn case_of(&self, org: i64) -> String {
+        self.text(&format!(
+            "INSERT INTO objects (org_id, type_key, title, native_id) \
+             VALUES ({org}, 'case', 'A demand', gen_random_uuid()::text) RETURNING id::text AS v"
+        ))
+        .await
+        .unwrap()
+    }
+}
+
+/// A request that asks for more than it may have: the server must not listen.
+fn csr() -> String {
+    let key = rcgen::KeyPair::generate().unwrap();
+    let mut params = rcgen::CertificateParams::new(vec!["admin.example.com".into()]).unwrap();
+    params.is_ca = rcgen::IsCa::Ca(rcgen::BasicConstraints::Unconstrained);
+    params.serialize_request(&key).unwrap().pem().unwrap()
+}
+
+fn cert(v: &Value) -> String {
+    v["cert_pem"].as_str().unwrap().to_string()
+}
+
+#[tokio::test]
+#[serial]
+async fn an_identity_opens_one_environment_until_it_is_cut() {
+    with_app(|e| async move {
+        let new = json!({ "environment": "client-prod" });
+        let (s, made) = e.user(&e.alice, "POST", "/outposts", new.clone()).await;
+        assert_eq!(s, 200, "{made}");
+        let (id, code) = (
+            made["outpost_id"].as_str().unwrap().to_string(),
+            made["code"].as_str().unwrap().to_string(),
+        );
+        let (s, err) = e.user(&e.alice, "POST", "/outposts", new).await;
+        assert_eq!((s, err["error"].as_str()), (409, Some("outpost-environment-taken")));
+        for bad in ["", "Client", "a b", "../x"] {
+            let body = json!({ "environment": bad });
+            assert_eq!(e.user(&e.alice, "POST", "/outposts", body).await.0, 400, "{bad}");
+        }
+
+        // The code: for its environment, once.
+        assert_eq!(e.enrol("other", &code).await.0, 400);
+        let bad_csr = json!({ "environment": "client-prod", "code": code, "csr_pem": "x" });
+        let (s, err) = e.machine("", "enrol", bad_csr).await;
+        assert_eq!((s, err["error"].as_str()), (400, Some("outpost-csr-invalid")));
+        let (s, signed) = e.enrol("client-prod", &code).await;
+        assert_eq!(s, 200, "{signed}");
+        assert_eq!(e.enrol("client-prod", &code).await.0, 400);
+        let first = cert(&signed);
+
+        // Nothing but this certificate, through the edge, for this environment.
+        assert_eq!(e.claim(&first, "client-prod").await.0, 204);
+        assert_eq!(e.claim("", "client-prod").await.0, 401);
+        assert_eq!(e.claim(&first, "other").await.0, 409);
+        let escaped =
+            percent_encoding::utf8_percent_encode(&first, percent_encoding::NON_ALPHANUMERIC);
+        let direct = e
+            .server
+            .post("/api/v1/outpost/actions/claim")
+            .add_header("X-Client-Cert", escaped.to_string())
+            .json(&json!({ "environment": "client-prod", "policy_digest": "", "outpost_version": "" }))
+            .await;
+        assert_eq!(direct.status_code().as_u16(), 401, "no edge secret");
+
+        // A renewal cuts the old certificate once the new one is seen, not before.
+        let (s, renewed) = e.machine(&first, "renew", json!({ "csr_pem": csr() })).await;
+        assert_eq!(s, 200, "{renewed}");
+        assert_eq!(e.claim(&first, "client-prod").await.0, 204);
+        let second = cert(&renewed);
+        assert_eq!(e.claim(&second, "client-prod").await.0, 204);
+        assert_eq!(e.claim(&first, "client-prod").await.0, 401);
+
+        // The certificate of an outpost is no device certificate.
+        let device = pnex_backend::services::device_pki::verify_client_cert(&e.db, &second)
+            .await
+            .unwrap();
+        assert!(device.is_err());
+
+        // Another org neither sees it nor cuts it.
+        let path = format!("/outposts/{id}");
+        assert_eq!(e.user(&e.bob, "GET", "/outposts", json!({})).await.1["count"], 0);
+        assert_eq!(e.user(&e.bob, "DELETE", &path, json!({})).await.0, 404);
+        let code_path = format!("{path}/enrolment-code");
+        assert_eq!(e.user(&e.bob, "POST", &code_path, json!({})).await.0, 404);
+
+        // A new installation cuts the one before; a revocation cuts all.
+        let (_, again) = e.user(&e.alice, "POST", &code_path, json!({})).await;
+        let (_, signed) = e.enrol("client-prod", again["code"].as_str().unwrap()).await;
+        let third = cert(&signed);
+        assert_eq!(e.claim(&second, "client-prod").await.0, 401);
+        assert_eq!(e.claim(&third, "client-prod").await.0, 204);
+        assert_eq!(e.user(&e.alice, "DELETE", &path, json!({})).await.0, 204);
+        assert_eq!(e.claim(&third, "client-prod").await.0, 401);
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
+async fn a_read_is_journaled_played_once_and_forgotten() {
+    with_app(|e| async move {
+        let enrol = |who: (String, i64), env: &'static str| {
+            let e = &e;
+            async move {
+                let body = json!({ "environment": env });
+                let (_, made) = e.user(&who, "POST", "/outposts", body).await;
+                let (_, signed) = e.enrol(env, made["code"].as_str().unwrap()).await;
+                (made["outpost_id"].as_str().unwrap().to_string(), cert(&signed))
+            }
+        };
+        let (id, mine) = enrol(e.alice.clone(), "client-prod").await;
+        let (_, theirs) = enrol(e.bob.clone(), "client-prod").await;
+        let case = e.case_of(e.alice.1).await;
+        let foreign = e.case_of(e.bob.1).await;
+        let path = format!("/outposts/{id}/actions");
+        let read = |case: &str, params: Value| {
+            json!({ "name": "licence-by-site", "version": 1, "params": params, "case_id": case })
+        };
+
+        // The case must be one of the org; a value is a scalar; no SQL has a place.
+        for bad in [
+            read(&foreign, json!({})),
+            read("x", json!({})),
+            read(&case, json!({ "site_id": [1] })),
+            read(&case, json!({ "site_id": "a\u{0}b" })),
+        ] {
+            assert_eq!(e.user(&e.alice, "POST", &path, bad.clone()).await.0, 400, "{bad}");
+        }
+        let mut sql = read(&case, json!({}));
+        sql["sql"] = "DELETE FROM x".into();
+        assert!(e.user(&e.alice, "POST", &path, sql).await.0 >= 400);
+        assert_eq!(e.user(&e.bob, "POST", &path, read(&foreign, json!({}))).await.0, 404);
+
+        // Asked: the line is in the journal before anything leaves.
+        let (s, asked) = e.user(&e.alice, "POST", &path, read(&case, json!({ "site_id": 14 }))).await;
+        assert_eq!((s, asked["state"].as_str()), (200, Some("queued")), "{asked}");
+        let action = asked["id"].as_str().unwrap().to_string();
+        let journal = format!("SELECT system || '/' || request || '/' || COALESCE(error, '-') || '/' || \
+             COALESCE(rows::text, '-') AS v FROM external_calls WHERE id = '{action}'");
+        assert_eq!(e.text(&journal).await.unwrap(), "client-prod/licence-by-site/-/-");
+
+        // Taken by its outpost only, once.
+        assert_eq!(e.claim(&theirs, "client-prod").await.0, 204);
+        let (s, taken) = e.claim(&mine, "client-prod").await;
+        assert_eq!(s, 200);
+        let taken: pnex_core::outposts::OutpostAction = serde_json::from_value(taken).unwrap();
+        assert_eq!((taken.id.as_str(), taken.case_id.as_str()), (action.as_str(), case.as_str()));
+        assert!(taken.requested_by.starts_with("user:"));
+        assert_eq!(e.claim(&mine, "client-prod").await.0, 204);
+
+        // The result: from its outpost, well formed, kept once.
+        let result = |rows: Value| json!({
+            "id": action, "outcome": "succeeded", "rows": rows, "truncated": false, "duration_ms": 7,
+        });
+        let good = result(json!([{ "label": "a" }, { "label": "b" }]));
+        assert_eq!(e.machine(&theirs, "actions/finish", good.clone()).await.0, 404);
+        for bad in [json!([1]), json!([{ "a": "\u{0}" }]), json!(vec![json!({}); 501])] {
+            assert_eq!(e.machine(&mine, "actions/finish", result(bad)).await.0, 400);
+        }
+        assert_eq!(e.machine(&mine, "actions/finish", good).await.0, 204);
+        assert_eq!(e.machine(&mine, "actions/finish", result(json!([]))).await.0, 204);
+        let one = format!("/outpost-actions/{action}");
+        let (_, seen) = e.user(&e.alice, "GET", &one, json!({})).await;
+        assert_eq!(seen["rows"], json!([{ "label": "a" }, { "label": "b" }]));
+        assert_eq!(e.user(&e.bob, "GET", &one, json!({})).await.0, 404);
+        assert_eq!(e.text(&journal).await.unwrap(), "client-prod/licence-by-site/-/2");
+        let (_, all) = e.user(&e.alice, "GET", &path, json!({})).await;
+        assert_eq!((&all["count"], &all["results"][0]["rows"]), (&json!(1), &Value::Null));
+
+        // Past its time, the rows are gone for a reader before the sweep, then for good.
+        let hours = json!({ "keep_rows_hours": 1 });
+        let outpost = format!("/outposts/{id}");
+        assert_eq!(e.user(&e.alice, "PATCH", &outpost, json!({ "keep_rows_hours": 0 })).await.0, 400);
+        assert_eq!(e.user(&e.alice, "PATCH", &outpost, hours).await.0, 200);
+        outposts::sweep(&e.db).await.unwrap();
+        assert!(e.user(&e.alice, "GET", &one, json!({})).await.1["rows"].is_array());
+        e.sql("UPDATE outpost_actions SET finished_at = now() - interval '2 hours'").await;
+        assert!(e.user(&e.alice, "GET", &one, json!({})).await.1["rows"].is_null());
+        outposts::sweep(&e.db).await.unwrap();
+        let kept = format!("SELECT rows::text AS v FROM outpost_actions WHERE id = '{action}'");
+        assert_eq!(e.text(&kept).await, None);
+        assert_eq!(e.user(&e.alice, "GET", &one, json!({})).await.1["row_count"], 2);
+
+        // Nobody took it: expired. Taken and never answered: lost. Both show in the journal.
+        for (take, state) in [(false, "expired"), (true, "lost")] {
+            let (_, asked) = e.user(&e.alice, "POST", &path, read(&case, json!({}))).await;
+            if take {
+                assert_eq!(e.claim(&mine, "client-prod").await.0, 200);
+            }
+            e.sql("UPDATE outpost_actions SET expires_at = now() - interval '6 minutes'").await;
+            assert_eq!(e.claim(&mine, "client-prod").await.0, 204);
+            outposts::sweep(&e.db).await.unwrap();
+            let id = asked["id"].as_str().unwrap();
+            let one = format!("/outpost-actions/{id}");
+            assert_eq!(e.user(&e.alice, "GET", &one, json!({})).await.1["state"], state);
+            let line = format!("SELECT error AS v FROM external_calls WHERE id = '{id}'");
+            assert_eq!(e.text(&line).await.as_deref(), Some(state));
+        }
+    })
+    .await;
+}

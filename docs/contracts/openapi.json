@@ -21809,6 +21809,433 @@
         ],
         "type": "string"
       },
+      "OutpostAction": {
+        "additionalProperties": false,
+        "description": "One named read to play.",
+        "properties": {
+          "case_id": {
+            "description": "The case this read belongs to (D1326).",
+            "type": "string"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "expires_at": {
+            "description": "RFC 3339.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "A UUID, the same in both journals.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "on_behalf_of": {
+            "description": "The person an agent or a flow acts for.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "params": {
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "proposal_id": {
+            "description": "The accepted proposal, when the policy wants one.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "requested_by": {
+            "description": "Who asked, as the server says: `user:<id>`, `agent:<id>@<run>`, `flow:<id>`.",
+            "type": "string"
+          },
+          "version": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "environment",
+          "name",
+          "version",
+          "requested_by",
+          "case_id",
+          "expires_at"
+        ],
+        "type": "object"
+      },
+      "OutpostActionCreate": {
+        "additionalProperties": false,
+        "description": "Asks an outpost to play one read of its policy, for a case.",
+        "properties": {
+          "case_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {},
+            "description": "Values of the parameters: text, number or boolean.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "version": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "case_id"
+        ],
+        "type": "object"
+      },
+      "OutpostActionState": {
+        "enum": [
+          "queued",
+          "claimed",
+          "succeeded",
+          "refused",
+          "failed",
+          "expired",
+          "lost"
+        ],
+        "type": "string"
+      },
+      "OutpostActionView": {
+        "properties": {
+          "case_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "code": {
+            "description": "Machine code of a refusal or a failure.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "duration_ms": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "environment": {
+            "type": "string"
+          },
+          "finished_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "outpost_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "requested_by": {
+            "type": "string"
+          },
+          "row_count": {
+            "description": "Number of rows read, kept once the rows are gone.",
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "rows": {
+            "description": "The rows, only when one action is read; `null` before the end and once erased.",
+            "items": {},
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/OutpostActionState"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "version": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "outpost_id",
+          "environment",
+          "name",
+          "version",
+          "params",
+          "requested_by",
+          "case_id",
+          "state",
+          "truncated",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "OutpostCertificate": {
+        "properties": {
+          "cert_pem": {
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cert_pem",
+          "expires_at"
+        ],
+        "type": "object"
+      },
+      "OutpostClaim": {
+        "description": "Asks for the next action of one environment.",
+        "properties": {
+          "environment": {
+            "type": "string"
+          },
+          "outpost_version": {
+            "type": "string"
+          },
+          "policy_digest": {
+            "description": "SHA-256 of the policy file in force.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "environment",
+          "policy_digest",
+          "outpost_version"
+        ],
+        "type": "object"
+      },
+      "OutpostCode": {
+        "description": "The code is shown once and works once.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "outpost_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outpost_id",
+          "code",
+          "expires_at"
+        ],
+        "type": "object"
+      },
+      "OutpostCreate": {
+        "description": "Declares the outpost of one environment.",
+        "properties": {
+          "environment": {
+            "description": "The `environment` of its policy.",
+            "type": "string"
+          },
+          "keep_rows_hours": {
+            "description": "How long the server keeps the rows it reads, 1 to 720 hours.",
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "environment"
+        ],
+        "type": "object"
+      },
+      "OutpostEnrol": {
+        "description": "First contact of an outpost: its key stays with it, only the request travels.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "csr_pem": {
+            "description": "Certificate signing request, PEM.",
+            "type": "string"
+          },
+          "environment": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "environment",
+          "code",
+          "csr_pem"
+        ],
+        "type": "object"
+      },
+      "OutpostOutcome": {
+        "enum": [
+          "succeeded",
+          "refused",
+          "failed"
+        ],
+        "type": "string"
+      },
+      "OutpostRenew": {
+        "properties": {
+          "csr_pem": {
+            "description": "Certificate signing request, PEM.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "csr_pem"
+        ],
+        "type": "object"
+      },
+      "OutpostResult": {
+        "description": "How an action ended.",
+        "properties": {
+          "code": {
+            "description": "Machine code of a refusal or a failure, never the text of the source.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "duration_ms": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/OutpostOutcome"
+          },
+          "rows": {
+            "items": {},
+            "type": "array"
+          },
+          "truncated": {
+            "description": "Rows are left at the source.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "outcome",
+          "duration_ms"
+        ],
+        "type": "object"
+      },
+      "OutpostUpdate": {
+        "properties": {
+          "keep_rows_hours": {
+            "description": "1 to 720 hours; a shorter time also applies to the rows already there.",
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "keep_rows_hours"
+        ],
+        "type": "object"
+      },
+      "OutpostView": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "keep_rows_hours": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "last_seen_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "online": {
+            "description": "Seen within the last two minutes.",
+            "type": "boolean"
+          },
+          "outpost_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "policy_digest": {
+            "description": "SHA-256 of the policy it announced last.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "environment",
+          "keep_rows_hours",
+          "online",
+          "created_at"
+        ],
+        "type": "object"
+      },
       "PackConcurrency": {
         "description": "What runs of a pack pipeline may use at once (D1086).",
         "properties": {
@@ -26330,6 +26757,78 @@
             "description": "Items of this page.",
             "items": {
               "$ref": "#/components/schemas/OutboxMail"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
+      "Paginated_OutpostActionView": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/OutpostActionView"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
+      "Paginated_OutpostView": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/OutpostView"
             },
             "type": "array"
           }
@@ -98850,6 +99349,920 @@
           "ota"
         ],
         "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/outpost-actions/{id}": {
+      "get": {
+        "description": "State of one read, with its rows until the time its environment sets is over. Needs `outposts:run`.",
+        "operationId": "outpost_actions_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Read id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutpostActionView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing permission (`access-denied`) · `access-denied` (`args.permission` = `outposts:run`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Not in this org (`outpost-not-found`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a read and its rows",
+        "tags": [
+          "outposts"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/outpost/actions/claim": {
+      "post": {
+        "description": "Called by the outpost with its client certificate: takes the oldest read waiting for its environment, once, or answers 204.",
+        "operationId": "outpost_actions_claim",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutpostClaim"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutpostAction"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "204": {
+            "description": "Nothing waits"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Unknown, revoked or expired certificate (`outpost-unauthorized`)"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "The policy names another environment (`outpost-environment-mismatch`)"
+          }
+        },
+        "security": [
+          {}
+        ],
+        "summary": "Take the next read",
+        "tags": [
+          "outposts"
+        ]
+      }
+    },
+    "/api/v1/outpost/actions/finish": {
+      "post": {
+        "description": "Called by the outpost that took the read. Repeating the call changes nothing.",
+        "operationId": "outpost_actions_finish",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutpostResult"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Kept"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `code` or `rows`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Unknown, revoked or expired certificate (`outpost-unauthorized`)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Not taken by this outpost (`outpost-not-found`)"
+          }
+        },
+        "security": [
+          {}
+        ],
+        "summary": "Give back how a read ended",
+        "tags": [
+          "outposts"
+        ]
+      }
+    },
+    "/api/v1/outpost/enrol": {
+      "post": {
+        "description": "Called by `pnex-outpost`, no user session: consumes the code and signs a 30-day client certificate for the key the outpost made. Cuts an installation before it. Rate limited per client address.",
+        "operationId": "outpost_enrol",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutpostEnrol"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutpostCertificate"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid code (`outpost-code-invalid`) or signing request (`outpost-csr-invalid`)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Too many attempts"
+          }
+        },
+        "security": [
+          {}
+        ],
+        "summary": "Enrol an outpost with its code",
+        "tags": [
+          "outposts"
+        ]
+      }
+    },
+    "/api/v1/outpost/renew": {
+      "post": {
+        "description": "Called by the outpost with its client certificate: signs a new one for 30 days. The old one stops working once the new one is seen.",
+        "operationId": "outpost_renew",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutpostRenew"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutpostCertificate"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Signing request not readable (`outpost-csr-invalid`)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Unknown, revoked or expired certificate (`outpost-unauthorized`)"
+          }
+        },
+        "security": [
+          {}
+        ],
+        "summary": "Renew the certificate of an outpost",
+        "tags": [
+          "outposts"
+        ]
+      }
+    },
+    "/api/v1/outposts": {
+      "get": {
+        "description": "Outposts of the org, one per environment, with the policy each one announced and whether it was seen recently. Needs `outposts:read`.",
+        "operationId": "outposts_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_OutpostView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing permission (`access-denied`) · `access-denied` (`args.permission` = `outposts:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List outposts",
+        "tags": [
+          "outposts"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "post": {
+        "description": "Declares the outpost of one environment and returns its enrolment code, valid once and for one hour, shown once. Needs `outposts:manage`.",
+        "operationId": "outposts_create",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutpostCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutpostCode"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `environment` or `keep_rows_hours`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing permission (`access-denied`) · `access-denied` (`args.permission` = `outposts:manage`): the caller's role does not grant it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Environment already held (`outpost-environment-taken`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Declare an outpost",
+        "tags": [
+          "outposts"
+        ]
+      }
+    },
+    "/api/v1/outposts/{id}": {
+      "delete": {
+        "description": "Cuts the outpost at once: its certificate and its code stop working. The journal of its reads stays. Needs `outposts:delete`.",
+        "operationId": "outposts_delete",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Outpost id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Revoked"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing permission (`access-denied`) · `access-denied` (`args.permission` = `outposts:delete`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Not in this org (`outpost-not-found`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke an outpost",
+        "tags": [
+          "outposts"
+        ]
+      },
+      "patch": {
+        "description": "Sets how long the server keeps the rows read through this outpost. A shorter time also erases older rows. Needs `outposts:manage`.",
+        "operationId": "outposts_update",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Outpost id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutpostUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutpostView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `keep_rows_hours`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing permission (`access-denied`) · `access-denied` (`args.permission` = `outposts:manage`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Not in this org (`outpost-not-found`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set how long rows are kept",
+        "tags": [
+          "outposts"
+        ]
+      }
+    },
+    "/api/v1/outposts/{id}/actions": {
+      "get": {
+        "description": "Who asked what, when and for which case, newest first, without the rows. Needs `outposts:run`.",
+        "operationId": "outposts_actions_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Outpost id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_OutpostActionView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing permission (`access-denied`) · `access-denied` (`args.permission` = `outposts:run`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Malformed id (`outpost-not-found`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the reads of an outpost",
+        "tags": [
+          "outposts"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "post": {
+        "description": "Queues one read of the outpost's own policy, for a case. The policy holds the text of the request and decides; a read not taken within five minutes expires. Journaled with the caller. Needs `outposts:run`.",
+        "operationId": "outposts_actions_create",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Outpost id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutpostActionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutpostActionView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `name`, `version`, `params` or `case_id`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing permission (`access-denied`) · `access-denied` (`args.permission` = `outposts:run`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Not in this org (`outpost-not-found`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ask for a named read",
+        "tags": [
+          "outposts"
+        ]
+      }
+    },
+    "/api/v1/outposts/{id}/enrolment-code": {
+      "post": {
+        "description": "Returns a new code, valid once and for one hour, shown once; the code before stops working. Using it cuts the installation in place. Needs `outposts:manage`.",
+        "operationId": "outposts_enrolment_code_create",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Outpost id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutpostCode"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing permission (`access-denied`) · `access-denied` (`args.permission` = `outposts:manage`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Not in this org (`outpost-not-found`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new enrolment code",
+        "tags": [
+          "outposts"
+        ]
       }
     },
     "/api/v1/pipelines": {

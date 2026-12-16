@@ -5,6 +5,7 @@
 pub mod api;
 pub mod audit;
 pub mod engine;
+pub mod identity;
 pub mod policy;
 pub mod sql;
 

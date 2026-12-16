@@ -62,7 +62,7 @@ aws-lc-rs = "1"
 ed25519-dalek = "3"
 # Device PKI (D153): org CAs + device certificates (MIT OR Apache-2.0),
 # chain verification of presented certificates (ISC), PEM/DER types.
-rcgen = "0.14"
+rcgen = { version = "0.14", features = ["x509-parser"] }
 webpki = { package = "rustls-webpki", version = "0.103", features = ["ring"] }
 rustls-pki-types = "1"
 # Mailboxes (mail.md D453–D460): IMAP client (MIT OR Apache-2.0), MIME

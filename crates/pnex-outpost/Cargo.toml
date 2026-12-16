@@ -25,6 +25,8 @@ tokio = { version = "1.45", features = ["rt-multi-thread", "macros", "time", "si
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls-ring-webpki", "postgres", "uuid", "chrono"] }
+# The key of the outpost and its signing request (D1029), as the edge agent.
+rcgen = "0.14"
 sha2 = "0.11"
 hex = "0.4"
 tracing = "0.1"

@@ -3,13 +3,16 @@
 
 use std::time::Duration;
 
-use pnex_core::outposts::{OutpostAction, OutpostClaim, OutpostResult};
+use pnex_core::outposts::{
+    OutpostAction, OutpostCertificate, OutpostClaim, OutpostEnrol, OutpostRenew, OutpostResult,
+};
 use reqwest::{redirect, Certificate, Client, Identity, StatusCode};
+use serde::{de::DeserializeOwned, Serialize};
 
 use crate::policy::Server;
 
 const TIMEOUT: Duration = Duration::from_secs(30);
-const ACTION_BYTES_MAX: usize = 64 * 1024;
+const ANSWER_BYTES_MAX: usize = 64 * 1024;
 
 pub struct Api {
     http: Client,
@@ -21,7 +24,8 @@ fn failed(e: reqwest::Error) -> String {
 }
 
 impl Api {
-    pub fn new(server: &Server) -> Result<Self, String> {
+    /// Without an identity, only the enrolment works.
+    pub fn new(server: &Server, with_identity: bool) -> Result<Self, String> {
         let read = |p: &std::path::Path| {
             std::fs::read(p).map_err(|e| format!("cannot read {}: {e}", p.display()))
         };
@@ -29,8 +33,11 @@ impl Api {
             .https_only(true)
             .tls_built_in_root_certs(false)
             .redirect(redirect::Policy::none())
-            .timeout(TIMEOUT)
-            .identity(Identity::from_pem(&read(&server.identity_file)?).map_err(failed)?);
+            .timeout(TIMEOUT);
+        if with_identity {
+            let identity = read(&server.identity_file)?;
+            http = http.identity(Identity::from_pem(&identity).map_err(failed)?);
+        }
         for ca in Certificate::from_pem_bundle(&read(&server.ca_file)?).map_err(failed)? {
             http = http.add_root_certificate(ca);
         }
@@ -40,44 +47,52 @@ impl Api {
         })
     }
 
-    /// The next action, if one waits.
-    pub async fn claim(&self, claim: &OutpostClaim) -> Result<Option<OutpostAction>, String> {
+    /// Posts and reads a short answer; `None` for an empty one (204).
+    async fn ask<B: Serialize, T: DeserializeOwned>(
+        &self,
+        path: &str,
+        body: &B,
+    ) -> Result<Option<T>, String> {
         let mut res = self
             .http
-            .post(format!("{}/api/v1/outpost/actions/claim", self.base))
-            .json(claim)
+            .post(format!("{}/api/v1/outpost/{path}", self.base))
+            .json(body)
             .send()
             .await
             .map_err(failed)?;
         match res.status() {
             StatusCode::NO_CONTENT => return Ok(None),
             s if s.is_success() => {}
-            s => return Err(format!("claim: {s}")),
+            s => return Err(format!("{path}: {s}")),
         }
-        let mut body = Vec::new();
+        let mut answer = Vec::new();
         while let Some(chunk) = res.chunk().await.map_err(failed)? {
-            if body.len() + chunk.len() > ACTION_BYTES_MAX {
-                return Err("claim: answer too large".into());
+            if answer.len() + chunk.len() > ANSWER_BYTES_MAX {
+                return Err(format!("{path}: answer too large"));
             }
-            body.extend_from_slice(&chunk);
+            answer.extend_from_slice(&chunk);
         }
-        serde_json::from_slice(&body)
+        serde_json::from_slice(&answer)
             .map(Some)
-            .map_err(|_| "claim: answer not understood".into())
+            .map_err(|_| format!("{path}: answer not understood"))
+    }
+
+    pub async fn enrol(&self, body: &OutpostEnrol) -> Result<OutpostCertificate, String> {
+        self.ask("enrol", body).await?.ok_or("enrol: empty".into())
+    }
+
+    pub async fn renew(&self, body: &OutpostRenew) -> Result<OutpostCertificate, String> {
+        self.ask("renew", body).await?.ok_or("renew: empty".into())
+    }
+
+    /// The next action, if one waits.
+    pub async fn claim(&self, claim: &OutpostClaim) -> Result<Option<OutpostAction>, String> {
+        self.ask("actions/claim", claim).await
     }
 
     pub async fn finish(&self, result: &OutpostResult) -> Result<(), String> {
-        let res = self
-            .http
-            .post(format!("{}/api/v1/outpost/actions/finish", self.base))
-            .json(result)
-            .send()
+        self.ask::<_, serde_json::Value>("actions/finish", result)
             .await
-            .map_err(failed)?;
-        if res.status().is_success() {
-            Ok(())
-        } else {
-            Err(format!("finish: {}", res.status()))
-        }
+            .map(|_| ())
     }
 }

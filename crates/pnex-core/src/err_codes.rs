@@ -438,6 +438,18 @@ pub const RUNNER_UNAUTHORIZED: &str = "runner-unauthorized";
 pub const RUNNER_NOT_FOUND: &str = "runner-not-found";
 /// The runner does not hold the job any more.
 pub const RUNNER_JOB_NOT_HELD: &str = "runner-job-not-held";
+/// Outpost or read absent from this org.
+pub const OUTPOST_NOT_FOUND: &str = "outpost-not-found";
+/// An outpost already holds this environment.
+pub const OUTPOST_ENVIRONMENT_TAKEN: &str = "outpost-environment-taken";
+/// The certificate and the policy name two environments.
+pub const OUTPOST_ENVIRONMENT_MISMATCH: &str = "outpost-environment-mismatch";
+/// Invalid, used or expired enrolment code.
+pub const OUTPOST_CODE_INVALID: &str = "outpost-code-invalid";
+/// Certificate signing request not readable.
+pub const OUTPOST_CSR_INVALID: &str = "outpost-csr-invalid";
+/// Unknown, revoked or expired client certificate.
+pub const OUTPOST_UNAUTHORIZED: &str = "outpost-unauthorized";
 
 // ── Org controls (D125–D127, viz.md) ──────────────────────
 
@@ -1402,6 +1414,12 @@ pub const ALL: &[&str] = &[
     RUNNER_UNAUTHORIZED,
     RUNNER_NOT_FOUND,
     RUNNER_JOB_NOT_HELD,
+    OUTPOST_NOT_FOUND,
+    OUTPOST_ENVIRONMENT_TAKEN,
+    OUTPOST_ENVIRONMENT_MISMATCH,
+    OUTPOST_CODE_INVALID,
+    OUTPOST_CSR_INVALID,
+    OUTPOST_UNAUTHORIZED,
     FIELD_INVALID_BODY,
     REQUEST_INVALID,
     FLOW_INVALID,

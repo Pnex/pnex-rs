@@ -1,0 +1,593 @@
+//! Outposts (it-operations.md D1018, D1029, D1325). Org routes declare them and ask for
+//! reads; `/outpost/...` routes are called by the outpost itself, known by its client
+//! certificate only, and open nothing else.
+
+use axum::extract::{DefaultBodyLimit, Path, Query, State};
+use axum::http::{HeaderMap, StatusCode};
+use axum::routing::{get, patch, post};
+use axum::Json;
+use loco_rs::controller::format;
+use loco_rs::prelude::*;
+use pnex_core::err_codes;
+use pnex_core::outposts::{
+    name_is_valid, OutpostAction, OutpostActionCreate, OutpostActionState, OutpostActionView,
+    OutpostCertificate, OutpostClaim, OutpostCode, OutpostCreate, OutpostEnrol, OutpostOutcome,
+    OutpostRenew, OutpostResult, OutpostUpdate, OutpostView, KEEP_ROWS_HOURS_MAX, NAME_MAX,
+};
+use serde::Deserialize;
+use serde_json::Value;
+use uuid::Uuid;
+
+use crate::auth::OrgContext;
+use crate::controllers::pagination::PageParams;
+use crate::openapi::ErrorDetail;
+use crate::services::ontology::cases;
+use crate::services::outposts::{self, OutpostError, OutpostPrincipal};
+use crate::services::settings::IngestSettings;
+
+/// The outpost sends 1 MiB of rows at most; room for JSON around them.
+const FINISH_BODY_MAX: usize = 2 * 1024 * 1024;
+/// What the policy of an outpost can allow at most.
+const ROWS_MAX: usize = 500;
+const PARAMS_MAX: usize = pnex_core::named_query::PARAMS_MAX;
+const TEXT_MAX: usize = pnex_core::named_query::TEXT_MAX;
+const CSR_MAX: usize = 8 * 1024;
+
+pub fn routes() -> Routes {
+    Routes::new()
+        .prefix("/api/v1")
+        .add("/outposts", get(list).post(create))
+        .add("/outposts/{id}", patch(update).delete(remove))
+        .add("/outposts/{id}/enrolment-code", post(create_code))
+        .add("/outposts/{id}/actions", get(list_actions).post(ask))
+        .add("/outpost-actions/{id}", get(get_action))
+        .add("/outpost/enrol", post(enrol))
+        .add("/outpost/renew", post(renew))
+        .add("/outpost/actions/claim", post(claim))
+        .add(
+            "/outpost/actions/finish",
+            post(finish).layer(DefaultBodyLimit::max(FINISH_BODY_MAX)),
+        )
+}
+
+#[derive(Debug, Deserialize, utoipa::IntoParams)]
+#[into_params(parameter_in = Query)]
+struct ListQuery {
+    #[param(value_type = Option<i64>)]
+    limit: Option<String>,
+    #[param(value_type = Option<i64>)]
+    offset: Option<String>,
+}
+
+fn not_found() -> Error {
+    super::coded_error(
+        StatusCode::NOT_FOUND,
+        err_codes::OUTPOST_NOT_FOUND,
+        "Outpost or read not found",
+        None,
+    )
+}
+
+fn outpost_error(e: OutpostError) -> Error {
+    match e {
+        OutpostError::NotFound => not_found(),
+        OutpostError::EnvironmentTaken => super::coded_error(
+            StatusCode::CONFLICT,
+            err_codes::OUTPOST_ENVIRONMENT_TAKEN,
+            "An outpost already holds this environment",
+            None,
+        ),
+        OutpostError::CodeInvalid => super::coded_error(
+            StatusCode::BAD_REQUEST,
+            err_codes::OUTPOST_CODE_INVALID,
+            "Invalid, used or expired enrolment code, or another environment",
+            None,
+        ),
+        OutpostError::CsrInvalid => super::coded_error(
+            StatusCode::BAD_REQUEST,
+            err_codes::OUTPOST_CSR_INVALID,
+            "Certificate signing request not readable",
+            None,
+        ),
+        OutpostError::Pki(e) => {
+            tracing::error!("outpost certificate: {e}");
+            Error::InternalServerError
+        }
+        OutpostError::Db(e) => Error::DB(e),
+    }
+}
+
+fn parse_id(id: &str) -> Result<Uuid> {
+    Uuid::parse_str(id).map_err(|_| not_found())
+}
+
+fn code_is_valid(s: &str) -> bool {
+    !s.is_empty()
+        && s.len() <= NAME_MAX
+        && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+}
+
+fn hours_are_valid(hours: i32) -> bool {
+    (1..=KEEP_ROWS_HOURS_MAX).contains(&hours)
+}
+
+/// PostgreSQL stores no NUL in a `jsonb`.
+fn holds_nul(v: &Value) -> bool {
+    match v {
+        Value::String(s) => s.contains('\0'),
+        Value::Array(a) => a.iter().any(holds_nul),
+        Value::Object(o) => o.iter().any(|(k, v)| k.contains('\0') || holds_nul(v)),
+        _ => false,
+    }
+}
+
+fn param_is_valid(name: &str, v: &Value) -> bool {
+    !name.is_empty()
+        && name.len() <= NAME_MAX
+        && !name.contains('\0')
+        && !holds_nul(v)
+        && match v {
+            Value::String(s) => s.chars().count() <= TEXT_MAX,
+            Value::Number(_) | Value::Bool(_) => true,
+            _ => false,
+        }
+}
+
+/// The caller's outpost, from the client certificate the edge saw.
+async fn principal(ctx: &AppContext, headers: &HeaderMap) -> Result<OutpostPrincipal> {
+    let settings = IngestSettings::from_config(&ctx.config);
+    let found = match super::device_link::presented_cert(headers, &settings) {
+        Some(pem) => outposts::authenticate(&ctx.db, &pem)
+            .await
+            .map_err(Error::DB)?,
+        None => None,
+    };
+    found.ok_or_else(|| {
+        super::coded_error(
+            StatusCode::UNAUTHORIZED,
+            err_codes::OUTPOST_UNAUTHORIZED,
+            "Unknown, revoked or expired client certificate",
+            None,
+        )
+    })
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/outposts",
+    tag = "outposts",
+    operation_id = "outposts_list",
+    summary = "List outposts",
+    description = "Outposts of the org, one per environment, with the policy each one announced and whether it was seen recently. Needs `outposts:read`.",
+    params(ListQuery),
+    responses(
+        (status = 200, body = pnex_core::Paginated<OutpostView>),
+        (status = 403, description = "Missing permission (`access-denied`)", body = ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn list(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Query(q): Query<ListQuery>,
+) -> Result<Response> {
+    let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
+    let (count, results) = outposts::list(&ctx.db, org.org.id, page.limit, page.offset)
+        .await
+        .map_err(Error::DB)?;
+    format::json(pnex_core::Paginated {
+        count,
+        next: page.next_offset(count).map(|o| o.to_string()),
+        previous: page.previous_offset().map(|o| o.to_string()),
+        results,
+    })
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/outposts",
+    tag = "outposts",
+    operation_id = "outposts_create",
+    summary = "Declare an outpost",
+    description = "Declares the outpost of one environment and returns its enrolment code, valid once and for one hour, shown once. Needs `outposts:manage`.",
+    request_body = OutpostCreate,
+    responses(
+        (status = 200, body = OutpostCode),
+        (status = 400, description = "Invalid `environment` or `keep_rows_hours`", body = ErrorDetail),
+        (status = 403, description = "Missing permission (`access-denied`)", body = ErrorDetail),
+        (status = 409, description = "Environment already held (`outpost-environment-taken`)", body = ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn create(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Json(body): Json<OutpostCreate>,
+) -> Result<Response> {
+    if !name_is_valid(&body.environment) {
+        return Ok(super::field_error("environment", err_codes::FIELD_INVALID));
+    }
+    if !hours_are_valid(body.keep_rows_hours) {
+        return Ok(super::field_error(
+            "keep_rows_hours",
+            err_codes::FIELD_INVALID,
+        ));
+    }
+    let code = outposts::create(
+        &ctx.db,
+        org.org.id,
+        org.auth.user.id,
+        &body.environment,
+        body.keep_rows_hours,
+    )
+    .await
+    .map_err(outpost_error)?;
+    format::json(code)
+}
+
+#[utoipa::path(
+    patch,
+    path = "/api/v1/outposts/{id}",
+    tag = "outposts",
+    operation_id = "outposts_update",
+    summary = "Set how long rows are kept",
+    description = "Sets how long the server keeps the rows read through this outpost. A shorter time also erases older rows. Needs `outposts:manage`.",
+    params(("id" = String, Path, format = "uuid", description = "Outpost id")),
+    request_body = OutpostUpdate,
+    responses(
+        (status = 200, body = OutpostView),
+        (status = 400, description = "Invalid `keep_rows_hours`", body = ErrorDetail),
+        (status = 403, description = "Missing permission (`access-denied`)", body = ErrorDetail),
+        (status = 404, description = "Not in this org (`outpost-not-found`)", body = ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn update(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+    Json(body): Json<OutpostUpdate>,
+) -> Result<Response> {
+    let id = parse_id(&id)?;
+    if !hours_are_valid(body.keep_rows_hours) {
+        return Ok(super::field_error(
+            "keep_rows_hours",
+            err_codes::FIELD_INVALID,
+        ));
+    }
+    let view = outposts::set_keep_rows(&ctx.db, org.org.id, id, body.keep_rows_hours)
+        .await
+        .map_err(outpost_error)?;
+    format::json(view)
+}
+
+#[utoipa::path(
+    delete,
+    path = "/api/v1/outposts/{id}",
+    tag = "outposts",
+    operation_id = "outposts_delete",
+    summary = "Revoke an outpost",
+    description = "Cuts the outpost at once: its certificate and its code stop working. The journal of its reads stays. Needs `outposts:delete`.",
+    params(("id" = String, Path, format = "uuid", description = "Outpost id")),
+    responses(
+        (status = 204, description = "Revoked"),
+        (status = 403, description = "Missing permission (`access-denied`)", body = ErrorDetail),
+        (status = 404, description = "Not in this org (`outpost-not-found`)", body = ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn remove(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+) -> Result<Response> {
+    outposts::revoke(&ctx.db, org.org.id, parse_id(&id)?)
+        .await
+        .map_err(outpost_error)?;
+    Ok(StatusCode::NO_CONTENT.into_response())
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/outposts/{id}/enrolment-code",
+    tag = "outposts",
+    operation_id = "outposts_enrolment_code_create",
+    summary = "Create a new enrolment code",
+    description = "Returns a new code, valid once and for one hour, shown once; the code before stops working. Using it cuts the installation in place. Needs `outposts:manage`.",
+    params(("id" = String, Path, format = "uuid", description = "Outpost id")),
+    responses(
+        (status = 200, body = OutpostCode),
+        (status = 403, description = "Missing permission (`access-denied`)", body = ErrorDetail),
+        (status = 404, description = "Not in this org (`outpost-not-found`)", body = ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn create_code(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+) -> Result<Response> {
+    let code = outposts::new_code(&ctx.db, org.org.id, parse_id(&id)?)
+        .await
+        .map_err(outpost_error)?;
+    format::json(code)
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/outposts/{id}/actions",
+    tag = "outposts",
+    operation_id = "outposts_actions_create",
+    summary = "Ask for a named read",
+    description = "Queues one read of the outpost's own policy, for a case. The policy holds the text of the request and decides; a read not taken within five minutes expires. Journaled with the caller. Needs `outposts:run`.",
+    params(("id" = String, Path, format = "uuid", description = "Outpost id")),
+    request_body = OutpostActionCreate,
+    responses(
+        (status = 200, body = OutpostActionView),
+        (status = 400, description = "Invalid `name`, `version`, `params` or `case_id`", body = ErrorDetail),
+        (status = 403, description = "Missing permission (`access-denied`)", body = ErrorDetail),
+        (status = 404, description = "Not in this org (`outpost-not-found`)", body = ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn ask(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+    Json(body): Json<OutpostActionCreate>,
+) -> Result<Response> {
+    let id = parse_id(&id)?;
+    let invalid = |field: &str| Ok(super::field_error(field, err_codes::FIELD_INVALID));
+    if !name_is_valid(&body.name) {
+        return invalid("name");
+    }
+    if body.version == 0 || i32::try_from(body.version).is_err() {
+        return invalid("version");
+    }
+    if body.params.len() > PARAMS_MAX || !body.params.iter().all(|(k, v)| param_is_valid(k, v)) {
+        return invalid("params");
+    }
+    let Ok(case_id) = Uuid::parse_str(&body.case_id) else {
+        return invalid("case_id");
+    };
+    if !cases::exists(&ctx.db, org.org.id, case_id)
+        .await
+        .map_err(Error::DB)?
+    {
+        return invalid("case_id");
+    }
+    let who = format!("user:{}", org.auth.user.id);
+    let action = outposts::ask(&ctx.db, org.org.id, id, &who, case_id, &body)
+        .await
+        .map_err(outpost_error)?;
+    format::json(action)
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/outposts/{id}/actions",
+    tag = "outposts",
+    operation_id = "outposts_actions_list",
+    summary = "List the reads of an outpost",
+    description = "Who asked what, when and for which case, newest first, without the rows. Needs `outposts:run`.",
+    params(("id" = String, Path, format = "uuid", description = "Outpost id"), ListQuery),
+    responses(
+        (status = 200, body = pnex_core::Paginated<OutpostActionView>),
+        (status = 403, description = "Missing permission (`access-denied`)", body = ErrorDetail),
+        (status = 404, description = "Malformed id (`outpost-not-found`)", body = ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn list_actions(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+    Query(q): Query<ListQuery>,
+) -> Result<Response> {
+    let id = parse_id(&id)?;
+    let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
+    let (count, results) = outposts::list_actions(&ctx.db, org.org.id, id, page.limit, page.offset)
+        .await
+        .map_err(Error::DB)?;
+    format::json(pnex_core::Paginated {
+        count,
+        next: page.next_offset(count).map(|o| o.to_string()),
+        previous: page.previous_offset().map(|o| o.to_string()),
+        results,
+    })
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/outpost-actions/{id}",
+    tag = "outposts",
+    operation_id = "outpost_actions_get",
+    summary = "Get a read and its rows",
+    description = "State of one read, with its rows until the time its environment sets is over. Needs `outposts:run`.",
+    params(("id" = String, Path, format = "uuid", description = "Read id")),
+    responses(
+        (status = 200, body = OutpostActionView),
+        (status = 403, description = "Missing permission (`access-denied`)", body = ErrorDetail),
+        (status = 404, description = "Not in this org (`outpost-not-found`)", body = ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn get_action(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+) -> Result<Response> {
+    let action = outposts::get_action(&ctx.db, org.org.id, parse_id(&id)?)
+        .await
+        .map_err(outpost_error)?;
+    format::json(action)
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/outpost/enrol",
+    tag = "outposts",
+    operation_id = "outpost_enrol",
+    summary = "Enrol an outpost with its code",
+    description = "Called by `pnex-outpost`, no user session: consumes the code and signs a 30-day client certificate for the key the outpost made. Cuts an installation before it. Rate limited per client address.",
+    request_body = OutpostEnrol,
+    responses(
+        (status = 200, body = OutpostCertificate),
+        (status = 400, description = "Invalid code (`outpost-code-invalid`) or signing request (`outpost-csr-invalid`)", body = ErrorDetail),
+        (status = 429, description = "Too many attempts", body = ErrorDetail)
+    ),
+    security(())
+)]
+async fn enrol(State(ctx): State<AppContext>, Json(body): Json<OutpostEnrol>) -> Result<Response> {
+    if body.csr_pem.len() > CSR_MAX {
+        return Err(outpost_error(OutpostError::CsrInvalid));
+    }
+    let ring = super::secrets::keyring(&ctx).map_err(|_| Error::InternalServerError)?;
+    let certificate = outposts::enrol(&ctx.db, &ring, &body)
+        .await
+        .map_err(outpost_error)?;
+    format::json(certificate)
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/outpost/renew",
+    tag = "outposts",
+    operation_id = "outpost_renew",
+    summary = "Renew the certificate of an outpost",
+    description = "Called by the outpost with its client certificate: signs a new one for 30 days. The old one stops working once the new one is seen.",
+    request_body = OutpostRenew,
+    responses(
+        (status = 200, body = OutpostCertificate),
+        (status = 400, description = "Signing request not readable (`outpost-csr-invalid`)", body = ErrorDetail),
+        (status = 401, description = "Unknown, revoked or expired certificate (`outpost-unauthorized`)", body = ErrorDetail)
+    ),
+    security(())
+)]
+async fn renew(
+    State(ctx): State<AppContext>,
+    headers: HeaderMap,
+    Json(body): Json<OutpostRenew>,
+) -> Result<Response> {
+    let who = principal(&ctx, &headers).await?;
+    if body.csr_pem.len() > CSR_MAX {
+        return Err(outpost_error(OutpostError::CsrInvalid));
+    }
+    let ring = super::secrets::keyring(&ctx).map_err(|_| Error::InternalServerError)?;
+    let certificate = outposts::renew(&ctx.db, &ring, &who, &body.csr_pem)
+        .await
+        .map_err(outpost_error)?;
+    format::json(certificate)
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/outpost/actions/claim",
+    tag = "outposts",
+    operation_id = "outpost_actions_claim",
+    summary = "Take the next read",
+    description = "Called by the outpost with its client certificate: takes the oldest read waiting for its environment, once, or answers 204.",
+    request_body = OutpostClaim,
+    responses(
+        (status = 200, body = OutpostAction),
+        (status = 204, description = "Nothing waits"),
+        (status = 401, description = "Unknown, revoked or expired certificate (`outpost-unauthorized`)", body = ErrorDetail),
+        (status = 409, description = "The policy names another environment (`outpost-environment-mismatch`)", body = ErrorDetail)
+    ),
+    security(())
+)]
+async fn claim(
+    State(ctx): State<AppContext>,
+    headers: HeaderMap,
+    Json(body): Json<OutpostClaim>,
+) -> Result<Response> {
+    let who = principal(&ctx, &headers).await?;
+    if body.environment != who.environment {
+        return Err(super::coded_error(
+            StatusCode::CONFLICT,
+            err_codes::OUTPOST_ENVIRONMENT_MISMATCH,
+            "This certificate belongs to another environment",
+            None,
+        ));
+    }
+    match outposts::claim(&ctx.db, &who, &body)
+        .await
+        .map_err(Error::DB)?
+    {
+        Some(action) => format::json(action),
+        None => Ok(StatusCode::NO_CONTENT.into_response()),
+    }
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/outpost/actions/finish",
+    tag = "outposts",
+    operation_id = "outpost_actions_finish",
+    summary = "Give back how a read ended",
+    description = "Called by the outpost that took the read. Repeating the call changes nothing.",
+    request_body = OutpostResult,
+    responses(
+        (status = 204, description = "Kept"),
+        (status = 400, description = "Invalid `code` or `rows`", body = ErrorDetail),
+        (status = 401, description = "Unknown, revoked or expired certificate (`outpost-unauthorized`)", body = ErrorDetail),
+        (status = 404, description = "Not taken by this outpost (`outpost-not-found`)", body = ErrorDetail)
+    ),
+    security(())
+)]
+async fn finish(
+    State(ctx): State<AppContext>,
+    headers: HeaderMap,
+    Json(body): Json<OutpostResult>,
+) -> Result<Response> {
+    let who = principal(&ctx, &headers).await?;
+    let id = parse_id(&body.id)?;
+    if body.code.as_deref().is_some_and(|c| !code_is_valid(c)) {
+        return Ok(super::field_error("code", err_codes::FIELD_INVALID));
+    }
+    if body.rows.len() > ROWS_MAX || body.rows.iter().any(|r| !r.is_object() || holds_nul(r)) {
+        return Ok(super::field_error("rows", err_codes::FIELD_INVALID));
+    }
+    outposts::finish(&ctx.db, &who, id, &body)
+        .await
+        .map_err(outpost_error)?;
+    Ok(StatusCode::NO_CONTENT.into_response())
+}
+
+pub fn openapi() -> utoipa::openapi::OpenApi {
+    #[derive(utoipa::OpenApi)]
+    #[openapi(
+        paths(
+            list,
+            create,
+            update,
+            remove,
+            create_code,
+            ask,
+            list_actions,
+            get_action,
+            enrol,
+            renew,
+            claim,
+            finish
+        ),
+        components(schemas(
+            OutpostView,
+            OutpostCreate,
+            OutpostUpdate,
+            OutpostCode,
+            OutpostActionCreate,
+            OutpostActionView,
+            OutpostActionState,
+            OutpostEnrol,
+            OutpostRenew,
+            OutpostCertificate,
+            OutpostClaim,
+            OutpostAction,
+            OutpostResult,
+            OutpostOutcome
+        ))
+    )]
+    struct Doc;
+    <Doc as utoipa::OpenApi>::openapi()
+}

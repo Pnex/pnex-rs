@@ -5,10 +5,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
 use pnex_core::named_query::{NamedParam, NamedQuery};
+use pnex_core::outposts::name_is_valid;
 use serde::Deserialize;
 
 const API_VERSION: &str = "pnex.io/outpost/v1";
-const NAME_MAX: usize = 64;
 const TIMEOUT_MAX_SECS: u64 = 60;
 const ROWS_MAX: usize = 500;
 
@@ -30,7 +30,8 @@ pub struct Server {
     pub url: String,
     /// The only authority trusted for the server.
     pub ca_file: PathBuf,
-    /// Client certificate and its key, in one PEM file.
+    /// Client certificate and its key, in one PEM file the outpost writes and renews: the
+    /// only file it needs to write.
     pub identity_file: PathBuf,
 }
 
@@ -145,13 +146,6 @@ pub struct Policy {
     pub digest: String,
 }
 
-fn name_ok(s: &str) -> bool {
-    s.len() <= NAME_MAX
-        && s.starts_with(|c: char| c.is_ascii_lowercase())
-        && s.chars()
-            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
-}
-
 impl Policy {
     pub fn parse(yaml: &str) -> Result<Self, Vec<String>> {
         let one = |e: String| vec![e];
@@ -162,7 +156,7 @@ impl Policy {
         if doc.api_version != API_VERSION {
             bad.push(format!("apiVersion: expected {API_VERSION}"));
         }
-        if !name_ok(&doc.environment) {
+        if !name_is_valid(&doc.environment) {
             bad.push("environment: invalid name".into());
         }
         if !doc.server.url.starts_with("https://") {
@@ -178,7 +172,7 @@ impl Policy {
         let mut actions = Vec::new();
         for a in doc.actions {
             let at = format!("actions.{}@{}", a.name, a.version);
-            if !name_ok(&a.name) || a.version == 0 {
+            if !name_is_valid(&a.name) || a.version == 0 {
                 bad.push(format!("{at}: invalid name or version"));
             }
             if !seen.insert((a.name.clone(), a.version)) {

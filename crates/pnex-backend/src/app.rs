@@ -174,6 +174,7 @@ pub fn app_routes() -> AppRoutes {
         .add_route(controllers::notices::routes())
         .add_route(controllers::system_mail::routes())
         .add_route(controllers::runners::routes())
+        .add_route(controllers::outposts::routes())
         .add_route(controllers::lab::routes())
         .add_route(controllers::ontology::routes())
         .add_route(controllers::external_ids::routes())
@@ -325,6 +326,7 @@ impl Hooks for App {
         // Recurrence occurrences roll forward (ontology.md annex B).
         crate::services::ontology::recurrence::spawn_sweeper(ctx);
         crate::services::runners::spawn_reaper(ctx);
+        crate::services::outposts::spawn_sweeper(ctx);
         // Internal agent runs, played in the backend (D785).
         crate::services::internal_agents::spawn(ctx);
         crate::services::environments::spawn_rescans(ctx);

@@ -18,8 +18,8 @@
 //! fingerprint belongs to).
 
 use rcgen::{
-    BasicConstraints, CertificateParams, DnType, ExtendedKeyUsagePurpose, IsCa, Issuer, KeyPair,
-    KeyUsagePurpose, SanType, SerialNumber,
+    BasicConstraints, CertificateParams, CertificateSigningRequestParams, DnType,
+    ExtendedKeyUsagePurpose, IsCa, Issuer, KeyPair, KeyUsagePurpose, SanType, SerialNumber,
 };
 use rustls_pki_types::pem::PemObject;
 use rustls_pki_types::{CertificateDer, UnixTime};
@@ -172,6 +172,61 @@ pub async fn org_ca_cert(
         .map(|r| r.cert_pem))
 }
 
+/// Parameters of a client-auth certificate, and its serial.
+fn client_params(
+    common_name: &str,
+    organization: &str,
+    uri: String,
+    not_after: time::OffsetDateTime,
+) -> Result<(CertificateParams, [u8; 16]), rcgen::Error> {
+    let mut params = CertificateParams::new(Vec::<String>::new())?;
+    params
+        .distinguished_name
+        .push(DnType::CommonName, common_name);
+    params
+        .distinguished_name
+        .push(DnType::OrganizationName, organization);
+    params.subject_alt_names = vec![SanType::URI(uri.try_into()?)];
+    params.is_ca = IsCa::ExplicitNoCa;
+    params.key_usages = vec![KeyUsagePurpose::DigitalSignature];
+    params.extended_key_usages = vec![ExtendedKeyUsagePurpose::ClientAuth];
+    let mut serial = [0u8; 16];
+    rand::RngExt::fill(&mut rand::rng(), &mut serial);
+    serial[0] &= 0x7f; // positive INTEGER
+    params.serial_number = Some(SerialNumber::from_slice(&serial));
+    params.not_before = time::OffsetDateTime::now_utc() - time::Duration::hours(1);
+    params.not_after = not_after;
+    Ok((params, serial))
+}
+
+/// Public key of a signing request whose own signature holds. Nothing else of the
+/// request is kept: the server writes the subject and the rights.
+pub fn read_csr(csr_pem: &str) -> Option<CertificateSigningRequestParams> {
+    CertificateSigningRequestParams::from_pem(csr_pem).ok()
+}
+
+/// Signs the certificate of an outpost (D1029) with the org CA: PEM and fingerprint. The
+/// caller records it; a device route never accepts it, its registry being another one.
+pub async fn sign_outpost_cert(
+    db: &DatabaseConnection,
+    ring: &Keyring,
+    org_id: i64,
+    outpost_id: uuid::Uuid,
+    mut csr: CertificateSigningRequestParams,
+    not_after: time::OffsetDateTime,
+) -> Result<(String, String), PkiError> {
+    let (_ca_pem, ca_key) = org_ca(db, ring, org_id).await?;
+    let issuer = Issuer::new(ca_params(org_id)?, ca_key);
+    (csr.params, _) = client_params(
+        &outpost_id.to_string(),
+        "PneX outpost",
+        format!("urn:pnex:org:{org_id}:outpost:{outpost_id}"),
+        not_after,
+    )?;
+    let cert = csr.signed_by(&issuer)?;
+    Ok((cert.pem(), fingerprint(cert.der())))
+}
+
 /// Issues a device certificate for `device_id` (registry pk `device_pk`)
 /// of `org_id` and records it. Previous certificates of the device stay
 /// valid (a device still running the previous firmware keeps connecting
@@ -187,26 +242,13 @@ pub async fn issue_device_cert(
     let issuer = Issuer::new(ca_params(org_id)?, ca_key);
 
     let key = KeyPair::generate()?;
-    let mut params = CertificateParams::new(Vec::<String>::new())?;
-    params
-        .distinguished_name
-        .push(DnType::CommonName, device_id);
-    params
-        .distinguished_name
-        .push(DnType::OrganizationName, "PneX device");
-    params.subject_alt_names = vec![SanType::URI(
-        format!("urn:pnex:org:{org_id}:device:{device_pk}").try_into()?,
-    )];
-    params.is_ca = IsCa::ExplicitNoCa;
-    params.key_usages = vec![KeyUsagePurpose::DigitalSignature];
-    params.extended_key_usages = vec![ExtendedKeyUsagePurpose::ClientAuth];
-    let mut serial = [0u8; 16];
-    rand::RngExt::fill(&mut rand::rng(), &mut serial);
-    serial[0] &= 0x7f; // positive INTEGER
-    params.serial_number = Some(SerialNumber::from_slice(&serial));
-    params.not_before = time::OffsetDateTime::now_utc() - time::Duration::hours(1);
     let not_after = years_from_now(DEVICE_YEARS);
-    params.not_after = not_after;
+    let (params, serial) = client_params(
+        device_id,
+        "PneX device",
+        format!("urn:pnex:org:{org_id}:device:{device_pk}"),
+        not_after,
+    )?;
     let cert = params.signed_by(&key, &issuer)?;
 
     let fingerprint_sha256 = fingerprint(cert.der());
@@ -295,7 +337,7 @@ pub async fn verify_client_cert(
 }
 
 /// True when `cert` is a client-auth certificate signed by `ca_pem`.
-fn chains_to(cert: &CertificateDer<'_>, ca_pem: &str) -> bool {
+pub(crate) fn chains_to(cert: &CertificateDer<'_>, ca_pem: &str) -> bool {
     let Ok(ca_der) = CertificateDer::from_pem_slice(ca_pem.as_bytes()) else {
         return false;
     };
