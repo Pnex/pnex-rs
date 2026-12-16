@@ -285,6 +285,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Lecture qui montre ce qui passe en un point, sans rien écrire : nœud d'affichage d'un flow, ou pipeline lu jusqu'à une étape (D944) | Sonde | Probe | — |
 | Requête à paramètres typés livrée par un pack ou écrite par une org, sur les Tables ou un connecteur (D948, D1160) | Requête nommée | Named request | pas « ensemble d'objets » (= application, D434) |
 | Ensemble des requêtes nommées d'un système : celles d'une org, ou celles d'un pack (D1290) | Collection | Collection | pas « groupe de requêtes », pas « dossier » |
+| API dont PNeX livre les requêtes nommées, écrites depuis sa documentation (D1324) | Catalogue d'API | API catalog | pas « catalogue » seul, pas « marketplace » |
 | Chemin qui range les requêtes nommées dans leur collection, pour l'affichage (D1233) | Dossier de requêtes | Request folder | pas « collection », pas « dossier » seul hors de cet écran (= dossier d'enquête) |
 | Appel d'un système extérieur, et sa ligne au journal (D1238) | Appel sortant | Outside call | pas « appel externe » dans l'UI |
 | Un passage d'un pipeline (D358) | Exécution | Run | pas « passage » (= règle de navigation), pas « job » |

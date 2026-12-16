@@ -7,7 +7,7 @@ use pnex_core::named_query::{NamedQuery, NamedRequestCollection, NamedRequestVie
 use pnex_core::resources::{LabelSet, KIND_NAMED_REQUEST_COLLECTION};
 
 use super::collection_form::CollectionForm;
-use super::{collection_name, detail, editor};
+use super::{api_key, collection_name, detail, editor};
 use crate::api;
 use crate::api::error_i18n::localize;
 use crate::api::named_requests::CallFilter;
@@ -94,6 +94,7 @@ pub(super) fn Collection(
     let rows = page_slice(&kept, page());
     let shown = all.iter().find(|r| r.id == selected).cloned();
     let own = collection.pack.is_none();
+    let from_api = api_key(&collection.id).is_some();
     let can_write = can("named-requests:write");
     let connectors = collection.connectors.clone();
     let summary = if connectors.is_empty() {
@@ -147,14 +148,16 @@ pub(super) fn Collection(
             title_aside: rsx! {
                 LabelChips { labels }
             },
-            actions: own.then(|| rsx! {
-                LabelsButton {
-                    kind: KIND_NAMED_REQUEST_COLLECTION.to_string(),
-                    id: collection.id.clone(),
-                    can_write,
-                    on_changed: move |_| on_changed.call(()),
+            actions: (own || from_api).then(|| rsx! {
+                if own {
+                    LabelsButton {
+                        kind: KIND_NAMED_REQUEST_COLLECTION.to_string(),
+                        id: collection.id.clone(),
+                        can_write,
+                        on_changed: move |_| on_changed.call(()),
+                    }
                 }
-                if can_write {
+                if own && can_write {
                     button {
                         class: BTN_SECONDARY_SM,
                         r#type: "button",
@@ -167,7 +170,11 @@ pub(super) fn Collection(
                         class: BTN_DANGER,
                         r#type: "button",
                         onclick: move |_| removing.set(true),
-                        {t!("common-delete")}
+                        if own {
+                            {t!("common-delete")}
+                        } else {
+                            {t!("nr-api-remove")}
+                        }
                     }
                 }
             }),
@@ -295,14 +302,34 @@ pub(super) fn Collection(
         }
         if removing() {
             ConfirmDialog {
-                title: t!("nr-collection-delete-title").to_string(),
-                message: t!("nr-collection-delete-message", name : collection_name(& collection)).to_string(),
-                confirm_label: t!("common-delete").to_string(),
+                title:
+                if own {
+                    t!("nr-collection-delete-title").to_string()
+                } else {
+                    t!("nr-api-remove").to_string()
+                },
+                message:
+                if own {
+                    t!("nr-collection-delete-message", name : collection_name(& collection)).to_string()
+                } else {
+                    t!("nr-api-remove-confirm").to_string()
+                },
+                confirm_label:
+                if own {
+                    t!("common-delete").to_string()
+                } else {
+                    t!("nr-api-remove").to_string()
+                },
                 on_cancel: move |_| removing.set(false),
                 on_confirm: move |_| {
                     removing.set(false);
                     spawn(async move {
-                        match api::named_requests::delete_collection(&cid()).await {
+                        let id = cid();
+                        let done = match api_key(&id) {
+                            Some(key) => api::named_requests::remove_service(key).await,
+                            None => api::named_requests::delete_collection(&id).await,
+                        };
+                        match done {
                             Ok(()) => {
                                 on_changed.call(());
                                 on_back.call(());

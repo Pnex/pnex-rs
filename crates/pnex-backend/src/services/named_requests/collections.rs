@@ -159,6 +159,25 @@ pub async fn list(
             })
         })
         .collect();
+    packs.extend(
+        super::catalogue::list(db, org_id)
+            .await?
+            .into_iter()
+            .filter(|s| s.added)
+            .map(|s| {
+                let id = format!("{}{}", super::catalogue::PREFIX, s.key);
+                fill(NamedRequestCollection {
+                    pack: Some(id.clone()),
+                    id,
+                    name: s.name,
+                    names: Default::default(),
+                    description: String::new(),
+                    requests: 0,
+                    connectors: Vec::new(),
+                    flows: 0,
+                })
+            }),
+    );
     packs.sort_by_cached_key(|c| c.name.to_lowercase());
     out.extend(packs);
     Ok(out)
@@ -287,10 +306,13 @@ pub async fn named_like_pack(
     user_id: i64,
     pack: &str,
 ) -> Result<String, RequestError> {
-    let name = crate::services::ontology::packs::shipped()
-        .into_iter()
-        .find(|p| p.key == pack)
-        .map_or_else(|| pack.to_string(), |p| p.name);
+    let name = match super::catalogue::name_of(pack) {
+        Some(name) => name.to_string(),
+        None => crate::services::ontology::packs::shipped()
+            .into_iter()
+            .find(|p| p.key == pack)
+            .map_or_else(|| pack.to_string(), |p| p.name),
+    };
     named(db, org_id, user_id, &name).await
 }
 

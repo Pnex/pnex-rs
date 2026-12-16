@@ -21,7 +21,7 @@ set -euo pipefail
 manifest="$1"
 new="$manifest.new"
 
-find crates vendor Cargo.toml Cargo.lock \
+find crates connectors vendor Cargo.toml Cargo.lock \
     \( -name target -o -name node_modules -o -name .git \) -prune -o \
     -type f -print0 \
   | LC_ALL=C sort -z \

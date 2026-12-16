@@ -2549,6 +2549,62 @@
         ],
         "description": "History entry (like `TourVersionSummary`)."
       },
+      "ApiService": {
+        "description": "An API of the catalogue (connector-catalog.md D1324): requests written from its OpenAPI\ndocument, not yet tried on the real service.",
+        "properties": {
+          "added": {
+            "description": "The org uses it: its collection is `api.<key>`.",
+            "type": "boolean"
+          },
+          "auth": {
+            "$ref": "#/components/schemas/RestAuth"
+          },
+          "host": {
+            "description": "Empty: each org has its own server, so adding it asks for the address.",
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "requests": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "host",
+          "auth",
+          "requests",
+          "added"
+        ],
+        "type": "object"
+      },
+      "ApiServiceAdd": {
+        "additionalProperties": false,
+        "description": "What an org says to add an API.",
+        "properties": {
+          "host": {
+            "description": "The host of the org's own server; required when the API names none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "username": {
+            "description": "The user name, or the OAuth2 client id; required with `basic` and\n`oauth2_client_credentials`. The secret goes on the connector.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "AppBuildInput": {
         "description": "What the builder of an application changes (Q-B1): the scope and the\npermitted actions stay with [`AppInput`].",
         "properties": {
@@ -22602,6 +22658,42 @@
             "description": "Items of this page.",
             "items": {
               "$ref": "#/components/schemas/AnnotationLayerVersionSummary"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
+      "Paginated_ApiService": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/ApiService"
             },
             "type": "array"
           }
@@ -45587,6 +45679,279 @@
           "annotation-layers"
         ],
         "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/api-services": {
+      "get": {
+        "description": "The APIs whose named requests the server ships, written from their OpenAPI documents, by name (connector-catalog.md D1324). None was tried on the real service. `added` says the org uses it. An empty `host` means each org has its own server. Requires `named-requests:run`. Paginated (`limit`/`offset`), filtered by `search` on the name and the host.",
+        "operationId": "api_services_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Label filter `name` / `name:value` (D218), several comma-separated terms all required.",
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Part of the name (case-insensitive).",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_ApiService"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `named-requests:run`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the APIs of the catalogue",
+        "tags": [
+          "named-requests"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/api-services/{service}": {
+      "delete": {
+        "description": "Removes the requests of the API from the org. Its connector stays, with its secret. Refused while a deployed flow or a pipeline plays one. Requires `named-requests:delete`.",
+        "operationId": "api_services_remove",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Key of the API",
+            "in": "path",
+            "name": "service",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `named-requests:delete`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`named-request-collection-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`named-request-in-use` (args `name`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take an API of the catalogue away",
+        "tags": [
+          "named-requests"
+        ]
+      },
+      "post": {
+        "description": "Gives the org the requests of an API, read only, in the collection `api.<key>`, and makes its connector without a secret (connector-catalog.md D1324). A connector of that name is kept as it is. `host` is required when the API names none, `username` when it signs in with a user or an OAuth2 client. Adding it twice changes nothing. Requires `connectors:write`.",
+        "operationId": "api_services_add",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Key of the API",
+            "in": "path",
+            "name": "service",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiServiceAdd"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NamedRequestCollection"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid` on `host` or `username`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `connectors:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`named-request-collection-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add an API of the catalogue",
+        "tags": [
+          "named-requests"
+        ]
       }
     },
     "/api/v1/apps": {

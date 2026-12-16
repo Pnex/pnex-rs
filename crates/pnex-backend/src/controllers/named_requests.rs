@@ -10,13 +10,14 @@ use loco_rs::controller::format;
 use loco_rs::prelude::*;
 use pnex_core::err_codes;
 use pnex_core::named_query::{
-    NamedQuery, NamedRequestCollectionInput, NamedRequestCopy, NamedRequestFolder,
+    ApiServiceAdd, NamedQuery, NamedRequestCollectionInput, NamedRequestCopy, NamedRequestFolder,
     NamedRequestTest, NamedRequestUpdate, QueryKind, QueryMode,
 };
 use uuid::Uuid;
 
 use crate::auth::OrgContext;
 use crate::controllers::pagination::{self, PageParams};
+use crate::services::named_requests::catalogue::{self, AddError};
 use crate::services::named_requests::collections::{self, CollectionError};
 use crate::services::named_requests::run::{self, Ask, RunError};
 use crate::services::named_requests::tables::{self, Reader};
@@ -34,6 +35,11 @@ pub fn routes() -> Routes {
         .add(
             "/named-request-collections/{collection}",
             axum::routing::patch(collections_update).delete(collections_remove),
+        )
+        .add("/api-services", get(services_list))
+        .add(
+            "/api-services/{service}",
+            post(services_add).delete(services_remove),
         )
         .add("/external-calls", get(calls))
         .add(
@@ -60,7 +66,10 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         collections_list,
         collections_create,
         collections_update,
-        collections_remove
+        collections_remove,
+        services_list,
+        services_add,
+        services_remove
     ))]
     struct Doc;
     <Doc as utoipa::OpenApi>::openapi()
@@ -434,7 +443,7 @@ async fn versions(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<String>,
-    Query(q): Query<pagination::PageQuery>,
+    Query(q): Query<pagination::LabeledPageQuery>,
 ) -> Result<Response> {
     let id = org_request(&id)?;
     let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
@@ -829,5 +838,116 @@ async fn collections_remove(
     match collections::delete(&ctx.db, org.org.id, id).await {
         Ok(()) => Ok(StatusCode::NO_CONTENT.into_response()),
         Err(e) => collection_error(e),
+    }
+}
+
+/// `GET /api/v1/api-services`
+#[utoipa::path(
+    get,
+    path = "/api/v1/api-services",
+    tag = "named-requests",
+    operation_id = "api_services_list",
+    summary = "List the APIs of the catalogue",
+    description = "The APIs whose named requests the server ships, written from their OpenAPI documents, by name (connector-catalog.md D1324). None was tried on the real service. `added` says the org uses it. An empty `host` means each org has its own server. Requires `named-requests:run`. Paginated (`limit`/`offset`), filtered by `search` on the name and the host.",
+    params(pagination::LabeledPageQuery),
+    responses(
+        (status = 200, body = pnex_core::Paginated<pnex_core::named_query::ApiService>),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn services_list(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Query(q): Query<pagination::LabeledPageQuery>,
+) -> Result<Response> {
+    let page = q.page();
+    let term = pnex_core::fold::fold(q.search.as_deref().unwrap_or_default().trim());
+    let mut all = match catalogue::list(&ctx.db, org.org.id).await {
+        Ok(all) => all,
+        Err(e) => return request_error(e.into()),
+    };
+    all.retain(|s| pnex_core::fold::fold(&s.name).contains(&term) || s.host.contains(&term));
+    let count = all.len() as i64;
+    let rows: Vec<_> = all
+        .into_iter()
+        .skip(page.offset.max(0) as usize)
+        .take(page.limit.max(0) as usize)
+        .collect();
+    format::json(pagination::envelope(
+        "/api/v1/api-services",
+        &q.filters(),
+        page,
+        count,
+        rows,
+    ))
+}
+
+/// `POST /api/v1/api-services/{service}`
+#[utoipa::path(
+    post,
+    path = "/api/v1/api-services/{service}",
+    tag = "named-requests",
+    operation_id = "api_services_add",
+    summary = "Add an API of the catalogue",
+    description = "Gives the org the requests of an API, read only, in the collection `api.<key>`, and makes its connector without a secret (connector-catalog.md D1324). A connector of that name is kept as it is. `host` is required when the API names none, `username` when it signs in with a user or an OAuth2 client. Adding it twice changes nothing. Requires `connectors:write`.",
+    params(("service" = String, Path, description = "Key of the API")),
+    request_body = ApiServiceAdd,
+    responses(
+        (status = 201, body = pnex_core::named_query::NamedRequestCollection),
+        (status = 400, description = "`field-invalid` on `host` or `username`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`named-request-collection-not-found`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn services_add(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(key): Path<String>,
+    Json(input): Json<ApiServiceAdd>,
+) -> Result<Response> {
+    let (org_id, user) = (org.org.id, org.auth.user.id);
+    let id = match catalogue::add(&ctx.db, org_id, user, &key, &input).await {
+        Ok(id) => id,
+        Err(AddError::Connector(e)) => return super::connectors::connector_error(e),
+        Err(AddError::Request(RequestError::NotFound)) => return Err(collection_missing()),
+        Err(AddError::Request(e)) => return request_error(e),
+    };
+    match collections::list(&ctx.db, org_id).await {
+        Ok(all) => match all.into_iter().find(|c| c.id == id) {
+            Some(c) => Ok((StatusCode::CREATED, Json(c)).into_response()),
+            None => Err(collection_missing()),
+        },
+        Err(e) => request_error(e),
+    }
+}
+
+/// `DELETE /api/v1/api-services/{service}`
+#[utoipa::path(
+    delete,
+    path = "/api/v1/api-services/{service}",
+    tag = "named-requests",
+    operation_id = "api_services_remove",
+    summary = "Take an API of the catalogue away",
+    description = "Removes the requests of the API from the org. Its connector stays, with its secret. Refused while a deployed flow or a pipeline plays one. Requires `named-requests:delete`.",
+    params(("service" = String, Path, description = "Key of the API")),
+    responses(
+        (status = 204, description = "Removed"),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`named-request-collection-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`named-request-in-use` (args `name`)", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn services_remove(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(key): Path<String>,
+) -> Result<Response> {
+    match catalogue::remove(&ctx.db, org.org.id, &key).await {
+        Ok(()) => Ok(StatusCode::NO_CONTENT.into_response()),
+        Err(RequestError::NotFound) => Err(collection_missing()),
+        Err(e) => request_error(e),
     }
 }

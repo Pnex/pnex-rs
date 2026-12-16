@@ -3,9 +3,9 @@
 
 use pnex_core::external_calls::ExternalCall;
 use pnex_core::named_query::{
-    NamedQuery, NamedRequestCollection, NamedRequestCollectionInput, NamedRequestCopy,
-    NamedRequestResult, NamedRequestTest, NamedRequestUpdate, NamedRequestVersion,
-    NamedRequestView,
+    ApiService, ApiServiceAdd, NamedQuery, NamedRequestCollection, NamedRequestCollectionInput,
+    NamedRequestCopy, NamedRequestResult, NamedRequestTest, NamedRequestUpdate,
+    NamedRequestVersion, NamedRequestView,
 };
 use pnex_core::Paginated;
 use reqwest::Method;
@@ -66,6 +66,36 @@ pub async fn save_collection(
 
 pub async fn delete_collection(id: &str) -> Result<(), ApiError> {
     client::request_opt::<serde_json::Value>(Method::DELETE, &format!("{COLLECTIONS}/{id}"), None)
+        .await
+        .map(|_| ())
+}
+
+const SERVICES: &str = "/api/v1/api-services";
+
+/// One page of the catalogue of APIs (D1324).
+pub async fn services(
+    search: &str,
+    limit: i64,
+    offset: i64,
+) -> Result<Paginated<ApiService>, ApiError> {
+    let (limit, offset) = (limit.to_string(), offset.to_string());
+    let query = client::filter_query(&[
+        ("search", Some(search)),
+        ("limit", Some(&limit)),
+        ("offset", Some(&offset)),
+    ]);
+    client::request(Method::GET, &format!("{SERVICES}{query}"), None).await
+}
+
+pub async fn add_service(
+    key: &str,
+    input: &ApiServiceAdd,
+) -> Result<NamedRequestCollection, ApiError> {
+    client::request(Method::POST, &format!("{SERVICES}/{key}"), body(input)).await
+}
+
+pub async fn remove_service(key: &str) -> Result<(), ApiError> {
+    client::request_opt::<serde_json::Value>(Method::DELETE, &format!("{SERVICES}/{key}"), None)
         .await
         .map(|_| ())
 }

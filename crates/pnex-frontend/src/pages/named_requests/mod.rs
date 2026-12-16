@@ -25,6 +25,7 @@ use crate::components::ui::{INPUT, TAB, TAB_ACTIVE, TAB_BAR};
 use crate::state::access::can;
 
 mod calls;
+mod catalogue;
 mod collection;
 mod collection_form;
 mod connectors;
@@ -34,6 +35,7 @@ mod editor;
 #[derive(Clone, Copy, PartialEq)]
 enum Tab {
     Collections,
+    Catalogue,
     Connectors,
     Calls,
 }
@@ -41,6 +43,11 @@ enum Tab {
 /// The name a person reads: a pack's in their language.
 pub(super) fn collection_name(c: &NamedRequestCollection) -> String {
     tr(&c.name, &c.names)
+}
+
+/// The API a collection comes from, when it is one of the catalogue (D1324).
+pub(super) fn api_key(collection: &str) -> Option<&str> {
+    collection.strip_prefix("api.")
 }
 
 #[component]
@@ -100,6 +107,13 @@ pub fn NamedRequests(id: String) -> Element {
                 aria_selected: tab() == Tab::Collections,
                 onclick: move |_| tab.set(Tab::Collections),
                 {t!("nr-tab-collections")}
+            }
+            button {
+                class: if tab() == Tab::Catalogue { TAB_ACTIVE } else { TAB },
+                role: "tab",
+                aria_selected: tab() == Tab::Catalogue,
+                onclick: move |_| tab.set(Tab::Catalogue),
+                {t!("nr-tab-catalogue")}
             }
             if can("connectors:read") {
                 button {
@@ -163,6 +177,16 @@ pub fn NamedRequests(id: String) -> Element {
                     },
                 }
             }
+            if tab() == Tab::Catalogue {
+                catalogue::Catalogue {
+                    reload,
+                    on_open: move |id: String| {
+                        reload.with_mut(|r| *r += 1);
+                        open.set(Some(id));
+                        tab.set(Tab::Collections);
+                    },
+                }
+            }
             if tab() == Tab::Connectors {
                 connectors::Connectors {
                     collections: all.clone(),
@@ -216,7 +240,8 @@ fn Collections(
         .iter()
         .filter(|c| match origin().as_str() {
             "org" => c.pack.is_none(),
-            "pack" => c.pack.is_some(),
+            "pack" => c.pack.is_some() && api_key(&c.id).is_none(),
+            "api" => api_key(&c.id).is_some(),
             _ => true,
         })
         .filter(|c| match served().as_str() {
@@ -271,7 +296,9 @@ fn Collections(
             t!("nr-col-origin").to_string(),
             |c: &NamedRequestCollection| {
                 rsx! {
-                    if c.pack.is_some() {
+                    if api_key(&c.id).is_some() {
+                        span { {t!("nr-origin-api")} }
+                    } else if c.pack.is_some() {
                         span { {t!("nr-origin-pack")} }
                     } else {
                         span { {t!("nr-origin-org")} }
@@ -321,6 +348,7 @@ fn Collections(
                 option { value: "", {t!("nr-origin-all")} }
                 option { value: "org", {t!("nr-origin-org")} }
                 option { value: "pack", {t!("nr-origin-pack")} }
+                option { value: "api", {t!("nr-origin-api")} }
             }
             select {
                 aria_label: t!("nr-col-connectors"),

@@ -199,6 +199,9 @@ reqwest = { version = "0.12", default-features = false, features = [
 name = "pnex-server"
 path = "src/bin/main.rs"
 
+[build-dependencies]
+flate2 = "1"
+
 [dev-dependencies]
 # The replay tests of shipped pipelines run their `sql` steps with the worker's
 # own session (pipelines.md D945).

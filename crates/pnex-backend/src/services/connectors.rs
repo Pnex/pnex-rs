@@ -131,7 +131,8 @@ fn checked(input: &ConnectorInput) -> Result<(), ConnectorError> {
     }
 }
 
-/// The collection a connector serves: none, one of the org's, or an installed pack's.
+/// The collection a connector serves: none, one of the org's, an installed pack's, or an
+/// API's of the catalogue.
 async fn collection_ok(
     db: &DatabaseConnection,
     org_id: i64,
@@ -148,7 +149,8 @@ async fn collection_ok(
                 vec![org_id.into(), c.into()],
             ))
             .await?
-            .is_some();
+            .is_some()
+        || crate::services::named_requests::catalogue::has(db, org_id, c).await?;
     if found {
         Ok(())
     } else {

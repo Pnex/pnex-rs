@@ -231,6 +231,35 @@ pub struct NamedRequestCollection {
     pub flows: i64,
 }
 
+/// An API of the catalogue (connector-catalog.md D1324): requests written from its OpenAPI
+/// document, not yet tried on the real service.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ApiService {
+    pub key: String,
+    pub name: String,
+    /// Empty: each org has its own server, so adding it asks for the address.
+    pub host: String,
+    pub auth: crate::connectors::RestAuth,
+    pub requests: i64,
+    /// The org uses it: its collection is `api.<key>`.
+    pub added: bool,
+}
+
+/// What an org says to add an API.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(deny_unknown_fields)]
+pub struct ApiServiceAdd {
+    /// The host of the org's own server; required when the API names none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub host: Option<String>,
+    /// The user name, or the OAuth2 client id; required with `basic` and
+    /// `oauth2_client_credentials`. The secret goes on the connector.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub username: Option<String>,
+}
+
 /// The name and the description of a collection of the org.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]

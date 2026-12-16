@@ -88,7 +88,11 @@ pub(super) fn Detail(
                             }
                             if let Some(pack) = &request.pack {
                                 " · "
-                                {t!("nr-from-pack", pack : pack.clone())}
+                                if super::api_key(pack).is_some() {
+                                    {t!("nr-from-api")}
+                                } else {
+                                    {t!("nr-from-pack", pack : pack.clone())}
+                                }
                             }
                         }
                         LabelChips { labels }

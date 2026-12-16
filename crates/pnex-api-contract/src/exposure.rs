@@ -515,6 +515,7 @@ pub const EXPOSED: &[&str] = &[
     "mt5_terminals_list",
     "mt5_terminals_symbols",
     "mt5_terminals_update",
+    "api_services_list",
     "external_calls_list",
     "named_request_collections_create",
     "named_request_collections_list",
@@ -534,6 +535,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
     (
         "destructive: deletes, purges or archives data (D245)",
         &[
+            "api_services_remove",
             "named_request_collections_delete",
             "named_requests_delete",
             "ontology_outbox_consumers_delete",
@@ -701,6 +703,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
         "access: membership and roles stay human decisions",
         &[
             // What a member may then run with the rights of a connector (pipelines.md D1167).
+            "api_services_add",
             "named_requests_copy",
             "named_requests_create",
             "named_requests_set_folder",

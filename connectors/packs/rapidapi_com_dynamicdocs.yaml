@@ -10,7 +10,7 @@ connectors:
   rest:
     base_path: ""
     auth: header
-    header_name: ADVICEment API Key
+    header_name: X-RapidAPI-Key
 queries:
 - key: compile
   name: Compile New Document PDF

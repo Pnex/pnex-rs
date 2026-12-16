@@ -163,7 +163,10 @@ pub const WEBHOOK_SKEW_SECS: i64 = 300;
 pub const WEBHOOK_BODY_MAX: usize = 1024 * 1024;
 
 fn header_name_ok(h: &str) -> bool {
-    !h.is_empty() && h.len() <= 100 && h.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+    !h.is_empty()
+        && h.len() <= 100
+        && h.chars()
+            .all(|c| c.is_ascii_alphanumeric() || "-_".contains(c))
 }
 
 impl WebhookSettings {
@@ -253,15 +256,7 @@ impl RestSettings {
         }
         match self.auth {
             RestAuth::Header if self.header_name.trim().is_empty() => required("rest.header_name"),
-            RestAuth::Header
-                if !self
-                    .header_name
-                    .chars()
-                    .all(|c| c.is_ascii_alphanumeric() || c == '-')
-                    || self.header_name.len() > 100 =>
-            {
-                invalid("rest.header_name")
-            }
+            RestAuth::Header if !header_name_ok(&self.header_name) => invalid("rest.header_name"),
             RestAuth::Basic | RestAuth::Oauth2ClientCredentials if username.trim().is_empty() => {
                 required("username")
             }

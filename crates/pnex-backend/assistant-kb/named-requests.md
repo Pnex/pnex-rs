@@ -6,7 +6,7 @@ pages: /named-requests
 nodes: named_request
 err_codes: named-request-not-found, named-request-collection-not-found, named-request-collection-name-taken, named-request-collection-not-empty, named-request-name-taken, named-request-version-conflict, named-request-connector-missing, named-request-page-too-large, named-request-in-use, analysis-result-too-large
 tools: 
-tags: named request, request, api, rest, sql, graphql, http, connector, outside system, call, journal, requête nommée, appel sortant, système extérieur, dossier, collection, instance, self-hosted
+tags: named request, request, api, rest, sql, graphql, http, connector, outside system, call, journal, requête nommée, appel sortant, système extérieur, dossier, collection, catalog, catalogue, API, instance, self-hosted
 ---
 A named request is one thing asked of an outside system (an SQL statement, an HTTP call or a GraphQL operation) or of the Tables of the organization (a read-only SELECT). It is written once, with its parameters, and a flow plays it by name. Open **Named requests** in the Automation group of the menu.
 
@@ -14,6 +14,7 @@ A named request is one thing asked of an outside system (an SQL statement, an HT
 - **Collections** tab: one line per collection, the requests of one system. A pack brings its own collection; your organization makes its own with **New collection**. A search there also lists the requests it finds in every collection.
 - Open a collection: its requests, filtered by folder (v4/CI) and by read or write. Click a request to open it in the panel on the right. A folder only sorts the display.
 - A collection is deleted only when empty: move or delete its requests and its connectors first.
+- **API catalog** tab: more than 2,000 outside APIs whose requests are ready. Search by name or address, then **Add** (administrators): the API becomes a collection, with its connector. Then set the secret of that connector in the **Connectors** tab and try a request. If the API runs on your own server, PNeX asks for its address; if it signs in with a user or an OAuth2 client, it asks for that name too. These requests come from the documentation of each API and were not tried on the real service: one may fail or miss rows. **Copy to change it** to fix one. **Remove the API** takes the collection away and keeps the connector.
 - **Connectors** tab: each connector is one instance of an outside system (its address and access key) and serves one collection. Two servers of the same service are two connectors on the same collection.
 - **New request** (needs the right to write named requests): pick a **System** (a connector, or **Tables of the organization**), write the request, declare its **Parameters**. `{{name}}` marks the place of a value, in the path, the URL parameters, the JSON body, the GraphQL variables or the SQL.
 - **Try it**: pick the connector it goes to when several serve the collection, fill the parameters, then **Run**. A read shows its rows. An SQL write is run, counted, then undone. An HTTP or GraphQL write really leaves, so it asks you to confirm first.

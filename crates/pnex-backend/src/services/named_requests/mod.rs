@@ -1,6 +1,7 @@
 //! Named requests on a connector or on the Tables of the org (pipelines.md D1160–D1170,
 //! D1232–D1236, D1240): those an org saves, version after version, and those of the packs it installed.
 
+pub mod catalogue;
 pub mod collections;
 pub mod flow;
 pub mod run;
@@ -116,6 +117,7 @@ pub async fn list(
     let rows = db.query_all_raw(stmt(&sql, vec![org_id.into()])).await?;
     let mut out = rows.iter().map(view).collect::<Result<Vec<_>, _>>()?;
     out.extend(of_packs(db, org_id).await?);
+    out.extend(catalogue::requests(db, org_id).await?);
     let used = collections::flow_uses(db, org_id).await?;
     for q in &mut out {
         q.flows = used.iter().filter(|(_, r)| *r == q.id).count() as i64;
@@ -136,6 +138,9 @@ pub async fn get(
     id: &str,
 ) -> Result<NamedRequestView, RequestError> {
     let Ok(uuid) = Uuid::parse_str(id) else {
+        if let Some(q) = catalogue::request(db, org_id, id).await? {
+            return Ok(q);
+        }
         return of_packs(db, org_id)
             .await?
             .into_iter()
@@ -394,22 +399,25 @@ pub async fn set_folder(
     get(db, org_id, &id.to_string()).await
 }
 
-pub async fn delete(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<(), RequestError> {
-    // A deployed flow would fail at its next message, a pipeline at its next run.
-    let user = db
-        .query_one_raw(stmt(
+/// The deployed flow or the pipeline that plays a request whose id starts with `id`: it
+/// would fail at its next message or run without it.
+async fn user_of(db: &DatabaseConnection, org_id: i64, id: &str) -> Result<Option<String>, DbErr> {
+    db.query_one_raw(stmt(
             "SELECT f.name FROM flows f JOIN flow_versions v ON v.id = f.deployed_version_id \
              WHERE f.org_id = $1 AND EXISTS (SELECT 1 FROM jsonb_array_elements(v.graph->'nodes') n \
-               WHERE n->'config'->'saved'->>'id' = $2) \
+               WHERE starts_with(n->'config'->'saved'->>'id', $2)) \
              UNION ALL SELECT name FROM pipelines WHERE org_id = $1 AND strpos(document, $2) > 0 \
              ORDER BY name LIMIT 1",
-            vec![org_id.into(), id.to_string().into()],
+            vec![org_id.into(), id.into()],
         ))
-        .await?;
-    if let Some(r) = user {
-        return Err(RequestError::InUse {
-            name: r.try_get("", "name")?,
-        });
+        .await?
+        .map(|r| r.try_get("", "name"))
+        .transpose()
+}
+
+pub async fn delete(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<(), RequestError> {
+    if let Some(name) = user_of(db, org_id, &id.to_string()).await? {
+        return Err(RequestError::InUse { name });
     }
     let done = db
         .execute_raw(stmt(

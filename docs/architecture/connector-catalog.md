@@ -1,9 +1,9 @@
-# Catalogue de connecteurs et import OpenAPI (D1280–D1288)
+# Catalogue de connecteurs et import OpenAPI (D1280–D1288, D1324)
 
 | | |
 |---|---|
 | **Roadmap** | P2.55 |
-| **Statut** | Inventaire, import et génération faits le 2026-12-15. Rien n'est testé contre un vrai service (§7.1). D1280–D1282 sont codées. D1283–D1288 sont proposées. |
+| **Statut** | Inventaire, import et génération faits le 2026-12-15. Rien n'est testé contre un vrai service (§7.1). D1280–D1282 et D1324 sont codées. D1283–D1288 sont proposées. |
 | **Repose sur** | `pipelines.md` §3.10 (connecteurs, requêtes nommées, D1160–D1170, D1232–D1239), `catalog.md` D1199 (OAuth2, stockages) |
 | **Inventaire** | `connectors/inventory.csv` |
 
@@ -179,6 +179,30 @@ Le moteur refuse la boucle locale en production. Le test ouvre donc la politique
 
 Un service fermé (Stripe, Slack, Notion) n'a pas de pile locale. Il reste `simulated` tant qu'une org ne l'a pas joué avec son compte.
 
+### 3.6 Une org ajoute une API
+
+```mermaid
+sequenceDiagram
+  actor A as Admin de l'org
+  participant P as PNeX
+  participant T as Service tiers
+  A->>P: cherche une API dans le catalogue, puis l'ajoute
+  P->>P: crée le connecteur, sans secret
+  P-->>A: collection de l'API, en lecture seule
+  A->>P: pose le secret du connecteur
+  A->>P: Tester une requête
+  P->>T: appel authentifié
+  T-->>P: réponse
+```
+
+- La compilation du serveur lit `connectors/packs/` et compresse chaque fichier à part. Le serveur ouvre seulement les API qu'une org a ajoutées.
+- La table `api_services` garde les API de chaque org. Les requêtes restent dans le serveur : une correction arrive avec la version suivante.
+- Une collection du catalogue a pour id `api.<clé>`. Ses requêtes se jouent, se copient et se citent dans un flow comme celles d'un pack.
+- Si la spécification ne donne pas d'hôte, l'ajout demande l'adresse du serveur de l'org. Avec `basic` ou OAuth2, il demande aussi l'identifiant.
+- Retirer une API garde son connecteur et son secret. Le retrait est refusé si un flow déployé ou un pipeline joue une de ses requêtes.
+
+**Attention :** le catalogue montre des API au statut `generated`. L'écran dit qu'elles n'ont pas été essayées sur le vrai service.
+
 ## 4. Exigences
 
 1. L'import doit être une fonction pure de `pnex-core`, sans appel réseau.
@@ -221,7 +245,16 @@ Proposée. `auth: query` et `query_name`. La clé reste au coffre. Elle ne para�
 ### D1288 — Deux nombres, jamais mélangés
 Proposée. « Compatible » compte les services dont la spécification s'importe. « Vérifié » compte les services `verified`. PNeX annonce seulement le second.
 
+### D1324 — Le catalogue est dans l'application, essai compris
+Choix de Shan, 2026-12-16. Toutes les API générées sont proposées, même jamais essayées : sans elles, personne ne peut les valider. Une org ajoute une API à la fois. Cette décision répond à Q-CO1.
+
 ## 6. Interfaces
+
+| Route | Effet | Permission |
+|---|---|---|
+| `GET /api/v1/api-services` | Liste le catalogue, avec `search` et `added` | `named-requests:run` |
+| `POST /api/v1/api-services/{service}` | Ajoute l'API et son connecteur. `host` si l'API n'en donne pas, `username` avec `basic` ou OAuth2 | `connectors:write` |
+| `DELETE /api/v1/api-services/{service}` | Retire l'API, garde le connecteur | `named-requests:delete` |
 
 Dossier de travail :
 
@@ -283,7 +316,7 @@ Choix de Shan (2026-12-15) : convertir et générer d'abord, tester plus tard.
 | Taux de conversion par service | 67987 opérations converties sur 84965 (80.0 %). Sur ces requêtes, 3358 listes ne lisent que la première page. Le tableau des refus est au §7.1.1 |
 | Appel d'un vrai service par un pack généré | **Pas fait.** Aucun pack généré n'a joué un appel |
 | Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch | Elles démarrent et se remplissent. PNeX ne les a pas appelées |
-| Packs générés dans l'application | **Pas fait.** Le serveur ne les charge pas (§7.2) |
+| Packs générés dans l'application | Fait le 2026-12-16 (D1324, §3.6) |
 | Écarts E1 à E6 du moteur (§3.2) | Pas fait |
 | Sélection par service, noms français | Pas fait |
 
@@ -308,15 +341,13 @@ Spécifications non lues : 9 sur 2 484 (6 ne sont pas de l'OpenAPI, 1 n'est pas 
 ### 7.2 Suite
 
 1. Vérifier la licence des descriptions des packs générés. Les packs copient les descriptions des éditeurs. Si une licence l'exige, reformuler la description. La structure (routes, paramètres, types, pagination) sert l'interopérabilité et ne demande pas cette passe.
-2. Choisir comment une org reçoit un pack généré. Le serveur recopie tous les packs livrés à chaque liste (`packs::shipped`), donc des milliers de packs ne peuvent pas y entrer tels quels. Proposition : l'org importe un service depuis l'inventaire.
-3. Lancer les tests unitaires de l'import.
-4. Coder D1283 et D1284 (page suivante par URL, `$` dans un paramètre).
-5. Jouer les six piles locales, puis passer leurs services à `verified`.
-6. Coder D1285, D1286 et D1287.
+2. Lancer les tests unitaires de l'import.
+3. Coder D1283 et D1284 (page suivante par URL, `$` dans un paramètre).
+4. Jouer les six piles locales, puis passer leurs services à `verified`.
+5. Coder D1285, D1286 et D1287.
 
 ### 7.3 Questions ouvertes
 
-- **Q-CO1** : une org importe-t-elle un service depuis l'inventaire (proposition du §7.2) ?
 - **Q-CO2** : un membre peut-il jouer un `POST` déclaré en lecture (D1286) ? Une déclaration fausse lui donne une écriture.
 - **Q-CO3** : faut-il avancer OAuth2 avec consentement (E6) ? Sans lui, Google et Microsoft restent fermés.
 

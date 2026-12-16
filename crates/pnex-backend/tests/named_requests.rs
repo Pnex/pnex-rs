@@ -1221,3 +1221,131 @@ async fn collections_hold_requests_and_a_node_picks_the_instance() {
     .await;
     unsafe { std::env::remove_var("PNEX_FLOW_RUNTIME_TOKEN") };
 }
+
+/// An API of the catalogue (connector-catalog.md D1324): added with its connector, played
+/// as a request of a pack, then taken away.
+#[tokio::test]
+#[serial]
+async fn an_org_adds_an_api_of_the_catalogue_and_plays_it() {
+    with_app(|server, [alice, bob], ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, all) = api.call("GET", "/api-services?limit=1", Value::Null).await;
+        assert_eq!(s, 200, "{all}");
+        assert!(all["count"].as_i64().unwrap() > 2_000, "{all}");
+        let find = "/api-services?search=forgejo";
+        let (_, found) = api.call("GET", find, Value::Null).await;
+        let forgejo = &found["results"][0];
+        assert_eq!(
+            (&forgejo["key"], &forgejo["host"], &forgejo["added"]),
+            (&json!("forgejo"), &json!(""), &json!(false)),
+            "{found}"
+        );
+        // Each org has its own server: its address is asked for.
+        let (s, e) = api.call("POST", "/api-services/forgejo", json!({})).await;
+        assert_eq!(
+            (s, &e["errors"]["fields"]["host"]),
+            (400, &json!("required")),
+            "{e}"
+        );
+        let (s, e) = api
+            .call(
+                "POST",
+                "/api-services/jira",
+                json!({"host": "j.example.com"}),
+            )
+            .await;
+        assert_eq!(
+            (s, &e["errors"]["fields"]["username"]),
+            (400, &json!("required")),
+            "{e}"
+        );
+        let (s, _) = api
+            .call("POST", "/api-services/..%2Fgitlab", json!({}))
+            .await;
+        assert_eq!(s, 404);
+        let hidden = "/named-requests/api.forgejo.get_version";
+        assert_eq!(api.call("GET", hidden, Value::Null).await.0, 404);
+
+        let host = json!({"host": "forge.example.com"});
+        let (s, c) = api
+            .call("POST", "/api-services/forgejo", host.clone())
+            .await;
+        assert_eq!(
+            (s, &c["id"], &c["connectors"]),
+            (201, &json!("api.forgejo"), &json!(["forgejo"])),
+            "{c}"
+        );
+        assert_eq!(c["requests"], forgejo["requests"]);
+        assert_eq!(api.call("POST", "/api-services/forgejo", host).await.0, 201);
+        let (_, found) = api.call("GET", find, Value::Null).await;
+        assert_eq!(found["results"][0]["added"], json!(true));
+
+        // Its connector is the org's to change, and the request leaves as written.
+        let port = spawn_forge().await;
+        let (_, connectors) = api.call("GET", "/connectors", Value::Null).await;
+        let c = connectors["results"][0].clone();
+        let body = json!({
+            "name": "forgejo", "kind": "rest", "host": "127.0.0.1", "port": port, "tls": false,
+            "collection": c["collection"], "rest": c["rest"],
+            "password": {"value": "tok"}, "expected_version": c["version"],
+        });
+        let path = format!("/connectors/{}", c["id"].as_str().unwrap());
+        let (s, e) = api.call("PUT", &path, body).await;
+        assert_eq!(s, 200, "{e}");
+        let (s, r) = api
+            .test("api.forgejo.get_version", json!({"confirm": true}))
+            .await;
+        let (_, calls) = api
+            .call("GET", "/external-calls?collection=api.forgejo", Value::Null)
+            .await;
+        assert_eq!(calls["count"], 1, "{s} {r} {calls}");
+
+        // Another org sees none of it, and a member adds none.
+        let other = personal_org(&server, &bob).await;
+        let theirs = Api {
+            server: &server,
+            token: &bob,
+            org: other,
+        };
+        assert_eq!(theirs.call("GET", hidden, Value::Null).await.0, 404);
+        let role = async |role: &str| {
+            sql(
+                &ctx.db,
+                &format!("UPDATE organization_members SET role = '{role}' WHERE org_id = {org}"),
+            )
+            .await;
+        };
+        role("member").await;
+        assert_eq!(
+            api.call("POST", "/api-services/gitlab", json!({})).await.0,
+            403
+        );
+        assert_eq!(
+            api.call("DELETE", "/api-services/forgejo", Value::Null)
+                .await
+                .0,
+            403
+        );
+        role("owner").await;
+
+        assert_eq!(
+            api.call("DELETE", "/api-services/forgejo", Value::Null)
+                .await
+                .0,
+            204
+        );
+        assert_eq!(
+            api.call("DELETE", "/api-services/forgejo", Value::Null)
+                .await
+                .0,
+            404
+        );
+        assert_eq!(api.call("GET", hidden, Value::Null).await.0, 404);
+    })
+    .await;
+}

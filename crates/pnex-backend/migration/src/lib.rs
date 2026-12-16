@@ -219,6 +219,7 @@ mod m20261215_000224_pipeline_raw_files;
 mod m20261215_000225_pipeline_step_result;
 mod m20261216_000226_iceberg_tables;
 mod m20261216_000227_step_heartbeat;
+mod m20261216_000228_api_services;
 
 pub struct Migrator;
 
@@ -434,6 +435,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261215_000225_pipeline_step_result::Migration),
             Box::new(m20261216_000226_iceberg_tables::Migration),
             Box::new(m20261216_000227_step_heartbeat::Migration),
+            Box::new(m20261216_000228_api_services::Migration),
         ]
     }
 }
