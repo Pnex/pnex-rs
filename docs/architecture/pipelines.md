@@ -2192,7 +2192,7 @@ Ordre (choix de Shan, 2026-12-15) : le code d'abord, avec des essais de petite t
 | GV3 | Codé le 2026-12-15 : écriture par le worker, commit Iceberg (D1311, D1312), compaction, purge, effacement. Codé le 2026-12-16 : reprise d'un job dont le worker tombe, et reprise par tranche après un arrêt du serveur | Exigences 17 à 19, arrêt du worker au milieu, relecture par un moteur externe |
 | GV4 | Codé le 2026-12-16 : `json` et `xml` en flux, sans plafond de document, puis `extract` au worker (pages de 64 Mo au plus) | Exigences 3 et 11 |
 | GV5 | Budgets par org codés le 2026-12-16. Sortes de jobs par déploiement de workers codées le même jour, puis l'envoi par parties | Exigences 9, 16 et 22 |
-| GV0 | Banc à grande taille, après GV1 à GV5 | Voir « Banc GV0 » |
+| GV0 | Phase A passée à 7,5 Go et 75 Go le 2026-12-16 (`docs/journal/grand-volume-2026-12-15.md`). Reste : 750 Go, essais 2, 5 et 6 (worker tué : fait), phase B | Voir « Banc GV0 » |
 | GV6 | Ballista dans `vendor/`, aligné sur le DataFusion du worker | Points « Calcul réparti (D1058) » ci-dessous |
 
 **Banc GV0.** Le worker a 4 Go de mémoire et 20 Go d'`emptyDir` (`PNEX_PIPELINE_SPILL_MAX_GB` à 20, car son défaut est 50). Le build, la stack et le banc tournent sur une VM dédiée, jamais sur le poste de Shan (choix de Shan, 2026-12-15).
@@ -2246,6 +2246,8 @@ Un regroupement avec un groupe par ligne fait exception : son débordement suit 
 Un essai du code d'avant GV1 (`main` au 2026-12-15), à 3 Go, sert de référence : ce code refuse un CSV de plus de 4 Go. Le rapport va dans `docs/journal/`.
 
 **Attention :** en phase B, l'essai à 750 Go demande 2 To environ sur le disque de la VM. Vérifiez la place avant de le lancer, et purgez l'essai précédent.
+
+Constat du banc : la collecte envoie une partie à la fois. Une confirmation lente du stockage S3 l'arrête. Plusieurs envois en parallèle lèvent cette limite, au prix de 64 Mio de mémoire par partie.
 
 Questions pour Shan :
 

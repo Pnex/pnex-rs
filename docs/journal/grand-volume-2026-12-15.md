@@ -48,3 +48,19 @@ Essais avec le worker en mode release et un regroupement en deux temps (un group
 - Ces tailles ne prouvent pas le comportement au-delà de 5 Go. Le banc GV0 le mesure.
 - RustFS 1.0.0-rc.2 garde les objets supprimés quelques minutes dans sa corbeille interne (5,6 Go après l'essai GLEIF). Le disque de la phase B doit compter cette place en plus.
 - PyIceberg et DuckDB lisent la Table de 14 925 373 lignes, avec autant d'identifiants distincts.
+
+## Banc GV0, phase A (2026-12-16)
+
+Code : `55b6af49`, en mode release. VM dédiée : 16 vCPU, 32 Go de mémoire, 2,7 To de disque. Stockage : Object Storage de Scaleway, même région. Pool du worker : 3 Go. Débordement : 20 Go au plus. Un seul worker.
+
+| Essai | Lignes écrites | Durée | Pic du serveur | Pic du worker | Débordement |
+|---|---|---|---|---|---|
+| 7,5 Go | 111 940 298 | 5 min 42 s | 316 Mo | 334 Mo | 0 |
+| 75 Go | 1 119 402 985 | 45 min 59 s | 322 Mo | 345 Mo | 0 |
+| 7,5 Go, un groupe par ligne | 111 940 298 | 4 min 16 s | 318 Mo | 1 268 Mo | 4 274 Mo |
+| 7,5 Go, worker tué pendant `read`, puis pendant `write` | 111 940 298 | 6 min 48 s | 317 Mo | 329 Mo | non mesuré |
+
+- Le pic de mémoire et le débordement ne montent pas entre 7,5 Go et 75 Go. Le test a vérifié le nombre de lignes et de groupes à chaque essai.
+- Après l'arrêt brutal du worker, le run reprend et donne le même nombre de lignes.
+- Le débit total est de 27 Mo/s à 75 Go. Le débit de la collecte varie : Scaleway reçoit environ 150 Mo/s, puis met 20 à 40 s à confirmer une partie. La fenêtre TCP du serveur S3 est alors pleine. La collecte envoie une partie à la fois : chaque attente l'arrête.
+- Non joués : 750 Go, source sans `Range`, source en gzip, coupure du réseau, arrêt du serveur, petites archives (GDELT), phase B sur RustFS, essai de référence sur le code d'avant GV1.
