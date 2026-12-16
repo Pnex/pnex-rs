@@ -27,7 +27,7 @@ test.describe('named requests', { tag: '@flows' }, () => {
     const save = form.getByRole('button', { name: app.t('common-create'), exact: true });
     await form.getByLabel(app.t('pipe-col-name'), { exact: true }).fill(name);
     await form.getByLabel(app.t('nr-folder'), { exact: true }).fill('v4');
-    await form.getByLabel(app.t('nr-connector'), { exact: true }).selectOption(system);
+    await form.getByLabel(app.t('nr-node-system'), { exact: true }).selectOption(system);
     await form.getByLabel(app.t('nr-path'), { exact: true }).fill('/v4/projects/{{project}}/jobs');
     // A variable that is not declared is said, and added in one click.
     await expect(save).toBeDisabled();

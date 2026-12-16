@@ -240,6 +240,18 @@ struct CreateOrgParams {
     name: String,
 }
 
+/// Why an organization's name was not written. The unique index decides: two
+/// requests at once would both pass a check made before.
+fn name_refused(e: sea_orm::DbErr) -> Error {
+    match crate::services::db_lock::is_unique_violation(&e) {
+        true => conflict(
+            "org-name-duplicate",
+            "An organization already uses this name.",
+        ),
+        false => Error::InternalServerError,
+    }
+}
+
 /// `POST /api/v1/orgs` — creation, the creator becomes owner (Free tier).
 #[utoipa::path(
     post,
@@ -268,19 +280,6 @@ async fn create(
             pnex_core::err_codes::FIELD_REQUIRED,
         ));
     }
-    if organizations::Entity::find()
-        .filter(organizations::Column::Name.eq(&name))
-        .one(&ctx.db)
-        .await
-        .map_err(|_| Error::InternalServerError)?
-        .is_some()
-    {
-        return Err(conflict(
-            "org-name-duplicate",
-            "An organization already uses this name.",
-        ));
-    }
-
     let free_tier = default_org_tier(&ctx.db).await;
 
     let org = organizations::ActiveModel {
@@ -290,7 +289,7 @@ async fn create(
     }
     .insert(&ctx.db)
     .await
-    .map_err(|_| Error::InternalServerError)?;
+    .map_err(name_refused)?;
 
     organization_members::ActiveModel {
         org_id: Set(org.id),
@@ -382,29 +381,9 @@ async fn update(
             pnex_core::err_codes::FIELD_REQUIRED,
         ));
     }
-    let taken = organizations::Entity::find()
-        .filter(
-            organizations::Column::Name
-                .eq(&name)
-                .and(organizations::Column::Id.ne(org_id)),
-        )
-        .one(&ctx.db)
-        .await
-        .map_err(|_| Error::InternalServerError)?
-        .is_some();
-    if taken {
-        return Err(conflict(
-            "org-name-duplicate",
-            "An organization already uses this name.",
-        ));
-    }
-
     let mut active: organizations::ActiveModel = org.org.into();
     active.name = Set(name);
-    let org = active
-        .update(&ctx.db)
-        .await
-        .map_err(|_| Error::InternalServerError)?;
+    let org = active.update(&ctx.db).await.map_err(name_refused)?;
     format::json(OrgRenamed {
         id: org.id,
         name: org.name,

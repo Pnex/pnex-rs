@@ -21,7 +21,8 @@ const POLL = { timeout: 60_000 };
 const uiStage = (app: { locale: string }) => (app.locale === 'fr-FR' ? 'Proposition' : 'Proposal');
 
 async function crmOrg(api: Api, prefix: string): Promise<{ crm: Api; orgId: number }> {
-  const name = `e2e-crm-${prefix.toLowerCase()}-${Date.now().toString(36)}`;
+  // Tests of one project share the prefix and may start in the same millisecond.
+  const name = `e2e-crm-${prefix.toLowerCase()}-${randomUUID().slice(0, 8)}`;
   const org = await api.post<{ id: number }>('/orgs', { name });
   const crm = api.forOrg(org.id);
   await crm.post('/ontology/packs/crm/install', {});
@@ -644,7 +645,7 @@ test.describe('crm flows on the runtime', { tag: '@crm' }, () => {
 
   test('a captured profile is read onto the person, unless they objected', async ({ api, prefix }) => {
     test.setTimeout(180_000);
-    const name = `e2e-crm-${prefix.toLowerCase()}-${Date.now().toString(36)}`;
+    const name = `e2e-crm-${prefix.toLowerCase()}-${randomUUID().slice(0, 8)}`;
     const org = await api.post<{ id: number }>('/orgs', { name });
     const crm = api.forOrg(org.id);
     let asked = 0;
@@ -675,7 +676,7 @@ test.describe('crm flows on the runtime', { tag: '@crm' }, () => {
 
   test('a site created lately on a followed account becomes one signal, an old one none', async ({ api, prefix }) => {
     test.setTimeout(240_000);
-    const name = `e2e-crm-${prefix.toLowerCase()}-${Date.now().toString(36)}`;
+    const name = `e2e-crm-${prefix.toLowerCase()}-${randomUUID().slice(0, 8)}`;
     const org = await api.post<{ id: number }>('/orgs', { name });
     const crm = api.forOrg(org.id);
     const today = new Date().toISOString().slice(0, 10);

@@ -382,6 +382,37 @@ async fn unknown_email_gets_the_same_answer_and_waits_for_sign_up() {
     .await;
 }
 
+/// Requests at the same instant: one gets the name, the others are told it is taken.
+#[tokio::test]
+#[serial]
+async fn one_name_asked_at_once_makes_one_org() {
+    with_app(|server, env, _db| async move {
+        // The account exists before: only the name is raced for.
+        user_id(&server, &env.alice).await;
+        let ask = |name: &'static str| {
+            let body = Some(json!({ "name": name }));
+            call(&server, "POST", "/api/v1/orgs", &env.alice, None, body)
+        };
+        let got = futures_util::future::join_all((0..8).map(|_| ask("Raced Co"))).await;
+        assert_eq!(got.iter().filter(|(s, _)| *s == 201).count(), 1, "{got:?}");
+        for (_, e) in got.iter().filter(|(s, _)| *s != 201) {
+            assert_eq!(e["error"], "org-name-duplicate", "{e}");
+        }
+        // A rename meets the same refusal, and may keep its own name.
+        let (_, other) = ask("Other Co").await;
+        let (id, path) = (
+            other["id"].as_i64(),
+            format!("/api/v1/orgs/{}", other["id"]),
+        );
+        for (name, status) in [("Raced Co", 409), ("Other Co", 200)] {
+            let body = Some(json!({ "name": name }));
+            let (s, e) = call(&server, "PATCH", &path, &env.alice, id, body).await;
+            assert_eq!(s, status, "{e}");
+        }
+    })
+    .await;
+}
+
 #[tokio::test]
 #[serial]
 async fn org_routes_check_the_permission_and_the_path_org() {
