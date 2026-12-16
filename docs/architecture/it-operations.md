@@ -252,6 +252,12 @@ Donner `kubectl` et un kubeconfig à un bac casserait donc une règle de sécuri
 30. L'outpost doit inscrire chaque demande dans son propre journal avant de la jouer, refus compris. Si le journal ne s'écrit pas, l'outpost doit tout refuser.
 31. L'identité d'un outpost doit seulement prendre les actions de son environnement et rendre leur résultat.
 32. PNeX doit borner et contrôler le format de chaque résultat, et ne jamais l'exécuter ni l'afficher en HTML.
+33. Un diagnostic doit séparer les faits vérifiés, les hypothèses et ce qui n'a pas été vérifié.
+34. « Tout fonctionne, voici ce qui a été contrôlé » doit être un résultat admis.
+35. Une demande sans client, date ni utilisateur doit recevoir une demande d'informations, pas une enquête.
+36. Chaque environnement doit avoir ses propres accès de lecture. Une fuite doit rester dans un seul environnement.
+37. L'org doit pouvoir interdire à une même personne de préparer et d'accepter une écriture.
+38. PNeX doit mesurer la part des brouillons envoyés sans retouche, le délai du premier diagnostic et la part des diagnostics confirmés à la clôture.
 
 ## Décisions
 
