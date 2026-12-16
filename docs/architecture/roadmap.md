@@ -51,6 +51,7 @@ flowchart LR
 - Consolider passe avant étendre. Depuis le 2026-11-03, la robustesse et les tests passent avant toute nouvelle fonctionnalité.
 - Parmi les extensions, l'outillage commercial passe en tête depuis le 2026-12-10 : CRM, propositions, MCP pour les clients LLM du marché (#28).
 - Depuis le 2026-12-15, le grand volume (P2.56) est la priorité (#32).
+- La prochaine version figée est la 0.4.0 bêta, pour la fin de 2026. Elle porte le grand volume, les Tables Iceberg et tout ce qui est arrivé depuis la 0.3.0-beta.2. Ballista (GV6) n'en fait pas partie : rien n'est codé.
 - À priorité égale, un chantier qui relie des données existantes passe avant un pilier isolé.
 - Le choix de l'ordre global revient à Shan (§5).
 
@@ -214,7 +215,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.45 | MCP pour les clients LLM du marché (D1156–D1158) | Codé le 2026-12-10. Reste l'essai avec un vrai client. | `api.md` §7 |
 | P2.46 | Fusion des mécanismes en double (C1–C6) | Décidé (#29), rien de codé. | `docs/journal/audit-2026-12-08-docs.md` §3 |
 | P2.47 | Requêtes nommées sur un connecteur : SQL, HTTP, GraphQL, versionnées, bouton Tester, connecteurs livrés par un pack, dossiers, pagination (D1160–D1170, D1232–D1236) | Décidé le 2026-12-11, complété le 2026-12-13. Maquettes à reprendre, rien de codé. | `pipelines.md` §3.10 |
-| P2.48 | Prompts et compétences : une instruction IA versionnée, à paramètres, qui apprend (D1171–D1178) | Décidé le 2026-12-11, rien de codé. | `ai-instructions.md` §7 |
+| P2.48 | Prompts et compétences : une instruction IA versionnée, à paramètres, qui apprend (D1171–D1178) | Codé le 2026-12-11 et le 2026-12-12. | `ai-instructions.md` §7 |
 | P2.49 | Catalogue de données : glossaire, responsables, contrats, lignage par colonne, qualité, sources du client, réception d'OpenLineage (D1189–D1206, D1221–D1231) | DC0 et LG0 codés le 2026-12-12, le reste est proposé. | `catalog.md` |
 | P2.50 | Modèles de décision : petits modèles qui imitent un expert, un par question (D1207–D1219) | Proposé le 2026-12-12, rien de codé. | `decision-models.md` |
 | P2.51 | Champ de recherche à la place des longues listes de choix | Audit du 2026-12-12, constats L1–L21 ouverts : 11 listes coupées sans message. Reporté par Shan. | `docs/journal/audit-2026-12-12-lists.md` |
