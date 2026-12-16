@@ -9,7 +9,7 @@ use redis::{
 };
 use serde_json::{json, Map, Value};
 
-use crate::policy::{Action, Cache, Tls};
+use crate::policy::{Action, Cache, Request, Tls};
 use crate::sql::Rows;
 
 /// The words of a command that the policy fixes, and how many arguments follow.
@@ -69,8 +69,7 @@ fn client(target: &Cache) -> Result<Client, &'static str> {
     if target.tls == Tls::Disable {
         return Client::open(info(ConnectionAddr::Tcp(host, port))?).map_err(code_of);
     }
-    // Fails when another part of the process already chose one, which serves as well.
-    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+    crate::tls_provider();
     let root_cert = match &target.ca_file {
         Some(file) => Some(std::fs::read(file).map_err(|_| "credentials_unreadable")?),
         None => None,
@@ -155,11 +154,14 @@ fn rows_of(verb: &str, reply: &Reply) -> Vec<Value> {
     }
 }
 
-pub async fn inspect(
+pub async fn read(
     target: &Cache,
     action: &Action,
-    words: &[String],
+    request: &Request,
 ) -> Result<Rows, &'static str> {
+    let Request::Redis { command: words } = request else {
+        return Err("not_in_policy");
+    };
     let client = client(target)?;
     let limit = Duration::from_secs(action.timeout_secs);
     let config = AsyncConnectionConfig::new()

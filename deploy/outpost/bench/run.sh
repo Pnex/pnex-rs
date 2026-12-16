@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# run.sh [up|image|test|cnpg|stores|down] — the two real programs together, on this machine only: pnex-server
+# run.sh [up|image|test|cnpg|stores|cluster|down] — the two real programs together, on this machine only: pnex-server
 # behind the real edge template, and an outpost in a kind cluster of its own next to a
 # PostgreSQL replica. Made-up data. Without an argument: up, test, down.
 #
@@ -158,7 +158,7 @@ install() {
   helm upgrade --install "$1" "$here/../chart" --set image.repository=pnex-outpost --set image.tag=bench \
     --set image.pullPolicy=Never --set enrolmentSecret="$1-code" --set-json "secrets=$4" \
     --set-file policy="$here/$3" --set-file serverCa="$work/ca.pem" \
-    --set-json "egress=[{\"to\":[{\"ipBlock\":{\"cidr\":\"$net\"}}],\"ports\":[{\"port\":4443}]},{\"to\":[{\"podSelector\":{\"matchLabels\":$5}}],\"ports\":${6:-[{\"port\":5432\}]}}]" >/dev/null
+    --set-json "egress=[{\"to\":[{\"ipBlock\":{\"cidr\":\"$net\"}}],\"ports\":[{\"port\":4443},{\"port\":6443}]},{\"to\":[{\"podSelector\":{\"matchLabels\":$5}}],\"ports\":${6:-[{\"port\":5432\}]}}]" >/dev/null
   kubectl rollout status "deploy/$1" --timeout=90s
   kubectl delete secret "$1-code"
 }
@@ -297,13 +297,68 @@ run_stores() {
   return "$failed"
 }
 
+# The cluster the outpost runs in: what crashed, why, and probes in a pod (D1330).
+run_cluster() {
+  failed=0
+  local got rule=pnex-outpost-default-cluster as=--as=system:serviceaccount:default:cluster
+  login
+  kubectl apply -f "$here/cluster.yaml"
+  kubectl -n shop wait --for=condition=Ready pod/api --timeout=120s
+  kubectl -n pay wait --for=condition=Ready pod/pay --timeout=120s
+  # Each has to die and come back once.
+  kubectl -n shop wait --for=jsonpath='{.status.containerStatuses[0].lastState.terminated.exitCode}' pod/worker pod/hungry --timeout=120s
+  install cluster bench-cluster cluster-policy.yaml '[]' '{"app":"none"}'
+  sleep 10 # the admission rule reaches the API server after a few seconds
+
+  got="$(read_it pods '{}')"
+  is "a program out of memory" "$(jq -c '.rows[] | select(.name == "hungry") | .containers[0] | [.last_reason, .resources.limits.memory]' <<<"$got")" '["OOMKilled","24Mi"]'
+  is "a program that stopped with an error" "$(jq -c '.rows[] | select(.name == "worker") | .containers[0].last_exit_code' <<<"$got")" 3
+  is "no environment variable leaves" "$(grep -c made-up-private <<<"$got" || true)" 0
+  # Between two restarts the node can already have dropped the dead container.
+  for _ in 1 2 3; do
+    got="$(read_it last-words '{"app":"worker"}' | jq -r '.rows[0].line')"
+    [ "$got" = null ] || break
+    sleep 10
+  done
+  is "what it said before it died" "$got" "cannot reach the queue"
+  is "a value names one label only" "$(read_it last-words '{"app":"worker,app!=x"}' | jq -r .code)" param_invalid
+  is "the events of the namespace" "$(read_it events '{}' | jq -c '[.rows[].reason] | index("BackOff") != null')" true
+  is "a job on a schedule" "$(read_it schedules '{}' | jq -c '.rows[0] | [.name, .schedule, .last_succeeded_at]')" '["nightly","0 2 * * *",null]'
+
+  got="$(read_it config-hash '{}')"
+  is "a probe and its dated result" "$(jq -r '.rows[0] | [.exit_code, (.at | length > 20), (.output | split(" ")[0])] | @csv' <<<"$got")" "0,true,\"$(printf 'mode: demo\n' | sha256sum | cut -d' ' -f1)\""
+  is "a probe that fails gives its exit code" "$(read_it missing-file '{}' | jq -c '[.state, .rows[0].exit_code]')" '["succeeded",1]'
+  is "a missing program" "$(read_it missing-program '{}' | jq -r .code)" command_not_started
+
+  # exec <namespace/pod> <query>: straight to the API with the rights of the outpost. A command
+  # the rule accepts stops one step later, as this call is no WebSocket.
+  exec_as() {
+    kubectl create "$as" --raw "/api/v1/namespaces/${1%/*}/pods/${1#*/}/exec?stdout=true&$2" -f /dev/null 2>&1 |
+      grep -oE 'not a command this outpost declares|Upgrade request required' | tail -1
+  }
+  local no="not a command this outpost declares" hash="command=/usr/bin/sha256sum&command=/etc/app/config.yaml"
+  is "the cluster accepts a declared command" "$(exec_as shop/api "$hash")" "Upgrade request required"
+  is "the cluster refuses another command" "$(exec_as shop/api 'command=cat&command=/etc/passwd')" "$no"
+  is "the cluster refuses it with an input" "$(exec_as shop/api "$hash&stdin=true")" "$no"
+  is "the cluster refuses it in another namespace" "$(exec_as pay/pay "$hash&container=pay")" "$no"
+  is "the cluster refuses it in another container" "$(exec_as pay/pay 'command=/bin/df&command=/&container=proxy')" "$no"
+  is "a probe in a named container" "$(read_it pay-disk '{}' | jq -c '.rows[0].exit_code')" 0
+  is "no Secret, no writing" "$(for what in "get secrets" "list secrets" "list configmaps" "delete pods" "create pods"; do kubectl -n shop auth can-i $what "$as" 2>/dev/null; done | sort -u)" no
+  is "nothing in another namespace" "$(kubectl auth can-i list pods "$as" 2>/dev/null)" no
+  kubectl delete validatingadmissionpolicybinding "$rule" >/dev/null; sleep 10
+  is "without the rule, no command" "$(read_it config-hash '{}' | jq -r .code)" exec_not_locked
+  api DELETE "/outposts/$outpost" >/dev/null
+  return "$failed"
+}
+
 case "${1:-all}" in
   up) up ;;
   image) image ;;
   test) run_test ;;
   cnpg) run_cnpg ;;
   stores) run_stores ;;
+  cluster) run_cluster ;;
   down) down ;;
   all) trap down EXIT; up; run_test ;;
-  *) echo "usage: run.sh [up|image|test|cnpg|stores|down]" >&2; exit 64 ;;
+  *) echo "usage: run.sh [up|image|test|cnpg|stores|cluster|down]" >&2; exit 64 ;;
 esac

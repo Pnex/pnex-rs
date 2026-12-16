@@ -28,6 +28,8 @@ sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio",
 # The version DataFusion links in the pipeline worker.
 object_store = { version = "=0.13.2", default-features = false, features = ["aws"] }
 redis = { workspace = true, features = ["tokio-rustls-comp"] }
+# `exec` in a pod is a WebSocket, as the link of the edge agent.
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect", "__rustls-tls"] }
 # `redis` takes the provider of the process: the one of the project (D1106).
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
 # The key of the outpost and its signing request (D1029), as the edge agent.

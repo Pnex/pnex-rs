@@ -89,6 +89,12 @@ fn outpost_error(e: OutpostError) -> Error {
             "Certificate signing request not readable",
             None,
         ),
+        OutpostError::Cut => super::coded_error(
+            StatusCode::UNAUTHORIZED,
+            err_codes::OUTPOST_UNAUTHORIZED,
+            "Unknown, revoked or expired client certificate",
+            None,
+        ),
         OutpostError::Pki(e) => {
             tracing::error!("outpost certificate: {e}");
             Error::InternalServerError
@@ -142,14 +148,7 @@ async fn principal(ctx: &AppContext, headers: &HeaderMap) -> Result<OutpostPrinc
             .map_err(Error::DB)?,
         None => None,
     };
-    found.ok_or_else(|| {
-        super::coded_error(
-            StatusCode::UNAUTHORIZED,
-            err_codes::OUTPOST_UNAUTHORIZED,
-            "Unknown, revoked or expired client certificate",
-            None,
-        )
-    })
+    found.ok_or_else(|| outpost_error(OutpostError::Cut))
 }
 
 #[utoipa::path(

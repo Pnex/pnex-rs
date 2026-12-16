@@ -42,6 +42,8 @@ pub enum OutpostError {
     EnvironmentTaken,
     CodeInvalid,
     CsrInvalid,
+    /// The certificate was cut while its call was under way.
+    Cut,
     Pki(PkiError),
     Db(DbErr),
 }
@@ -58,6 +60,7 @@ pub struct OutpostPrincipal {
     pub id: Uuid,
     pub org_id: i64,
     pub environment: String,
+    fingerprint: String,
 }
 
 fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
@@ -264,7 +267,24 @@ pub async fn renew(
     csr_pem: &str,
 ) -> Result<OutpostCertificate, OutpostError> {
     let csr = device_pki::read_csr(csr_pem).ok_or(OutpostError::CsrInvalid)?;
-    certify(db, db, ring, who.org_id, who.id, csr).await
+    let txn = db.begin().await?;
+    // A new enrolment writes this row first: one of the two waits for the other, so a
+    // certificate it cuts can no longer give birth to a newer one.
+    txn.execute_raw(stmt(
+        "SELECT 1 FROM outposts WHERE id = $1 FOR UPDATE",
+        vec![who.id.into()],
+    ))
+    .await?;
+    txn.query_one_raw(stmt(
+        "SELECT 1 FROM outpost_certificates c JOIN outposts o ON o.id = c.outpost_id \
+         WHERE c.fingerprint_sha256 = $1 AND c.revoked_at IS NULL AND o.revoked_at IS NULL",
+        vec![who.fingerprint.as_str().into()],
+    ))
+    .await?
+    .ok_or(OutpostError::Cut)?;
+    let certificate = certify(db, &txn, ring, who.org_id, who.id, csr).await?;
+    txn.commit().await?;
+    Ok(certificate)
 }
 
 /// The outpost behind a client certificate, seen now. `None`: unknown, revoked, expired, or
@@ -294,6 +314,7 @@ pub async fn authenticate(
         id: r.try_get("", "id")?,
         org_id: r.try_get("", "org_id")?,
         environment: r.try_get("", "environment")?,
+        fingerprint: fingerprint.clone(),
     };
     let Some(ca) = device_pki::org_ca_cert(db, who.org_id).await? else {
         return Ok(None);

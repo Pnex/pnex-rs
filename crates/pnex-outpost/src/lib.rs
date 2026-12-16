@@ -6,6 +6,7 @@ pub mod api;
 pub mod audit;
 pub mod engine;
 pub mod identity;
+pub mod k8s;
 pub mod policy;
 pub mod redis;
 pub mod s3;
@@ -18,6 +19,12 @@ pub(crate) fn secret(path: &std::path::Path) -> Result<String, &'static str> {
     std::fs::read_to_string(path)
         .map(|s| s.trim_end_matches(['\r', '\n']).to_string())
         .map_err(|_| "credentials_unreadable")
+}
+
+/// The provider of the project (D1106), for the libraries that take the one of the process.
+pub(crate) fn tls_provider() {
+    // Fails when another part of the process already chose one, which serves as well.
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
 }
 
 pub(crate) fn sha256(bytes: &[u8]) -> String {

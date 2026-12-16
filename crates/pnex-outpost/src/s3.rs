@@ -10,7 +10,7 @@ use object_store::{
 };
 use serde_json::{json, Value};
 
-use crate::policy::{Action, Bucket, Tls};
+use crate::policy::{Action, Bucket, Request, Tls};
 use crate::sql::Rows;
 
 /// A listing is read whole to give the newest first: past this, the prefix is too wide.
@@ -80,8 +80,20 @@ fn row(o: &ObjectMeta) -> Value {
     json!({ "key": o.location.as_ref(), "size": o.size, "last_modified": o.last_modified.to_rfc3339() })
 }
 
+pub async fn read(
+    target: &Bucket,
+    action: &Action,
+    request: &Request,
+) -> Result<Rows, &'static str> {
+    match request {
+        Request::S3List { prefix } => list(target, action, prefix).await,
+        Request::S3Stat { key } => stat(target, action, key).await,
+        _ => Err("not_in_policy"),
+    }
+}
+
 /// The objects under a folder, the newest first.
-pub async fn list(target: &Bucket, action: &Action, prefix: &str) -> Result<Rows, &'static str> {
+async fn list(target: &Bucket, action: &Action, prefix: &str) -> Result<Rows, &'static str> {
     let store = open(target, action)?;
     let prefix = Path::parse(prefix).map_err(|_| "param_invalid")?;
     let scan = async {
@@ -109,7 +121,7 @@ pub async fn list(target: &Bucket, action: &Action, prefix: &str) -> Result<Rows
 }
 
 /// One object. No row says that it is absent, which is an answer.
-pub async fn stat(target: &Bucket, action: &Action, key: &str) -> Result<Rows, &'static str> {
+async fn stat(target: &Bucket, action: &Action, key: &str) -> Result<Rows, &'static str> {
     let store = open(target, action)?;
     let key = Path::parse(key).map_err(|_| "param_invalid")?;
     let limit = Duration::from_secs(action.timeout_secs);

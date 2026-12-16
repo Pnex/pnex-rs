@@ -10511,6 +10511,7 @@ dependencies = [
  "sha2 0.11.3",
  "sqlx",
  "tokio",
+ "tokio-tungstenite 0.30.0",
  "tracing",
  "tracing-subscriber",
  "uuid",

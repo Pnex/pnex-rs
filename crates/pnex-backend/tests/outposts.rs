@@ -8,6 +8,7 @@ mod common;
 use loco_rs::testing::request::{RequestConfig, RequestConfigBuilder};
 use pnex_backend::app::App;
 use pnex_backend::services::outposts;
+use pnex_backend::services::secrets::crypto::Keyring;
 use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, Statement};
 use serde_json::{json, Value};
 use serial_test::serial;
@@ -17,6 +18,7 @@ const EDGE: &str = "edge-secret-0123456789";
 struct Env {
     server: axum_test::TestServer,
     db: DatabaseConnection,
+    ring: Keyring,
     alice: (String, i64),
     bob: (String, i64),
 }
@@ -50,6 +52,7 @@ where
             f(Env {
                 server,
                 db: ctx.db.clone(),
+                ring: Keyring::from_config(&ctx.config).unwrap(),
                 alice,
                 bob,
             })
@@ -231,9 +234,13 @@ async fn an_identity_opens_one_environment_until_it_is_cut() {
         assert_eq!(e.user(&e.bob, "POST", &code_path, json!({})).await.0, 404);
 
         // A new installation cuts the one before; a revocation cuts all.
+        let late = outposts::authenticate(&e.db, &second).await.unwrap().unwrap();
         let (_, again) = e.user(&e.alice, "POST", &code_path, json!({})).await;
         let (_, signed) = e.enrol("client-prod", again["code"].as_str().unwrap()).await;
         let third = cert(&signed);
+        // A renewal already under way when it was cut gives nothing.
+        let renewed = outposts::renew(&e.db, &e.ring, &late, &csr()).await;
+        assert!(matches!(renewed, Err(outposts::OutpostError::Cut)));
         assert_eq!(e.claim(&second, "client-prod").await.0, 401);
         assert_eq!(e.claim(&third, "client-prod").await.0, 204);
         assert_eq!(e.user(&e.alice, "DELETE", &path, json!({})).await.0, 204);

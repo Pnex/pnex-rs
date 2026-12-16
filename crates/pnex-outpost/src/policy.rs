@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 use pnex_core::named_query::{NamedParam, NamedQuery};
 use pnex_core::outposts::name_is_valid;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 const API_VERSION: &str = "pnex.io/outpost/v1";
 const TIMEOUT_MAX_SECS: u64 = 60;
@@ -70,6 +70,14 @@ pub enum Target {
     S3(Bucket),
     /// Redis and Valkey.
     Redis(Cache),
+    /// The cluster the outpost runs in, by its own service account.
+    Kubernetes(Cluster),
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Cluster {
+    pub namespace: String,
 }
 
 /// One bucket of an object store that speaks S3.
@@ -134,25 +142,107 @@ pub struct Database {
     pub allow_primary: bool,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
-enum ActionKind {
+/// What an action reads. Words stay apart: a value never becomes a command.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "use", deny_unknown_fields)]
+pub enum Request {
     #[serde(rename = "sql.select")]
-    SqlSelect,
+    Sql { sql: String },
     #[serde(rename = "s3.list")]
-    S3List,
+    S3List { prefix: String },
     #[serde(rename = "s3.stat")]
-    S3Stat,
+    S3Stat { key: String },
     #[serde(rename = "redis.inspect")]
-    RedisInspect,
+    Redis { command: Vec<String> },
+    #[serde(rename = "k8s.list")]
+    K8sList { resource: Resource },
+    #[serde(rename = "k8s.logs")]
+    K8sLogs {
+        /// Labels of the pods, `name=value` separated by commas.
+        selector: String,
+        #[serde(default)]
+        container: Option<String>,
+        /// The container before its last restart: what it said when it died.
+        #[serde(default)]
+        previous: bool,
+    },
+    #[serde(rename = "command.run")]
+    Command {
+        argv: Vec<String>,
+        selector: String,
+        #[serde(default)]
+        container: Option<String>,
+    },
 }
 
-/// What an action reads. The words of `Redis` stay apart: a value never becomes a command.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Read<T = String> {
-    Sql(T),
-    S3List(String),
-    S3Stat(String),
-    Redis(Vec<String>),
+impl Request {
+    /// The same request with each of its texts changed by `f`.
+    pub fn map<E>(&self, mut f: impl FnMut(&String) -> Result<String, E>) -> Result<Self, E> {
+        let mut out = self.clone();
+        match &mut out {
+            Self::Sql { sql: t } | Self::S3List { prefix: t } | Self::S3Stat { key: t } => {
+                *t = f(t)?
+            }
+            Self::Redis { command: words } => {
+                for w in words {
+                    *w = f(w)?;
+                }
+            }
+            Self::K8sList { .. } => {}
+            Self::K8sLogs { selector, .. } | Self::Command { selector, .. } => {
+                *selector = f(selector)?
+            }
+        }
+        Ok(out)
+    }
+
+    fn violation(&self, target: &Target) -> Option<&'static str> {
+        match (self, target) {
+            (Self::Sql { .. }, Target::Postgres(_))
+            | (Self::S3List { .. } | Self::S3Stat { .. }, Target::S3(_))
+            | (Self::K8sList { .. }, Target::Kubernetes(_)) => None,
+            (Self::Redis { command }, Target::Redis(_)) => {
+                (!crate::redis::inspects(command)).then_some("command not allowed")
+            }
+            (Self::K8sLogs { selector, .. }, Target::Kubernetes(_)) => {
+                selector.is_empty().then_some("selector: labels expected")
+            }
+            (Self::Command { argv, selector, .. }, Target::Kubernetes(_)) => {
+                if selector.is_empty() {
+                    Some("selector: labels expected")
+                } else if !argv.first().is_some_and(|p| p.starts_with('/')) {
+                    Some("argv: the full path of a program expected")
+                } else if argv.iter().any(|w| w.contains("{{")) {
+                    // The cluster compares the whole command with the declared one.
+                    Some("argv: no parameter in a pod")
+                } else if SHELLS.contains(&argv[0].rsplit('/').next().unwrap_or_default()) {
+                    Some("argv: no shell")
+                } else {
+                    None
+                }
+            }
+            _ => Some("this target does not take this kind of read"),
+        }
+    }
+}
+
+/// Refused as a first word. Not a guard against every interpreter: the review is.
+const SHELLS: &[&str] = &[
+    "sh", "bash", "ash", "dash", "zsh", "ksh", "fish", "busybox", "env",
+];
+
+/// No Secret and no ConfigMap: their list gives their values.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Resource {
+    Pods,
+    Events,
+    Deployments,
+    StatefulSets,
+    DaemonSets,
+    Jobs,
+    CronJobs,
+    PersistentVolumeClaims,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
@@ -168,17 +258,10 @@ pub enum Approval {
 }
 
 #[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
 struct ActionDoc {
-    r#use: ActionKind,
     name: String,
     version: u32,
     target: String,
-    // The text of the request: the one its kind wants, and no other.
-    sql: Option<String>,
-    prefix: Option<String>,
-    key: Option<String>,
-    command: Option<Vec<String>>,
     #[serde(default)]
     params: Vec<NamedParam>,
     /// Parameters masked in the journal.
@@ -188,6 +271,9 @@ struct ActionDoc {
     max_rows: usize,
     #[serde(default)]
     approval: Approval,
+    /// The rest is the request, which refuses a field it does not know.
+    #[serde(flatten)]
+    request: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A read the policy allows.
@@ -196,7 +282,7 @@ pub struct Action {
     pub name: String,
     pub version: u32,
     pub target: String,
-    pub read: Read,
+    pub request: Request,
     pub query: NamedQuery,
     /// SHA-256 of the text of the request.
     pub digest: String,
@@ -255,6 +341,10 @@ impl Policy {
                         bad.push(format!("targets.{name}: endpoint: {scheme} expected"));
                     }
                 }
+                // It goes into the path of the API.
+                Target::Kubernetes(c) if !crate::k8s::is_label(&c.namespace) => {
+                    bad.push(format!("targets.{name}: namespace: invalid name"));
+                }
                 _ => {}
             }
         }
@@ -268,35 +358,23 @@ impl Policy {
             if !seen.insert((a.name.clone(), a.version)) {
                 bad.push(format!("{at}: declared twice"));
             }
-            let fits = match doc.targets.get(&a.target) {
-                None => {
-                    bad.push(format!("{at}: unknown target {}", a.target));
-                    true
-                }
-                Some(Target::Postgres(_)) => a.r#use == ActionKind::SqlSelect,
-                Some(Target::S3(_)) => matches!(a.r#use, ActionKind::S3List | ActionKind::S3Stat),
-                Some(Target::Redis(_)) => a.r#use == ActionKind::RedisInspect,
-            };
-            if !fits {
-                bad.push(format!("{at}: this target does not take this kind of read"));
-            }
-            let (read, text) = match (a.r#use, a.sql, a.prefix, a.key, a.command) {
-                (ActionKind::SqlSelect, Some(t), None, None, None) => (Read::Sql(t.clone()), t),
-                (ActionKind::S3List, None, Some(t), None, None) => (Read::S3List(t.clone()), t),
-                (ActionKind::S3Stat, None, None, Some(t), None) => (Read::S3Stat(t.clone()), t),
-                (ActionKind::RedisInspect, None, None, None, Some(words)) => {
-                    if !crate::redis::inspects(&words) {
-                        bad.push(format!("{at}: command not allowed"));
-                    }
-                    let text = words.join(" ");
-                    (Read::Redis(words), text)
-                }
-                _ => {
-                    bad.push(format!(
-                        "{at}: one request: sql, prefix, key or command, as its kind wants"
-                    ));
+            let request: Request = match serde_json::from_value(a.request.into()) {
+                Ok(request) => request,
+                Err(e) => {
+                    bad.push(format!("{at}: {e}"));
                     continue;
                 }
+            };
+            match doc.targets.get(&a.target) {
+                None => bad.push(format!("{at}: unknown target {}", a.target)),
+                Some(target) => {
+                    bad.extend(request.violation(target).map(|v| format!("{at}: {v}")));
+                }
+            }
+            // SQL must be one SELECT; another request only has its parameters checked.
+            let (connector, text) = match &request {
+                Request::Sql { sql } => (String::new(), sql.clone()),
+                other => (a.target.clone(), serde_json::json!(other).to_string()),
             };
             if !(1..=TIMEOUT_MAX_SECS).contains(&a.timeout_secs) {
                 bad.push(format!("{at}: timeout_secs from 1 to {TIMEOUT_MAX_SECS}"));
@@ -318,11 +396,7 @@ impl Policy {
             let query = NamedQuery {
                 name: a.name.clone(),
                 params: a.params,
-                // SQL must be one SELECT; another text only has its parameters checked.
-                connector: match read {
-                    Read::Sql(_) => String::new(),
-                    _ => a.target.clone(),
-                },
+                connector,
                 sql: text,
                 ..Default::default()
             };
@@ -337,7 +411,7 @@ impl Policy {
                 name: a.name,
                 version: a.version,
                 target: a.target,
-                read,
+                request,
                 query,
                 sensitive: a.sensitive,
                 timeout_secs: a.timeout_secs,
@@ -403,12 +477,18 @@ mod tests {
         assert!(refused("{{site_id}}", "{{other}}").contains("unknown_param:other"));
         assert!(refused("SELECT", "DELETE").contains("select_only"));
         assert!(refused("max_rows: 20", "max_rows: 100000").contains("max_rows"));
-        assert!(refused("use: s3.list", "use: s3.stat").contains("one request"));
-        assert!(refused("use: s3.list", "use: s3.list\n    sql: SELECT 1").contains("one request"));
+        assert!(refused("use: s3.list", "use: s3.stat").contains("unknown field `prefix`"));
+        assert!(refused("use: s3.list", "use: s3.list\n    sql: SELECT 1")
+            .contains("unknown field `sql`"));
         assert!(refused("target: backups", "target: cache").contains("kind of read"));
         assert!(refused("https://s3", "http://s3").contains("https:// expected"));
         assert!(refused("{{day}}", "{{other}}").contains("unknown_param:other"));
         assert!(refused("[INFO, memory]", "[FLUSHALL]").contains("not allowed"));
+        assert!(refused("resource: pods", "resource: secrets").contains("unknown variant"));
+        assert!(refused("[/usr/bin/sha256sum,", "[/bin/sh, -c,").contains("no shell"));
+        assert!(refused("[/usr/bin/sha256sum,", "[sha256sum,").contains("full path"));
+        assert!(refused("/etc/app/config.yaml", "\"{{app}}\"").contains("no parameter"));
+        assert!(refused("namespace: app", "namespace: ../x").contains("invalid name"));
         let both = "username: pnex_reader\n    username_file: /run/secrets/db/username";
         assert!(refused("username: pnex_reader", both).contains("one of them"));
         assert!(refused("    username: pnex_reader\n", "").contains("one of them"));

@@ -59,7 +59,12 @@ spec:
         # The policy is read at start: a change restarts the pod.
         checksum/policy: {{ printf "%s%s" .Values.policy .Values.serverCa | sha256sum }}
     spec:
+      {{- if (include "outpost.clusterReads" . | fromJson).reads }}
+      serviceAccountName: {{ .Release.Name }}
+      automountServiceAccountToken: true
+      {{- else }}
       automountServiceAccountToken: false
+      {{- end }}
       enableServiceLinks: false
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets: {{- toYaml . | nindent 8 }}

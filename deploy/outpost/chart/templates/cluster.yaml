@@ -1,0 +1,86 @@
+{{- /* The rights on the Kubernetes API, worked out from the policy: none without an action that
+reads the cluster. */ -}}
+{{- $resources := dict }}
+{{- $logs := dict }}
+{{- $exec := dict }}
+{{- $commands := list }}
+{{- range (include "outpost.clusterReads" . | fromJson).reads }}
+{{- $ns := .namespace }}
+{{- $_ := set $resources $ns (append (get $resources $ns | default list) .resource | uniq) }}
+{{- if eq .use "k8s.logs" }}{{- $_ := set $logs $ns true }}{{- end }}
+{{- if eq .use "command.run" }}
+{{- $_ := set $exec $ns true }}
+{{- $one := printf "request.namespace == %s && object.command == %s" (toJson $ns) (toJson .argv) }}
+{{- if .container }}{{- $one = printf "%s && has(object.container) && object.container == %s" $one (toJson .container) }}{{- end }}
+{{- $commands = append $commands (printf "(%s)" $one) }}
+{{- end }}
+{{- end }}
+{{- if $resources }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ .Release.Name }}
+{{- range $ns, $names := $resources }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ $.Release.Name }}
+  namespace: {{ $ns }}
+rules:
+  - apiGroups: ["", "apps", "batch"]
+    resources: {{ toJson $names }}
+    verbs: ["list"]
+  {{- if get $logs $ns }}
+  - { apiGroups: [""], resources: ["pods/log"], verbs: ["get"] }
+  {{- end }}
+  {{- if get $exec $ns }}
+  # Every command, as far as a Role can tell: the admission rule below closes it again.
+  - { apiGroups: [""], resources: ["pods/exec"], verbs: ["get", "create"] }
+  {{- end }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ $.Release.Name }}
+  namespace: {{ $ns }}
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: {{ $.Release.Name }} }
+subjects:
+  - { kind: ServiceAccount, name: {{ $.Release.Name }}, namespace: {{ $.Release.Namespace }} }
+{{- end }}
+{{- end }}
+{{- if $commands }}
+{{- $name := printf "pnex-outpost-%s-%s" .Release.Namespace .Release.Name }}
+---
+# The cluster itself refuses a command the policy does not declare, even to a compromised
+# outpost. Kubernetes 1.30 or later. Without this rule the outpost runs no command.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: {{ $name }}
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CONNECT"]
+        resources: ["pods/exec", "pods/attach", "pods/portforward", "pods/proxy"]
+  matchConditions:
+    - name: this-outpost
+      expression: request.userInfo.username == "system:serviceaccount:{{ .Release.Namespace }}:{{ .Release.Name }}"
+  validations:
+    - expression: >-
+        request.subResource == "exec" && has(object.command)
+        && !(has(object.stdin) && object.stdin) && !(has(object.tty) && object.tty)
+        && ({{ join "\n        || " $commands }})
+      message: not a command this outpost declares
+      # 403: the answer the outpost waits for before it trusts this rule.
+      reason: Forbidden
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: {{ $name }}
+spec: { policyName: {{ $name }}, validationActions: ["Deny"] }
+{{- end }}

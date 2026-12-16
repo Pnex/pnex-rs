@@ -34,6 +34,10 @@ targets:
     username: pnex_inspect
     password_file: /run/secrets/valkey-reader/password
     ca_file: /etc/pnex-outpost/valkey-ca.pem
+  # The cluster it runs in. The chart gives it only the rights of the actions below.
+  cluster:
+    kind: kubernetes
+    namespace: app
 actions:
   - use: sql.select
     name: licence-by-site
@@ -65,6 +69,38 @@ actions:
     version: 1
     target: cache
     command: [INFO, memory]
+    timeout_secs: 5
+    max_rows: 1
+    approval: none
+  # Restarts, last exit code and its reason, images, limits.
+  - use: k8s.list
+    name: pods
+    version: 1
+    target: cluster
+    resource: pods
+    timeout_secs: 10
+    max_rows: 100
+    approval: none
+  # What the container said before it died.
+  - use: k8s.logs
+    name: logs-before-restart
+    version: 1
+    target: cluster
+    selector: app={{app}}
+    previous: true
+    params:
+      - { name: app, type: choice, values: [api, worker] }
+    timeout_secs: 10
+    max_rows: 200
+    approval: none
+  # A probe: a command no API replaces. Prefer a fingerprint to a content: a file can hold
+  # a secret. The cluster itself refuses any other command (see the chart).
+  - use: command.run
+    name: config-hash
+    version: 1
+    target: cluster
+    selector: app=api
+    argv: [/usr/bin/sha256sum, /etc/app/config.yaml]
     timeout_secs: 5
     max_rows: 1
     approval: none

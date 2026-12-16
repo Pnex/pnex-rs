@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Statut** | **Proposé. La lecture PostgreSQL par l'outpost est codée et testée en local, des deux côtés (§ Interfaces).** D1001–D1030 et D1325–D1330 sont proposées, sauf D1019, choisie par Shan. Q-IT1 à Q-IT5 et Q-IT7 sont tranchées, les autres questions attendent Shan. |
-| **Numérotation** | D1001–D1030 réservées, toutes utilisées, plus D1325 à D1330, lots IT0–IT8 et TK0–TK5, questions Q-IT1–Q-IT17. |
+| **Statut** | **Proposé. La lecture PostgreSQL par l'outpost est codée et testée en local, des deux côtés (§ Interfaces).** D1001–D1030 et D1325–D1331 sont proposées, sauf D1019, choisie par Shan. Q-IT1 à Q-IT5 et Q-IT7 sont tranchées, les autres questions attendent Shan. |
+| **Numérotation** | D1001–D1030 réservées, toutes utilisées, plus D1325 à D1331, lots IT0–IT8 et TK0–TK5, questions Q-IT1–Q-IT17. |
 | **Renvois** | `software-delivery.md` (D850–D866 : code → artefact → déploiement → CVE), `ontology.md` (D179 liens datés, D184 provenance, D190 packs), `pipelines.md` (OP1, OP2 connecteurs D791–D797), `cases.md` §3.6 (chaînes causales D904–D911), `analysis.md` (OP5), `agents.md` (D780–D786, porte D833–D840), `operational-platform.md` (D998), benchmark `docs/journal/bench/agents-ops-correlation.md` et ses fiches (Coroot, Keep, HolmesGPT, Cartography, NetBox) |
 
 ## Résumé
@@ -178,9 +178,9 @@ Une panne se comprend en croisant des lectures prises au même moment. Ce tablea
 | Question | Lecture | Voie | État |
 |---|---|---|---|
 | Qu'est-ce qui a changé juste avant ? | Déploiements, commits, version d'image, migrations jouées | GitOps et forge (public), `sql.select` | SQL codé |
-| Le programme a-t-il redémarré, et pourquoi ? | État, code de sortie, `OOMKilled`, événements, sondes de vie | `k8s.list` | À coder |
-| Que disait-il avant de mourir ? | Logs du conteneur précédent | `k8s.logs`, logs centraux (public) | À coder |
-| Manque-t-il de mémoire, de processeur ou de disque ? | Limites et usage, volumes, inodes | Métriques (public), `command.run` | À coder |
+| Le programme a-t-il redémarré, et pourquoi ? | État, code de sortie, `OOMKilled`, événements, sondes de vie | `k8s.list` | Codé |
+| Que disait-il avant de mourir ? | Logs du conteneur précédent | `k8s.logs`, logs centraux (public) | Codé |
+| Manque-t-il de mémoire, de processeur ou de disque ? | Limites et usage, volumes, inodes | Métriques (public), `k8s.list`, `command.run` | Limites et sondes codées |
 | La base souffre-t-elle ? | Connexions, verrous, requêtes longues, retard du réplica, `autovacuum`, taille | `sql.select` sur `pg_stat_*` | Codé |
 | Le cache souffre-t-il ? | Mémoire, évictions, commandes lentes, réplication | `redis.inspect` | Codé |
 | Une file déborde-t-elle ? | Longueur, retard des consommateurs | `redis.inspect`, `sql.select`, API du courtier | Codé pour Redis et SQL |
@@ -188,8 +188,8 @@ Une panne se comprend en croisant des lectures prises au même moment. Ce tablea
 | Le fichier du client existe-t-il ? | Présence, taille, date | `s3.stat` | Codé |
 | Le service répond-il de l'intérieur ? | Code HTTP, durée, état de santé | `http.get` | À coder |
 | Le réseau, le DNS ou le certificat sont-ils en cause ? | Résolution, port ouvert, date de fin du certificat | `net.check` | À coder |
-| La configuration en place est-elle la bonne ? | Empreinte d'un fichier, nom et version des Secrets, jamais leur valeur | `command.run`, `k8s.list` | À coder |
-| Un travail planifié a-t-il manqué son heure ? | Dernier succès des `CronJob`, des minuteurs `systemd` | `k8s.list`, `systemd.status` | À coder |
+| La configuration en place est-elle la bonne ? | Empreinte d'un fichier, nom et version des Secrets, jamais leur valeur | `command.run` | Empreinte codée |
+| Un travail planifié a-t-il manqué son heure ? | Dernier succès des `CronJob`, des minuteurs `systemd` | `k8s.list`, `systemd.status` | Codé pour Kubernetes |
 | Un tiers est-il en panne ? | Page d'état du fournisseur | Connecteur (public) | Existe |
 
 Un flow peut jouer ces lectures ensemble dès l'ouverture du dossier. Chaque constat porte sa date, donc une frise montre ce qui a bougé en premier. Deux horloges décalées faussent cette frise : l'outpost doit aussi rendre l'écart entre son heure et celle de la source.
@@ -218,7 +218,7 @@ flowchart LR
 | PNeX compromis, veut changer les règles | Rien | Aucun message ne modifie la politique (D1027) |
 | PNeX compromis, demande des lectures permises | **Le résultat des requêtes déjà approuvées** | Texte fixe (D1019), colonnes retirées, plafonds par jour, alerte locale, coupure. Ce risque reste |
 | Outpost compromis, veut remonter vers PNeX | De faux résultats pour son seul environnement | Identité sans droit d'API (D1029), résultat lu comme une donnée |
-| Outpost compromis, veut s'étendre dans le cluster | Ce que ses identités de lecture lisent | Aucun droit sur les Secrets, aucun `exec`, sortie réseau fermée |
+| Outpost compromis, veut s'étendre dans le cluster | Ce que ses identités de lecture lisent | Aucun droit sur les Secrets, commandes fermées par une règle d'admission (D1330), sortie réseau fermée |
 | Ticket ou log piégé | Une conclusion fausse | L'agent n'a que des lectures. Une personne relit |
 | Trafic écouté ou rejoué | Rien | TLS mutuel, numéro unique et expiration par action |
 
@@ -259,9 +259,9 @@ Donner `kubectl` et un kubeconfig à un bac casserait donc une règle de sécuri
 12. La topologie doit se rejouer à toute date passée (D179).
 13. Les données personnelles des logs (utilisateurs, adresses IP de clients) doivent pouvoir être pseudonymisées (OP3, G5).
 14. L'outpost doit seulement sortir vers PNeX. Il ne doit ouvrir aucun port.
-15. L'outpost ne doit accepter que des actions de lecture nommées, jamais une ligne de commande.
+15. L'outpost ne doit accepter que des actions de lecture nommées. PNeX ne doit jamais envoyer une ligne de commande : le texte d'une sonde vit dans la politique locale.
 16. L'interdiction d'écrire doit venir des droits de l'identité de lecture. Un filtre sur le texte d'une requête ne suffit pas.
-17. L'identité de lecture ne doit lire aucun Secret Kubernetes et ne doit pas pouvoir exécuter une commande dans un pod.
+17. L'identité de lecture ne doit lire aucun Secret Kubernetes. Elle ne doit exécuter dans un pod que les commandes déclarées, et le cluster doit refuser lui-même toutes les autres (D1330).
 18. Toute lecture doit passer par une requête nommée. Une requête SQL doit viser un réplica, avec une durée, un nombre de lignes et une taille bornés.
 19. Chaque action doit être inscrite avant son départ : demandeur, dossier, cible, requête, version. Sans ligne au journal, l'action ne part pas.
 20. Le texte envoyé en réponse à une demande doit être celui que la personne a accepté, au caractère près. En mode autonome, il doit être celui que les contrôles ont lu.
@@ -600,12 +600,13 @@ Une base a souvent déjà un compte dans un Secret. CloudNativePG, par exemple, 
 - `redis.inspect` accepte une liste fermée de commandes, écrite dans le code (`crates/pnex-outpost/src/redis.rs`). `GET`, `KEYS` et `CONFIG` n'y sont pas.
 - Chaque mot d'une commande reste séparé. Une valeur ne devient donc jamais une commande.
 - Un primaire Redis ou Valkey est refusé sans `allow_primary: true`.
+- Une valeur vide ou avec un `/` est refusée : elle listerait un autre dossier.
 - Un dossier de plus de 50 000 objets est refusé (`prefix_too_wide`). Une liste coupée cacherait l'objet le plus récent.
 - Le client doit créer une clé S3 limitée à `s3:ListBucket` et `s3:GetObject` sur un bucket, et un compte Valkey limité aux commandes ouvertes.
 
 **Attention :** S3 n'a pas de droit séparé pour la taille et la date. La clé de `s3.stat` peut donc lire le contenu. L'outpost ne le demande jamais.
 
-### D1330 — Les sondes (demande de Shan, 2026-12-16, proposée)
+### D1330 — Les sondes (choix de Shan, 2026-12-16)
 
 Un SRE garde dans sa tête, ou dans un script, des commandes que nulle API ne remplace. Une sonde donne à cette commande un nom, une version et une trace. Elle emploie le genre `command.run` et ses règles (D1027).
 
@@ -613,7 +614,8 @@ Un SRE garde dans sa tête, ou dans un script, des commandes que nulle API ne re
 - use: command.run
   name: config-hash
   version: 1
-  target: api-pods
+  target: cluster
+  selector: app=api
   argv: [/usr/bin/sha256sum, /etc/app/config.yaml]
   timeout_secs: 5
 ```
@@ -629,17 +631,58 @@ Un SRE garde dans sa tête, ou dans un script, des commandes que nulle API ne re
 |---|---|---|
 | VM | Processus enfant de l'outpost, sans root, système de fichiers en lecture seule | Lecture des dossiers ouverts par l'unité `systemd` |
 | Docker | Dossiers du conteneur observé montés en lecture seule dans l'outpost | Aucun accès au socket Docker, qui vaut root sur l'hôte |
-| Pod | `exec` de l'API Kubernetes, borné par une règle d'admission | `pods/exec` : contredit les exigences 15 et 17 (Q-IT18) |
+| Pod | `exec` de l'API Kubernetes, borné par une règle d'admission | `pods/exec` dans les namespaces de la politique, fermé par défaut |
 
-Un droit `pods/exec` ouvre toutes les commandes : un `Role` ne connaît pas leur texte. Une `ValidatingAdmissionPolicy` les connaît. Essai du 2026-12-16 sur `kind` 1.33, avec un compte de service qui a `pods/exec` et deux commandes déclarées :
+Le genre est codé pour les pods. Les VM et Docker viennent ensuite.
 
-| Demande | Réponse du cluster |
-|---|---|
-| `sha256sum /etc/hostname`, `df -h` (déclarées) | Acceptée |
-| `cat /etc/passwd`, `sha256sum /etc/passwd`, `sh -c …` | Refusée |
-| Commande déclarée avec une entrée standard, `attach` | Refusée |
+Un droit `pods/exec` ouvre toutes les commandes : un `Role` ne connaît pas leur texte. Le chart pose donc une `ValidatingAdmissionPolicy` (Kubernetes 1.30 au moins), déduite de la politique. Elle compare le namespace, la commande entière et le conteneur nommé. Elle refuse aussi l'entrée standard, `attach` et la redirection de port.
 
-Le cluster refuse donc lui-même, même si l'outpost est compromis. Cette règle est un objet du cluster entier : un administrateur du client doit la poser. Une image sans la commande demandée (`distroless`) ne peut pas jouer de sonde.
+```mermaid
+sequenceDiagram
+  participant P as PNeX
+  participant O as Outpost
+  participant K as API Kubernetes
+  P->>O: sonde config-hash
+  O->>K: commande témoin, jamais déclarée
+  K->>O: refus : la règle est en place
+  O->>K: commande déclarée
+  K->>O: sortie et code de sortie
+  O->>P: constat daté
+```
+
+- Sans refus de la commande témoin, l'outpost ne joue rien (`exec_not_locked`).
+- Le cluster refuse donc une commande non déclarée, même si l'outpost est compromis. Une personne avec ses propres droits n'est pas touchée.
+- Cette règle est un objet du cluster entier : un administrateur du client doit installer le chart.
+- Dans un pod, `argv` n'accepte aucun paramètre. Seul le sélecteur en accepte, et une valeur ne nomme qu'une étiquette.
+- La règle ne voit pas les étiquettes d'un pod. Un outpost compromis peut donc jouer une commande déclarée dans un autre pod du même namespace.
+- Après le délai, l'outpost ferme la connexion, mais Kubernetes peut laisser la commande finir. Déclarez une commande qui se termine seule, au besoin avec `/usr/bin/timeout`.
+- Une image sans la commande demandée ne peut pas la jouer (`command_not_started`).
+
+La plupart des images durcies (`distroless`, Chainguard) ne contiennent ni shell ni outil (remarque de Shan, 2026-12-16). Une sonde dans un pod sert donc surtout à lancer un binaire que l'application livre déjà. Les autres vérifications sont compilées dans l'outpost et ne demandent aucun outil dans l'image observée :
+
+| Besoin | Genre compilé | Ce qu'il faut |
+|---|---|---|
+| Le service répond-il ? | `http.get` | Une sortie réseau vers le service |
+| DNS, port, date de fin du certificat | `net.check` | Une sortie réseau vers la cible |
+| Un fichier a-t-il changé, existe-t-il ? | `file.stat`, avec taille, date et empreinte | Le ConfigMap ou le volume monté en lecture seule dans l'outpost. Même principe pour Docker et une VM |
+
+Un conteneur de débogage éphémère apporterait des outils dans le pod, mais il modifie ce pod jusqu'à sa fin. Il reste hors du périmètre de lecture.
+
+### D1331 — Lire l'état d'un cluster (demande de Shan, 2026-12-16)
+
+| Genre | Rend | Ne rend jamais |
+|---|---|---|
+| `k8s.list` | Pods, événements, déploiements, travaux, tâches planifiées, volumes : état, dernier code de sortie, motif (`OOMKilled`), images, limites | Variables d'environnement, Secrets, ConfigMaps |
+| `k8s.logs` | Dernières lignes d'un groupe de pods, ou celles du conteneur mort (`previous: true`) | Un fichier du pod |
+
+Le chart déduit le `Role` de chaque namespace des actions de la politique. Sans action Kubernetes, le pod n'a ni compte de service ni jeton.
+
+- Chaque pod d'un groupe reçoit la même part des lignes. Un premier pod bavard ne cache pas les autres.
+- Si un pod a plusieurs conteneurs, la politique doit nommer le sien (`container_expected`).
+- Une réponse trop grande est refusée (`answer_too_large`), pour tenir dans la mémoire de l'outpost.
+- Kubernetes ne sait pas limiter un `Role` à des étiquettes ni à des champs. Un outpost compromis lit donc l'objet complet des pods du namespace, avec les variables écrites en clair. Mettez les secrets dans un Secret, jamais dans une variable en clair.
+
+**Attention :** un log ou un message d'événement peut contenir une donnée personnelle ou un secret écrit par l'application. Le réglage de Q-IT7 décide si un LLM le reçoit.
 
 ### D1326 — Une demande, un dossier d'enquête (demande de Shan, 2026-12-16)
 
@@ -801,7 +844,7 @@ targets:
     database: app
     username: pnex_reader
     password_file: /run/secrets/db-reader/password
-  cluster: { kind: kubernetes, namespaces: [app] }
+  cluster: { kind: kubernetes, namespace: app }
 actions:
   - use: sql.select
     name: licence-by-site
@@ -815,18 +858,26 @@ actions:
     timeout_secs: 10
     max_rows: 20
     approval: none
-  - use: k8s.list
-    target: cluster
-    resources: [pods, events, deployments]
   - use: k8s.logs
+    name: logs-before-restart
+    version: 1
     target: cluster
-    max_lines: 2000
-  - use: command.run
-    name: queue-status
-    argv: [/usr/local/bin/queuectl, status, "--queue={{queue}}"]
+    selector: app={{app}}
+    previous: true
     params:
-      - { name: queue, type: choice, values: [default, mail, video] }
+      - { name: app, type: choice, values: [api, worker] }
+    timeout_secs: 10
+    max_rows: 200
+    approval: none
+  - use: command.run
+    name: config-hash
+    version: 1
+    target: cluster
+    selector: app=api
+    argv: [/usr/bin/sha256sum, /etc/app/config.yaml]
     timeout_secs: 5
+    max_rows: 1
+    approval: none
 ```
 
 Les paramètres ont la forme des requêtes nommées (`pnex_core::named_query`, D1162). Une requête sur un primaire est refusée, sauf `allow_primary: true` sur la cible.
@@ -853,14 +904,14 @@ stateDiagram-v2
   claimed --> lost : aucun résultat ne revient
 ```
 
-État du code : `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` est refusée par l'outpost, car aucune proposition ne s'y attache encore. Le chart (`deploy/outpost/chart`) est essayé sur `kind`. Il manque l'écran, l'outil de l'agent (D1017), la comparaison automatique des deux journaux, les autres genres, et les paquets Docker et `systemd`.
+État du code : `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, `k8s.list`, `k8s.logs`, `command.run` dans un pod, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` est refusée par l'outpost, car aucune proposition ne s'y attache encore. Le chart (`deploy/outpost/chart`) est essayé sur `kind`. Il manque l'écran, l'outil de l'agent (D1017), la comparaison automatique des deux journaux, les autres genres, et les paquets Docker et `systemd`.
 
-Le banc `deploy/outpost/bench/run.sh` lance les deux vrais programmes en local, avec un primaire et son réplica. `run.sh up`, puis `run.sh cnpg`, essaie les Secrets de CloudNativePG (D1328). `run.sh stores` essaie MinIO, RustFS et Valkey (D1329).
+Le banc `deploy/outpost/bench/run.sh` lance les deux vrais programmes en local, avec un primaire et son réplica. `run.sh up`, puis `run.sh cnpg`, essaie les Secrets de CloudNativePG (D1328). `run.sh stores` essaie MinIO, RustFS et Valkey (D1329). `run.sh cluster` essaie les lectures du cluster et les sondes (D1330, D1331).
 
 | Genre d'action | Kubernetes | Docker | VM |
 |---|---|---|---|
 | `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, `http.get`, `net.check`, `backup.fetch` | Oui | Oui | Oui |
-| `command.run` (D1330) | Q-IT18 | Oui | Oui |
+| `command.run` (D1330) | Oui | Oui | Oui |
 | `k8s.list`, `k8s.logs` | Oui | Non | Non |
 | `systemd.status`, `journal.read`, `disk.usage` | Non | Non | Oui |
 
@@ -914,4 +965,4 @@ Questions pour Shan :
 - **Q-IT15** (tranchée par Shan le 2026-12-16) : PNeX se déploie où l'org le veut. Le développement et les essais tournent en local, sur `kind` avec PostgreSQL. L'avertissement sur l'outil GitOps reste un conseil d'installation.
 - **Q-IT16** (tranchée par Shan le 2026-12-16) : la MFA du fournisseur d'identité d'abord (mode `mfa`). La clé matérielle attend la première écriture.
 - **Q-IT17** (tranchée par Shan le 2026-12-16) : oui, en mode `mfa` sur le texte exact (D1028). Ce cas est fermé par défaut.
-- **Q-IT18** : les sondes dans un pod demandent `pods/exec`, que les exigences 15 et 17 interdisent. Proposition : l'ouvrir par namespace, fermé par défaut, et seulement si la règle d'admission de D1330 est en place. L'autre choix est de garder l'interdiction et de limiter les sondes aux VM et à Docker.
+- **Q-IT18** (tranchée par Shan le 2026-12-16) : les sondes dans un pod sont permises, fermées par défaut, ouvertes par namespace, et seulement avec la règle d'admission de D1330.

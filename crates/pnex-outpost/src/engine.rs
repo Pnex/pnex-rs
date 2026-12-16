@@ -11,13 +11,20 @@ use pnex_core::outposts::{OutpostAction, OutpostOutcome, OutpostResult};
 use serde_json::{json, Map, Value};
 
 use crate::audit::Audit;
-use crate::policy::{Action, Approval, Policy, Read, Target};
+use crate::policy::{Action, Approval, Policy, Request, Target};
 use crate::sql::{self, Rows};
-use crate::{redis, s3};
+use crate::{k8s, redis, s3};
 
 /// An action that lives longer is refused, so the numbers to remember stay few.
 fn life_max() -> Duration {
     Duration::hours(1)
+}
+
+/// A request with its values, checked.
+#[derive(Debug)]
+enum Call {
+    Sql(BoundSql),
+    Words(Request),
 }
 
 /// How much was used since the window opened.
@@ -80,7 +87,7 @@ impl<W: Write> Engine<W> {
         &mut self,
         a: &OutpostAction,
         now: DateTime<Utc>,
-    ) -> Result<(usize, Read<BoundSql>), &'static str> {
+    ) -> Result<(usize, Call), &'static str> {
         uuid::Uuid::parse_str(&a.id).map_err(|_| "id_invalid")?;
         if a.environment != self.policy.environment {
             return Err("wrong_environment");
@@ -112,16 +119,29 @@ impl<W: Write> Engine<W> {
         if action.approval != Approval::None && !accepted {
             return Err("approval_required");
         }
-        let plain = |text: &String| action.query.plain(text, &a.params);
-        let read = match &action.read {
-            Read::Sql(_) => action.query.bound(&a.params, true).map(Read::Sql),
-            Read::S3List(prefix) => plain(prefix).map(Read::S3List),
-            Read::S3Stat(key) => plain(key).map(Read::S3Stat),
-            Read::Redis(words) => words
-                .iter()
-                .map(plain)
-                .collect::<Result<_, _>>()
-                .map(Read::Redis),
+        // An empty value or a slash would list another folder than the one the policy wrote.
+        if matches!(self.policy.targets[&action.target], Target::S3(_))
+            && a.params.values().any(|v| {
+                v.as_str()
+                    .is_some_and(|s| s.trim().is_empty() || s.contains('/'))
+            })
+        {
+            return Err("param_invalid");
+        }
+        // A comma or a slash would widen what the value names in the cluster.
+        if matches!(self.policy.targets[&action.target], Target::Kubernetes(_))
+            && !a.params.values().all(|v| match v {
+                Value::String(s) => k8s::is_label(s),
+                other => k8s::is_label(&other.to_string()),
+            })
+        {
+            return Err("param_invalid");
+        }
+        let call = match &action.request {
+            Request::Sql { .. } => action.query.bound(&a.params, true).map(Call::Sql),
+            other => other
+                .map(|t| action.query.plain(t, &a.params))
+                .map(Call::Words),
         }
         .map_err(|_| "param_invalid")?;
         if self.hour.used(now) >= self.policy.limits.actions_per_hour {
@@ -131,7 +151,7 @@ impl<W: Write> Engine<W> {
             return Err("rows_limit");
         }
         self.hour.used += 1;
-        Ok((at, read))
+        Ok((at, call))
     }
 
     pub async fn handle(&mut self, a: &OutpostAction, now: DateTime<Utc>) -> OutpostResult {
@@ -167,7 +187,7 @@ impl<W: Write> Engine<W> {
                 }),
             )
             .map_err(|e| (Refused, no_journal(e)))?;
-        let (at, read) = match self.check(a, now) {
+        let (at, call) = match self.check(a, now) {
             Ok(found) => found,
             Err(code) => {
                 self.audit
@@ -188,11 +208,11 @@ impl<W: Write> Engine<W> {
             )
             .map_err(|e| (Refused, no_journal(e)))?;
         let started = Instant::now();
-        let done = match (target, read) {
-            (Target::Postgres(t), Read::Sql(sql)) => sql::select(t, action, sql, &a.id).await,
-            (Target::S3(t), Read::S3List(prefix)) => s3::list(t, action, &prefix).await,
-            (Target::S3(t), Read::S3Stat(key)) => s3::stat(t, action, &key).await,
-            (Target::Redis(t), Read::Redis(words)) => redis::inspect(t, action, &words).await,
+        let done = match (target, &call) {
+            (Target::Postgres(t), Call::Sql(sql)) => sql::select(t, action, sql, &a.id).await,
+            (Target::S3(t), Call::Words(r)) => s3::read(t, action, r).await,
+            (Target::Redis(t), Call::Words(r)) => redis::read(t, action, r).await,
+            (Target::Kubernetes(t), Call::Words(r)) => k8s::read(t, action, r).await,
             // The policy already refused such a pair.
             _ => Err("not_in_policy"),
         };
@@ -264,11 +284,28 @@ mod tests {
     }
 
     #[test]
+    fn a_value_never_widens_a_folder() {
+        let now = Utc::now();
+        let mut e = engine(&EXAMPLE.replace("name: day, type: date", "name: day, type: text"));
+        for (value, allowed) in [
+            ("2026-12-16", true),
+            ("", false),
+            (" ", false),
+            ("a/b", false),
+        ] {
+            let mut a = action(now);
+            a.name = "backups-of-day".into();
+            a.params = Map::from_iter([("day".to_string(), json!(value))]);
+            assert_eq!(e.check(&a, now).is_ok(), allowed, "{value:?}");
+        }
+    }
+
+    #[test]
     fn a_value_is_bound_and_never_becomes_sql() {
         let now = Utc::now();
         let mut e = engine(EXAMPLE);
-        let (_, read) = e.check(&action(now), now).expect("allowed");
-        let Read::Sql(sql) = read else {
+        let (_, call) = e.check(&action(now), now).expect("allowed");
+        let Call::Sql(sql) = call else {
             panic!("a SQL read");
         };
         assert!(sql.text.contains("$1"));

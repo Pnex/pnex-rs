@@ -117,7 +117,7 @@ async fn read(
     conn: &mut PgConnection,
     target: &Database,
     action: &Action,
-    sql: BoundSql,
+    sql: &BoundSql,
 ) -> Result<Rows, &'static str> {
     let (replica, superuser): (bool, bool) = sqlx::query_as(
         "SELECT pg_is_in_recovery(), \
@@ -155,7 +155,7 @@ async fn read(
 pub async fn select(
     target: &Database,
     action: &Action,
-    sql: BoundSql,
+    sql: &BoundSql,
     id: &str,
 ) -> Result<Rows, &'static str> {
     let mut conn = connect(target, action, id).await?;
