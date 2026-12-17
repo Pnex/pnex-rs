@@ -536,29 +536,39 @@ Le même binaire statique et le même YAML servent partout. `deploy/outpost/buil
 
 **Danger :** ne montez jamais `docker.sock` dans l'outpost. Ce fichier donne les droits root sur la machine. L'outpost n'a donc aucun genre d'action Docker.
 
-Une différence est obligatoire. L'agent edge télécharge son binaire et la somme de contrôle depuis le même serveur PNeX. Un serveur compromis peut donc fournir un faux binaire avec une somme juste. Le binaire et l'image de l'outpost portent une signature faite hors de PNeX. L'installation la vérifie avec une clé publique obtenue par une autre voie. L'outpost ne se met jamais à jour seul. Aucune image ni aucun binaire n'est publié avant cette signature.
+Une différence est obligatoire. L'agent edge télécharge son binaire et la somme de contrôle depuis le même serveur PNeX. Un serveur compromis peut donc fournir un faux binaire avec une somme juste. Le binaire et l'image de l'outpost portent une signature faite hors de PNeX. L'installation la vérifie avec une clé publique obtenue par une autre voie. L'outpost ne se met jamais à jour seul. Aucun binaire n'est publié et aucune image ne reçoit de version avant l'accord d'une personne.
 
-Shan signe avec `cosign` et une clé qui ne quitte pas son poste (choix du 2026-12-17). La clé ne va ni dans PNeX, ni dans la CI, ni dans le dépôt. La clé publique va dans `deploy/outpost/cosign.pub`.
+Le pipeline `.github/workflows/outpost.yml` publie et signe avec `cosign`, sur un tag `v*` (choix de Shan du 2026-12-17).
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  T[Tag v*] --> B[Images sans version]
+  B --> A{Accord de Shan}
+  A -->|oui| S[Signature et contrôle]
+  S --> D[Image sur Docker Hub]
+  S --> R[Binaires sur la release GitHub]
+```
+
+- La clé privée et son mot de passe sont dans l'environnement GitHub `outpost-release`. Seul un tag `v*` l'ouvre, après l'accord d'une personne.
+- Le job qui lit la clé n'emploie aucune action d'un tiers. Il contrôle la somme de `cosign` avant de l'employer.
+- La clé publique est dans `deploy/outpost/cosign.pub`. Le client la reçoit aussi par une autre voie.
+- L'image s'appelle `docker.io/shanisma/pnex-outpost-rs:<version>`. Elle n'a ni `latest` ni `main`.
 
 ```bash
-# Une seule fois. Le mot de passe et une copie de cosign.key vont dans le coffre personnel.
-install -d -m 700 ~/.config/pnex && cd ~/.config/pnex && cosign generate-key-pair
-
-# À chaque version : la liste des sommes couvre les deux binaires.
-deploy/outpost/build-dist.sh
-cosign sign-blob --key ~/.config/pnex/cosign.key \
-  --bundle target/outpost-dist/SHA256SUMS.sigstore.json target/outpost-dist/SHA256SUMS
-cosign sign --key ~/.config/pnex/cosign.key --recursive <image>@sha256:<empreinte>
-
 # Chez le client, avant d'installer.
-cosign verify-blob --key cosign.pub --bundle SHA256SUMS.sigstore.json SHA256SUMS
-sha256sum --check --ignore-missing SHA256SUMS
-cosign verify --key cosign.pub <image>@sha256:<empreinte>
+cosign verify-blob --key cosign.pub \
+  --bundle pnex-outpost-SHA256SUMS.sigstore.json pnex-outpost-SHA256SUMS
+sha256sum --check --ignore-missing pnex-outpost-SHA256SUMS
+cosign verify --key cosign.pub docker.io/shanisma/pnex-outpost-rs@sha256:<empreinte>
 ```
 
 `cosign` inscrit chaque signature dans un journal public. Ce journal reçoit l'empreinte et la clé publique, jamais le fichier.
 
-**Danger :** si la clé fuit, un tiers peut signer un faux outpost. Faites une nouvelle clé et donnez la nouvelle clé publique à chaque client.
+**Danger :** si la clé fuit, ou si le compte GitHub d'un administrateur est volé, un tiers peut signer un faux outpost. Faites une nouvelle clé et donnez la nouvelle clé publique à chaque client.
 
 ### D1325 — Tout ce qui touche un outpost est audité (demande de Shan, 2026-12-16)
 
