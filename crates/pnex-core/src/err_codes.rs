@@ -803,6 +803,8 @@ pub const MARKET_DECISION_CONFLICT: &str = "market-decision-conflict";
 pub const MARKET_DECISIONS_QUOTA: &str = "market-decisions-quota";
 /// A bar read would open more files than allowed; args `max`.
 pub const MARKET_BARS_TOO_MANY_FILES: &str = "market-bars-too-many-files";
+/// A bar read would go through more data than allowed; args `max_bytes`.
+pub const MARKET_BARS_TOO_LARGE: &str = "market-bars-too-large";
 /// MT5 terminals (markets-research.md D847–D849).
 pub const MT5_TERMINAL_NOT_FOUND: &str = "mt5-terminal-not-found";
 /// A QR token unknown in the caller's org (parts-docs.md D962).
@@ -1530,6 +1532,7 @@ pub const ALL: &[&str] = &[
     MARKET_DECISION_CONFLICT,
     MARKET_DECISIONS_QUOTA,
     MARKET_BARS_TOO_MANY_FILES,
+    MARKET_BARS_TOO_LARGE,
     MT5_TERMINAL_NOT_FOUND,
     QR_TAG_NOT_FOUND,
     QR_TAG_NOT_BLANK,

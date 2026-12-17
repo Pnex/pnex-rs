@@ -3246,6 +3246,32 @@ async fn an_external_model_reads_bars_and_posts_decisions() {
         assert_eq!(page["count"], 1, "{page}");
         assert_eq!(page["results"][0]["close"], "2000", "the bid, not the ask: {page}");
         assert_eq!(page["results"][0]["volume"], "90", "60 minutes of 1.5: {page}");
+        // O96: a file gives only the rows asked for, and says no before it
+        // reads more than its budget.
+        {
+            use datasets::parquet::{read_time_range, RangeError, RowsWanted};
+            use std::sync::atomic::AtomicU64;
+            let file = datasets::current_files(&ctx.db, &store, org, duka_id).await.unwrap().remove(0);
+            let read = |equals: &'static [(&'static str, &'static str)], budget: u64| {
+                let (store, key, bytes) = (store.clone(), file.key.clone(), file.bytes);
+                async move {
+                    let wanted = RowsWanted {
+                        equals,
+                        time_column: "ts",
+                        from_us: start + 10 * min,
+                        to_us: start + 20 * min,
+                    };
+                    read_time_range(&store, &key, bytes, &["close"], &wanted, &AtomicU64::new(budget))
+                        .await
+                        .map(|b| b.iter().map(|b| b.num_rows()).sum::<usize>())
+                }
+            };
+            let bid: &[(&str, &str)] = &[("instrument", "XAUUSD"), ("side", "bid")];
+            assert_eq!(read(bid, u64::MAX).await.unwrap(), 10);
+            assert!(matches!(read(bid, 0).await, Err(RangeError::TooLarge)));
+            // Another instrument: the statistics skip the group, nothing is read.
+            assert_eq!(read(&[("instrument", "EURUSD")], 0).await.unwrap(), 0);
+        }
         let (st, e) = runner("GET", "/api/v1/markets/bars?instrument=XAUUSD&source=elsewhere&interval=4h", None).await;
         assert_eq!((st, e["errors"]["fields"]["source"].as_str()), (400, Some("invalid")), "{e}");
         let (st, e) = runner("GET", "/api/v1/markets/bars?instrument=XAUUSD&source=histdata&interval=3h", None).await;

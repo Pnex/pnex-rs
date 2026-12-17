@@ -90,6 +90,12 @@ pub(super) fn bars_error(e: BarsError) -> Result<Response> {
             "This read would open too many files: narrow the period.",
             Some(serde_json::json!({ "max": svc::FILES_MAX })),
         )),
+        BarsError::TooLarge => Err(coded_error(
+            StatusCode::BAD_REQUEST,
+            err_codes::MARKET_BARS_TOO_LARGE,
+            "This read would go through too much data: narrow the period, or compact the table sorted by instrument and ts.",
+            Some(serde_json::json!({ "max_bytes": svc::READ_BYTES_MAX })),
+        )),
         BarsError::Dataset(e) => super::datasets::dataset_error(e),
     }
 }
@@ -126,7 +132,7 @@ struct BarsParams {
     params(BarsParams),
     responses(
         (status = 200, body = Paginated<BarOut>),
-        (status = 400, description = "Invalid parameter (field → token) or `market-bars-too-many-files`", body = crate::openapi::ErrorDetail),
+        (status = 400, description = "Invalid parameter (field → token), `market-bars-too-many-files` or `market-bars-too-large`", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied` or `marking-required`", body = crate::openapi::ErrorDetail),
         (status = 503, description = "`dataset-storage-unavailable`", body = crate::openapi::ErrorDetail)
     ),
@@ -408,7 +414,7 @@ struct ScoresParams {
     params(ScoresParams),
     responses(
         (status = 200, body = Paginated<ModelScores>),
-        (status = 400, description = "Invalid `threshold` (field → token) or `market-bars-too-many-files`", body = crate::openapi::ErrorDetail),
+        (status = 400, description = "Invalid `threshold` (field → token), `market-bars-too-many-files` or `market-bars-too-large`", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
         (status = 503, description = "`dataset-storage-unavailable`", body = crate::openapi::ErrorDetail)
     ),

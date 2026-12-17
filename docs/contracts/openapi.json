@@ -44806,7 +44806,7 @@
                 }
               }
             },
-            "description": "Invalid parameter (field → token: `key` `unknown` when no instrument object has this ticker, `from` `range:31d`) or `market-bars-too-many-files`"
+            "description": "Invalid parameter (field → token: `key` `unknown` when no instrument object has this ticker, `from` `range:31d`), `market-bars-too-many-files` or `market-bars-too-large`"
           },
           "401": {
             "content": {
@@ -81135,7 +81135,7 @@
                 }
               }
             },
-            "description": "Invalid parameter (field → token) or `market-bars-too-many-files`"
+            "description": "Invalid parameter (field → token), `market-bars-too-many-files` or `market-bars-too-large`"
           },
           "401": {
             "content": {
@@ -81534,7 +81534,7 @@
                 }
               }
             },
-            "description": "Invalid `threshold` (field → token) or `market-bars-too-many-files`"
+            "description": "Invalid `threshold` (field → token), `market-bars-too-many-files` or `market-bars-too-large`"
           },
           "401": {
             "content": {

@@ -136,14 +136,21 @@ async fn rows_between(
     let files = datasets::view_files(db, store, org, id, None)
         .await
         .map_err(|e| storage(format!("{e:?}")))?;
-    let (from_us, to_us) = (from.saturating_mul(1_000_000), to.saturating_mul(1_000_000));
+    let wanted = datasets::parquet::RowsWanted {
+        equals: &[],
+        time_column: "ts",
+        from_us: from.saturating_mul(1_000_000),
+        // `to` is included, whole second.
+        to_us: to.saturating_add(1).saturating_mul(1_000_000),
+    };
+    let unbounded = std::sync::atomic::AtomicU64::new(u64::MAX);
     let mut out = Vec::new();
     for f in files {
         let batches = datasets::parquet::read_time_range(
-            store, &f.key, f.bytes, columns, "ts", from_us, to_us,
+            store, &f.key, f.bytes, columns, &wanted, &unbounded,
         )
         .await
-        .map_err(storage)?;
+        .map_err(|e| storage(format!("{e:?}")))?;
         for b in batches {
             for v in datasets::parquet::records(&b).map_err(storage)? {
                 if let Value::Object(m) = v {

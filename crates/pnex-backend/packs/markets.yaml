@@ -77,10 +77,11 @@
 # Since 1.23.0 `filed_by`, `issues` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
 # Since 1.24.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
+# Since 1.25.0 the 1-minute bar tables are compacted sorted by instrument and time.
 key: markets
 name: Markets
 names: {fr: "Marchés"}
-version: "1.24.0"
+version: "1.25.0"
 history: true
 requires: [companies]
 description: Companies followed by ticker with their filings and reported figures (SEC EDGAR), and macroeconomic series (FRED), each value dated by its publication. An aid to analysis, not investment advice.

@@ -3,14 +3,19 @@
 
 use std::collections::HashSet;
 use std::ops::Range;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
-use arrow_array::RecordBatch;
+use arrow_array::cast::AsArray;
+use arrow_array::types::TimestampMicrosecondType;
+use arrow_array::{BooleanArray, RecordBatch};
 use arrow_cast::display::{ArrayFormatter, FormatOptions};
 use bytes::Bytes;
 use futures_util::future::BoxFuture;
 use futures_util::{FutureExt, TryStreamExt};
-use parquet::arrow::arrow_reader::ArrowReaderOptions;
+use parquet::arrow::arrow_reader::{
+    ArrowPredicate, ArrowPredicateFn, ArrowReaderOptions, RowFilter,
+};
 use parquet::arrow::async_reader::{AsyncFileReader, ParquetRecordBatchStreamBuilder};
 use parquet::arrow::async_writer::{AsyncArrowWriter, AsyncFileWriter};
 use parquet::arrow::ProjectionMask;
@@ -113,19 +118,43 @@ impl AsyncFileReader for S3Reader {
     }
 }
 
-/// Rows of a file whose row group may hold `time_column` values in
-/// [`from_us`, `to_us`), only `columns`: the footer statistics skip the other
-/// groups, rows are not filtered here.
+/// Rows [`read_time_range`] keeps.
+pub struct RowsWanted<'a> {
+    /// Text columns and the value each must hold.
+    pub equals: &'a [(&'a str, &'a str)],
+    /// Read in [`from_us`, `to_us`).
+    pub time_column: &'a str,
+    pub from_us: i64,
+    pub to_us: i64,
+}
+
+#[derive(Debug)]
+pub enum RangeError {
+    /// The row groups to read hold more bytes than the budget has left.
+    TooLarge,
+    Parquet(ParquetError),
+}
+
+impl From<ParquetError> for RangeError {
+    fn from(e: ParquetError) -> Self {
+        Self::Parquet(e)
+    }
+}
+
+/// The `wanted` rows of a file, only `columns`. The footer statistics skip row
+/// groups, and the other rows are dropped as they are decoded: a file that
+/// mixes every instrument never stands in memory. What is read is taken from
+/// `budget` (compressed bytes) first.
 pub async fn read_time_range(
     store: &S3Store,
     key: &str,
     size: u64,
     columns: &[&str],
-    time_column: &str,
-    from_us: i64,
-    to_us: i64,
-) -> ParquetResult<Vec<RecordBatch>> {
+    wanted: &RowsWanted<'_>,
+    budget: &AtomicU64,
+) -> Result<Vec<RecordBatch>, RangeError> {
     use parquet::file::statistics::Statistics;
+    let (from_us, to_us) = (wanted.from_us, wanted.to_us);
     let reader = S3Reader {
         store: store.clone(),
         key: key.to_string(),
@@ -134,10 +163,17 @@ pub async fn read_time_range(
     let builder = ParquetRecordBatchStreamBuilder::new(reader).await?;
     let schema = builder.parquet_schema();
     let index = |name: &str| (0..schema.num_columns()).find(|i| schema.column(*i).name() == name);
-    let Some(time) = index(time_column) else {
+    let Some(time) = index(wanted.time_column) else {
         return Ok(Vec::new());
     };
-    let wanted: Vec<usize> = columns.iter().filter_map(|c| index(c)).collect();
+    let mut equals = Vec::new();
+    for (name, value) in wanted.equals {
+        let Some(i) = index(name) else {
+            return Ok(Vec::new());
+        };
+        equals.push((i, value.to_string()));
+    }
+    let projected: Vec<usize> = columns.iter().filter_map(|c| index(c)).collect();
     let groups: Vec<usize> = builder
         .metadata()
         .row_groups()
@@ -151,18 +187,76 @@ pub async fn read_time_range(
             // No statistics: the group is read.
             _ => true,
         })
+        // A truncated bound still holds the values: it is only wider.
+        .filter(|(_, g)| {
+            equals.iter().all(|(i, value)| {
+                let st = g.column(*i).statistics();
+                let (min, max) = (
+                    st.and_then(|s| s.min_bytes_opt()),
+                    st.and_then(|s| s.max_bytes_opt()),
+                );
+                min.is_none_or(|m| m <= value.as_bytes())
+                    && max.is_none_or(|m| m >= value.as_bytes())
+            })
+        })
         .map(|(i, _)| i)
         .collect();
     if groups.is_empty() {
         return Ok(Vec::new());
     }
-    let mask = ProjectionMask::leaves(schema, wanted);
-    builder
+    let mut read: HashSet<usize> = projected.iter().copied().collect();
+    read.insert(time);
+    read.extend(equals.iter().map(|(i, _)| *i));
+    let cost: u64 = groups
+        .iter()
+        .map(|g| builder.metadata().row_group(*g))
+        .flat_map(|g| read.iter().map(move |c| g.column(*c).compressed_size()))
+        .map(|bytes| bytes.max(0) as u64)
+        .sum();
+    budget
+        .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |left| {
+            left.checked_sub(cost)
+        })
+        .map_err(|_| RangeError::TooLarge)?;
+
+    let mut filters: Vec<Box<dyn ArrowPredicate>> = Vec::new();
+    for (i, value) in equals {
+        filters.push(Box::new(ArrowPredicateFn::new(
+            ProjectionMask::leaves(schema, [i]),
+            move |b: RecordBatch| {
+                Ok(match b.column(0).as_string_opt::<i32>() {
+                    Some(c) => c
+                        .iter()
+                        .map(|v| Some(v == Some(value.as_str())))
+                        .collect::<BooleanArray>(),
+                    None => BooleanArray::from(vec![false; b.num_rows()]),
+                })
+            },
+        )));
+    }
+    filters.push(Box::new(ArrowPredicateFn::new(
+        ProjectionMask::leaves(schema, [time]),
+        move |b: RecordBatch| {
+            Ok(
+                match b.column(0).as_primitive_opt::<TimestampMicrosecondType>() {
+                    Some(c) => c
+                        .iter()
+                        .map(|v| Some(v.is_some_and(|t| t >= from_us && t < to_us)))
+                        .collect::<BooleanArray>(),
+                    // Another unit: left to the caller.
+                    None => BooleanArray::from(vec![true; b.num_rows()]),
+                },
+            )
+        },
+    )));
+    let mask = ProjectionMask::leaves(schema, projected);
+    Ok(builder
         .with_row_groups(groups)
         .with_projection(mask)
+        .with_row_filter(RowFilter::new(filters))
         .build()?
         .try_collect()
-        .await
+        .await?)
 }
 
 /// Column names and the first `limit` rows of a file, values as text cut to

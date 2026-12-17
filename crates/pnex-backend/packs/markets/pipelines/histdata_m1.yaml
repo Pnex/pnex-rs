@@ -47,7 +47,7 @@ steps:
         - { name: quote_volume, type: decimal, scale: 8, value: null }
         - { name: trades, type: integer, value: null }
         - { name: source, type: text, value: histdata }
-  - write: { from: bars, table: { name: histdata_m1 } }
+  - write: { from: bars, table: { name: histdata_m1, compact_sort: [instrument, ts] } }
 tests:
   - name: a year with a file, a year before the pair's first
     today: "2026-02-10"

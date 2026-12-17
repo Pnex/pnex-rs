@@ -3,8 +3,6 @@
 //! and the scores of a model. Pure code: no I/O. An aid to analysis: nothing
 //! here places an order.
 
-use std::collections::BTreeMap;
-
 use serde::{Deserialize, Serialize};
 
 use super::history::SCALE;
@@ -72,9 +70,15 @@ pub fn resample(
     to_us: i64,
     as_of_us: i64,
 ) -> Vec<Bar> {
-    let by_ts: BTreeMap<i64, Bar> = minutes.into_iter().map(|b| (b.ts_us, b)).collect();
+    // Sorted in place: years of minutes are read at once. Stable, so the last
+    // write of a minute stays last.
+    let mut minutes: Vec<Bar> = minutes.into_iter().collect();
+    minutes.sort_by_key(|b| b.ts_us);
     let mut out: Vec<Bar> = Vec::new();
-    for b in by_ts.into_values() {
+    for (i, &b) in minutes.iter().enumerate() {
+        if minutes.get(i + 1).is_some_and(|n| n.ts_us == b.ts_us) {
+            continue;
+        }
         let bin = b.ts_us - b.ts_us.rem_euclid(interval_us);
         if bin < from_us || bin >= to_us || bin + interval_us > as_of_us {
             continue;
