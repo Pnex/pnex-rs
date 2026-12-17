@@ -7,7 +7,7 @@
 # cross-compiled, the edge agent distribution needs x86_64 zig/mingw); QEMU
 # only runs the arm64 PlatformIO prewarm of the builder image. Each job
 # pushes its images by digest; the `merge` job then tags the multi-arch
-# manifests.
+# manifests and signs them.
 #
 # Tags pushed for each image (pnex-server-rs, pnex-builder-rs, ...):
 #   main-<shortsha>  immutable, pin it in pnex-deploy (--tag / VERSION)
@@ -145,7 +145,7 @@ jobs:
             type=gha,scope=pnex-images-${{ matrix.arch }}
             type=gha,scope=pnex-images-runner-${{ matrix.arch }}
           cache-to: type=gha,scope=pnex-images-runner-${{ matrix.arch }},mode=max
-      # On main only, unsigned: outpost.yml publishes and signs its versions.
+      # On main only: outpost.yml publishes its versions, signed with the release key.
       - name: Build + push pnex-outpost-rs
         id: outpost
         if: github.event_name != 'push'
@@ -197,6 +197,10 @@ jobs:
     name: multi-arch tags
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Keyless signature: GitHub vouches for this workflow (security.md D1343).
+      id-token: write
     steps:
       - uses: actions/download-artifact@v7
         with:
@@ -232,5 +236,21 @@ jobs:
             docker buildx imagetools create "${args[@]}" \
               "$REGISTRY/$image@$(cat "digests/$image-amd64")" \
               "$REGISTRY/$image@$(cat "digests/$image-arm64")"
+            digest=$(docker buildx imagetools inspect "$REGISTRY/$image:${image_tags[0]}" --format '{{.Manifest.Digest}}')
+            echo "$REGISTRY/$image@$digest" >> published
             echo "- \`$REGISTRY/$image\`: ${image_tags[*]}" >> "$GITHUB_STEP_SUMMARY"
           done
+      - name: Sign the images
+        env:
+          COSIGN_VERSION: v3.1.6
+          COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+        run: |
+          curl -fsSL -o cosign "https://github.com/sigstore/cosign/releases/download/$COSIGN_VERSION/cosign-linux-amd64"
+          echo "$COSIGN_SHA256  cosign" | sha256sum -c -
+          chmod +x cosign
+          while read -r image; do
+            ./cosign sign --yes --recursive "$image" < /dev/null
+            ./cosign verify "$image" < /dev/null > /dev/null \
+              --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com
+          done < published

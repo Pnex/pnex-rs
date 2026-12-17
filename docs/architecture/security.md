@@ -131,6 +131,16 @@ flowchart LR
 - Exceptions actuelles, sans correctif amont : `rsa` (Marvin, vérification de signature publique seulement), `bincode`, `smallstr`, `atomic-polyfill`, `derivative`, `fxhash`, `paste`, `pin-utils`, `proc-macro-error` (non maintenues, aucune vulnérabilité).
 - Une nouvelle exception exige une justification d'inexploitabilité dans `deny.toml` et une ligne ici.
 
+Contrôle d'une image publiée depuis `main` (D1343) :
+
+```bash
+cosign verify docker.io/shanisma/pnex-server-rs:latest \
+  --certificate-identity https://github.com/Pnex/pnex-rs/.github/workflows/images.yml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Cette signature prouve l'origine de l'image. Elle détecte une image remplacée sur Docker Hub. Elle ne prouve pas que le code de `main` est sûr, et le cluster ne la contrôle pas encore.
+
 ## 6. Revue de sécurité d'une modification (obligatoire)
 
 Avant chaque commit qui touche du code, parcourez le diff avec cette grille.
@@ -973,6 +983,7 @@ Une demande de compatibilité externe des valeurs (valeurs gardées hors de Post
 | D1105 | Pas de conversion de l'ancien format XChaCha20-Poly1305 : la migration efface les secrets et remet les profils vocaux entraînés en brouillon ; ressaisie depuis l'UI |
 | D1106 | Garde des primitives crypto par les `bans` de `deny.toml`, sans inventaire à part |
 | D1102 | Provider TLS rustls = aws-lc-rs (échange post-quantique) ; FIPS, CSPN et Critères Communs seulement sur demande écrite d'un client, en lot dédié (§8.7) |
+| D1343 | `images.yml` signe chaque image publiée, sans clé ni accord : GitHub atteste le dépôt et le pipeline (Shan, 2026-12-17). Une version d'outpost reste signée par la clé (`it-operations.md` D1030) |
 
 ## 11. Reste à faire
 

@@ -553,11 +553,11 @@ flowchart LR
   S --> R[Binaires sur la release GitHub]
 ```
 
-- Chaque CI verte de `main` publie aussi `main-<commit>`, `main` et `latest` par `images.yml`, comme les autres images (choix de Shan du 2026-12-17). **Attention :** ces images ne sont pas signées. Elles servent aux essais, jamais à un client.
+- Chaque CI verte de `main` publie aussi `main-<commit>`, `main` et `latest` par `images.yml`, comme les autres images (choix de Shan du 2026-12-17). Elles portent la signature automatique de D1343 (`security.md`), pas celle de la clé. **Attention :** elles servent aux essais, jamais à un client.
 - La clé privée et son mot de passe sont dans l'environnement GitHub `outpost-release`. Seul un tag `v*` l'ouvre, après l'accord d'une personne.
 - Le job qui lit la clé n'emploie aucune action d'un tiers. Il contrôle la somme de `cosign` avant de l'employer.
 - La clé publique est dans `deploy/outpost/cosign.pub`. Le client la reçoit aussi par une autre voie.
-- L'image s'appelle `docker.io/shanisma/pnex-outpost-rs:<version>`. Cette version est signée.
+- L'image s'appelle `docker.io/shanisma/pnex-outpost-rs:<version>`. La clé signe cette version.
 
 ```bash
 # Chez le client, avant d'installer.
