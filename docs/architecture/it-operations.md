@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | **Proposé. La lecture PostgreSQL par l'outpost est codée et testée en local, des deux côtés (§ Interfaces).** D1001–D1030 et D1325–D1331 sont proposées, sauf D1019, choisie par Shan. Q-IT1 à Q-IT5 et Q-IT7 sont tranchées, les autres questions attendent Shan. |
+| **Statut** | **L'outpost est codé et sur `main` : lectures, accord, demande par l'IA, écran de gestion (§ Interfaces). Le reste est proposé.** D1001–D1030 et D1325–D1331 sont proposées, sauf D1019, choisie par Shan. Q-IT1 à Q-IT5 et Q-IT7 sont tranchées, les autres questions attendent Shan. |
 | **Numérotation** | D1001–D1030 réservées, toutes utilisées, plus D1325 à D1331, lots IT0–IT8 et TK0–TK5, questions Q-IT1–Q-IT17. |
 | **Renvois** | `software-delivery.md` (D850–D866 : code → artefact → déploiement → CVE), `ontology.md` (D179 liens datés, D184 provenance, D190 packs), `pipelines.md` (OP1, OP2 connecteurs D791–D797), `cases.md` §3.6 (chaînes causales D904–D911), `analysis.md` (OP5), `agents.md` (D780–D786, porte D833–D840), `operational-platform.md` (D998), benchmark `docs/journal/bench/agents-ops-correlation.md` et ses fiches (Coroot, Keep, HolmesGPT, Cartography, NetBox) |
 
@@ -1007,7 +1007,7 @@ stateDiagram-v2
   claimed --> lost : aucun résultat ne revient
 ```
 
-État du code : `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, `k8s.list`, `k8s.logs`, `http.get`, `net.check`, `file.stat`, `command.run` dans un pod, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` passe par « À valider » (D1336). L'assistant et les agents internes demandent une lecture par trois outils (D1337). Le chart (`deploy/outpost/chart`) est essayé sur `kind`. La page `/outposts` (menu Sources) déclare un outpost, montre son code une fois avec le début de sa politique, change la garde des lignes, révoque, et liste les lectures avec leurs lignes. Un dossier demande une lecture et la montre sur sa frise (D1334). Il manque l'outil de l'agent (D1017), la comparaison automatique des deux journaux, les autres genres, les commandes sur une VM et la signature des paquets.
+État du code : `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, `k8s.list`, `k8s.logs`, `http.get`, `net.check`, `file.stat`, `command.run` dans un pod, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` passe par « À valider » (D1336). L'assistant et les agents internes demandent une lecture par trois outils (D1337). Le chart (`deploy/outpost/chart`) est essayé sur `kind`. La page `/outposts` (menu Sources) déclare un outpost, montre son code une fois avec le début de sa politique, change ses réglages, révoque, et liste les lectures avec leurs lignes. Un dossier demande une lecture et la montre sur sa frise (D1334). Le § Reste à faire liste ce qui manque.
 
 Le banc `deploy/outpost/bench/run.sh` lance les deux vrais programmes en local, avec un primaire et son réplica. `run.sh up`, puis `run.sh cnpg`, essaie les Secrets de CloudNativePG (D1328). `run.sh stores` essaie MinIO, RustFS et Valkey (D1329). `run.sh cluster` essaie les lectures du cluster et les sondes (D1330, D1331).
 
@@ -1048,6 +1048,15 @@ Lots de la demande à la réponse. Ils ne dépendent pas d'IT0 à IT7. Chaque lo
 | TK3 | Identités de lecture (D1020), Kubernetes, requêtes nommées (D1019), stockage objet, profils (D1025) | Hors production d'abord : une requête absente de la politique est refusée, un `DELETE` glissé dans la politique est refusé par la base, les deux journaux concordent |
 | TK4 | Demandes d'écriture préparées, puis exécutées par l'outil du client (D1022) | Une demande passe l'essai à blanc, l'accord, l'exécution et le contrôle |
 | TK5 | Autonomie réglable (D1327) : `shadow`, contrôles, plafonds, arrêt | Une demande piégée qui vise un autre client part à une personne. Un plafond dépassé ramène à `human` |
+
+Suite de l'outpost, dans cet ordre (état au 2026-12-17) :
+
+1. Contrôler la première image `pnex-outpost-rs:latest`, puis l'installer dans un cluster hors production.
+2. Essayer les outils de l'agent (D1337) avec un vrai LLM. Les tests emploient un outpost simulé.
+3. Essayer `outpost.yml` sur un premier tag `v*` (D1030). Ce pipeline n'a jamais tourné. Shan choisit la date, et reste sur `latest` d'ici là.
+4. Prévenir les personnes qui peuvent décider quand une lecture attend un accord (D1336). Aujourd'hui, elles doivent ouvrir « À valider ».
+5. Comparer automatiquement les deux journaux (D1325).
+6. Coder les modes `mfa` et `signed` (D1028), `backup.fetch` (D1024), les commandes et les genres propres à une VM.
 
 Questions pour Shan :
 
