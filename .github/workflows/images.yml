@@ -6,8 +6,9 @@
 # deploy/docker/Dockerfile assumes an amd64 build host (arm64 binaries are
 # cross-compiled, the edge agent distribution needs x86_64 zig/mingw); QEMU
 # only runs the arm64 PlatformIO prewarm of the builder image. Each job
-# pushes its images by digest; the `merge` job then tags the multi-arch
-# manifests and signs them.
+# pushes its images by digest, then deploy/docker/publish-images.sh tags the
+# multi-arch manifests and signs them: job `merge` on main, keyless; job
+# `release` on a release tag, with the release key and after an approval.
 #
 # Tags pushed for each image (pnex-server-rs, pnex-builder-rs, ...):
 #   main-<shortsha>  immutable, pin it in pnex-deploy (--tag / VERSION)
@@ -17,7 +18,9 @@
 #                    `install.sh --version <version>`. latest is not moved.
 #
 # Required secrets: DOCKER_USERNAME, DOCKER_TOKEN (Docker Hub access
-# token with read/write scope on the shanisma namespace).
+# token with read/write scope on the shanisma namespace). In the environment
+# `outpost-release`, which only a `v*` tag opens after a person approved the
+# run: COSIGN_PRIVATE_KEY, COSIGN_PASSWORD.
 
 name: Images
 # The commit built: the head of a workflow_run run is the tip of main when CI
@@ -38,6 +41,8 @@ on:
 
 env:
   REGISTRY: docker.io/shanisma
+  COSIGN_VERSION: v3.1.6
+  COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
 
 permissions:
   contents: read
@@ -145,10 +150,8 @@ jobs:
             type=gha,scope=pnex-images-${{ matrix.arch }}
             type=gha,scope=pnex-images-runner-${{ matrix.arch }}
           cache-to: type=gha,scope=pnex-images-runner-${{ matrix.arch }},mode=max
-      # On main only: outpost.yml publishes its versions, signed with the release key.
       - name: Build + push pnex-outpost-rs
         id: outpost
-        if: github.event_name != 'push'
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -195,6 +198,7 @@ jobs:
 
   merge:
     name: multi-arch tags
+    if: github.event_name != 'push'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -202,6 +206,7 @@ jobs:
       # Keyless signature: GitHub vouches for this workflow (security.md D1343).
       id-token: write
     steps:
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v7
         with:
           pattern: digests-*
@@ -212,45 +217,73 @@ jobs:
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_TOKEN }}
-      - name: Tag the multi-arch images
-        env:
-          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
-        run: |
-          short=${SHA:0:7}
-          if [[ $GITHUB_EVENT_NAME == push && $GITHUB_REF == refs/tags/v* ]]; then
-            tags=("${GITHUB_REF_NAME#v}")
-            outpost=()
-          else
-            tags=("main-$short" main)
-            outpost=(pnex-outpost-rs)
-          fi
-          echo "### Published (linux/amd64 + linux/arm64)" >> "$GITHUB_STEP_SUMMARY"
-          for image in pnex-server-rs pnex-builder-rs pnex-pipeline-worker-rs pnex-runner-rs "${outpost[@]}" pnex-sandbox-init pnex-image-builder; do
-            image_tags=("${tags[@]}")
-            # The sandbox images never get `latest`: the server pins them.
-            if [[ ${#tags[@]} -gt 1 && $image != pnex-sandbox-init && $image != pnex-image-builder ]]; then
-              image_tags+=(latest)
-            fi
-            args=()
-            for tag in "${image_tags[@]}"; do args+=(-t "$REGISTRY/$image:$tag"); done
-            docker buildx imagetools create "${args[@]}" \
-              "$REGISTRY/$image@$(cat "digests/$image-amd64")" \
-              "$REGISTRY/$image@$(cat "digests/$image-arm64")"
-            digest=$(docker buildx imagetools inspect "$REGISTRY/$image:${image_tags[0]}" --format '{{.Manifest.Digest}}')
-            echo "$REGISTRY/$image@$digest" >> published
-            echo "- \`$REGISTRY/$image\`: ${image_tags[*]}" >> "$GITHUB_STEP_SUMMARY"
-          done
-      - name: Sign the images
-        env:
-          COSIGN_VERSION: v3.1.6
-          COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+      - name: cosign
         run: |
           curl -fsSL -o cosign "https://github.com/sigstore/cosign/releases/download/$COSIGN_VERSION/cosign-linux-amd64"
           echo "$COSIGN_SHA256  cosign" | sha256sum -c -
-          chmod +x cosign
-          while read -r image; do
-            ./cosign sign --yes --recursive "$image" < /dev/null
-            ./cosign verify "$image" < /dev/null > /dev/null \
-              --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
-              --certificate-oidc-issuer https://token.actions.githubusercontent.com
-          done < published
+          sudo install -m 0755 cosign /usr/local/bin/cosign
+      - name: Tag and sign the images
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: deploy/docker/publish-images.sh "main-${SHA:0:7}" main latest
+
+  # This job reads the signing key: no action of a third party in it. Before
+  # its approval, the images of the tag have no version.
+  release:
+    name: sign and publish the release
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: outpost-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: digests-*
+          merge-multiple: true
+          path: digests
+      - name: cosign
+        run: |
+          curl -fsSL -o cosign "https://github.com/sigstore/cosign/releases/download/$COSIGN_VERSION/cosign-linux-amd64"
+          echo "$COSIGN_SHA256  cosign" | sha256sum -c -
+          sudo install -m 0755 cosign /usr/local/bin/cosign
+      - name: Docker Hub
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_TOKEN: ${{ secrets.DOCKER_TOKEN }}
+        run: echo "$DOCKER_TOKEN" | docker login --username "$DOCKER_USERNAME" --password-stdin
+      # The outpost of a VM is the very binary of the image (it-operations.md D1030).
+      - name: Outpost binaries
+        run: |
+          mkdir dist
+          for pair in amd64:x86_64 arm64:aarch64; do
+            id=$(docker create --platform "linux/${pair%:*}" "$REGISTRY/pnex-outpost-rs@$(cat "digests/pnex-outpost-rs-${pair%:*}")")
+            docker cp "$id:/usr/local/bin/pnex-outpost" "dist/pnex-outpost-${pair#*:}-linux"
+            docker rm "$id" > /dev/null
+          done
+          cp deploy/outpost/pnex-outpost.service dist/
+          cd dist
+          sha256sum -- pnex-outpost-*-linux pnex-outpost.service | tee pnex-outpost-SHA256SUMS
+      # Binaries first: a wrong key stops here, before any image has a version.
+      - name: Sign, then tag the images
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: |
+          : "${COSIGN_PRIVATE_KEY:?missing in the environment}"
+          sums=dist/pnex-outpost-SHA256SUMS
+          cosign sign-blob --yes --key env://COSIGN_PRIVATE_KEY --bundle "$sums.sigstore.json" "$sums"
+          cosign verify-blob --key deploy/outpost/cosign.pub --bundle "$sums.sigstore.json" "$sums"
+          deploy/docker/publish-images.sh "${GITHUB_REF_NAME#v}"
+      # apps.yml creates the release of the tag, with its notes.
+      - name: Attach the outpost to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for _ in $(seq 120); do
+            gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 && break
+            sleep 60
+          done
+          gh release upload "$GITHUB_REF_NAME" dist/* deploy/outpost/cosign.pub --clobber

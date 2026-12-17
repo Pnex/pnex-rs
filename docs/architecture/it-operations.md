@@ -538,7 +538,7 @@ Le même binaire statique et le même YAML servent partout. `deploy/outpost/buil
 
 Une différence est obligatoire. L'agent edge télécharge son binaire et la somme de contrôle depuis le même serveur PNeX. Un serveur compromis peut donc fournir un faux binaire avec une somme juste. Le binaire et l'image de l'outpost portent une signature faite hors de PNeX. L'installation la vérifie avec une clé publique obtenue par une autre voie. L'outpost ne se met jamais à jour seul. Aucun binaire n'est publié et aucune image ne reçoit de numéro de version avant l'accord d'une personne.
 
-Le pipeline `.github/workflows/outpost.yml` publie et signe avec `cosign`, sur un tag `v*` (choix de Shan du 2026-12-17).
+Le pipeline `.github/workflows/images.yml` publie et signe avec `cosign`, sur un tag `v*`, toutes les images et les binaires de l'outpost (choix de Shan du 2026-12-17).
 
 ```mermaid
 ---
@@ -1053,7 +1053,7 @@ Suite de l'outpost, dans cet ordre (état au 2026-12-17) :
 
 1. Contrôler la première image `pnex-outpost-rs:latest`, puis l'installer dans un cluster hors production.
 2. Essayer les outils de l'agent (D1337) avec un vrai LLM. Les tests emploient un outpost simulé.
-3. Essayer `outpost.yml` sur un premier tag `v*` (D1030). Ce pipeline n'a jamais tourné. Shan choisit la date, et reste sur `latest` d'ici là.
+3. Essayer le job `release` de `images.yml` sur un premier tag `v*` (D1030). Ce pipeline n'a jamais tourné. Shan choisit la date, et reste sur `latest` d'ici là.
 4. Prévenir les personnes qui peuvent décider quand une lecture attend un accord (D1336). Aujourd'hui, elles doivent ouvrir « À valider ».
 5. Comparer automatiquement les deux journaux (D1325).
 6. Coder les modes `mfa` et `signed` (D1028), `backup.fetch` (D1024), les commandes et les genres propres à une VM.

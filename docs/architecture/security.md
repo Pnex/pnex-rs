@@ -139,6 +139,8 @@ cosign verify docker.io/shanisma/pnex-server-rs:latest \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
+Pour une version, remplacez les deux options `--certificate-…` par `--key deploy/outpost/cosign.pub`.
+
 Cette signature prouve l'origine de l'image. Elle détecte une image remplacée sur Docker Hub. Elle ne prouve pas que le code de `main` est sûr, et le cluster ne la contrôle pas encore.
 
 ## 6. Revue de sécurité d'une modification (obligatoire)
@@ -983,7 +985,7 @@ Une demande de compatibilité externe des valeurs (valeurs gardées hors de Post
 | D1105 | Pas de conversion de l'ancien format XChaCha20-Poly1305 : la migration efface les secrets et remet les profils vocaux entraînés en brouillon ; ressaisie depuis l'UI |
 | D1106 | Garde des primitives crypto par les `bans` de `deny.toml`, sans inventaire à part |
 | D1102 | Provider TLS rustls = aws-lc-rs (échange post-quantique) ; FIPS, CSPN et Critères Communs seulement sur demande écrite d'un client, en lot dédié (§8.7) |
-| D1343 | `images.yml` signe chaque image publiée, sans clé ni accord : GitHub atteste le dépôt et le pipeline (Shan, 2026-12-17). Une version d'outpost reste signée par la clé (`it-operations.md` D1030) |
+| D1343 | `images.yml` signe chaque image publiée. Depuis `main` : sans clé ni accord, GitHub atteste le dépôt et le pipeline. Sur un tag `v*` : avec la clé, après l'accord d'une personne, pour toutes les images (Shan, 2026-12-17, `it-operations.md` D1030) |
 
 ## 11. Reste à faire
 
