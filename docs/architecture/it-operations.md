@@ -421,9 +421,7 @@ L'écriture sortante lit aujourd'hui certaines valeurs au moment de l'envoi. Pou
 
 L'action reçoit un environnement et un identifiant d'objet. Elle compare les sauvegardes, contrôle l'en-tête de chaque fichier et rend une archive au lien limité dans le temps. Le dump d'une base n'est pas une cible.
 
-Pour une sauvegarde chiffrée par `rclone crypt`, l'action lance le binaire `rclone` officiel, à version épinglée. PNeX ne réécrit pas ce format. Le programme fixe la commande (`lsf`, `cat`, `copy` vers un dossier temporaire). L'agent ne fournit ni option, ni chemin, ni nom de remote.
-
-Un outpost de sauvegarde sert un seul client et lance `rclone` comme processus enfant, selon R10. Son secret contient les mots de passe de chiffrement et une clé de stockage en lecture.
+`rclone`, qui lit une sauvegarde chiffrée, est un outil isolé comme un autre (D1344). PNeX ne réécrit pas son format. Un outpost de sauvegarde sert un seul client. Son secret contient les mots de passe de chiffrement et une clé de stockage en lecture.
 
 **Danger :** les mots de passe d'un fichier `rclone.conf` sont masqués, pas chiffrés. Toute personne qui lit le fichier peut les retrouver. Traitez-le comme un secret en clair.
 
@@ -787,6 +785,102 @@ sequenceDiagram
 
 **Danger :** avec `llm_rows`, les données lues partent chez le fournisseur LLM de l'org. Ce que la réponse de l'IA en cite reste dans la conversation ou dans le rapport après l'effacement des lignes. Ouvrir ce réglage seulement si la politique masque les données personnelles et les secrets.
 
+### D1344 — L'outil isolé, une seule façon d'exécuter un programme tiers (idée de Shan du 2026-12-17, proposée)
+
+Un **outil** est un programme tiers qu'une action lance sous isolation : `rclone`, `pg_restore`, `openssl`, un binaire de l'org. PNeX n'ajoute aucun code pour un outil de plus. Seule la déclaration change.
+
+PNeX isole aujourd'hui un programme de cinq façons, écrites séparément :
+
+| Lieu | Isolation | Peut servir à l'outpost |
+|---|---|---|
+| Décodeur média (`pnex-media-capture`) | seccomp, Landlock, limites | Oui : aucun droit spécial |
+| Build de firmware | `bwrap` | Non : un conteneur durci refuse les espaces de noms |
+| Flow, Starlark, ASR | Processus enfant, limite mémoire | En partie |
+| Run d'agent : pod, conteneur ou micro-VM | Bac créé par le runner | Non : l'outpost ne crée aucun objet (exigence 39) |
+| Sonde dans un pod (D1330) | Celle du pod observé | Autre besoin : le programme est déjà là |
+
+La décision sépare trois questions. Chacune a une seule réponse, commune aux agents et aux outposts quand la confiance le permet.
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  D[Déclaration de l'outil] --> Q{Qui autorise}
+  Q -->|outpost| P[Politique locale]
+  Q -->|agent| F[Fiche et environnement]
+  P --> K[Processus isolé]
+  F --> R[Bac du runner]
+  K & R --> S[Sortie bornée et audit]
+```
+
+**1. Déclaration, la même partout.** Programme et empreinte, commande fixe, paramètres typés, secrets, dossiers, destinations, limites, forme de la sortie.
+
+```yaml
+tools:
+  rclone:
+    path: /opt/tools/rclone
+    sha256: { x86_64: <empreinte>, aarch64: <empreinte> }
+    env_files: { RCLONE_CONFIG_PASS: /run/secrets/backup/pass }
+    ports: [443]
+    memory: 256Mi
+actions:
+  - use: tool.run
+    name: backup-list
+    version: 1
+    tool: rclone
+    argv: [lsjson, "backup:daily/{{day}}"]
+    params:
+      - { name: day, type: date }
+    output: json_rows
+    timeout_secs: 30
+    max_rows: 200
+    approval: none
+```
+
+**2. Autorisation, jamais commune.** Un runner exécute ce que PNeX demande. Un outpost exécute seulement ce que sa politique locale permet, même si PNeX est compromis. Les deux programmes restent donc séparés, avec leur identité et leur file. Les fusionner donnerait à PNeX le droit de lancer un programme à côté d'une base privée.
+
+**3. Exécution, une bibliothèque commune.** L'isolation du décodeur média devient un crate, `pnex-confine`. Le décodeur et l'outpost l'emploient d'abord. Les autres processus enfants y passent quand on les touche. Le runner garde ses bacs.
+
+| Règle de l'outil dans l'outpost | Moyen |
+|---|---|
+| Il lit seulement ses dossiers, jamais l'identité de l'outpost ni ses variables | Landlock, `env_clear()` (R10) |
+| Il écrit seulement dans un dossier temporaire, effacé à la fin | Landlock, `RLIMIT_FSIZE` |
+| Il ouvre seulement ses ports TCP | Landlock, et seccomp pour les autres protocoles |
+| Mémoire, durée, sortie et fichiers ouverts sont bornés | `rlimits`, délai, coupure |
+| Le programme lancé est celui de la politique | Empreinte contrôlée sur le fichier ouvert, puis lancement de ce même fichier |
+| Une valeur reste une valeur | Pas de shell. Une valeur qui commence par `-` est refusée. Un secret ne va jamais dans la commande |
+
+Si le noyau n'applique pas une règle, l'outpost refuse de jouer l'outil. Il ne continue pas avec une isolation partielle.
+
+**Fournir le programme.** L'outpost ne télécharge rien. Il contrôle l'empreinte, quel que soit le moyen :
+
+| Lieu | Moyen |
+|---|---|
+| Kubernetes 1.36 au moins | Volume d'image en lecture seule, déclaré dans le chart |
+| Kubernetes plus ancien, Docker | Image dérivée de celle de l'outpost |
+| VM | Fichier posé par l'outil d'installation du client |
+
+Un environnement d'agent (`agents.md` §3.4) peut construire et scanner l'image qui porte l'outil. PNeX ne l'installe pas chez le client.
+
+**Essai du 2026-12-17.** Un programme statique a tourné dans l'image `static` de Chainguard : utilisateur 65532, racine en lecture seule, aucune capacité, profil seccomp de Docker, noyau 7.0. Landlock a refusé l'identité, `/proc/1/environ` et le port 5432. Le port 443 est resté ouvert. La création d'un espace de noms a échoué, donc `bwrap` ne convient pas. Kubernetes et un noyau plus ancien restent à essayer.
+
+Limites :
+- La première version accepte un binaire statique. Un outil en Python ou avec des bibliothèques attend.
+- Landlock filtre un port, pas une adresse. La `NetworkPolicy` borne les adresses, mais elle vaut pour tout le pod de l'outpost.
+- Un outil et l'outpost partagent le noyau. Pour un programme non fiable, employez un bac de runner.
+
+**Danger :** PNeX ne sait pas si une commande écrit. `rclone delete` est une commande comme une autre. La commande est donc fixe, et l'identifiant donné à l'outil doit être en lecture seule chez la source.
+
+| Lot | Contenu | Preuve |
+|---|---|---|
+| OT1 | `pnex-confine`, extrait du décodeur média | Les tests du décodeur passent. Un programme témoin échoue sur chaque règle |
+| OT2 | Genre `tool.run` dans l'outpost | Deux outils sans rapport, `rclone` et `openssl`, sans une ligne de Rust propre à l'un d'eux |
+| OT3 | Volume d'image dans le chart, image dérivée, VM | Le banc joue les trois |
+| OT4 | Fichier en sortie, remis au dossier | Une sauvegarde chiffrée fictive relue depuis un dossier |
+| OT5 | Même déclaration pour un outil d'agent chez un runner | Une déclaration jouée des deux côtés |
+
 ### D1326 — Une demande, un dossier d'enquête (demande de Shan, 2026-12-16)
 
 Une demande est le point de départ, quelle que soit son origine. PNeX ouvre un dossier (`cases.md`) pour elle et y range tout ce qui sert l'enquête, jusqu'à la réponse. L'agent est un participant, au même titre qu'une personne.
@@ -1056,7 +1150,8 @@ Suite de l'outpost, dans cet ordre (état au 2026-12-17) :
 3. Essayer le job `release` de `images.yml` sur un premier tag `v*` (D1030). Ce pipeline n'a jamais tourné. Shan choisit la date, et reste sur `latest` d'ici là.
 4. Prévenir les personnes qui peuvent décider quand une lecture attend un accord (D1336). Aujourd'hui, elles doivent ouvrir « À valider ».
 5. Comparer automatiquement les deux journaux (D1325).
-6. Coder les modes `mfa` et `signed` (D1028), `backup.fetch` (D1024), les commandes et les genres propres à une VM.
+6. Coder l'outil isolé (D1344), après l'accord de Shan. Il porte aussi la lecture d'une sauvegarde (D1024) et les commandes sur une VM.
+7. Coder les modes `mfa` et `signed` (D1028).
 
 Questions pour Shan :
 
