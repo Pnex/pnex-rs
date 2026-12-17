@@ -236,3 +236,26 @@ Les verbes (D242) et les enums restent à la revue humaine.
 - `pnex logout` oublie la session locale, sans révoquer le refresh token chez Rauthy (48 h au plus).
 - Le port 33418 est partagé par le MCP et la CLI : deux connexions simultanées se refusent (« port busy »).
 - Le binaire macOS n'est pas signé. Contournement : `xattr -d com.apple.quarantine pnex`.
+- **Manifestes déclaratifs, sur le modèle de Kubernetes** (idée de Shan du 2026-12-18, non tranchée). Un manifeste est un fichier YAML qui décrit en entier l'état voulu d'un objet de PneX. La CLI gagne des verbes communs à tous les objets :
+  - `pnex apply -f <fichier|dossier>` crée ou met à jour chaque objet décrit, sans en toucher d'autre.
+  - `pnex get <kind> [nom] -o yaml` rend le manifeste d'un objet, prêt à relire avec `apply`.
+  - `pnex describe <kind> <nom>` montre l'objet, son état lu et ses derniers évènements.
+  - `pnex diff -f` montre l'écart entre le fichier et l'instance, sans rien écrire.
+  - `pnex delete -f` supprime les objets du fichier, avec `--yes` (D253).
+
+  Un manifeste a cinq clés : `apiVersion`, `kind`, `metadata`, `spec` et `status`. `metadata` porte le nom et les étiquettes. `spec` dit l'état voulu. `status` dit l'état lu : `apply` ne l'écrit jamais. L'org vient de la session, jamais du fichier (R1). Les formes as code actuelles deviennent des `kind` : packs (`ontology.md` D186), graphiques (`viz.md` §3.7), recettes d'agents. Le pilotage GitOps (`agents.md` §3.18) passe alors par `apply`.
+
+  Un `apply` doit tenir ces règles :
+
+  - `apply` appelle les routes du spec. Il garde donc les validations, les permissions IAM et les 409 de l'UI.
+  - `apply` écrit sur la version lue (`expected_version`), jamais sur « la dernière ».
+  - Un manifeste ne porte aucun secret. Il nomme une entrée du coffre.
+  - Un `kind` dangereux (motif `DANGEROUS`) exige `--yes`. Un `apply` ne déploie pas un flow et ne fait aucune action physique (D123).
+  - Un `apply` lancé par une machine (CI, outil GitOps) passe par la porte de D563.
+
+  Shan doit trancher ces points :
+
+  - **Identité** : un objet se retrouve par son nom (`metadata.name`, unique par `kind` et par org), pas par son id. Beaucoup de ressources n'ont pas encore de nom unique.
+  - **Correspondance** : la CLI se génère du spec sans liste. `apply` demande au contraire une table `kind` → routes (lire, créer, modifier). Où la tenir : extension du spec (`x-pnex-kind`) ou table gardée, comme `exposure.rs` ?
+  - **Suppression par absence** (`--prune`) : un objet absent du dossier est-il supprimé ? Kubernetes le permet, mais c'est un geste destructif en masse.
+  - **Premiers `kind`** : packs, flows, graphiques, dashboards, requêtes nommées, agents ?
