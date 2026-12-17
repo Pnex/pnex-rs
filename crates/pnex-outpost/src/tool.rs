@@ -46,7 +46,11 @@ async fn drain(mut from: impl AsyncRead + Unpin, max: usize) -> std::io::Result<
 fn masked(output: &[u8], secrets: &[String]) -> String {
     let mut text = String::from_utf8_lossy(output).into_owned();
     for secret in secrets.iter().filter(|s| !s.is_empty()) {
-        text = text.replace(secret.as_str(), "***");
+        // A JSON output escapes quotes, backslashes and line ends.
+        let escaped = json!(secret).to_string();
+        for form in [secret.as_str(), &escaped[1..escaped.len() - 1]] {
+            text = text.replace(form, "***");
+        }
     }
     text
 }
@@ -184,6 +188,14 @@ mod tests {
 
     const EXAMPLE: &str = include_str!("../../../deploy/outpost/policy.example.yaml");
     const TOOL: &str = include_str!("../tests/tool.c");
+
+    #[test]
+    fn a_secret_is_masked_in_json_too() {
+        let secret = r#"a"b\c"#.to_string();
+        let out = format!("{secret} {}", json!({ "pass": secret }));
+        let masked = masked(out.as_bytes(), &[secret]);
+        assert_eq!(masked, r#"*** {"pass":"***"}"#);
+    }
 
     struct Trial {
         dir: PathBuf,
