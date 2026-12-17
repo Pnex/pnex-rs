@@ -646,6 +646,6 @@ pub usage_7d: Option<FlowUsageTotals>,
     1. Placement par flow : D106 place encore une org entière sur un worker. Le jeton de fencing doit passer de l'org au flow. Une grosse org s'étale alors sur plusieurs workers.
     2. Capacité : un worker doit refuser un flow qu'il ne peut pas porter. `PNEX_FLOW_WORKER_CAPACITY` compte des flows, pas de la mémoire.
     3. Partage du CPU entre les process d'un worker : à étudier (cgroup dans un pod).
-    4. Mémoire sur Kubernetes : relever la limite du worker dans `pnex-deploy` (1 Gio) et essayer `singleProcessOOMKill` du kubelet. Sans cette option, une rafale peut encore faire tuer le conteneur entier.
+    4. Mémoire sur Kubernetes : la limite du worker est de 4 Gio (chart `pnex-deploy` 0.9.1). Reste à essayer `singleProcessOOMKill` du kubelet. Sans cette option, une rafale peut encore faire tuer le conteneur entier.
     5. File sans limite de la bibliothèque `redis` avant le premier nœud : à borner pour la caméra et les contrôles.
 15. **Contenu lourd par référence** (D1339) : fixer le seuil, les nœuds qui déposent et lisent un contenu, sa durée de vie sur S3 et les droits de lecture.

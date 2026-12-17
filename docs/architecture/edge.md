@@ -609,7 +609,7 @@ Variables : `PNEX_DOMAIN`, `PNEX_EDGE_MODE` (`local`, `cloud`), `PNEX_EDGE_BACKE
 7. Nommage : `generic_esp32cam` porte « Generic » mais relève de la famille `Predefined`. Choix de Shan.
 8. App mobile en collecteur : appairage par QR `{host, device_id, pair_code}` non codé (jamais de jeton device dans un QR).
 9. Agent : test sur une vraie machine Windows, service launchd et distribution macOS, pont WS pour les devices LAN, commandes descendantes (`Command`, D88).
-10. O2 rejette les points plus vieux que `ZO_INGEST_ALLOWED_UPTO` (5 h par défaut). La compose de dev passe à 168 h. À reporter dans `pnex-deploy`.
+10. O2 rejette les points plus vieux que `ZO_INGEST_ALLOWED_UPTO` (5 h par défaut). La compose de dev et `pnex-deploy` (chart 0.9.1) passent à 168 h. Un point plus vieux est compté comme perdu seulement si O2 répond par un refus : à vérifier sur un vrai O2.
 11. TLS : E2E réel ESP8266 en WSS (heap BearSSL). Mode `cloud` à valider avec un domaine public. `nameConstraints` sur la CA locale à étudier (support mbedTLS et BearSSL).
 12. OTA : test matériel d'une signature invalide (il exige de remplacer la clé du coffre). Progression ESP8266 en TLS non planifiée. Signature hors builder = EX-B7 (`security.md`).
 13. M2M : prototyper zenoh-pico sur 6LoWPAN (MTU 1280 o), mesurer la découverte pair-à-pair et la latence. Fréquence de boucle et fréquence de sync à arbitrer par Shan.
