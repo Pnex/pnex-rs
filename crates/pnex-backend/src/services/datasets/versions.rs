@@ -132,7 +132,22 @@ pub(super) async fn files(
         ))
         .await?;
     let Some(last) = last else {
-        return Ok(Vec::new());
+        // The move to Iceberg (migration 226) emptied the Tables and forgot
+        // their writes: before it, an existing Table cannot be told from an
+        // empty one.
+        let emptied = db
+            .query_one_raw(stmt(
+                "SELECT 1 AS x FROM datasets d, seaql_migrations m \
+                 WHERE d.id = $1 AND m.version = 'm20261216_000226_iceberg_tables' \
+                 AND $2::timestamptz >= d.created_at \
+                 AND $2::timestamptz < to_timestamp(m.applied_at)",
+                vec![id.into(), as_of.into()],
+            ))
+            .await?;
+        return match emptied {
+            Some(_) => Err(DatasetError::VersionPurged),
+            None => Ok(Vec::new()),
+        };
     };
     // Written, then emptied by an erasure upstream: not an empty Table.
     let (_, table) = current(db, store, id)

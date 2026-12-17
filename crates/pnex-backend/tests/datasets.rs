@@ -165,6 +165,23 @@ async fn snapshot_append_and_time_travel() {
         assert_eq!(s, 200);
         assert!(v["rows"].as_array().unwrap().is_empty());
 
+        // Emptied by the move to Iceberg (migration 226): a date before it is
+        // refused, not answered as an empty Table (O97).
+        let (_, old) = create(&server, &env.alice, org, "older").await;
+        let old = old["id"].as_str().unwrap().to_string();
+        let files = format!("/api/v1/datasets/{old}/files?as_of=2021-01-01T00:00:00Z");
+        let (s, v) = get(&server, &files, &env.alice, org).await;
+        assert_eq!((s, &v["count"]), (200, &json!(0)), "not created yet: {v}");
+        sql(&ctx.db, &format!("UPDATE datasets SET created_at = '2020-01-01' WHERE id = '{old}'")).await;
+        let (s, v) = get(&server, &files, &env.alice, org).await;
+        assert_eq!((s, &v["error"]), (410, &json!("dataset-version-purged")), "{v}");
+        // Since then, a Table nothing was written to is empty.
+        let (s, v) = get(&server, &format!("/api/v1/datasets/{old}/files"), &env.alice, org).await;
+        assert_eq!((s, &v["count"]), (200, &json!(0)), "{v}");
+        let at = chrono::Utc::now().to_rfc3339().replace('+', "%2B");
+        let (s, v) = get(&server, &format!("/api/v1/datasets/{old}/files?as_of={at}"), &env.alice, org).await;
+        assert_eq!((s, &v["count"]), (200, &json!(0)), "{v}");
+
         // The refused load is journaled with its code, and not counted.
         let (_, list) = get(&server, &format!("/api/v1/datasets/{id}/transactions"), &env.alice, org).await;
         assert_eq!(list["count"], 4);
@@ -177,7 +194,7 @@ async fn snapshot_append_and_time_travel() {
         assert_eq!(aborted.len(), 1);
         assert_eq!(aborted[0]["code"], "dataset-schema-mismatch");
         let (_, all) = get(&server, "/api/v1/datasets", &env.alice, org).await;
-        assert_eq!(all["count"], 1);
+        assert_eq!(all["count"], 2);
 
         // Delete removes the files too.
         let store = datasets::store_of(&ctx.config).unwrap();

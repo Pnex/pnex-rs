@@ -1025,7 +1025,7 @@ La Table est une table Iceberg (D1311). Le crate `pnex-iceberg` lit et écrit se
 
 - Le commit écrit d'abord les métadonnées de la nouvelle version sur S3. Une seule transaction PostgreSQL change ensuite le pointeur et la ligne de `dataset_transactions`. Avant elle, personne ne voit la version.
 - Le serveur tient la ligne `datasets` verrouillée pendant tout le commit. Deux écritures passent donc l'une après l'autre.
-- Une lecture à une date prend la dernière transaction validée avant cette date, puis les fichiers de sa version. Une version expirée répond 410.
+- Une lecture à une date prend la dernière transaction validée avant cette date, puis les fichiers de sa version. Une version expirée répond 410. Une date d'avant la migration 226 répond aussi 410 si la Table existait déjà : cette migration a vidé les Tables.
 - Les métadonnées ne portent aucune borne de colonne : une borne peut être la valeur d'une personne.
 - Une Table garde 2 000 versions au plus, même si sa rétention n'est pas passée.
 - La purge expire les versions antérieures au dernier `snapshot` ou à la dernière compaction dont la rétention est passée. Elle supprime ensuite les fichiers qu'aucune version ne nomme.
