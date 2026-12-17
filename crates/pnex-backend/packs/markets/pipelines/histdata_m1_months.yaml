@@ -1,0 +1,65 @@
+# The 1-minute bars of the year HistData.com has not closed yet, a closed month
+# per file, into the table of `histdata_m1` (D1335). HistData drops the months
+# of a past year some time after its yearly file is out, so only the last
+# twelve are asked. The yearly file then brings the same bars: both pipelines
+# leave out a bar the table already holds.
+# Same form, clock and terms as `histdata_m1`.
+key: histdata_m1_months
+name: HistData 1-minute bars, current year
+hosts: [www.histdata.com]
+schedule: 5m
+steps:
+  - enumerate:
+      as: parts
+      track: true
+      per_run: 1
+      empty: retry
+      retry_days: 1
+      cross:
+        - { as: instrument, setting: markets.histdata_pairs, case: upper }
+        - { as: month, periods: month, from: "-12m", closed_only: true }
+  - fetch:
+      as: page
+      for_each: parts
+      url: "https://www.histdata.com/download-free-forex-historical-data/?/metatrader/1-minute-bar-quotes/{{instrument|lower}}/{{month_y}}/{{month_m|int}}"
+      every: 5s
+      missing_is_empty: true
+  - extract: { as: form, from: page, form: "#file_down", where: { tk: "?*" } }
+  - fetch: { as: zip, for_each: form, method: post, url: "{{action}}", form_from: fields, every: 5s }
+  - unpack: { as: csv, from: zip, entries: ["*.csv"] }
+  - read:
+      as: bars
+      from: csv
+      format: csv
+      header: false
+      delimiter: ","
+      columns:
+        - { name: instrument, type: text, value: "{{instrument}}" }
+        - { name: ts, at: [0, 1], type: timestamp, format: "%Y.%m.%d %H:%M", timezone: America/New_York }
+        - { name: interval, type: text, value: "1m" }
+        - { name: open, at: 2, type: decimal, scale: 8 }
+        - { name: high, at: 3, type: decimal, scale: 8 }
+        - { name: low, at: 4, type: decimal, scale: 8 }
+        - { name: close, at: 5, type: decimal, scale: 8 }
+        - { name: volume, at: 6, type: decimal, scale: 8 }
+        - { name: quote_volume, type: decimal, scale: 8, value: null }
+        - { name: trades, type: integer, value: null }
+        - { name: source, type: text, value: histdata }
+  - write: { from: bars, table: { name: histdata_m1, key: [instrument, ts], compact_sort: [instrument, ts] } }
+tests:
+  - name: a summer month, the eleven before without a file
+    today: "2024-08-10"
+    settings: { markets.histdata_pairs: "eurusd" }
+    given:
+      "https://www.histdata.com/download-free-forex-historical-data/?/metatrader/1-minute-bar-quotes/eurusd/2024/7": histdata_page_2024.html
+      "https://www.histdata.com/download-free-forex-historical-data/?/metatrader/1-minute-bar-quotes/eurusd/2024/6": histdata_page_2025.html
+      "https://www.histdata.com/get.php": histdata_eurusd_2024-07.zip
+    expect:
+      parts: { rows: 12 }
+      form: { rows: 1 }
+      bars:
+        rows: 2
+        columns: [instrument, ts, interval, open, high, low, close, volume, quote_volume, trades, source]
+        contains:
+          - { instrument: EURUSD, ts: "2024-07-05T12:30:00", open: "1.08101000" }
+          - { ts: "2024-07-05T20:59:00", source: histdata }

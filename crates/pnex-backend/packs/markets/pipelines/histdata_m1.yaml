@@ -6,6 +6,8 @@
 # Times are New York wall clock, daylight saving included (pipelines.md
 # D939): 08:30 in New York is 12:30 UTC in July, 13:30 in January.
 # HistData publishes no license: the table stays inside the org.
+# The year not closed yet comes from `histdata_m1_months`: the key leaves out
+# the bars it already wrote (D1335).
 key: histdata_m1
 name: HistData 1-minute bars
 hosts: [www.histdata.com]
@@ -47,7 +49,7 @@ steps:
         - { name: quote_volume, type: decimal, scale: 8, value: null }
         - { name: trades, type: integer, value: null }
         - { name: source, type: text, value: histdata }
-  - write: { from: bars, table: { name: histdata_m1, compact_sort: [instrument, ts] } }
+  - write: { from: bars, table: { name: histdata_m1, key: [instrument, ts], compact_sort: [instrument, ts] } }
 tests:
   - name: a year with a file, a year before the pair's first
     today: "2026-02-10"

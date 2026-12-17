@@ -174,6 +174,102 @@ async fn a_run_of_small_files_is_one_transaction() {
     .await;
 }
 
+/// D1335: the months of a year, then its yearly file: no bar twice, and the
+/// yearly file fills what the months lacked.
+#[tokio::test]
+#[serial]
+async fn a_yearly_file_adds_only_the_bars_its_months_lacked() {
+    struct Site;
+    impl Transport for Site {
+        async fn get(&self, url: &reqwest::Url, _: &Req) -> Result<Option<Blob>, Failure> {
+            // The yearly page and July's carry a file, the other months none.
+            let file = match url.as_str().ends_with("/2024") || url.as_str().ends_with("/2024/7") {
+                true => "histdata_page_2024.html",
+                false => "histdata_page_2025.html",
+            };
+            Ok(fixture("markets", file).map(|b| Blob::Mem(b.to_vec().into())))
+        }
+
+        async fn post_form(
+            &self,
+            _: &reqwest::Url,
+            page: Option<&reqwest::Url>,
+            _: &[(String, String)],
+            _: &Req,
+        ) -> Result<Option<Blob>, Failure> {
+            let file = match page.is_some_and(|p| p.as_str().ends_with("/2024/7")) {
+                true => "histdata_eurusd_2024-07.zip",
+                false => "histdata_eurusd_2024.zip",
+            };
+            Ok(fixture("markets", file).map(|b| Blob::Mem(b.to_vec().into())))
+        }
+    }
+    with_app(|server, ctx, token| async move {
+        let auth = format!("Bearer {token}");
+        let org = server
+            .get("/api/v1/user-info")
+            .add_header("Authorization", auth.clone())
+            .await
+            .json::<Value>()["orgs"][0]["id"]
+            .as_i64()
+            .unwrap();
+        let res = server
+            .post("/api/v1/ontology/packs/markets/install")
+            .add_header("Authorization", auth.clone())
+            .add_header("X-Org-Id", org.to_string())
+            .await;
+        assert!(res.status_code().is_success(), "{}", res.text());
+        let res = server
+            .patch("/api/v1/ontology/packs/markets/settings")
+            .add_header("Authorization", auth.clone())
+            .add_header("X-Org-Id", org.to_string())
+            .json(&json!({ "values": { "histdata_pairs": "eurusd", "histdata_from": "2024" } }))
+            .await;
+        assert!(res.status_code().is_success(), "{}", res.text());
+        let store = datasets::store_of(&ctx.config).unwrap();
+        let now = Utc.with_ymd_and_hms(2025, 1, 10, 12, 0, 0).unwrap();
+        let of = |id: &str| shipped().iter().find(|p| p.id() == id).unwrap();
+
+        let (mut items, mut written) = (0, 0);
+        for _ in 0..12 {
+            let out = run_for_org(
+                &ctx.db,
+                &store,
+                org,
+                of("markets/histdata_m1_months"),
+                &Site,
+                now,
+                None,
+            )
+            .await
+            .unwrap();
+            assert!(out.failure.is_none(), "{:?}", out.failure);
+            items += out.items.len();
+            written += out.written;
+        }
+        assert_eq!(
+            (items, written),
+            (12, 2),
+            "twelve months, July alone has a file"
+        );
+        // The yearly file holds July's two bars and one of January.
+        let out = run_for_org(
+            &ctx.db,
+            &store,
+            org,
+            of("markets/histdata_m1"),
+            &Site,
+            now,
+            None,
+        )
+        .await
+        .unwrap();
+        assert!(out.failure.is_none(), "{:?}", out.failure);
+        assert_eq!((out.items.len(), out.written), (1, 1));
+    })
+    .await;
+}
+
 #[tokio::test]
 #[serial]
 async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
