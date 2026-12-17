@@ -858,7 +858,7 @@ Si le noyau n'applique pas une règle, l'outpost refuse de jouer l'outil. Il ne 
 
 | Famille | Contenu | Sert à | Exemples |
 |---|---|---|---|
-| Outil | Un seul programme, sans shell | Outpost et agent | `rclone`, `openssl` |
+| Outil | Un seul programme, sans shell | Outpost et agent | `rclone`, `jq` |
 | Environnement | Un langage, son gestionnaire de paquets, `git` et un shell | Agent seulement, dans son bac | Node.js, Python, Rust |
 
 Deux usages viennent en premier (choix de Shan, 2026-12-17) :
@@ -900,12 +900,14 @@ L'outpost ne télécharge rien. Il contrôle l'empreinte du programme, quel que 
 
 | Lieu | Moyen |
 |---|---|
-| Kubernetes 1.36 au moins | Image du catalogue montée en volume, en lecture seule, déclarée dans le chart |
+| Kubernetes avec le volume d'image (1.36, ou 1.33 avec `ImageVolume`) | Image du catalogue montée en volume, en lecture seule, déclarée dans le chart |
 | Kubernetes plus ancien, Docker | Image dérivée de celle de l'outpost, qui copie l'outil depuis l'image du catalogue |
 | VM | Fichier extrait de l'image, posé par l'outil d'installation du client |
 | Environnement d'agent (`agents.md` §3.4) | Image d'environnement lancée telle quelle, ou base d'un Dockerfile qui copie aussi des outils |
 
-**Essai du 2026-12-17.** Un programme statique a tourné dans l'image `static` de Chainguard : utilisateur 65532, racine en lecture seule, aucune capacité, profil seccomp de Docker, noyau 7.0. Landlock a refusé l'identité, `/proc/1/environ` et le port 5432. Le port 443 est resté ouvert. La création d'un espace de noms a échoué, donc `bwrap` ne convient pas. Kubernetes et un noyau plus ancien restent à essayer.
+**Essai du 2026-12-17.** Un programme statique a tourné dans l'image `static` de Chainguard : utilisateur 65532, racine en lecture seule, aucune capacité, profil seccomp de Docker, noyau 7.0. Landlock a refusé l'identité, `/proc/1/environ` et le port 5432. Le port 443 est resté ouvert. La création d'un espace de noms a échoué, donc `bwrap` ne convient pas. Le même essai passe dans un pod Kubernetes 1.33 avec le profil `RuntimeDefault`. Un noyau plus ancien reste à essayer.
+
+**Images du 2026-12-17.** Un dépôt local, `pnex-images`, contient `rclone`, `jq`, Node.js 26, Python 3.13 et une image de débogage. Rien n'est publié. Dans un pod aux limites du bac d'un agent, un projet Node.js et un projet Python s'installent et passent leurs tests. `rclone` démarre dans l'image de l'outpost, copié ou monté en volume. Le volume d'image marche dès Kubernetes 1.33 si l'administrateur active `ImageVolume`.
 
 Limites :
 - La première version accepte un binaire statique. Un outil en Python ou avec des bibliothèques attend.
@@ -917,8 +919,8 @@ Limites :
 | Lot | Contenu | Preuve |
 |---|---|---|
 | OT1 | `pnex-confine`, extrait du décodeur média | Les tests du décodeur passent. Un programme témoin échoue sur chaque règle |
-| OT2 | Genre `tool.run` dans l'outpost | Deux outils sans rapport, `rclone` et `openssl`, sans une ligne de Rust propre à l'un d'eux |
-| OT3 | Dépôt du catalogue : `rclone`, `openssl`, Node.js et Python | Une image d'outil signée sert à un outpost et à un agent. Un agent lance les tests d'un projet Node.js et d'un projet Python sans build |
+| OT2 | Genre `tool.run` dans l'outpost | Deux outils sans rapport, `rclone` et `jq`, sans une ligne de Rust propre à l'un d'eux |
+| OT3 | Dépôt du catalogue : `rclone`, `jq`, Node.js, Python et débogage | Une image d'outil signée sert à un outpost et à un agent. Un agent lance les tests d'un projet Node.js et d'un projet Python sans build |
 | OT4 | Volume d'image dans le chart, image dérivée, VM | Le banc joue les trois |
 | OT5 | Fichier en sortie, remis au dossier | Une sauvegarde chiffrée fictive relue depuis un dossier |
 | OT6 | Même déclaration pour un outil d'agent chez un runner | Une déclaration jouée des deux côtés |
