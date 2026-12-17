@@ -22066,12 +22066,24 @@
           "outpost_id": {
             "format": "uuid",
             "type": "string"
+          },
+          "server_ca_pem": {
+            "description": "Authority of that entry, PEM; absent when the server has none of its own.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "server_url": {
+            "description": "`server.url` of its policy: the entry that asks for a client certificate.",
+            "type": "string"
           }
         },
         "required": [
           "outpost_id",
           "code",
-          "expires_at"
+          "expires_at",
+          "server_url"
         ],
         "type": "object"
       },
@@ -99892,6 +99904,84 @@
         "tags": [
           "outposts"
         ]
+      },
+      "get": {
+        "description": "One outpost of the org, with the policy it announced and whether it was seen recently. Needs `outposts:read`.",
+        "operationId": "outposts_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Outpost id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutpostView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing permission (`access-denied`) · `access-denied` (`args.permission` = `outposts:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Not in this org (`outpost-not-found`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get an outpost",
+        "tags": [
+          "outposts"
+        ],
+        "x-pnex-as-of": "current_only"
       },
       "patch": {
         "description": "Sets how long the server keeps the rows read through this outpost. A shorter time also erases older rows. Needs `outposts:manage`.",

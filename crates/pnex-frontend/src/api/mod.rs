@@ -63,6 +63,7 @@ pub mod notify;
 pub mod ontology;
 pub mod orgs;
 pub mod ota;
+pub mod outposts;
 pub mod pins;
 /// Site navigation rules and their runs (agents.md D323–D326).
 pub mod pipelines;

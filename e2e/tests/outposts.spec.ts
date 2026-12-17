@@ -1,0 +1,106 @@
+// Outposts (it-operations.md D1018, D1029, D1325): declared from the list, with a code
+// shown once, then managed and revoked from their page. Worst case (break-ui): served rows
+// with the longest names, every state of a read, and a wide result.
+import { expect, test } from '../src/fixtures.ts';
+
+const ID = '00000000-0000-4000-8000-000000000001';
+const LONG = 'a-very-long-environment-name-that-fills-its-sixty-four-bytes-end';
+const outpost = (i: number, environment: string) => ({
+  id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
+  environment,
+  keep_rows_hours: 24,
+  online: i % 3 === 1,
+  policy_digest: i % 3 ? 'd'.repeat(64) : null,
+  outpost_version: i % 3 ? '0.1.0' : null,
+  last_seen_at: i % 3 ? '2026-12-17T08:00:00Z' : null,
+  created_at: '2026-12-16T08:00:00Z',
+});
+const states = ['queued', 'claimed', 'succeeded', 'refused', 'failed', 'expired', 'lost'];
+const read = (i: number) => ({
+  id: `00000000-0000-4000-9000-${String(i).padStart(12, '0')}`,
+  outpost_id: ID,
+  environment: LONG,
+  name: i ? `read-${i}` : LONG,
+  version: 1,
+  params: { site_id: 14 },
+  requested_by: 'user:1',
+  case_id: ID,
+  state: states[i % states.length],
+  code: states[i % states.length] === 'refused' ? 'action-not-in-policy' : null,
+  row_count: 2,
+  truncated: true,
+  duration_ms: 12,
+  created_at: '2026-12-17T08:00:00Z',
+  finished_at: '2026-12-17T08:00:01Z',
+});
+const page_of = (results: unknown[]) => ({ count: 45, next: null, previous: null, results });
+
+test.describe('outposts', { tag: ['@outposts', '@i18n'] }, () => {
+  test('an outpost is declared, managed and revoked', async ({ app, page }) => {
+    const environment = `e2e-${Date.now().toString(36)}-${app.t('common-create').length}`;
+    await app.goto('/outposts');
+    await page.getByRole('button', { name: app.t('outposts-add') }).first().click();
+    const create = page.getByRole('button', { name: app.t('common-create'), exact: true });
+    await page.getByLabel(app.t('outposts-col-environment')).fill('Not Valid');
+    await expect(create).toBeDisabled();
+    await page.getByLabel(app.t('outposts-col-environment')).fill(environment);
+    await create.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText(/^pnoutpost_/)).toBeVisible();
+    await expect(dialog.getByText(`environment: ${environment}`)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(/\/outposts\/[0-9a-f-]{36}/);
+    await expect(page.getByText(app.t('outposts-never'))).toBeVisible();
+    await expect(page.getByText(app.t('outposts-reads-empty'))).toBeVisible();
+
+    await page.getByRole('button', { name: app.t('outposts-keep-change') }).click();
+    await page.getByLabel(app.t('outposts-keep')).fill('48');
+    await page.getByRole('button', { name: app.t('common-save'), exact: true }).click();
+    await expect(page.getByText(/^\W*48\W*h$/)).toBeVisible();
+
+    await page.getByRole('button', { name: app.t('outposts-revoke') }).click();
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', { name: app.t('outposts-revoke') })
+      .click();
+    await expect(page).toHaveURL(/\/outposts$/);
+    await expect(page.getByText(environment)).toHaveCount(0);
+  });
+
+  test('worst case: long names, every state, a wide result', async ({ app, page, capture }) => {
+    await page.route('**/api/v1/outposts?*', (r) =>
+      r.fulfill({
+        json: page_of(Array.from({ length: 20 }, (_, i) => outpost(i + 1, i ? `env-${i}` : LONG))),
+      }),
+    );
+    await page.route(`**/api/v1/outposts/${ID}`, (r) => r.fulfill({ json: outpost(1, LONG) }));
+    await page.route(`**/api/v1/outposts/${ID}/actions?*`, (r) =>
+      r.fulfill({ json: page_of(Array.from({ length: 20 }, (_, i) => read(i))) }),
+    );
+    await page.route('**/api/v1/outpost-actions/*', (r) =>
+      r.fulfill({ json: { ...read(2), rows: [{ label: 'x'.repeat(400) }, { label: 'b' }] } }),
+    );
+    const fits = async () =>
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+      ).toBeLessThanOrEqual(1);
+
+    await app.goto('/outposts');
+    for (const key of ['online', 'offline', 'never']) {
+      await expect(page.getByText(app.t(`outposts-${key}`)).first()).toBeVisible();
+    }
+    await fits();
+    await capture('outposts', { caption: 'Outposts and their state' });
+
+    await app.goto(`/outposts/${ID}`);
+    for (const state of states) {
+      await expect(page.getByText(app.t(`outposts-read-${state}`)).first()).toBeVisible();
+    }
+    await fits();
+    await capture('outpost', { caption: 'One outpost and the reads it played' });
+    await page.getByText('read-2').first().click();
+    await expect(page.getByRole('dialog').getByText(app.t('outposts-read-truncated'))).toBeVisible();
+    await fits();
+    await capture('outpost-read', { caption: 'One read with its rows' });
+  });
+});

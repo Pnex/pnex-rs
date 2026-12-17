@@ -33,6 +33,7 @@ export const ROUTES: RouteCase[] = [
   { path: '/rules', title: 'rules-title' },
   { path: '/named-requests', title: 'nr-title' },
   { path: '/mailboxes', title: 'mailboxes-title' },
+  { path: '/outposts', title: 'outposts-title' },
   { path: '/orgs', title: 'orgs-title' },
   { path: '/orgs/current', title: null },
   { path: '/secrets', title: 'secrets-title' },

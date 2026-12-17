@@ -901,7 +901,7 @@ Au premier départ, l'outpost lit le code d'enrôlement dans `PNEX_OUTPOST_CODE`
 
 | Route | Appelant | Droit |
 |---|---|---|
-| `GET /api/v1/outposts` | Personne | `outposts:read` |
+| `GET /api/v1/outposts`, `GET /api/v1/outposts/{id}` | Personne | `outposts:read` |
 | `POST /api/v1/outposts`, `PATCH /api/v1/outposts/{id}`, `POST /api/v1/outposts/{id}/enrolment-code` | Personne | `outposts:manage` |
 | `DELETE /api/v1/outposts/{id}` | Personne | `outposts:delete` |
 | `GET` et `POST /api/v1/outposts/{id}/actions`, `GET /api/v1/outpost-actions/{id}` | Personne | `outposts:run` |
@@ -919,7 +919,7 @@ stateDiagram-v2
   claimed --> lost : aucun résultat ne revient
 ```
 
-État du code : `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, `k8s.list`, `k8s.logs`, `http.get`, `net.check`, `file.stat`, `command.run` dans un pod, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` est refusée par l'outpost, car aucune proposition ne s'y attache encore. Le chart (`deploy/outpost/chart`) est essayé sur `kind`. Il manque l'écran, l'outil de l'agent (D1017), la comparaison automatique des deux journaux, les autres genres, les commandes sur une VM et la signature des paquets.
+État du code : `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, `k8s.list`, `k8s.logs`, `http.get`, `net.check`, `file.stat`, `command.run` dans un pod, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` est refusée par l'outpost, car aucune proposition ne s'y attache encore. Le chart (`deploy/outpost/chart`) est essayé sur `kind`. La page `/outposts` (menu Sources) déclare un outpost, montre son code une fois avec le début de sa politique, change la garde des lignes, révoque, et liste les lectures avec leurs lignes. Il manque la demande d'une lecture depuis un dossier, l'outil de l'agent (D1017), la comparaison automatique des deux journaux, les autres genres, les commandes sur une VM et la signature des paquets.
 
 Le banc `deploy/outpost/bench/run.sh` lance les deux vrais programmes en local, avec un primaire et son réplica. `run.sh up`, puis `run.sh cnpg`, essaie les Secrets de CloudNativePG (D1328). `run.sh stores` essaie MinIO, RustFS et Valkey (D1329). `run.sh cluster` essaie les lectures du cluster et les sondes (D1330, D1331).
 

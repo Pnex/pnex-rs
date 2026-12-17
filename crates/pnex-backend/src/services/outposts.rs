@@ -99,6 +99,7 @@ pub async fn create(
     created_by: i64,
     environment: &str,
     keep_rows_hours: i32,
+    server: OutpostServer,
 ) -> Result<OutpostCode, OutpostError> {
     let row = db
         .query_one_raw(stmt(
@@ -114,7 +115,13 @@ pub async fn create(
         ))
         .await?
         .ok_or(OutpostError::EnvironmentTaken)?;
-    new_code(db, org_id, row.try_get("", "id")?).await
+    new_code(db, org_id, row.try_get("", "id")?, server).await
+}
+
+/// Where an installation calls, and the authority it must trust there.
+pub struct OutpostServer {
+    pub url: String,
+    pub ca_pem: Option<String>,
 }
 
 /// A fresh enrolment code; the one before stops working.
@@ -122,6 +129,7 @@ pub async fn new_code(
     db: &DatabaseConnection,
     org_id: i64,
     id: Uuid,
+    server: OutpostServer,
 ) -> Result<OutpostCode, OutpostError> {
     let code = new_token(ENROL_CODE_PREFIX);
     let row = db
@@ -138,6 +146,8 @@ pub async fn new_code(
         outpost_id: id.to_string(),
         code,
         expires_at: iso(&row, "code_expires_at")?.unwrap_or_default(),
+        server_url: server.url,
+        server_ca_pem: server.ca_pem,
     })
 }
 
@@ -164,6 +174,24 @@ pub async fn list(
         ))
         .await?;
     Ok((count, rows.iter().map(view).collect::<Result<_, _>>()?))
+}
+
+pub async fn get(
+    db: &DatabaseConnection,
+    org_id: i64,
+    id: Uuid,
+) -> Result<OutpostView, OutpostError> {
+    let row = db
+        .query_one_raw(stmt(
+            &format!(
+                "SELECT {COLUMNS} FROM outposts \
+                 WHERE org_id = $1 AND id = $2 AND revoked_at IS NULL"
+            ),
+            vec![org_id.into(), id.into()],
+        ))
+        .await?
+        .ok_or(OutpostError::NotFound)?;
+    Ok(view(&row)?)
 }
 
 pub async fn set_keep_rows(

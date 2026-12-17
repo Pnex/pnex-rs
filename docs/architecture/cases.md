@@ -558,3 +558,7 @@ Choix de Shan :
 - Connecteur prêt à l'emploi pour une source ouverte (Q-M4), ou catalogue K63 seulement ?
 - Champs de société du pack `finance` (immatriculation, mandat `directs`) au moment de l'import FollowTheMoney (K60).
 - `graph.js` chargé au démarrage ou à la première ouverture d'un dossier (Q-GS2) ?
+- Direct ou passé dans les pages visuelles (Q-T5) ? Aujourd'hui, le dashboard, la carte et l'annotation montrent le direct. Seul le dossier a un curseur de temps, commun à sa frise, son graphe et sa carte. Deux manques : le dossier n'affiche ni dashboard, ni visite 360, ni annotation, et un objet ouvert depuis le dossier perd la date. Proposé, dans cet ordre :
+  1. Écrire la règle : une page visuelle montre le direct, le dossier montre le passé. Le dossier passe sa date (`?at=`) à la page d'objet, qui lit ses liens à cette date.
+  2. Le dossier affiche les mêmes composants à la date de son curseur. Sans date, un composant suit le direct. Avec une date, il lit une fois, sans relecture périodique ni commande. Il faut d'abord des bornes absolues sur la lecture des séries. Les valeurs arrivent quand le curseur s'arrête, car l'exigence 7 interdit une requête pendant la lecture et le glissement. Une visite 360 garde ses images, seules ses valeurs changent.
+  3. Plus tard, et seulement si un audit le demande : « ce que l'on savait à cette date » dans tout le dossier, et un gel qui se rouvre en lecture seule.

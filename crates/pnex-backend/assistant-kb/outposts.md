@@ -1,0 +1,35 @@
+---
+id: outposts
+title: Outposts (reading a private source, by named reads only)
+kind: feature
+pages: /outposts, /outposts/:id
+nodes:
+err_codes: outpost-not-found, outpost-environment-taken, outpost-environment-mismatch, outpost-code-invalid, outpost-csr-invalid, outpost-unauthorized
+tools:
+tags: outpost, private source, enrolment code, policy, PostgreSQL, S3, Redis, Kubernetes, Docker, VM, named read, audit, revoke
+---
+An outpost is a small program an organization installs next to a private source: in Kubernetes, with Docker, or on a VM. It calls PneX and opens no port. It plays only the reads written in its own policy, a YAML file that stays with the organization: PneX names a read and gives its values, never the text of the request.
+
+They are listed in the **Outposts** page (menu Sources), one per environment, with their state, when they were last seen, their version and how long their rows are kept.
+
+## Installing one
+- An Admin clicks **Declare an outpost**, gives the environment (the same name as in the policy) and how long rows are kept, 24 hours by default and 720 at most.
+- PneX shows an enrolment code once. It works once, for one hour. The same window gives the first lines of the policy, the certificate of the server to save as `server-ca.pem`, and where to put the code for each way to install: Kubernetes, systemd, Docker.
+- The outpost makes its own key, gets its certificate, then renews it alone. Delete the code afterwards.
+
+## Managing one
+- Click an outpost to open it. **Change how long rows are kept**: a shorter time also erases older rows.
+- **New enrolment code** reinstalls it: using the new code cuts the installation in place.
+- **Revoke** cuts it at once. The journal of its reads stays.
+
+## Its reads
+- The page of an outpost lists every read: who asked, when, for which case, and how it ended. A click shows the values and the rows, while they are kept.
+- **Refused**: the policy does not allow this read, or its hourly limit is reached. **Expired**: no outpost took it within five minutes. **Lost**: the outpost took it and never answered.
+
+## When it does not work
+- **Never connected**: the code is older than one hour or already used, the environment differs from the one of the policy, or the program cannot reach the address of the server. Create a new enrolment code.
+- **Offline**: PneX has not heard from it for two minutes. Look at the program where it is installed.
+- **An outpost already holds this environment**: open it and create a new code, or revoke it first.
+
+## Limits
+- You can list the outposts, but you cannot declare or revoke one, ask for a read or see rows: those stay with the people who hold `outposts:manage`, `outposts:delete` and `outposts:run`.

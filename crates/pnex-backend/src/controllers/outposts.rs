@@ -4,7 +4,7 @@
 
 use axum::extract::{DefaultBodyLimit, Path, Query, State};
 use axum::http::{HeaderMap, StatusCode};
-use axum::routing::{get, patch, post};
+use axum::routing::{get, post};
 use axum::Json;
 use loco_rs::controller::format;
 use loco_rs::prelude::*;
@@ -37,7 +37,7 @@ pub fn routes() -> Routes {
     Routes::new()
         .prefix("/api/v1")
         .add("/outposts", get(list).post(create))
-        .add("/outposts/{id}", patch(update).delete(remove))
+        .add("/outposts/{id}", get(detail).patch(update).delete(remove))
         .add("/outposts/{id}/enrolment-code", post(create_code))
         .add("/outposts/{id}/actions", get(list_actions).post(ask))
         .add("/outpost-actions/{id}", get(get_action))
@@ -111,6 +111,21 @@ fn code_is_valid(s: &str) -> bool {
     !s.is_empty()
         && s.len() <= NAME_MAX
         && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+}
+
+/// Where an installation calls, as the edge agents get it (D158).
+fn server(headers: &HeaderMap) -> outposts::OutpostServer {
+    let host = headers
+        .get("host")
+        .and_then(|h| h.to_str().ok())
+        .unwrap_or_default();
+    outposts::OutpostServer {
+        url: format!(
+            "https://{}",
+            crate::services::firmware::device_endpoint_env(host)
+        ),
+        ca_pem: super::meta::local_ca_pem(),
+    }
 }
 
 fn hours_are_valid(hours: i32) -> bool {
@@ -201,6 +216,7 @@ async fn list(
 async fn create(
     State(ctx): State<AppContext>,
     org: OrgContext,
+    headers: HeaderMap,
     Json(body): Json<OutpostCreate>,
 ) -> Result<Response> {
     if !name_is_valid(&body.environment) {
@@ -218,10 +234,37 @@ async fn create(
         org.auth.user.id,
         &body.environment,
         body.keep_rows_hours,
+        server(&headers),
     )
     .await
     .map_err(outpost_error)?;
     format::json(code)
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/outposts/{id}",
+    tag = "outposts",
+    operation_id = "outposts_get",
+    summary = "Get an outpost",
+    description = "One outpost of the org, with the policy it announced and whether it was seen recently. Needs `outposts:read`.",
+    params(("id" = String, Path, format = "uuid", description = "Outpost id")),
+    responses(
+        (status = 200, body = OutpostView),
+        (status = 403, description = "Missing permission (`access-denied`)", body = ErrorDetail),
+        (status = 404, description = "Not in this org (`outpost-not-found`)", body = ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn detail(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+) -> Result<Response> {
+    let view = outposts::get(&ctx.db, org.org.id, parse_id(&id)?)
+        .await
+        .map_err(outpost_error)?;
+    format::json(view)
 }
 
 #[utoipa::path(
@@ -304,9 +347,10 @@ async fn remove(
 async fn create_code(
     State(ctx): State<AppContext>,
     org: OrgContext,
+    headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Result<Response> {
-    let code = outposts::new_code(&ctx.db, org.org.id, parse_id(&id)?)
+    let code = outposts::new_code(&ctx.db, org.org.id, parse_id(&id)?, server(&headers))
         .await
         .map_err(outpost_error)?;
     format::json(code)
@@ -558,6 +602,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
     #[openapi(
         paths(
             list,
+            detail,
             create,
             update,
             remove,

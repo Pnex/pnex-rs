@@ -367,6 +367,7 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("runners_join_tokens_create", Access::Org("runners:manage")),
     ("runners_list", Access::Org("runners:read")),
     ("outposts_list", Access::Org("outposts:read")),
+    ("outposts_get", Access::Org("outposts:read")),
     ("outposts_create", Access::Org("outposts:manage")),
     ("outposts_update", Access::Org("outposts:manage")),
     ("outposts_delete", Access::Org("outposts:delete")),

@@ -33,6 +33,14 @@ struct Rule {
 const INFRA_PAGES: &[&str] = &["system-", "admin-", "err-o2-", "toast-system-"];
 
 const RULES: &[Rule] = &[
+    // it-operations.md D1018: the program next to a private source is an « Outpost » in both
+    // languages.
+    Rule {
+        scope: Scope::Fr,
+        term: "avant-poste",
+        use_instead: "outpost",
+        allowed_keys: &[],
+    },
     // ai-instructions.md D1171: the text that tells an LLM its task is a « Prompt » in both
     // languages.
     Rule {

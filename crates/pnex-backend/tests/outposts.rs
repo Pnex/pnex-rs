@@ -175,6 +175,7 @@ async fn an_identity_opens_one_environment_until_it_is_cut() {
             made["outpost_id"].as_str().unwrap().to_string(),
             made["code"].as_str().unwrap().to_string(),
         );
+        assert!(made["server_url"].as_str().unwrap().starts_with("https://"));
         let (s, err) = e.user(&e.alice, "POST", "/outposts", new).await;
         assert_eq!((s, err["error"].as_str()), (409, Some("outpost-environment-taken")));
         for bad in ["", "Client", "a b", "../x"] {
@@ -229,6 +230,9 @@ async fn an_identity_opens_one_environment_until_it_is_cut() {
         // Another org neither sees it nor cuts it.
         let path = format!("/outposts/{id}");
         assert_eq!(e.user(&e.bob, "GET", "/outposts", json!({})).await.1["count"], 0);
+        assert_eq!(e.user(&e.bob, "GET", &path, json!({})).await.0, 404);
+        let (s, seen) = e.user(&e.alice, "GET", &path, json!({})).await;
+        assert_eq!((s, &seen["environment"], &seen["online"]), (200, &json!("client-prod"), &json!(true)));
         assert_eq!(e.user(&e.bob, "DELETE", &path, json!({})).await.0, 404);
         let code_path = format!("{path}/enrolment-code");
         assert_eq!(e.user(&e.bob, "POST", &code_path, json!({})).await.0, 404);
@@ -250,6 +254,7 @@ async fn an_identity_opens_one_environment_until_it_is_cut() {
         assert_eq!(e.claim(&second, "client-prod").await.0, 401);
         assert_eq!(e.claim(&third, "client-prod").await.0, 204);
         assert_eq!(e.user(&e.alice, "DELETE", &path, json!({})).await.0, 204);
+        assert_eq!(e.user(&e.alice, "GET", &path, json!({})).await.0, 404);
         assert_eq!(e.claim(&third, "client-prod").await.0, 401);
     })
     .await;

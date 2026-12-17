@@ -411,6 +411,7 @@ pub const EXPOSED: &[&str] = &[
     "runner_jobs_get",
     "runner_jobs_list",
     "runners_list",
+    "outposts_get",
     "outposts_list",
     "agent_runs_get",
     "agent_runs_list",

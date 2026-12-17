@@ -57,6 +57,7 @@ pub mod notifications;
 /// Ontology explorer, object page, type editor (ontology.md D186).
 pub mod ontology;
 pub mod orgs;
+pub mod outposts;
 pub mod parts;
 pub mod pipelines;
 pub mod profile;

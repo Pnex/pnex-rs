@@ -22,6 +22,7 @@ use crate::pages::mailboxes::Mailboxes;
 use crate::pages::market_decisions::MarketDecisions;
 use crate::pages::mt5_terminals::{Mt5TerminalDetail, Mt5Terminals};
 use crate::pages::named_requests::NamedRequests;
+use crate::pages::outposts::{OutpostDetail, Outposts};
 use crate::pages::parts::Parts;
 use crate::pages::pipelines::{PackPipeline, PipelineStudio, PipelineTable, Pipelines};
 use crate::pages::proposals::Proposals;
@@ -247,6 +248,13 @@ pub enum Route {
 
         #[route("/mt5-terminals/:id")]
         Mt5TerminalDetail { id: String },
+
+        // Outposts: declared, enrolled, cut, and what they read (it-operations.md D1018).
+        #[route("/outposts")]
+        Outposts {},
+
+        #[route("/outposts/:id")]
+        OutpostDetail { id: String },
 
         // Rules: conditions that notify, and their replay (analysis.md D829–D830).
         #[route("/rules")]

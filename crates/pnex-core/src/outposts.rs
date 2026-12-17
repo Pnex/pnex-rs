@@ -100,7 +100,7 @@ pub struct OutpostUpdate {
 }
 
 /// The code is shown once and works once.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct OutpostCode {
     #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
@@ -108,9 +108,13 @@ pub struct OutpostCode {
     pub code: String,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub expires_at: String,
+    /// `server.url` of its policy: the entry that asks for a client certificate.
+    pub server_url: String,
+    /// Authority of that entry, PEM; absent when the server has none of its own.
+    pub server_ca_pem: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct OutpostView {
     #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
@@ -184,7 +188,7 @@ pub enum OutpostActionState {
     Lost,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct OutpostActionView {
     #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
