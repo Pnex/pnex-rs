@@ -190,6 +190,10 @@ Le constat « Télémétrie » ci-dessus ne vaut plus. Deux causes de plus sont 
 
 La forme corrigée est dans `runtime.md` D1340 et `edge.md` §3.5. Les tests coupent OpenObserve trois fois de suite, remplissent une file de 100 000 points et refusent un lot d'agent. Aucun essai n'a encore eu lieu à 100 000 appareils.
 
+## Rechargement reçu au démarrage, corrigé le même jour
+
+La CI de `49aba541` a échoué sur `swap_failure_preserves_the_last_good`. Le process lançait les flows avant d'écouter `SIGUSR1`. Un déploiement juste après un démarrage arrêtait donc tous les flows. Le défaut existait avant le process par flow, qui a élargi la fenêtre. Le commit `fix(flows): listen for the reload signal before any flow starts` installe l'écoute en premier. Un signal reçu pendant le démarrage attend et provoque le rechargement. Preuve : avec un démarrage ralenti de 1,5 s, l'ancienne version échoue sur 2 tests sur 3, la nouvelle les passe tous.
+
 ## Sources
 
 - https://iggy.apache.org/docs/introduction/concepts/

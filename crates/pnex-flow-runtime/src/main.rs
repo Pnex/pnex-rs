@@ -294,6 +294,20 @@ async fn run_flow(
 
 /// The process the supervisor starts: one child per flow, no user code here.
 async fn run_serve(flows_path: String, home: PathBuf) -> ExitCode {
+    // SIGUSR1 = diff reload (unix). Without it (non-unix), only ctrl_c
+    // stops. Before any flow starts: a signal nobody listens to kills the process.
+    #[cfg(unix)]
+    let mut sigusr1 =
+        match tokio::signal::unix::signal(tokio::signal::unix::SignalKind::user_defined1()) {
+            Ok(s) => s,
+            Err(e) => {
+                log::error!("Cannot install SIGUSR1: {e}");
+                return ExitCode::FAILURE;
+            }
+        };
+    #[cfg(not(unix))]
+    let mut sigusr1 = ();
+
     // **File** failure at boot: exit(1) — the supervisor restarts with
     // backoff.
     let (tabs, rev) = match engines::read_tabs(&flows_path).await {
@@ -326,20 +340,6 @@ async fn run_serve(flows_path: String, home: PathBuf) -> ExitCode {
             "flow_rev": st.flow_rev,
         }),
     );
-
-    // SIGUSR1 = diff reload (unix). Without it (non-unix), only ctrl_c
-    // stops.
-    #[cfg(unix)]
-    let mut sigusr1 =
-        match tokio::signal::unix::signal(tokio::signal::unix::SignalKind::user_defined1()) {
-            Ok(s) => s,
-            Err(e) => {
-                log::error!("Cannot install SIGUSR1: {e}");
-                return ExitCode::FAILURE;
-            }
-        };
-    #[cfg(not(unix))]
-    let mut sigusr1 = ();
 
     while let Action::Reload = next_action(&mut sigusr1).await {
         match engines::read_tabs(&flows_path).await {
