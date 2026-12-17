@@ -47,6 +47,8 @@ down() {
 
 up() {
   [ -d "$work" ] && { echo "already up: run.sh down first" >&2; exit 1; }
+  # A server left by an earlier run would answer in place of the one just built.
+  ss -ltnH "sport = :$port" | grep -q . && { echo "port $port is taken: stop what listens on it" >&2; exit 1; }
   (umask 077 && mkdir -p "$work")
   kind create cluster --name "$cluster" --image "$node" --wait 120s
   local host; host="$(host_ip)"
@@ -79,12 +81,12 @@ up() {
   local idp; idp="http://$(docker inspect "$edge" -f '{{.NetworkSettings.Networks.kind.IPAddress}}'):8081"
   echo "$idp" > "$work/idp.url"
 
-  # The server, on a database of its own.
+  # The server, on a database of its own. `exec`: the pid kept is its own, so `down` stops it.
   pg postgres -c "CREATE DATABASE $db"
   (cd "$repo/crates/pnex-backend" && LOCO_ENV=test PNEX_TEST_LOG=true PNEX_TEST_PORT=$port \
     TEST_DATABASE_URL="postgres://pnex:pnex@localhost:5432/$db" RAUTHY_URL="$idp" \
     PNEX_FLOW_ENABLED=false PNEX_EDGE_SECRET="$secret" \
-    nohup "$repo/target/debug/pnex-server" start --binding "$host" > "$work/server.log" 2>&1 &
+    exec nohup "$repo/target/debug/pnex-server" start --binding "$host" > "$work/server.log" 2>&1 &
     echo $! > "$work/server.pid")
   for _ in $(seq 60); do curl -sf -o /dev/null "http://$host:$port/api/v1/meta" && break; sleep 1; done
   curl -s -o /dev/null "http://$host:$port/" || { tail -20 "$work/server.log" >&2; exit 1; }
@@ -172,6 +174,11 @@ run_test() {
 
   got="$(read_it licence-by-site '{"site_id":14}')"
   is "an allowed read gives its rows, capped" "$(jq -c '[.state, .row_count, .truncated, (.rows[0] | keys | length)]' <<<"$got")" '["succeeded",3,true,4]'
+  is "a number typed in a form is read as one" "$(read_it licence-by-site '{"site_id":"14"}' | jq -r .state)" succeeded
+  got="$(api GET "/outposts/$outpost" | jq -c .reads)"
+  is "it announces the reads of its policy" "$(jq -r '.[].name' <<<"$got" | sort | xargs)" \
+    "$(sed -n 's/^ *name: \([a-z0-9-]*\)$/\1/p' "$here/policy.yaml" | sort | xargs)"
+  is "and neither text nor source" "$(grep -cE 'SELECT|db-ro|pnex_reader|site_id = ' <<<"$got" || true)" 0
   got="$(read_it licence-by-site '{"site_id":"14 OR 1=1"}')"
   is "a value never becomes SQL" "$(jq -r .code <<<"$got")" param_invalid
   is "a request out of the policy" "$(read_it drop-everything '{}' | jq -r .code)" not_in_policy
