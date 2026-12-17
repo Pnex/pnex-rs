@@ -103,6 +103,9 @@ jobs:
       PNEX_TEST_APP_VALKEY_URL: redis://localhost:6379/0
       # Without it the Valkey-backed tests return early and pass without checking anything.
       PNEX_TEST_VALKEY_URL: redis://localhost:6379/0
+      # Each of the 114 test binaries of the server weighs 790 MB, half of it symbols: they
+      # filled the 104 GB of the runner and took PostgreSQL down. A panic keeps its line.
+      CARGO_PROFILE_DEV_STRIP: symbols
     steps:
       # Hosted runners ship ~14 GB free; a workspace test build needs more.
       - name: Free disk space
@@ -137,6 +140,9 @@ jobs:
           aws --endpoint-url http://localhost:9000 s3api create-bucket --bucket pnex-test
       # One red binary must not hide the verdict of the ones after it.
       - run: cargo test --workspace --exclude pnex-recorder --no-fail-fast
+      - name: Disk left
+        if: always()
+        run: df -h /
 
   recorder:
     name: pnex-recorder (clippy + tests)
