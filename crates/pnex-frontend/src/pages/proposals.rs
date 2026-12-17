@@ -7,11 +7,12 @@ use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::ontology::page_render::text;
 use pnex_core::ontology::proposal::{
-    Assignee, AssigneeKind, DecisionKind, ProposalKind, ProposalStatus, ProposalView, RoutingUpdate,
+    Assignee, DecisionKind, ProposalKind, ProposalStatus, ProposalView, RoutingUpdate,
 };
 
 use crate::api;
 use crate::app::Route;
+use crate::components::assignee_picker::{use_assignee_choices, AssigneePicker};
 use crate::components::badges::date_label;
 use crate::components::crud::filters::FilterBar;
 use crate::components::crud::form::FormDialog;
@@ -1002,13 +1003,11 @@ fn Reassign(
     on_close: EventHandler<()>,
     on_done: EventHandler<()>,
 ) -> Element {
-    let current = proposal.assignee.clone();
-    let mut kind = use_signal(|| current.as_ref().map_or(AssigneeKind::User, |a| a.kind));
-    let mut reference = use_signal(|| {
-        current
-            .as_ref()
-            .map(|a| a.reference.clone())
-            .unwrap_or_default()
+    let mut assignee = use_signal(|| {
+        proposal.assignee.as_ref().map(|a| Assignee {
+            kind: a.kind,
+            reference: a.reference.clone(),
+        })
     });
     let mut due = use_signal(|| {
         proposal
@@ -1023,39 +1022,7 @@ fn Reassign(
             .unwrap_or_default()
     });
     let mut busy = use_signal(|| false);
-    let choices = use_resource(move || async move {
-        let members = match crate::state::org::current() {
-            Some(id) => api::orgs::detail(id)
-                .await
-                .map(|d| {
-                    d.members
-                        .iter()
-                        .map(|m| (m.user_id.to_string(), crate::pages::access::member_label(m)))
-                        .collect::<Vec<_>>()
-                })
-                .unwrap_or_default(),
-            None => Vec::new(),
-        };
-        let teams = api::iam::teams()
-            .await
-            .map(|t| t.into_iter().map(|t| (t.id, t.name)).collect::<Vec<_>>())
-            .unwrap_or_default();
-        let roles = api::iam::roles()
-            .await
-            .map(|r| {
-                r.iter()
-                    .map(|r| (r.key.clone(), crate::pages::access::role_label(r)))
-                    .collect::<Vec<_>>()
-            })
-            .unwrap_or_default();
-        (members, teams, roles)
-    });
-    let options: Vec<(String, String)> = match (&*choices.read(), kind()) {
-        (Some((m, _, _)), AssigneeKind::User) => m.clone(),
-        (Some((_, t, _)), AssigneeKind::Team) => t.clone(),
-        (Some((_, _, r)), AssigneeKind::Role) => r.clone(),
-        (_, AssigneeKind::Agent) | (None, _) => Vec::new(),
-    };
+    let choices = use_assignee_choices();
     let id = proposal.id.clone();
     let submit = move |_| {
         let id = id.clone();
@@ -1064,12 +1031,7 @@ fn Reassign(
             .and_then(|n| n.and_local_timezone(chrono::Local).single())
             .map(|d| d.to_rfc3339());
         let update = RoutingUpdate {
-            assignee: Some(reference())
-                .filter(|r| !r.is_empty())
-                .map(|r| Assignee {
-                    kind: kind(),
-                    reference: r,
-                }),
+            assignee: assignee(),
             due_at,
         };
         busy.set(true);
@@ -1085,11 +1047,6 @@ fn Reassign(
             }
         });
     };
-    let kinds = [
-        (AssigneeKind::User, "proposals-assignee-user"),
-        (AssigneeKind::Team, "proposals-assignee-team"),
-        (AssigneeKind::Role, "proposals-assignee-role"),
-    ];
     rsx! {
         FormDialog {
             title: t!("proposals-reassign").to_string(),
@@ -1097,43 +1054,14 @@ fn Reassign(
             on_close: move |_| on_close.call(()),
             on_submit: submit,
             busy: busy(),
-            valid: !reference().is_empty() || !due().is_empty(),
+            valid: assignee().is_some() || !due().is_empty(),
             div { class: "space-y-3",
-                label { class: FIELD_LABEL, r#for: "reassign-kind", {t!("proposals-assignee-kind")} }
-                select {
-                    id: "reassign-kind",
-                    class: INPUT,
-                    onchange: move |e| {
-                        if let Some(k) = AssigneeKind::parse(&e.value()) {
-                            kind.set(k);
-                            reference.set(String::new());
-                        }
-                    },
-                    for (k, key) in kinds {
-                        option {
-                            key: "{key}",
-                            value: k.as_str(),
-                            selected: kind() == k,
-                            {t!(key)}
-                        }
-                    }
-                }
-                label { class: FIELD_LABEL, r#for: "reassign-who", {t!("proposals-col-assignee")} }
-                select {
-                    id: "reassign-who",
-                    class: INPUT,
-                    onchange: move |e| reference.set(e.value()),
-                    option { value: "", selected: reference().is_empty(),
-                        {t!("proposals-assignee-pick")}
-                    }
-                    for (r, name) in options {
-                        option {
-                            key: "{r}",
-                            value: "{r}",
-                            selected: reference() == r,
-                            "{name}"
-                        }
-                    }
+                AssigneePicker {
+                    id: "reassign".to_string(),
+                    label: t!("proposals-col-assignee").to_string(),
+                    choices: choices.read().clone().unwrap_or_default(),
+                    value: assignee(),
+                    on_change: move |a| assignee.set(a),
                 }
                 label { class: FIELD_LABEL, r#for: "reassign-due", {t!("proposals-due-label")} }
                 input {

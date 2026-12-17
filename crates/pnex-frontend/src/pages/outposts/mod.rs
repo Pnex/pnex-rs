@@ -22,6 +22,7 @@ use crate::components::ui::{BTN_SECONDARY_SM, FIELD_HELP, FIELD_LABEL, INPUT};
 use crate::state::access::can;
 use crate::state::toasts;
 
+mod approvals;
 mod detail;
 pub use detail::OutpostDetail;
 pub(super) use detail::{is_open, ReadDialog};

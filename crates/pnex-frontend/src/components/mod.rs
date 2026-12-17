@@ -9,6 +9,7 @@ pub mod annotated_media;
 /// editing panel (slice 4).
 pub mod annotation_editor;
 pub mod app_widgets;
+pub mod assignee_picker;
 pub mod assistant;
 pub mod badges;
 pub mod board_pinout_editor;
