@@ -721,6 +721,24 @@ Le chart déduit le `Role` de chaque namespace des actions de la politique. Sans
 
 **Attention :** un log ou un message d'événement peut contenir une donnée personnelle ou un secret écrit par l'application. Le réglage de Q-IT7 décide si un LLM le reçoit.
 
+### D1334 — L'outpost annonce ses lectures (choix de Shan, 2026-12-17)
+
+L'outpost envoie à PNeX la liste des lectures que sa politique permet. Une personne choisit alors dans une liste, au lieu de taper un nom.
+
+| Annoncé | Jamais annoncé |
+|---|---|
+| Nom et version de la lecture | Texte de la requête, commande, chemin |
+| Paramètres : nom, type, valeurs d'un choix, description | Cible, adresse, compte |
+| Besoin d'un accord | Valeur par défaut : le paramètre devient seulement facultatif |
+
+- L'outpost envoie la liste à son démarrage, jusqu'à la première réponse du serveur. Une politique modifiée demande un redémarrage.
+- La liste ne donne aucun droit. La politique décide toujours, au moment de jouer la lecture.
+- Toute personne qui a `outposts:read` voit la liste.
+
+**Attention :** un nom de lecture, une valeur de choix et une description quittent le réseau privé. N'y écrivez ni client, ni serveur, ni donnée personnelle.
+
+Dans un dossier, « Demander une lecture » ouvre le choix de l'outpost, puis de la lecture. La réponse se pose sur la ligne « Lectures » de la frise, à la date de sa fin. Le droit `outposts:run` est nécessaire.
+
 ### D1326 — Une demande, un dossier d'enquête (demande de Shan, 2026-12-16)
 
 Une demande est le point de départ, quelle que soit son origine. PNeX ouvre un dossier (`cases.md`) pour elle et y range tout ce qui sert l'enquête, jusqu'à la réponse. L'agent est un participant, au même titre qu'une personne.
@@ -941,7 +959,7 @@ stateDiagram-v2
   claimed --> lost : aucun résultat ne revient
 ```
 
-État du code : `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, `k8s.list`, `k8s.logs`, `http.get`, `net.check`, `file.stat`, `command.run` dans un pod, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` est refusée par l'outpost, car aucune proposition ne s'y attache encore. Le chart (`deploy/outpost/chart`) est essayé sur `kind`. La page `/outposts` (menu Sources) déclare un outpost, montre son code une fois avec le début de sa politique, change la garde des lignes, révoque, et liste les lectures avec leurs lignes. Il manque la demande d'une lecture depuis un dossier, l'outil de l'agent (D1017), la comparaison automatique des deux journaux, les autres genres, les commandes sur une VM et la signature des paquets.
+État du code : `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, `k8s.list`, `k8s.logs`, `http.get`, `net.check`, `file.stat`, `command.run` dans un pod, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` est refusée par l'outpost, car aucune proposition ne s'y attache encore. Le chart (`deploy/outpost/chart`) est essayé sur `kind`. La page `/outposts` (menu Sources) déclare un outpost, montre son code une fois avec le début de sa politique, change la garde des lignes, révoque, et liste les lectures avec leurs lignes. Un dossier demande une lecture et la montre sur sa frise (D1334). Il manque l'outil de l'agent (D1017), la comparaison automatique des deux journaux, les autres genres, les commandes sur une VM et la signature des paquets.
 
 Le banc `deploy/outpost/bench/run.sh` lance les deux vrais programmes en local, avec un primaire et son réplica. `run.sh up`, puis `run.sh cnpg`, essaie les Secrets de CloudNativePG (D1328). `run.sh stores` essaie MinIO, RustFS et Valkey (D1329). `run.sh cluster` essaie les lectures du cluster et les sondes (D1330, D1331).
 

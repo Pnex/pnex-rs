@@ -12,7 +12,8 @@ use pnex_core::err_codes;
 use pnex_core::outposts::{
     name_is_valid, OutpostAction, OutpostActionCreate, OutpostActionState, OutpostActionView,
     OutpostCertificate, OutpostClaim, OutpostCode, OutpostCreate, OutpostEnrol, OutpostOutcome,
-    OutpostRenew, OutpostResult, OutpostUpdate, OutpostView, KEEP_ROWS_HOURS_MAX, NAME_MAX,
+    OutpostRead, OutpostRenew, OutpostResult, OutpostUpdate, OutpostView, KEEP_ROWS_HOURS_MAX,
+    NAME_MAX, READS_MAX,
 };
 use serde::Deserialize;
 use serde_json::Value;
@@ -22,7 +23,7 @@ use crate::auth::OrgContext;
 use crate::controllers::pagination::PageParams;
 use crate::openapi::ErrorDetail;
 use crate::services::ontology::cases;
-use crate::services::outposts::{self, OutpostError, OutpostPrincipal};
+use crate::services::outposts::{self, OutpostError, OutpostPrincipal, ReadsOf};
 use crate::services::settings::IngestSettings;
 
 /// The outpost sends 1 MiB of rows at most; room for JSON around them.
@@ -40,6 +41,7 @@ pub fn routes() -> Routes {
         .add("/outposts/{id}", get(detail).patch(update).delete(remove))
         .add("/outposts/{id}/enrolment-code", post(create_code))
         .add("/outposts/{id}/actions", get(list_actions).post(ask))
+        .add("/outpost-actions", get(list_case_actions))
         .add("/outpost-actions/{id}", get(get_action))
         .add("/outpost/enrol", post(enrol))
         .add("/outpost/renew", post(renew))
@@ -429,7 +431,16 @@ async fn list_actions(
 ) -> Result<Response> {
     let id = parse_id(&id)?;
     let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
-    let (count, results) = outposts::list_actions(&ctx.db, org.org.id, id, page.limit, page.offset)
+    list_of(&ctx, &org, ReadsOf::Outpost(id), page).await
+}
+
+async fn list_of(
+    ctx: &AppContext,
+    org: &OrgContext,
+    of: ReadsOf,
+    page: PageParams,
+) -> Result<Response> {
+    let (count, results) = outposts::list_actions(&ctx.db, org.org.id, of, page.limit, page.offset)
         .await
         .map_err(Error::DB)?;
     format::json(pnex_core::Paginated {
@@ -438,6 +449,45 @@ async fn list_actions(
         previous: page.previous_offset().map(|o| o.to_string()),
         results,
     })
+}
+
+#[derive(Debug, Deserialize, utoipa::IntoParams)]
+#[into_params(parameter_in = Query)]
+struct CaseReadsQuery {
+    /// Case id.
+    #[param(value_type = String, format = "uuid")]
+    case_id: String,
+    #[param(value_type = Option<i64>)]
+    limit: Option<String>,
+    #[param(value_type = Option<i64>)]
+    offset: Option<String>,
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/outpost-actions",
+    tag = "outposts",
+    operation_id = "outpost_actions_list",
+    summary = "List the reads of a case",
+    description = "Reads asked for one case, through every outpost, newest first, without the rows. Needs `outposts:run`.",
+    params(CaseReadsQuery),
+    responses(
+        (status = 200, body = pnex_core::Paginated<OutpostActionView>),
+        (status = 400, description = "Invalid `case_id`", body = ErrorDetail),
+        (status = 403, description = "Missing permission (`access-denied`)", body = ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn list_case_actions(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Query(q): Query<CaseReadsQuery>,
+) -> Result<Response> {
+    let Ok(case_id) = Uuid::parse_str(&q.case_id) else {
+        return Ok(super::field_error("case_id", err_codes::FIELD_INVALID));
+    };
+    let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
+    list_of(&ctx, &org, ReadsOf::Case(case_id), page).await
 }
 
 #[utoipa::path(
@@ -529,11 +579,12 @@ async fn renew(
     tag = "outposts",
     operation_id = "outpost_actions_claim",
     summary = "Take the next read",
-    description = "Called by the outpost with its client certificate: takes the oldest read waiting for its environment, once, or answers 204.",
+    description = "Called by the outpost with its client certificate: takes the oldest read waiting for its environment, once, or answers 204. `reads`, when given, replaces what its policy allows.",
     request_body = OutpostClaim,
     responses(
         (status = 200, body = OutpostAction),
         (status = 204, description = "Nothing waits"),
+        (status = 400, description = "Invalid `reads`", body = ErrorDetail),
         (status = 401, description = "Unknown, revoked or expired certificate (`outpost-unauthorized`)", body = ErrorDetail),
         (status = 409, description = "The policy names another environment (`outpost-environment-mismatch`)", body = ErrorDetail)
     ),
@@ -552,6 +603,13 @@ async fn claim(
             "This certificate belongs to another environment",
             None,
         ));
+    }
+    if body
+        .reads
+        .as_ref()
+        .is_some_and(|r| r.len() > READS_MAX || !r.iter().all(OutpostRead::is_valid))
+    {
+        return Ok(super::field_error("reads", err_codes::FIELD_INVALID));
     }
     match outposts::claim(&ctx.db, &who, &body)
         .await
@@ -609,6 +667,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             create_code,
             ask,
             list_actions,
+            list_case_actions,
             get_action,
             enrol,
             renew,
@@ -627,6 +686,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             OutpostRenew,
             OutpostCertificate,
             OutpostClaim,
+            OutpostRead,
             OutpostAction,
             OutpostResult,
             OutpostOutcome

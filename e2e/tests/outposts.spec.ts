@@ -13,6 +13,7 @@ const outpost = (i: number, environment: string) => ({
   policy_digest: i % 3 ? 'd'.repeat(64) : null,
   outpost_version: i % 3 ? '0.1.0' : null,
   last_seen_at: i % 3 ? '2026-12-17T08:00:00Z' : null,
+  reads: [],
   created_at: '2026-12-16T08:00:00Z',
 });
 const states = ['queued', 'claimed', 'succeeded', 'refused', 'failed', 'expired', 'lost'];
@@ -102,5 +103,64 @@ test.describe('outposts', { tag: ['@outposts', '@i18n'] }, () => {
     await expect(page.getByRole('dialog').getByText(app.t('outposts-read-truncated'))).toBeVisible();
     await fits();
     await capture('outpost-read', { caption: 'One read with its rows' });
+  });
+
+  test('a read is asked from a case and sits on its timeline', async ({ app, page, api, prefix, capture }) => {
+    await api.post('/ontology/packs/investigation/install', {}).catch(() => undefined);
+    const c = await api.post('/ontology/objects', {
+      type_key: 'case', title: `${prefix} read`, properties: { status: 'open' },
+    });
+    const offer = (name: string, approval = false) => ({
+      name, version: 1, approval,
+      params: [
+        { name: 'site_id', type: 'integer', description: 'x'.repeat(200) },
+        { name: 'period', type: 'choice', values: ['day', 'y'.repeat(120)], optional: true },
+      ],
+    });
+    await page.route('**/api/v1/outposts?*', (r) =>
+      r.fulfill({
+        json: page_of([{ ...outpost(1, LONG), reads: [offer(LONG), offer('guarded', true)] }, outpost(2, 'silent')]),
+      }),
+    );
+    let asked: Record<string, unknown> | undefined;
+    let polls = 0;
+    const now = new Date().toISOString();
+    const made = () => {
+      const done = polls > 1;
+      return { ...read(0), case_id: c.id, created_at: now, state: done ? 'succeeded' : 'queued', finished_at: done ? now : null };
+    };
+    await page.route('**/api/v1/outposts/*/actions', (r) => {
+      asked = r.request().postDataJSON();
+      return r.fulfill({ json: made() });
+    });
+    await page.route('**/api/v1/outpost-actions?*', (r) => r.fulfill({ json: page_of(asked ? [made()] : []) }));
+    await page.route('**/api/v1/outpost-actions/*', (r) => {
+      polls += 1;
+      return r.fulfill({ json: { ...made(), rows: polls > 1 ? [{ label: 'licence' }] : null } });
+    });
+
+    await app.goto(`/cases/${c.id}`);
+    await expect(page.getByTestId('case-reads-lane')).toHaveCount(0);
+    await page.getByTestId('case-read-ask').click();
+    const dialog = page.getByRole('dialog');
+    const send = dialog.getByRole('button', { name: app.t('cw-read-send'), exact: true });
+    await expect(dialog.getByRole('option', { name: 'silent' })).toHaveCount(0);
+    await dialog.getByLabel(app.t('outposts-col-environment')).selectOption({ label: LONG });
+    await dialog.getByLabel(app.t('outposts-read-name')).selectOption({ label: 'guarded v1' });
+    await expect(dialog.getByText(app.t('cw-read-approval'))).toBeVisible();
+    await expect(send).toBeDisabled();
+    await dialog.getByLabel(app.t('outposts-read-name')).selectOption({ label: `${LONG} v1` });
+    await expect(send).toBeDisabled();
+    await dialog.getByLabel('site_id').fill('14');
+    await capture('case-read-ask', { caption: 'Ask an outpost for a read, from a case' });
+    await send.click();
+    // Opened at once, followed until the answer comes.
+    await expect(page.getByRole('dialog').getByText(/licence/)).toBeVisible();
+    expect(asked).toEqual({ name: LONG, version: 1, params: { site_id: '14' }, case_id: c.id });
+    await page.keyboard.press('Escape');
+    await page.getByTestId('case-read').first().click();
+    await expect(page.getByRole('dialog').getByText(/licence/)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await capture('case-reads', { caption: 'The reads of a case on its timeline' });
   });
 });

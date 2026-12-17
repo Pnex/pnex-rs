@@ -153,7 +153,7 @@ fn ParamValue(
                 }
             }
             if !p.description.is_empty() {
-                p { class: "text-xs text-slate mt-1", {p.description.clone()} }
+                p { class: "text-xs text-slate mt-1 break-words", {p.description.clone()} }
             }
         }
     }

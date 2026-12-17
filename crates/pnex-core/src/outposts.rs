@@ -5,6 +5,8 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::named_query::{NamedParam, PARAMS_MAX};
+
 /// Asks for the next action of one environment.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
@@ -13,7 +15,47 @@ pub struct OutpostClaim {
     /// SHA-256 of the policy file in force.
     pub policy_digest: String,
     pub outpost_version: String,
+    /// What its policy allows, sent until one call succeeds; absent = as announced before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reads: Option<Vec<OutpostRead>>,
 }
+
+/// A read an outpost can play, as it announces it (D1334): never the text of the request,
+/// its target, its account nor a default value.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutpostRead {
+    pub name: String,
+    pub version: u32,
+    #[serde(default)]
+    pub params: Vec<NamedParam>,
+    /// Its policy wants an accepted proposal: asked without one, it is refused.
+    #[serde(default)]
+    pub approval: bool,
+}
+
+impl OutpostRead {
+    /// Bounded: an outpost announces what it wants.
+    pub fn is_valid(&self) -> bool {
+        let short = |s: &str| s.len() <= ANNOUNCED_TEXT_MAX && !s.contains('\0');
+        name_is_valid(&self.name)
+            && i32::try_from(self.version).is_ok_and(|v| v > 0)
+            && self.params.len() <= PARAMS_MAX
+            && self.params.iter().all(|p| {
+                short(&p.name)
+                    && short(&p.description)
+                    && p.default.is_none()
+                    && p.values.len() <= ANNOUNCED_VALUES_MAX
+                    && p.values.iter().all(|v| short(v))
+            })
+    }
+}
+
+/// Reads one policy can allow.
+pub const READS_MAX: usize = 200;
+/// Values of one `choice` parameter.
+const ANNOUNCED_VALUES_MAX: usize = 100;
+const ANNOUNCED_TEXT_MAX: usize = 500;
 
 /// One named read to play.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -126,6 +168,8 @@ pub struct OutpostView {
     /// SHA-256 of the policy it announced last.
     pub policy_digest: Option<String>,
     pub outpost_version: Option<String>,
+    /// The reads its policy allows, as it announced them last.
+    pub reads: Vec<OutpostRead>,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub last_seen_at: Option<String>,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]

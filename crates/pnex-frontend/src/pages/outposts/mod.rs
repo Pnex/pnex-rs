@@ -24,6 +24,7 @@ use crate::state::toasts;
 
 mod detail;
 pub use detail::OutpostDetail;
+pub(super) use detail::{is_open, ReadDialog};
 
 /// Online, silent, or never enrolled, as a coloured dot and its word.
 #[component]

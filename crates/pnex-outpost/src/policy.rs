@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
 use pnex_core::named_query::{NamedParam, NamedQuery};
-use pnex_core::outposts::name_is_valid;
+use pnex_core::outposts::{name_is_valid, OutpostRead, READS_MAX};
 use serde::{Deserialize, Serialize};
 
 const API_VERSION: &str = "pnex.io/outpost/v1";
@@ -380,6 +380,9 @@ impl Policy {
         if doc.actions.is_empty() {
             bad.push("actions: none allowed".into());
         }
+        if doc.actions.len() > READS_MAX {
+            bad.push(format!("actions: {READS_MAX} at most"));
+        }
         for (name, t) in &doc.targets {
             match t {
                 Target::Postgres(d) if d.username.is_some() == d.username_file.is_some() => {
@@ -464,6 +467,11 @@ impl Policy {
                     .into_iter()
                     .map(|v| format!("{at}: {v}")),
             );
+            if !announced(&a.name, a.version, &query.params, a.approval).is_valid() {
+                bad.push(format!(
+                    "{at}: params: a text or a list of values is too long"
+                ));
+            }
             actions.push(Action {
                 digest: crate::sha256(query.sql.as_bytes()),
                 name: a.name,
@@ -488,6 +496,29 @@ impl Policy {
             actions,
             digest: crate::sha256(yaml.as_bytes()),
         })
+    }
+
+    /// What the server learns of this policy (D1334).
+    pub fn reads(&self) -> Vec<OutpostRead> {
+        self.actions
+            .iter()
+            .map(|a| announced(&a.name, a.version, &a.query.params, a.approval))
+            .collect()
+    }
+}
+
+/// A default value stays here: the parameter only becomes optional.
+fn announced(name: &str, version: u32, params: &[NamedParam], approval: Approval) -> OutpostRead {
+    let params = params.iter().cloned().map(|p| NamedParam {
+        optional: p.optional || p.default.is_some(),
+        default: None,
+        ..p
+    });
+    OutpostRead {
+        name: name.into(),
+        version,
+        params: params.collect(),
+        approval: approval != Approval::None,
     }
 }
 
@@ -514,6 +545,37 @@ mod tests {
         };
         assert_eq!(db.tls, Tls::Verify);
         assert!(!db.allow_primary);
+    }
+
+    /// The server learns names and parameters, nothing of where or how (D1334).
+    #[test]
+    fn the_announcement_tells_no_text_target_nor_default() {
+        let with_default = EXAMPLE.replacen(
+            "{ name: site_id, type: integer }",
+            "{ name: site_id, type: integer, default: 4242 }",
+            1,
+        );
+        let p = Policy::parse(&with_default).expect("valid");
+        let reads = p.reads();
+        assert_eq!(reads.len(), p.actions.len());
+        assert!(reads.iter().all(OutpostRead::is_valid));
+        assert_eq!(
+            (reads[0].name.as_str(), reads[0].approval),
+            ("licence-by-site", false)
+        );
+        assert!(reads[0].params[0].optional);
+        let said = serde_json::to_string(&reads).expect("json");
+        for word in [
+            "4242",
+            "SELECT",
+            "main-db",
+            "pnex_reader",
+            "example.com",
+            "/run/secrets",
+            "app.svc",
+        ] {
+            assert!(!said.contains(word), "{word}");
+        }
     }
 
     #[test]

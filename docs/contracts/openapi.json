@@ -22052,6 +22052,16 @@
           "policy_digest": {
             "description": "SHA-256 of the policy file in force.",
             "type": "string"
+          },
+          "reads": {
+            "description": "What its policy allows, sent until one call succeeds; absent = as announced before.",
+            "items": {
+              "$ref": "#/components/schemas/OutpostRead"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
           }
         },
         "required": [
@@ -22141,6 +22151,34 @@
           "failed"
         ],
         "type": "string"
+      },
+      "OutpostRead": {
+        "description": "A read an outpost can play, as it announces it (D1334): never the text of the request,\nits target, its account nor a default value.",
+        "properties": {
+          "approval": {
+            "description": "Its policy wants an accepted proposal: asked without one, it is refused.",
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "params": {
+            "items": {
+              "$ref": "#/components/schemas/NamedParam"
+            },
+            "type": "array"
+          },
+          "version": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "version"
+        ],
+        "type": "object"
       },
       "OutpostRenew": {
         "properties": {
@@ -22245,6 +22283,13 @@
               "string",
               "null"
             ]
+          },
+          "reads": {
+            "description": "The reads its policy allows, as it announced them last.",
+            "items": {
+              "$ref": "#/components/schemas/OutpostRead"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -22252,6 +22297,7 @@
           "environment",
           "keep_rows_hours",
           "online",
+          "reads",
           "created_at"
         ],
         "type": "object"
@@ -99371,6 +99417,104 @@
         "x-pnex-as-of": "current_only"
       }
     },
+    "/api/v1/outpost-actions": {
+      "get": {
+        "description": "Reads asked for one case, through every outpost, newest first, without the rows. Needs `outposts:run`.",
+        "operationId": "outpost_actions_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Case id.",
+            "in": "query",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_OutpostActionView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `case_id`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing permission (`access-denied`) · `access-denied` (`args.permission` = `outposts:run`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the reads of a case",
+        "tags": [
+          "outposts"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
     "/api/v1/outpost-actions/{id}": {
       "get": {
         "description": "State of one read, with its rows until the time its environment sets is over. Needs `outposts:run`.",
@@ -99453,7 +99597,7 @@
     },
     "/api/v1/outpost/actions/claim": {
       "post": {
-        "description": "Called by the outpost with its client certificate: takes the oldest read waiting for its environment, once, or answers 204.",
+        "description": "Called by the outpost with its client certificate: takes the oldest read waiting for its environment, once, or answers 204. `reads`, when given, replaces what its policy allows.",
         "operationId": "outpost_actions_claim",
         "requestBody": {
           "content": {
@@ -99478,6 +99622,16 @@
           },
           "204": {
             "description": "Nothing waits"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `reads`"
           },
           "401": {
             "content": {

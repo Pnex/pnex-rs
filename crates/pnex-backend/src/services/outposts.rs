@@ -84,13 +84,14 @@ fn view(r: &QueryResult) -> Result<OutpostView, DbErr> {
         online: r.try_get("", "online")?,
         policy_digest: r.try_get("", "policy_digest")?,
         outpost_version: r.try_get("", "outpost_version")?,
+        reads: parsed("reads", r.try_get("", "reads")?)?,
         last_seen_at: iso(r, "last_seen_at")?,
         created_at: iso(r, "created_at")?.unwrap_or_default(),
     })
 }
 
 const COLUMNS: &str = "id, environment, keep_rows_hours, policy_digest, outpost_version, \
-     last_seen_at, created_at, \
+     reads, last_seen_at, created_at, \
      COALESCE(last_seen_at > now() - interval '2 minutes', false) AS online";
 
 pub async fn create(
@@ -501,18 +502,31 @@ pub async fn get_action(
     Ok(action_view(&r, rows)?)
 }
 
-/// The reads of one outpost, the latest first, without their rows.
+/// Whose reads to list.
+#[derive(Debug, Clone, Copy)]
+pub enum ReadsOf {
+    Outpost(Uuid),
+    Case(Uuid),
+}
+
+/// The reads of one outpost or of one case, the latest first, without their rows.
 pub async fn list_actions(
     db: &DatabaseConnection,
     org_id: i64,
-    outpost_id: Uuid,
+    of: ReadsOf,
     limit: i64,
     offset: i64,
 ) -> Result<(i64, Vec<OutpostActionView>), DbErr> {
+    let (column, id) = match of {
+        ReadsOf::Outpost(id) => ("outpost_id", id),
+        ReadsOf::Case(id) => ("case_id", id),
+    };
     let count = db
         .query_one_raw(stmt(
-            "SELECT count(*) AS n FROM outpost_actions WHERE org_id = $1 AND outpost_id = $2",
-            vec![org_id.into(), outpost_id.into()],
+            &format!(
+                "SELECT count(*) AS n FROM outpost_actions WHERE org_id = $1 AND {column} = $2"
+            ),
+            vec![org_id.into(), id.into()],
         ))
         .await?
         .map_or(Ok(0), |r| r.try_get("", "n"))?;
@@ -521,15 +535,10 @@ pub async fn list_actions(
             &format!(
                 "SELECT {ACTION_COLUMNS} FROM outpost_actions a \
                  JOIN outposts o ON o.id = a.outpost_id \
-                 WHERE a.org_id = $1 AND a.outpost_id = $2 \
+                 WHERE a.org_id = $1 AND a.{column} = $2 \
                  ORDER BY a.created_at DESC, a.id LIMIT $3 OFFSET $4"
             ),
-            vec![
-                org_id.into(),
-                outpost_id.into(),
-                limit.into(),
-                offset.into(),
-            ],
+            vec![org_id.into(), id.into(), limit.into(), offset.into()],
         ))
         .await?;
     let views = rows.iter().map(|r| action_view(r, None));
@@ -554,6 +563,13 @@ pub async fn claim(
         ],
     ))
     .await?;
+    if let Some(reads) = &said.reads {
+        db.execute_raw(stmt(
+            "UPDATE outposts SET reads = $2 WHERE id = $1",
+            vec![who.id.into(), json!(reads).into()],
+        ))
+        .await?;
+    }
     let Some(r) = db
         .query_one_raw(stmt(
             "UPDATE outpost_actions SET state = 'claimed' WHERE id = ( \

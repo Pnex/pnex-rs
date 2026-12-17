@@ -24,6 +24,7 @@ const MAX_EVENT_ROWS: usize = 12;
 const MAX_SIGNAL_ROWS: usize = 4;
 const EVENTS: &str = "events";
 const SIGNALS: &str = "signals";
+const READS: &str = "reads";
 /// The graph family tones in light theme, in `Family::ALL` order (cases.md
 /// D1133): for the map, whose WebGL paint reads no CSS variable.
 pub(super) const ACTOR_COLORS: [&str; 6] = [
@@ -78,6 +79,8 @@ pub(super) fn Timeline() -> Element {
         .filter(|p| p.status == CaseProposalStatus::Proposed)
         .collect();
 
+    let reads = (ws.reads)();
+
     // Time axis: long empty stretches between events fold when compact.
     let scale = if (ws.compact)() {
         let items: Vec<(i64, i64)> = w
@@ -88,6 +91,7 @@ pub(super) fn Timeline() -> Element {
                 let a = model::ms(&p.t_start)?;
                 Some((a, p.t_end.as_deref().and_then(model::ms).unwrap_or(a)))
             }))
+            .chain(reads.iter().filter_map(super::reads::at).map(|t| (t, t)))
             .collect();
         // A break wide enough for its label, never a large share on a phone.
         let break_pct = (56.0 / width_px * 100.0).clamp(model::BREAK_PCT, 8.0);
@@ -214,6 +218,39 @@ pub(super) fn Timeline() -> Element {
             )
         },
     ];
+    let asked: Vec<Item> = reads
+        .iter()
+        .filter_map(|a| {
+            let at = super::reads::at(a).filter(|t| (win.0..=win.1).contains(t))?;
+            Some(Item {
+                id: a.id.clone(),
+                from: at,
+                to: at,
+                label: a.name.clone(),
+                tip: Some(format!("{} · {}", a.environment, model::stamp(at, local))),
+                badge: a.row_count.map(|n| n.to_string()),
+                dim: at > cursor,
+                ..Default::default()
+            })
+        })
+        .collect();
+    if !asked.is_empty() {
+        lanes.push(Lane {
+            count: Some(asked.len()),
+            testid: Some("case-reads-lane"),
+            item_testid: "case-read",
+            ..Lane::new(
+                READS,
+                t!("outposts-reads-title"),
+                Body::Items {
+                    items: asked,
+                    max_rows: MAX_SIGNAL_ROWS,
+                    stack: true,
+                    empty: None,
+                },
+            )
+        });
+    }
     let followed: Vec<(usize, &CaseTrack)> = tracks
         .iter()
         .enumerate()
@@ -259,6 +296,9 @@ pub(super) fn Timeline() -> Element {
     let on_item = move |(lane, id): (String, String)| {
         if lane == EVENTS {
             ws.select_event(id);
+        } else if lane == READS {
+            let mut open = ws.read_open;
+            open.set(Some(id));
         } else if let Some((_, at)) = instants.iter().find(|(i, _)| *i == id) {
             let (mut cur, mut sel) = (ws.cursor, ws.sel);
             cur.set(*at);
@@ -307,7 +347,7 @@ pub(super) fn Timeline() -> Element {
                 at: h.at,
                 actor: None,
             },
-            (SIGNALS | "", _) => return,
+            (SIGNALS | READS | "", _) => return,
             (actor, _) => Target::Lane {
                 at: h.at,
                 actor: Some(actor.to_string()),
@@ -414,6 +454,9 @@ fn Toolbar() -> Element {
                     "{zone}"
                 }
                 div { class: "ml-auto flex items-center gap-1",
+                    if crate::state::access::can("outposts:run") {
+                        super::reads::AskRead {}
+                    }
                     DetectionsButton {}
                     button {
                         class:

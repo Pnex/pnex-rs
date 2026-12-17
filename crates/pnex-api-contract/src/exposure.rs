@@ -777,6 +777,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             // lets its LLM see them (it-operations.md D1017, Q-IT7).
             "outposts_actions_create",
             "outposts_actions_list",
+            "outpost_actions_list",
             "outpost_actions_get",
             // The text goes to the LLM provider of the org (ai-instructions.md D1178).
             "instructions_test",

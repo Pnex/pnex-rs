@@ -17,6 +17,7 @@ mod nest;
 mod pages;
 mod palette;
 mod purge;
+mod reads;
 mod snapshots;
 mod story;
 mod story_bundles;
@@ -32,6 +33,7 @@ use pnex_core::ontology::api::{
     DetectionKind, ObjectInput, ObjectRef, ProposalReject, ProposalRetain, SignalsQuery,
 };
 use pnex_core::ontology::{CASE_STATUS, CASE_STATUSES};
+use pnex_core::outposts::OutpostActionView;
 use serde_json::Value;
 
 use super::status_label;
@@ -159,6 +161,10 @@ pub(super) struct Ws {
     pub add_open: Signal<bool>,
     /// The map's list of located items is open.
     pub map_list: Signal<bool>,
+    /// Reads asked through an outpost for this case (D1334).
+    pub reads: Signal<Vec<OutpostActionView>>,
+    /// The read whose dialog is open.
+    pub read_open: Signal<Option<String>>,
     /// Graph positions and Story choices the team saved (K31, D1134); None
     /// until read.
     pub layout: Signal<Option<CaseLayout>>,
@@ -478,6 +484,8 @@ fn CaseWorkspaceOf(id: String) -> Element {
         map_list: use_signal(|| true),
         layout: use_signal(|| None),
         can_write: crate::state::access::can("cases:write"),
+        reads: use_signal(Vec::new),
+        read_open: use_signal(|| None),
     };
     use_context_provider(|| ws);
     let mut load_error = use_signal(|| None::<String>);
@@ -783,6 +791,9 @@ fn CaseWorkspaceOf(id: String) -> Element {
                     timeline::Timeline {}
                 }
             },
+        }
+        if crate::state::access::can("outposts:run") {
+            reads::Follow {}
         }
         if (ws.frame_open)() {
             frame::Frame { workspace: w.clone() }

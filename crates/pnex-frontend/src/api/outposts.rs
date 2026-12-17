@@ -1,7 +1,7 @@
 //! Outposts of the org and what they read (it-operations.md D1018, D1029, D1325).
 
 use pnex_core::outposts::{
-    OutpostActionView, OutpostCode, OutpostCreate, OutpostUpdate, OutpostView,
+    OutpostActionCreate, OutpostActionView, OutpostCode, OutpostCreate, OutpostUpdate, OutpostView,
 };
 use pnex_core::Paginated;
 use reqwest::Method;
@@ -63,6 +63,27 @@ pub async fn reads(
         None,
     )
     .await
+}
+
+/// Asks for a read of its policy, for a case.
+pub async fn ask(id: &str, input: &OutpostActionCreate) -> Result<OutpostActionView, ApiError> {
+    client::request(
+        Method::POST,
+        &format!("/api/v1/outposts/{id}/actions"),
+        Some(serde_json::json!(input)),
+    )
+    .await
+}
+
+/// The latest reads of a case, through every outpost, without their rows.
+pub async fn case_reads(case_id: &str) -> Result<Vec<OutpostActionView>, ApiError> {
+    let page: Paginated<OutpostActionView> = client::request(
+        Method::GET,
+        &format!("/api/v1/outpost-actions?case_id={case_id}&limit=100"),
+        None,
+    )
+    .await?;
+    Ok(page.results)
 }
 
 /// One read with its rows, while they are kept.

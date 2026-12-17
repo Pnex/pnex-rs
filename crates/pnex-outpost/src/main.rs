@@ -119,10 +119,11 @@ async fn serve(path: &str) -> Result<(), String> {
         audit.write(event, json!({})).map_err(lost)?;
     }
     let mut renew_at = Instant::now();
-    let claim = OutpostClaim {
+    let mut claim = OutpostClaim {
         environment: policy.environment.clone(),
         policy_digest: policy.digest.clone(),
         outpost_version: env!("CARGO_PKG_VERSION").into(),
+        reads: Some(policy.reads()),
     };
     let mut engine = Engine::new(policy, audit)?;
     let about = json!({
@@ -138,6 +139,10 @@ async fn serve(path: &str) -> Result<(), String> {
             _ = stop.recv() => break,
             claimed = api.claim(&claim) => claimed,
         };
+        if claimed.is_ok() {
+            // The server keeps them; the policy only changes with a restart.
+            claim.reads = None;
+        }
         if claimed.is_ok() != linked {
             linked = claimed.is_ok();
             let event = if linked { "server_back" } else { "server_lost" };

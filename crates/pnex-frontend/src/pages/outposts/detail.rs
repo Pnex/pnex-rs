@@ -233,6 +233,14 @@ fn KeepDialog(outpost: OutpostView, on_close: Callback<()>, on_saved: Callback<(
     }
 }
 
+/// Its result may still come.
+pub(in crate::pages) fn is_open(state: OutpostActionState) -> bool {
+    matches!(
+        state,
+        OutpostActionState::Queued | OutpostActionState::Claimed
+    )
+}
+
 fn state_label(state: OutpostActionState) -> (&'static str, String) {
     match state {
         OutpostActionState::Queued => ("bg-idle", t!("outposts-read-queued").to_string()),
@@ -353,13 +361,25 @@ fn Reads(id: String, reload: Signal<u32>) -> Element {
 }
 
 /// One read: who, for which case, with which values, and its rows while they are kept.
+/// Read again until it ends.
 #[component]
-fn ReadDialog(id: String, on_close: Callback<()>) -> Element {
-    let read = use_resource(move || {
+pub(in crate::pages) fn ReadDialog(id: String, on_close: Callback<()>) -> Element {
+    let mut read = use_signal(|| None);
+    use_future(move || {
         let id = id.clone();
-        async move { api::outposts::read(&id).await }
+        async move {
+            loop {
+                let got = api::outposts::read(&id).await;
+                let wait = got.as_ref().is_ok_and(|a| is_open(a.state));
+                read.set(Some(got));
+                if !wait {
+                    break;
+                }
+                crate::util::sleep(std::time::Duration::from_secs(2)).await;
+            }
+        }
     });
-    let (state, found) = match &*read.value().read() {
+    let (state, found) = match &*read.read() {
         None => (None, None),
         Some(Ok(a)) => (Some(Ok(())), Some(a.clone())),
         Some(Err(e)) => (Some(Err(e.clone())), None),

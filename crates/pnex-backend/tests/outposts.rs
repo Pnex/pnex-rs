@@ -332,6 +332,30 @@ async fn a_read_is_journaled_played_once_and_forgotten() {
         let (_, all) = e.user(&e.alice, "GET", &path, json!({})).await;
         assert_eq!((&all["count"], &all["results"][0]["rows"]), (&json!(1), &Value::Null));
 
+        // The case lists them too, and only for its org.
+        let of_case = format!("/outpost-actions?case_id={case}");
+        assert_eq!(e.user(&e.alice, "GET", &of_case, json!({})).await.1["results"][0]["id"], action);
+        assert_eq!(e.user(&e.bob, "GET", &of_case, json!({})).await.1["count"], 0);
+        assert_eq!(e.user(&e.alice, "GET", "/outpost-actions?case_id=x", json!({})).await.0, 400);
+
+        // What the policy allows, announced once and kept (D1334).
+        let announce = |reads: Value| json!({
+            "environment": "client-prod", "policy_digest": "d", "outpost_version": "0.1", "reads": reads,
+        });
+        let offered = json!([{ "name": "licence-by-site", "version": 1,
+            "params": [{ "name": "site_id", "type": "integer" }], "approval": false }]);
+        for bad in [
+            json!([{ "name": "DROP TABLE", "version": 1 }]),
+            json!([{ "name": "a", "version": 1, "params": [{ "name": "b\u{0}", "type": "text" }] }]),
+            json!(vec![json!({ "name": "a", "version": 1 }); 201]),
+        ] {
+            assert_eq!(e.machine(&mine, "actions/claim", announce(bad)).await.0, 400);
+        }
+        assert_eq!(e.machine(&mine, "actions/claim", announce(offered.clone())).await.0, 204);
+        assert_eq!(e.claim(&mine, "client-prod").await.0, 204);
+        let one_outpost = format!("/outposts/{id}");
+        assert_eq!(e.user(&e.alice, "GET", &one_outpost, json!({})).await.1["reads"], offered);
+
         // Past its time, the rows are gone for a reader before the sweep, then for good.
         let hours = json!({ "keep_rows_hours": 1 });
         let outpost = format!("/outposts/{id}");
