@@ -550,20 +550,26 @@ fn left(c: &ItemCounts) -> i64 {
     c.pending + c.waiting
 }
 
-fn eta(left: i64, per_hour: f64, now: DateTime<Utc>) -> Eta {
+fn eta(left: i64, pace: Pace, now: DateTime<Utc>) -> Eta {
     if left == 0 {
         return Eta {
             at: None,
             reason: Some("complete".into()),
         };
     }
-    if per_hour <= 0.0 {
+    if pace.per_hour <= 0.0 {
         return Eta {
             at: None,
             reason: Some("no_measure".into()),
         };
     }
-    let secs = (left as f64 / per_hour * 3600.0).ceil() as i64;
+    if pace.stalled {
+        return Eta {
+            at: None,
+            reason: Some("stalled".into()),
+        };
+    }
+    let secs = (left as f64 / pace.per_hour * 3600.0).ceil() as i64;
     Eta {
         at: Some(iso(now + chrono::Duration::seconds(secs))),
         reason: None,
@@ -574,13 +580,13 @@ fn eta(left: i64, per_hour: f64, now: DateTime<Utc>) -> Eta {
 pub const PARTITIONS_PAGE_MAX: i64 = 200;
 
 /// A page of the partitions of a tracked enumeration, in pick order (D1078,
-/// D1079): each with the time its items left are read at `per_hour`, after
+/// D1079): each with the time its items left are read at `pace`, after
 /// those of the partitions ahead of it.
-pub async fn partitions(
+async fn partitions(
     db: &impl ConnectionTrait,
     org: i64,
     pipeline: &str,
-    per_hour: f64,
+    pace: Pace,
     now: DateTime<Utc>,
     limit: i64,
     offset: i64,
@@ -634,8 +640,8 @@ pub async fn partitions(
             },
             total: n("total")?,
             eta: match (retired, left(&by_state)) {
-                (Some(_), _) | (None, 0) => eta(0, per_hour, now),
-                (None, _) => eta(ahead, per_hour, now),
+                (Some(_), _) | (None, 0) => eta(0, pace, now),
+                (None, _) => eta(ahead, pace, now),
             },
             by_state,
             complete_through: r.try_get("", "complete_through")?,
@@ -644,16 +650,34 @@ pub async fn partitions(
     Ok((count, out))
 }
 
-/// Items read per hour over the last day (D1079).
-async fn items_per_hour(db: &impl ConnectionTrait, org: i64, pipeline: &str) -> Result<f64, DbErr> {
-    db.query_one_raw(stmt(
-        "SELECT COALESCE(SUM(items), 0)::float8 / 24 AS rate FROM pipeline_runs \
-             WHERE org_id = $1 AND pipeline = $2 AND state <> 'running' \
-               AND finished_at > now() - interval '24 hours'",
-        vec![org.into(), pipeline.into()],
-    ))
-    .await?
-    .map_or(Ok(0.0), |r| r.try_get("", "rate"))
+/// How fast a pipeline reads its items (D1079).
+#[derive(Clone, Copy)]
+struct Pace {
+    /// Over the last day.
+    per_hour: f64,
+    /// No item read in the last hour, nor by the last run: a pipeline that
+    /// runs every few hours is not stalled between two runs.
+    stalled: bool,
+}
+
+async fn pace(db: &impl ConnectionTrait, org: i64, pipeline: &str) -> Result<Pace, DbErr> {
+    let r = db
+        .query_one_raw(stmt(
+            "SELECT COALESCE(SUM(items) FILTER (WHERE state <> 'running'), 0)::float8 / 24 AS rate, \
+               COALESCE(SUM(items) FILTER (WHERE state = 'running' \
+                 OR finished_at > now() - interval '1 hour'), 0) = 0 \
+               AND COALESCE((array_agg(items ORDER BY finished_at DESC) \
+                 FILTER (WHERE state <> 'running'))[1], 0) = 0 AS stalled \
+             FROM pipeline_runs WHERE org_id = $1 AND pipeline = $2 \
+               AND (state = 'running' OR finished_at > now() - interval '24 hours')",
+            vec![org.into(), pipeline.into()],
+        ))
+        .await?
+        .ok_or_else(|| DbErr::Custom("pipeline pace".into()))?;
+    Ok(Pace {
+        per_hour: r.try_get("", "rate")?,
+        stalled: r.try_get("", "stalled")?,
+    })
 }
 
 /// A page of the partitions at the measured rate (`…/partitions`).
@@ -665,8 +689,8 @@ pub async fn partitions_page(
     limit: i64,
     offset: i64,
 ) -> Result<(i64, Vec<pnex_core::pipelines::PartitionProgress>), DbErr> {
-    let rate = items_per_hour(db, org, pipeline).await?;
-    partitions(db, org, pipeline, rate, now, limit, offset).await
+    let pace = pace(db, org, pipeline).await?;
+    partitions(db, org, pipeline, pace, now, limit, offset).await
 }
 
 /// The position of a tracked enumeration (D1078).
@@ -675,7 +699,7 @@ async fn items(
     org: i64,
     pipeline: &str,
     e: &pnex_core::pipeline::doc::Enumerate,
-    per_hour: f64,
+    pace: Pace,
     now: DateTime<Utc>,
 ) -> Result<Option<ItemsPosition>, DbErr> {
     let Some(r) = db
@@ -702,8 +726,7 @@ async fn items(
         return Ok(None);
     }
     let n = |c: &str| r.try_get::<i64>("", c);
-    let (_, partitions) =
-        partitions(db, org, pipeline, per_hour, now, PARTITIONS_PAGE_MAX, 0).await?;
+    let (_, partitions) = partitions(db, org, pipeline, pace, now, PARTITIONS_PAGE_MAX, 0).await?;
     let progress_axis = e.progress_axis().map(|a| a.as_.clone());
     let through: Option<String> = r.try_get("", "through")?;
     let all_through: Option<bool> = r.try_get("", "all_through")?;
@@ -978,13 +1001,14 @@ pub async fn read(
         }
     }
 
+    let pace = pace(db, org, pipeline).await?;
     let mut positions = Vec::new();
     let tracked = match doc.steps.first() {
         Some(pnex_core::pipeline::doc::Step::Enumerate(e)) if e.track => Some(e),
         _ => None,
     };
     if let Some(e) = tracked {
-        if let Some(p) = items(db, org, pipeline, e, throughput.h24.items, now).await? {
+        if let Some(p) = items(db, org, pipeline, e, pace, now).await? {
             positions.push(Position::Items(p));
         }
     }
@@ -1047,7 +1071,7 @@ pub async fn read(
         work,
         pause: pause.filter(|_| full),
         eta: match counted {
-            Some(n) => eta(n, throughput.h24.items, now),
+            Some(n) => eta(n, pace, now),
             None => Eta {
                 at: None,
                 reason: Some("no_items".into()),
@@ -1395,15 +1419,25 @@ mod tests {
         let now = DateTime::parse_from_rfc3339("2026-12-04T10:00:00Z")
             .unwrap()
             .with_timezone(&Utc);
-        assert_eq!(eta(0, 30.0, now).reason.as_deref(), Some("complete"));
-        let none = eta(10, 0.0, now);
+        let pace = |per_hour, stalled| Pace { per_hour, stalled };
+        assert_eq!(
+            eta(0, pace(30.0, true), now).reason.as_deref(),
+            Some("complete")
+        );
+        let none = eta(10, pace(0.0, true), now);
         assert_eq!(
             (none.at, none.reason.as_deref()),
             (None, Some("no_measure"))
         );
-        let at = eta(60, 30.0, now);
+        let at = eta(60, pace(30.0, false), now);
         assert_eq!(at.at.as_deref(), Some("2026-12-04T12:00:00Z"));
         assert_eq!(at.reason, None);
+        // Nothing advances: the rate of the day promises nothing.
+        let stalled = eta(60, pace(30.0, true), now);
+        assert_eq!(
+            (stalled.at, stalled.reason.as_deref()),
+            (None, Some("stalled"))
+        );
     }
 
     /// A push back counts for its host: a 429, a 503 or a lost connection.

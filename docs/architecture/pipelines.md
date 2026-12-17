@@ -1025,7 +1025,7 @@ La Table est une table Iceberg (D1311). Le crate `pnex-iceberg` lit et écrit se
 
 - Le commit écrit d'abord les métadonnées de la nouvelle version sur S3. Une seule transaction PostgreSQL change ensuite le pointeur et la ligne de `dataset_transactions`. Avant elle, personne ne voit la version.
 - Le serveur tient la ligne `datasets` verrouillée pendant tout le commit. Deux écritures passent donc l'une après l'autre.
-- Une lecture à une date prend la dernière transaction validée avant cette date, puis les fichiers de sa version. Une version expirée répond 410.
+- Une lecture à une date prend la dernière transaction validée avant cette date, puis les fichiers de sa version. Une version expirée répond 410. Une date d'avant la migration 226 répond aussi 410 si la Table existait déjà : cette migration a vidé les Tables.
 - Les métadonnées ne portent aucune borne de colonne : une borne peut être la valeur d'une personne.
 - Une Table garde 2 000 versions au plus, même si sa rétention n'est pas passée.
 - La purge expire les versions antérieures au dernier `snapshot` ou à la dernière compaction dont la rétention est passée. Elle supprime ensuite les fichiers qu'aucune version ne nomme.
@@ -1034,6 +1034,7 @@ La Table est une table Iceberg (D1311). Le crate `pnex-iceberg` lit et écrit se
 
 - Une écriture `replace: true` fait un seul commit `snapshot` à la fin. Ce commit reste court : il ne lit aucune ligne.
 - Une écriture en ajout fait aussi un seul commit. La Table montre donc les lignes à la fin de l'écriture.
+- Une énumération suivie écrit par élément. Avec `once_per_run`, elle écrit une fois à la fin de l'exécution (D1333).
 
 #### Budgets
 
@@ -1502,7 +1503,7 @@ Le total d'une position `items` vaut à la fin du dernier run. Un réglage chang
 - Une valeur retirée garde ses partitions avec l'état `retired`, hors du total. Ses éléments et ses lignes de Table restent.
 
 ### D1079 — Débit et fin estimée mesurés
-Le débit vient du journal : éléments, lignes et octets par heure, sur 1 h et sur 24 h. `eta` divise les éléments restants par le débit sur 24 h. La cadence théorique (`every`, `per_run`, `concurrency`) ne sert jamais à l'estimer. Sans run fini en 24 h, `eta` est `null` avec la raison `no_measure`. Une position sans éléments comptés (`cursor`, `inbox`) n'a pas d'`eta`.
+Le débit vient du journal : éléments, lignes et octets par heure, sur 1 h et sur 24 h. `eta` divise les éléments restants par le débit sur 24 h. La cadence théorique (`every`, `per_run`, `concurrency`) ne sert jamais à l'estimer. Sans run fini en 24 h, `eta` est `null` avec la raison `no_measure`. Si aucun élément n'est lu depuis une heure et si le dernier run n'en a lu aucun, `eta` est `null` avec la raison `stalled`. Une position sans éléments comptés (`cursor`, `inbox`) n'a pas d'`eta`.
 
 Chaque partition a aussi son `order` et son `eta`. L'ordre suit celui de `track::due` : les éléments jamais demandés d'abord, dans l'ordre de l'énumération. Le `eta` d'une partition compte les éléments restants des partitions avant elle, plus les siens. Un élément à redemander passe après tous les éléments jamais demandés : il n'entre pas dans cet ordre.
 
@@ -1734,6 +1735,9 @@ Proposé. PneX emploie le crate officiel `iceberg` pour le format. PneX écrit l
 ### D1313 — Un effacement expire les versions qui contiennent la personne
 Proposé, codé. L'effacement (§3.11) remplace les fichiers visés dans la version courante. Si une version, courante ou passée, contenait la personne, la Table perd toutes ses versions passées (Q-GV10).
 
+### D1333 — Un commit par exécution pour les petits fichiers
+Accord de Shan (2026-12-17). Une Table garde 2 000 versions au plus. Un pipeline qui lit un petit fichier toutes les 10 s les use en 14 h. L'étape `write` peut donc déclarer `once_per_run`. Les lignes des éléments lus en entier partent dans une seule transaction, à la fin de l'exécution. Si elle échoue, aucun élément n'est marqué et une exécution suivante les relit. La page de la Table affiche la date la plus ancienne encore lisible (`readable_since`).
+
 ## 6. Interfaces
 
 ### 6.1 Document d'un pipeline du moteur
@@ -1784,6 +1788,7 @@ tests:
 | `write.table.key` | Colonnes qui nomment une ligne : une ligne déjà vue est écartée |
 | `write.table.checks` | Contrôles de D576 sur les lignes à écrire. Un contrôle en échec n'écrit rien (`pipeline-check-failed`). `max_drop_pct` exige `replace` |
 | `write.table.retain_days` | Jours de lecture d'une version remplacée par `as_of`, de 1 à 3 650. Le run écrit aussi le lignage des tables lues par ses étapes `sql` (D574) |
+| `write.table.once_per_run` | Un seul commit par exécution pour tous les éléments suivis (D1333). Interdit avec `replace` et `key` |
 | `sql.columns` | Colonnes d'une table absente, lue vide |
 
 ### 6.2 Routes
@@ -1854,7 +1859,7 @@ positions:
 tables:
   - { table: dvf_sales, transaction_id: 4812, committed_at: 2026-12-04T22:14:00Z }
 throughput: { h1: { items, rows, bytes }, h24: { items, rows, bytes } }
-eta: { at: 2026-12-05T02:00:00Z, reason: null }   # at null + reason no_measure
+eta: { at: 2026-12-05T02:00:00Z, reason: null }   # at null + reason no_measure or stalled
 ```
 
 ```yaml

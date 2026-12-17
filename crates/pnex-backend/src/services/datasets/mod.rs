@@ -8,6 +8,7 @@ pub mod erasure;
 pub mod parquet;
 pub mod uploads;
 mod versions;
+pub use versions::readable_since;
 
 use std::time::{Duration, Instant};
 
@@ -226,6 +227,7 @@ fn dataset_of(row: &QueryResult) -> Result<Dataset, DbErr> {
         files: row.try_get("", "files")?,
         small_files: row.try_get("", "small_files")?,
         compacted_at: row.try_get("", "compacted_at")?,
+        readable_since: None,
         compact_sort: serde_json::from_value(row.try_get("", "compact_sort")?).unwrap_or_default(),
         markings: serde_json::from_value(row.try_get("", "markings")?).unwrap_or_default(),
         created_at: row.try_get("", "created_at")?,

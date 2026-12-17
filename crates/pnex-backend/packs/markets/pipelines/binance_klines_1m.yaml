@@ -43,7 +43,7 @@ steps:
         - { name: quote_volume, at: 7, type: decimal, scale: 8 }
         - { name: trades, at: 8, type: integer }
         - { name: source, type: text, value: binance_public }
-  - write: { from: bars, table: { name: binance_klines_1m } }
+  - write: { from: bars, table: { name: binance_klines_1m, compact_sort: [instrument, ts] } }
 tests:
   - name: a month with a header and its checksum, a month not published
     today: "2024-03-10"

@@ -334,7 +334,7 @@ Le modèle et son runner vivent dans un projet Python privé, hors de PNeX (D890
 
 Le runner est un compte de service (D891). La liste blanche `SERVICE_WRITES` ne contient que `market-decisions:write` : toute autre écriture d'un compte de service est refusée (SEC-85).
 
-`GET /markets/bars` rééchantillonne les minutes d'une seule source (`binance_public`, `histdata`, `dukascopy_public`, `mt5:<courtier>`) en barres alignées sur l'époque UTC (D892). Pour Dukascopy, la route lit le côté bid. Seules les barres closes à `as_of` sont rendues. Une décision porte sa `source` : l'écart entre HistData et MT5 doit être mesuré avant un usage en direct (D893).
+`GET /markets/bars` rééchantillonne les minutes d'une seule source (`binance_public`, `histdata`, `dukascopy_public`, `mt5:<courtier>`) en barres alignées sur l'époque UTC (D892). Pour Dukascopy, la route lit le côté bid. Seules les barres closes à `as_of` sont rendues. La lecture écarte les groupes de lignes d'un autre instrument ou d'une autre période, puis filtre les lignes pendant le décodage. Elle parcourt 4 Gio compressés au plus, sinon elle répond 400 `market-bars-too-large`. Une décision porte sa `source` : l'écart entre HistData et MT5 doit être mesuré avant un usage en direct (D893).
 
 Une décision (D894) porte le modèle, sa version, l'instrument, la source, l'intervalle, `horizon_bars`, `as_of`, trois probabilités et des barrières en ATR optionnelles. Le serveur vérifie la somme à 1 ± 1e-3 et l'âge d'`as_of` (deux intervalles au plus). Il calcule `best` et `confidence` (1 − entropie normalisée). Plafond : 2 000 décisions par jour et par org.
 
@@ -872,7 +872,7 @@ Construite dans pnex-sales. PNeX fournit les liens.
 | `/api/v1/mt5/terminals…` | `metatrader:read`, `:write`, `:delete` | lecture et sélection exposées |
 | `GET /api/v1/mt5/config`, `POST /mt5/announce`, `POST /mt5/ingest` | `Machine` (jeton du terminal) | exclu |
 
-Codes d'erreur du domaine : préfixe `market-` (`market-decision-stale`, `market-decision-conflict`, `market-decisions-quota`, `market-bars-too-many-files`), plus `as-of-required`, `as-of-unsupported`, `ai-frozen-tool`, `account-trades-csv-invalid`, `ontology-link-member-only`, `ontology-link-not-allowed`.
+Codes d'erreur du domaine : préfixe `market-` (`market-decision-stale`, `market-decision-conflict`, `market-decisions-quota`, `market-bars-too-many-files`, `market-bars-too-large`), plus `as-of-required`, `as-of-unsupported`, `ai-frozen-tool`, `account-trades-csv-invalid`, `ontology-link-member-only`, `ontology-link-not-allowed`.
 
 ### 6.2 Réglages principaux
 

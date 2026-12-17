@@ -3,6 +3,9 @@
 //! service account (D894) and their scores (D896). Advice only (D895):
 //! nothing here reaches a terminal or places an order.
 
+use std::sync::atomic::AtomicU64;
+use std::sync::Arc;
+
 use arrow_array::cast::AsArray;
 use arrow_array::types::{Decimal128Type, TimestampMicrosecondType};
 use chrono::{DateTime, FixedOffset, SecondsFormat, Utc};
@@ -22,25 +25,20 @@ use crate::services::datasets::{self, parquet, DatasetError};
 // many; upgrade = the monthly compaction planned by D808 if real loads show it.
 pub const FILES_MAX: usize = 20_000;
 const READ_CONCURRENCY: usize = 8;
+/// Compressed bytes of row groups one read may go through, its widened windows
+/// included.
+pub const READ_BYTES_MAX: u64 = 4 * 1024 * 1024 * 1024;
 /// `side` exists in the tables that keep both quotes (Dukascopy): the bid
 /// side is read, as a chart shows it; a file without it reads as is.
-const COLUMNS: [&str; 9] = [
-    "instrument",
-    "ts",
-    "open",
-    "high",
-    "low",
-    "close",
-    "volume",
-    "source",
-    "side",
-];
+const COLUMNS: [&str; 7] = ["ts", "open", "high", "low", "close", "volume", "side"];
 const DAY_US: i64 = 86_400_000_000;
 
 #[derive(Debug)]
 pub enum BarsError {
     Dataset(DatasetError),
     TooManyFiles,
+    /// Over [`READ_BYTES_MAX`].
+    TooLarge,
 }
 
 impl From<DatasetError> for BarsError {
@@ -95,8 +93,9 @@ pub async fn bars(
 ) -> Result<Vec<Bar>, BarsError> {
     let to = q.to_us.unwrap_or(i64::MAX).min(q.as_of_us);
     let files = datasets::view_files(db, store, org, table, None).await?;
+    let budget = Arc::new(AtomicU64::new(READ_BYTES_MAX));
     if let Some(from) = q.from_us {
-        let mut out = window(store, &files, q, from, to).await?;
+        let mut out = window(store, &files, q, from, to, &budget).await?;
         out.truncate(q.limit);
         return Ok(out);
     }
@@ -104,7 +103,7 @@ pub async fn bars(
     // and gaps make the span unknown).
     let mut span = q.limit as i64 * q.interval_us * 3 / 2 + 4 * DAY_US;
     loop {
-        let mut out = window(store, &files, q, to.saturating_sub(span), to).await?;
+        let mut out = window(store, &files, q, to.saturating_sub(span), to, &budget).await?;
         if out.len() >= q.limit || span > 40 * 365 * DAY_US {
             let cut = out.len().saturating_sub(q.limit);
             return Ok(out.split_off(cut));
@@ -120,6 +119,7 @@ async fn window(
     q: &BarsQuery<'_>,
     from: i64,
     to: i64,
+    budget: &Arc<AtomicU64>,
 ) -> Result<Vec<Bar>, BarsError> {
     // A row is never newer than its commit: older files cannot reach `from`.
     let jobs: Vec<(String, u64)> = files
@@ -131,30 +131,40 @@ async fn window(
         return Err(BarsError::TooManyFiles);
     }
     let read_to = to.saturating_add(q.interval_us);
-    let batches: Vec<Vec<arrow_array::RecordBatch>> = futures_util::stream::iter(jobs)
+    // Only the rows asked for leave a file, and a file's go before the next
+    // ones are read: a table of every instrument does not fit in memory.
+    let mut batches = std::pin::pin!(futures_util::stream::iter(jobs)
         .map(|(key, bytes)| {
-            let store = store.clone();
+            let (store, budget) = (store.clone(), budget.clone());
+            let (instrument, source) = (q.instrument.to_string(), q.source.to_string());
             async move {
-                parquet::read_time_range(&store, &key, bytes, &COLUMNS, "ts", from, read_to).await
+                let equals = [("instrument", &*instrument), ("source", &*source)];
+                let wanted = parquet::RowsWanted {
+                    // An empty source reads every source of the table (analysis.md PE8).
+                    equals: &equals[..if source.is_empty() { 1 } else { 2 }],
+                    time_column: "ts",
+                    from_us: from,
+                    to_us: read_to,
+                };
+                parquet::read_time_range(&store, &key, bytes, &COLUMNS, &wanted, &budget)
+                    .await
+                    .map_err(|e| match e {
+                        parquet::RangeError::TooLarge => BarsError::TooLarge,
+                        parquet::RangeError::Parquet(e) => {
+                            BarsError::Dataset(DatasetError::Storage(e.to_string()))
+                        }
+                    })
             }
         })
         .buffered(READ_CONCURRENCY)
-        .try_collect()
-        .await
-        .map_err(|e| BarsError::Dataset(DatasetError::Storage(e.to_string())))?;
+        .map_ok(|b| futures_util::stream::iter(b.into_iter().map(Ok::<_, BarsError>)))
+        .try_flatten());
     let mut minutes = Vec::new();
-    for batch in batches.iter().flatten() {
-        let (Some(inst), Some(src), Some(ts)) = (
-            batch
-                .column_by_name("instrument")
-                .and_then(|c| c.as_string_opt::<i32>()),
-            batch
-                .column_by_name("source")
-                .and_then(|c| c.as_string_opt::<i32>()),
-            batch
-                .column_by_name("ts")
-                .and_then(|c| c.as_primitive_opt::<TimestampMicrosecondType>()),
-        ) else {
+    while let Some(batch) = batches.try_next().await? {
+        let Some(ts) = batch
+            .column_by_name("ts")
+            .and_then(|c| c.as_primitive_opt::<TimestampMicrosecondType>())
+        else {
             continue;
         };
         let dec = |name: &str| {
@@ -180,10 +190,6 @@ async fn window(
             .and_then(|c| c.as_string_opt::<i32>());
         let scale = 10f64.powi(pnex_core::markets::history::SCALE as i32);
         for i in 0..batch.num_rows() {
-            // An empty source reads every source of the table (analysis.md PE8).
-            if inst.value(i) != q.instrument || (!q.source.is_empty() && src.value(i) != q.source) {
-                continue;
-            }
             if side.is_some_and(|s| s.value(i) != "bid") {
                 continue;
             }

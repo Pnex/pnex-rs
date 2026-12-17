@@ -48,7 +48,7 @@ steps:
         - { name: close, at: 8, binary: u32, type: decimal, scale: 8, divide: "{{scale}}" }
         - { name: volume, at: 20, binary: f32, type: float }
         - { name: source, type: text, value: dukascopy_public }
-  - write: { from: bars, table: { name: dukascopy_ohlcv_1m } }
+  - write: { from: bars, table: { name: dukascopy_ohlcv_1m, compact_sort: [instrument, ts], once_per_run: true } }
 tests:
   - name: gold and an index at 3 places, a pair at 5, a weekend day empty
     today: "2024-03-08"

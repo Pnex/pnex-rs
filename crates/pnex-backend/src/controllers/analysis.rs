@@ -389,7 +389,7 @@ struct ChainsParams {
     params(ChainsParams, super::pagination::PageQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<pnex_core::rca::Chain>),
-        (status = 400, description = "Invalid parameter (field → token: `key` `unknown` when no instrument object has this ticker, `from` `range:31d`) or `market-bars-too-many-files`", body = crate::openapi::ErrorDetail),
+        (status = 400, description = "Invalid parameter (field → token: `key` `unknown` when no instrument object has this ticker, `from` `range:31d`), `market-bars-too-many-files` or `market-bars-too-large`", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied` or `marking-required`", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`dataset-not-found`", body = crate::openapi::ErrorDetail),
         (status = 503, description = "`dataset-storage-unavailable`", body = crate::openapi::ErrorDetail)

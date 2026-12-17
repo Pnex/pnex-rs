@@ -1863,3 +1863,121 @@ décisions ci-dessous.
   même pod ; C) vider les files avant le rechargement (attente bornée).
 - **Contournement e2e** : la spec relance Analyser si le compte stagne.
 - **Statut** : ouvert.
+
+## 2026-12-17 — org 4 (recherche de marché) lue par l'API après la migration Iceberg
+
+Constats faits sur dev.pnex.io avec les clés d'API de l'org 4, en lecture seule.
+Le code cité est celui de `7ee9bc0f`. La version déployée n'a pas été vérifiée.
+Les 11 routes que ce client appelle restent compatibles : le contrat ajoute des
+champs, il n'en retire aucun.
+
+### O96 — `GET /markets/bars` : 502 pour 5 bougies, puis l'API indisponible
+
+- **Symptôme** : `instrument=XAUUSD`, `source=histdata`, `interval=4h`,
+  `limit=5`, `as_of=2025-06-02` → 502 après 18 s. Les appels suivants
+  répondent 502 tout de suite, puis `GET /datasets` répond 503. L'API
+  répond de nouveau au bout de 30 s environ. Vu deux fois.
+- **Mesure (pieds des fichiers Parquet de `histdata_ohlcv_1m`)** : 6 fichiers,
+  178 groupes de lignes. La fenêtre du 2025-05-01 au 2025-06-02 touche
+  136 groupes, soit 142 millions de lignes et environ 12 Go décompressés
+  (toutes colonnes).
+- **Cause de la lecture trop large** : les fichiers ne sont triés ni par
+  instrument ni par date. `read_time_range` (`services/datasets/parquet.rs`)
+  écarte un groupe sur `ts` seulement, jamais sur `instrument`. Le filtre de
+  `window` (`services/markets/decisions.rs`) sur `committed_at` n'écarte plus
+  rien non plus : toutes les lignes ont été réécrites le 2026-12-16.
+- **Hypothèse, non prouvée** : `window` garde tous les lots en mémoire avant de
+  filtrer, donc le pod dépasse sa limite. Les événements et les logs du pod de
+  dev.pnex.io n'ont pas été lus.
+- **Correction proposée** :
+  - écarter les groupes sur les statistiques de `instrument` et de `source` ;
+  - filtrer chaque lot à la lecture, sans garder les autres lignes ;
+  - déclarer `compact_sort: [instrument, ts]` sur les Tables de prix (D1125) ;
+  - borner les octets lus et répondre une erreur codée au-delà.
+- **Risque** : une seule lecture avec `datasets:read` rend l'API indisponible
+  pour toutes les orgs.
+- **Précision (relecture du code)** : la source `histdata` se lit dans `histdata_m1`
+  (`bar_table`), pas dans `histdata_ohlcv_1m`. La mesure ci-dessus porte sur
+  l'autre Table. La cause est la même : la lecture gardait tous les lots de
+  toutes les lignes, avant tout filtre.
+- **Statut** : corrigé dans le code, pas mesuré sur dev.pnex.io. La lecture
+  écarte les groupes sur `instrument` et `source`, et filtre les lignes pendant
+  le décodage. Elle parcourt 4 Gio compressés au plus, sinon elle répond 400
+  `market-bars-too-large`. Les trois Tables de bougies des pipelines déclarent
+  `compact_sort`. La clé trie seulement les fichiers compactés ensuite : un
+  fichier de 64 Mio ou plus n'est pas réécrit.
+
+### O97 — Une date d'avant la migration 226 répond une Table vide, en 200
+
+- **Symptôme** : `GET /datasets/{id}/files?as_of=2026-11-23T08:45:00Z` répond
+  200 et 0 fichier pour les 9 Tables créées avant cette date. Elles avaient des
+  lignes ce jour-là (`histdata_m1` : 176,8 millions).
+- **Cause** : la migration 226 supprime `dataset_transactions`.
+  `versions::files` ne trouve aucune transaction et rend une liste vide. Une
+  Table vidée ressemble donc à une Table jamais écrite.
+- **Effet** : un client qui relit une date passée reçoit un résultat faux sans
+  erreur. Notre synchronisation pouvait ainsi remplacer le manifeste d'une
+  copie locale valide. Elle refuse maintenant une Table vide.
+- **Correction proposée** : répondre 410 `dataset-version-purged` si `as_of`
+  est avant la migration et si la Table existait déjà (`datasets.created_at`).
+- **Statut** : corrigé. Le vidage lui-même est voulu (D1311). Limite : une Table
+  créée avant la migration et jamais écrite répond aussi 410 pour une date
+  d'avant la migration. Rien en base ne la distingue d'une Table vidée.
+
+### O98 — Une Table écrite par petits ajouts perd ses dates en quelques heures
+
+- **Symptôme** : le 2026-12-17 à 09:00 UTC, `dukascopy_ohlcv_1m` répond 410
+  `dataset-version-purged` pour le 2026-12-16 à 21:00, et répond bien pour
+  23:00. La rétention par défaut est pourtant de 90 jours (`RETAIN_DAYS`).
+- **Cause** : `SNAPSHOTS_MAX` garde 2 000 versions au plus
+  (`pnex-iceberg/src/lib.rs`, `pipelines.md` §3.18). Le pipeline `dukascopy_m1`
+  écrit un fichier par jour de données, toutes les 10 s : 3 904 transactions
+  en moins d'un jour.
+- **Effet** : pendant ce chargement, `as_of` ne remonte qu'à 10 ou 12 h.
+  L'utilisateur lit « 90 jours » et n'a aucun avertissement.
+- **Correction proposée** : regrouper plusieurs éléments par transaction dans
+  ce pipeline, ou montrer sur la page de la Table la plus ancienne date lisible.
+- **Mesure (calcul)** : 24 éléments par exécution, toutes les 10 min, donnent
+  3 456 commits par jour au plus, donc 14 h de versions. Un commit par exécution
+  donne 144 commits par jour, donc environ 13 jours. Garder 90 jours demande
+  22 commits par jour au plus.
+- **Statut** : corrigé (D1333). `dukascopy_m1` et `dukascopy_ticks` font un
+  commit par exécution. La page de la Table affiche la date la plus ancienne
+  lisible. Limite : `dukascopy_m1` garde environ 13 jours pendant un
+  chargement, pas 90. `dukascopy_ticks` tourne toutes les 5 min, donc environ
+  7 jours.
+
+### O99 — `histdata_ohlcv_1m` et `histdata_ticks` gardent une heure de trop l'été
+
+- **Symptôme** : après le rechargement du 2026-12-16, les ticks de juillet 2025
+  commencent à 05:00:00 UTC, au lieu de 04:00. Le marché de Hong Kong ouvre à
+  02 h UTC l'été dans `histdata_ohlcv_1m`, au lieu de 01 h.
+- **Cause** : l'ancien chargeur ajoutait 5 h fixes à l'heure de New York. Les
+  lignes sont revenues telles quelles. `histdata_m1` et `histdata_quotes`
+  viennent des pipelines (`timezone: America/New_York`) et sont justes.
+- **Effet** : une lecture directe de ces Tables donne une bougie décalée d'une
+  heure, de mars à novembre. `GET /markets/bars` et les chaînes causales lisent
+  `histdata_m1` dans ce code, donc pas ces Tables. Une étude autour d'une
+  annonce voit alors le prix au mauvais moment.
+- **Correction proposée** : recalculer les deux Tables, ou les supprimer au
+  profit de `histdata_m1` et `histdata_quotes`. `histdata_m1` s'arrête au
+  2025-12-31 : charger d'abord 2026. Shan décide.
+- **Statut** : ouvert.
+
+### O100 — `dukascopy_m1` : rechargement bloqué par la source, fin annoncée trop tôt
+
+- **Symptôme** : la migration a remis à zéro les positions du pipeline. Le
+  2026-12-17 à 09:00 UTC, il a 3 620 éléments sur 26 228. Le bid de USDJPY et
+  l'ask de XAUUSD, déjà chargés le 2026-12-04, sont à refaire.
+- **Constat** : aucune ligne depuis 07:32 UTC. Les exécutions finissent en
+  `throttled` ou `unreachable` sur `datafeed.dukascopy.com`, avec une attente
+  jusqu'à 49 min (`seconds: 2947`). Le fichier demandé est toujours
+  `XAUUSD/2018/11/02` (bid).
+- **Fin annoncée** : `progress` répond `eta` au 2026-12-23 avec un débit de 0
+  sur la dernière heure (`throughput.h1`). Le calcul semble suivre le débit des
+  24 h, ce qui n'a pas été vérifié dans le code.
+- **Correction proposée** : laisser la source se rétablir, sans insister.
+  Répondre un `eta` nul avec sa raison si rien n'est passé depuis une heure.
+- **Statut** : corrigé. `eta.at` est nul avec la raison `stalled` si aucun élément
+  n'est lu depuis une heure et si la dernière exécution n'en a lu aucun. Le calcul
+  suivait bien le débit des 24 h. Le rythme de lecture ne change pas.

@@ -46,7 +46,7 @@ steps:
         - { name: bid_volume, at: 16, binary: f32, type: float }
         - { name: ask_volume, at: 12, binary: f32, type: float }
         - { name: source, type: text, value: dukascopy_public }
-  - write: { from: ticks, table: { name: dukascopy_quotes } }
+  - write: { from: ticks, table: { name: dukascopy_quotes, once_per_run: true } }
 tests:
   - name: one hour with ticks, the others empty, a pair with no scale left out
     today: "2024-03-06"

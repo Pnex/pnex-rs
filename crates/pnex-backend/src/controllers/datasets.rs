@@ -381,10 +381,18 @@ async fn one(
     org: OrgContext,
     Path(id): Path<Uuid>,
 ) -> Result<Response> {
-    match datasets::get(&ctx.db, org.org.id, id).await {
-        Ok(d) => format::json(d),
-        Err(e) => dataset_error(e),
+    let mut dataset = match datasets::get(&ctx.db, org.org.id, id).await {
+        Ok(d) => d,
+        Err(e) => return dataset_error(e),
+    };
+    // The store out of reach hides this date, not the dataset.
+    if let Ok(store) = datasets::store_of(&ctx.config) {
+        match datasets::readable_since(&ctx.db, &store, id).await {
+            Ok(at) => dataset.readable_since = at,
+            Err(e) => tracing::warn!(dataset = %id, "kept versions not read: {e:?}"),
+        }
     }
+    format::json(dataset)
 }
 
 /// `DELETE /api/v1/datasets/{id}`

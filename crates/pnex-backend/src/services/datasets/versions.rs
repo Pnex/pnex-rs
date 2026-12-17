@@ -132,7 +132,22 @@ pub(super) async fn files(
         ))
         .await?;
     let Some(last) = last else {
-        return Ok(Vec::new());
+        // The move to Iceberg (migration 226) emptied the Tables and forgot
+        // their writes: before it, an existing Table cannot be told from an
+        // empty one.
+        let emptied = db
+            .query_one_raw(stmt(
+                "SELECT 1 AS x FROM datasets d, seaql_migrations m \
+                 WHERE d.id = $1 AND m.version = 'm20261216_000226_iceberg_tables' \
+                 AND $2::timestamptz >= d.created_at \
+                 AND $2::timestamptz < to_timestamp(m.applied_at)",
+                vec![id.into(), as_of.into()],
+            ))
+            .await?;
+        return match emptied {
+            Some(_) => Err(DatasetError::VersionPurged),
+            None => Ok(Vec::new()),
+        };
     };
     // Written, then emptied by an erasure upstream: not an empty Table.
     let (_, table) = current(db, store, id)
@@ -149,6 +164,29 @@ pub(super) async fn files(
         snapshot.ok_or(DatasetError::VersionPurged)?,
     )
     .await
+}
+
+/// The earliest date `as_of` still answers: the first write whose version is
+/// kept. `None` for a Table with no file.
+pub async fn readable_since(
+    db: &DatabaseConnection,
+    store: &S3Store,
+    id: Uuid,
+) -> Result<Option<String>, DatasetError> {
+    let Some((_, table)) = current(db, store, id).await? else {
+        return Ok(None);
+    };
+    Ok(db
+        .query_one_raw(stmt(
+            "SELECT to_char(min(committed_at) AT TIME ZONE 'UTC', \
+               'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at FROM dataset_transactions \
+             WHERE dataset_id = $1 AND state = 'committed' AND snapshot_id = ANY($2)",
+            vec![id.into(), table.snapshots().into()],
+        ))
+        .await?
+        .map(|r| r.try_get::<Option<String>>("", "at"))
+        .transpose()?
+        .flatten())
 }
 
 /// The files of one version, with the date of the write that gave each.
