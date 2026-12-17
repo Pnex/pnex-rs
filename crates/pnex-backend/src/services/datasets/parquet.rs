@@ -214,7 +214,7 @@ pub async fn read_time_range(
         .map(|bytes| bytes.max(0) as u64)
         .sum();
     budget
-        .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |left| {
+        .try_update(Ordering::Relaxed, Ordering::Relaxed, |left| {
             left.checked_sub(cost)
         })
         .map_err(|_| RangeError::TooLarge)?;
