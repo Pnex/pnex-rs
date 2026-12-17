@@ -5,7 +5,7 @@ kind: feature
 pages: /outposts, /outposts/:id
 nodes:
 err_codes: outpost-not-found, outpost-environment-taken, outpost-environment-mismatch, outpost-code-invalid, outpost-csr-invalid, outpost-unauthorized
-tools:
+tools: list_outpost_reads, ask_outpost_read, case_outpost_reads
 tags: outpost, private source, enrolment code, policy, PostgreSQL, S3, Redis, Kubernetes, Docker, VM, named read, audit, revoke
 ---
 An outpost is a small program an organization installs next to a private source: in Kubernetes, with Docker, or on a VM. It calls PneX and opens no port. It plays only the reads written in its own policy, a YAML file that stays with the organization: PneX names a read and gives its values, never the text of the request.
@@ -18,7 +18,7 @@ They are listed in the **Outposts** page (menu Sources), one per environment, wi
 - The outpost makes its own key, gets its certificate, then renews it alone. Delete the code afterwards.
 
 ## Managing one
-- Click an outpost to open it. **Change how long rows are kept**: a shorter time also erases older rows.
+- Click an outpost to open it. **Change the settings** sets how long rows are kept (a shorter time also erases older rows) and **Let the AI read the rows**, off by default.
 - **New enrolment code** reinstalls it: using the new code cuts the installation in place.
 - **Revoke** cuts it at once. The journal of its reads stays.
 
@@ -27,6 +27,11 @@ They are listed in the **Outposts** page (menu Sources), one per environment, wi
 - An outpost announces the name, version and parameters of the reads its policy allows, never the text of the request, the addresses nor the accounts. After a change of its policy, restart it.
 - **No outpost announces a read**: none is installed yet, or its version is older than this function. 
 - **A read wants an approval**: give a reason and ask. The request waits in **To validate**, where *another* person with `outposts:run` accepts or rejects it within 24 hours; nobody accepts their own request. Once accepted, the read leaves unchanged and its answer sits on the timeline.
+
+## What the assistant and the agents can do
+- The assistant lists the announced reads (list_outpost_reads), asks for one in a case (ask_outpost_read) and lists the reads of a case (case_outpost_reads), with the rights of the person: asking needs `outposts:run`. An internal agent needs the same permission on its own account.
+- The read is the same as one asked by a person: same policy, same journal, same place on the timeline. A read that wants an approval still waits for another person.
+- The assistant sees the rows only when an Admin checked **Let the AI read the rows** on that outpost. Otherwise it sees the state and the number of rows, and the person opens the answer in the case.
 
 ## Its reads
 - The page of an outpost lists every read: who asked, when, for which case, and how it ended. A click shows the values and the rows, while they are kept.
@@ -38,4 +43,4 @@ They are listed in the **Outposts** page (menu Sources), one per environment, wi
 - **An outpost already holds this environment**: open it and create a new code, or revoke it first.
 
 ## Limits
-- You can list the outposts, but you cannot declare or revoke one, ask for a read or see rows: those stay with the people who hold `outposts:manage`, `outposts:delete` and `outposts:run`.
+- You can list the outposts, but you cannot declare, change or revoke one: that stays with the people who hold `outposts:manage` and `outposts:delete`. You never write the text of a request.

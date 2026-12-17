@@ -30,8 +30,8 @@ pub async fn create(input: &OutpostCreate) -> Result<OutpostCode, ApiError> {
     client::request(Method::POST, "/api/v1/outposts", body).await
 }
 
-pub async fn set_keep_rows(id: &str, keep_rows_hours: i32) -> Result<OutpostView, ApiError> {
-    let body = serde_json::to_value(OutpostUpdate { keep_rows_hours }).unwrap_or_default();
+pub async fn update(id: &str, change: &OutpostUpdate) -> Result<OutpostView, ApiError> {
+    let body = serde_json::to_value(change).unwrap_or_default();
     client::request(Method::PATCH, &format!("/api/v1/outposts/{id}"), Some(body)).await
 }
 

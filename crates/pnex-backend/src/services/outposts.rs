@@ -6,14 +6,15 @@ use std::time::Duration;
 
 use chrono::{DateTime, Utc};
 use loco_rs::app::AppContext;
+use pnex_core::named_query::{PARAMS_MAX, TEXT_MAX};
 use pnex_core::ontology::proposal::{
     ProposalDecision, ProposalInput, ProposalKind, ProposalStatus, ProposalView, Routing,
     REASON_MAX,
 };
 use pnex_core::outposts::{
-    OutpostAction, OutpostActionCreate, OutpostActionState, OutpostActionView, OutpostCertificate,
-    OutpostClaim, OutpostCode, OutpostEnrol, OutpostOutcome, OutpostResult, OutpostView,
-    ENROL_CODE_PREFIX,
+    name_is_valid, OutpostAction, OutpostActionCreate, OutpostActionState, OutpostActionView,
+    OutpostCertificate, OutpostClaim, OutpostCode, OutpostEnrol, OutpostOutcome, OutpostResult,
+    OutpostUpdate, OutpostView, ENROL_CODE_PREFIX, NAME_MAX,
 };
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DatabaseTransaction, DbErr, QueryResult,
@@ -25,7 +26,7 @@ use uuid::Uuid;
 
 use crate::services::device_pki::{self, PkiError};
 use crate::services::external_calls::{self, Leaving};
-use crate::services::ontology::{self, proposals, Actor, OntologyError};
+use crate::services::ontology::{self, cases, proposals, Actor, OntologyError};
 use crate::services::runners::{hash, new_token};
 use crate::services::secrets::Keyring;
 
@@ -88,6 +89,7 @@ fn view(r: &QueryResult) -> Result<OutpostView, DbErr> {
         id: r.try_get::<Uuid>("", "id")?.to_string(),
         environment: r.try_get("", "environment")?,
         keep_rows_hours: r.try_get("", "keep_rows_hours")?,
+        llm_rows: r.try_get("", "llm_rows")?,
         online: r.try_get("", "online")?,
         policy_digest: r.try_get("", "policy_digest")?,
         outpost_version: r.try_get("", "outpost_version")?,
@@ -97,7 +99,8 @@ fn view(r: &QueryResult) -> Result<OutpostView, DbErr> {
     })
 }
 
-const COLUMNS: &str = "id, environment, keep_rows_hours, policy_digest, outpost_version, \
+const COLUMNS: &str =
+    "id, environment, keep_rows_hours, llm_rows, policy_digest, outpost_version, \
      reads, last_seen_at, created_at, \
      COALESCE(last_seen_at > now() - interval '2 minutes', false) AS online";
 
@@ -202,19 +205,25 @@ pub async fn get(
     Ok(view(&row)?)
 }
 
-pub async fn set_keep_rows(
+pub async fn update(
     db: &DatabaseConnection,
     org_id: i64,
     id: Uuid,
-    hours: i32,
+    change: &OutpostUpdate,
 ) -> Result<OutpostView, OutpostError> {
     let row = db
         .query_one_raw(stmt(
             &format!(
-                "UPDATE outposts SET keep_rows_hours = $3 \
+                "UPDATE outposts SET keep_rows_hours = COALESCE($3, keep_rows_hours), \
+                   llm_rows = COALESCE($4, llm_rows) \
                  WHERE org_id = $1 AND id = $2 AND revoked_at IS NULL RETURNING {COLUMNS}"
             ),
-            vec![org_id.into(), id.into(), hours.into()],
+            vec![
+                org_id.into(),
+                id.into(),
+                change.keep_rows_hours.into(),
+                change.llm_rows.into(),
+            ],
         ))
         .await?
         .ok_or(OutpostError::NotFound)?;
@@ -477,11 +486,50 @@ async fn queue(
 }
 
 /// Files the request in the proposals inbox (D1336): someone else accepts it.
+fn param_is_valid(name: &str, v: &Value) -> bool {
+    !name.is_empty()
+        && name.len() <= NAME_MAX
+        && !name.contains('\0')
+        && match v {
+            Value::String(s) => s.chars().count() <= TEXT_MAX && !s.contains('\0'),
+            Value::Number(_) | Value::Bool(_) => true,
+            _ => false,
+        }
+}
+
+/// The case of a well formed read, or the field that is not. Its name and its values are
+/// checked again by the outpost, against its policy.
+pub async fn check_read(
+    db: &DatabaseConnection,
+    org_id: i64,
+    body: &OutpostActionCreate,
+) -> Result<Result<Uuid, &'static str>, DbErr> {
+    if !name_is_valid(&body.name) {
+        return Ok(Err("name"));
+    }
+    if body.version == 0 || i32::try_from(body.version).is_err() {
+        return Ok(Err("version"));
+    }
+    if body.params.len() > PARAMS_MAX || !body.params.iter().all(|(k, v)| param_is_valid(k, v)) {
+        return Ok(Err("params"));
+    }
+    let Ok(case_id) = Uuid::parse_str(&body.case_id) else {
+        return Ok(Err("case_id"));
+    };
+    let known = cases::exists(db, org_id, case_id).await?;
+    Ok(known.then_some(case_id).ok_or("case_id"))
+}
+
+pub fn reason_is_valid(reason: &str) -> bool {
+    !reason.is_empty() && reason.chars().count() <= REASON_MAX && !reason.contains('\0')
+}
+
 pub async fn propose(
     db: &DatabaseConnection,
     org_id: i64,
     outpost: &OutpostView,
     author: i64,
+    origin: &str,
     read: &OutpostActionCreate,
     reason: &str,
 ) -> ontology::Result<ProposalView> {
@@ -496,8 +544,7 @@ pub async fn propose(
         title: Some(format!("{} · {}", read.name, outpost.environment)),
         values: values.as_object().cloned().unwrap_or_default(),
         evidence: json!({ "reason": reason }),
-        // Who asks, as for any proposal a person files.
-        origin: format!("manual:{author}"),
+        origin: origin.into(),
         routing: Routing {
             expires_in_s: Some(PROPOSAL_TTL_S),
             ..Default::default()

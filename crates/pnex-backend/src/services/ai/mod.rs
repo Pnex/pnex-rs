@@ -27,6 +27,7 @@ pub mod mail_tools;
 pub mod market_tools;
 pub mod more_tools;
 pub mod ontology_tools;
+pub mod outpost_tools;
 pub mod provider;
 pub mod providers;
 pub mod site_tools;

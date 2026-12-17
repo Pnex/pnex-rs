@@ -138,7 +138,11 @@ pub struct OutpostCreate {
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct OutpostUpdate {
     /// 1 to 720 hours; a shorter time also applies to the rows already there.
-    pub keep_rows_hours: i32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub keep_rows_hours: Option<i32>,
+    /// Lets the LLM of the organization see the rows of every read, past ones included.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub llm_rows: Option<bool>,
 }
 
 /// Asks for a read whose policy wants an approval: it waits in the proposals inbox.
@@ -172,6 +176,9 @@ pub struct OutpostView {
     pub id: String,
     pub environment: String,
     pub keep_rows_hours: i32,
+    /// The LLM of the organization may see the rows (D1337).
+    #[serde(default)]
+    pub llm_rows: bool,
     /// Seen within the last two minutes.
     pub online: bool,
     /// SHA-256 of the policy it announced last.

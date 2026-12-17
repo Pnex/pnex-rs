@@ -9,7 +9,7 @@ use axum::Json;
 use loco_rs::controller::format;
 use loco_rs::prelude::*;
 use pnex_core::err_codes;
-use pnex_core::ontology::proposal::{ProposalView, REASON_MAX};
+use pnex_core::ontology::proposal::ProposalView;
 use pnex_core::outposts::{
     name_is_valid, OutpostAction, OutpostActionCreate, OutpostActionState, OutpostActionView,
     OutpostCertificate, OutpostClaim, OutpostCode, OutpostCreate, OutpostEnrol, OutpostOutcome,
@@ -23,7 +23,6 @@ use uuid::Uuid;
 use crate::auth::OrgContext;
 use crate::controllers::pagination::PageParams;
 use crate::openapi::ErrorDetail;
-use crate::services::ontology::cases;
 use crate::services::outposts::{self, OutpostError, OutpostPrincipal, ReadsOf};
 use crate::services::settings::IngestSettings;
 
@@ -31,8 +30,6 @@ use crate::services::settings::IngestSettings;
 const FINISH_BODY_MAX: usize = 2 * 1024 * 1024;
 /// What the policy of an outpost can allow at most.
 const ROWS_MAX: usize = 500;
-const PARAMS_MAX: usize = pnex_core::named_query::PARAMS_MAX;
-const TEXT_MAX: usize = pnex_core::named_query::TEXT_MAX;
 const CSR_MAX: usize = 8 * 1024;
 
 pub fn routes() -> Routes {
@@ -144,18 +141,6 @@ fn holds_nul(v: &Value) -> bool {
         Value::Object(o) => o.iter().any(|(k, v)| k.contains('\0') || holds_nul(v)),
         _ => false,
     }
-}
-
-fn param_is_valid(name: &str, v: &Value) -> bool {
-    !name.is_empty()
-        && name.len() <= NAME_MAX
-        && !name.contains('\0')
-        && !holds_nul(v)
-        && match v {
-            Value::String(s) => s.chars().count() <= TEXT_MAX,
-            Value::Number(_) | Value::Bool(_) => true,
-            _ => false,
-        }
 }
 
 /// The caller's outpost, from the client certificate the edge saw.
@@ -295,13 +280,13 @@ async fn update(
     Json(body): Json<OutpostUpdate>,
 ) -> Result<Response> {
     let id = parse_id(&id)?;
-    if !hours_are_valid(body.keep_rows_hours) {
+    if !body.keep_rows_hours.is_none_or(hours_are_valid) {
         return Ok(super::field_error(
             "keep_rows_hours",
             err_codes::FIELD_INVALID,
         ));
     }
-    let view = outposts::set_keep_rows(&ctx.db, org.org.id, id, body.keep_rows_hours)
+    let view = outposts::update(&ctx.db, org.org.id, id, &body)
         .await
         .map_err(outpost_error)?;
     format::json(view)
@@ -384,7 +369,10 @@ async fn ask(
     Json(body): Json<OutpostActionCreate>,
 ) -> Result<Response> {
     let id = parse_id(&id)?;
-    let case_id = match read_case(&ctx, &org, &body).await? {
+    let case_id = match outposts::check_read(&ctx.db, org.org.id, &body)
+        .await
+        .map_err(Error::DB)?
+    {
         Ok(case_id) => case_id,
         Err(field) => return Ok(super::field_error(field, err_codes::FIELD_INVALID)),
     };
@@ -393,30 +381,6 @@ async fn ask(
         .await
         .map_err(outpost_error)?;
     format::json(action)
-}
-
-/// The case of a well-formed request, else the field that is not.
-async fn read_case(
-    ctx: &AppContext,
-    org: &OrgContext,
-    body: &OutpostActionCreate,
-) -> Result<std::result::Result<Uuid, &'static str>> {
-    if !name_is_valid(&body.name) {
-        return Ok(Err("name"));
-    }
-    if body.version == 0 || i32::try_from(body.version).is_err() {
-        return Ok(Err("version"));
-    }
-    if body.params.len() > PARAMS_MAX || !body.params.iter().all(|(k, v)| param_is_valid(k, v)) {
-        return Ok(Err("params"));
-    }
-    let Ok(case_id) = Uuid::parse_str(&body.case_id) else {
-        return Ok(Err("case_id"));
-    };
-    let known = cases::exists(&ctx.db, org.org.id, case_id)
-        .await
-        .map_err(Error::DB)?;
-    Ok(known.then_some(case_id).ok_or("case_id"))
 }
 
 #[utoipa::path(
@@ -445,15 +409,23 @@ async fn propose(
     let outpost = outposts::get(&ctx.db, org.org.id, parse_id(&id)?)
         .await
         .map_err(outpost_error)?;
-    if let Err(field) = read_case(&ctx, &org, &body.read).await? {
+    if let Err(field) = outposts::check_read(&ctx.db, org.org.id, &body.read)
+        .await
+        .map_err(Error::DB)?
+    {
         return Ok(super::field_error(field, err_codes::FIELD_INVALID));
     }
     let reason = body.reason.trim();
-    if reason.is_empty() || reason.chars().count() > REASON_MAX || reason.contains('\0') {
+    if !outposts::reason_is_valid(reason) {
         return Ok(super::field_error("reason", err_codes::FIELD_INVALID));
     }
     let author = org.auth.user.id;
-    match outposts::propose(&ctx.db, org.org.id, &outpost, author, &body.read, reason).await {
+    let origin = format!("manual:{author}");
+    match outposts::propose(
+        &ctx.db, org.org.id, &outpost, author, &origin, &body.read, reason,
+    )
+    .await
+    {
         Ok(v) => format::json(v),
         Err(e) => super::ontology::onto_error(e),
     }

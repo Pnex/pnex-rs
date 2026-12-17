@@ -9,6 +9,7 @@ const outpost = (i: number, environment: string) => ({
   id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
   environment,
   keep_rows_hours: 24,
+  llm_rows: false,
   online: i % 3 === 1,
   policy_digest: i % 3 ? 'd'.repeat(64) : null,
   outpost_version: i % 3 ? '0.1.0' : null,
@@ -37,7 +38,7 @@ const read = (i: number) => ({
 const page_of = (results: unknown[]) => ({ count: 45, next: null, previous: null, results });
 
 test.describe('outposts', { tag: ['@outposts', '@i18n'] }, () => {
-  test('an outpost is declared, managed and revoked', async ({ app, page }) => {
+  test('an outpost is declared, managed and revoked', async ({ app, page, capture }) => {
     const environment = `e2e-${Date.now().toString(36)}-${app.t('common-create').length}`;
     await app.goto('/outposts');
     await page.getByRole('button', { name: app.t('outposts-add') }).first().click();
@@ -54,9 +55,17 @@ test.describe('outposts', { tag: ['@outposts', '@i18n'] }, () => {
     await expect(page.getByText(app.t('outposts-never'))).toBeVisible();
     await expect(page.getByText(app.t('outposts-reads-empty'))).toBeVisible();
 
-    await page.getByRole('button', { name: app.t('outposts-keep-change') }).click();
+    await page.getByRole('button', { name: app.t('outposts-settings') }).click();
     await page.getByLabel(app.t('outposts-keep'), { exact: true }).fill('48');
     await page.getByRole('button', { name: app.t('common-save'), exact: true }).click();
+    await expect(page.getByText(/^\W*48\W*h$/)).toBeVisible();
+    // The rows stay away from the LLM until someone opens them.
+    await expect(page.getByText(app.t('outposts-llm-closed'), { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: app.t('outposts-settings') }).click();
+    await page.getByLabel(app.t('outposts-llm-allow')).check();
+    await capture('settings');
+    await page.getByRole('button', { name: app.t('common-save'), exact: true }).click();
+    await expect(page.getByText(app.t('outposts-llm-open'), { exact: true })).toBeVisible();
     await expect(page.getByText(/^\W*48\W*h$/)).toBeVisible();
 
     await page.getByRole('button', { name: app.t('outposts-revoke') }).click();

@@ -401,6 +401,8 @@ pub const UNTRUSTED_TOOLS: &[&str] = &[
     "instruction_revisions",
     "list_mails",
     "read_mail",
+    "ask_outpost_read",
+    "case_outpost_reads",
     "try_site_recipe",
     "get_site_recipe_run",
     "search_docs",

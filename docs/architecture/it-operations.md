@@ -759,6 +759,23 @@ sequenceDiagram
 - Une demande sans décision expire après 24 heures. Un rejet ne bloque pas une nouvelle demande.
 - Les deux journaux gardent le numéro de la proposition.
 
+### D1337 — L'outil de lecture de l'agent (D1017 et Q-IT7 appliquées aux outposts, 2026-12-17)
+
+| Outil | Effet | Droit |
+|---|---|---|
+| `list_outpost_reads` | Liste les outposts et les lectures annoncées (D1334) | `outposts:read` |
+| `ask_outpost_read` | Demande une lecture annoncée, pour un dossier, et attend 20 secondes au plus | `outposts:run` |
+| `case_outpost_reads` | Liste les lectures d'un dossier, ou en rend une | `outposts:run` |
+
+- L'assistant agit avec les droits de la personne. Un agent interne agit avec ceux de son compte, qui n'a pas `outposts:run` par défaut.
+- L'agent choisit un nom et des valeurs. Il n'écrit jamais de requête ni de commande. La politique locale, les plafonds et les deux journaux s'appliquent comme pour une personne.
+- `requested_by` dit qui demande : `assistant:<utilisateur>` ou `agent:<id>`.
+- Une lecture en mode `pnex` passe par « À valider » (D1336). La personne qui utilise l'assistant ne peut pas accepter cette demande.
+- Par défaut, le LLM reçoit l'état et le nombre de lignes, jamais les lignes. Un administrateur ouvre les lignes outpost par outpost, avec `llm_rows`.
+- Les lignes ouvertes sont bornées à 16 000 caractères par lecture. Elles sont un contenu non fiable : après elles, une écriture de l'assistant attend la personne, et un agent interne perd son autonomie (D840).
+
+**Danger :** avec `llm_rows`, les données lues partent chez le fournisseur LLM de l'org. Ce que la réponse de l'IA en cite reste dans la conversation ou dans le rapport après l'effacement des lignes. Ouvrir ce réglage seulement si la politique masque les données personnelles et les secrets.
+
 ### D1326 — Une demande, un dossier d'enquête (demande de Shan, 2026-12-16)
 
 Une demande est le point de départ, quelle que soit son origine. PNeX ouvre un dossier (`cases.md`) pour elle et y range tout ce qui sert l'enquête, jusqu'à la réponse. L'agent est un participant, au même titre qu'une personne.
@@ -979,7 +996,7 @@ stateDiagram-v2
   claimed --> lost : aucun résultat ne revient
 ```
 
-État du code : `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, `k8s.list`, `k8s.logs`, `http.get`, `net.check`, `file.stat`, `command.run` dans un pod, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` passe par « À valider » (D1336). Le chart (`deploy/outpost/chart`) est essayé sur `kind`. La page `/outposts` (menu Sources) déclare un outpost, montre son code une fois avec le début de sa politique, change la garde des lignes, révoque, et liste les lectures avec leurs lignes. Un dossier demande une lecture et la montre sur sa frise (D1334). Il manque l'outil de l'agent (D1017), la comparaison automatique des deux journaux, les autres genres, les commandes sur une VM et la signature des paquets.
+État du code : `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, `k8s.list`, `k8s.logs`, `http.get`, `net.check`, `file.stat`, `command.run` dans un pod, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` passe par « À valider » (D1336). L'assistant et les agents internes demandent une lecture par trois outils (D1337). Le chart (`deploy/outpost/chart`) est essayé sur `kind`. La page `/outposts` (menu Sources) déclare un outpost, montre son code une fois avec le début de sa politique, change la garde des lignes, révoque, et liste les lectures avec leurs lignes. Un dossier demande une lecture et la montre sur sa frise (D1334). Il manque l'outil de l'agent (D1017), la comparaison automatique des deux journaux, les autres genres, les commandes sur une VM et la signature des paquets.
 
 Le banc `deploy/outpost/bench/run.sh` lance les deux vrais programmes en local, avec un primaire et son réplica. `run.sh up`, puis `run.sh cnpg`, essaie les Secrets de CloudNativePG (D1328). `run.sh stores` essaie MinIO, RustFS et Valkey (D1329). `run.sh cluster` essaie les lectures du cluster et les sondes (D1330, D1331).
 

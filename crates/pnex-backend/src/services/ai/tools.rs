@@ -174,6 +174,7 @@ fn registry() -> &'static [ToolDef] {
             super::site_tools::tools(),
             super::instruction_tools::tools(),
             super::mail_tools::tools(),
+            super::outpost_tools::tools(),
             flow_write_tools(),
         ]
         .into_iter()
@@ -675,6 +676,9 @@ async fn dispatch(deps: &ToolDeps<'_>, name: &str, args: &Value) -> Result<ToolO
         "list_mailboxes" => super::mail_tools::list_mailboxes(deps, args).await,
         "list_mails" => super::mail_tools::list_mails(deps, args).await,
         "read_mail" => super::mail_tools::read_mail(deps, args).await,
+        "list_outpost_reads" => super::outpost_tools::list_outpost_reads(deps, args).await,
+        "ask_outpost_read" => super::outpost_tools::ask_outpost_read(deps, args).await,
+        "case_outpost_reads" => super::outpost_tools::case_outpost_reads(deps, args).await,
         _ => Err(format!(
             "unknown tool: {name} — only the tools listed in this conversation are available"
         )
@@ -1284,6 +1288,9 @@ mod tests {
                 "list_mailboxes",
                 "list_mails",
                 "read_mail",
+                "list_outpost_reads",
+                "ask_outpost_read",
+                "case_outpost_reads",
                 "validate_flow_graph",
                 "validate_calc_expression",
                 "create_flow",
@@ -1395,6 +1402,7 @@ mod tests {
             include_str!("doc_tools.rs"),
             include_str!("site_tools.rs"),
             include_str!("mail_tools.rs"),
+            include_str!("outpost_tools.rs"),
         ]
         .concat();
         let src = src.as_str();

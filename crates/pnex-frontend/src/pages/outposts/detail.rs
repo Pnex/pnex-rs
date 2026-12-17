@@ -3,7 +3,9 @@
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
-use pnex_core::outposts::{OutpostActionState, OutpostActionView, OutpostCode, OutpostView};
+use pnex_core::outposts::{
+    OutpostActionState, OutpostActionView, OutpostCode, OutpostUpdate, OutpostView,
+};
 
 use crate::api;
 use crate::app::Route;
@@ -15,7 +17,7 @@ use crate::components::crud::pager::{ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::modal::Modal;
-use crate::components::ui::{BTN_SECONDARY_SM, PANEL};
+use crate::components::ui::{BTN_SECONDARY_SM, FIELD_HELP, PANEL};
 use crate::state::access::can;
 use crate::state::toasts;
 
@@ -23,7 +25,7 @@ use super::{hours, seen_label, CodeDialog, KeepField, PresenceDot};
 
 #[derive(Clone, Copy, PartialEq)]
 enum Asked {
-    Keep,
+    Settings,
     Code,
     Revoke,
 }
@@ -74,8 +76,8 @@ pub fn OutpostDetail(id: String) -> Element {
                                     button {
                                         class: BTN_SECONDARY_SM,
                                         r#type: "button",
-                                        onclick: move |_| asked.set(Some(Asked::Keep)),
-                                        {t!("outposts-keep-change")}
+                                        onclick: move |_| asked.set(Some(Asked::Settings)),
+                                        {t!("outposts-settings")}
                                     }
                                     button {
                                         class: BTN_SECONDARY_SM,
@@ -102,8 +104,8 @@ pub fn OutpostDetail(id: String) -> Element {
             }
         }
         match (asked(), found) {
-            (Some(Asked::Keep), Some(o)) => rsx! {
-                KeepDialog {
+            (Some(Asked::Settings), Some(o)) => rsx! {
+                SettingsDialog {
                     outpost: o,
                     on_close: move |_| asked.set(None),
                     on_saved: move |_| {
@@ -190,6 +192,13 @@ fn Status(outpost: OutpostView) -> Element {
             Fact { label: t!("outposts-keep").to_string(),
                 {t!("outposts-keep-value", hours : outpost.keep_rows_hours)}
             }
+            Fact { label: t!("outposts-llm").to_string(),
+                if outpost.llm_rows {
+                    {t!("outposts-llm-open")}
+                } else {
+                    {t!("outposts-llm-closed")}
+                }
+            }
             div { class: "sm:col-span-4",
                 Fact { label: t!("outposts-policy").to_string(),
                     span { class: "break-all font-mono text-xs", "{policy}" }
@@ -200,13 +209,14 @@ fn Status(outpost: OutpostView) -> Element {
 }
 
 #[component]
-fn KeepDialog(outpost: OutpostView, on_close: Callback<()>, on_saved: Callback<()>) -> Element {
+fn SettingsDialog(outpost: OutpostView, on_close: Callback<()>, on_saved: Callback<()>) -> Element {
     let keep = use_signal(|| outpost.keep_rows_hours.to_string());
+    let mut llm = use_signal(|| outpost.llm_rows);
     let mut busy = use_signal(|| false);
     let id = outpost.id.clone();
     rsx! {
         FormDialog {
-            title: t!("outposts-keep-change").to_string(),
+            title: t!("outposts-settings").to_string(),
             submit_label: t!("common-save").to_string(),
             on_close,
             busy: busy(),
@@ -218,7 +228,11 @@ fn KeepDialog(outpost: OutpostView, on_close: Callback<()>, on_saved: Callback<(
                 };
                 busy.set(true);
                 spawn(async move {
-                    match api::outposts::set_keep_rows(&id, n).await {
+                    let change = OutpostUpdate {
+                        keep_rows_hours: Some(n),
+                        llm_rows: Some(llm()),
+                    };
+                    match api::outposts::update(&id, &change).await {
                         Ok(_) => {
                             toasts::success("toast-saved");
                             on_saved.call(());
@@ -229,6 +243,18 @@ fn KeepDialog(outpost: OutpostView, on_close: Callback<()>, on_saved: Callback<(
                 });
             },
             KeepField { keep }
+            div {
+                label { class: "flex items-center gap-2 text-sm text-gray-700",
+                    input {
+                        r#type: "checkbox",
+                        aria_describedby: "outpost-llm-help",
+                        checked: llm(),
+                        onchange: move |e| llm.set(e.checked()),
+                    }
+                    {t!("outposts-llm-allow")}
+                }
+                p { id: "outpost-llm-help", class: FIELD_HELP, {t!("outposts-llm-help")} }
+            }
         }
     }
 }

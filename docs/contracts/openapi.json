@@ -22260,12 +22260,19 @@
           "keep_rows_hours": {
             "description": "1 to 720 hours; a shorter time also applies to the rows already there.",
             "format": "int32",
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "llm_rows": {
+            "description": "Lets the LLM of the organization see the rows of every read, past ones included.",
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         },
-        "required": [
-          "keep_rows_hours"
-        ],
         "type": "object"
       },
       "OutpostView": {
@@ -22291,6 +22298,10 @@
               "string",
               "null"
             ]
+          },
+          "llm_rows": {
+            "description": "The LLM of the organization may see the rows (D1337).",
+            "type": "boolean"
           },
           "online": {
             "description": "Seen within the last two minutes.",
