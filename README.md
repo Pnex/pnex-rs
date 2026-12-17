@@ -26,7 +26,7 @@
 <p align="center">
   <a href="https://www.rust-lang.org"><img alt="Rust 1.88+" src="https://img.shields.io/badge/rust-1.88%2B-orange?logo=rust"></a>
   <a href="https://dioxuslabs.com"><img alt="Dioxus 0.8 alpha" src="https://img.shields.io/badge/dioxus-0.8%20alpha-blue"></a>
-  <a href="https://pnex.io/roadmap"><img alt="Status: beta 0.3.0" src="https://img.shields.io/badge/status-beta%200.3.0-yellow"></a>
+  <a href="https://pnex.io/roadmap"><img alt="Status: beta 0.4.0" src="https://img.shields.io/badge/status-beta%200.4.0-yellow"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green"></a>
   <a href="https://hub.docker.com/r/shanisma/pnex-server-rs"><img alt="Docker pulls" src="https://img.shields.io/docker/pulls/shanisma/pnex-server-rs?logo=docker&label=pulls"></a>
 </p>
@@ -42,7 +42,7 @@
 ---
 
 > [!WARNING]
-> **Beta (0.3.0).** Features are maintainer-tested on a real bench and by an end-to-end
+> **Beta (0.4.0).** Features are maintainer-tested on a real bench and by an end-to-end
 > suite, not yet community-validated. Don't run a critical process on it yet. The
 > [roadmap](https://pnex.io/roadmap) gives the real state of each feature.
 

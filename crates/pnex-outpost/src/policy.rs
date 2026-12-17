@@ -2,7 +2,7 @@
 //! start; nothing the server sends can change it. Any doubt refuses the whole file.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use pnex_core::named_query::{NamedParam, NamedQuery};
 use pnex_core::outposts::{name_is_valid, OutpostRead, READS_MAX};
@@ -75,6 +75,7 @@ pub enum Target {
     Http(Service),
     Net(Endpoint),
     Files(Folder),
+    Tool(Tool),
 }
 
 /// A service seen from the inside, without any account.
@@ -108,6 +109,89 @@ pub struct Endpoint {
 pub struct Folder {
     pub root: PathBuf,
 }
+
+fn memory_mb() -> u64 {
+    256
+}
+
+/// A third-party program, static, next to the outpost (D1344). It starts confined: what is
+/// not written here is refused to it.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Tool {
+    pub path: PathBuf,
+    /// SHA-256 of the program, by architecture: `x86_64`, `aarch64`.
+    pub sha256: BTreeMap<String, String>,
+    #[serde(default)]
+    pub env: BTreeMap<String, String>,
+    /// Variables read from a file: its secrets. Never in the command, masked in the answer.
+    #[serde(default)]
+    pub env_files: BTreeMap<String, PathBuf>,
+    /// Authority of the service it calls, given as `SSL_CERT_FILE`; absent, the public ones.
+    #[serde(default)]
+    pub ca_file: Option<PathBuf>,
+    /// Files and folders it may read.
+    #[serde(default)]
+    pub read: Vec<PathBuf>,
+    /// TCP ports it may connect to. None: no network at all.
+    #[serde(default)]
+    pub ports: Vec<u16>,
+    #[serde(default = "memory_mb")]
+    pub memory_mb: u64,
+}
+
+impl Tool {
+    fn violation(&self, identity: &Path) -> Option<&'static str> {
+        let plain = |p: &PathBuf| {
+            p.is_absolute() && !p.components().any(|c| c == std::path::Component::ParentDir)
+        };
+        let shell = |p: &Path| {
+            p.file_name()
+                .and_then(|n| n.to_str())
+                .is_none_or(|n| SHELLS.contains(&n))
+        };
+        let sum = |(arch, sum): (&String, &String)| {
+            ["x86_64", "aarch64"].contains(&arch.as_str())
+                && sum.len() == 64
+                && sum.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+        };
+        if !plain(&self.path) {
+            Some("path: the full path of a program expected")
+        } else if shell(&self.path) {
+            Some("path: no shell")
+        } else if self.sha256.is_empty() || !self.sha256.iter().all(sum) {
+            Some("sha256: x86_64 or aarch64, with 64 lowercase hexadecimal digits")
+        } else if !self.read.iter().all(plain) {
+            Some("read: full paths expected")
+        } else if self.read.iter().any(|p| {
+            // Where the outpost and the other targets keep their secrets.
+            identity
+                .parent()
+                .is_some_and(|own| own.starts_with(p) || p.starts_with(own))
+                || CLOSED
+                    .iter()
+                    .any(|c| p.starts_with(c) || Path::new(c).starts_with(p))
+        }) {
+            Some("read: not a folder of secrets nor of the system")
+        } else if self.env.keys().any(|k| self.env_files.contains_key(k)) {
+            Some("env, env_files: a variable declared twice")
+        } else if !(16..=1024).contains(&self.memory_mb) {
+            Some("memory_mb from 16 to 1024")
+        } else {
+            None
+        }
+    }
+}
+
+/// Never read by a tool.
+const CLOSED: &[&str] = &[
+    "/run",
+    "/var/run",
+    "/proc",
+    "/sys",
+    "/dev",
+    "/etc/pnex-outpost",
+];
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -219,6 +303,22 @@ pub enum Request {
         #[serde(default)]
         container: Option<String>,
     },
+    #[serde(rename = "tool.run")]
+    ToolRun {
+        argv: Vec<String>,
+        #[serde(default)]
+        output: ToolOutput,
+    },
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ToolOutput {
+    /// One row: date, exit code, text.
+    #[default]
+    Text,
+    /// One JSON value: a row for each item of a list, or a single row.
+    Json,
 }
 
 impl Request {
@@ -231,7 +331,7 @@ impl Request {
             | Self::S3Stat { key: t }
             | Self::HttpGet { path: t, .. }
             | Self::FileStat { path: t } => *t = f(t)?,
-            Self::Redis { command: words } => {
+            Self::Redis { command: words } | Self::ToolRun { argv: words, .. } => {
                 for w in words {
                     *w = f(w)?;
                 }
@@ -256,6 +356,10 @@ impl Request {
             (Self::FileStat { path }, Target::Files(_)) => (path.starts_with('/')
                 || path.split('/').any(|p| p == ".."))
             .then_some("path: inside the folder"),
+            (Self::ToolRun { argv, .. }, Target::Tool(_)) => argv
+                .first()
+                .is_none_or(|w| w.contains("{{"))
+                .then_some("argv: a first word without a parameter expected"),
             (Self::Redis { command }, Target::Redis(_)) => {
                 (!crate::redis::inspects(command)).then_some("command not allowed")
             }
@@ -405,6 +509,10 @@ impl Policy {
                 // It goes into the path of the API.
                 Target::Kubernetes(c) if !crate::k8s::is_label(&c.namespace) => {
                     bad.push(format!("targets.{name}: namespace: invalid name"));
+                }
+                Target::Tool(t) => {
+                    let wrong = t.violation(&doc.server.identity_file);
+                    bad.extend(wrong.map(|v| format!("targets.{name}: {v}")));
                 }
                 _ => {}
             }
@@ -616,5 +724,27 @@ mod tests {
         assert!(refused("username: pnex_reader", both).contains("one of them"));
         assert!(refused("    username: pnex_reader\n", "").contains("one of them"));
         assert!(refused("sensitive: []", "sensitive: [email]").contains("sensitive"));
+        assert!(refused("/opt/tools/rclone", "rclone").contains("full path"));
+        assert!(refused("/opt/tools/rclone", "/bin/busybox").contains("no shell"));
+        assert!(refused("x86_64: ", "x86_64: 0").contains("sha256"));
+        assert!(refused("[lsjson,", "[\"{{day}}\",").contains("first word"));
+        assert!(refused("memory_mb: 256", "memory_mb: 4096").contains("memory_mb"));
+        let open = |p: &str| {
+            refused(
+                "memory_mb: 256",
+                &format!("memory_mb: 256\n    read: [{p}]"),
+            )
+        };
+        for closed in [
+            "/",
+            "/etc",
+            "/run/secrets/db",
+            "/proc",
+            "/var/lib",
+            "/var/lib/pnex-outpost",
+        ] {
+            assert!(open(closed).contains("not a folder of secrets"), "{closed}");
+        }
+        assert!(open("../x").contains("full paths"));
     }
 }

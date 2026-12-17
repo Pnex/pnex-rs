@@ -2470,6 +2470,7 @@ err-runner-unauthorized = Jeton de runner inconnu ou révoqué.
 err-runner-not-found = Runner ou tâche introuvable.
 err-runner-job-not-held = Ce runner ne détient plus la tâche.
 err-outpost-not-found = Outpost ou lecture introuvable.
+err-outpost-approval-required = Cette lecture attend un accord. Donnez une raison et demandez-la.
 err-outpost-environment-taken = Un outpost tient déjà cet environnement.
 err-outpost-environment-mismatch = Ce certificat appartient à un autre environnement.
 err-outpost-code-invalid = Code d'enrôlement invalide, déjà utilisé ou expiré, ou autre environnement.

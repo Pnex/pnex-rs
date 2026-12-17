@@ -185,7 +185,7 @@ flowchart LR
 - **Build (D700, D701)** : un pod BuildKit rootless par build (`deploy/docker/image-builder.Dockerfile`, Wolfi). Il exige `seccomp` et AppArmor `Unconfined` et `allowPrivilegeEscalation`. Ce sont deux écarts à D387, propres au pod de build, avec un risque accepté. Les identifiants du build restent bornés à l'org.
 - **Registre (D703)** : API Distribution v2 seule. Deux secrets distincts : écriture pour le pod de build, lecture pour le runner. Un bac ne peut jamais pousser. On exécute un digest, jamais un tag.
 - **Image du builder** : le serveur exige une image épinglée `@sha256:`. Sinon le build répond 409 `environment-build-unavailable`.
-- **Scan (D720)** : Trivy 0.68.2 du paquet Wolfi, épinglé, dans un pod du runner, jamais dans `pnex-server`. Scan au build, puis chaque jour sur le build actif. V1 relit l'image dans le registre.
+- **Scan (D720)** : Trivy 0.69.3 du paquet Wolfi, épinglé, dans un pod du runner, jamais dans `pnex-server`. Scan au build, puis chaque jour sur le build actif. V1 relit l'image dans le registre.
 - **Seuil (D748)** : une faille critique corrigeable est signalée par défaut. L'org peut choisir `refuse` (`environment-scan-refused`) et un seuil `critical`, `high` ou `none`.
 - **SBOM (D728)** : document CycloneDX de Trivy dans le stream O2 `environment_sboms`, scans dans `environment_scan_events`. Objets `software_image`, `software_bom`, `software_component` (clé `purl`), `software_vulnerability` dans le pack `software_supply`. 20 000 composants par image au plus.
 - **Isolation (D763)** : un environnement porte `isolation` (`pod` par défaut, `vm`). Un run `vm` attend un runner VM libre, il ne retombe jamais sur un pod.

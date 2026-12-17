@@ -17,6 +17,17 @@
 - **Moteur générique d'abord** (2026-11-30) : les besoins d'un client (pnex-sales, une org de test) orientent les évolutions, mais chaque réponse prend la forme d'une capacité générique du moteur ou d'un pack, utile à toute org. Jamais de nom de client, de champ, de route ni de règle propre à un client dans pnex-rust. Si une demande ne se généralise pas, elle reste chez le client.
 - **Un but vérifiable** : bug → un test qui le reproduit, puis passe ; validation → des tests d'entrées invalides ; refactor → tests verts avant et après. Tâche en plusieurs étapes : un plan numéroté court, une vérification par étape.
 
+## Qui décide : automatique, validation ou chaîne (D563, règle permanente, 2026-12-17)
+
+ADN de PneX : toute action produite par une machine (agent, flow, règle, import, assistant, lecture d'outpost) passe par la même porte. L'org choisit qui décide. Référence : `docs/architecture/operational-platform.md` D563, avec l'état réel de chaque producteur.
+
+- **Quatre modes, partout les mêmes** : `autonomous` (automatique, journalisé), `human` (une personne), `validator` (un agent validateur), `chain` (plusieurs décisions, dans l'ordre).
+- **Le cas d'usage choisit le mode** (choix de Shan, 2026-12-17). Aucun mode n'est imposé : l'org règle chaque opération, et peut changer d'avis sans toucher au code. Sans réglage, une personne décide. L'automatique est un choix visible, jamais un effet de bord.
+- **Le doute va à une personne** : une machine qui n'est pas sûre ne tranche pas, même en automatique. Elle dépose une proposition dans « À valider », avec sa raison.
+- **Une seule mécanique** : proposition, étapes, avis, rappel et relève de `proposals.md` (D367, D1063, D1064). Jamais un second système d'accord, ni un réglage propre à une fonction.
+- **Resserrer, jamais élargir** : un réglage plus précis ne lève pas un accord exigé plus haut. Les gestes réservés à une personne le restent (D838).
+- **Nouvelle action d'une machine** = une ligne au tableau d'état de D563, avec son mode par défaut. Pas de ligne = travail non fini.
+
 ## Paire IA / humain (D1135, règle permanente, 2026-12-10)
 
 ADN de PneX : l'IA propose, une personne valide, corrige ou réécrit, et l'écart entre les deux apprend. Référence : `docs/architecture/proposals.md` §3.5 (D1135–D1146).

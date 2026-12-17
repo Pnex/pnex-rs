@@ -2,19 +2,21 @@
 //! client's policy, the outpost takes it once and gives back rows. A row stays here only
 //! the time its environment sets; who asked what, when and for which case stays longer.
 
+use std::collections::BTreeMap;
 use std::time::Duration;
 
 use chrono::{DateTime, Utc};
 use loco_rs::app::AppContext;
+use pnex_core::err_codes;
 use pnex_core::named_query::{PARAMS_MAX, TEXT_MAX};
 use pnex_core::ontology::proposal::{
-    ProposalDecision, ProposalInput, ProposalKind, ProposalStatus, ProposalView, Routing,
-    REASON_MAX,
+    ProposalDecision, ProposalInput, ProposalKind, ProposalStatus, ProposalView, REASON_MAX,
 };
 use pnex_core::outposts::{
-    name_is_valid, OutpostAction, OutpostActionCreate, OutpostActionState, OutpostActionView,
-    OutpostCertificate, OutpostClaim, OutpostCode, OutpostEnrol, OutpostOutcome, OutpostResult,
-    OutpostUpdate, OutpostView, ENROL_CODE_PREFIX, NAME_MAX,
+    approval_of, name_is_valid, OutpostAction, OutpostActionCreate, OutpostActionState,
+    OutpostActionView, OutpostApproval, OutpostCertificate, OutpostClaim, OutpostCode,
+    OutpostEnrol, OutpostOutcome, OutpostRead, OutpostResult, OutpostUpdate, OutpostView,
+    ENROL_CODE_PREFIX, EVERY_READ, NAME_MAX, READS_MAX,
 };
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DatabaseTransaction, DbErr, QueryResult,
@@ -26,7 +28,7 @@ use uuid::Uuid;
 
 use crate::services::device_pki::{self, PkiError};
 use crate::services::external_calls::{self, Leaving};
-use crate::services::ontology::{self, cases, proposals, Actor, OntologyError};
+use crate::services::ontology::{self, cases, proposal_routing, proposals, Actor, OntologyError};
 use crate::services::runners::{hash, new_token};
 use crate::services::secrets::Keyring;
 
@@ -46,6 +48,8 @@ const SWEEP_EVERY: Duration = Duration::from_secs(60);
 #[derive(Debug)]
 pub enum OutpostError {
     NotFound,
+    /// A rule of the org wants an approval first (D1345).
+    ApprovalRequired,
     /// An outpost already holds this environment.
     EnvironmentTaken,
     CodeInvalid,
@@ -85,7 +89,13 @@ fn parsed<T: DeserializeOwned>(column: &str, v: Value) -> Result<T, DbErr> {
 }
 
 fn view(r: &QueryResult) -> Result<OutpostView, DbErr> {
+    let approvals = parsed("approvals", r.try_get("", "approvals")?)?;
+    let mut reads: Vec<OutpostRead> = parsed("reads", r.try_get("", "reads")?)?;
+    for read in &mut reads {
+        read.approval |= approval_of(&approvals, &read.name).is_some_and(|a| a.required);
+    }
     Ok(OutpostView {
+        approvals,
         id: r.try_get::<Uuid>("", "id")?.to_string(),
         environment: r.try_get("", "environment")?,
         keep_rows_hours: r.try_get("", "keep_rows_hours")?,
@@ -93,14 +103,14 @@ fn view(r: &QueryResult) -> Result<OutpostView, DbErr> {
         online: r.try_get("", "online")?,
         policy_digest: r.try_get("", "policy_digest")?,
         outpost_version: r.try_get("", "outpost_version")?,
-        reads: parsed("reads", r.try_get("", "reads")?)?,
+        reads,
         last_seen_at: iso(r, "last_seen_at")?,
         created_at: iso(r, "created_at")?.unwrap_or_default(),
     })
 }
 
 const COLUMNS: &str =
-    "id, environment, keep_rows_hours, llm_rows, policy_digest, outpost_version, \
+    "id, environment, keep_rows_hours, llm_rows, approvals, policy_digest, outpost_version, \
      reads, last_seen_at, created_at, \
      COALESCE(last_seen_at > now() - interval '2 minutes', false) AS online";
 
@@ -205,6 +215,21 @@ pub async fn get(
     Ok(view(&row)?)
 }
 
+/// Refuses a rule for a name no read can have, and a route to someone out of the org.
+pub async fn check_approvals(
+    db: &DatabaseConnection,
+    org_id: i64,
+    rules: &BTreeMap<String, OutpostApproval>,
+) -> ontology::Result<()> {
+    if rules.len() > READS_MAX || !rules.keys().all(|k| k == EVERY_READ || name_is_valid(k)) {
+        return Err(ontology::invalid("approvals", err_codes::FIELD_INVALID));
+    }
+    for rule in rules.values() {
+        proposal_routing::check(db, org_id, &rule.routing, false).await?;
+    }
+    Ok(())
+}
+
 pub async fn update(
     db: &DatabaseConnection,
     org_id: i64,
@@ -215,7 +240,8 @@ pub async fn update(
         .query_one_raw(stmt(
             &format!(
                 "UPDATE outposts SET keep_rows_hours = COALESCE($3, keep_rows_hours), \
-                   llm_rows = COALESCE($4, llm_rows) \
+                   llm_rows = COALESCE($4, llm_rows), \
+                   approvals = COALESCE($5, approvals) \
                  WHERE org_id = $1 AND id = $2 AND revoked_at IS NULL RETURNING {COLUMNS}"
             ),
             vec![
@@ -223,6 +249,7 @@ pub async fn update(
                 id.into(),
                 change.keep_rows_hours.into(),
                 change.llm_rows.into(),
+                change.approvals.as_ref().map(|a| json!(a)).into(),
             ],
         ))
         .await?
@@ -422,6 +449,10 @@ pub async fn ask(
     case_id: Uuid,
     body: &OutpostActionCreate,
 ) -> Result<OutpostActionView, OutpostError> {
+    let outpost = get(db, org_id, outpost_id).await?;
+    if approval_of(&outpost.approvals, &body.name).is_some_and(|a| a.required) {
+        return Err(OutpostError::ApprovalRequired);
+    }
     let txn = db.begin().await?;
     let id = queue(&txn, org_id, outpost_id, requested_by, case_id, None, body).await?;
     txn.commit().await?;
@@ -537,6 +568,20 @@ pub async fn propose(
         "environment": outpost.environment, "outpost_id": outpost.id,
         "version": read.version, "params": read.params,
     });
+    let mut routing = approval_of(&outpost.approvals, &read.name)
+        .map(|a| a.routing.clone())
+        .unwrap_or_default();
+    let default_expiry = routing.due_in_s.unwrap_or(0).max(PROPOSAL_TTL_S);
+    routing.expires_in_s = routing.expires_in_s.or(Some(default_expiry));
+    // Who is told may have left since: the request still waits in the inbox. An approval
+    // step never goes away alone: filing is refused until an admin names someone else.
+    for told in [&mut routing.assignee, &mut routing.escalate_to] {
+        let Some(who) = told.as_ref() else { continue };
+        match proposal_routing::check_assignee(db, org_id, who, "routing").await {
+            Err(OntologyError::Invalid { .. }) => *told = None,
+            checked => checked?,
+        }
+    }
     let input = ProposalInput {
         kind: Some(ProposalKind::OutpostRead),
         type_key: read.name.clone(),
@@ -545,10 +590,7 @@ pub async fn propose(
         values: values.as_object().cloned().unwrap_or_default(),
         evidence: json!({ "reason": reason }),
         origin: origin.into(),
-        routing: Routing {
-            expires_in_s: Some(PROPOSAL_TTL_S),
-            ..Default::default()
-        },
+        routing,
         ..Default::default()
     };
     // The same read may be asked again tomorrow, even after a refusal.

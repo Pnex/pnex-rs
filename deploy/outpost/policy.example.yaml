@@ -51,6 +51,28 @@ targets:
   api-config:
     kind: files
     root: /mnt/api-config
+  # A static program next to the outpost. It starts confined: it sees these variables, the
+  # folders of `read`, these ports, and nothing else. An account that only reads: the outpost
+  # cannot tell a command that writes.
+  backup-store:
+    kind: tool
+    path: /opt/tools/rclone
+    sha256:
+      x86_64: 61cf690cecc327eb3d9cfa0fcb2555f1a068c580ab59ae2bbd87f15ddd9c2192
+      aarch64: 80f1eda994a7488173c699743d6cfdb03b163ebd7ca39bb782cf0bd2bec889c0
+    env:
+      RCLONE_CONFIG_STORE_TYPE: s3
+      RCLONE_CONFIG_STORE_PROVIDER: Minio
+      RCLONE_CONFIG_STORE_ENDPOINT: https://s3.storage.svc:9000
+      RCLONE_CONFIG_BACKUP_TYPE: crypt
+      RCLONE_CONFIG_BACKUP_REMOTE: store:backups
+    env_files:
+      RCLONE_CONFIG_STORE_ACCESS_KEY_ID: /run/secrets/s3-reader/access_key
+      RCLONE_CONFIG_STORE_SECRET_ACCESS_KEY: /run/secrets/s3-reader/secret_key
+      RCLONE_CONFIG_BACKUP_PASSWORD: /run/secrets/backup-crypt/password
+    ca_file: /etc/pnex-outpost/s3-ca.pem
+    ports: [9000]
+    memory_mb: 256
 actions:
   - use: sql.select
     name: licence-by-site
@@ -144,4 +166,17 @@ actions:
     path: config.yaml
     timeout_secs: 5
     max_rows: 1
+    approval: none
+  # What an encrypted backup holds, which the store alone cannot tell. `output: json` gives a
+  # row for each item, `text` one row with the date, the exit code and the text.
+  - use: tool.run
+    name: encrypted-backups
+    version: 1
+    target: backup-store
+    argv: [lsjson, "backup:{{day}}"]
+    output: json
+    params:
+      - { name: day, type: date }
+    timeout_secs: 30
+    max_rows: 100
     approval: none

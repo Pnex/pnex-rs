@@ -441,6 +441,8 @@ pub const RUNNER_JOB_NOT_HELD: &str = "runner-job-not-held";
 /// Outpost or read absent from this org.
 pub const OUTPOST_NOT_FOUND: &str = "outpost-not-found";
 /// An outpost already holds this environment.
+/// A read asked directly while it waits for an approval (it-operations.md D1345).
+pub const OUTPOST_APPROVAL_REQUIRED: &str = "outpost-approval-required";
 pub const OUTPOST_ENVIRONMENT_TAKEN: &str = "outpost-environment-taken";
 /// The certificate and the policy name two environments.
 pub const OUTPOST_ENVIRONMENT_MISMATCH: &str = "outpost-environment-mismatch";
@@ -1417,6 +1419,7 @@ pub const ALL: &[&str] = &[
     RUNNER_NOT_FOUND,
     RUNNER_JOB_NOT_HELD,
     OUTPOST_NOT_FOUND,
+    OUTPOST_APPROVAL_REQUIRED,
     OUTPOST_ENVIRONMENT_TAKEN,
     OUTPOST_ENVIRONMENT_MISMATCH,
     OUTPOST_CODE_INVALID,
