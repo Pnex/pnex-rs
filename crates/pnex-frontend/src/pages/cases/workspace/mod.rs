@@ -137,7 +137,8 @@ pub(super) struct Ws {
     pub drag: Signal<Option<Drag>>,
     pub target: Signal<Option<Target>>,
     pub playing: Signal<bool>,
-    /// Playback speed: ×1, ×3, ×8 real time; 0 = the whole window in 60 s.
+    /// Playback speed: ×1, ×3, ×8 real time; 0 (default) = the whole window in 60 s: a case
+    /// spans days or years, where real time shows nothing move.
     pub speed: Signal<i64>,
     pub frame_open: Signal<bool>,
     /// Times shown in the browser's local time instead of UTC.
@@ -464,7 +465,7 @@ fn CaseWorkspaceOf(id: String) -> Element {
         drag: use_signal(|| None),
         target: use_signal(|| None),
         playing: use_signal(|| false),
-        speed: use_signal(|| 3),
+        speed: use_signal(|| 0),
         frame_open: use_signal(|| false),
         local_time: use_signal(|| false),
         compact: use_signal(|| true),
