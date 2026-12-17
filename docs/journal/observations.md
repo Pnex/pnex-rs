@@ -1962,7 +1962,15 @@ champs, il n'en retire aucun.
 - **Correction proposée** : recalculer les deux Tables, ou les supprimer au
   profit de `histdata_m1` et `histdata_quotes`. `histdata_m1` s'arrête au
   2025-12-31 : charger d'abord 2026. Shan décide.
-- **Statut** : ouvert.
+- **Statut** : code corrigé, données à traiter. Le pipeline
+  `histdata_m1_months` charge les mois clos des 12 derniers mois dans
+  `histdata_m1` (D1335). Ni le code ni les packs ne lisent les deux anciennes
+  Tables.
+- **Reste à faire sur les données** :
+  1. Monter le pack `markets` en 1.26.0 dans l'org.
+  2. Vérifier que `histdata_m1` contient 2026 pour chaque paire.
+  3. Migrer les études hors dépôt qui lisent les deux anciennes Tables.
+  4. Supprimer les deux anciennes Tables, avec l'accord de Shan.
 
 ### O100 — `dukascopy_m1` : rechargement bloqué par la source, fin annoncée trop tôt
 

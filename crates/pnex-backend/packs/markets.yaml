@@ -79,10 +79,12 @@
 # Since 1.24.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
 # Since 1.25.0 the 1-minute bar tables are compacted sorted by instrument and time,
 # and a Dukascopy run makes one version of its table, not one per file (D1333).
+# Since 1.26.0 `histdata_m1_months` loads the closed months of the current year
+# into `histdata_m1` (D1335).
 key: markets
 name: Markets
 names: {fr: "Marchés"}
-version: "1.25.0"
+version: "1.26.0"
 history: true
 requires: [companies]
 description: Companies followed by ticker with their filings and reported figures (SEC EDGAR), and macroeconomic series (FRED), each value dated by its publication. An aid to analysis, not investment advice.
@@ -238,15 +240,15 @@ settings:
   - key: histdata_pairs
     name: Pairs of the HistData history
     names: {fr: "Paires de l'historique HistData"}
-    description: "Comma-separated HistData codes (EURUSD, XAUUSD, SPXUSD, BCOUSD…) whose free 1-minute bid bars are loaded into the table histdata_m1, a closed year per file, one file every five minutes. HistData publishes no license: keep the table inside the org. Empty: nothing is loaded."
-    descriptions: {fr: "Codes HistData (EURUSD, XAUUSD, SPXUSD, BCOUSD…), séparés par des virgules, dont les bougies bid d'une minute, gratuites, sont chargées dans la table histdata_m1, une année close par fichier, un fichier toutes les cinq minutes. HistData ne publie aucune licence : garder la table dans l'organisation. Vide : rien n'est chargé."}
+    description: "Comma-separated HistData codes (EURUSD, XAUUSD, SPXUSD, BCOUSD…) whose free 1-minute bid bars are loaded into the table histdata_m1: a closed year per file, then the closed months of the last twelve, one file of each every five minutes. HistData publishes no license: keep the table inside the org. Empty: nothing is loaded."
+    descriptions: {fr: "Codes HistData (EURUSD, XAUUSD, SPXUSD, BCOUSD…), séparés par des virgules, dont les bougies bid d'une minute, gratuites, sont chargées dans la table histdata_m1 : une année close par fichier, puis les mois clos des douze derniers, un fichier de chaque toutes les cinq minutes. HistData ne publie aucune licence : garder la table dans l'organisation. Vide : rien n'est chargé."}
     kind: text
     default: ""
   - key: histdata_from
     name: First year of the HistData history
     names: {fr: "Première année de l'historique HistData"}
-    description: "YYYY. Loaded from this year; 2000, HistData's first, when empty. A year before a pair's first stays empty."
-    descriptions: {fr: "AAAA. Chargé à partir de cette année ; 2000, la première de HistData, si vide. Une année antérieure au début d'une paire reste vide."}
+    description: "YYYY. Closed years are loaded from this one; 2000, HistData's first, when empty. A year before a pair's first stays empty. The last twelve months are always loaded."
+    descriptions: {fr: "AAAA. Les années closes sont chargées à partir de celle-ci ; 2000, la première de HistData, si vide. Une année antérieure au début d'une paire reste vide. Les douze derniers mois sont toujours chargés."}
     kind: text
     default: ""
   - key: histdata_tick_pairs

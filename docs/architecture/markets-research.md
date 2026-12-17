@@ -76,7 +76,7 @@ Toute collecte est un pipeline de pack (`packs/<pack>/pipelines/*.yaml`, `pipeli
 | `markets` | `sec_companies`, `edgar_filings`, `edgar_figures`, `sec_documents`, `sec_subsidiaries`, `gleif_identity`, `esef_filings`, `filing_events` | sociétés suivies, dépôts, chiffres XBRL, documents, filiales, LEI, rapports ESEF, événements extraits |
 | `markets` | `fred_series`, `fred_move_series`, `alfred_series`, `alfred_move_series`, `ecb_series`, `bis_series`, `eurostat_series`, `eia_series`, `cftc_cot`, `portwatch_chokepoints` | séries macro, taux directeurs, inflation, pétrole, positions COT, détroits |
 | `markets` | `tiingo_daily_prices`, `tiingo_move_tickers`, `tiingo_benchmark` | clôtures quotidiennes (clé Tiingo de l'org) |
-| `markets` | `binance_klines_1m`, `binance_trades`, `dukascopy_ticks`, `dukascopy_m1`, `histdata_m1`, `histdata_ticks` | historique fin de prix |
+| `markets` | `binance_klines_1m`, `binance_trades`, `dukascopy_ticks`, `dukascopy_m1`, `histdata_m1`, `histdata_m1_months`, `histdata_ticks` | historique fin de prix |
 | `markets` | `bls_calendar`, `fomc_calendar`, `ecb_calendar`, `boe_calendar`, `boj_calendar` | calendrier des publications |
 | `markets` | `market_moves`, `market_press` | séances anormales, pistes de presse (GDELT) |
 | `world_events` | `gdelt_events`, `gdelt_events_history`, `ucdp_events`, `ucdp_ged_file`, `ucdp_candidate_file`, `acled_events`, `lead_confirmations` | événements du monde |
@@ -248,7 +248,7 @@ Une bougie ou un tick n'est pas un objet : il vit dans une table, l'instrument e
 | `binance_trades` | `trade_tick` | Binance spot, un fichier par jour | `history_trade_symbols`, `history_trade_from` |
 | `dukascopy_quotes` | `quote_tick` | Dukascopy, fichiers horaires LZMA, un jour par transaction | `history_fx_pairs`, `history_fx_from` |
 | `dukascopy_ohlcv_1m` | `ohlcv` | Dukascopy, bid puis ask, un jour UTC par fichier, un fichier toutes les 10 s | `dukascopy_m1_symbols`, `dukascopy_m1_from` |
-| `histdata_m1` | `ohlcv` | HistData, bid, une année close par fichier, heure de New York avec heure d'été | `histdata_pairs`, `histdata_from` |
+| `histdata_m1` | `ohlcv` | HistData, bid, une année close par fichier, puis les mois clos des 12 derniers (D1335), heure de New York avec heure d'été | `histdata_pairs`, `histdata_from` |
 | `histdata_quotes` | `quote_tick` | HistData, un mois clos par fichier | `histdata_tick_pairs`, `histdata_tick_from` |
 | `mt5_ohlcv_1m`, `mt5_ticks` | `ohlcv`, `quote_tick` | terminaux MT5 (§3.9) | — |
 

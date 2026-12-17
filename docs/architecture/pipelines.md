@@ -1,4 +1,4 @@
-# Pipelines : ingestion, tables versionnées, connecteurs (D317–D358, D569–D578, D791–D797, D934–D1000, D1076–D1090, D1116–D1118, D1160–D1170, D1232–D1242, D1290–D1293, D1297–D1310)
+# Pipelines : ingestion, tables versionnées, connecteurs (D317–D358, D569–D578, D791–D797, D934–D1000, D1076–D1090, D1116–D1118, D1160–D1170, D1232–D1242, D1290–D1293, D1297–D1310, D1333, D1335)
 
 ## 1. Résumé
 
@@ -1737,6 +1737,9 @@ Proposé, codé. L'effacement (§3.11) remplace les fichiers visés dans la vers
 
 ### D1333 — Un commit par exécution pour les petits fichiers
 Accord de Shan (2026-12-17). Une Table garde 2 000 versions au plus. Un pipeline qui lit un petit fichier toutes les 10 s les use en 14 h. L'étape `write` peut donc déclarer `once_per_run`. Les lignes des éléments lus en entier partent dans une seule transaction, à la fin de l'exécution. Si elle échoue, aucun élément n'est marqué et une exécution suivante les relit. La page de la Table affiche la date la plus ancienne encore lisible (`readable_since`).
+
+### D1335 — L'année en cours de HistData vient des fichiers mensuels
+Choix de Shan (2026-12-17). HistData publie le fichier d'une année après sa clôture. Il retire plus tard les fichiers mensuels de cette année. Le pipeline `histdata_m1_months` lit donc les mois clos des 12 derniers mois. Le pipeline `histdata_m1` lit toujours les années closes. Les deux écrivent dans `histdata_m1` avec `key: [instrument, ts]` : une bougie déjà présente n'est pas réécrite. Le fichier annuel ajoute seulement les bougies qui manquent.
 
 ## 6. Interfaces
 
