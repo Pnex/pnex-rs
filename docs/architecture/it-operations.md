@@ -861,6 +861,11 @@ Si le noyau n'applique pas une règle, l'outpost refuse de jouer l'outil. Il ne 
 | Outil | Un seul programme, sans shell | Outpost et agent | `rclone`, `openssl` |
 | Environnement | Un langage, son gestionnaire de paquets, `git` et un shell | Agent seulement, dans son bac | Node.js, Python, Rust |
 
+Deux usages viennent en premier (choix de Shan, 2026-12-17) :
+
+- **Agent de code** : une image par langage, pour construire et tester un projet.
+- **Débogage** : une image avec les outils d'analyse courants (`curl`, `jq`, `openssl`, `psql`, `git`). L'agent y reproduit une panne et analyse les journaux et les lectures du dossier. Cette image reste dans le bac de l'agent. PNeX ne la lance jamais à côté d'un pod du client (exigence 39).
+
 Pour un environnement, la personne choisit une image du catalogue, puis elle a deux voies :
 
 - **Telle quelle** : PNeX contrôle la signature, fixe le digest et scanne l'image. La personne l'active. Il n'y a aucun build, donc l'agent peut servir tout de suite.
