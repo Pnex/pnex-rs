@@ -1556,6 +1556,7 @@ pub struct Eta {
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub at: Option<String>,
     /// Why `at` is null: `no_measure` (no run read an item in 24 h),
+    /// `stalled` (none did in the last hour, nor did the last run),
     /// `complete` (nothing left) or `no_items` (no position counts items).
     pub reason: Option<String>,
 }

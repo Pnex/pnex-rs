@@ -264,6 +264,34 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
         let page = res.json::<Value>();
         assert_eq!((page["count"].as_i64(), &page["results"][0]["label"]), (Some(1), &json!("EURUSD")));
 
+        // O100: a day with a rate promises no end while nothing is read.
+        ctx.db
+            .execute_unprepared(&format!(
+                "UPDATE pipeline_progress SET pending = 1 WHERE org_id = {org} \
+                   AND pipeline = 'markets/histdata_m1'; \
+                 UPDATE pipeline_runs SET items = CASE state WHEN 'done' THEN 24 ELSE 0 END, \
+                   finished_at = now() - CASE state WHEN 'done' THEN interval '3 hours' \
+                     ELSE interval '1 minute' END \
+                 WHERE org_id = {org} AND pipeline = 'markets/histdata_m1'"
+            ))
+            .await
+            .unwrap();
+        let progress = "/api/v1/pipelines/packs/markets/histdata_m1/progress";
+        let p = get(progress.into()).await.json::<Value>();
+        let stalled = json!({ "at": null, "reason": "stalled" });
+        assert_eq!(p["eta"], stalled, "{p}");
+        assert_eq!(p["positions"][0]["partitions"][0]["eta"], stalled, "{p}");
+        // Between two runs hours apart, the last one read: an end is given.
+        ctx.db
+            .execute_unprepared(&format!(
+                "UPDATE pipeline_runs SET finished_at = now() - interval '5 hours' \
+                 WHERE org_id = {org} AND pipeline = 'markets/histdata_m1' AND state <> 'done'"
+            ))
+            .await
+            .unwrap();
+        let p = get(progress.into()).await.json::<Value>();
+        assert!(p["eta"]["at"].is_string(), "{p}");
+
         // D1086: an org may lower a pack pipeline's concurrency, never raise it.
         let path = "/api/v1/pipelines/packs/markets/histdata_m1/concurrency";
         let c = get(path.into()).await.json::<Value>();

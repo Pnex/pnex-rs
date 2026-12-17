@@ -10125,7 +10125,7 @@
             ]
           },
           "reason": {
-            "description": "Why `at` is null: `no_measure` (no run read an item in 24 h),\n`complete` (nothing left) or `no_items` (no position counts items).",
+            "description": "Why `at` is null: `no_measure` (no run read an item in 24 h),\n`stalled` (none did in the last hour, nor did the last run),\n`complete` (nothing left) or `no_items` (no position counts items).",
             "type": [
               "string",
               "null"

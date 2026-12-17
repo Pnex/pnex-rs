@@ -7317,6 +7317,7 @@ pipe-progress-eta = Estimated end
 pipe-progress-eta-at = Estimated end: { $at }
 pipe-progress-eta-none = Not measured yet
 pipe-progress-eta-complete = Nothing left
+pipe-progress-eta-stalled = Nothing read for an hour
 pipe-progress-rate = Rate over 24 h
 pipe-progress-rate-value = { $items } items per hour
 pipe-progress-current = Reading { $item }

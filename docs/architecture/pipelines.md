@@ -1502,7 +1502,7 @@ Le total d'une position `items` vaut à la fin du dernier run. Un réglage chang
 - Une valeur retirée garde ses partitions avec l'état `retired`, hors du total. Ses éléments et ses lignes de Table restent.
 
 ### D1079 — Débit et fin estimée mesurés
-Le débit vient du journal : éléments, lignes et octets par heure, sur 1 h et sur 24 h. `eta` divise les éléments restants par le débit sur 24 h. La cadence théorique (`every`, `per_run`, `concurrency`) ne sert jamais à l'estimer. Sans run fini en 24 h, `eta` est `null` avec la raison `no_measure`. Une position sans éléments comptés (`cursor`, `inbox`) n'a pas d'`eta`.
+Le débit vient du journal : éléments, lignes et octets par heure, sur 1 h et sur 24 h. `eta` divise les éléments restants par le débit sur 24 h. La cadence théorique (`every`, `per_run`, `concurrency`) ne sert jamais à l'estimer. Sans run fini en 24 h, `eta` est `null` avec la raison `no_measure`. Si aucun élément n'est lu depuis une heure et si le dernier run n'en a lu aucun, `eta` est `null` avec la raison `stalled`. Une position sans éléments comptés (`cursor`, `inbox`) n'a pas d'`eta`.
 
 Chaque partition a aussi son `order` et son `eta`. L'ordre suit celui de `track::due` : les éléments jamais demandés d'abord, dans l'ordre de l'énumération. Le `eta` d'une partition compte les éléments restants des partitions avant elle, plus les siens. Un élément à redemander passe après tous les éléments jamais demandés : il n'entre pas dans cet ordre.
 
@@ -1854,7 +1854,7 @@ positions:
 tables:
   - { table: dvf_sales, transaction_id: 4812, committed_at: 2026-12-04T22:14:00Z }
 throughput: { h1: { items, rows, bytes }, h24: { items, rows, bytes } }
-eta: { at: 2026-12-05T02:00:00Z, reason: null }   # at null + reason no_measure
+eta: { at: 2026-12-05T02:00:00Z, reason: null }   # at null + reason no_measure or stalled
 ```
 
 ```yaml

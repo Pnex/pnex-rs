@@ -46,6 +46,7 @@ fn eta_label(e: &Eta) -> String {
     match (&e.at, e.reason.as_deref()) {
         (Some(at), _) => short_time(at),
         (None, Some("complete")) => t!("pipe-progress-eta-complete").to_string(),
+        (None, Some("stalled")) => t!("pipe-progress-eta-stalled").to_string(),
         _ => t!("pipe-progress-eta-none").to_string(),
     }
 }

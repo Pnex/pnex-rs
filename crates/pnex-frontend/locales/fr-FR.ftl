@@ -7313,6 +7313,7 @@ pipe-progress-eta = Fin estimée
 pipe-progress-eta-at = Fin estimée : { $at }
 pipe-progress-eta-none = Pas encore mesurée
 pipe-progress-eta-complete = Rien à lire
+pipe-progress-eta-stalled = Rien de lu depuis une heure
 pipe-progress-rate = Débit sur 24 h
 pipe-progress-rate-value = { $items } éléments par heure
 pipe-progress-current = Lit { $item }
