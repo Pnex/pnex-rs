@@ -4,7 +4,7 @@ title: Outposts (reading a private source, by named reads only)
 kind: feature
 pages: /outposts, /outposts/:id
 nodes:
-err_codes: outpost-not-found, outpost-environment-taken, outpost-environment-mismatch, outpost-code-invalid, outpost-csr-invalid, outpost-unauthorized
+err_codes: outpost-not-found, outpost-approval-required, outpost-environment-taken, outpost-environment-mismatch, outpost-code-invalid, outpost-csr-invalid, outpost-unauthorized
 tools: list_outpost_reads, ask_outpost_read, case_outpost_reads
 tags: outpost, private source, enrolment code, policy, PostgreSQL, S3, Redis, Kubernetes, Docker, VM, named read, audit, revoke
 ---
@@ -28,9 +28,12 @@ They are listed in the **Outposts** page (menu Sources), one per environment, wi
 - **No outpost announces a read**: none is installed yet, or its version is older than this function. 
 - **A read wants an approval**: give a reason and ask. The request waits in **To validate**, where *another* person with `outposts:run` accepts or rejects it within 24 hours; nobody accepts their own request. Once accepted, the read leaves unchanged and its answer sits on the timeline.
 
+- An Admin may make a read wait even when the policy of the outpost lets it go alone, and may name who is told, several approvals in order, a reminder and someone who takes over. Such a rule never lifts an approval the policy wants. Who is told sees it in the bell. These rules have no screen yet.
+- **This read waits for an approval**: it was asked directly while a rule wants an approval. Give a reason and ask again.
+
 ## What the assistant and the agents can do
 - The assistant lists the announced reads (list_outpost_reads), asks for one in a case (ask_outpost_read) and lists the reads of a case (case_outpost_reads), with the rights of the person: asking needs `outposts:run`. An internal agent needs the same permission on its own account.
-- The read is the same as one asked by a person: same policy, same journal, same place on the timeline. A read that wants an approval still waits for another person.
+- The read is the same as one asked by a person: same policy, same journal, same place on the timeline. A read that wants an approval still waits for another person. When the assistant or an agent is not sure of a read or of its values, it files the read with its doubt as the reason, and a person decides.
 - The assistant sees the rows only when an Admin checked **Let the AI read the rows** on that outpost. Otherwise it sees the state and the number of rows, and the person opens the answer in the case.
 
 ## Its reads

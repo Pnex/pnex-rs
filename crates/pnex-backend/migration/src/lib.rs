@@ -225,6 +225,7 @@ mod m20261216_000230_outposts;
 mod m20261217_000231_outpost_reads;
 mod m20261217_000232_outpost_approvals;
 mod m20261217_000233_outpost_llm_rows;
+mod m20261217_000234_outpost_approval_rules;
 
 pub struct Migrator;
 
@@ -446,6 +447,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261217_000231_outpost_reads::Migration),
             Box::new(m20261217_000232_outpost_approvals::Migration),
             Box::new(m20261217_000233_outpost_llm_rows::Migration),
+            Box::new(m20261217_000234_outpost_approval_rules::Migration),
         ]
     }
 }

@@ -277,16 +277,53 @@ par tâche (D386–D394).
 
 ### D563 — Une porte de validation générique, pour toute opération
 
-Une politique (D380) donne, par agent et par opération, un mode :
+Ce principe fait partie de l'ADN de PNeX (rappel de Shan, 2026-12-17). Il vaut pour toute action produite par une machine : agent, flow, règle, import, assistant, lecture d'outpost. L'org choisit qui décide. Une politique (D380) donne, par producteur et par opération, un mode :
 
 | Mode | Effet |
 |---|---|
 | `autonomous` | Exécute directement, journalisé, dans ses droits et budgets |
 | `validator` | Soumet à un agent validateur désigné |
 | `human` | Soumet à une personne |
-| `chain` | Validateur puis personne |
+| `chain` | Plusieurs décisions dans l'ordre : validateur puis personne, ou plusieurs personnes (D1064) |
 
-Le défaut est le refus. Une surcharge par run peut seulement resserrer (D380).
+**Le cas d'usage choisit le mode** (choix de Shan, 2026-12-17). Un tri sans risque peut être automatique dès le premier jour. Une action sur un système critique peut demander deux personnes. L'org règle chaque opération et peut changer de mode à tout moment. Sans réglage, une personne décide. Une opération absente de la politique est refusée. Une surcharge par run peut seulement resserrer (D380).
+
+**Le doute va à une personne.** Le mode `autonomous` vaut seulement quand la machine est sûre. Dans les cas suivants, la demande va dans « À valider » avec sa raison, quel que soit le mode :
+
+- le score manque, ou il est sous le seuil de l'org
+- la machine déclare elle-même un doute
+- le run a lu un contenu extérieur (D840)
+- le validateur ne répond pas, ou sa réponse est illisible
+- le disjoncteur est déclenché (D839).
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  M[Agent, flow, règle,<br/>import, outpost] --> G{Mode}
+  G -->|autonomous| S{Sûr ?}
+  S -->|oui| X[Action et journal]
+  S -->|doute| H[Une personne]
+  G -->|human| H
+  G -->|validator| V[Agent validateur]
+  G -->|chain| E[Étapes dans l'ordre]
+  V -->|doute| H
+  V & H & E -->|accepté| X
+```
+
+**État par producteur (2026-12-17).** « Oui » veut dire codé.
+
+| Producteur | Automatique | Une personne | Chaîne de personnes | Agent validateur | Doute vers une personne |
+|---|---|---|---|---|---|
+| Écriture d'un agent interne (`agents.md` §3.12) | Oui | Oui | Non : validateur puis une personne | Oui | En partie : validateur, disjoncteur, contenu extérieur. L'agent ne peut pas déclarer un doute |
+| Lien écrit par un flow (`link_upsert`) | Oui | Oui | Oui | Non | Oui : le seuil est dans le flow (D377) |
+| Objet écrit par un flow (`object_upsert`) | Oui | Oui | Oui | Non | En partie : le flow choisit entre deux nœuds, sans règle tracée |
+| Transition déclarée dans un pack (D1062) | Oui | Oui | Oui | Non | Non |
+| Lecture d'outpost (`it-operations.md` D1345) | Oui | Oui | Oui | Non | Oui : le demandeur déclare le doute |
+| Règle d'org, import, cible de pipeline | Oui | Oui | Non : aucun routage | Non | Non |
+| Écriture vers une source externe (`it-operations.md` D1327) | Non codé | Non codé | Non codé | Non codé | Non codé |
 
 **Pas de second système** : la proposition (D367) a le kind `operation`. Ce kind porte un
 `operationId` du spec, ses arguments canoniques et leur empreinte, `expected_version` et `origin =

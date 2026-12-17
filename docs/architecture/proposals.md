@@ -449,7 +449,13 @@ Choix de Shan, 2026-12-10. « Corriger et accepter » remplace les valeurs de pr
 - **Même propriété réécrite** : troisième source de retouche, par l'historique d'un pack (`history: true`). À coder quand un pack en a besoin.
 - **D1145** : à confirmer par Shan. Elle change la règle de D1066 « l'UI résout le nom à la lecture ».
 
-- Acceptation automatique (D377) pour `object_upsert` et pour les imports.
+- **Mettre D563 en place partout** (demande de Shan, 2026-12-17). Le tableau d'état de D563 (`operational-platform.md` §6) dit ce qui manque. Ordre proposé :
+  1. agent validateur comme étape d'une lecture d'outpost (D1345)
+  2. acceptation automatique (D377) pour `object_upsert` et pour les imports, avec le doute vers une personne
+  3. doute déclaré par un agent interne, et chaîne de plusieurs personnes pour ses outils
+  4. routage pour les règles d'org et les cibles de pipeline
+  5. écritures vers une source externe (D1327).
+  6. mode et seuils d'un flow en réglage de l'org : aujourd'hui, ils sont écrits dans le flow, et un changement demande un redéploiement.
 - Entrée d'objet d'un mapping qui propose : à faire quand un cas réel le demande.
 - **D1062–D1065** (acceptées le 2026-12-03) : codées. Reste un pack qui déclare des transitions
   (un bon de travail de la maintenance) et la trace sur la page d'un objet. Réponses de Shan :

@@ -2,10 +2,13 @@
 //! D1019, D1325). The server names a request and gives its values: the text of the
 //! request lives in the client's policy and never travels.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::named_query::{NamedParam, PARAMS_MAX};
+use crate::ontology::proposal::Routing;
 
 /// Asks for the next action of one environment.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -29,7 +32,8 @@ pub struct OutpostRead {
     pub version: u32,
     #[serde(default)]
     pub params: Vec<NamedParam>,
-    /// Its policy wants an accepted proposal: asked without one, it is refused.
+    /// Its policy, or a rule of the org, wants an accepted proposal: asked without one,
+    /// it is refused.
     #[serde(default)]
     pub approval: bool,
 }
@@ -49,6 +53,32 @@ impl OutpostRead {
                     && p.values.iter().all(|v| short(v))
             })
     }
+}
+
+/// The rule of every read without its own.
+pub const EVERY_READ: &str = "*";
+
+/// What the org asks before one read leaves (D1345). It only adds to the policy of the
+/// outpost: a read whose policy wants an approval always waits for one.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(deny_unknown_fields)]
+pub struct OutpostApproval {
+    /// Waits for an approval even when the policy lets it go alone.
+    #[serde(default)]
+    pub required: bool,
+    /// Who is told, who approves and in which order, reminder, takeover and expiry
+    /// (24 hours by default).
+    #[serde(default)]
+    pub routing: Routing,
+}
+
+/// The rule of one read: its own, or the one of every read.
+pub fn approval_of<'a>(
+    rules: &'a BTreeMap<String, OutpostApproval>,
+    read: &str,
+) -> Option<&'a OutpostApproval> {
+    rules.get(read).or_else(|| rules.get(EVERY_READ))
 }
 
 /// Reads one policy can allow.
@@ -134,7 +164,7 @@ pub struct OutpostCreate {
     pub keep_rows_hours: i32,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct OutpostUpdate {
     /// 1 to 720 hours; a shorter time also applies to the rows already there.
@@ -143,6 +173,9 @@ pub struct OutpostUpdate {
     /// Lets the LLM of the organization see the rows of every read, past ones included.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub llm_rows: Option<bool>,
+    /// The approval rules by read name, `*` for the others; replaces them all.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub approvals: Option<BTreeMap<String, OutpostApproval>>,
 }
 
 /// Asks for a read whose policy wants an approval: it waits in the proposals inbox.
@@ -179,12 +212,16 @@ pub struct OutpostView {
     /// The LLM of the organization may see the rows (D1337).
     #[serde(default)]
     pub llm_rows: bool,
+    /// The approval rules by read name, `*` for the others (D1345).
+    #[serde(default)]
+    pub approvals: BTreeMap<String, OutpostApproval>,
     /// Seen within the last two minutes.
     pub online: bool,
     /// SHA-256 of the policy it announced last.
     pub policy_digest: Option<String>,
     pub outpost_version: Option<String>,
-    /// The reads its policy allows, as it announced them last.
+    /// The reads its policy allows, as it announced them last. `approval` counts the rules
+    /// of the org.
     pub reads: Vec<OutpostRead>,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub last_seen_at: Option<String>,

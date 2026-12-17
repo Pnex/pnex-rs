@@ -72,6 +72,12 @@ fn not_found() -> Error {
 fn outpost_error(e: OutpostError) -> Error {
     match e {
         OutpostError::NotFound => not_found(),
+        OutpostError::ApprovalRequired => super::coded_error(
+            StatusCode::CONFLICT,
+            err_codes::OUTPOST_APPROVAL_REQUIRED,
+            "This read waits for an approval: file it with its reason",
+            None,
+        ),
         OutpostError::EnvironmentTaken => super::coded_error(
             StatusCode::CONFLICT,
             err_codes::OUTPOST_ENVIRONMENT_TAKEN,
@@ -261,13 +267,13 @@ async fn detail(
     path = "/api/v1/outposts/{id}",
     tag = "outposts",
     operation_id = "outposts_update",
-    summary = "Set how long rows are kept",
-    description = "Sets how long the server keeps the rows read through this outpost. A shorter time also erases older rows. Needs `outposts:manage`.",
+    summary = "Change the settings of an outpost",
+    description = "Sets how long the server keeps the rows read through this outpost (a shorter time also erases older rows), whether the LLM sees them, and the approval rules by read name: `required` makes a read wait even when the policy lets it go alone, `routing` says who is told, the approval steps in order, the reminder, the takeover and the expiry. A rule never lifts an approval the policy wants. An absent field keeps its value. Needs `outposts:manage`.",
     params(("id" = String, Path, format = "uuid", description = "Outpost id")),
     request_body = OutpostUpdate,
     responses(
         (status = 200, body = OutpostView),
-        (status = 400, description = "Invalid `keep_rows_hours`", body = ErrorDetail),
+        (status = 400, description = "Invalid `keep_rows_hours` or `approvals` (`routing.<field>`)", body = ErrorDetail),
         (status = 403, description = "Missing permission (`access-denied`)", body = ErrorDetail),
         (status = 404, description = "Not in this org (`outpost-not-found`)", body = ErrorDetail)
     ),
@@ -285,6 +291,11 @@ async fn update(
             "keep_rows_hours",
             err_codes::FIELD_INVALID,
         ));
+    }
+    if let Some(rules) = &body.approvals {
+        if let Err(e) = outposts::check_approvals(&ctx.db, org.org.id, rules).await {
+            return super::ontology::onto_error(e);
+        }
     }
     let view = outposts::update(&ctx.db, org.org.id, id, &body)
         .await
@@ -358,7 +369,8 @@ async fn create_code(
         (status = 200, body = OutpostActionView),
         (status = 400, description = "Invalid `name`, `version`, `params` or `case_id`", body = ErrorDetail),
         (status = 403, description = "Missing permission (`access-denied`)", body = ErrorDetail),
-        (status = 404, description = "Not in this org (`outpost-not-found`)", body = ErrorDetail)
+        (status = 404, description = "Not in this org (`outpost-not-found`)", body = ErrorDetail),
+        (status = 409, description = "A rule of the org wants an approval: `POST /outposts/{id}/proposals` (`outpost-approval-required`)", body = ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]

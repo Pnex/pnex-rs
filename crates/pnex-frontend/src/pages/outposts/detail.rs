@@ -231,6 +231,7 @@ fn SettingsDialog(outpost: OutpostView, on_close: Callback<()>, on_saved: Callba
                     let change = OutpostUpdate {
                         keep_rows_hours: Some(n),
                         llm_rows: Some(llm()),
+                        ..Default::default()
                     };
                     match api::outposts::update(&id, &change).await {
                         Ok(_) => {

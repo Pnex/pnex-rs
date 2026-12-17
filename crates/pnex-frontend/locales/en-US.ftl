@@ -2471,6 +2471,7 @@ err-runner-unauthorized = Unknown or revoked runner token.
 err-runner-not-found = Runner or job not found.
 err-runner-job-not-held = This runner does not hold the job any more.
 err-outpost-not-found = Outpost or read not found.
+err-outpost-approval-required = This read waits for an approval. Give a reason and ask for it.
 err-outpost-environment-taken = An outpost already holds this environment.
 err-outpost-environment-mismatch = This certificate belongs to another environment.
 err-outpost-code-invalid = Invalid, used or expired enrollment code, or another environment.

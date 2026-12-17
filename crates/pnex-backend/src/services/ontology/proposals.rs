@@ -172,24 +172,7 @@ pub async fn propose_by<C: ConnectionTrait>(
     if p.confidence.is_some_and(|c| !(0.0..=100.0).contains(&c)) {
         return Err(invalid("confidence", FIELD_INVALID));
     }
-    if let Some(f) = p.routing.check() {
-        return Err(invalid(format!("routing.{f}"), FIELD_INVALID));
-    }
-    for (field, a) in [
-        ("routing.assignee", &p.routing.assignee),
-        ("routing.escalate_to", &p.routing.escalate_to),
-    ] {
-        if let Some(a) = a {
-            proposal_routing::check_assignee(db, org_id, a, field).await?;
-        }
-    }
-    for s in &p.routing.approval {
-        // A validator agent reads a tool call only (D563).
-        if s.who.kind == AssigneeKind::Agent && kind != ProposalKind::ToolCall {
-            return Err(invalid("routing.approval", FIELD_INVALID));
-        }
-        proposal_routing::check_assignee(db, org_id, &s.who, "routing.approval").await?;
-    }
+    proposal_routing::check(db, org_id, &p.routing, kind == ProposalKind::ToolCall).await?;
     if Value::Object(p.values.clone()).to_string().len() > VALUES_MAX_BYTES {
         return Err(invalid(
             "values",

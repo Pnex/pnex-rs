@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use loco_rs::app::AppContext;
 use pnex_core::err_codes::FIELD_INVALID;
-use pnex_core::ontology::proposal::{Assignee, AssigneeKind, AssigneeView, RoutingUpdate};
+use pnex_core::ontology::proposal::{Assignee, AssigneeKind, AssigneeView, Routing, RoutingUpdate};
 use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, Statement};
 use uuid::Uuid;
 
@@ -15,6 +15,34 @@ use crate::services::iam::managed_roles;
 
 fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
     Statement::from_sql_and_values(DatabaseBackend::Postgres, sql, values)
+}
+
+/// Refuses delays out of order and anyone who is not of the org. A validator agent reads a
+/// tool call only (`agents`, D563).
+pub async fn check<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    routing: &Routing,
+    agents: bool,
+) -> Result<()> {
+    if let Some(f) = routing.check() {
+        return Err(invalid(format!("routing.{f}"), FIELD_INVALID));
+    }
+    for (field, a) in [
+        ("routing.assignee", &routing.assignee),
+        ("routing.escalate_to", &routing.escalate_to),
+    ] {
+        if let Some(a) = a {
+            check_assignee(db, org_id, a, field).await?;
+        }
+    }
+    for s in &routing.approval {
+        if s.who.kind == AssigneeKind::Agent && !agents {
+            return Err(invalid("routing.approval", FIELD_INVALID));
+        }
+        check_assignee(db, org_id, &s.who, "routing.approval").await?;
+    }
+    Ok(())
 }
 
 /// Refuses an assignee that is not a member, a team or a role of the org (`field`).

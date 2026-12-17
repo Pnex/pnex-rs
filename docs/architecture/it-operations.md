@@ -765,8 +765,42 @@ sequenceDiagram
 - Le demandeur n'accepte jamais sa propre demande. Une organisation d'une seule personne ne peut donc pas utiliser ce mode.
 - La personne qui accepte doit avoir `proposals:decide` et `outposts:run`. Elle ne corrige pas les valeurs : une autre valeur est une autre demande.
 - L'accord et la mise en file sont dans la même transaction. Deux accords simultanés envoient une seule lecture.
-- Une demande sans décision expire après 24 heures. Un rejet ne bloque pas une nouvelle demande.
+- Une demande sans décision expire après 24 heures, sauf si sa règle fixe une autre durée (D1345). Un rejet ne bloque pas une nouvelle demande.
 - Les deux journaux gardent le numéro de la proposition.
+
+### D1345 — Les règles d'accord par lecture (choix de Shan, 2026-12-17)
+
+Une lecture d'outpost suit les mêmes modes qu'un outil d'agent (`agents.md`, D563). L'admin règle chaque lecture dans l'outpost (`approvals`). La clé `*` vaut pour toutes les lectures sans règle propre.
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  L[Lecture demandée] --> P{Politique locale}
+  P -->|accord exigé| E{Étapes de la règle}
+  P -->|libre| R{Règle de PNeX}
+  R -->|required| E
+  R -->|aucune| A[Appel automatique]
+  E -->|aucune| U[Une personne valide]
+  E -->|plusieurs| C[Chaque étape valide, dans l'ordre]
+  U & C --> A
+```
+
+| Mode | Réglage |
+|---|---|
+| Appel automatique | `approval: none` dans la politique, et aucune règle `required` |
+| Validation | Accord exigé par la politique ou par `required: true` |
+| Validation en chaîne | `routing.approval` : les étapes de `proposals.md` D1064 |
+| Avis, rappel, relève, expiration | `routing` : `assignee`, `remind_in_s`, `due_in_s`, `escalate_to`, `expires_in_s` (D1063) |
+
+- **PNeX ajoute, il n'enlève rien.** Une règle ne lève jamais un accord exigé par la politique locale. L'outpost refuse une lecture sans cet accord, même si PNeX est compromis.
+- Une lecture soumise à une règle `required` et demandée sans accord est refusée (`outpost-approval-required`). Le contrôle est dans le serveur.
+- Un destinataire qui a quitté l'org ne bloque pas la demande : elle attend dans « À valider », sans avis. Un approbateur d'une étape qui a quitté l'org bloque la demande : une étape ne disparaît jamais seule.
+- Le droit de régler est `outposts:manage`. Être prévenu ne donne aucun droit de valider.
+- **Doute** : un agent ou une personne peut demander un accord pour une lecture automatique, avec une raison. La demande suit alors les étapes de la règle.
+- Un agent validateur n'est pas encore permis : la porte D563 traite seulement un `tool_call`.
 
 ### D1337 — L'outil de lecture de l'agent (D1017 et Q-IT7 appliquées aux outposts, 2026-12-17)
 
@@ -1200,7 +1234,7 @@ Suite de l'outpost, dans cet ordre (état au 2026-12-17) :
 1. Contrôler la première image `pnex-outpost-rs:latest`, puis l'installer dans un cluster hors production.
 2. Essayer les outils de l'agent (D1337) avec un vrai LLM. Les tests emploient un outpost simulé.
 3. Essayer le job `release` de `images.yml` sur un premier tag `v*` (D1030). Ce pipeline n'a jamais tourné. Shan choisit la date, et reste sur `latest` d'ici là.
-4. Prévenir les personnes qui peuvent décider quand une lecture attend un accord (D1336). Aujourd'hui, elles doivent ouvrir « À valider ».
+4. Régler les accords dans la page de l'outpost (D1345). Le serveur est codé, l'écran manque. Puis permettre un agent validateur comme étape.
 5. Comparer automatiquement les deux journaux (D1325).
 6. Finir l'outil isolé (D1344, OT3 à OT6). Il porte la lecture d'une sauvegarde (D1024) et les commandes sur une VM.
 7. Coder les modes `mfa` et `signed` (D1028).
@@ -1227,4 +1261,4 @@ Questions pour Shan :
 - **Q-IT18** (tranchée par Shan le 2026-12-16) : les sondes dans un pod sont permises, fermées par défaut, ouvertes par namespace, et seulement avec la règle d'admission de D1330.
 - **Q-IT20** : `file.stat` rend-il une empreinte simple, ou une empreinte avec une clé locale ? La seconde protège un mot de passe faible, mais elle ne se compare plus à l'empreinte d'un fichier connu. Aujourd'hui : simple, avec un avertissement (D1330).
 - **Q-IT21** : quel nom et quelle organisation GitHub pour le dépôt du catalogue d'images (D1344) ? Rien n'est créé.
-- **Q-IT22** : qui reçoit l'avis quand une lecture attend un accord (D1336) ? Proposition : une personne, une équipe ou un rôle, choisi dans les réglages de chaque outpost. Le service d'avis existe déjà (`proposals.md` D1063), il manque seulement ce choix.
+- **Q-IT22** (tranchée par Shan le 2026-12-17) : le plus souple, comme pour les autres outils, soit appel automatique, validation ou chaîne (D1345).

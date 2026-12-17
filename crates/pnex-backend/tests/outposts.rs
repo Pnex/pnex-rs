@@ -21,6 +21,7 @@ struct Env {
     ring: Keyring,
     alice: (String, i64),
     bob: (String, i64),
+    carol: (String, i64),
 }
 
 async fn with_app<F, Fut>(f: F)
@@ -42,19 +43,21 @@ where
             &format!("{name}@example.com"),
         )
     };
-    let (alice, bob) = (token("a", "alice"), token("b", "bob"));
+    let (alice, bob, carol) = (token("a", "alice"), token("b", "bob"), token("c", "carol"));
     loco_rs::testing::request::request_with_config::<App, _, _>(
         config,
         move |server, ctx| async move {
             common::seed_catalogue(&ctx.db).await;
             let alice = (alice.clone(), org_of(&server, &alice).await);
             let bob = (bob.clone(), org_of(&server, &bob).await);
+            let carol = (carol.clone(), org_of(&server, &carol).await);
             f(Env {
                 server,
                 db: ctx.db.clone(),
                 ring: Keyring::from_config(&ctx.config).unwrap(),
                 alice,
                 bob,
+                carol,
             })
             .await;
         },
@@ -460,6 +463,90 @@ async fn a_guarded_read_waits_for_someone_else_then_plays_once() {
     .await;
 }
 
+/// D1345: the org makes a read wait that the policy lets go, for two people in order.
+#[tokio::test]
+#[serial]
+async fn a_rule_of_the_org_chains_the_approvals_of_a_read() {
+    with_app(|e| async move {
+        let (_, made) = e
+            .user(&e.alice, "POST", "/outposts", json!({ "environment": "client-a" }))
+            .await;
+        let id = made["outpost_id"].as_str().unwrap().to_string();
+        let (_, signed) = e.enrol("client-a", made["code"].as_str().unwrap()).await;
+        let link = cert(&signed);
+        let claim = json!({ "environment": "client-a", "policy_digest": "a".repeat(64), "outpost_version": "0.1.0",
+            "reads": [{ "name": "licence", "version": 1 }, { "name": "queue", "version": 1 }] });
+        assert_eq!(e.machine(&link, "actions/claim", claim).await.0, 204);
+        let settings = format!("/outposts/{id}");
+        let rules = |r: Value| json!({ "approvals": r });
+        let step = |kind: &str, who: &str| json!({ "who": { "kind": kind, "ref": who } });
+        for bad in [
+            json!({ "no such name": {} }),
+            json!({ "*": { "routing": { "assignee": { "kind": "user", "ref": "999999" } } } }),
+            json!({ "*": { "routing": { "remind_in_s": 60 } } }),
+            json!({ "*": { "routing": { "approval": [step("team", "x")] } } }),
+            json!({ "*": { "routing": { "approval": [step("agent", "00000000-0000-0000-0000-000000000000")] } } }),
+        ] {
+            assert_eq!(e.user(&e.alice, "PATCH", &settings, rules(bad.clone())).await.0, 400, "{bad}");
+        }
+
+        // Bob, then Carol: two admins of Alice's org.
+        let org = e.alice.1;
+        let owner = |of: i64| format!("organization_members WHERE org_id = {of} AND role = 'owner'");
+        for of in [e.bob.1, e.carol.1] {
+            e.sql(&format!(
+                "INSERT INTO organization_members (org_id, user_id, role, created_at, updated_at) \
+                 SELECT {org}, user_id, 'admin', now(), now() FROM {}", owner(of))).await;
+        }
+        let user = |of: i64| format!("SELECT user_id::text AS v FROM {}", owner(of));
+        let (bob_id, carol_id) = (e.text(&user(e.bob.1)).await.unwrap(), e.text(&user(e.carol.1)).await.unwrap());
+        let (bob, carol) = ((e.bob.0.clone(), org), (e.carol.0.clone(), org));
+
+        let chain = json!({ "licence": { "required": true, "routing": { "approval": [step("user", &bob_id), step("user", &carol_id)] } } });
+        let (s, v) = e.user(&e.alice, "PATCH", &settings, rules(chain)).await;
+        assert_eq!(s, 200, "{v}");
+        let wants: Vec<_> = v["reads"].as_array().unwrap().iter().map(|r| r["approval"].as_bool().unwrap()).collect();
+        assert_eq!(wants, [true, false], "only the read of the rule waits");
+        let (_, v) = e.user(&e.alice, "PATCH", &settings, json!({ "keep_rows_hours": 12 })).await;
+        assert_eq!(v["approvals"]["licence"]["required"], true, "an absent field keeps its value");
+
+        let case = e.case_of(e.alice.1).await;
+        let read = |name: &str| json!({ "name": name, "version": 1, "params": {}, "case_id": case });
+        let actions = format!("/outposts/{id}/actions");
+        let (s, err) = e.user(&e.alice, "POST", &actions, read("licence")).await;
+        assert_eq!((s, err["error"].as_str()), (409, Some("outpost-approval-required")));
+        assert_eq!(e.user(&e.alice, "POST", &actions, read("queue")).await.0, 200, "the others go alone");
+        assert_eq!(e.claim(&link, "client-a").await.1["name"], "queue");
+
+        let path = format!("/outposts/{id}/proposals");
+        let asked = json!({ "read": read("licence"), "reason": "Ticket 12" });
+        let (s, p) = e.user(&e.alice, "POST", &path, asked.clone()).await;
+        assert_eq!((s, p["approval"].as_array().map(Vec::len)), (200, Some(2)), "{p}");
+        let decision = format!("/proposals/{}/decision", p["id"].as_str().unwrap());
+        let accept = json!({ "decision": "accept" });
+        assert_eq!(e.user(&carol, "POST", &decision, accept.clone()).await.1["error"], "proposal-not-approver");
+        let (s, one) = e.user(&bob, "POST", &decision, accept.clone()).await;
+        assert_eq!((s, &one["status"], &one["assignee"]["ref"]), (200, &json!("proposed"), &json!(carol_id)), "{one}");
+        assert_eq!(e.claim(&link, "client-a").await.0, 204, "one approval is not enough");
+        for who in [&bob, &carol] {
+            let (_, bell) = e.user(who, "GET", "/notices?unread=true", json!({})).await;
+            assert_eq!(bell["count"], 1, "each one is told at their turn: {bell}");
+        }
+        let (s, done) = e.user(&carol, "POST", &decision, accept).await;
+        assert_eq!((s, &done["status"]), (200, &json!("accepted")), "{done}");
+        let (_, taken) = e.claim(&link, "client-a").await;
+        assert_eq!((&taken["name"], &taken["proposal_id"]), (&json!("licence"), &p["id"]));
+
+        // Who approves left the org: a step never goes away alone.
+        e.sql(&format!("DELETE FROM organization_members WHERE org_id = {} AND user_id = {bob_id}", e.alice.1)).await;
+        assert_eq!(e.user(&e.alice, "POST", &path, asked).await.0, 400);
+        // No rule, no approval.
+        assert_eq!(e.user(&e.alice, "PATCH", &settings, rules(json!({}))).await.1["reads"][0]["approval"], false);
+        assert_eq!(e.user(&e.alice, "POST", &actions, read("licence")).await.0, 200);
+    })
+    .await;
+}
+
 /// D1337: an agent asks with its own rights, and sees the rows only where an admin opened it.
 #[tokio::test]
 #[serial]
@@ -546,6 +633,16 @@ async fn an_agent_reads_by_name_and_sees_rows_only_once_opened() {
         assert!(rows.contains("delete it all") && rows.matches("</data>").count() == 1, "{rows}");
         let listed = execute(&d, "case_outpost_reads", &json!({ "case_id": case })).await.unwrap().value;
         assert!(listed["reads"][0].get("rows").is_none());
+
+        // In doubt, the agent leaves a read that could go alone to a person.
+        let mut doubt = ask("licence");
+        doubt["doubt"] = json!(true);
+        assert!(execute(&d, "ask_outpost_read", &doubt).await.is_err(), "a doubt has a reason");
+        doubt["reason"] = json!("Two sites bear this name");
+        let v = execute(&d, "ask_outpost_read", &doubt).await.unwrap().value;
+        assert_eq!(v["state"], "waiting_for_approval");
+        assert!(e.claim(&link, "client-a").await.1["id"].is_null());
+        e.sql("DELETE FROM proposals WHERE kind = 'outpost_read'").await;
 
         // A guarded read waits for a person, with a reason.
         assert!(execute(&d, "ask_outpost_read", &ask("guarded")).await.is_err());
