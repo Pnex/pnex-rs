@@ -92,10 +92,11 @@
 # of the `business_relations` pack, no longer a status: a customer may be a competitor too. The
 # product an account uses is a `supplier_of` or a `uses_product`; `uses_solution` is gone.
 # Since 5.1.0 the latest revenue says its scope: some registers publish the consolidated one.
+# Since 5.2.0 a site, like an account, can be a former customer: its contract was not renewed.
 key: prospecting_b2b
 name: B2B account mapping
 names: {fr: "Cartographie commerciale"}
-version: "5.1.0"
+version: "5.2.0"
 requires: [companies, business_relations, web_presence, watch]
 description: "Accounts as a dated network: group and subsidiaries, sites with their commercial status, contacts by persona, who recommended whom. Questions: which subsidiaries of this group have no contact yet? Who follows this account? Which sites are customers?"
 descriptions: {fr: "Les comptes vus comme un réseau daté : groupe et filiales, sites avec leur statut commercial, contacts par persona, qui a recommandé qui. Questions : quelles filiales de ce groupe n'ont encore aucun contact ? Qui suit ce compte ? Quels sites sont clients ?"}
@@ -189,9 +190,9 @@ extends:
         name: Establishment status
         names: {fr: "Statut de l'établissement"}
         kind: enum
-        values: [customer, prospect, not_covered]
-        labels: {customer: {fr: "Client", en: "Customer"}, prospect: {fr: "Prospect", en: "Prospect"}, not_covered: {fr: "Non couvert", en: "Not covered"}}
-        colors: { customer: green, prospect: amber, not_covered: gray }
+        values: [customer, prospect, former_customer, not_covered]
+        labels: {customer: {fr: "Client", en: "Customer"}, prospect: {fr: "Prospect", en: "Prospect"}, former_customer: {fr: "Ancien client", en: "Former customer"}, not_covered: {fr: "Non couvert", en: "Not covered"}}
+        colors: { customer: green, prospect: amber, former_customer: gray, not_covered: gray }
       - { key: current_users, name: Current users, names: {fr: "Utilisateurs actuels"}, kind: number, min: 0 }
   - type: person
     properties:
