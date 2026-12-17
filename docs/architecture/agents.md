@@ -673,6 +673,7 @@ Principes retenus par la proposition :
 - La progression d'un job passe par O2, pas par la file.
 - Le plancher GPU est Vulkan, pas CUDA.
 - Un outil isolé a la même déclaration chez un runner et dans un outpost, mais jamais la même autorisation (`it-operations.md` D1344).
+- Un catalogue d'images open source fournit des environnements prêts (Node.js, Python, Rust) et des outils seuls (`it-operations.md` D1344).
 - La fabric enregistre et route. Elle ne provisionne pas l'infrastructure (pas de fleet manager). La livraison logicielle est un produit distinct (D562).
 
 ### 3.19 Traces, évaluations, reprise, boucle, budget (proposition non construite, D1031–D1037)

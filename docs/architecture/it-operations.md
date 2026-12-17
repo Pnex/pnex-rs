@@ -854,7 +854,14 @@ actions:
 
 Si le noyau n'applique pas une règle, l'outpost refuse de jouer l'outil. Il ne continue pas avec une isolation partielle.
 
-**Fournir le programme : le catalogue d'outils (idée de Shan, 2026-12-17).** PNeX maintient des images d'outils prêtes à l'emploi dans un dépôt git séparé et open source. Une image porte un seul outil et rien d'autre.
+**Fournir le programme : le catalogue d'images (idée de Shan, 2026-12-17).** PNeX maintient des images prêtes à l'emploi dans un dépôt git séparé et open source. Le catalogue a deux familles :
+
+| Famille | Contenu | Sert à | Exemples |
+|---|---|---|---|
+| Outil | Un seul programme, sans shell | Outpost et agent | `rclone`, `openssl` |
+| Environnement | Un langage, son gestionnaire de paquets, `git` et un shell | Agent seulement, dans son bac | Node.js, Python, Rust |
+
+Pour un environnement, la personne choisit une image du catalogue. PNeX remplit le Dockerfile avec cette image, épinglée par digest. Le build, le scan et l'activation restent ceux de `agents.md` §3.4. La personne peut ajouter ses paquets. Un outpost ne reçoit jamais une image d'environnement : un shell ou un interpréteur y lancerait n'importe quelle commande.
 
 ```mermaid
 ---
@@ -863,12 +870,12 @@ config:
 ---
 flowchart LR
   E[Éditeur de l'outil] -->|version et empreinte| G[Dépôt du catalogue]
-  G -->|build, scan, signature| I[Image de l'outil]
-  I -->|volume ou copie| O[Outpost]
-  I -->|copie dans le Dockerfile| A[Environnement d'agent]
+  G -->|build, scan, signature| I[Image du catalogue]
+  I -->|outil seul| O[Outpost]
+  I -->|copie ou base du Dockerfile| A[Environnement d'agent]
 ```
 
-- Une entrée du catalogue contient la version, l'empreinte de chaque architecture, la licence et un exemple de déclaration en lecture.
+- Une entrée du catalogue contient la famille, la version, l'empreinte de chaque architecture, la licence et un exemple d'emploi.
 - Le pipeline du dépôt construit pour `amd64` et `arm64`, puis publie l'image avec sa signature (D1343) et son SBOM.
 - Un robot propose les nouvelles versions. Une personne fusionne. Un scan quotidien signale une faille.
 - Le catalogue aide, il n'autorise rien. La politique locale de l'outpost fixe l'empreinte. Une nouvelle version ne tourne donc jamais sans un changement de cette politique.
@@ -885,7 +892,7 @@ L'outpost ne télécharge rien. Il contrôle l'empreinte du programme, quel que 
 | Kubernetes 1.36 au moins | Image du catalogue montée en volume, en lecture seule, déclarée dans le chart |
 | Kubernetes plus ancien, Docker | Image dérivée de celle de l'outpost, qui copie l'outil depuis l'image du catalogue |
 | VM | Fichier extrait de l'image, posé par l'outil d'installation du client |
-| Environnement d'agent (`agents.md` §3.4) | Copie depuis l'image du catalogue, dans le Dockerfile de l'environnement |
+| Environnement d'agent (`agents.md` §3.4) | Image d'environnement comme base du Dockerfile, et outils copiés depuis leurs images |
 
 **Essai du 2026-12-17.** Un programme statique a tourné dans l'image `static` de Chainguard : utilisateur 65532, racine en lecture seule, aucune capacité, profil seccomp de Docker, noyau 7.0. Landlock a refusé l'identité, `/proc/1/environ` et le port 5432. Le port 443 est resté ouvert. La création d'un espace de noms a échoué, donc `bwrap` ne convient pas. Kubernetes et un noyau plus ancien restent à essayer.
 
@@ -900,7 +907,7 @@ Limites :
 |---|---|---|
 | OT1 | `pnex-confine`, extrait du décodeur média | Les tests du décodeur passent. Un programme témoin échoue sur chaque règle |
 | OT2 | Genre `tool.run` dans l'outpost | Deux outils sans rapport, `rclone` et `openssl`, sans une ligne de Rust propre à l'un d'eux |
-| OT3 | Dépôt du catalogue, avec `rclone` et `openssl` | Une image signée sert à un outpost et à un environnement d'agent |
+| OT3 | Dépôt du catalogue : `rclone`, `openssl`, Node.js et Python | Une image d'outil signée sert à un outpost et à un agent. Un agent lance les tests d'un projet Node.js et d'un projet Python sans Dockerfile écrit à la main |
 | OT4 | Volume d'image dans le chart, image dérivée, VM | Le banc joue les trois |
 | OT5 | Fichier en sortie, remis au dossier | Une sauvegarde chiffrée fictive relue depuis un dossier |
 | OT6 | Même déclaration pour un outil d'agent chez un runner | Une déclaration jouée des deux côtés |
@@ -1198,5 +1205,5 @@ Questions pour Shan :
 - **Q-IT17** (tranchée par Shan le 2026-12-16) : oui, en mode `mfa` sur le texte exact (D1028). Ce cas est fermé par défaut.
 - **Q-IT18** (tranchée par Shan le 2026-12-16) : les sondes dans un pod sont permises, fermées par défaut, ouvertes par namespace, et seulement avec la règle d'admission de D1330.
 - **Q-IT20** : `file.stat` rend-il une empreinte simple, ou une empreinte avec une clé locale ? La seconde protège un mot de passe faible, mais elle ne se compare plus à l'empreinte d'un fichier connu. Aujourd'hui : simple, avec un avertissement (D1330).
-- **Q-IT21** : quel nom et quelle organisation GitHub pour le dépôt du catalogue d'outils (D1344) ? Rien n'est créé.
+- **Q-IT21** : quel nom et quelle organisation GitHub pour le dépôt du catalogue d'images (D1344) ? Rien n'est créé.
 - **Q-IT22** : qui reçoit l'avis quand une lecture attend un accord (D1336) ? Proposition : une personne, une équipe ou un rôle, choisi dans les réglages de chaque outpost. Le service d'avis existe déjà (`proposals.md` D1063), il manque seulement ce choix.
