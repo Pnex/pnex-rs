@@ -861,7 +861,12 @@ Si le noyau n'applique pas une règle, l'outpost refuse de jouer l'outil. Il ne 
 | Outil | Un seul programme, sans shell | Outpost et agent | `rclone`, `openssl` |
 | Environnement | Un langage, son gestionnaire de paquets, `git` et un shell | Agent seulement, dans son bac | Node.js, Python, Rust |
 
-Pour un environnement, la personne choisit une image du catalogue. PNeX remplit le Dockerfile avec cette image, épinglée par digest. Le build, le scan et l'activation restent ceux de `agents.md` §3.4. La personne peut ajouter ses paquets. Un outpost ne reçoit jamais une image d'environnement : un shell ou un interpréteur y lancerait n'importe quelle commande.
+Pour un environnement, la personne choisit une image du catalogue, puis elle a deux voies :
+
+- **Telle quelle** : PNeX contrôle la signature, fixe le digest et scanne l'image. La personne l'active. Il n'y a aucun build, donc l'agent peut servir tout de suite.
+- **Avec ses paquets** : PNeX remplit un Dockerfile avec cette image comme base. Le build suit `agents.md` §3.4.
+
+Un outpost ne reçoit jamais une image d'environnement : un shell ou un interpréteur y lancerait n'importe quelle commande.
 
 ```mermaid
 ---
@@ -892,7 +897,7 @@ L'outpost ne télécharge rien. Il contrôle l'empreinte du programme, quel que 
 | Kubernetes 1.36 au moins | Image du catalogue montée en volume, en lecture seule, déclarée dans le chart |
 | Kubernetes plus ancien, Docker | Image dérivée de celle de l'outpost, qui copie l'outil depuis l'image du catalogue |
 | VM | Fichier extrait de l'image, posé par l'outil d'installation du client |
-| Environnement d'agent (`agents.md` §3.4) | Image d'environnement comme base du Dockerfile, et outils copiés depuis leurs images |
+| Environnement d'agent (`agents.md` §3.4) | Image d'environnement lancée telle quelle, ou base d'un Dockerfile qui copie aussi des outils |
 
 **Essai du 2026-12-17.** Un programme statique a tourné dans l'image `static` de Chainguard : utilisateur 65532, racine en lecture seule, aucune capacité, profil seccomp de Docker, noyau 7.0. Landlock a refusé l'identité, `/proc/1/environ` et le port 5432. Le port 443 est resté ouvert. La création d'un espace de noms a échoué, donc `bwrap` ne convient pas. Kubernetes et un noyau plus ancien restent à essayer.
 
@@ -907,7 +912,7 @@ Limites :
 |---|---|---|
 | OT1 | `pnex-confine`, extrait du décodeur média | Les tests du décodeur passent. Un programme témoin échoue sur chaque règle |
 | OT2 | Genre `tool.run` dans l'outpost | Deux outils sans rapport, `rclone` et `openssl`, sans une ligne de Rust propre à l'un d'eux |
-| OT3 | Dépôt du catalogue : `rclone`, `openssl`, Node.js et Python | Une image d'outil signée sert à un outpost et à un agent. Un agent lance les tests d'un projet Node.js et d'un projet Python sans Dockerfile écrit à la main |
+| OT3 | Dépôt du catalogue : `rclone`, `openssl`, Node.js et Python | Une image d'outil signée sert à un outpost et à un agent. Un agent lance les tests d'un projet Node.js et d'un projet Python sans build |
 | OT4 | Volume d'image dans le chart, image dérivée, VM | Le banc joue les trois |
 | OT5 | Fichier en sortie, remis au dossier | Une sauvegarde chiffrée fictive relue depuis un dossier |
 | OT6 | Même déclaration pour un outil d'agent chez un runner | Une déclaration jouée des deux côtés |
