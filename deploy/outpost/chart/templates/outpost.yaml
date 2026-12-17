@@ -1,4 +1,9 @@
 {{- $image := .Values.image }}
+{{- range $name, $target := (fromYaml .Values.policy).targets }}
+{{- if and (eq ($target.kind | default "") "tool") (eq (toString $.Values.resources.limits.memory) "64Mi") }}
+{{- fail (printf "resources.limits.memory: 64Mi leaves no room for the tool %s, add its memory_mb" $name) }}
+{{- end }}
+{{- end }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -97,6 +102,9 @@ spec:
             {{- range .Values.files }}
             - { name: file-{{ .name }}, mountPath: /mnt/{{ .name }}, readOnly: true }
             {{- end }}
+            {{- range .Values.tools }}
+            - { name: tool-{{ .name }}, mountPath: /opt/tools/{{ .name }}, readOnly: true }
+            {{- end }}
             {{- range .Values.secrets }}
             - { name: secret-{{ .name }}, mountPath: /run/secrets/{{ .name }}, readOnly: true }
             {{- end }}
@@ -112,6 +120,10 @@ spec:
           {{- else }}
           persistentVolumeClaim: { claimName: {{ required "files: configMap or claim" .claim }}, readOnly: true }
           {{- end }}
+        {{- end }}
+        {{- range .Values.tools }}
+        - name: tool-{{ .name }}
+          image: { reference: {{ .image }}, pullPolicy: {{ $image.pullPolicy }} }
         {{- end }}
         {{- range .Values.secrets }}
         - name: secret-{{ .name }}

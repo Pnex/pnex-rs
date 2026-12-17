@@ -4,17 +4,12 @@
 //! stdout; it needs no network and no file write. Bubblewrap needs user
 //! namespaces, refused on hardened hosts (Ubuntu 24.04 AppArmor) and in
 //! unprivileged containers, so the default confinement only uses what an
-//! unprivileged process may apply to itself before `exec`:
-//!
-//! - seccomp: `socket()` and `io_uring_setup()` fail with `EACCES` (no
-//!   network of any family, no unix socket to Valkey or Docker), foreign
-//!   syscall ABIs kill the process;
-//! - Landlock: the whole filesystem is read-only, TCP bind/connect denied
-//!   (best effort on older kernels, logged);
-//! - rlimits: no file growth (`RLIMIT_FSIZE` 0), bounded memory and fds;
-//! - `PR_SET_PDEATHSIG`: the decoder dies with its supervisor.
+//! unprivileged process may apply to itself before `exec` (`pnex-confine`): a read-only
+//! filesystem, no network, bounded memory and files.
 //!
 //! [`SandboxMode::Bwrap`] adds bubblewrap on top where namespaces work.
+
+use pnex_confine::{landlock_available, Level, Rules};
 
 /// How the decoder is confined.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -67,172 +62,26 @@ pub fn wrap_argv(mode: &SandboxMode, argv: Vec<String>) -> Vec<String> {
     out
 }
 
-#[cfg(target_os = "linux")]
-mod linux {
-    use super::{SandboxMode, DECODER_MAX_FILES};
-    use landlock::{
-        Access, AccessFs, AccessNet, Ruleset, RulesetAttr, RulesetCreated, RulesetCreatedAttr, ABI,
+/// Installs the confinement on `cmd`, applied in the child right before `exec`.
+/// `max_memory`: `RLIMIT_AS` in bytes, 0 = none (an ONNX runtime reserves far more address
+/// space than it touches).
+pub fn confine(cmd: &mut tokio::process::Command, mode: &SandboxMode, max_memory: u64) {
+    let rules = Rules {
+        read: vec!["/".into()],
+        execute: vec!["/".into()],
+        address_space: max_memory,
+        open_files: DECODER_MAX_FILES,
+        ..Rules::default()
     };
-
-    const AUDIT_ARCH: u32 = if cfg!(target_arch = "x86_64") {
-        0xC000_003E
-    } else if cfg!(target_arch = "aarch64") {
-        0xC000_00B7
-    } else {
-        0
+    let level = match mode {
+        SandboxMode::None => Level::Limits,
+        _ => Level::BestEffort,
     };
-    /// x32 syscalls on x86_64 carry this bit: denied with the rest.
-    const X32_SYSCALL_BIT: u32 = 0x4000_0000;
-    const SECCOMP_RET_KILL_PROCESS: u32 = 0x8000_0000;
-    const SECCOMP_RET_ERRNO: u32 = 0x0005_0000;
-    const SECCOMP_RET_ALLOW: u32 = 0x7fff_0000;
-
-    fn stmt(code: u32, k: u32) -> libc::sock_filter {
-        libc::sock_filter {
-            code: code as u16,
-            jt: 0,
-            jf: 0,
-            k,
-        }
+    if level == Level::BestEffort && !landlock_available() {
+        tracing::warn!("Landlock unavailable: media decoder confined by seccomp and rlimits only");
     }
-
-    fn jump(code: u32, k: u32, jt: u8, jf: u8) -> libc::sock_filter {
-        libc::sock_filter {
-            code: code as u16,
-            jt,
-            jf,
-            k,
-        }
-    }
-
-    /// BPF program: wrong arch → kill; x32, `socket`, `io_uring_setup` →
-    /// `EACCES`; everything else allowed.
-    pub(super) fn seccomp_program() -> Vec<libc::sock_filter> {
-        let ld_w_abs = libc::BPF_LD | libc::BPF_W | libc::BPF_ABS;
-        let jeq = libc::BPF_JMP | libc::BPF_JEQ | libc::BPF_K;
-        let jge = libc::BPF_JMP | libc::BPF_JGE | libc::BPF_K;
-        let ret = libc::BPF_RET | libc::BPF_K;
-        vec![
-            // [0] arch (offsetof(seccomp_data, arch) = 4)
-            stmt(ld_w_abs, 4),
-            // [1] native arch → [3], else [2]
-            jump(jeq, AUDIT_ARCH, 1, 0),
-            // [2]
-            stmt(ret, SECCOMP_RET_KILL_PROCESS),
-            // [3] syscall number (offset 0)
-            stmt(ld_w_abs, 0),
-            // [4] x32 → deny [8]
-            jump(jge, X32_SYSCALL_BIT, 3, 0),
-            // [5] socket → deny [8]
-            jump(jeq, libc::SYS_socket as u32, 2, 0),
-            // [6] io_uring_setup → deny [8]
-            jump(jeq, libc::SYS_io_uring_setup as u32, 1, 0),
-            // [7]
-            stmt(ret, SECCOMP_RET_ALLOW),
-            // [8]
-            stmt(ret, SECCOMP_RET_ERRNO | libc::EACCES as u32),
-        ]
-    }
-
-    /// Landlock ruleset prepared in the parent (no allocation after fork):
-    /// read-only filesystem, no TCP. `None` when the kernel has no
-    /// Landlock (logged once by the caller).
-    fn landlock_ruleset() -> Option<RulesetCreated> {
-        let abi = ABI::V4;
-        let ruleset = Ruleset::default()
-            .handle_access(AccessFs::from_all(abi))
-            .ok()?
-            .handle_access(AccessNet::from_all(abi))
-            .ok()?
-            .create()
-            .ok()?;
-        let root = landlock::PathFd::new("/").ok()?;
-        ruleset
-            .add_rule(landlock::PathBeneath::new(root, AccessFs::from_read(abi)))
-            .ok()
-    }
-
-    /// Whether this kernel (and the container's seccomp profile) lets the
-    /// process create a Landlock ruleset.
-    pub fn landlock_available() -> bool {
-        landlock_ruleset().is_some()
-    }
-
-    /// Installs the confinement on `cmd`, applied in the child right
-    /// before `exec`. `max_memory`: `RLIMIT_AS` in bytes, 0 = none (an
-    /// ONNX runtime reserves far more address space than it touches).
-    pub fn confine(cmd: &mut tokio::process::Command, mode: &SandboxMode, max_memory: u64) {
-        let kernel = !matches!(mode, SandboxMode::None);
-        let program = seccomp_program();
-        let mut landlock = if kernel { landlock_ruleset() } else { None };
-        if kernel && landlock.is_none() {
-            tracing::warn!(
-                "Landlock unavailable: media decoder confined by seccomp and rlimits only"
-            );
-        }
-        // SAFETY: the closure runs in the forked child before exec; it only
-        // calls async-signal-safe syscalls (prctl, setrlimit, seccomp,
-        // landlock_restrict_self) on data prepared before the fork.
-        unsafe {
-            cmd.pre_exec(move || {
-                if libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGKILL) != 0 {
-                    return Err(std::io::Error::last_os_error());
-                }
-                for (res, val) in [
-                    (libc::RLIMIT_AS, max_memory),
-                    (libc::RLIMIT_NOFILE, DECODER_MAX_FILES),
-                    (libc::RLIMIT_FSIZE, 0),
-                    (libc::RLIMIT_CORE, 0),
-                ] {
-                    if res == libc::RLIMIT_AS && val == 0 {
-                        continue;
-                    }
-                    let lim = libc::rlimit {
-                        rlim_cur: val as libc::rlim_t,
-                        rlim_max: val as libc::rlim_t,
-                    };
-                    if libc::setrlimit(res, &lim) != 0 {
-                        return Err(std::io::Error::last_os_error());
-                    }
-                }
-                if !kernel {
-                    return Ok(());
-                }
-                if libc::prctl(libc::PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0 {
-                    return Err(std::io::Error::last_os_error());
-                }
-                if let Some(ruleset) = landlock.take() {
-                    ruleset
-                        .restrict_self()
-                        .map_err(|_| std::io::Error::from_raw_os_error(libc::EPERM))?;
-                }
-                let prog = libc::sock_fprog {
-                    len: program.len() as u16,
-                    filter: program.as_ptr() as *mut libc::sock_filter,
-                };
-                if libc::prctl(
-                    libc::PR_SET_SECCOMP,
-                    libc::SECCOMP_MODE_FILTER,
-                    &prog as *const libc::sock_fprog,
-                ) != 0
-                {
-                    return Err(std::io::Error::last_os_error());
-                }
-                Ok(())
-            });
-        }
-    }
-}
-
-#[cfg(target_os = "linux")]
-pub use linux::{confine, landlock_available};
-
-#[cfg(not(target_os = "linux"))]
-pub fn confine(_cmd: &mut tokio::process::Command, _mode: &SandboxMode, _max_memory: u64) {}
-
-#[cfg(not(target_os = "linux"))]
-pub fn landlock_available() -> bool {
-    false
+    // Best effort never fails.
+    let _ = pnex_confine::confine(cmd, &rules, level);
 }
 
 #[cfg(all(test, target_os = "linux"))]

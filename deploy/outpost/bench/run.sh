@@ -3,7 +3,7 @@
 # behind the real edge template, and an outpost in a kind cluster of its own next to a
 # PostgreSQL replica. Made-up data. Without an argument: up, test, down.
 #
-# Build first: scripts/guarded.sh cargo build -p pnex-backend --bin pnex-server -p pnex-outpost
+# Build first: scripts/guarded.sh cargo build -p pnex-backend --bin pnex-server -p pnex-outpost --bin pnex-outpost
 # Needs docker, kind, helm, kubectl, jq, openssl, and the compose PostgreSQL and Valkey.
 set -euo pipefail
 
@@ -50,7 +50,11 @@ up() {
   # A server left by an earlier run would answer in place of the one just built.
   ss -ltnH "sport = :$port" | grep -q . && { echo "port $port is taken: stop what listens on it" >&2; exit 1; }
   (umask 077 && mkdir -p "$work")
-  kind create cluster --name "$cluster" --image "$node" --wait 120s
+  kind create cluster --name "$cluster" --image "$node" --wait 120s --config /dev/stdin <<'K'
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+featureGates: { ImageVolume: true }
+K
   local host; host="$(host_ip)"
 
   openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 \
@@ -156,7 +160,7 @@ login() {
   case="$(api POST /ontology/objects '{"type_key":"case","title":"Bench","properties":{"status":"open"}}' | jq -re .id)"
 }
 
-# install <release> <environment> <policy> <secrets> <labels of the sources> [their ports] [files]
+# install <release> <environment> <policy> <secrets> <labels of the sources> [their ports] [files] [tools]
 install() {
   local made net
   made="$(api POST /outposts "{\"environment\":\"$2\"}")"
@@ -165,6 +169,7 @@ install() {
   net="$(docker network inspect kind -f '{{range .IPAM.Config}}{{.Subnet}}{{"\n"}}{{end}}' | grep -v : | grep -F . | head -1)"
   helm upgrade --install "$1" "$here/../chart" --set image.repository=pnex-outpost --set image.tag=bench \
     --set image.pullPolicy=Never --set enrolmentSecret="$1-code" --set-json "secrets=$4" --set-json "files=${7:-[]}" \
+    --set-json "tools=${8:-[]}" --set resources.limits.memory=384Mi \
     --set-file policy="$here/$3" --set-file serverCa="$work/ca.pem" \
     --set-json "egress=[{\"to\":[{\"ipBlock\":{\"cidr\":\"$net\"}}],\"ports\":[{\"port\":4443},{\"port\":6443}]},{\"to\":[{\"podSelector\":{\"matchLabels\":$5}}],\"ports\":${6:-[{\"port\":5432\}]}}]" >/dev/null
   kubectl rollout status "deploy/$1" --timeout=90s
@@ -286,6 +291,12 @@ seed() {
 J
   mc admin user add s pnexreader "$reader" >/dev/null
   mc admin policy attach s list-backups --user pnexreader >/dev/null
+  # What `rclone crypt` writes: names and contents that only the password opens.
+  [ "$1" != minio ] || echo "a made-up dump" | docker run --rm -i --network host $(printf -- '-e %s ' \
+    RCLONE_CONFIG_STORE_TYPE=s3 RCLONE_CONFIG_STORE_PROVIDER=Minio "RCLONE_CONFIG_STORE_ENDPOINT=https://localhost:$2" \
+    RCLONE_CONFIG_STORE_ACCESS_KEY_ID=benchroot "RCLONE_CONFIG_STORE_SECRET_ACCESS_KEY=$root" RCLONE_S3_NO_CHECK_BUCKET=true \
+    RCLONE_CONFIG_BACKUP_TYPE=crypt RCLONE_CONFIG_BACKUP_REMOTE=store:backups/encrypted "RCLONE_CONFIG_BACKUP_PASSWORD=$crypt") \
+    pnex-images/rclone:dev --no-check-certificate rcat backup:2026-12-16/dump.sql
   unset -f mc
   kill "$forward"; trap - EXIT
 }
@@ -293,20 +304,29 @@ J
 # Object stores and a cache: MinIO, RustFS, Valkey with its replica, all with TLS.
 run_stores() {
   failed=0
-  local reader store got; reader="$(openssl rand -hex 16)"
+  local reader store got crypt name; reader="$(openssl rand -hex 16)"
+  # The images of tools (D1344), from the repository next to this one.
+  for name in rclone jq; do
+    docker build -q -t "pnex-images/$name:dev" "${PNEX_IMAGES:-$repo/../pnex-images}/tools/$name" >/dev/null
+    kind load docker-image "pnex-images/$name:dev" --name "$cluster"
+  done
+  crypt="$(docker run --rm pnex-images/rclone:dev obscure "$(openssl rand -hex 16)" 2>/dev/null)"
   login
   cert stores "DNS:minio,DNS:rustfs,DNS:valkey-rw,DNS:valkey-ro"
   kubectl create secret generic store-tls --from-file=public.crt="$work/stores.crt" \
     --from-file=private.key="$work/stores.key" --from-file=ca.pem="$work/ca.pem"
   kubectl create secret generic store-root --from-literal=password="$(openssl rand -hex 16)"
   kubectl create secret generic store-reader --from-literal=access_key=pnexreader \
-    --from-literal=secret_key="$reader" --from-file=ca.pem="$work/ca.pem"
+    --from-literal=secret_key="$reader" --from-literal=crypt="$crypt" --from-file=ca.pem="$work/ca.pem"
+  kubectl create configmap settings --from-literal=app.json='{"mode":"demo","port":8080}'
   kubectl apply -f "$here/stores.yaml"
   kubectl wait --for=condition=Ready pod -l app=store --timeout=240s
   kubectl exec valkey-rw -- sh -c 'REDISCLI_AUTH=$ROOT valkey-cli --tls --cacert /tls/ca.pem --sni valkey-rw -h valkey-rw rpush jobs a b c' >/dev/null
   seed minio 19001
   seed rustfs 19002
-  install stores bench-stores stores-policy.yaml '[{"name":"store-reader"}]' '{"app":"store"}' '[{"port":9000},{"port":6379}]'
+  install stores bench-stores stores-policy.yaml '[{"name":"store-reader"}]' '{"app":"store"}' '[{"port":9000},{"port":6379}]' \
+    '[{"name":"settings","configMap":"settings"}]' \
+    '[{"name":"rclone","image":"docker.io/pnex-images/rclone:dev"},{"name":"jq","image":"docker.io/pnex-images/jq:dev"}]'
 
   for store in minio rustfs; do
     got="$(read_it "$store-backups" '{"folder":"main-db"}')"
@@ -316,6 +336,16 @@ run_stores() {
     is "$store: no way out of the folder" "$(read_it "$store-backups" '{"folder":"../closed"}' | jq -r .code)" param_invalid
     is "$store: a closed bucket" "$(read_it "$store-closed" '{}' | jq -r .code)" denied_by_source
   done
+  # Two programs, with nothing about either in the outpost.
+  is "rclone: what an encrypted backup holds" "$(read_it encrypted-backups '{"day":"2026-12-16"}' | jq -c '[.state, .rows[0].Path, .rows[0].Size]')" '["succeeded","dump.sql",15]'
+  is "rclone: a value never becomes an option" "$(read_it encrypted-backups '{"day":"--config=x"}' | jq -r .code)" param_invalid
+  is "rclone: a port that is not its own" "$(read_it other-port '{}' | jq -r .code)" tool_failed
+  got="$(read_it own-secret '{}' | jq -r '.rows[0].output')"
+  is "jq: a secret it prints is masked, and nothing else is given" "$(jq -c '[.GIVEN, length]' <<<"$got")" '["***",1]'
+  is "rclone: it writes nothing" "$(read_it writes '{}' | jq -r '.rows[0].errors' | grep -oiE 'permission denied|read-only file system' | sort -u)" "read-only file system"
+  is "jq: one field of a file" "$(read_it settings-mode '{}' | jq -c '[.state, .rows[0].output]')" '["succeeded","\"demo\"\n"]'
+  is "jq: the identity of the outpost" "$(read_it identity '{}' | jq -c '[.state, .rows[0].exit_code, .rows[0].output]')" '["succeeded",2,""]'
+  is "jq: another program than the declared one" "$(read_it changed '{}' | jq -r .code)" tool_changed
   is "valkey: its memory" "$(read_it cache-memory '{}' | jq -c '[.state, (.rows[0] | has("used_memory"))]')" '["succeeded",true]'
   is "valkey: the length of a queue" "$(read_it cache-queue '{"name":"jobs"}' | jq -c '[.state, .rows[0].value]')" '["succeeded",3]'
   is "valkey: a value stays one word" "$(read_it cache-queue '{"name":"jobs FLUSHALL"}' | jq -c '[.state, .rows[0].value]')" '["succeeded",0]'

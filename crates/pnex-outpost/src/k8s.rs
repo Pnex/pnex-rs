@@ -17,7 +17,7 @@ use crate::policy::{Action, Cluster, Request, Resource};
 use crate::sql::Rows;
 
 const SA_DIR: &str = "/var/run/secrets/kubernetes.io/serviceaccount";
-const OUTPUT_MAX: usize = 64 * 1024;
+pub(crate) const OUTPUT_MAX: usize = 64 * 1024;
 const LOG_MAX: usize = 512 * 1024;
 /// Objects asked at a time, and the bytes of one page and of all the rows kept: the pod has
 /// 64 MiB, and JSON takes many times its size once parsed.

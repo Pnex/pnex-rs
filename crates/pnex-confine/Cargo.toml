@@ -1,0 +1,18 @@
+[package]
+name = "pnex-confine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Confines a child process with what an unprivileged process may give up by itself: files, network, memory (it-operations.md D1344)"
+
+[dependencies]
+tokio = { version = "1.45", default-features = false, features = ["process"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+# Filesystem and TCP rules without any privilege, where user namespaces (bwrap) are
+# refused. MIT OR Apache-2.0.
+landlock = "0.4"
+
+[dev-dependencies]
+tokio = { version = "1.45", features = ["rt-multi-thread", "macros", "process", "net"] }

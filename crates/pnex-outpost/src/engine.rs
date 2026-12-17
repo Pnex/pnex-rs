@@ -15,7 +15,7 @@ use serde_json::{json, Map, Value};
 use crate::audit::Audit;
 use crate::policy::{Action, Approval, Policy, Request, Target};
 use crate::sql::{self, Rows};
-use crate::{files, http, identity, k8s, net, redis, s3};
+use crate::{files, http, identity, k8s, net, redis, s3, tool};
 
 /// An action that lives longer is refused, so the numbers to remember stay few.
 fn life_max() -> Duration {
@@ -144,10 +144,11 @@ impl<W: Write> Engine<W> {
         {
             return Err("param_invalid");
         }
-        // A comma, a slash or a question mark would widen what the value names.
+        // A comma, a slash or a question mark would widen what the value names, and a dash
+        // would make an option of it.
         if matches!(
             self.policy.targets[&action.target],
-            Target::Kubernetes(_) | Target::Http(_) | Target::Files(_)
+            Target::Kubernetes(_) | Target::Http(_) | Target::Files(_) | Target::Tool(_)
         ) && !a.params.values().all(|v| match v {
             Value::String(s) => k8s::is_label(s),
             other => k8s::is_label(&other.to_string()),
@@ -238,6 +239,7 @@ impl<W: Write> Engine<W> {
             (Target::Http(t), Call::Words(r)) => http::read(t, action, r).await,
             (Target::Net(t), Call::Words(_)) => net::check(t, action).await,
             (Target::Files(t), Call::Words(r)) => files::read(t, action, r).await,
+            (Target::Tool(t), Call::Words(r)) => tool::run(t, action, r).await,
             // The policy already refused such a pair.
             _ => Err("not_in_policy"),
         };
@@ -346,6 +348,23 @@ mod tests {
         ] {
             let mut a = action(now);
             a.name = "backups-of-day".into();
+            a.params = Map::from_iter([("day".to_string(), json!(value))]);
+            assert_eq!(e.check(&a, now).is_ok(), allowed, "{value:?}");
+        }
+    }
+
+    #[test]
+    fn a_value_never_becomes_an_option_of_a_tool() {
+        let now = Utc::now();
+        let mut e = engine(&EXAMPLE.replace("name: day, type: date", "name: day, type: text"));
+        for (value, allowed) in [
+            ("2026-12-16", true),
+            ("--config", false),
+            ("../other", false),
+            ("", false),
+        ] {
+            let mut a = action(now);
+            a.name = "encrypted-backups".into();
             a.params = Map::from_iter([("day".to_string(), json!(value))]);
             assert_eq!(e.check(&a, now).is_ok(), allowed, "{value:?}");
         }
