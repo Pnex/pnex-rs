@@ -37,6 +37,8 @@ struct MockState {
     org_creates: u32,
     user_creates: u32,
     resets: u32,
+    /// Next answers of the Prometheus write route (empty = accept).
+    write_failures: Vec<u16>,
     /// Basics received on the Prometheus query route (order of attempts).
     query_basics: Vec<String>,
 }
@@ -204,6 +206,9 @@ async fn spawn_mock_o2() -> (String, Arc<Mutex<MockState>>) {
                         let req = pnex_core::WriteRequest::decode(raw.as_slice())
                             .unwrap_or_else(|_| pnex_core::WriteRequest { timeseries: vec![] });
                         let mut guard = s.lock().unwrap();
+                        if let Some(code) = guard.write_failures.pop() {
+                            return axum::http::StatusCode::from_u16(code).unwrap();
+                        }
                         for ts in req.timeseries {
                             let metric = ts
                                 .labels
@@ -739,6 +744,79 @@ async fn batcher_flush_to_openobserve() {
     })
     .await;
     telemetry::reset_sink();
+}
+
+/// An outage keeps the points until OpenObserve takes them, however many
+/// attempts it needs; a refused batch leaves the queue and does not block the
+/// next one.
+#[tokio::test]
+#[serial]
+async fn batcher_keeps_points_during_an_outage() {
+    telemetry::reset_sink();
+    with_app(|server, auth, ctx, o2_base, mock| async move {
+        let org = personal_org(&server, &auth).await;
+        openobserve::sink::spawn_batcher_with(
+            ctx.db.clone(),
+            o2_client(&o2_base),
+            IngestSettings {
+                batch_flush_secs: 1,
+                ..Default::default()
+            },
+        );
+        mock.lock().unwrap().write_failures = vec![503, 503, 503];
+        telemetry::sink().send(point(org, "read_temperature", "21.5"));
+        assert!(wait_ingested(&mock, 1).await, "kept after three failures");
+
+        mock.lock().unwrap().write_failures = vec![400];
+        telemetry::sink().send(point(org, "read_temperature", "1"));
+        for _ in 0..100 {
+            if mock.lock().unwrap().write_failures.is_empty() {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        }
+        telemetry::sink().send(point(org, "read_temperature", "22.5"));
+        assert!(wait_ingested(&mock, 2).await, "the next batch passes");
+        assert_eq!(mock.lock().unwrap().ingested[1].4, 22.5);
+    })
+    .await;
+    telemetry::reset_sink();
+}
+
+/// A queue is bounded per org: a full one refuses an edge agent batch before
+/// its acknowledgement, and leaves the other orgs alone.
+#[tokio::test]
+#[serial]
+async fn batcher_queue_is_bounded_per_org() {
+    telemetry::reset_sink();
+    with_app(|server, auth, ctx, o2_base, mock| async move {
+        let org = personal_org(&server, &auth).await;
+        mock.lock().unwrap().write_failures = vec![503; 1000];
+        openobserve::sink::spawn_batcher_with(
+            ctx.db.clone(),
+            o2_client(&o2_base),
+            IngestSettings::default(),
+        );
+        let sink = telemetry::sink();
+        assert!(sink.has_room(org, 500));
+        for _ in 0..100_000 {
+            sink.send(point(org, "read_temperature", "1"));
+        }
+        assert!(!sink.has_room(org, 1));
+        assert!(sink.has_room(org + 1, 500), "another org keeps its room");
+    })
+    .await;
+    telemetry::reset_sink();
+}
+
+async fn wait_ingested(mock: &Arc<Mutex<MockState>>, n: usize) -> bool {
+    for _ in 0..200 {
+        if mock.lock().unwrap().ingested.len() >= n {
+            return true;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
+    false
 }
 
 /// Prometheus query on the real O2 v0.92.1 (seen e2e): the email:passcode

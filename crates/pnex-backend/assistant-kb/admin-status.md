@@ -20,6 +20,7 @@ Platform status is the platform administrator's page: the health of every infras
 - **Master key rotation**: once the operator has installed a new master key on every server, **Re-encrypt the secrets** (then **Re-encrypt now**) rewrites the secrets still encrypted under an older key; the result tells how many were re-encrypted, unreadable, or left.
 
 ## Good to know
+- **OpenObserve card, Lost points**: measurement points that never reached the history. During an OpenObserve outage the server keeps the points and sends them later; it loses points only when an organization's queue is full (100,000 points), when OpenObserve refuses a batch as invalid, or when a server stops during the outage. The card shows Degraded until 24 hours after the last loss. Check the disk and the health of OpenObserve; the server logs name the organization.
 - The subscription sets device quotas, the build interval, the telemetry quota and the retention **in SaaS mode only**; a self-hosted installation keeps the choice but applies no quota. If the list shows a subscription that no longer exists, reload the page.
 - Retention must be between 1 and 3650 days. In SaaS mode retention follows the subscription and cannot be changed here.
 - Organization members see their effective retention, read-only, on the System page.

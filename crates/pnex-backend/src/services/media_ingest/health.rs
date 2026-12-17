@@ -180,11 +180,10 @@ pub async fn ingest_points(ctx: &AppContext, org_id: i64, points: &[LabelledPoin
     };
     let client = Client::new(&settings);
     let res = match ensure_org_credentials(&ctx.db, &client, org_id).await {
-        Ok(creds) => {
-            client
-                .ingest_prometheus(&creds.o2_org, &pb, &creds.email_passcode)
-                .await
-        }
+        Ok(creds) => client
+            .ingest_prometheus(&creds.o2_org, &pb, &creds.email_passcode)
+            .await
+            .map_err(|e| e.message),
         Err(e) => Err(e),
     };
     if let Err(e) = res {

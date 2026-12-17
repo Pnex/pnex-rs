@@ -154,6 +154,10 @@ impl TelemetrySink for GpsTapSink {
         }
         self.inner.send(point);
     }
+
+    fn has_room(&self, org_id: i64, n: usize) -> bool {
+        self.inner.has_room(org_id, n)
+    }
 }
 
 /// Single writer of a [`GpsTapSink`]: drains the coalesced positions on

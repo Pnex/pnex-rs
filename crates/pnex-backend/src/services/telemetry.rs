@@ -34,6 +34,12 @@ pub struct TelemetryPoint {
 /// Receiver of ingested points — must never block the WS loop.
 pub trait TelemetrySink: Send + Sync {
     fn send(&self, point: TelemetryPoint);
+
+    /// Room for `n` more recorded points of the org. A producer that can keep
+    /// its points (edge agent) asks before it acknowledges them (D1340).
+    fn has_room(&self, _org_id: i64, _n: usize) -> bool {
+        true
+    }
 }
 
 /// Default sink: drops the points (before OpenObserve is wired).

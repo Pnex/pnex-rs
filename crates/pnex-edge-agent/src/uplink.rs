@@ -142,8 +142,14 @@ pub async fn run(shared: Arc<Shared>, cfg: Config, secrets: Secrets, ca_pem: Opt
         let end = match connected {
             Ok(Ok((ws, _))) => {
                 tracing::info!("connected to {}", cfg.server);
-                backoff = BACKOFF_MIN;
-                session(&shared, ws, &key, &secrets.device_id).await
+                let since = Instant::now();
+                let end = session(&shared, ws, &key, &secrets.device_id).await;
+                // A server that takes the link but refuses the batches
+                // (overload) must see the retries slow down.
+                if since.elapsed() >= BACKOFF_MAX {
+                    backoff = BACKOFF_MIN;
+                }
+                end
             }
             Ok(Err(e)) => End::Retry(format!("connect failed: {e}")),
             Err(_) => End::Retry("connect timeout".into()),

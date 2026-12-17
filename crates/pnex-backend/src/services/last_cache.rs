@@ -3,15 +3,17 @@
 //! Mirrors every numeric telemetry point into Valkey at WS reception so the
 //! flow-runtime `pnex-device-read` node can serve freshness windows far below
 //! the OpenObserve ingestion batcher latency (~10 s default). School of the
-//! O2 batcher / `GpsTapSink`: **never block** the WS loop — the cache write
-//! runs off-thread, errors are logged and swallowed. Valkey is an
+//! O2 queue / `GpsTapSink`: **never block** the WS loop — one writer task
+//! stores the newest value of each series, and retries while Valkey is down. Valkey is an
 //! accelerator: OpenObserve remains the storage of record, losing the cache
 //! never loses data.
 
-use std::sync::Arc;
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
 
 use loco_rs::config::Config;
 use redis::aio::ConnectionManager;
+use tokio::sync::mpsc;
 
 use crate::services::telemetry::{TelemetryPoint, TelemetrySink};
 
@@ -88,18 +90,34 @@ pub fn cached_sample_of(point: &TelemetryPoint) -> Option<(String, pnex_core::Ca
     ))
 }
 
+/// Last values waiting for the writer: key → (sample, TTL). At most one
+/// entry per series, whatever the rate of the points.
+type PendingSamples = Arc<Mutex<HashMap<String, (pnex_core::CachedSample, i64)>>>;
+
+/// Cache writes sent to Valkey in one round trip.
+const CACHE_PIPELINE: usize = 500;
+
 /// Tap sink mirroring numeric points into Valkey. Wrap position: between the
-/// GPS tap (outermost) and the O2 channel sink (innermost). The forward to
-/// the inner sink happens first and unconditionally (O2 latency unaffected),
-/// then the cache write runs off-thread (fire-and-forget).
+/// GPS tap (outermost) and the O2 queue (innermost). The forward to the inner
+/// sink happens first and unconditionally, then one writer task stores the
+/// newest value of each series (D1340: live keeps the last value).
 pub struct ValkeyTapSink {
-    conn: ConnectionManager,
     inner: Arc<dyn TelemetrySink>,
+    pending: PendingSamples,
+    /// Writer wake-up (capacity 1: a pending wake-up covers every write).
+    wake: mpsc::Sender<()>,
 }
 
 impl ValkeyTapSink {
     pub fn new(conn: ConnectionManager, inner: Arc<dyn TelemetrySink>) -> Arc<Self> {
-        Arc::new(Self { conn, inner })
+        let pending = PendingSamples::default();
+        let (wake, rx) = mpsc::channel(1);
+        tokio::spawn(cache_writer(conn, pending.clone(), rx));
+        Arc::new(Self {
+            inner,
+            pending,
+            wake,
+        })
     }
 }
 
@@ -113,20 +131,75 @@ impl TelemetrySink for ValkeyTapSink {
         let Some((key, sample)) = sample else {
             return;
         };
-        let conn = self.conn.clone();
-        tokio::spawn(async move {
-            let payload = match serde_json::to_string(&sample) {
-                Ok(p) => p,
-                Err(e) => {
-                    tracing::warn!(error = %e, "valkey last-cache payload encode failed");
-                    return;
-                }
+        keep_newest(
+            &mut self.pending.lock().expect("cache writes"),
+            key,
+            sample,
+            ttl,
+        );
+        let _ = self.wake.try_send(());
+    }
+
+    fn has_room(&self, org_id: i64, n: usize) -> bool {
+        self.inner.has_room(org_id, n)
+    }
+}
+
+fn keep_newest(
+    pending: &mut HashMap<String, (pnex_core::CachedSample, i64)>,
+    key: String,
+    sample: pnex_core::CachedSample,
+    ttl: i64,
+) {
+    if pending
+        .get(&key)
+        .is_none_or(|(old, _)| old.ts_ms <= sample.ts_ms)
+    {
+        pending.insert(key, (sample, ttl));
+    }
+}
+
+/// Single writer of a [`ValkeyTapSink`]; ends when the sink is dropped.
+async fn cache_writer(
+    mut conn: ConnectionManager,
+    pending: PendingSamples,
+    mut wake: mpsc::Receiver<()>,
+) {
+    while wake.recv().await.is_some() {
+        loop {
+            let batch: Vec<_> = {
+                let mut pending = pending.lock().expect("cache writes");
+                let keys: Vec<String> = pending.keys().take(CACHE_PIPELINE).cloned().collect();
+                keys.into_iter()
+                    .filter_map(|k| pending.remove_entry(&k))
+                    .collect()
             };
-            // Drop, not block: cache is best-effort.
-            if let Err(e) = set_if_newer(conn, &key, &payload, sample.ts_ms, ttl).await {
-                tracing::warn!(error = %e, "valkey last-cache write failed");
+            if batch.is_empty() {
+                break;
             }
-        });
+            let mut pipe = redis::pipe();
+            for (key, (sample, ttl)) in &batch {
+                let payload = serde_json::to_string(sample).expect("plain numbers");
+                pipe.cmd("EVAL")
+                    .arg(SET_IF_NEWER_LUA)
+                    .arg(1)
+                    .arg(key)
+                    .arg(payload)
+                    .arg(sample.ts_ms)
+                    .arg(ttl)
+                    .ignore();
+            }
+            if let Err(e) = pipe.query_async::<()>(&mut conn).await {
+                tracing::warn!(error = %e, "valkey last-cache write failed, values kept");
+                {
+                    let mut pending = pending.lock().expect("cache writes");
+                    for (key, (sample, ttl)) in batch {
+                        keep_newest(&mut pending, key, sample, ttl);
+                    }
+                }
+                tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+            }
+        }
     }
 }
 
@@ -183,10 +256,6 @@ pub async fn set_if_newer(
 // blocks the WS loop, drops under pressure), cleared when the session that
 // owns the lease closes. Without Valkey the per-pod map of `ws_device`
 // remains the only source (single-node).
-
-use std::collections::HashMap;
-
-use tokio::sync::mpsc;
 
 /// TTL of a device GPIO hash, refreshed on every write: covers the slowest
 /// sane subscribe period; a crashed pod's leftovers expire on their own.
@@ -336,6 +405,17 @@ mod tests {
         assert_eq!(key, "pnex:last:v1:7:cap-1:soil_moisture");
         assert_eq!(sample.v, 42.5);
         assert!(sample.ts_ms > 0);
+    }
+
+    #[test]
+    fn waiting_writes_keep_the_newest_value_of_a_series() {
+        let mut pending = HashMap::new();
+        for (v, ts_ms) in [(1.0, 10), (3.0, 30), (2.0, 20)] {
+            let sample = pnex_core::CachedSample { v, ts_ms };
+            keep_newest(&mut pending, "k".into(), sample, 60);
+        }
+        assert_eq!(pending.len(), 1);
+        assert_eq!(pending["k"].0.v, 3.0);
     }
 
     #[test]

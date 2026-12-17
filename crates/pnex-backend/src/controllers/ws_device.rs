@@ -390,10 +390,21 @@ async fn session_loop(
                                 device_id: &snap.device_id,
                                 pred_dev: &snap.pred_dev,
                             };
-                            if let Some(up_to_seq) =
-                                crate::services::edge_agent::ingest_batch(&ctx, sess, &who, &epoch, points).await
-                            {
-                                send_server_msg(&mut socket, &mut codec, &ServerMsg::BatchAck { epoch, up_to_seq }).await;
+                            match crate::services::edge_agent::ingest_batch(&ctx, sess, &who, &epoch, points).await {
+                                Ok(Some(up_to_seq)) => {
+                                    send_server_msg(&mut socket, &mut codec, &ServerMsg::BatchAck { epoch, up_to_seq }).await;
+                                }
+                                Ok(None) => {}
+                                Err(why) => {
+                                    // Later batches must not move the high-water
+                                    // mark past this one: end the session, the
+                                    // agent resends from its disk queue.
+                                    tracing::warn!(device = %snap.device_id, %why, "agent batch refused");
+                                    let _ = socket.send(Message::Close(Some(CloseFrame {
+                                        code: 1013, reason: "Try again later".into(),
+                                    }))).await;
+                                    break;
+                                }
                             }
                         }
                         Ok(DeviceMsg::Announce { chip, board, fw, caps, pins }) => {

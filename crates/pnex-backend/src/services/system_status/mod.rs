@@ -283,6 +283,24 @@ async fn probe_openobserve(ctx: &AppContext) -> ComponentStatus {
         MetricUnit::Count,
         Some(streams as f64),
     ));
+    let lost = match crate::services::shared_valkey::conn(&ctx.config).await {
+        Some(conn) => {
+            let read = crate::services::openobserve::sink::lost_points(conn);
+            tokio::time::timeout(PROBE_TIMEOUT, read)
+                .await
+                .ok()
+                .flatten()
+        }
+        None => None,
+    };
+    if lost.is_some_and(|n| n > 0) {
+        out.status = DEGRADED;
+    }
+    out.metrics.push(metric(
+        "o2_lost_points",
+        MetricUnit::Count,
+        lost.map(|n| n as f64),
+    ));
     per_org.sort_by(|a, b| b.1.total_cmp(&a.1));
     for (name, bytes) in per_org.into_iter().take(5) {
         out.metrics.push(StatusMetric {

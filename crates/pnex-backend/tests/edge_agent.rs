@@ -315,6 +315,62 @@ async fn agent_free_form_batch_is_discovered_routed_and_deduplicated() {
     .await;
 }
 
+/// Sink without room until told otherwise.
+#[derive(Default)]
+struct FullSink {
+    open: std::sync::atomic::AtomicBool,
+    got: RecSink,
+}
+
+impl TelemetrySink for FullSink {
+    fn send(&self, point: TelemetryPoint) {
+        self.got.send(point);
+    }
+
+    fn has_room(&self, _org_id: i64, _n: usize) -> bool {
+        self.open.load(std::sync::atomic::Ordering::Relaxed)
+    }
+}
+
+/// D1340: a full telemetry queue never acknowledges a recorded batch. The
+/// session closes, and the same batch passes once there is room.
+#[tokio::test]
+#[serial]
+async fn agent_batch_is_not_acknowledged_without_room() {
+    with_app(|server, alice, _ctx| async move {
+        let sink = Arc::new(FullSink::default());
+        telemetry::set_sink(sink.clone());
+        let a = create_device(&server, &alice, "agent-full", "edge_agent").await;
+        let mut recorded = point(2, "energy", serde_json::json!(12));
+        recorded.record = true;
+        let ep = epoch();
+
+        let mut ws = connect(&server, &a).await;
+        let _ = announce(&mut ws).await;
+        // Live-only points need no room in the history queue.
+        let live = vec![point(1, "temp", serde_json::json!(21))];
+        assert_eq!(batch_ack(&mut ws, &ep, live).await, 1);
+        send(
+            &mut ws,
+            &DeviceMsg::Batch {
+                epoch: ep.clone(),
+                points: vec![recorded.clone()],
+            },
+        )
+        .await;
+        wait_offline(&server, &alice, &a).await;
+        assert_eq!(sink.got.0.lock().expect("sink").len(), 1);
+
+        sink.open.store(true, std::sync::atomic::Ordering::Relaxed);
+        let mut ws = connect(&server, &a).await;
+        let _ = announce(&mut ws).await;
+        assert_eq!(batch_ack(&mut ws, &ep, vec![recorded]).await, 2);
+        assert_eq!(sink.got.0.lock().expect("sink").len(), 2);
+        telemetry::reset_sink();
+    })
+    .await;
+}
+
 #[tokio::test]
 #[serial]
 async fn agent_distinct_keys_quota_drops_new_keys_only() {

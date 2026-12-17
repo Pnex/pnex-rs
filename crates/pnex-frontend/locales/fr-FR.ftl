@@ -2598,6 +2598,7 @@ system-metric-issuer = Émetteur OIDC
 system-metric-o2-storage = Stockage des index
 system-metric-o2-compressed = Stockage compressé
 system-metric-o2-docs = Points stockés
+system-metric-o2-lost-points = Points perdus (24 h après la dernière perte)
 system-metric-o2-streams = Flux
 system-metric-o2-org = Organisation
 system-metric-valkey-memory = Mémoire utilisée

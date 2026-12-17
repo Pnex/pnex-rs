@@ -181,6 +181,15 @@ Toute perte doit être comptée et visible.
 **Limite de l'essai en conteneur** : la garde du runtime arrête les flows les plus gros à 85 % de la mémoire. Quand tous partent en même temps, le noyau en arrête encore une partie avant elle (13 sur 59, puis 25 sur 58). Docker tue un seul process. Kubernetes peut tuer le conteneur entier, sauf avec l'option `singleProcessOOMKill` du kubelet. L'essai sur Kubernetes reste à faire.
 
 **Mémoire d'un pod** : chaque flow demande environ 4,3 Mo, au lieu de 1,3 Mo. La limite de 1 Gio d'un worker dédié dans le chart est à relever avant de porter plus de 150 flows.
+## Pertes de télémétrie, corrigées le même jour (D1340)
+
+Le constat « Télémétrie » ci-dessus ne vaut plus. Deux causes de plus sont apparues à la lecture :
+
+- après deux envois refusés, le lot entier était perdu ;
+- les orgs étaient envoyées l'une après l'autre, donc une org lente remplissait la file commune.
+
+La forme corrigée est dans `runtime.md` D1340 et `edge.md` §3.5. Les tests coupent OpenObserve trois fois de suite, remplissent une file de 100 000 points et refusent un lot d'agent. Aucun essai n'a encore eu lieu à 100 000 appareils.
+
 ## Sources
 
 - https://iggy.apache.org/docs/introduction/concepts/

@@ -10,6 +10,30 @@ use serde::Deserialize;
 
 use super::OpenobserveSettings;
 
+/// Failed ingestion.
+#[derive(Debug)]
+pub struct IngestError {
+    pub message: String,
+    /// OpenObserve rejected the content: the same request never passes.
+    pub refused: bool,
+}
+
+impl IngestError {
+    pub fn unreachable(message: String) -> Self {
+        Self {
+            message,
+            refused: false,
+        }
+    }
+
+    fn status(status: reqwest::StatusCode, message: String) -> Self {
+        Self {
+            message,
+            refused: matches!(status.as_u16(), 400 | 413 | 422),
+        }
+    }
+}
+
 #[derive(Debug, Deserialize)]
 struct OrgsResponse {
     data: Vec<OrgRow>,
@@ -351,10 +375,10 @@ impl Client {
         org_identifier: &str,
         write_request_pb: &[u8],
         email_passcode: &str,
-    ) -> Result<(), String> {
+    ) -> Result<(), IngestError> {
         let compressed = snap::raw::Encoder::new()
             .compress_vec(write_request_pb)
-            .map_err(|e| format!("snappy : {e}"))?;
+            .map_err(|e| IngestError::unreachable(format!("snappy : {e}")))?;
         let resp = self
             .http
             .post(format!(
@@ -370,11 +394,14 @@ impl Client {
             .body(compressed)
             .send()
             .await
-            .map_err(|e| format!("ingest unreachable: {e}"))?;
+            .map_err(|e| IngestError::unreachable(format!("ingest unreachable: {e}")))?;
         let status = resp.status();
         if !status.is_success() {
             let text = resp.text().await.unwrap_or_default();
-            return Err(format!("ingest prometheus {status} : {text}"));
+            return Err(IngestError::status(
+                status,
+                format!("ingest prometheus {status} : {text}"),
+            ));
         }
         Ok(())
     }
@@ -390,6 +417,20 @@ impl Client {
         docs: &[serde_json::Value],
         email_passcode: &str,
     ) -> Result<(), String> {
+        self.try_ingest_json(org_identifier, stream, docs, email_passcode)
+            .await
+            .map_err(|e| e.message)
+    }
+
+    /// [`Self::ingest_json`] for a caller that retries: the error tells an
+    /// outage from a refused content.
+    pub async fn try_ingest_json(
+        &self,
+        org_identifier: &str,
+        stream: &str,
+        docs: &[serde_json::Value],
+        email_passcode: &str,
+    ) -> Result<(), IngestError> {
         let resp = self
             .http
             .post(format!("{}/api/{org_identifier}/{stream}/_json", self.base))
@@ -400,11 +441,14 @@ impl Client {
             .json(docs)
             .send()
             .await
-            .map_err(|e| format!("json ingest unreachable: {e}"))?;
+            .map_err(|e| IngestError::unreachable(format!("json ingest unreachable: {e}")))?;
         let status = resp.status();
         let text = resp.text().await.unwrap_or_default();
         if !status.is_success() {
-            return Err(format!("json ingest {status}: {text}"));
+            return Err(IngestError::status(
+                status,
+                format!("json ingest {status}: {text}"),
+            ));
         }
         // O2 answers 200 with per-record failures in the body.
         if let Ok(v) = serde_json::from_str::<serde_json::Value>(&text) {
@@ -413,7 +457,10 @@ impl Client {
                 .map(|a| a.iter().filter_map(|s| s["failed"].as_u64()).sum::<u64>())
                 .unwrap_or(0);
             if failed > 0 {
-                return Err(format!("json ingest: {failed} record(s) rejected: {text}"));
+                return Err(IngestError {
+                    message: format!("json ingest: {failed} record(s) rejected: {text}"),
+                    refused: true,
+                });
             }
         }
         Ok(())

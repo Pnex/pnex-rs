@@ -26,6 +26,7 @@ use sea_orm::sea_query::OnConflict;
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, Set};
 
 use crate::models::_entities::{agent_keys, device_registries};
+use crate::services::openobserve::client::IngestError;
 use crate::services::telemetry::{self, TelemetryPoint};
 use pnex_core::BatchPoint;
 
@@ -168,15 +169,19 @@ pub struct AgentIdentity<'a> {
 
 /// Ingests one `Batch` — returns the `up_to_seq` to acknowledge (`None` for
 /// an empty batch). Points at or below the epoch high-water mark are
-/// duplicates: skipped, still acknowledged.
+/// duplicates: skipped, still acknowledged. `Err` = the server cannot take
+/// the batch now: nothing is acknowledged, the agent keeps it on disk and the
+/// caller closes the session (D1340).
 pub async fn ingest_batch(
     ctx: &AppContext,
     sess: &mut AgentSession,
     who: &AgentIdentity<'_>,
     epoch: &str,
     points: Vec<BatchPoint>,
-) -> Option<u64> {
-    let max_seq = points.iter().map(|p| p.seq).max()?;
+) -> std::result::Result<Option<u64>, String> {
+    let Some(max_seq) = points.iter().map(|p| p.seq).max() else {
+        return Ok(None);
+    };
     sess.refresh(&ctx.db).await;
     let valkey = conn(ctx).await;
 
@@ -205,6 +210,7 @@ pub async fn ingest_batch(
     let mut touched: Vec<(String, Option<String>, &'static str)> = Vec::new();
     let mut json_samples: Vec<(String, pnex_core::CachedJsonSample, bool)> = Vec::new();
     let mut event_docs: Vec<serde_json::Value> = Vec::new();
+    let mut numeric_points: Vec<TelemetryPoint> = Vec::new();
 
     let mut sorted = points;
     sorted.sort_by_key(|p| p.seq);
@@ -275,7 +281,7 @@ pub async fn ingest_batch(
         let timestamp = chrono::DateTime::from_timestamp_millis(ts_ms).unwrap_or(now);
 
         if let Some(numeric) = numeric_of(&p.value) {
-            telemetry::sink().send(TelemetryPoint {
+            numeric_points.push(TelemetryPoint {
                 org_id: who.org_id,
                 device_registry_id: who.device_registry_id,
                 device_id: who.device_id.to_string(),
@@ -297,6 +303,30 @@ pub async fn ingest_batch(
                 record,
             ));
         }
+    }
+
+    let sink = telemetry::sink();
+    let recorded = numeric_points.iter().filter(|p| p.record).count();
+    if recorded > 0 && !sink.has_room(who.org_id, recorded) {
+        return Err("telemetry queue full".into());
+    }
+    if !event_docs.is_empty() {
+        if let Err(e) = write_events(ctx, who.org_id, &event_docs).await {
+            if !e.refused {
+                return Err(e.message);
+            }
+            let lost = event_docs.len() as u64;
+            crate::services::openobserve::sink::report_lost(
+                valkey.clone(),
+                who.org_id,
+                lost,
+                &e.message,
+            )
+            .await;
+        }
+    }
+    for point in numeric_points {
+        sink.send(point);
     }
 
     if !new_keys.is_empty() {
@@ -337,16 +367,6 @@ pub async fn ingest_batch(
             });
         }
     }
-    if !event_docs.is_empty() {
-        let ctx = ctx.clone();
-        let org_id = who.org_id;
-        tokio::spawn(async move {
-            if let Err(e) = write_events(&ctx, org_id, &event_docs).await {
-                tracing::warn!(error = %e, "agent events write failed");
-            }
-        });
-    }
-
     let new_hwm = hwm.max(max_seq);
     sess.hwm.insert(epoch.to_string(), new_hwm);
     if new_hwm > hwm {
@@ -360,7 +380,7 @@ pub async fn ingest_batch(
             .await;
         }
     }
-    Some(max_seq)
+    Ok(Some(max_seq))
 }
 
 /// O2 log document of a recorded non-numeric value (stream
@@ -395,15 +415,17 @@ async fn write_events(
     ctx: &AppContext,
     org_id: i64,
     docs: &[serde_json::Value],
-) -> std::result::Result<(), String> {
+) -> std::result::Result<(), IngestError> {
     use crate::services::openobserve::{ensure_org_credentials, Client, OpenobserveSettings};
     let Some(settings) = OpenobserveSettings::from_config(&ctx.config) else {
         return Ok(());
     };
     let client = Client::new(&settings);
-    let creds = ensure_org_credentials(&ctx.db, &client, org_id).await?;
+    let creds = ensure_org_credentials(&ctx.db, &client, org_id)
+        .await
+        .map_err(IngestError::unreachable)?;
     client
-        .ingest_json(
+        .try_ingest_json(
             &creds.o2_org,
             AGENT_EVENT_STREAM,
             docs,

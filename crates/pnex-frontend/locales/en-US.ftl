@@ -2599,6 +2599,7 @@ system-metric-issuer = OIDC issuer
 system-metric-o2-storage = Index storage
 system-metric-o2-compressed = Compressed storage
 system-metric-o2-docs = Stored points
+system-metric-o2-lost-points = Lost points (until 24 h after the last loss)
 system-metric-o2-streams = Streams
 system-metric-o2-org = Organization
 system-metric-valkey-memory = Used memory

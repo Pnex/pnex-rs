@@ -256,7 +256,9 @@ Protocole (D97) : `DeviceMsg::Batch{epoch, points[{seq, key, value, ts_ms, unit?
 - `epoch` identifie le fichier de file. `seq` croît et n'est jamais réutilisé.
 - Le serveur déduplique par high-water mark `(device, epoch)` dans Valkey (`pnex:agent:hwm:v1:…`). Livraison au moins une fois + dédup = effet exactement une fois.
 - `ts_source = device` : le serveur garde l'heure de capture, bornée à +5 min dans le futur. L'écriture Valkey est « set if newer » : un point rejoué ne remplace jamais une valeur plus fraîche.
-- L'ack part après l'enqueue dans le sink, avant le flush O2. C'est une limite assumée.
+- L'ack part quand la file de l'org a pris le lot, et quand OpenObserve a pris ses textes enregistrés (D1340). Le serveur garde ensuite les points en mémoire jusqu'à l'accord d'OpenObserve.
+- Si la file est pleine ou si OpenObserve ne répond pas pour un texte, le serveur n'acquitte pas. Il ferme la session (`1013`), et l'agent renvoie le lot depuis son disque.
+- Limite : un pod tué perd les points encore en mémoire. Le journal Iggy la lève (D1128).
 
 Enrôlement (D98) :
 

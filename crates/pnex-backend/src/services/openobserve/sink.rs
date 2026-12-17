@@ -1,57 +1,148 @@
-//! Telemetry batcher → OpenObserve (500 points / 10 s):
-//! the WS pushes its points into a channel (never blocked), a task groups
-//! them per org and flushes as **Prometheus remote-write**
-//! (`/api/{org}/prometheus/api/v1/write`, see promwrite.rs — points
-//! land in the org's metrics, not in the logs) — at most
-//! `batch_max` points or `batch_flush_secs` of delay. Credentials resolved
-//! per org (memory cache → database → idempotent provisioning). Flush failure:
-//! one retry, then a logged drop (collection is never blocked by O2).
+//! Telemetry queue → OpenObserve (D1340).
+//!
+//! Producers push points without ever waiting. Each org has its own queue
+//! and its own worker, so an org whose writes fail never delays another. A
+//! worker flushes as **Prometheus remote-write**
+//! (`/api/{org}/prometheus/api/v1/write`, see promwrite.rs — points land in
+//! the org's metrics, not in the logs), at `batch_max` points or after
+//! `batch_flush_secs`.
+//!
+//! A point leaves its queue only once OpenObserve took it: an outage is
+//! retried for as long as it lasts. A point is lost in three cases only (full
+//! queue, batch refused as invalid, shutdown during an outage), and each lost
+//! point is counted ([`report_lost`]).
+//!
+//! shortcut: the queue is in memory, so a killed pod loses it. The Iggy
+//! journal replaces it (D1128).
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::collections::{HashMap, VecDeque};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use loco_rs::app::AppContext;
-use sea_orm::DatabaseConnection;
-use tokio::sync::mpsc;
+use redis::aio::ConnectionManager;
+use sea_orm::{DatabaseConnection, EntityTrait};
+use tokio::sync::{Notify, Semaphore};
 
+use crate::models::_entities::organizations;
 use crate::services::openobserve::client::Client;
 use crate::services::openobserve::promwrite;
 use crate::services::openobserve::{ensure_org_credentials, OpenobserveSettings, OrgCredentials};
 use crate::services::settings::IngestSettings;
 use crate::services::telemetry::{self, TelemetryPoint, TelemetrySink};
 
-/// Channel → sink bridge (try_send: full channel = point dropped, the WS
-/// loop goes on).
-struct ChannelSink(mpsc::Sender<TelemetryPoint>);
+/// Points one org can hold in memory during an outage (about 30 MB).
+const ORG_MAX: usize = 100_000;
+/// Points a pod can hold, all orgs together (about 150 MB).
+const POD_MAX: usize = 500_000;
+/// Points of one write request.
+const WRITE_MAX: usize = 5_000;
+/// Write requests in flight, all orgs together.
+const WRITES: usize = 16;
+/// Upper bound of the delay between two attempts of one org.
+const RETRY_MAX: Duration = Duration::from_secs(30);
 
-impl TelemetrySink for ChannelSink {
+/// Valkey counter of lost points, shared by the pods. It expires a day after
+/// the last loss.
+const LOST_KEY: &str = "pnex:telemetry:lost:v1";
+const LOST_TTL_SECS: i64 = 24 * 3600;
+
+/// Counts and logs points that will never reach OpenObserve.
+pub async fn report_lost(valkey: Option<ConnectionManager>, org_id: i64, n: u64, why: &str) {
+    if n == 0 {
+        return;
+    }
+    tracing::error!(org = org_id, n, why, "telemetry points lost");
+    let Some(mut conn) = valkey else { return };
+    let counted: redis::RedisResult<()> = redis::pipe()
+        .incr(LOST_KEY, n)
+        .ignore()
+        .expire(LOST_KEY, LOST_TTL_SECS)
+        .ignore()
+        .query_async(&mut conn)
+        .await;
+    if let Err(e) = counted {
+        tracing::warn!(error = %e, "lost points counter not written");
+    }
+}
+
+/// Points lost since the counter last expired (`None` = Valkey unreachable).
+pub async fn lost_points(mut conn: ConnectionManager) -> Option<u64> {
+    redis::AsyncCommands::get::<_, Option<u64>>(&mut conn, LOST_KEY)
+        .await
+        .ok()
+        .map(Option::unwrap_or_default)
+}
+
+#[derive(Default)]
+struct Queues {
+    total: usize,
+    by_org: HashMap<i64, (VecDeque<TelemetryPoint>, Arc<Notify>)>,
+    /// Points dropped on a full queue, per org, not reported yet.
+    dropped: HashMap<i64, u64>,
+}
+
+struct Batcher {
+    db: DatabaseConnection,
+    client: Client,
+    ingest: IngestSettings,
+    valkey: Option<ConnectionManager>,
+    queues: Mutex<Queues>,
+    creds: Mutex<HashMap<i64, OrgCredentials>>,
+    writes: Semaphore,
+}
+
+struct BatcherSink(Arc<Batcher>);
+
+impl TelemetrySink for BatcherSink {
     fn send(&self, point: TelemetryPoint) {
         // Live-only points (edge agent keys without `record_o2`, D95) never
         // reach OpenObserve — the Valkey tap above already cached them.
         if !point.record {
             return;
         }
-        let _ = self.0.try_send(point);
+        let org_id = point.org_id;
+        let mut queues = self.0.queues.lock().expect("telemetry queues");
+        let queued = queues.by_org.get(&org_id).map_or(0, |(q, _)| q.len());
+        // The batch of an edge agent got its room from `has_room` before its
+        // acknowledgement: it is never dropped here.
+        if point.source_type != "edge_agent" && (queued >= ORG_MAX || queues.total >= POD_MAX) {
+            *queues.dropped.entry(org_id).or_default() += 1;
+            return;
+        }
+        queues.total += 1;
+        let (queue, wake) = queues.by_org.entry(org_id).or_insert_with(|| {
+            let wake = Arc::new(Notify::new());
+            tokio::spawn(self.0.clone().work(org_id, wake.clone()));
+            (VecDeque::new(), wake)
+        });
+        queue.push_back(point);
+        if queue.len() >= self.0.ingest.batch_max {
+            wake.notify_one();
+        }
+    }
+
+    fn has_room(&self, org_id: i64, n: usize) -> bool {
+        let queues = self.0.queues.lock().expect("telemetry queues");
+        let queued = queues.by_org.get(&org_id).map_or(0, |(q, _)| q.len());
+        queued + n <= ORG_MAX && queues.total + n <= POD_MAX
     }
 }
 
 /// Boot composition of the telemetry sink chain (`after_routes`): the O2
-/// channel sink when OpenObserve is configured (noop otherwise), the Valkey
+/// queue when OpenObserve is configured (noop otherwise), the Valkey
 /// last-value tap when `settings.valkey.url` is set, all under the GPS tap.
 /// The Valkey tap is installed independently of O2 so a Valkey-only
 /// deployment still caches.
 pub async fn spawn_batcher(ctx: &AppContext) {
-    let o2 = OpenobserveSettings::from_config(&ctx.config);
-    let ingest = IngestSettings::from_config(&ctx.config);
     let valkey = crate::services::last_cache::connect_opt(&ctx.config).await;
-
-    let inner: Arc<dyn TelemetrySink> = match &o2 {
-        Some(o2) => {
-            let (tx, rx) = mpsc::channel::<TelemetryPoint>(4096);
-            tokio::spawn(run(ctx.db.clone(), Client::new(o2), ingest, rx));
-            Arc::new(ChannelSink(tx))
-        }
+    let inner: Arc<dyn TelemetrySink> = match OpenobserveSettings::from_config(&ctx.config) {
+        Some(o2) => queue_sink(
+            ctx.db.clone(),
+            Client::new(&o2),
+            IngestSettings::from_config(&ctx.config),
+            valkey.clone(),
+        ),
         None => telemetry::noop_sink(),
     };
     let chain = match valkey {
@@ -64,143 +155,181 @@ pub async fn spawn_batcher(ctx: &AppContext) {
     telemetry::set_sink(chain);
 }
 
-/// Testable variant: explicit db + client + settings.
+/// Testable variant: explicit db + client + settings, no Valkey.
 pub fn spawn_batcher_with(db: DatabaseConnection, client: Client, ingest: IngestSettings) {
-    let (tx, rx) = mpsc::channel::<TelemetryPoint>(4096);
     // GPS tap (D38): the installed sink updates `device_positions` for
     // the `latitude`/`longitude`/`gps_*` metrics BEFORE forwarding to the
-    // O2 batcher — never blocking, errors logged (services/pois.rs).
+    // O2 queue — never blocking, errors logged (services/pois.rs).
     telemetry::set_sink(crate::services::pois::GpsTapSink::new(
         db.clone(),
-        Arc::new(ChannelSink(tx)),
+        queue_sink(db, client, ingest, None),
     ));
-    tokio::spawn(run(db, client, ingest, rx));
 }
 
-/// The org's credentials: memory cache, otherwise resolved via the database (and
-/// idempotent provisioning if needed).
-async fn credentials_for(
-    db: &DatabaseConnection,
-    client: &Client,
-    org_id: i64,
-    creds: &mut HashMap<i64, OrgCredentials>,
-) -> Option<OrgCredentials> {
-    if let Some(c) = creds.get(&org_id) {
-        return Some(c.clone());
-    }
-    match ensure_org_credentials(db, client, org_id).await {
-        Ok(c) => {
-            creds.insert(org_id, c.clone());
-            // Self-healing flows: if this credential was just provisioned
-            // (the org's 1st ingestion), flows deployed earlier carry an
-            // empty `pnex_o2_org` stamp — the reprojection fills it without
-            // waiting for a manual deploy. Errors: log only (the telemetry
-            // stream must never depend on the flow reprojection).
-            let db = db.clone();
-            tokio::spawn(async move {
-                if let Err(e) = crate::controllers::flows::reproject_and_signal(&db, org_id).await {
-                    tracing::warn!(err = %e, "flow reprojection after O2 provisioning: failed");
-                }
-            });
-            Some(c)
-        }
-        Err(e) => {
-            tracing::warn!(org = org_id, err = %e, "O2 provisioning failed — batch dropped");
-            None
-        }
-    }
-}
-
-async fn flush(
-    db: &DatabaseConnection,
-    client: &Client,
-    org_id: i64,
-    points: &[TelemetryPoint],
-    creds: &mut HashMap<i64, OrgCredentials>,
-) {
-    let Some(cred) = credentials_for(db, client, org_id, creds).await else {
-        return;
-    };
-    let Some(body) = promwrite::encode(points) else {
-        return; // no numeric point in the batch
-    };
-    match client
-        .ingest_prometheus(&cred.o2_org, &body, &cred.email_passcode)
-        .await
-    {
-        Ok(()) => {
-            tracing::debug!(org = org_id, n = points.len(), "flush O2 ok");
-        }
-        Err(first) => {
-            // Single retry (transient network), then a logged drop.
-            tokio::time::sleep(Duration::from_secs(1)).await;
-            match client
-                .ingest_prometheus(&cred.o2_org, &body, &cred.email_passcode)
-                .await
-            {
-                Ok(()) => {}
-                Err(second) => {
-                    // Invalidates the cache: credentials possibly stale
-                    // (user/passcode revoked on the O2 side).
-                    creds.remove(&org_id);
-                    tracing::warn!(
-                        org = org_id, n = points.len(), err = %second,
-                        "O2 flush failed after retry (1st: {first})"
-                    );
-                }
-            }
-        }
-    }
-}
-
-async fn run(
+fn queue_sink(
     db: DatabaseConnection,
     client: Client,
     ingest: IngestSettings,
-    mut rx: mpsc::Receiver<TelemetryPoint>,
-) {
-    let flush_every = Duration::from_secs(ingest.batch_flush_secs.max(1));
-    let mut pending: HashMap<i64, Vec<TelemetryPoint>> = HashMap::new();
-    let mut creds: HashMap<i64, OrgCredentials> = HashMap::new();
-    let mut next_flush = tokio::time::Instant::now() + flush_every;
-    // The sender lives in a static (the installed sink): the channel never
-    // closes, so shutdown is signalled through the drain registry.
-    let mut drain = crate::services::drain::register();
+    valkey: Option<ConnectionManager>,
+) -> Arc<dyn TelemetrySink> {
+    Arc::new(BatcherSink(Arc::new(Batcher {
+        db,
+        client,
+        ingest,
+        valkey,
+        queues: Mutex::default(),
+        creds: Mutex::default(),
+        writes: Semaphore::new(WRITES),
+    })))
+}
 
-    loop {
-        let mut force_flush = false;
-        tokio::select! {
-            _ = drain.stopped() => {
-                // Shutdown: take what is already queued, then final flush.
-                while let Ok(p) = rx.try_recv() {
-                    pending.entry(p.org_id).or_default().push(p);
+enum Flush {
+    Sent,
+    /// OpenObserve will never take this batch.
+    Refused(String),
+    /// Outage: the same batch can pass later.
+    Retry(String),
+}
+
+impl Batcher {
+    /// Worker of one org: lives as long as the org has points waiting.
+    async fn work(self: Arc<Self>, org_id: i64, wake: Arc<Notify>) {
+        let flush_every = Duration::from_secs(self.ingest.batch_flush_secs.max(1));
+        // The installed sink is a static: shutdown comes from the drain registry.
+        let mut drain = crate::services::drain::register();
+        let mut stopping = false;
+        let mut retry = Duration::from_secs(1);
+        let mut full = false;
+        loop {
+            if !full && !stopping {
+                tokio::select! {
+                    _ = drain.stopped() => stopping = true,
+                    _ = wake.notified() => {}
+                    _ = tokio::time::sleep(flush_every) => {}
                 }
-                break;
             }
-            point = rx.recv() => {
-                match point {
-                    Some(p) => {
-                        let bucket = pending.entry(p.org_id).or_default();
-                        bucket.push(p);
-                        if bucket.len() >= ingest.batch_max {
-                            force_flush = true;
-                        }
+            let dropped =
+                std::mem::take(&mut self.queues.lock().expect("telemetry queues").dropped);
+            for (org_id, n) in dropped {
+                report_lost(self.valkey.clone(), org_id, n, "queue full").await;
+            }
+
+            let batch: Vec<TelemetryPoint> = {
+                let queues = self.queues.lock().expect("telemetry queues");
+                let queue = queues.by_org.get(&org_id).map(|(q, _)| q);
+                queue
+                    .into_iter()
+                    .flat_map(|q| q.iter().take(WRITE_MAX).cloned())
+                    .collect()
+            };
+            match self.flush(org_id, &batch).await {
+                Flush::Sent => {}
+                Flush::Refused(why) => {
+                    report_lost(self.valkey.clone(), org_id, batch.len() as u64, &why).await;
+                }
+                Flush::Retry(why) if stopping => {
+                    let left = self.remove(org_id, usize::MAX).0 as u64;
+                    report_lost(self.valkey.clone(), org_id, left, &why).await;
+                    return;
+                }
+                Flush::Retry(why) => {
+                    tracing::warn!(org = org_id, err = %why, "O2 write failed, points kept");
+                    tokio::select! {
+                        _ = drain.stopped() => stopping = true,
+                        _ = tokio::time::sleep(retry) => {}
                     }
-                    None => break, // channel closed: last flush
+                    retry = (retry * 2).min(RETRY_MAX);
+                    full = true;
+                    continue;
                 }
             }
-            _ = tokio::time::sleep_until(next_flush) => {
-                force_flush = true;
+            retry = Duration::from_secs(1);
+            let left = self.remove(org_id, batch.len()).1;
+            if left == 0 {
+                return;
             }
+            full = left >= self.ingest.batch_max;
         }
-        if force_flush {
-            next_flush = tokio::time::Instant::now() + flush_every;
-            for (org_id, points) in pending.drain() {
-                flush(&db, &client, org_id, &points, &mut creds).await;
+    }
+
+    /// Takes the first `n` points out, and the org with its last point.
+    /// Returns (removed, left).
+    fn remove(&self, org_id: i64, n: usize) -> (usize, usize) {
+        let mut queues = self.queues.lock().expect("telemetry queues");
+        let Some((queue, _)) = queues.by_org.get_mut(&org_id) else {
+            return (0, 0);
+        };
+        let removed = n.min(queue.len());
+        queue.drain(..removed);
+        let left = queue.len();
+        if left == 0 {
+            queues.by_org.remove(&org_id);
+        }
+        queues.total -= removed;
+        (removed, left)
+    }
+
+    async fn flush(&self, org_id: i64, points: &[TelemetryPoint]) -> Flush {
+        let Some(body) = promwrite::encode(points) else {
+            return Flush::Sent; // no numeric point in the batch
+        };
+        let _write = self.writes.acquire().await.expect("never closed");
+        let cred = match self.credentials_for(org_id).await {
+            Ok(cred) => cred,
+            Err(e) => {
+                // A deleted org would otherwise retry forever.
+                return match organizations::Entity::find_by_id(org_id)
+                    .one(&self.db)
+                    .await
+                {
+                    Ok(None) => Flush::Refused("organization deleted".into()),
+                    _ => Flush::Retry(e),
+                };
+            }
+        };
+        match self
+            .client
+            .ingest_prometheus(&cred.o2_org, &body, &cred.email_passcode)
+            .await
+        {
+            Ok(()) => Flush::Sent,
+            Err(e) if e.refused => Flush::Refused(e.message),
+            Err(e) => {
+                // Credentials possibly stale (revoked on the O2 side).
+                self.creds.lock().expect("o2 credentials").remove(&org_id);
+                Flush::Retry(e.message)
             }
         }
     }
-    for (org_id, points) in pending.drain() {
-        flush(&db, &client, org_id, &points, &mut creds).await;
+
+    /// The org's credentials: memory cache, otherwise resolved via the
+    /// database (and idempotent provisioning if needed).
+    async fn credentials_for(&self, org_id: i64) -> Result<OrgCredentials, String> {
+        let cached = self
+            .creds
+            .lock()
+            .expect("o2 credentials")
+            .get(&org_id)
+            .cloned();
+        if let Some(c) = cached {
+            return Ok(c);
+        }
+        let c = ensure_org_credentials(&self.db, &self.client, org_id).await?;
+        self.creds
+            .lock()
+            .expect("o2 credentials")
+            .insert(org_id, c.clone());
+        // Self-healing flows: if this credential was just provisioned
+        // (the org's 1st ingestion), flows deployed earlier carry an
+        // empty `pnex_o2_org` stamp — the reprojection fills it without
+        // waiting for a manual deploy. Errors: log only (the telemetry
+        // stream must never depend on the flow reprojection).
+        let db = self.db.clone();
+        tokio::spawn(async move {
+            if let Err(e) = crate::controllers::flows::reproject_and_signal(&db, org_id).await {
+                tracing::warn!(err = %e, "flow reprojection after O2 provisioning: failed");
+            }
+        });
+        Ok(c)
     }
 }
