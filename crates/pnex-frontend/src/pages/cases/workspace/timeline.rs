@@ -330,10 +330,7 @@ pub(super) fn Timeline() -> Element {
                 lanes,
                 header: if local { t!("cw-local-time").to_string() } else { "UTC".to_string() },
                 dropping: (ws.drag)().is_some(),
-                on_seek: move |t: i64| {
-                    let mut cur = ws.cursor;
-                    cur.set(t);
-                },
+                on_seek: move |t: i64| ws.seek(t),
                 on_item,
                 on_title: move |id: String| {
                     let mut f = ws.follow;
@@ -357,7 +354,7 @@ pub(super) fn Timeline() -> Element {
 #[component]
 fn Toolbar() -> Element {
     let ws = use_context::<Ws>();
-    let (mut playing, mut speed, mut window, mut local, mut compact) =
+    let (playing, mut speed, mut window, mut local, mut compact) =
         (ws.playing, ws.speed, ws.window, ws.local_time, ws.compact);
     let mut show_signals = ws.show_signals;
     let win = window();
@@ -398,10 +395,7 @@ fn Toolbar() -> Element {
         div { class: "space-y-2 border-b border-line px-3 py-2",
             // Playback: play, speed, the cursor's time; then the detections.
             div { class: "flex flex-wrap items-center gap-2",
-                PlayButton {
-                    playing: playing(),
-                    on_toggle: move |_| playing.set(!playing()),
-                }
+                PlayButton { playing: playing(), on_toggle: move |_| ws.toggle_play() }
                 SpeedPicker {
                     value: speed() as u32,
                     options: speeds,
@@ -562,7 +556,7 @@ fn DetectionsButton() -> Element {
 #[component]
 fn MiniBar() -> Element {
     let ws = use_context::<Ws>();
-    let mut playing = ws.playing;
+    let playing = ws.playing;
     let mut local = ws.local_time;
     let win = (ws.window)();
     let cursor = (ws.cursor)();
@@ -583,18 +577,14 @@ fn MiniBar() -> Element {
         "UTC".to_string()
     };
     let on_seek = move |p: f64| {
-        let mut cur = ws.cursor;
-        cur.set(model::Scale::linear(*ws.window.peek()).time_at(p));
+        ws.seek(model::Scale::linear(*ws.window.peek()).time_at(p));
     };
     rsx! {
         section {
             class: "flex h-12 shrink-0 items-center gap-2 border-t border-line-strong bg-surface px-3",
             "aria-label": t!("cw-timeline"),
             "data-testid": "case-minibar",
-            PlayButton {
-                playing: playing(),
-                on_toggle: move |_| playing.set(!playing()),
-            }
+            PlayButton { playing: playing(), on_toggle: move |_| ws.toggle_play() }
             Clock {
                 time: model::clock(cursor, local()),
                 sub: Some(model::day(cursor, local())),

@@ -115,6 +115,15 @@ La frise est en bas et se replie. Elle porte une règle continue de la seconde �
 
 L'axe compacté replie les périodes vides en coupures étiquetées (« ≈ 6 ans »). Au-delà de 6 lignes d'étiquettes, le reste devient une pastille « +N ». Le fuseau d'affichage est toujours étiqueté, le stockage est en UTC. La lecture avance à ×1, ×3 ou ×8 en temps réel multiplié, ou en mode ajusté (toute la fenêtre en 60 s).
 
+La case « Historique », dans la barre du haut, commande toutes les vues (D1332). Décochée, le dossier montre tout ce que l'on sait aujourd'hui. Cochée, un élément apparaît seulement quand le curseur passe sa date :
+
+- un événement ou un versement compte depuis son début ;
+- un objet compte depuis le début de son premier lien ;
+- un lien sans date compte depuis son enregistrement ;
+- un élément sans aucune date reste toujours visible.
+
+Lancer la lecture ou déplacer le curseur à la main coche la case. La décocher arrête la lecture et ramène le curseur à la fin.
+
 Sélectionner un événement déplace le curseur à son début et centre la carte sur son lieu. L'inspecteur s'ouvre en tiroir à droite, en trois modes : dossier au curseur, événement, objet. La vue Histoire dessine chaque acteur présent dans au moins deux événements comme un fil dans le temps (§3.13).
 
 | Touche | Action |
@@ -503,6 +512,7 @@ Histoire en faisceaux (D1130–D1134) :
 | D1131 | Liens et containment, conteneur membre | lien de faisceau daté, ou parent de l'arbre sans date ; le conteneur doit être membre du dossier |
 | D1132 | Un faisceau à la fois | épingle du dossier, sinon le lien le plus ancien ; imbrication sur 3 niveaux |
 | D1133 | Couleurs et icônes du thème | six teintes `color-family-*` (remplace `ACTOR_COLORS`, clôt Q-T3) ; icône `icon` du type sur chaque fil |
+| D1332 | Direct ou historique (choix de Shan, 2026-12-17) | une case « Historique » visible, commune à toutes les vues ; décochée = aujourd'hui, cochée = seulement ce qui a commencé au curseur ; doit arriver aussi sur les autres pages visuelles |
 | D1134 | Choix enregistrés avec le dossier | `CaseLayout.story` dans `case_layouts`, partagé par l'équipe, gardé par *Réorganiser* |
 
 Décisions liées, tenues ailleurs : D176–D191 (`ontology.md`), D159–D175 (`media.md`), D271–D280 (`media.md`), D426–D431 (`partners.md`), D441 (garde `engine_genericity`), D902 (`markets-research.md`).
@@ -541,6 +551,10 @@ Le reste (édition d'un événement, d'une note, d'un rôle) passe par `/api/v1/
 - **Écran** : journal O2 des changements par lots (K35) ; séries à bornes absolues et ligne de mesures ; cercle de zone dessiné à la souris ; zone sur `map_pin` ; bouton de la vue chronologique du graphe (GS5).
 - **Navigation et argent** : vues enregistrées (K50, Q-M3), certitude dans le graphe (K52), regroupement (K53), arbre de détention (K58), arcs sur la carte (K59), repli du Sankey en flux net (K57), fusion de doublons (K62), import FollowTheMoney (K61), dossier de démo sur données ouvertes.
 - **Enquête média** : chronologie des citations, détecteurs de discours K44 avec vérification mot pour mot, comparateur, motifs d'écart, réponse de la personne.
+- **Direct et historique ailleurs (D1332)** :
+  1. Le dossier passe sa date (`?at=`) à la page d'objet, qui lit ses liens à cette date.
+  2. Le dossier affiche un dashboard, une visite 360 et un calque d'annotations à la date du curseur. Il faut d'abord des bornes absolues sur la lecture des séries. Une visite garde ses images, seules ses valeurs changent.
+  3. La même case arrive sur le dashboard, la carte et l'annotation.
 - **Chaînes causales** : jeu d'incidents étiquetés et mesure McNemar avant d'activer le détecteur par défaut.
 - **Sous-dossiers** : découper les dossiers de `pnex-france-overview` par l'API (GS-L7).
 - **Graphe** : licences npm à consigner dans `docs/journal/inventory.md` ; colonne des isolés coupée au bord quand il y a peu de nœuds reliés.
@@ -558,7 +572,3 @@ Choix de Shan :
 - Connecteur prêt à l'emploi pour une source ouverte (Q-M4), ou catalogue K63 seulement ?
 - Champs de société du pack `finance` (immatriculation, mandat `directs`) au moment de l'import FollowTheMoney (K60).
 - `graph.js` chargé au démarrage ou à la première ouverture d'un dossier (Q-GS2) ?
-- Direct ou passé dans les pages visuelles (Q-T5) ? Aujourd'hui, le dashboard, la carte et l'annotation montrent le direct. Seul le dossier a un curseur de temps, commun à sa frise, son graphe et sa carte. Deux manques : le dossier n'affiche ni dashboard, ni visite 360, ni annotation, et un objet ouvert depuis le dossier perd la date. Proposé, dans cet ordre :
-  1. Écrire la règle : une page visuelle montre le direct, le dossier montre le passé. Le dossier passe sa date (`?at=`) à la page d'objet, qui lit ses liens à cette date.
-  2. Le dossier affiche les mêmes composants à la date de son curseur. Sans date, un composant suit le direct. Avec une date, il lit une fois, sans relecture périodique ni commande. Il faut d'abord des bornes absolues sur la lecture des séries. Les valeurs arrivent quand le curseur s'arrête, car l'exigence 7 interdit une requête pendant la lecture et le glissement. Une visite 360 garde ses images, seules ses valeurs changent.
-  3. Plus tard, et seulement si un audit le demande : « ce que l'on savait à cette date » dans tout le dossier, et un gel qui se rouvre en lecture seule.

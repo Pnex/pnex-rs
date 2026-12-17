@@ -536,7 +536,29 @@ Le même binaire statique et le même YAML servent partout. `deploy/outpost/buil
 
 **Danger :** ne montez jamais `docker.sock` dans l'outpost. Ce fichier donne les droits root sur la machine. L'outpost n'a donc aucun genre d'action Docker.
 
-Une différence est obligatoire. L'agent edge télécharge son binaire et la somme de contrôle depuis le même serveur PNeX. Un serveur compromis peut donc fournir un faux binaire avec une somme juste. Le binaire et l'image de l'outpost portent une signature faite hors de PNeX. L'installation la vérifie avec une clé publique obtenue par une autre voie. L'outpost ne se met jamais à jour seul. La signature n'existe pas encore (Q-IT19), donc aucune image ni aucun binaire n'est publié.
+Une différence est obligatoire. L'agent edge télécharge son binaire et la somme de contrôle depuis le même serveur PNeX. Un serveur compromis peut donc fournir un faux binaire avec une somme juste. Le binaire et l'image de l'outpost portent une signature faite hors de PNeX. L'installation la vérifie avec une clé publique obtenue par une autre voie. L'outpost ne se met jamais à jour seul. Aucune image ni aucun binaire n'est publié avant cette signature.
+
+Shan signe avec `cosign` et une clé qui ne quitte pas son poste (choix du 2026-12-17). La clé ne va ni dans PNeX, ni dans la CI, ni dans le dépôt. La clé publique va dans `deploy/outpost/cosign.pub`.
+
+```bash
+# Une seule fois. Le mot de passe et une copie de cosign.key vont dans le coffre personnel.
+install -d -m 700 ~/.config/pnex && cd ~/.config/pnex && cosign generate-key-pair
+
+# À chaque version : la liste des sommes couvre les deux binaires.
+deploy/outpost/build-dist.sh
+cosign sign-blob --key ~/.config/pnex/cosign.key \
+  --bundle target/outpost-dist/SHA256SUMS.sigstore.json target/outpost-dist/SHA256SUMS
+cosign sign --key ~/.config/pnex/cosign.key --recursive <image>@sha256:<empreinte>
+
+# Chez le client, avant d'installer.
+cosign verify-blob --key cosign.pub --bundle SHA256SUMS.sigstore.json SHA256SUMS
+sha256sum --check --ignore-missing SHA256SUMS
+cosign verify --key cosign.pub <image>@sha256:<empreinte>
+```
+
+`cosign` inscrit chaque signature dans un journal public. Ce journal reçoit l'empreinte et la clé publique, jamais le fichier.
+
+**Danger :** si la clé fuit, un tiers peut signer un faux outpost. Faites une nouvelle clé et donnez la nouvelle clé publique à chaque client.
 
 ### D1325 — Tout ce qui touche un outpost est audité (demande de Shan, 2026-12-16)
 
@@ -981,5 +1003,4 @@ Questions pour Shan :
 - **Q-IT16** (tranchée par Shan le 2026-12-16) : la MFA du fournisseur d'identité d'abord (mode `mfa`). La clé matérielle attend la première écriture.
 - **Q-IT17** (tranchée par Shan le 2026-12-16) : oui, en mode `mfa` sur le texte exact (D1028). Ce cas est fermé par défaut.
 - **Q-IT18** (tranchée par Shan le 2026-12-16) : les sondes dans un pod sont permises, fermées par défaut, ouvertes par namespace, et seulement avec la règle d'admission de D1330.
-- **Q-IT19** : comment signer l'image et le binaire de l'outpost (D1030) ? Une clé `cosign` que Shan garde hors de PNeX et hors de la CI, ou la signature sans clé de la CI, qui fait confiance au compte GitHub. La publication attend ce choix.
 - **Q-IT20** : `file.stat` rend-il une empreinte simple, ou une empreinte avec une clé locale ? La seconde protège un mot de passe faible, mais elle ne se compare plus à l'empreinte d'un fichier connu. Aujourd'hui : simple, avec un avertissement (D1330).

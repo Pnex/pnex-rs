@@ -77,7 +77,7 @@ fn back_loop(x0: f64, y0: f64, x1: f64, y1: f64, lift: f64) -> String {
 pub(super) fn Money(workspace: CaseWorkspace) -> Element {
     let ws = use_context::<Ws>();
     let mut currency = use_signal(|| None::<String>);
-    let mut until_cursor = use_signal(|| false);
+    let history = (ws.history)();
     let mut band_sel = use_signal(|| None::<usize>);
     let mut hovered = use_signal(|| None::<usize>);
     let fr = french();
@@ -107,7 +107,7 @@ pub(super) fn Money(workspace: CaseWorkspace) -> Element {
         .iter()
         .filter(|t| t.currency == cur)
         .filter(|t| {
-            !until_cursor()
+            !history
                 || starts
                     .get(t.event_id.as_str())
                     .is_some_and(|s| *s <= cursor)
@@ -250,15 +250,7 @@ pub(super) fn Money(workspace: CaseWorkspace) -> Element {
                         }
                     }
                 }
-                label { class: "flex items-center gap-1 text-slate",
-                    input {
-                        r#type: "checkbox",
-                        checked: until_cursor(),
-                        onchange: move |e| until_cursor.set(e.checked()),
-                    }
-                    {t!("money-until-cursor")}
-                }
-                if until_cursor() && later > 0 {
+                if history && later > 0 {
                     span { class: "text-xs text-slate", {t!("money-later", count : later)} }
                 }
             }
@@ -454,7 +446,7 @@ pub(super) fn Money(workspace: CaseWorkspace) -> Element {
                                             button {
                                                 r#type: "button",
                                                 class: "flex w-full items-baseline gap-3 py-1.5 text-left text-sm hover:text-signal",
-                                                onclick: move |_| ws.select_event(id.clone()),
+                                                onclick: move |_| ws.pick_event(id.clone()),
                                                 span { class: "font-mono text-xs text-slate", "{when}" }
                                                 span { class: "flex-1 truncate text-ink", "{title}" }
                                                 if bare {

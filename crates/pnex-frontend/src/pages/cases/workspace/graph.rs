@@ -355,8 +355,8 @@ pub(super) fn relation_at(from: Option<i64>, to: Option<i64>, cursor: i64) -> Sh
     }
 }
 
-/// Faded nodes: an event after the cursor; an object whose attachments are
-/// all to events after the cursor. Undated pieces never fade.
+/// Nodes not there yet: an event after the cursor; an object whose every tie (to an
+/// event, or a relation) starts after it. Without a tie, a piece has no date: always there.
 pub(super) fn faded(nodes: &[GNode], edges: &[GEdge], cursor: i64) -> Vec<bool> {
     let mut out: Vec<bool> = nodes
         .iter()
@@ -365,10 +365,17 @@ pub(super) fn faded(nodes: &[GNode], edges: &[GEdge], cursor: i64) -> Vec<bool> 
     let mut past: HashSet<usize> = HashSet::new();
     let mut attached: HashSet<usize> = HashSet::new();
     for e in edges {
-        if let EdgeKind::Role { at, .. } = e.kind {
-            attached.insert(e.b);
-            if at.is_none_or(|t| t <= cursor) {
-                past.insert(e.b);
+        let (a, from) = match e.kind {
+            EdgeKind::Role { at, .. } => (None, at),
+            EdgeKind::Relation { from, .. } => (Some(e.a), from),
+        };
+        for i in a.into_iter().chain([e.b]) {
+            if nodes[i].family == "event" {
+                continue;
+            }
+            attached.insert(i);
+            if from.is_none_or(|t| t <= cursor) {
+                past.insert(i);
             }
         }
     }
@@ -417,11 +424,13 @@ pub(super) fn sigma_data(
 }
 
 /// The cursor's effect, computed here and applied as is by graph.js (GS8):
-/// faded node ids, relations not live (by edge key `e<index>`).
+/// node ids not there yet (faded, or left out in history), relations not live (by edge
+/// key `e<index>`).
 pub(super) fn sigma_state(
     nodes: &[GNode],
     edges: &[GEdge],
     cursor: i64,
+    history: bool,
     selected: Option<&str>,
 ) -> Value {
     let fade = faded(nodes, edges, cursor);
@@ -436,12 +445,20 @@ pub(super) fn sigma_state(
         if let EdgeKind::Relation { from, to, .. } = e.kind {
             match relation_at(from, to, cursor) {
                 Shown::Gone => shown.insert(format!("e{k}"), json!("gone")),
+                Shown::Ahead if history => shown.insert(format!("e{k}"), json!("gone")),
                 Shown::Ahead => shown.insert(format!("e{k}"), json!("ahead")),
                 Shown::Live => None,
             };
         }
     }
-    json!({ "selected": selected, "faded": faded_ids, "edges": shown, "mode": "force" })
+    let (faded_ids, later) = if history {
+        (Vec::new(), faded_ids)
+    } else {
+        (faded_ids, Vec::new())
+    };
+    json!({
+        "selected": selected, "faded": faded_ids, "later": later, "edges": shown, "mode": "force",
+    })
 }
 
 /// Layout coordinates onto the panel's pixels: one scale for both axes
@@ -695,7 +712,7 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
             Sel::Event(id) | Sel::Object(id) => Some(id),
             Sel::None => None,
         };
-        let mut state = sigma_state(&nodes, &edges, (ws.cursor)(), selected.as_deref());
+        let mut state = sigma_state(&nodes, &edges, ws.at(), (ws.history)(), selected.as_deref());
         let trail = orbit();
         state["mode"] = json!(if trail.is_empty() { view() } else { "orbit" });
         state["center"] = json!(trail.last());
@@ -758,7 +775,7 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
                 });
             }
             match (ev.kind.as_str(), ev.id) {
-                ("click", Some(id)) if is_event(&id) => ws.select_event(id),
+                ("click", Some(id)) if is_event(&id) => ws.pick_event(id),
                 ("click", Some(id)) => sel.set(Sel::Object(id)),
                 ("stage", _) => sel.set(Sel::None),
                 ("dblclick", Some(id)) if w.children.iter().any(|c| c.case.id == id) => {
@@ -808,8 +825,9 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
         *per_family.entry(f).or_default() += 1;
     }
     let (nodes, edges, hidden) = cut(without(all, &families.read()), cap());
-    let cursor = (ws.cursor)();
+    let (cursor, history) = (ws.at(), (ws.history)());
     let mut fade = faded(&nodes, &edges, cursor);
+    let later: Vec<bool> = fade.iter().map(|f| *f && history).collect();
     let path = (ws.path)();
     if !path.is_empty() {
         for (f, n) in fade.iter_mut().zip(&nodes) {
@@ -864,7 +882,7 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
     };
     let select = move |id: String, event: bool| {
         if event {
-            ws.select_event(id);
+            ws.pick_event(id);
         } else {
             let mut sel = ws.sel;
             sel.set(Sel::Object(id));
@@ -1198,7 +1216,8 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
                                     (true, relation_at(*from, *to, cursor), link_type.replace('_', " "))
                                 }
                             };
-                            let live = shown != Shown::Gone;
+                            let live = shown != Shown::Gone && !(history && shown == Shown::Ahead)
+                                && !later[e.a] && !later[e.b];
                             let dim = fade[e.a] || fade[e.b] || shown == Shown::Ahead;
                             let lit = Some(e.a) == focus_idx || Some(e.b) == focus_idx;
                             rsx! {
@@ -1239,7 +1258,7 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
                             rsx! {
                                 g {
                                     key: "{n.id}",
-                                    class: if fade[i] { "cursor-pointer opacity-30" } else { "cursor-pointer" },
+                                    class: if later[i] { "hidden" } else if fade[i] { "cursor-pointer opacity-30" } else { "cursor-pointer" },
                                     "data-testid": "case-graph-node",
                                     onpointerdown: move |e: PointerEvent| {
                                         e.stop_propagation();
@@ -1490,10 +1509,12 @@ mod tests {
         let ids: Vec<&str> = nodes.iter().map(|n| n.id.as_str()).collect();
         assert_eq!(ids, ["e1", "ann", "bob", "e2", "carl", "memo"]);
         assert_eq!((edges.len(), hidden), (5, 0));
-        // At 11:00: e2 is ahead, so is Carl (only on e2); Bob is on e1 too.
+        // At 11:00: e2 is ahead; Bob is on e1 too, Carl's relation has begun.
         let t = model::ms("2025-01-01T11:00:00Z").unwrap();
         let f = faded(&nodes, &edges, t);
-        assert_eq!(f, [false, false, false, true, true, false]);
+        assert_eq!(f, [false, false, false, true, false, false]);
+        // A minute before, nothing of Carl had begun.
+        assert!(faded(&nodes, &edges, t - 60_000)[4]);
         // The relation is live from 11:00, ahead before, gone once closed.
         assert_eq!(relation_at(Some(t), None, t), Shown::Live);
         assert_eq!(relation_at(Some(t), None, t - 1), Shown::Ahead);
@@ -1591,10 +1612,15 @@ mod tests {
         );
         // At 10:30: e2 and Carl ahead, the relation not yet valid.
         let t = model::ms("2025-01-01T10:30:00Z").unwrap();
-        let state = sigma_state(&nodes, &edges, t, Some("ann"));
+        let state = sigma_state(&nodes, &edges, t, false, Some("ann"));
         assert_eq!(state["faded"], json!(["e2", "carl"]));
         assert_eq!(state["edges"], json!({"e2": "ahead"}));
         assert_eq!(state["selected"], "ann");
+        // In history what lies ahead is left out, not faded.
+        let state = sigma_state(&nodes, &edges, t, true, None);
+        assert_eq!(state["later"], json!(["e2", "carl"]));
+        assert_eq!(state["faded"], json!([]));
+        assert_eq!(state["edges"], json!({"e2": "gone"}));
     }
 
     #[test]

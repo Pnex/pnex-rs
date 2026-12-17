@@ -411,6 +411,21 @@ test.describe('cases', { tag: ['@cases', '@i18n'] }, () => {
     await app.goto(`/cases/${c.id}`);
     await expect(page.getByTestId('case-graph-simplified')).toBeVisible();
     await expect(page.getByTestId('case-graph-node').filter({ hasText: `yard ${run}` })).toBeVisible();
+
+    // History (D1332): an item shows only once the cursor passes its date.
+    await api.post(`/cases/${c.id}/events`, {
+      title: 'Seen again', occurred: instant('2025-05-09T09:00:00Z'), attach: [{ object_id: yard.id }],
+    });
+    await page.reload();
+    const later = page.getByTestId('case-graph-node').filter({ hasText: 'Seen again' });
+    await expect(later).toBeVisible();
+    await page.getByTestId('case-history').check();
+    await expect(later).toBeVisible();
+    await page.getByTestId('case-event').first().click();
+    await expect(later).toBeHidden();
+    await expect(page.getByTestId('case-graph-node').filter({ hasText: `yard ${run}` })).toBeVisible();
+    await page.getByTestId('case-history').uncheck();
+    await expect(later).toBeVisible();
   });
 
   test('amounts entered on payments draw the money view, with what an intermediary kept', async ({

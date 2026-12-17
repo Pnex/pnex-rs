@@ -6089,6 +6089,9 @@ cw-undated = Undated
 cw-undated-empty = Drop here a piece you cannot place in time yet.
 cw-undated-status = Undated: drag it onto an event to date it.
 cw-links = Links
+cw-history = History
+cw-live = Live
+cw-history-help = Ticked: an item appears only once the timeline cursor passes its date. Unticked: the case as it stands today.
 cw-links-empty = Events and their attached pieces show here.
 cw-graph-hidden = { $count } hidden
 cw-graph-laying-out = Laying out the graph…
@@ -6477,7 +6480,6 @@ money-loops = { $count ->
     [one] 1 payment goes back up the chain
    *[other] { $count } payments go back up the chain
 }
-money-until-cursor = Up to the cursor
 money-later = { $count ->
     [one] 1 payment after the cursor
    *[other] { $count } payments after the cursor

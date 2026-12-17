@@ -84,6 +84,17 @@ pub(super) fn thread_path(ys: &[f64]) -> String {
     d
 }
 
+/// CSS clip of a Story drawing in history: the columns up to `columns`, the slanted titles
+/// under them included. The layout stays, so passing an event moves nothing.
+pub(super) fn clip(columns: usize, base: f64) -> String {
+    let x = LEFT + (columns as f64 + 0.5) * COL_W;
+    let foot = x + (BOTTOM - 20.0) / 38f64.to_radians().tan();
+    format!(
+        "clip-path: polygon(0 0, {x}px 0, {x}px {}px, {foot}px 100%, 0 100%)",
+        base + 20.0
+    )
+}
+
 #[component]
 pub(super) fn Story(workspace: CaseWorkspace) -> Element {
     let ws = use_context::<Ws>();
@@ -177,6 +188,22 @@ pub(super) fn Story(workspace: CaseWorkspace) -> Element {
         (None, None) => None,
     };
     let x = |c: usize| LEFT + c as f64 * COL_W;
+    // In history, the columns already passed; undated events come with the first ones.
+    let passed = if (ws.history)() {
+        let t = ws.at();
+        columns
+            .iter()
+            .take_while(|(e, _)| model::span(&e.event).is_none_or(|s| s.0 <= t))
+            .count()
+    } else {
+        columns.len()
+    };
+    let met = |i: usize| columns[..passed].iter().any(|(_, on)| on.contains(&i));
+    let style = if passed < columns.len() {
+        clip(passed, base)
+    } else {
+        String::new()
+    };
     rsx! {
         div {
             class: "absolute inset-0 overflow-auto px-4 pb-4 pt-16",
@@ -208,6 +235,7 @@ pub(super) fn Story(workspace: CaseWorkspace) -> Element {
             }
             svg {
                 class: if bundled { "hidden" },
+                style: "{style}",
                 width: "{width}",
                 height: "{height}",
                 view_box: "0 0 {width} {height}",
@@ -250,7 +278,7 @@ pub(super) fn Story(workspace: CaseWorkspace) -> Element {
                             class: "fill-ink text-xs cursor-pointer hover:fill-signal",
                             onclick: {
                                 let id = e.event.id.clone();
-                                move |_| ws.select_event(id.clone())
+                                move |_| ws.pick_event(id.clone())
                             },
                             {model::short(&e.event.title, 34)}
                         }
@@ -260,7 +288,7 @@ pub(super) fn Story(workspace: CaseWorkspace) -> Element {
                 for (i, (o, _)) in shown.iter().enumerate() {
                     g {
                         key: "t{o.id}",
-                        class: "cursor-pointer",
+                        class: if met(i) { "cursor-pointer" } else { "hidden" },
                         opacity:
                         if focus.as_ref().is_some_and(|f| !f.contains(&i)) {
                             "0.2"
@@ -337,7 +365,7 @@ pub(super) fn Story(workspace: CaseWorkspace) -> Element {
                             onmouseleave: move |_| gathering.set(None),
                             onclick: {
                                 let id = e.event.id.clone();
-                                move |_| ws.select_event(id.clone())
+                                move |_| ws.pick_event(id.clone())
                             },
                         }
                         if gathering() == Some(c) {

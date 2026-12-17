@@ -323,7 +323,7 @@ export function clusterLayout(nodes, edges) {
     });
     clusters.push({
       key: g.key, type: g.type, via: g.link ? labels[g.link] || g.link : null,
-      x: cx, y: cy, r: g.r, count: g.items.length,
+      x: cx, y: cy, r: g.r, count: g.items.length, ids: g.items.map((n) => n.id),
     });
   });
   return { positions: out, clusters };

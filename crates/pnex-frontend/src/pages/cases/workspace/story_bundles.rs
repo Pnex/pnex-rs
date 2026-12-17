@@ -225,9 +225,23 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
             }
         });
     };
+    // In history, the columns already passed.
+    let passed = if (ws.history)() {
+        let t = ws.at();
+        s.columns.iter().take_while(|c| c.2 <= t).count()
+    } else {
+        n
+    };
+    let met = |id: &String| s.columns[..passed].iter().any(|c| c.3.contains(id));
+    let style = if passed < n {
+        super::story::clip(passed, base)
+    } else {
+        String::new()
+    };
     rsx! {
         StoryBar { types: s.types.clone(), choices: s.choices.clone() }
         svg {
+            style: "{style}",
             width: "{width}",
             height: "{height}",
             view_box: "0 0 {width} {height}",
@@ -278,7 +292,7 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
                         class: "fill-slate text-xs cursor-pointer hover:fill-ink",
                         onclick: {
                             let id = id.clone();
-                            move |_| ws.select_event(id.clone())
+                            move |_| ws.pick_event(id.clone())
                         },
                         title { "{title}" }
                         {model::short(title, 34)}
@@ -313,7 +327,12 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
             for (t, o) in s.threads.iter().enumerate() {
                 g {
                     key: "t{o.id}",
-                    class: "cursor-pointer transition-opacity duration-150",
+                    class:
+                    if met(&o.id) {
+                        "cursor-pointer transition-opacity duration-150"
+                    } else {
+                        "hidden"
+                    },
                     opacity: if focus.is_some_and(|f| f != t) { "0.25" } else { "1" },
                     onmouseenter: move |_| hovered.set(Some(t)),
                     onmouseleave: move |_| hovered.set(None),

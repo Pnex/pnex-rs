@@ -180,7 +180,7 @@ function mount(hostId, optsRaw) {
   const graph = new Graph({ multi: true, type: 'undirected' });
   const h = {
     el, graph, opts, colors: readColors(), force: new Map(), data: { nodes: [], edges: [] },
-    state: { selected: null, faded: new Set(), edges: {}, hidden: new Set(), mode: 'force', center: null, names: {} },
+    state: { selected: null, faded: new Set(), later: new Set(), edges: {}, hidden: new Set(), mode: 'force', center: null, names: {} },
     hover: null, hoverEdge: null, drag: null, moved: false, justDropped: false, error: null,
   };
   try {
@@ -297,7 +297,7 @@ function nodeReducer(h, node, d) {
   const out = {
     ...d, halo: c.ground, ink: c.ink, slate: c.slate, surface: c.surface, line: c['line-strong'], mark: c.mark,
   };
-  if (h.state.hidden.has(d.family)) return { ...out, hidden: true };
+  if (h.state.hidden.has(d.family) || h.state.later.has(node)) return { ...out, hidden: true };
   if (h.orbit) {
     const ring = h.orbit.ring[node];
     if (ring === undefined) return { ...out, hidden: true };
@@ -340,7 +340,8 @@ function edgeReducer(h, edge, d) {
   if (h.orbit && (h.orbit.ring[s] === undefined || h.orbit.ring[t] === undefined)) {
     return { ...d, hidden: true };
   }
-  if (h.state.hidden.has(h.graph.getNodeAttribute(s, 'family')) ||
+  if (h.state.later.has(s) || h.state.later.has(t) ||
+      h.state.hidden.has(h.graph.getNodeAttribute(s, 'family')) ||
       h.state.hidden.has(h.graph.getNodeAttribute(t, 'family'))) {
     return { ...d, hidden: true };
   }
@@ -516,6 +517,7 @@ function setState(hostId, raw) {
   h.state = {
     selected: s.selected || null,
     faded: new Set(s.faded || []),
+    later: new Set(s.later || []),
     edges: s.edges || {},
     hidden: new Set(s.hiddenFamilies || []),
     mode: s.mode || 'force',
@@ -539,12 +541,14 @@ function drawClusters(h) {
   ctx.font = `600 ${size}px "IBM Plex Mono", ui-monospace, monospace`;
   ctx.textAlign = 'center';
   for (const c of h.clusters) {
+    const count = c.ids.filter((id) => !h.state.later.has(id)).length;
+    if (!count) continue;
     // Sigma flips the Y axis: the disc's top is whichever edge is higher.
     const [p, q] = [-1, 1].map((k) => h.renderer.graphToViewport({ x: c.x, y: c.y + k * c.r }));
     const top = p.y < q.y ? p : q;
     const type = h.state.names[c.type] || c.type;
     const name = String(c.via ? `${type} · ${c.via}` : type).toUpperCase();
-    const text = `${name} · ${c.count}`;
+    const text = `${name} · ${count}`;
     ctx.lineJoin = 'round';
     ctx.lineWidth = 4;
     ctx.strokeStyle = h.colors.ground;

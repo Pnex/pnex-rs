@@ -127,6 +127,8 @@ pub(super) struct Ws {
     /// Visible window of the timeline, Unix ms.
     pub window: Signal<(i64, i64)>,
     pub cursor: Signal<i64>,
+    /// Only what had begun at the cursor is shown; else the case as it stands (D1332).
+    pub history: Signal<bool>,
     pub sel: Signal<Sel>,
     /// Only this member's chronology is shown.
     pub follow: Signal<Option<String>>,
@@ -348,6 +350,54 @@ impl Ws {
         });
     }
 
+    /// The instant the views show: the cursor in history, else now.
+    pub fn at(self) -> i64 {
+        if (self.history)() {
+            (self.cursor)()
+        } else {
+            now_ms()
+        }
+    }
+
+    /// Moves through time by hand: the views follow.
+    pub fn seek(mut self, t: i64) {
+        self.history.set(true);
+        self.cursor.set(t);
+    }
+
+    pub fn toggle_play(mut self) {
+        let play = !*self.playing.peek();
+        if play {
+            self.history.set(true);
+            // From the end there is nothing left to play: start over.
+            let win = *self.window.peek();
+            if *self.cursor.peek() >= win.1.min(now_ms()) {
+                self.cursor.set(win.0);
+            }
+        }
+        self.playing.set(play);
+    }
+
+    /// Back to the present stops the playback and leaves the cursor at the end.
+    pub fn set_history(mut self, on: bool) {
+        self.history.set(on);
+        if !on {
+            self.playing.set(false);
+            let end = self.window.peek().1.min(now_ms());
+            self.cursor.set(end);
+        }
+    }
+
+    /// Selects an event from a view. In history it has already passed: going back to its
+    /// start would hide what came after.
+    pub fn pick_event(mut self, id: String) {
+        if *self.history.peek() {
+            self.sel.set(Sel::Event(id));
+        } else {
+            self.select_event(id);
+        }
+    }
+
     /// Selects an event: the cursor jumps to its start.
     pub fn select_event(mut self, id: String) {
         let start = self.data.peek().as_ref().and_then(|w| {
@@ -407,6 +457,7 @@ fn CaseWorkspaceOf(id: String) -> Element {
         proposals: use_signal(Vec::new),
         window: use_signal(|| (0, 0)),
         cursor: use_signal(|| 0),
+        history: use_signal(|| false),
         sel: use_signal(|| Sel::None),
         follow: use_signal(|| None),
         path: use_signal(Vec::new),
@@ -540,19 +591,12 @@ fn CaseWorkspaceOf(id: String) -> Element {
         if editing_text() {
             return;
         }
-        let (mut playing, mut sel, mut follow, mut frame_open, mut cursor, mut window) = (
-            ws.playing,
-            ws.sel,
-            ws.follow,
-            ws.frame_open,
-            ws.cursor,
-            ws.window,
-        );
+        let (mut sel, mut follow, mut frame_open, cursor, mut window) =
+            (ws.sel, ws.follow, ws.frame_open, ws.cursor, ws.window);
         match e.key() {
             Key::Character(c) if c == " " => {
                 e.prevent_default();
-                let p = !playing();
-                playing.set(p);
+                ws.toggle_play();
             }
             Key::Character(c) if c == "?" => help.set(!help()),
             Key::Character(c) if (c == "n" || c == "N") && ws.can_write => {
@@ -599,7 +643,7 @@ fn CaseWorkspaceOf(id: String) -> Element {
                     let win = window();
                     let step = model::tick_step(win, 8);
                     let next = cursor() + if right { step } else { -step };
-                    cursor.set(next.clamp(win.0, win.1));
+                    ws.seek(next.clamp(win.0, win.1));
                     return;
                 }
                 let t = cursor();
@@ -827,6 +871,12 @@ fn Actions(workspace: Workspace) -> Element {
     let export_name = case.title.clone();
     let (md_id, md_name) = (case.id.clone(), case.title.clone());
     let mut view = ws.view;
+    // What the views show: a date in history, else the present.
+    let shown_at = if (ws.history)() {
+        model::day((ws.cursor)(), (ws.local_time)())
+    } else {
+        t!("cw-live").to_string()
+    };
     let tab = |on: bool| {
         if on {
             "inline-flex items-center gap-1.5 px-3 py-1.5 text-sm bg-signal-soft text-signal font-medium"
@@ -904,6 +954,18 @@ fn Actions(workspace: Workspace) -> Element {
                     onclick: move |_| view.set(View::Money),
                     {t!("money-view")}
                 }
+            }
+            label {
+                class: "inline-flex items-center gap-2 rounded-md border border-line-strong px-3 py-1.5 text-sm text-ink",
+                title: t!("cw-history-help"),
+                input {
+                    r#type: "checkbox",
+                    checked: (ws.history)(),
+                    "data-testid": "case-history",
+                    onchange: move |e| ws.set_history(e.checked()),
+                }
+                {t!("cw-history")}
+                span { class: "text-xs tabular-nums text-slate", {shown_at} }
             }
             button {
                 class: BTN_SECONDARY_SM,
