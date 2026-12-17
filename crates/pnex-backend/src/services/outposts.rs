@@ -10,7 +10,8 @@ use loco_rs::app::AppContext;
 use pnex_core::err_codes;
 use pnex_core::named_query::{PARAMS_MAX, TEXT_MAX};
 use pnex_core::ontology::proposal::{
-    ProposalDecision, ProposalInput, ProposalKind, ProposalStatus, ProposalView, REASON_MAX,
+    AssigneeKind, ProposalDecision, ProposalInput, ProposalKind, ProposalStatus, ProposalView,
+    REASON_MAX,
 };
 use pnex_core::outposts::{
     approval_of, name_is_valid, OutpostAction, OutpostActionCreate, OutpostActionState,
@@ -26,6 +27,7 @@ use serde::de::DeserializeOwned;
 use serde_json::{json, Value};
 use uuid::Uuid;
 
+use crate::services::agent_gate;
 use crate::services::device_pki::{self, PkiError};
 use crate::services::external_calls::{self, Leaving};
 use crate::services::ontology::{self, cases, proposal_routing, proposals, Actor, OntologyError};
@@ -225,7 +227,7 @@ pub async fn check_approvals(
         return Err(ontology::invalid("approvals", err_codes::FIELD_INVALID));
     }
     for rule in rules.values() {
-        proposal_routing::check(db, org_id, &rule.routing, false).await?;
+        proposal_routing::check(db, org_id, &rule.routing, true).await?;
     }
     Ok(())
 }
@@ -599,6 +601,40 @@ pub async fn propose(
         .await?
         .ok_or(OntologyError::NotFound)?;
     proposals::get(db, org_id, id).await
+}
+
+/// Hands a filed read to the validator agent of its rule, when its first step is one
+/// (D563). The validator reads the request as data. Without the app, a person decides.
+pub async fn hand_to_validator(
+    db: &DatabaseConnection,
+    app: Option<&AppContext>,
+    org_id: i64,
+    outpost: &OutpostView,
+    p: &ProposalView,
+) -> Result<(), DbErr> {
+    let first = approval_of(&outpost.approvals, &p.type_key)
+        .and_then(|a| a.routing.approval.first())
+        .filter(|s| s.who.kind == AssigneeKind::Agent);
+    let Some(step) = first else { return Ok(()) };
+    let id = Uuid::parse_str(&p.id).map_err(|e| DbErr::Custom(e.to_string()))?;
+    let (Some(app), Ok(validator)) = (app, Uuid::parse_str(&step.who.reference)) else {
+        return agent_gate::to_human(db, org_id, id).await;
+    };
+    let asker = p
+        .origin
+        .strip_prefix("agent:")
+        .and_then(|a| Uuid::parse_str(a).ok());
+    if let Some(asker) = asker {
+        if agent_gate::in_chain_of(db, org_id, asker, validator).await? {
+            return agent_gate::to_human(db, org_id, id).await;
+        }
+    }
+    let text = serde_json::to_string_pretty(&json!({
+        "requested_by": p.origin, "read": p.type_key, "outpost_environment": outpost.environment,
+        "values": p.values, "case_id": p.refs.first().map(|r| &r.id), "reason": p.evidence.get("reason"),
+    }))
+    .unwrap_or_default();
+    agent_gate::hand_over(app, org_id, id, validator, asker, text).await
 }
 
 /// Accepts a proposed read: queued as it was asked, once, in the name of who asked.

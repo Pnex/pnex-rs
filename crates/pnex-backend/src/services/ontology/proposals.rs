@@ -172,7 +172,8 @@ pub async fn propose_by<C: ConnectionTrait>(
     if p.confidence.is_some_and(|c| !(0.0..=100.0).contains(&c)) {
         return Err(invalid("confidence", FIELD_INVALID));
     }
-    proposal_routing::check(db, org_id, &p.routing, kind == ProposalKind::ToolCall).await?;
+    let agents = matches!(kind, ProposalKind::ToolCall | ProposalKind::OutpostRead);
+    proposal_routing::check(db, org_id, &p.routing, agents).await?;
     if Value::Object(p.values.clone()).to_string().len() > VALUES_MAX_BYTES {
         return Err(invalid(
             "values",

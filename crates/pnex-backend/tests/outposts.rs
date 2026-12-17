@@ -17,6 +17,7 @@ const EDGE: &str = "edge-secret-0123456789";
 
 struct Env {
     server: axum_test::TestServer,
+    app: loco_rs::app::AppContext,
     db: DatabaseConnection,
     ring: Keyring,
     alice: (String, i64),
@@ -34,6 +35,9 @@ where
     unsafe { std::env::set_var("PNEX_FLOW_ENABLED", "false") };
     unsafe { std::env::set_var("PNEX_RATE_LIMIT", "off") };
     unsafe { std::env::set_var("PNEX_EDGE_SECRET", EDGE) };
+    unsafe { std::env::set_var("PNEX_AI_ENABLED", "true") };
+    // The fake model of a validator listens on a loopback port.
+    unsafe { std::env::set_var("PNEX_EGRESS", "open") };
     let config: RequestConfig = RequestConfigBuilder::new().build();
     let token = |id: &str, name: &str| {
         common::valid_token(
@@ -53,6 +57,7 @@ where
             let carol = (carol.clone(), org_of(&server, &carol).await);
             f(Env {
                 server,
+                app: ctx.clone(),
                 db: ctx.db.clone(),
                 ring: Keyring::from_config(&ctx.config).unwrap(),
                 alice,
@@ -543,6 +548,122 @@ async fn a_rule_of_the_org_chains_the_approvals_of_a_read() {
         // No rule, no approval.
         assert_eq!(e.user(&e.alice, "PATCH", &settings, rules(json!({}))).await.1["reads"][0]["approval"], false);
         assert_eq!(e.user(&e.alice, "POST", &actions, read("licence")).await.0, 200);
+    })
+    .await;
+}
+
+/// A model that answers each call with the next text of `answers`.
+async fn fake_model(answers: Vec<&'static str>) -> String {
+    let next = std::sync::Arc::new(std::sync::Mutex::new(std::collections::VecDeque::from(
+        answers,
+    )));
+    let app = axum::Router::new().route(
+        "/v1/messages",
+        axum::routing::post(move |_body: axum::Json<Value>| {
+            let next = next.clone();
+            async move {
+                let t = next
+                    .lock()
+                    .unwrap()
+                    .pop_front()
+                    .unwrap_or("REJECT\nno more answers");
+                axum::Json(
+                    json!({ "content": [{ "type": "text", "text": t }], "stop_reason": "end_turn",
+                    "usage": { "input_tokens": 5, "output_tokens": 3 } }),
+                )
+            }
+        }),
+    );
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    format!("http://{addr}")
+}
+
+/// D563: a validator agent reads a request first. It refuses alone, accepts alone, or hands
+/// it to the next step. The read always leaves in the name of who asked.
+#[tokio::test]
+#[serial]
+async fn a_validator_agent_decides_a_read_first() {
+    with_app(|e| async move {
+        let model = fake_model(vec!["REJECT\nNo ticket.", "ACCEPT\nTicket 12 is open.", "ACCEPT\nFine.", "Maybe."]).await;
+        let (s, v) = e.user(&e.alice, "POST", "/ai/providers", json!({
+            "name": "agents", "kind": "anthropic", "base_url": model, "model": "m",
+            "api_key": { "value": "sk-test-key-value" }, "usages": ["agent"] })).await;
+        assert_eq!(s, 201, "{v}");
+        let spec = json!({ "level": "internal", "timeout_secs": 120, "llm_calls_max": 5, "tools": [], "max_steps": 2 });
+        let (s, v) = e.user(&e.alice, "POST", "/agents", json!({ "name": "checker", "role": "viewer", "spec": spec })).await;
+        assert_eq!(s, 201, "{v}");
+        let checker = v["id"].as_str().unwrap().to_string();
+
+        let (_, made) = e.user(&e.alice, "POST", "/outposts", json!({ "environment": "client-v" })).await;
+        let id = made["outpost_id"].as_str().unwrap().to_string();
+        let (_, signed) = e.enrol("client-v", made["code"].as_str().unwrap()).await;
+        let link = cert(&signed);
+        let settings = format!("/outposts/{id}");
+        let step = |kind: &str, who: &str| json!({ "who": { "kind": kind, "ref": who } });
+        let rule = |steps: Vec<Value>| json!({ "approvals": { "*": { "required": true, "routing": { "approval": steps } } } });
+        let alice_id = e.text(&format!(
+            "SELECT user_id::text AS v FROM organization_members WHERE org_id = {} AND role = 'owner'", e.alice.1)).await.unwrap();
+        let bad = rule(vec![step("user", &alice_id), step("agent", &checker)]);
+        assert_eq!(e.user(&e.alice, "PATCH", &settings, bad).await.0, 400, "an agent reads first or not at all");
+        assert_eq!(e.user(&e.alice, "PATCH", &settings, rule(vec![step("agent", &checker)])).await.0, 200);
+
+        let case = e.case_of(e.alice.1).await;
+        let path = format!("/outposts/{id}/proposals");
+        let asked = json!({ "read": { "name": "licence", "version": 1, "params": {}, "case_id": case }, "reason": "Ticket 12" });
+        let decide = |p: &Value| {
+            let run = p["values"]["validator"]["run_id"].as_str().unwrap_or_else(|| panic!("handed to the validator: {p}"));
+            let (app, run) = (e.app.clone(), uuid::Uuid::parse_str(run).unwrap());
+            async move {
+                let job: uuid::Uuid = app.db.query_one_raw(Statement::from_string(DatabaseBackend::Postgres,
+                    format!("SELECT job_id FROM agent_runs WHERE id = '{run}'"))).await.unwrap().unwrap().try_get("", "job_id").unwrap();
+                let claimed = pnex_backend::services::internal_agents::claim(&app.db, Some(job)).await.unwrap().expect("a validation job");
+                pnex_backend::services::internal_agents::run_job(&app, claimed).await;
+            }
+        };
+        let get = |p: &Value| format!("/proposals/{}", p["id"].as_str().unwrap());
+
+        // Refused by the validator: nothing leaves.
+        let (s, p) = e.user(&e.alice, "POST", &path, asked.clone()).await;
+        assert_eq!(s, 200, "{p}");
+        decide(&p).await;
+        let (_, p) = e.user(&e.alice, "GET", &get(&p), json!({})).await;
+        assert_eq!((&p["status"], &p["values"]["validator"]["decision"]), (&json!("rejected"), &json!("reject")), "{p}");
+        assert_eq!(e.claim(&link, "client-v").await.0, 204);
+
+        // Accepted alone: the read leaves once, in the name of who asked.
+        let (_, p) = e.user(&e.alice, "POST", &path, asked.clone()).await;
+        decide(&p).await;
+        let (_, p) = e.user(&e.alice, "GET", &get(&p), json!({})).await;
+        assert_eq!(p["status"], "accepted", "{p}");
+        let (s, taken) = e.claim(&link, "client-v").await;
+        assert_eq!((s, &taken["proposal_id"]), (200, &p["id"]), "{taken}");
+        assert_eq!(taken["requested_by"], json!(format!("user:{alice_id}")));
+
+        // A chain: the validator approves, then a person still decides.
+        let bob_id = e.text(&format!(
+            "SELECT user_id::text AS v FROM organization_members WHERE org_id = {} AND role = 'owner'", e.bob.1)).await.unwrap();
+        e.sql(&format!("INSERT INTO organization_members (org_id, user_id, role, created_at, updated_at)             VALUES ({}, {bob_id}, 'admin', now(), now())", e.alice.1)).await;
+        let chain = rule(vec![step("agent", &checker), step("user", &bob_id)]);
+        assert_eq!(e.user(&e.alice, "PATCH", &settings, chain).await.0, 200);
+        let (_, p) = e.user(&e.alice, "POST", &path, asked.clone()).await;
+        decide(&p).await;
+        let (_, p) = e.user(&e.alice, "GET", &get(&p), json!({})).await;
+        assert_eq!((&p["status"], &p["assignee"]["ref"]), (&json!("proposed"), &json!(bob_id)), "{p}");
+        assert_eq!(e.claim(&link, "client-v").await.0, 204, "the validator alone is not enough");
+        let bob = (e.bob.0.clone(), e.alice.1);
+        let (s, done) = e.user(&bob, "POST", &format!("{}/decision", get(&p)), json!({ "decision": "accept" })).await;
+        assert_eq!((s, &done["status"]), (200, &json!("accepted")), "{done}");
+        assert_eq!(e.claim(&link, "client-v").await.1["proposal_id"], p["id"]);
+
+        // An answer it cannot read: a person decides.
+        assert_eq!(e.user(&e.alice, "PATCH", &settings, rule(vec![step("agent", &checker)])).await.0, 200);
+        let (_, p) = e.user(&e.alice, "POST", &path, asked.clone()).await;
+        decide(&p).await;
+        let (_, p) = e.user(&e.alice, "GET", &get(&p), json!({})).await;
+        assert_eq!((&p["status"], &p["assignee"]["ref"]), (&json!("proposed"), &json!("member")), "{p}");
+        assert_eq!(e.claim(&link, "client-v").await.0, 204);
     })
     .await;
 }

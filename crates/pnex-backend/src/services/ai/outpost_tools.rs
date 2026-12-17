@@ -111,6 +111,9 @@ pub async fn ask_outpost_read(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolO
         )
         .await
         .map_err(internal("filing the request"))?;
+        outposts::hand_to_validator(deps.db, deps.app, deps.org_id, &outpost, &p)
+            .await
+            .map_err(internal("handing the request to its validator"))?;
         return outcome(json!({
             "state": "waiting_for_approval", "proposal_id": p.id, "name": body.name,
             "note": "NOT RUN: another person decides in To validate, within 24 hours. Do not ask again; its answer will be in case_outpost_reads.",

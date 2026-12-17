@@ -800,7 +800,9 @@ flowchart LR
 - Un destinataire qui a quitté l'org ne bloque pas la demande : elle attend dans « À valider », sans avis. Un approbateur d'une étape qui a quitté l'org bloque la demande : une étape ne disparaît jamais seule.
 - Le droit de régler est `outposts:manage`. Être prévenu ne donne aucun droit de valider.
 - **Doute** : un agent ou une personne peut demander un accord pour une lecture automatique, avec une raison. La demande suit alors les étapes de la règle.
-- Un agent validateur n'est pas encore permis : la porte D563 traite seulement un `tool_call`.
+- **Agent validateur** : la première étape d'une règle peut être un agent interne (D563, `agents.md` D836). Il lit la demande comme une donnée et répond `ACCEPT` ou `REJECT`. Un refus rejette la demande. Un accord sans étape suivante envoie la lecture. Sinon, l'étape suivante décide.
+- La lecture part toujours au nom du demandeur. Le validateur n'a besoin d'aucun droit sur les outposts : un Admin l'a nommé dans la règle.
+- Une personne décide à la place du validateur dans ces cas : réponse illisible, validateur disjoncté (D839), validateur demandeur ou dans la chaîne du demandeur (D837), run impossible.
 
 ### D1337 — L'outil de lecture de l'agent (D1017 et Q-IT7 appliquées aux outposts, 2026-12-17)
 
@@ -1234,7 +1236,7 @@ Suite de l'outpost, dans cet ordre (état au 2026-12-17) :
 1. Contrôler la première image `pnex-outpost-rs:latest`, puis l'installer dans un cluster hors production.
 2. Essayer les outils de l'agent (D1337) avec un vrai LLM. Les tests emploient un outpost simulé.
 3. Essayer le job `release` de `images.yml` sur un premier tag `v*` (D1030). Ce pipeline n'a jamais tourné. Shan choisit la date, et reste sur `latest` d'ici là.
-4. Régler les accords dans la page de l'outpost (D1345). Le serveur est codé, l'écran manque. Puis permettre un agent validateur comme étape.
+4. Offrir l'agent validateur dans l'écran « Approbations » de l'outpost (D1345). Le serveur l'accepte, le sélecteur propose seulement Membre, Équipe et Rôle.
 5. Comparer automatiquement les deux journaux (D1325).
 6. Finir l'outil isolé (D1344, OT3 à OT6). Il porte la lecture d'une sauvegarde (D1024) et les commandes sur une VM.
 7. Coder les modes `mfa` et `signed` (D1028).

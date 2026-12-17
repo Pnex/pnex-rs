@@ -179,7 +179,8 @@ pub enum AssigneeKind {
     User,
     Team,
     Role,
-    /// A validator agent (D563): an approval step of a `tool_call` only, never an assignee.
+    /// A validator agent (D563): an approval step of a `tool_call` or an `outpost_read`
+    /// only, never an assignee.
     Agent,
 }
 

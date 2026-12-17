@@ -321,7 +321,7 @@ flowchart LR
 | Lien écrit par un flow (`link_upsert`) | Oui | Oui | Oui | Non | Oui : le seuil est dans le flow (D377) |
 | Objet écrit par un flow (`object_upsert`) | Oui | Oui | Oui | Non | En partie : le flow choisit entre deux nœuds, sans règle tracée |
 | Transition déclarée dans un pack (D1062) | Oui | Oui | Oui | Non | Non |
-| Lecture d'outpost (`it-operations.md` D1345) | Oui | Oui | Oui | Non | Oui : le demandeur déclare le doute |
+| Lecture d'outpost (`it-operations.md` D1345) | Oui | Oui | Oui | Oui, en première étape | Oui : le demandeur déclare le doute |
 | Règle d'org, import, cible de pipeline | Oui | Oui | Non : aucun routage | Non | Non |
 | Écriture vers une source externe (`it-operations.md` D1327) | Non codé | Non codé | Non codé | Non codé | Non codé |
 

@@ -7,7 +7,10 @@
 use loco_rs::app::AppContext;
 use pnex_core::agent_runs::{ArtifactForm, ArtifactInput};
 use pnex_core::agents::{AgentLevel, GateMode};
-use pnex_core::ontology::proposal::{ApprovalStep, Assignee, AssigneeKind, ProposalView};
+use pnex_core::ontology::proposal::{
+    ApprovalStep, Assignee, AssigneeKind, DecisionKind, ProposalDecision, ProposalKind,
+    ProposalView,
+};
 use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, Statement};
 use serde_json::{json, Value};
 use uuid::Uuid;
@@ -16,6 +19,7 @@ use crate::models::_entities::sea_orm_active_enums::OrgMemberRole;
 use crate::services::agent_artifacts::{self, ArtifactSettings};
 use crate::services::internal_agents::{accept_tool_call, AcceptError, Decider};
 use crate::services::ontology::approvals::Approved;
+use crate::services::ontology::Actor;
 
 /// Permission services whose writes a person always decides (D838).
 const NEVER_SERVICES: [&str; 6] = ["iam", "secrets", "governance", "devices", "controls", "ota"];
@@ -265,6 +269,23 @@ async fn in_chain(db: &DatabaseConnection, org_id: i64, run: Uuid, v: Uuid) -> R
         .is_some())
 }
 
+/// Whether `v` ran in a chain of `agent`: it would judge a request of its own chain (D837).
+pub async fn in_chain_of(
+    db: &DatabaseConnection,
+    org_id: i64,
+    agent: Uuid,
+    v: Uuid,
+) -> Result<bool, DbErr> {
+    Ok(db
+        .query_one_raw(stmt(
+            "SELECT 1 AS x FROM agent_runs a JOIN agent_runs b ON b.chain_id = a.chain_id \
+             WHERE a.org_id = $1 AND a.agent_id = $2 AND a.chain_id IS NOT NULL AND b.agent_id = $3",
+            vec![org_id.into(), agent.into(), v.into()],
+        ))
+        .await?
+        .is_some())
+}
+
 /// What the validator reads: the request, as data (D381).
 fn request_text(agent_name: &str, run: Uuid, tool: &str, arguments: &Value) -> String {
     let body = json!({
@@ -289,18 +310,32 @@ pub async fn submit(
     tool: &str,
     arguments: &Value,
 ) -> Result<(), DbErr> {
+    if in_chain(&ctx.db, org_id, run, validator).await? {
+        return to_human(&ctx.db, org_id, id).await;
+    }
+    let text = request_text(agent_name, run, tool, arguments);
+    hand_over(ctx, org_id, id, validator, Some(agent), text).await
+}
+
+/// Hands request `id` to `validator`, who reads `text` as data, or to a person when the
+/// validator is the asker, is tripped, or cannot run.
+pub async fn hand_over(
+    ctx: &AppContext,
+    org_id: i64,
+    id: Uuid,
+    validator: Uuid,
+    asker: Option<Uuid>,
+    text: String,
+) -> Result<(), DbErr> {
     let db = &ctx.db;
     let usable = match crate::services::agents::get(db, org_id, validator).await {
-        Ok(v) => v.spec.level == AgentLevel::Internal && validator != agent,
+        Ok(v) => v.spec.level == AgentLevel::Internal && Some(validator) != asker,
         Err(_) => false,
     };
-    if !usable
-        || in_chain(db, org_id, run, validator).await?
-        || tripped(db, org_id, validator).await?
-    {
+    if !usable || tripped(db, org_id, validator).await? {
         return to_human(db, org_id, id).await;
     }
-    let started = start_validation(ctx, org_id, validator, agent_name, run, tool, arguments).await;
+    let started = start_validation(ctx, org_id, validator, text).await;
     match started {
         Ok(v_run) => {
             patch_values(
@@ -322,10 +357,7 @@ async fn start_validation(
     ctx: &AppContext,
     org_id: i64,
     validator: Uuid,
-    agent_name: &str,
-    run: Uuid,
-    tool: &str,
-    arguments: &Value,
+    text: String,
 ) -> Result<Uuid, String> {
     let db = &ctx.db;
     let store = crate::services::artifact_store::S3Config::from_config(&ctx.config)
@@ -334,7 +366,6 @@ async fn start_validation(
     let v_account = account(db, org_id, validator)
         .await
         .map_err(|e| e.to_string())?;
-    let text = request_text(agent_name, run, tool, arguments);
     let body = futures_util::stream::iter([Ok::<_, std::io::Error>(bytes::Bytes::from(
         text.into_bytes(),
     ))]);
@@ -375,7 +406,7 @@ pub async fn validating(
     run: Uuid,
 ) -> Result<Option<Uuid>, DbErr> {
     db.query_one_raw(stmt(
-        "SELECT id FROM proposals p WHERE org_id = $1 AND kind = 'tool_call' \
+        "SELECT id FROM proposals p WHERE org_id = $1 AND kind IN ('tool_call', 'outpost_read') \
            AND status = 'proposed' AND vals->'validator'->>'run_id' = $2 \
            AND approval->0->'who'->>'kind' = 'agent' \
            AND NOT EXISTS (SELECT 1 FROM proposal_approvals a \
@@ -477,7 +508,8 @@ pub async fn answered(ctx: &AppContext, org_id: i64, id: Uuid, answer: &str) -> 
         .origin
         .strip_prefix("agent:")
         .and_then(|a| Uuid::parse_str(a).ok());
-    let (Some(validator), Some(agent)) = (validator, agent) else {
+    let read = p.kind == ProposalKind::OutpostRead;
+    let Some(validator) = validator.filter(|_| read || agent.is_some()) else {
         return to_human(db, org_id, id).await;
     };
     let why = Some(format!("validator: {reason}"));
@@ -491,7 +523,33 @@ pub async fn answered(ctx: &AppContext, org_id: i64, id: Uuid, answer: &str) -> 
     .await;
     match approved {
         Ok(Approved::Pending) => Ok(()),
+        Ok(Approved::Final { .. }) if read => {
+            let v = account(db, org_id, validator).await?;
+            let actor = Actor {
+                user_id: Some(v.user_id),
+                role: v.role,
+                source_ref: format!("agent:{validator}"),
+                ai: crate::services::ontology::AiMark {
+                    generated: true,
+                    ..Default::default()
+                },
+                transitions: crate::services::ontology::TransitionRights::Grants(v.grants),
+                source_dates: false,
+            };
+            let decision = ProposalDecision {
+                decision: DecisionKind::Accept,
+                reason: why,
+                values: None,
+            };
+            match crate::services::outposts::accept(db, org_id, &actor, id, &decision).await {
+                Ok(_) => Ok(()),
+                Err(_) => to_human(db, org_id, id).await,
+            }
+        }
         Ok(Approved::Final { .. }) => {
+            let Some(agent) = agent else {
+                return to_human(db, org_id, id).await;
+            };
             let account = account(db, org_id, agent).await?;
             match accept_tool_call(ctx, org_id, account.decider(), id, why).await {
                 Ok(_) => Ok(()),

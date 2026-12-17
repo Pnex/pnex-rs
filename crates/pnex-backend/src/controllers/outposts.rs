@@ -438,7 +438,16 @@ async fn propose(
     )
     .await
     {
-        Ok(v) => format::json(v),
+        Ok(v) => {
+            outposts::hand_to_validator(&ctx.db, Some(&ctx), org.org.id, &outpost, &v)
+                .await
+                .map_err(Error::DB)?;
+            let id = Uuid::parse_str(&v.id).map_err(|e| Error::string(&e.to_string()))?;
+            match crate::services::ontology::proposals::get(&ctx.db, org.org.id, id).await {
+                Ok(v) => format::json(v),
+                Err(e) => super::ontology::onto_error(e),
+            }
+        }
         Err(e) => super::ontology::onto_error(e),
     }
 }
