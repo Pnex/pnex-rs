@@ -232,7 +232,7 @@ ffmpeg ne touche jamais le réseau. Le fetcher Rust (`pnex-media-capture`) lit l
 
 Pour RTSP, le client `retina` ouvre la session sur l'IP déjà validée. Il refuse toute redirection et n'accepte que le TCP entrelacé. Les identifiants viennent du coffre, jamais de l'argv ni de l'URL.
 
-ffmpeg reçoit ses options avant `-i` : `-protocol_whitelist pipe`, `-format_whitelist`, `-codec_whitelist`, `-f` imposé par le `kind`. Le confinement par défaut (`PNEX_MEDIA_SANDBOX=kernel`) applique seccomp (aucun socket), Landlock (lecture seule, TCP refusé) et des rlimits (aucun fichier, 1 Gio). bwrap est une option, car Ubuntu 24.04 refuse les user namespaces.
+ffmpeg reçoit ses options avant `-i` : `-protocol_whitelist pipe`, `-format_whitelist`, `-codec_whitelist`, `-f` imposé par le `kind`. Le confinement par défaut (`PNEX_MEDIA_SANDBOX=kernel`, crate `pnex-confine`) applique seccomp (aucun socket), Landlock (lecture seule, TCP refusé) et des rlimits (aucun fichier, 1 Gio). bwrap est une option, car Ubuntu 24.04 refuse les user namespaces.
 
 Le ffmpeg des images est compilé par PNeX (`deploy/docker/build-ffmpeg.sh`). Il contient seulement le protocole `pipe` et les démuxeurs et décodeurs utiles. Il reste LGPL-2.1, sans `--enable-gpl`, distribué comme programme séparé.
 

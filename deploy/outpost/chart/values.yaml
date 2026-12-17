@@ -27,6 +27,13 @@ secrets: []
 #   - { name: uploads, claim: uploads }   # a volume several nodes can mount
 files: []
 
+# -- Programs for `tool.run`, each from an image that holds only it, mounted read-only at
+# /opt/tools/<name>. Needs the image volumes of Kubernetes: 1.36, or 1.33 with `ImageVolume`.
+# Otherwise leave this empty and build an image from the one of the outpost. The policy holds
+# the fingerprint of the program: another one is never run.
+#   - { name: rclone, image: registry.example.com/rclone@sha256:... }
+tools: []
+
 # -- Where it may go, and nowhere else, DNS aside. Entries of a NetworkPolicy `egress`
 # list: the PNeX server and each target. Empty = DNS only.
 egress: []
@@ -44,6 +51,7 @@ image:
   pullPolicy: IfNotPresent
 imagePullSecrets: []
 
+# -- A tool counts in the same limit: add the largest `memory_mb` of the policy.
 resources:
   requests: { cpu: 10m, memory: 16Mi }
   limits: { cpu: 200m, memory: 64Mi }

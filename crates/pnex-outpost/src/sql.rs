@@ -13,7 +13,7 @@ use sqlx::{Arguments, ConnectOptions, PgConnection};
 use crate::policy::{Action, Database, Tls};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
-const BYTES_MAX: usize = 1024 * 1024;
+pub(crate) const BYTES_MAX: usize = 1024 * 1024;
 
 #[derive(Debug, Default)]
 pub struct Rows {

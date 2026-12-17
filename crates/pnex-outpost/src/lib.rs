@@ -14,6 +14,7 @@ pub mod policy;
 pub mod redis;
 pub mod s3;
 pub mod sql;
+pub mod tool;
 
 use sha2::{Digest, Sha256};
 

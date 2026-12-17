@@ -15,13 +15,14 @@ path = "src/main.rs"
 
 [dependencies]
 pnex-core = { workspace = true }
+pnex-confine = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 # YAML in safe Rust, as the packs.
 serde-saphyr = "2"
 chrono = { workspace = true }
 uuid = { workspace = true }
-tokio = { version = "1.45", features = ["rt-multi-thread", "macros", "time", "signal", "net"] }
+tokio = { version = "1.45", features = ["rt-multi-thread", "macros", "time", "signal", "net", "process", "io-util"] }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls-ring-webpki", "postgres", "uuid", "chrono"] }
@@ -38,8 +39,8 @@ tokio-tungstenite = { version = "0.30", default-features = false, features = ["c
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
 # The key of the outpost and its signing request (D1029), as the edge agent.
 rcgen = "0.14"
-# `openat2`: the kernel keeps a path inside its folder.
-rustix = { version = "1", features = ["fs"] }
+# `openat2`: the kernel keeps a path inside its folder. A tool ends with what it started.
+rustix = { version = "1", features = ["fs", "process"] }
 sha2 = "0.11"
 hex = "0.4"
 tracing = "0.1"

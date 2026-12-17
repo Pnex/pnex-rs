@@ -46,6 +46,33 @@ targets:
     username: pnex_inspect
     password_file: /run/secrets/store-reader/secret_key
     ca_file: /run/secrets/store-reader/ca.pem
+  rclone:
+    kind: tool
+    path: /opt/tools/rclone/rclone
+    sha256: { x86_64: 61cf690cecc327eb3d9cfa0fcb2555f1a068c580ab59ae2bbd87f15ddd9c2192, aarch64: 80f1eda994a7488173c699743d6cfdb03b163ebd7ca39bb782cf0bd2bec889c0 }
+    env: { RCLONE_CONFIG_STORE_TYPE: s3, RCLONE_CONFIG_STORE_PROVIDER: Minio, RCLONE_CONFIG_STORE_ENDPOINT: "https://minio:9000", RCLONE_CONFIG_BACKUP_TYPE: crypt, RCLONE_CONFIG_BACKUP_REMOTE: "store:backups/encrypted", RCLONE_RETRIES: "1", RCLONE_LOW_LEVEL_RETRIES: "1" }
+    env_files: { RCLONE_CONFIG_STORE_ACCESS_KEY_ID: /run/secrets/store-reader/access_key, RCLONE_CONFIG_STORE_SECRET_ACCESS_KEY: /run/secrets/store-reader/secret_key, RCLONE_CONFIG_BACKUP_PASSWORD: /run/secrets/store-reader/crypt }
+    ca_file: /run/secrets/store-reader/ca.pem
+    ports: [9000]
+  rclone-closed:
+    kind: tool
+    path: /opt/tools/rclone/rclone
+    sha256: { x86_64: 61cf690cecc327eb3d9cfa0fcb2555f1a068c580ab59ae2bbd87f15ddd9c2192, aarch64: 80f1eda994a7488173c699743d6cfdb03b163ebd7ca39bb782cf0bd2bec889c0 }
+    env: { RCLONE_CONFIG_STORE_TYPE: s3, RCLONE_CONFIG_STORE_PROVIDER: Minio, RCLONE_CONFIG_STORE_ENDPOINT: "https://minio:9000", RCLONE_CONFIG_BACKUP_TYPE: crypt, RCLONE_CONFIG_BACKUP_REMOTE: "store:backups/encrypted", RCLONE_RETRIES: "1", RCLONE_LOW_LEVEL_RETRIES: "1" }
+    env_files: { RCLONE_CONFIG_STORE_ACCESS_KEY_ID: /run/secrets/store-reader/access_key, RCLONE_CONFIG_STORE_SECRET_ACCESS_KEY: /run/secrets/store-reader/secret_key, RCLONE_CONFIG_BACKUP_PASSWORD: /run/secrets/store-reader/crypt }
+    ca_file: /run/secrets/store-reader/ca.pem
+    ports: [443]
+  jq:
+    kind: tool
+    path: /opt/tools/jq/jq
+    sha256: { x86_64: b1c22172dd303f3be49e935aa56aa48a8b7a46e0bc838b4997d3bb451495870f, aarch64: 8b85c817833814ddca00a144c33705546355afccf0cf39b188f3cdb48b852309 }
+    read: [/mnt/settings]
+    env_files: { GIVEN: /run/secrets/store-reader/secret_key }
+  jq-changed:
+    kind: tool
+    path: /opt/tools/jq/jq
+    sha256: { x86_64: b1c32172dd303f3be49e935aa56aa48a8b7a46e0bc838b4997d3bb451495870f, aarch64: 8b86c817833814ddca00a144c33705546355afccf0cf39b188f3cdb48b862309 }
+    read: [/mnt/settings]
 actions:
   - { use: s3.list, name: minio-backups, version: 1, target: minio, prefix: "{{folder}}", params: [{ name: folder, type: text }], timeout_secs: 10, max_rows: 10, approval: none }
   - { use: s3.stat, name: minio-backup, version: 1, target: minio, key: "main-db/{{day}}/base.tar", params: [{ name: day, type: date }], timeout_secs: 10, max_rows: 1, approval: none }
@@ -58,3 +85,10 @@ actions:
   - { use: redis.inspect, name: cache-slow, version: 1, target: valkey-ro, command: [SLOWLOG, GET, "10"], timeout_secs: 5, max_rows: 20, approval: none }
   - { use: redis.inspect, name: cache-size, version: 1, target: valkey-ro, command: [DBSIZE], timeout_secs: 5, max_rows: 20, approval: none }
   - { use: redis.inspect, name: cache-primary, version: 1, target: valkey-rw, command: [INFO, memory], timeout_secs: 5, max_rows: 20, approval: none }
+  - { use: tool.run, name: encrypted-backups, version: 1, target: rclone, argv: [lsjson, "backup:{{day}}"], output: json, params: [{ name: day, type: text }], timeout_secs: 30, max_rows: 10, approval: none }
+  - { use: tool.run, name: other-port, version: 1, target: rclone-closed, argv: [lsjson, "backup:"], output: json, timeout_secs: 30, max_rows: 10, approval: none }
+  - { use: tool.run, name: own-secret, version: 1, target: jq, argv: [-n, env], timeout_secs: 30, max_rows: 10, approval: none }
+  - { use: tool.run, name: writes, version: 1, target: rclone, argv: [touch, "/tmp/made"], timeout_secs: 30, max_rows: 10, approval: none }
+  - { use: tool.run, name: settings-mode, version: 1, target: jq, argv: [.mode, /mnt/settings/app.json], timeout_secs: 30, max_rows: 10, approval: none }
+  - { use: tool.run, name: identity, version: 1, target: jq, argv: [-R, ., /var/lib/pnex-outpost/identity.pem], timeout_secs: 30, max_rows: 10, approval: none }
+  - { use: tool.run, name: changed, version: 1, target: jq-changed, argv: [.mode, /mnt/settings/app.json], timeout_secs: 30, max_rows: 10, approval: none }

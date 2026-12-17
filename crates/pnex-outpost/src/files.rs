@@ -14,6 +14,16 @@ use crate::sql::Rows;
 /// Past this, size and date are given without a fingerprint.
 const HASH_MAX: u64 = 256 * 1024 * 1024;
 
+pub(crate) fn sha256_of(mut content: impl Read) -> std::io::Result<String> {
+    let (mut hash, mut part) = (Sha256::new(), [0; 64 * 1024]);
+    loop {
+        match content.read(&mut part)? {
+            0 => return Ok(hex::encode(hash.finalize())),
+            n => hash.update(&part[..n]),
+        }
+    }
+}
+
 fn stat(root: &Path, path: &str) -> Result<Option<Value>, &'static str> {
     let code = |e: std::io::Error| match e.kind() {
         std::io::ErrorKind::PermissionDenied => "denied_by_source",
@@ -42,15 +52,7 @@ fn stat(root: &Path, path: &str) -> Result<Option<Value>, &'static str> {
     }
     let mut sha256 = None;
     if meta.len() <= HASH_MAX {
-        let mut content = (&mut file).take(HASH_MAX);
-        let (mut hash, mut part) = (Sha256::new(), [0; 64 * 1024]);
-        loop {
-            match content.read(&mut part).map_err(code)? {
-                0 => break,
-                n => hash.update(&part[..n]),
-            }
-        }
-        sha256 = Some(hex::encode(hash.finalize()));
+        sha256 = Some(sha256_of((&mut file).take(HASH_MAX)).map_err(code)?);
     }
     let modified = meta
         .modified()
