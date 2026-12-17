@@ -327,7 +327,7 @@ async fn detail(
     tag = "proposals",
     operation_id = "proposals_decide",
     summary = "Accept or reject a proposal",
-    description = "`accept` writes what the proposal says through the same checks as the ontology pages (optionally with corrected `values`), provenance `proposal:<id>`; `reject` keeps it with its reason so the same values are never proposed again. Accepting an erasure (`object_erase`, from the retention queue) erases the object's personal data (`POST /ontology/objects/{id}/erase`) and needs a person: never an org rule. Accepting a `tool_call` (a write of an internal agent, D785) runs its exact arguments with the decider's rights; a refusal of the tool keeps it open (409 with the tool's code, or `proposal-tool-failed`). Accepting a `dataset_mark` (personal data detected in a table) marks the table and needs `governance:write`. Accepting a `instruction_version` (a skill draft of an agent) activates it, or with `values.body` activates a corrected version, and needs `instructions:write`; it fails with `instruction-version-stale` once another version became active. Rejecting it needs a `reason`. With approval steps (`approval`), an `accept` short of the last approval is recorded and the proposal stays open, handed to the next step's approvers. Repeating the same decision is harmless. Needs the right to decide proposals and to write the type concerned.",
+    description = "`accept` writes what the proposal says through the same checks as the ontology pages (optionally with corrected `values`), provenance `proposal:<id>`; `reject` keeps it with its reason so the same values are never proposed again. Accepting an erasure (`object_erase`, from the retention queue) erases the object's personal data (`POST /ontology/objects/{id}/erase`) and needs a person: never an org rule. Accepting a `tool_call` (a write of an internal agent, D785) runs its exact arguments with the decider's rights; a refusal of the tool keeps it open (409 with the tool's code, or `proposal-tool-failed`). Accepting a `dataset_mark` (personal data detected in a table) marks the table and needs `governance:write`. Accepting an `outpost_read` (a read of a private source whose policy wants an approval) queues it unchanged and needs `outposts:run`. Accepting a `instruction_version` (a skill draft of an agent) activates it, or with `values.body` activates a corrected version, and needs `instructions:write`; it fails with `instruction-version-stale` once another version became active. Rejecting it needs a `reason`. With approval steps (`approval`), an `accept` short of the last approval is recorded and the proposal stays open, handed to the next step's approvers. Repeating the same decision is harmless. Needs the right to decide proposals and to write the type concerned.",
     params(("id" = String, Path, format = "uuid", description = "Proposal id")),
     request_body = ProposalDecision,
     responses(
@@ -453,6 +453,25 @@ async fn decide_now(
             body,
         )
         .await;
+        return match accepted {
+            Ok(v) => shown(ctx, org, v).await,
+            Err(e) => onto_error(e),
+        };
+    }
+    // A read of a private source: the decider could have asked for it (it-operations.md D1336).
+    if kind == ProposalKind::OutpostRead && body.decision == DecisionKind::Accept {
+        if !org.can("outposts:run") {
+            return Err(crate::auth::access_denied("outposts:run"));
+        }
+        // Another value is another request.
+        if body.values.is_some() {
+            return Ok(super::field_error(
+                "values",
+                pnex_core::err_codes::FIELD_INVALID,
+            ));
+        }
+        let accepted =
+            crate::services::outposts::accept(&ctx.db, org.org.id, &actor(org), id, body).await;
         return match accepted {
             Ok(v) => shown(ctx, org, v).await,
             Err(e) => onto_error(e),

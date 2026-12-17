@@ -123,6 +123,16 @@ test.describe('outposts', { tag: ['@outposts', '@i18n'] }, () => {
       }),
     );
     let asked: Record<string, unknown> | undefined;
+    let proposed: unknown;
+    await page.route('**/api/v1/outposts/*/proposals', (r) => {
+      proposed = r.request().postDataJSON();
+      return r.fulfill({
+        json: {
+          id: ID, kind: 'outpost_read', status: 'proposed', type_key: 'guarded', title: 'guarded', refs: [],
+          values: {}, evidence: null, origin: 'outpost', created_at: '2026-12-17T08:00:00Z',
+        },
+      });
+    });
     let polls = 0;
     const now = new Date().toISOString();
     const made = () => {
@@ -148,7 +158,20 @@ test.describe('outposts', { tag: ['@outposts', '@i18n'] }, () => {
     await dialog.getByLabel(app.t('outposts-col-environment')).selectOption({ label: LONG });
     await dialog.getByLabel(app.t('outposts-read-name')).selectOption({ label: 'guarded v1' });
     await expect(dialog.getByText(app.t('cw-read-approval'))).toBeVisible();
-    await expect(send).toBeDisabled();
+    const propose = dialog.getByRole('button', { name: app.t('cw-read-propose'), exact: true });
+    await dialog.getByLabel('site_id').fill('14');
+    await expect(propose).toBeDisabled();
+    await dialog.getByLabel(app.t('cw-read-reason')).fill('Ticket 12');
+    await capture('case-read-approval', { caption: 'A read that wants an approval' });
+    await propose.click();
+    await expect(page.getByText(app.t('cw-read-proposed'))).toBeVisible();
+    await expect(dialog).toHaveCount(0);
+    expect(proposed).toEqual({
+      read: { name: 'guarded', version: 1, params: { site_id: '14' }, case_id: c.id },
+      reason: 'Ticket 12',
+    });
+    await page.getByTestId('case-read-ask').click();
+    await dialog.getByLabel(app.t('outposts-col-environment')).selectOption({ label: LONG });
     await dialog.getByLabel(app.t('outposts-read-name')).selectOption({ label: `${LONG} v1` });
     await expect(send).toBeDisabled();
     await dialog.getByLabel('site_id').fill('14');

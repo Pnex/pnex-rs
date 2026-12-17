@@ -377,6 +377,7 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ),
     ("outposts_actions_create", Access::Org("outposts:run")),
     ("outposts_actions_list", Access::Org("outposts:run")),
+    ("outposts_proposals_create", Access::Org("outposts:run")),
     ("outpost_actions_list", Access::Org("outposts:run")),
     ("outpost_actions_get", Access::Org("outposts:run")),
     ("agent_install_ps1", Access::Public),

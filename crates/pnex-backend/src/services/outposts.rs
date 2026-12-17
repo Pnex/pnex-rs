@@ -6,14 +6,18 @@ use std::time::Duration;
 
 use chrono::{DateTime, Utc};
 use loco_rs::app::AppContext;
+use pnex_core::ontology::proposal::{
+    ProposalDecision, ProposalInput, ProposalKind, ProposalStatus, ProposalView, Routing,
+    REASON_MAX,
+};
 use pnex_core::outposts::{
     OutpostAction, OutpostActionCreate, OutpostActionState, OutpostActionView, OutpostCertificate,
     OutpostClaim, OutpostCode, OutpostEnrol, OutpostOutcome, OutpostResult, OutpostView,
     ENROL_CODE_PREFIX,
 };
 use sea_orm::{
-    ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, QueryResult, Statement,
-    TransactionTrait,
+    ConnectionTrait, DatabaseBackend, DatabaseConnection, DatabaseTransaction, DbErr, QueryResult,
+    Statement, TransactionTrait,
 };
 use serde::de::DeserializeOwned;
 use serde_json::{json, Value};
@@ -21,12 +25,15 @@ use uuid::Uuid;
 
 use crate::services::device_pki::{self, PkiError};
 use crate::services::external_calls::{self, Leaving};
+use crate::services::ontology::{self, proposals, Actor, OntologyError};
 use crate::services::runners::{hash, new_token};
 use crate::services::secrets::Keyring;
 
 const CODE_TTL: &str = "1 hour";
 /// An outpost polls every few seconds: a read nobody took by then is of no use.
 const ACTION_TTL: &str = "5 minutes";
+/// A request nobody decided in a day is asked again, with fresh eyes.
+const PROPOSAL_TTL_S: i64 = 24 * 3600;
 /// A read lasts a minute at most: past this, its result will not come.
 const RESULT_GRACE: &str = "5 minutes";
 /// As long as the line of the outside calls it completes.
@@ -406,9 +413,24 @@ pub async fn ask(
     case_id: Uuid,
     body: &OutpostActionCreate,
 ) -> Result<OutpostActionView, OutpostError> {
+    let txn = db.begin().await?;
+    let id = queue(&txn, org_id, outpost_id, requested_by, case_id, None, body).await?;
+    txn.commit().await?;
+    get_action(db, org_id, id).await
+}
+
+/// Opens the line of the outside calls and queues the read, in the caller's transaction.
+async fn queue(
+    txn: &DatabaseTransaction,
+    org_id: i64,
+    outpost_id: Uuid,
+    requested_by: &str,
+    case_id: Uuid,
+    proposal_id: Option<Uuid>,
+    body: &OutpostActionCreate,
+) -> Result<Uuid, OutpostError> {
     let version = i32::try_from(body.version).unwrap_or(i32::MAX);
     let id = Uuid::new_v4();
-    let txn = db.begin().await?;
     let row = txn
         .query_one_raw(stmt(
             "SELECT environment FROM outposts \
@@ -429,13 +451,14 @@ pub async fn ask(
         writes: false,
         method: "outpost",
     }
-    .open_as(&txn, id)
+    .open_as(txn, id)
     .await?;
     txn.execute_raw(stmt(
         &format!(
             "INSERT INTO outpost_actions \
-               (id, org_id, outpost_id, name, version, params, requested_by, case_id, expires_at) \
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, now() + interval '{ACTION_TTL}')"
+               (id, org_id, outpost_id, name, version, params, requested_by, case_id, proposal_id, \
+                expires_at) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, now() + interval '{ACTION_TTL}')"
         ),
         vec![
             id.into(),
@@ -446,11 +469,120 @@ pub async fn ask(
             json!(body.params).into(),
             requested_by.into(),
             case_id.into(),
+            proposal_id.into(),
         ],
     ))
     .await?;
+    Ok(id)
+}
+
+/// Files the request in the proposals inbox (D1336): someone else accepts it.
+pub async fn propose(
+    db: &DatabaseConnection,
+    org_id: i64,
+    outpost: &OutpostView,
+    author: i64,
+    read: &OutpostActionCreate,
+    reason: &str,
+) -> ontology::Result<ProposalView> {
+    let values = json!({
+        "environment": outpost.environment, "outpost_id": outpost.id,
+        "version": read.version, "params": read.params,
+    });
+    let input = ProposalInput {
+        kind: Some(ProposalKind::OutpostRead),
+        type_key: read.name.clone(),
+        target_id: Some(read.case_id.clone()),
+        title: Some(format!("{} · {}", read.name, outpost.environment)),
+        values: values.as_object().cloned().unwrap_or_default(),
+        evidence: json!({ "reason": reason }),
+        // Who asks, as for any proposal a person files.
+        origin: format!("manual:{author}"),
+        routing: Routing {
+            expires_in_s: Some(PROPOSAL_TTL_S),
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    // The same read may be asked again tomorrow, even after a refusal.
+    let scope = format!("|{}", Uuid::new_v4());
+    let id = proposals::propose_by(db, org_id, &input, Some(author), &scope, &[])
+        .await?
+        .ok_or(OntologyError::NotFound)?;
+    proposals::get(db, org_id, id).await
+}
+
+/// Accepts a proposed read: queued as it was asked, once, in the name of who asked.
+pub async fn accept(
+    db: &DatabaseConnection,
+    org_id: i64,
+    actor: &Actor,
+    id: Uuid,
+    d: &ProposalDecision,
+) -> ontology::Result<ProposalView> {
+    let txn = db.begin().await?;
+    let author: Option<i64> = txn
+        .query_one_raw(stmt(
+            "SELECT author_id FROM proposals WHERE id = $1 AND org_id = $2 FOR UPDATE",
+            vec![id.into(), org_id.into()],
+        ))
+        .await?
+        .ok_or(OntologyError::NotFound)?
+        .try_get("", "author_id")?;
+    let p = proposals::get(&txn, org_id, id).await?;
+    match (p.kind, p.status) {
+        (ProposalKind::OutpostRead, ProposalStatus::Accepted) => return Ok(p),
+        (ProposalKind::OutpostRead, ProposalStatus::Proposed) => {}
+        (ProposalKind::OutpostRead, _) => return Err(OntologyError::ProposalDecided),
+        _ => return Err(OntologyError::NotFound),
+    }
+    // An author since erased cannot be told from the decider.
+    let author = author.ok_or(OntologyError::NotFound)?;
+    if actor.user_id.is_none() || actor.user_id == Some(author) {
+        return Err(OntologyError::ProposalOwn);
+    }
+    let uuid = |v: Option<&str>| {
+        v.and_then(|v| Uuid::parse_str(v).ok())
+            .ok_or(OntologyError::NotFound)
+    };
+    let text = |k: &str| p.values.get(k).and_then(Value::as_str);
+    let case_id = uuid(p.refs.first().map(|r| r.id.as_str()))?;
+    let read = OutpostActionCreate {
+        name: p.type_key.clone(),
+        version: p
+            .values
+            .get("version")
+            .and_then(Value::as_u64)
+            .and_then(|v| u32::try_from(v).ok())
+            .ok_or(OntologyError::NotFound)?,
+        params: p
+            .values
+            .get("params")
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default(),
+        case_id: case_id.to_string(),
+    };
+    let who = format!("user:{author}");
+    let outpost = uuid(text("outpost_id"))?;
+    let action = queue(&txn, org_id, outpost, &who, case_id, Some(id), &read)
+        .await
+        .map_err(|e| match e {
+            OutpostError::Db(e) => OntologyError::from(e),
+            _ => OntologyError::NotFound,
+        })?;
+    let reason = d.reason.as_deref().map(str::trim).filter(|r| !r.is_empty());
+    let view = proposals::mark_accepted(
+        &txn,
+        org_id,
+        actor,
+        id,
+        &action.to_string(),
+        reason.map(|r| r.chars().take(REASON_MAX).collect()),
+    )
+    .await?;
     txn.commit().await?;
-    get_action(db, org_id, id).await
+    Ok(view)
 }
 
 fn action_view(r: &QueryResult, rows: Option<Vec<Value>>) -> Result<OutpostActionView, DbErr> {
@@ -464,6 +596,9 @@ fn action_view(r: &QueryResult, rows: Option<Vec<Value>>) -> Result<OutpostActio
         params: parsed("params", r.try_get("", "params")?)?,
         requested_by: r.try_get("", "requested_by")?,
         case_id: r.try_get::<Uuid>("", "case_id")?.to_string(),
+        proposal_id: r
+            .try_get::<Option<Uuid>>("", "proposal_id")?
+            .map(|p| p.to_string()),
         state: parsed::<OutpostActionState>("state", state.into())?,
         code: r.try_get("", "code")?,
         row_count: r.try_get("", "row_count")?,
@@ -477,7 +612,7 @@ fn action_view(r: &QueryResult, rows: Option<Vec<Value>>) -> Result<OutpostActio
 
 const ACTION_COLUMNS: &str = "a.id, a.outpost_id, o.environment, a.name, a.version, a.params, \
      a.requested_by, a.case_id, a.state, a.code, a.row_count, a.truncated, a.duration_ms, \
-     a.created_at, a.finished_at";
+     a.created_at, a.finished_at, a.proposal_id";
 
 pub async fn get_action(
     db: &DatabaseConnection,
@@ -576,7 +711,7 @@ pub async fn claim(
                SELECT id FROM outpost_actions \
                WHERE outpost_id = $1 AND state = 'queued' AND expires_at > now() \
                ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED) \
-             RETURNING id, name, version, params, requested_by, case_id, expires_at",
+             RETURNING id, name, version, params, requested_by, case_id, proposal_id, expires_at",
             vec![who.id.into()],
         ))
         .await?
@@ -592,7 +727,9 @@ pub async fn claim(
         requested_by: r.try_get("", "requested_by")?,
         on_behalf_of: None,
         case_id: r.try_get::<Uuid>("", "case_id")?.to_string(),
-        proposal_id: None,
+        proposal_id: r
+            .try_get::<Option<Uuid>>("", "proposal_id")?
+            .map(|p| p.to_string()),
         expires_at: iso(&r, "expires_at")?.unwrap_or_default(),
     }))
 }

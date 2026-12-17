@@ -148,8 +148,9 @@ pub fn ProposalsTable(
                 move |p: &ProposalView| {
                     let a = p.id.clone();
                     let (fix, rej) = (p.clone(), p.clone());
-                    // An agent's tool call runs as proposed: never corrected.
-                    let correctable = p.kind != ProposalKind::ToolCall;
+                    // A tool call or a read of a private source runs as proposed.
+                    let correctable =
+                        !matches!(p.kind, ProposalKind::ToolCall | ProposalKind::OutpostRead);
                     // A voice is decided where it can be heard.
                     if p.kind == ProposalKind::VoiceSpan {
                         let id = p
@@ -386,6 +387,15 @@ pub fn shown_values(p: &ProposalView) -> serde_json::Map<String, serde_json::Val
         out.remove("validator");
         return out;
     }
+    if p.kind == ProposalKind::OutpostRead {
+        // What will be read, and where; the id of the outpost says nothing to a person.
+        let mut out = p.values.clone();
+        out.remove("outpost_id");
+        if let Some(serde_json::Value::Object(params)) = out.remove("params") {
+            out.extend(params.into_iter().map(|(k, v)| (format!("{{{{{k}}}}}"), v)));
+        }
+        return out;
+    }
     if p.kind == ProposalKind::VoiceSpan {
         let clock = |k: &str| {
             let s = p
@@ -463,6 +473,16 @@ mod tests {
         );
         p.kind = ProposalKind::LinkCreate;
         assert_eq!(shown_values(&p), p.values);
+        p.kind = ProposalKind::OutpostRead;
+        p.values = json!({"environment": "prod", "outpost_id": "o", "version": 1,
+            "params": {"environment": "x", "site_id": 14}})
+        .as_object()
+        .cloned()
+        .unwrap();
+        assert_eq!(
+            serde_json::Value::Object(shown_values(&p)),
+            json!({"environment": "prod", "version": 1, "{{environment}}": "x", "{{site_id}}": 14})
+        );
         p.kind = ProposalKind::VoiceSpan;
         p.values = json!({"start_ms": 3_725_000, "end_ms": 3_790_500})
             .as_object()

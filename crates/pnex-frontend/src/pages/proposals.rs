@@ -80,7 +80,11 @@ impl Group {
                 ProposalKind::LinkClose,
             ],
             Self::Agent => &[ProposalKind::ToolCall, ProposalKind::InstructionVersion],
-            Self::Cases => &[ProposalKind::CaseEvent, ProposalKind::VoiceSpan],
+            Self::Cases => &[
+                ProposalKind::CaseEvent,
+                ProposalKind::VoiceSpan,
+                ProposalKind::OutpostRead,
+            ],
             Self::Personal => &[ProposalKind::ObjectErase, ProposalKind::DatasetMark],
         }
     }
@@ -573,7 +577,8 @@ fn Detail(
     let created = date_label(&p.created_at);
     let decided = p.decided_at.as_deref().map(date_label);
     // A correction is a new write: never with approval steps (D1064).
-    let correctable = p.kind != ProposalKind::ToolCall && p.approval.is_empty();
+    let correctable = !matches!(p.kind, ProposalKind::ToolCall | ProposalKind::OutpostRead)
+        && p.approval.is_empty();
     let steps: Vec<(String, Vec<String>)> = p
         .approval
         .iter()

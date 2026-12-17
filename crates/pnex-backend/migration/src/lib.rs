@@ -223,6 +223,7 @@ mod m20261216_000228_api_services;
 mod m20261216_000229_extract_step;
 mod m20261216_000230_outposts;
 mod m20261217_000231_outpost_reads;
+mod m20261217_000232_outpost_approvals;
 
 pub struct Migrator;
 
@@ -442,6 +443,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261216_000229_extract_step::Migration),
             Box::new(m20261216_000230_outposts::Migration),
             Box::new(m20261217_000231_outpost_reads::Migration),
+            Box::new(m20261217_000232_outpost_approvals::Migration),
         ]
     }
 }

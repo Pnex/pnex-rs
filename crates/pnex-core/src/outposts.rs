@@ -141,6 +141,15 @@ pub struct OutpostUpdate {
     pub keep_rows_hours: i32,
 }
 
+/// Asks for a read whose policy wants an approval: it waits in the proposals inbox.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutpostProposalCreate {
+    pub read: OutpostActionCreate,
+    /// Why, for the person who decides; at most 500 characters.
+    pub reason: String,
+}
+
 /// The code is shown once and works once.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
@@ -247,6 +256,10 @@ pub struct OutpostActionView {
     pub requested_by: String,
     #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
     pub case_id: String,
+    /// The proposal a person accepted for it, when its policy wants one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub proposal_id: Option<String>,
     pub state: OutpostActionState,
     /// Machine code of a refusal or a failure.
     pub code: Option<String>,

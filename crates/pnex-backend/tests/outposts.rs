@@ -388,3 +388,74 @@ async fn a_read_is_journaled_played_once_and_forgotten() {
     })
     .await;
 }
+
+#[tokio::test]
+#[serial]
+async fn a_guarded_read_waits_for_someone_else_then_plays_once() {
+    with_app(|e| async move {
+        let (_, made) = e
+            .user(&e.alice, "POST", "/outposts", json!({ "environment": "client-prod" }))
+            .await;
+        let id = made["outpost_id"].as_str().unwrap().to_string();
+        let (_, signed) = e.enrol("client-prod", made["code"].as_str().unwrap()).await;
+        let mine = cert(&signed);
+        let case = e.case_of(e.alice.1).await;
+        let foreign = e.case_of(e.bob.1).await;
+        let path = format!("/outposts/{id}/proposals");
+        let body = |case: &str, reason: &str| json!({
+            "read": { "name": "licence-by-site", "version": 1, "params": { "site_id": 14 }, "case_id": case },
+            "reason": reason,
+        });
+        for bad in [body(&foreign, "why"), body(&case, " "), body(&case, &"x".repeat(501))] {
+            assert_eq!(e.user(&e.alice, "POST", &path, bad).await.0, 400);
+        }
+        assert_eq!(e.user(&e.bob, "POST", &path, body(&foreign, "why")).await.0, 404);
+
+        let (s, p) = e.user(&e.alice, "POST", &path, body(&case, "Ticket 12")).await;
+        assert_eq!((s, p["kind"].as_str(), p["status"].as_str()), (200, Some("outpost_read"), Some("proposed")), "{p}");
+        assert!(p["origin"].as_str().unwrap().starts_with("manual:"), "who asks is shown");
+        assert_eq!((&p["evidence"]["reason"], &p["refs"][0]["id"]), (&json!("Ticket 12"), &json!(case)));
+        assert_eq!(e.claim(&mine, "client-prod").await.0, 204, "nothing leaves before the approval");
+
+        let decision = |p: &Value| format!("/proposals/{}/decision", p["id"].as_str().unwrap());
+        let accept = json!({ "decision": "accept" });
+        let (s, err) = e.user(&e.alice, "POST", &decision(&p), accept.clone()).await;
+        assert_eq!((s, err["error"].as_str()), (403, Some("proposal-own")));
+        assert_eq!(e.user(&e.bob, "POST", &decision(&p), accept.clone()).await.0, 404);
+
+        // Bob joins the org: without `outposts:run` he decides nothing, then he accepts.
+        let bob = (e.bob.0.clone(), e.alice.1);
+        let role = |role: &str| format!(
+            "INSERT INTO organization_members (org_id, user_id, role, created_at, updated_at) \
+             SELECT {}, user_id, '{role}', now(), now() FROM organization_members WHERE org_id = {} \
+             ON CONFLICT (org_id, user_id) DO UPDATE SET role = EXCLUDED.role", e.alice.1, e.bob.1);
+        e.sql(&role("viewer")).await;
+        assert_eq!(e.user(&bob, "POST", &decision(&p), accept.clone()).await.0, 403);
+        e.sql(&role("admin")).await;
+        let corrected = json!({ "decision": "accept", "values": { "params": { "site_id": 15 } } });
+        assert_eq!(e.user(&bob, "POST", &decision(&p), corrected).await.0, 400);
+        for _ in 0..2 {
+            let (s, done) = e.user(&bob, "POST", &decision(&p), accept.clone()).await;
+            assert_eq!((s, done["status"].as_str()), (200, Some("accepted")), "{done}");
+        }
+        let (s, taken) = e.claim(&mine, "client-prod").await;
+        assert_eq!((s, &taken["params"], &taken["proposal_id"]), (200, &json!({ "site_id": 14 }), &p["id"]));
+        assert_ne!(taken["requested_by"], json!(null));
+        assert_eq!(e.claim(&mine, "client-prod").await.0, 204, "accepted twice, queued once");
+        let (_, seen) = e.user(&e.alice, "GET", &format!("/outpost-actions?case_id={case}"), json!({})).await;
+        assert_eq!((&seen["count"], &seen["results"][0]["proposal_id"]), (&json!(1), &p["id"]));
+
+        // Refused: nothing leaves, and the same read may be asked again.
+        let (_, p) = e.user(&e.alice, "POST", &path, body(&case, "Again")).await;
+        let no = json!({ "decision": "reject", "reason": "Not now" });
+        assert_eq!(e.user(&bob, "POST", &decision(&p), no).await.1["status"], "rejected");
+        assert_eq!(e.user(&bob, "POST", &decision(&p), accept.clone()).await.0, 409);
+        let (_, p) = e.user(&e.alice, "POST", &path, body(&case, "Again")).await;
+        assert_eq!(p["status"], "proposed");
+        // The outpost was cut meanwhile: the approval reaches nothing.
+        e.user(&e.alice, "DELETE", &format!("/outposts/{id}"), json!({})).await;
+        assert_eq!(e.user(&bob, "POST", &decision(&p), accept).await.0, 404);
+        assert_eq!(e.claim(&mine, "client-prod").await.0, 401);
+    })
+    .await;
+}

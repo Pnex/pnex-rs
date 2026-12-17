@@ -38,9 +38,9 @@ const COLUMNS: &str = "p.id, p.kind, p.status, p.type_key, p.target_id, p.source
 async fn refs_of<C: ConnectionTrait>(db: &C, org_id: i64, p: &ProposalInput) -> Result<Vec<Uuid>> {
     let uuid = |o: &Option<String>| o.as_deref().and_then(|s| Uuid::parse_str(s.trim()).ok());
     Ok(match p.kind {
-        Some(ProposalKind::ObjectUpdate | ProposalKind::ObjectErase) => {
-            uuid(&p.target_id).into_iter().collect()
-        }
+        Some(
+            ProposalKind::ObjectUpdate | ProposalKind::ObjectErase | ProposalKind::OutpostRead,
+        ) => uuid(&p.target_id).into_iter().collect(),
         // The case, then the members the detection is about.
         Some(ProposalKind::CaseEvent) => uuid(&p.target_id)
             .into_iter()
@@ -136,7 +136,8 @@ pub async fn propose_by<C: ConnectionTrait>(
         | ProposalKind::LinkClose
         | ProposalKind::ObjectErase
         | ProposalKind::DatasetMark
-        | ProposalKind::InstructionVersion => needs("target_id", &p.target_id)?,
+        | ProposalKind::InstructionVersion
+        | ProposalKind::OutpostRead => needs("target_id", &p.target_id)?,
         ProposalKind::VoiceSpan => return Err(invalid("kind", FIELD_INVALID)),
         ProposalKind::ToolCall => {
             if p.values
@@ -854,7 +855,9 @@ async fn apply<C: ConnectionTrait>(
         | ProposalKind::ToolCall
         | ProposalKind::DatasetMark
         // A draft of a skill is activated through `ai_instructions::decide_proposal` (D1138).
-        | ProposalKind::InstructionVersion => return Err(invalid("kind", FIELD_INVALID)),
+        | ProposalKind::InstructionVersion
+        // A read is queued through `outposts::accept` (it-operations.md D1336).
+        | ProposalKind::OutpostRead => return Err(invalid("kind", FIELD_INVALID)),
         ProposalKind::CaseEvent => {
             let case_id = text("target_id")
                 .and_then(|t| Uuid::parse_str(&t).ok())
@@ -925,8 +928,8 @@ pub async fn pack_of(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<O
 
 /// Marks an open proposal accepted once its write was made elsewhere
 /// (`erase::decide`); refused when decided or superseded meanwhile.
-pub async fn mark_accepted(
-    db: &DatabaseConnection,
+pub async fn mark_accepted<C: ConnectionTrait>(
+    db: &C,
     org_id: i64,
     actor: &Actor,
     id: Uuid,

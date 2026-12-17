@@ -25,7 +25,8 @@ They are listed in the **Outposts** page (menu Sources), one per environment, wi
 ## Asking for a read
 - In a case, the timeline bar has **Ask for a read** (for who holds `outposts:run`): choose the environment, then one of the reads its outpost announces, and fill in its values. The answer opens as soon as it comes, and stays on the *Reads* line of the timeline at its date; a click opens it again.
 - An outpost announces the name, version and parameters of the reads its policy allows, never the text of the request, the addresses nor the accounts. After a change of its policy, restart it.
-- **No outpost announces a read**: none is installed yet, or its version is older than this function. A read whose policy wants an approval cannot be asked yet.
+- **No outpost announces a read**: none is installed yet, or its version is older than this function. 
+- **A read wants an approval**: give a reason and ask. The request waits in **To validate**, where *another* person with `outposts:run` accepts or rejects it within 24 hours; nobody accepts their own request. Once accepted, the read leaves unchanged and its answer sits on the timeline.
 
 ## Its reads
 - The page of an outpost lists every read: who asked, when, for which case, and how it ended. A click shows the values and the rows, while they are kept.

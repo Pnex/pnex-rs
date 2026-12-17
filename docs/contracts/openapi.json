@@ -21979,6 +21979,14 @@
             },
             "type": "object"
           },
+          "proposal_id": {
+            "description": "The proposal a person accepted for it, when its policy wants one.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "requested_by": {
             "type": "string"
           },
@@ -22151,6 +22159,23 @@
           "failed"
         ],
         "type": "string"
+      },
+      "OutpostProposalCreate": {
+        "description": "Asks for a read whose policy wants an approval: it waits in the proposals inbox.",
+        "properties": {
+          "read": {
+            "$ref": "#/components/schemas/OutpostActionCreate"
+          },
+          "reason": {
+            "description": "Why, for the person who decides; at most 500 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "read",
+          "reason"
+        ],
+        "type": "object"
       },
       "OutpostRead": {
         "description": "A read an outpost can play, as it announces it (D1334): never the text of the request,\nits target, its account nor a default value.",
@@ -31312,7 +31337,8 @@
           "object_erase",
           "tool_call",
           "dataset_mark",
-          "instruction_version"
+          "instruction_version",
+          "outpost_read"
         ],
         "type": "string"
       },
@@ -100517,6 +100543,105 @@
         ]
       }
     },
+    "/api/v1/outposts/{id}/proposals": {
+      "post": {
+        "description": "Files a read of the outpost's policy in the proposals inbox, with its reason. Nothing leaves before another person accepts it (`POST /proposals/{id}/decision`); the read is then queued unchanged. It expires after 24 hours. Needs `outposts:run`.",
+        "operationId": "outposts_proposals_create",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Outpost id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutpostProposalCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `name`, `version`, `params`, `case_id` or `reason`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing permission (`access-denied`) · `access-denied` (`args.permission` = `outposts:run`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Not in this org (`outpost-not-found`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ask for a read that wants an approval",
+        "tags": [
+          "outposts"
+        ]
+      }
+    },
     "/api/v1/pipelines": {
       "get": {
         "description": "Pipelines of the org by name, with their current document. Requires `pipelines:read`. Paginated (`limit`/`offset`), filtered by `label` (D218).",
@@ -104714,7 +104839,7 @@
     },
     "/api/v1/proposals/{id}/decision": {
       "post": {
-        "description": "`accept` writes what the proposal says through the same checks as the ontology pages (optionally with corrected `values`), provenance `proposal:<id>`; `reject` keeps it with its reason so the same values are never proposed again. Accepting an erasure (`object_erase`, from the retention queue) erases the object's personal data (`POST /ontology/objects/{id}/erase`) and needs a person: never an org rule. Accepting a `tool_call` (a write of an internal agent, D785) runs its exact arguments with the decider's rights; a refusal of the tool keeps it open (409 with the tool's code, or `proposal-tool-failed`). Accepting a `dataset_mark` (personal data detected in a table) marks the table and needs `governance:write`. Accepting a `instruction_version` (a skill draft of an agent) activates it, or with `values.body` activates a corrected version, and needs `instructions:write`; it fails with `instruction-version-stale` once another version became active. Rejecting it needs a `reason`. With approval steps (`approval`), an `accept` short of the last approval is recorded and the proposal stays open, handed to the next step's approvers. Repeating the same decision is harmless. Needs the right to decide proposals and to write the type concerned.",
+        "description": "`accept` writes what the proposal says through the same checks as the ontology pages (optionally with corrected `values`), provenance `proposal:<id>`; `reject` keeps it with its reason so the same values are never proposed again. Accepting an erasure (`object_erase`, from the retention queue) erases the object's personal data (`POST /ontology/objects/{id}/erase`) and needs a person: never an org rule. Accepting a `tool_call` (a write of an internal agent, D785) runs its exact arguments with the decider's rights; a refusal of the tool keeps it open (409 with the tool's code, or `proposal-tool-failed`). Accepting a `dataset_mark` (personal data detected in a table) marks the table and needs `governance:write`. Accepting an `outpost_read` (a read of a private source whose policy wants an approval) queues it unchanged and needs `outposts:run`. Accepting a `instruction_version` (a skill draft of an agent) activates it, or with `values.body` activates a corrected version, and needs `instructions:write`; it fails with `instruction-version-stale` once another version became active. Rejecting it needs a `reason`. With approval steps (`approval`), an `accept` short of the last approval is recorded and the proposal stays open, handed to the next step's approvers. Repeating the same decision is harmless. Needs the right to decide proposals and to write the type concerned.",
         "operationId": "proposals_decide",
         "parameters": [
           {

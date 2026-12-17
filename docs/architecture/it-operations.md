@@ -739,6 +739,26 @@ L'outpost envoie à PNeX la liste des lectures que sa politique permet. Une pers
 
 Dans un dossier, « Demander une lecture » ouvre le choix de l'outpost, puis de la lecture. La réponse se pose sur la ligne « Lectures » de la frise, à la date de sa fin. Le droit `outposts:run` est nécessaire.
 
+### D1336 — L'accord avant une lecture (mode `pnex` de D1028, 2026-12-17)
+
+```mermaid
+sequenceDiagram
+  participant A as Demandeur
+  participant V as À valider
+  participant B as Autre personne
+  participant O as Outpost
+  A->>V: lecture, valeurs, dossier, raison
+  B->>V: accepte ou rejette
+  V->>O: lecture inchangée, numéro de la proposition
+  O->>V: réponse, posée sur la frise du dossier
+```
+
+- Le demandeur n'accepte jamais sa propre demande. Une organisation d'une seule personne ne peut donc pas utiliser ce mode.
+- La personne qui accepte doit avoir `proposals:decide` et `outposts:run`. Elle ne corrige pas les valeurs : une autre valeur est une autre demande.
+- L'accord et la mise en file sont dans la même transaction. Deux accords simultanés envoient une seule lecture.
+- Une demande sans décision expire après 24 heures. Un rejet ne bloque pas une nouvelle demande.
+- Les deux journaux gardent le numéro de la proposition.
+
 ### D1326 — Une demande, un dossier d'enquête (demande de Shan, 2026-12-16)
 
 Une demande est le point de départ, quelle que soit son origine. PNeX ouvre un dossier (`cases.md`) pour elle et y range tout ce qui sert l'enquête, jusqu'à la réponse. L'agent est un participant, au même titre qu'une personne.
@@ -959,7 +979,7 @@ stateDiagram-v2
   claimed --> lost : aucun résultat ne revient
 ```
 
-État du code : `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, `k8s.list`, `k8s.logs`, `http.get`, `net.check`, `file.stat`, `command.run` dans un pod, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` est refusée par l'outpost, car aucune proposition ne s'y attache encore. Le chart (`deploy/outpost/chart`) est essayé sur `kind`. La page `/outposts` (menu Sources) déclare un outpost, montre son code une fois avec le début de sa politique, change la garde des lignes, révoque, et liste les lectures avec leurs lignes. Un dossier demande une lecture et la montre sur sa frise (D1334). Il manque l'outil de l'agent (D1017), la comparaison automatique des deux journaux, les autres genres, les commandes sur une VM et la signature des paquets.
+État du code : `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, `k8s.list`, `k8s.logs`, `http.get`, `net.check`, `file.stat`, `command.run` dans un pod, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` passe par « À valider » (D1336). Le chart (`deploy/outpost/chart`) est essayé sur `kind`. La page `/outposts` (menu Sources) déclare un outpost, montre son code une fois avec le début de sa politique, change la garde des lignes, révoque, et liste les lectures avec leurs lignes. Un dossier demande une lecture et la montre sur sa frise (D1334). Il manque l'outil de l'agent (D1017), la comparaison automatique des deux journaux, les autres genres, les commandes sur une VM et la signature des paquets.
 
 Le banc `deploy/outpost/bench/run.sh` lance les deux vrais programmes en local, avec un primaire et son réplica. `run.sh up`, puis `run.sh cnpg`, essaie les Secrets de CloudNativePG (D1328). `run.sh stores` essaie MinIO, RustFS et Valkey (D1329). `run.sh cluster` essaie les lectures du cluster et les sondes (D1330, D1331).
 

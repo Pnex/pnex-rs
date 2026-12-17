@@ -44,10 +44,15 @@ pub enum ProposalKind {
     /// `base_number`, `diff`, `rules` and `replay`. Accepting activates the draft, with
     /// `instructions:write`; rejecting needs a reason. Never accepted by an org rule.
     InstructionVersion,
+    /// A read of a private source whose policy wants an approval (it-operations.md D1336):
+    /// `target_id` is the case, `type_key` the read, `values` hold `environment`,
+    /// `outpost_id`, `version` and `params`. Accepting queues it unchanged, with
+    /// `outposts:run`; never accepted by an org rule.
+    OutpostRead,
 }
 
 impl ProposalKind {
-    pub const ALL: [Self; 11] = [
+    pub const ALL: [Self; 12] = [
         Self::ObjectCreate,
         Self::ObjectUpdate,
         Self::LinkCreate,
@@ -59,6 +64,7 @@ impl ProposalKind {
         Self::ToolCall,
         Self::DatasetMark,
         Self::InstructionVersion,
+        Self::OutpostRead,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -74,6 +80,7 @@ impl ProposalKind {
             Self::ToolCall => "tool_call",
             Self::DatasetMark => "dataset_mark",
             Self::InstructionVersion => "instruction_version",
+            Self::OutpostRead => "outpost_read",
         }
     }
 
@@ -478,6 +485,8 @@ pub fn slot(p: &ProposalInput) -> Option<String> {
             p.type_key,
             crate::agents::canonical(p.values.get("arguments").unwrap_or(&Value::Null))
         ),
+        // Each request stands alone: the caller's scope tells them apart.
+        ProposalKind::OutpostRead => format!("{}|{}", kind.as_str(), id(&p.target_id)),
         // One detection of one case: never in competition with another.
         ProposalKind::CaseEvent => format!(
             "{}|{}|{}",

@@ -111,6 +111,7 @@ flowchart LR
   ag[Agent interne : tool_call] --> T
   ret[File de rétention : object_erase] --> T
   gov[Gouvernance : dataset_mark] --> T
+  op[Lecture à accorder : outpost_read] --> T
   voix[speech_attributions origine voice] -.lecture.-> boite[Boîte « À valider »]
   T --> boite
 ```
@@ -122,6 +123,7 @@ Le pack ne déclare plus d'état `to_validate`. Il déclare qui propose.
 - **`object_upsert`** : l'option `propose` crée `object_create` pour un objet absent. Pour un objet présent, elle crée `object_update` avec les seules propriétés et le titre qui diffèrent, sur `base_version`. Si rien ne diffère, rien n'est proposé. La réponse est l'objet tel qu'il est (`null` s'il n'existe pas) et `msg.proposed = true`. Un objet absent peut porter `msg.links` (`[{link_type, target_id}]`, 10 au plus) : ces liens partent de lui et se créent à l'acceptation (D1147). Le nœud vérifie tout de suite le type de lien et la cible vivante de l'org.
 - **Dossiers** : une détection est une proposition `case_event`. `target_id` est le dossier. L'empreinte est `case_event|<dossier>|<key>`, donc un recalcul ne repropose rien. Accepter crée l'événement. Les routes du dossier passent par la décision commune.
 - **Voix** : la boîte lit `speech_attributions` d'origine `voice` (`kind = voice_span`) en lecture seule. La décision reste dans la relecture du média, et la décision commune répond 404. La voix est lue sur place, elle n'est pas copiée dans la table des propositions.
+- **Lecture d'une source privée** : `outpost_read`, demandée par une personne depuis un dossier (`it-operations.md` D1336). Une règle d'org ne l'accepte jamais.
 - **Autres kinds** : `tool_call` (écriture d'un agent interne, `agents.md` D785, porte D563), `object_erase` (effacement de données personnelles, `crm.md` D445), `dataset_mark` (marquage d'une Table, `governance.md` D804). Une règle d'org ne les accepte jamais.
 
 ### 3.4 Acceptation automatique (D377)

@@ -4,7 +4,10 @@
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
-use pnex_core::outposts::{OutpostActionCreate, OutpostActionView, OutpostRead, OutpostView};
+use pnex_core::ontology::proposal::REASON_MAX;
+use pnex_core::outposts::{
+    OutpostActionCreate, OutpostActionView, OutpostProposalCreate, OutpostRead, OutpostView,
+};
 
 use super::{model, Ws};
 use crate::api;
@@ -105,6 +108,7 @@ fn AskDialog(on_close: Callback<()>, on_asked: Callback<String>) -> Element {
     let mut outpost = use_signal(String::new);
     let mut chosen = use_signal(|| None::<usize>);
     let mut values = use_signal(serde_json::Map::new);
+    let mut reason = use_signal(String::new);
     let mut busy = use_signal(|| false);
     let (list, error) = match &*outposts.read() {
         None => (None, None),
@@ -124,14 +128,22 @@ fn AskDialog(on_close: Callback<()>, on_asked: Callback<String>) -> Element {
         .map(|o| o.reads.clone())
         .unwrap_or_default();
     let read: Option<OutpostRead> = chosen().and_then(|i| reads.get(i).cloned());
+    let guarded = read.as_ref().is_some_and(|r| r.approval);
     let valid = read
         .as_ref()
-        .is_some_and(|r| !r.approval && values_given(&r.params, &values.read()));
+        .is_some_and(|r| values_given(&r.params, &values.read()))
+        && !(guarded && reason.read().trim().is_empty());
     let wanted = read.clone();
+    let submit_label = if guarded {
+        t!("cw-read-propose")
+    } else {
+        t!("cw-read-send")
+    };
+    let proposed = t!("cw-read-proposed").to_string();
     rsx! {
         FormDialog {
             title: t!("cw-read-ask").to_string(),
-            submit_label: t!("cw-read-send").to_string(),
+            submit_label: submit_label.to_string(),
             on_close,
             busy: busy(),
             valid,
@@ -146,7 +158,25 @@ fn AskDialog(on_close: Callback<()>, on_asked: Callback<String>) -> Element {
                     case_id: ws.case_id.peek().clone(),
                 };
                 busy.set(true);
+                let proposed = proposed.clone();
                 spawn(async move {
+                    if guarded {
+                        let body = OutpostProposalCreate {
+                            read: input,
+                            reason: reason.peek().clone(),
+                        };
+                        match api::outposts::propose(&outpost.peek().clone(), &body).await {
+                            Ok(_) => {
+                                toasts::success(proposed);
+                                on_close.call(());
+                            }
+                            Err(e) => {
+                                toasts::error(e);
+                                busy.set(false);
+                            }
+                        }
+                        return;
+                    }
                     match api::outposts::ask(&outpost.peek().clone(), &input).await {
                         Ok(a) => {
                             refresh(ws, true).await;
@@ -218,13 +248,24 @@ fn AskDialog(on_close: Callback<()>, on_asked: Callback<String>) -> Element {
                     }
                 }
                 if let Some(r) = read {
-                    if r.approval {
-                        p { class: "text-sm text-slate", {t!("cw-read-approval")} }
-                    } else {
-                        ParamValues {
-                            params: r.params,
-                            prefix: "read-".to_string(),
-                            values,
+                    ParamValues {
+                        params: r.params,
+                        prefix: "read-".to_string(),
+                        values,
+                    }
+                    if guarded {
+                        div {
+                            label { r#for: "case-read-reason", class: FIELD_LABEL,
+                                {t!("cw-read-reason")}
+                            }
+                            textarea {
+                                id: "case-read-reason",
+                                class: "{INPUT} min-h-20",
+                                maxlength: REASON_MAX as i64,
+                                value: "{reason}",
+                                oninput: move |e| reason.set(e.value()),
+                            }
+                            p { class: "mt-1 text-xs text-slate", {t!("cw-read-approval")} }
                         }
                     }
                 }
@@ -248,6 +289,7 @@ mod tests {
             params: Default::default(),
             requested_by: "user:1".into(),
             case_id: "c".into(),
+            proposal_id: None,
             state: pnex_core::outposts::OutpostActionState::Queued,
             code: None,
             row_count: None,

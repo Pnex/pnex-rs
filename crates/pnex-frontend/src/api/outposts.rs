@@ -1,7 +1,9 @@
 //! Outposts of the org and what they read (it-operations.md D1018, D1029, D1325).
 
+use pnex_core::ontology::proposal::ProposalView;
 use pnex_core::outposts::{
-    OutpostActionCreate, OutpostActionView, OutpostCode, OutpostCreate, OutpostUpdate, OutpostView,
+    OutpostActionCreate, OutpostActionView, OutpostCode, OutpostCreate, OutpostProposalCreate,
+    OutpostUpdate, OutpostView,
 };
 use pnex_core::Paginated;
 use reqwest::Method;
@@ -70,6 +72,16 @@ pub async fn ask(id: &str, input: &OutpostActionCreate) -> Result<OutpostActionV
     client::request(
         Method::POST,
         &format!("/api/v1/outposts/{id}/actions"),
+        Some(serde_json::json!(input)),
+    )
+    .await
+}
+
+/// Asks for a read its policy guards: it waits in the proposals inbox.
+pub async fn propose(id: &str, input: &OutpostProposalCreate) -> Result<ProposalView, ApiError> {
+    client::request(
+        Method::POST,
+        &format!("/api/v1/outposts/{id}/proposals"),
         Some(serde_json::json!(input)),
     )
     .await

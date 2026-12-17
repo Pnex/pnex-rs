@@ -9,11 +9,12 @@ use axum::Json;
 use loco_rs::controller::format;
 use loco_rs::prelude::*;
 use pnex_core::err_codes;
+use pnex_core::ontology::proposal::{ProposalView, REASON_MAX};
 use pnex_core::outposts::{
     name_is_valid, OutpostAction, OutpostActionCreate, OutpostActionState, OutpostActionView,
     OutpostCertificate, OutpostClaim, OutpostCode, OutpostCreate, OutpostEnrol, OutpostOutcome,
-    OutpostRead, OutpostRenew, OutpostResult, OutpostUpdate, OutpostView, KEEP_ROWS_HOURS_MAX,
-    NAME_MAX, READS_MAX,
+    OutpostProposalCreate, OutpostRead, OutpostRenew, OutpostResult, OutpostUpdate, OutpostView,
+    KEEP_ROWS_HOURS_MAX, NAME_MAX, READS_MAX,
 };
 use serde::Deserialize;
 use serde_json::Value;
@@ -41,6 +42,7 @@ pub fn routes() -> Routes {
         .add("/outposts/{id}", get(detail).patch(update).delete(remove))
         .add("/outposts/{id}/enrolment-code", post(create_code))
         .add("/outposts/{id}/actions", get(list_actions).post(ask))
+        .add("/outposts/{id}/proposals", post(propose))
         .add("/outpost-actions", get(list_case_actions))
         .add("/outpost-actions/{id}", get(get_action))
         .add("/outpost/enrol", post(enrol))
@@ -382,30 +384,79 @@ async fn ask(
     Json(body): Json<OutpostActionCreate>,
 ) -> Result<Response> {
     let id = parse_id(&id)?;
-    let invalid = |field: &str| Ok(super::field_error(field, err_codes::FIELD_INVALID));
-    if !name_is_valid(&body.name) {
-        return invalid("name");
-    }
-    if body.version == 0 || i32::try_from(body.version).is_err() {
-        return invalid("version");
-    }
-    if body.params.len() > PARAMS_MAX || !body.params.iter().all(|(k, v)| param_is_valid(k, v)) {
-        return invalid("params");
-    }
-    let Ok(case_id) = Uuid::parse_str(&body.case_id) else {
-        return invalid("case_id");
+    let case_id = match read_case(&ctx, &org, &body).await? {
+        Ok(case_id) => case_id,
+        Err(field) => return Ok(super::field_error(field, err_codes::FIELD_INVALID)),
     };
-    if !cases::exists(&ctx.db, org.org.id, case_id)
-        .await
-        .map_err(Error::DB)?
-    {
-        return invalid("case_id");
-    }
     let who = format!("user:{}", org.auth.user.id);
     let action = outposts::ask(&ctx.db, org.org.id, id, &who, case_id, &body)
         .await
         .map_err(outpost_error)?;
     format::json(action)
+}
+
+/// The case of a well-formed request, else the field that is not.
+async fn read_case(
+    ctx: &AppContext,
+    org: &OrgContext,
+    body: &OutpostActionCreate,
+) -> Result<std::result::Result<Uuid, &'static str>> {
+    if !name_is_valid(&body.name) {
+        return Ok(Err("name"));
+    }
+    if body.version == 0 || i32::try_from(body.version).is_err() {
+        return Ok(Err("version"));
+    }
+    if body.params.len() > PARAMS_MAX || !body.params.iter().all(|(k, v)| param_is_valid(k, v)) {
+        return Ok(Err("params"));
+    }
+    let Ok(case_id) = Uuid::parse_str(&body.case_id) else {
+        return Ok(Err("case_id"));
+    };
+    let known = cases::exists(&ctx.db, org.org.id, case_id)
+        .await
+        .map_err(Error::DB)?;
+    Ok(known.then_some(case_id).ok_or("case_id"))
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/outposts/{id}/proposals",
+    tag = "outposts",
+    operation_id = "outposts_proposals_create",
+    summary = "Ask for a read that wants an approval",
+    description = "Files a read of the outpost's policy in the proposals inbox, with its reason. Nothing leaves before another person accepts it (`POST /proposals/{id}/decision`); the read is then queued unchanged. It expires after 24 hours. Needs `outposts:run`.",
+    params(("id" = String, Path, format = "uuid", description = "Outpost id")),
+    request_body = OutpostProposalCreate,
+    responses(
+        (status = 200, body = ProposalView),
+        (status = 400, description = "Invalid `name`, `version`, `params`, `case_id` or `reason`", body = ErrorDetail),
+        (status = 403, description = "Missing permission (`access-denied`)", body = ErrorDetail),
+        (status = 404, description = "Not in this org (`outpost-not-found`)", body = ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn propose(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+    Json(body): Json<OutpostProposalCreate>,
+) -> Result<Response> {
+    let outpost = outposts::get(&ctx.db, org.org.id, parse_id(&id)?)
+        .await
+        .map_err(outpost_error)?;
+    if let Err(field) = read_case(&ctx, &org, &body.read).await? {
+        return Ok(super::field_error(field, err_codes::FIELD_INVALID));
+    }
+    let reason = body.reason.trim();
+    if reason.is_empty() || reason.chars().count() > REASON_MAX || reason.contains('\0') {
+        return Ok(super::field_error("reason", err_codes::FIELD_INVALID));
+    }
+    let author = org.auth.user.id;
+    match outposts::propose(&ctx.db, org.org.id, &outpost, author, &body.read, reason).await {
+        Ok(v) => format::json(v),
+        Err(e) => super::ontology::onto_error(e),
+    }
 }
 
 #[utoipa::path(
@@ -668,6 +719,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             ask,
             list_actions,
             list_case_actions,
+            propose,
             get_action,
             enrol,
             renew,

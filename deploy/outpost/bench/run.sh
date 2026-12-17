@@ -138,15 +138,20 @@ is() {
   if [ "$2" = "$3" ]; then echo "ok    $1"; else echo "FAIL  $1: got '$2', expected '$3'"; failed=1; fi
 }
 
-# A person of the made-up identity provider, their org, and a case.
-login() {
+# token_of <a|b> <name>: the token of a person of the made-up identity provider.
+token_of() {
   local pem="$repo/crates/pnex-backend/tests/fixtures/jwks_test_key.pem" idp unsigned
   idp="$(cat "$work/idp.url")"
-  unsigned="$(printf '{"alg":"RS256","typ":"JWT","kid":"test-key-1"}' | b64).$(jq -cn --arg iss "$idp/auth/v1/" \
-    '{sub: "00000000-0000-0000-0000-00000000000a", preferred_username: "alice", email: "alice@example.com",
-      email_verified: true, given_name: "Alice", family_name: "Martin", iss: $iss,
+  unsigned="$(printf '{"alg":"RS256","typ":"JWT","kid":"test-key-1"}' | b64).$(jq -cn --arg iss "$idp/auth/v1/" --arg id "$1" --arg name "$2" \
+    '{sub: "00000000-0000-0000-0000-00000000000\($id)", preferred_username: $name, email: "\($name)@example.com",
+      email_verified: true, given_name: $name, family_name: "Martin", iss: $iss,
       aud: ["account", "pnex"], exp: (now + 7200 | floor)}' | b64)"
-  token="$unsigned.$(printf %s "$unsigned" | openssl dgst -sha256 -sign "$pem" | b64)"
+  echo "$unsigned.$(printf %s "$unsigned" | openssl dgst -sha256 -sign "$pem" | b64)"
+}
+
+# Alice, her org, and a case.
+login() {
+  token="$(token_of a alice)"
   org="$(api GET /user-info | jq -re '.orgs[0].id')"
   case="$(api POST /ontology/objects '{"type_key":"case","title":"Bench","properties":{"status":"open"}}' | jq -re .id)"
 }
@@ -185,6 +190,23 @@ run_test() {
   is "a closed column" "$(read_it hidden-column '{}' | jq -r .code)" denied_by_source
   is "a hidden DELETE" "$(read_it hidden-delete '{}' | jq -r .code)" query_invalid
   is "no row was lost" "$(kubectl exec db-primary -- psql -qAtU postgres -c 'SELECT count(*) FROM licenses')" 50
+
+  # A guarded read: nothing without the approval of someone else (D1336).
+  is "a guarded read without its approval" "$(read_it guarded '{}' | jq -r .code)" approval_required
+  local alice="$token" asked
+  asked="$(api POST "/outposts/$outpost/proposals" \
+    "{\"read\":{\"name\":\"guarded\",\"version\":1,\"params\":{},\"case_id\":\"$case\"},\"reason\":\"bench\"}" | jq -re .id)"
+  token="$(token_of b bob)"
+  org=0 api GET /user-info >/dev/null
+  pg "$db" -c "INSERT INTO organization_members (org_id, user_id, role, created_at, updated_at) \
+    SELECT $org, id, 'admin', now(), now() FROM users WHERE email = 'bob@example.com'"
+  api POST "/proposals/$asked/decision" '{"decision":"accept"}' >/dev/null
+  token="$alice"
+  for _ in $(seq 15); do
+    got="$(api GET "/outpost-actions?case_id=$case" | jq -c "[.results[] | select(.proposal_id == \"$asked\") | .state]")"
+    [ "$got" = '["succeeded"]' ] && break || sleep 1
+  done
+  is "and with it, played once" "$got" '["succeeded"]'
 
   # Both journals hold the same actions, in the logs of the cluster and in PNeX.
   kubectl logs deploy/outpost | jq -c "select(.hash)" > "$work/journal.jsonl"
