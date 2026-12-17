@@ -1,5 +1,5 @@
-//! E2E isolation tests "N Engines, 1 process": an invalid tab only fails
-//! its own engine (`flow_error`), the others keep running; reloading
+//! E2E isolation tests of the tabs: an invalid tab only fails
+//! its own flow (`flow_error`), the others keep running; reloading
 //! a tab does not stop the others; the last-good keeps running when
 //! a swap fails. The harness spawns the real binary
 //! (`CARGO_BIN_EXE_pnex-flow-runtime`).
@@ -55,6 +55,27 @@ fn child_alive(rt: &mut RuntimeProc) -> bool {
     rt.child.try_wait().expect("try_wait").is_none()
 }
 
+/// Boot of flow 1 healthy and flow 2 broken: flows start in parallel, so the
+/// two events come in any order. Returns (flow_started 1, flow_error 2).
+fn wait_boot(rt: &RuntimeProc) -> (serde_json::Value, serde_json::Value) {
+    let seen = std::cell::RefCell::new((None, None));
+    rt.wait_for(
+        |v| {
+            let mut seen = seen.borrow_mut();
+            if v["event"] == "flow_started" && v["flow"] == 1 {
+                seen.0 = Some(v.clone());
+            }
+            if v["event"] == "flow_error" && v["flow"] == 2 {
+                seen.1 = Some(v.clone());
+            }
+            seen.0.is_some() && seen.1.is_some()
+        },
+        Duration::from_secs(30),
+    );
+    let (started, failed) = seen.into_inner();
+    (started.unwrap(), failed.unwrap())
+}
+
 #[test]
 fn invalid_tab_does_not_kill_the_other_flows() {
     let home = common::tmp_home("iso-1");
@@ -64,20 +85,11 @@ fn invalid_tab_does_not_kill_the_other_flows() {
     let mut rt = RuntimeProc::spawn(&flows, &home);
     // Boot: flow 1 started, flow 2 in error — the process lives. Per-flow
     // events precede `started` (wait_for consumes without putting back).
-    let started1 = rt.wait_for(
-        |v| v.get("event").and_then(|e| e.as_str()) == Some("flow_started") && v["flow"] == 1,
-        Duration::from_secs(30),
-    );
+    let (started1, failed2) = wait_boot(&rt);
     assert!(started1["rev"].is_string(), "rev expected: {started1}");
-    let failed2 = rt.wait_for(
-        |v| {
-            v.get("event").and_then(|e| e.as_str()) == Some("flow_error")
-                && v["flow"] == 2
-                && v.get("error")
-                    .and_then(|e| e.as_str())
-                    .is_some_and(|e| !e.is_empty())
-        },
-        Duration::from_secs(30),
+    assert!(
+        failed2["error"].as_str().is_some_and(|e| !e.is_empty()),
+        "error expected: {failed2}"
     );
     println!("flow 2 in error: {failed2}");
     rt.wait_for(
@@ -104,14 +116,7 @@ fn reloading_one_tab_spares_the_other() {
     std::fs::write(&flows, two_flows("ok-2", true)).unwrap();
 
     let rt = RuntimeProc::spawn(&flows, &home);
-    rt.wait_for(
-        |v| v.get("event").and_then(|e| e.as_str()) == Some("flow_started") && v["flow"] == 1,
-        Duration::from_secs(30),
-    );
-    rt.wait_for(
-        |v| v.get("event").and_then(|e| e.as_str()) == Some("flow_error") && v["flow"] == 2,
-        Duration::from_secs(30),
-    );
+    wait_boot(&rt);
 
     // Fix of tab 2 only (new payload) — tab 1 is unchanged.
     let tmp = home.join("flows.json.tmp");

@@ -401,6 +401,7 @@ Ces nœuds de télémétrie viennent du même pilier ML (crate `pnex-node-predic
 | D103 | Statuts des nœuds caméra et vision | Santé visible en mode run. |
 | D104 | Test live sur `/models` | Dernière image, plancher 0,05, avertissements machine. |
 | D105 | Un enregistreur par caméra, N calques de détection | Calques en O2 `camera_detections`, cadres seuls. |
+| D1342 | Détection sur le site par défaut (2026-12-17, choix de Shan, pas codée) | Pour un client à plusieurs sites, seuls les événements et les extraits remontent. Demande une machine par site. |
 | D147 | Mini-dashboards, splat, édition centralisée | Édition dans Data > Annotations, cartes ancrées, contextes de lecture séparés. |
 | D192 | `vision_track` | ByteTrack simplifié, glouton, en Rust. |
 | D193 | `vision_zone` | Polygones 0–1, ancrage bas-centre, `count`. |

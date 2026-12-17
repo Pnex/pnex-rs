@@ -217,11 +217,7 @@ fn handle(req: Request) -> Reply {
 
 /// Data-size limit of a child, in bytes.
 fn limit_bytes() -> u64 {
-    std::fs::read_to_string("/sys/fs/cgroup/memory.max")
-        .ok()
-        .and_then(|s| s.trim().parse::<u64>().ok())
-        .map(|max| max / 4)
-        .unwrap_or(FALLBACK_LIMIT)
+    crate::container_memory_max().map_or(FALLBACK_LIMIT, |max| max / 4)
 }
 
 #[cfg(unix)]

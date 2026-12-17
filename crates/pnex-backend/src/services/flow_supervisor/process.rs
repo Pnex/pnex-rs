@@ -152,30 +152,32 @@ pub(crate) fn apply_runtime_env(cmd: &mut tokio::process::Command, settings: &Fl
     }
 }
 
-/// Address-space limit of the runtime child from
-/// `PNEX_FLOW_RUNTIME_MAX_MEMORY_MB` (unset or empty = 4096, 0 = no limit).
+/// Memory limit of **one flow**, from `PNEX_FLOW_RUNTIME_MAX_MEMORY_MB` (unset
+/// or empty = half of the container memory, 4096 without a container limit;
+/// 0 = no limit). The runtime runs each flow in its own process, and each
+/// process inherits the limit.
 ///
-/// This is `RLIMIT_AS` (virtual memory): allocators and thread stacks
-/// reserve more than they touch, so size it generously (≥ 2× the expected
-/// RSS). No CPU-time limit is applied on purpose: `RLIMIT_CPU` counts
-/// cumulative seconds and would eventually kill a healthy long-lived
-/// runtime. For hard isolation run flow workers in their own pods
-/// (`settings.flow.cluster.worker`), with Kubernetes requests/limits.
+/// This is `RLIMIT_DATA` (heap, anonymous mappings, thread stacks), never
+/// `RLIMIT_AS`: glibc reserves 64 MiB of addresses per thread, so 50 idle JS
+/// nodes reached an address-space cap of 4 GiB with 100 MB in use (SEC-114).
+/// No CPU-time limit is applied on purpose: `RLIMIT_CPU` counts cumulative
+/// seconds and would eventually kill a healthy long-lived flow.
 pub(crate) fn runtime_memory_limit_bytes() -> Option<libc::rlim_t> {
     parse_memory_limit_mb(
         std::env::var("PNEX_FLOW_RUNTIME_MAX_MEMORY_MB")
             .ok()
             .as_deref(),
+        pnex_core::container_memory_max(),
     )
 }
 
-/// Default cap (SEC-67): a runaway flow must not OOM the whole pod.
+/// Default limit of a flow outside a container (SEC-67).
 const DEFAULT_RUNTIME_MEMORY_MB: u64 = 4096;
 
-fn parse_memory_limit_mb(raw: Option<&str>) -> Option<libc::rlim_t> {
+fn parse_memory_limit_mb(raw: Option<&str>, container: Option<u64>) -> Option<libc::rlim_t> {
     let raw = raw.map(str::trim).filter(|r| !r.is_empty());
     let mb: u64 = match raw {
-        None => DEFAULT_RUNTIME_MEMORY_MB,
+        None => container.map_or(DEFAULT_RUNTIME_MEMORY_MB, |max| max / 2 / (1024 * 1024)),
         Some(r) => r.parse().ok()?,
     };
     if mb == 0 {
@@ -207,24 +209,23 @@ pub(super) fn spawn_child(
     // outside a container would otherwise leave an orphan runtime running
     // the flows that the controller hands to another worker.
     //
-    // Address-space cap (`PNEX_FLOW_RUNTIME_MAX_MEMORY_MB`, 4 GiB by
-    // default, 0 = unlimited): the runtime shares the pod cgroup with the API, so a
-    // runaway flow would otherwise OOM-kill the whole pod. Computed before
-    // the fork: the pre_exec closure only performs async-signal-safe calls.
+    // Memory limit of each flow process, inherited from this one. Computed
+    // before the fork: the pre_exec closure only performs async-signal-safe
+    // calls.
     #[cfg(target_os = "linux")]
     {
-        let max_as = runtime_memory_limit_bytes();
+        let max_data = runtime_memory_limit_bytes();
         unsafe {
             cmd.pre_exec(move || {
                 if libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGKILL) != 0 {
                     return Err(std::io::Error::last_os_error());
                 }
-                if let Some(bytes) = max_as {
+                if let Some(bytes) = max_data {
                     let lim = libc::rlimit {
                         rlim_cur: bytes,
                         rlim_max: bytes,
                     };
-                    if libc::setrlimit(libc::RLIMIT_AS, &lim) != 0 {
+                    if libc::setrlimit(libc::RLIMIT_DATA, &lim) != 0 {
                         return Err(std::io::Error::last_os_error());
                     }
                 }
@@ -488,14 +489,19 @@ mod limit_tests {
     use super::parse_memory_limit_mb;
 
     #[test]
-    fn memory_limit_defaults_to_4g() {
-        assert_eq!(parse_memory_limit_mb(None), Some(4096 * 1024 * 1024));
-        assert_eq!(parse_memory_limit_mb(Some("")), Some(4096 * 1024 * 1024));
-        assert_eq!(parse_memory_limit_mb(Some("0")), None);
-        assert_eq!(parse_memory_limit_mb(Some("abc")), None);
+    fn memory_limit_follows_the_container() {
+        const MIB: u64 = 1024 * 1024;
+        assert_eq!(parse_memory_limit_mb(None, None), Some(4096 * MIB));
+        assert_eq!(parse_memory_limit_mb(Some(""), None), Some(4096 * MIB));
         assert_eq!(
-            parse_memory_limit_mb(Some(" 512 ")),
-            Some(512 * 1024 * 1024)
+            parse_memory_limit_mb(None, Some(1024 * MIB)),
+            Some(512 * MIB)
+        );
+        assert_eq!(parse_memory_limit_mb(Some("0"), Some(1024 * MIB)), None);
+        assert_eq!(parse_memory_limit_mb(Some("abc"), None), None);
+        assert_eq!(
+            parse_memory_limit_mb(Some(" 512 "), Some(64 * MIB)),
+            Some(512 * MIB)
         );
     }
 }

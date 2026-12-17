@@ -10,8 +10,9 @@ Un flow est un graphe de nœuds qu'une personne dessine dans l'éditeur `/flows`
 - **Version** : état enregistré d'un flow (`flow_versions`, ajout seul). Enregistrer crée une version. Déployer publie une version.
 - **Kind** : type d'un nœud du graphe (`inject`, `device_read`, `calc`, `function`…). La liste et la doc de chaque kind vivent dans `crates/pnex-core/src/flow/node_docs.rs`.
 - **Projection** : traduction des flows déployés d'une org en tableau Node-RED (`flows.json`). Un flow donne un tab `pnexflow{id}`.
-- **Runtime** : process `pnex-flow-runtime`, enfant du serveur. Il lit l'artefact et exécute les tabs.
-- **Engine** : instance `pnex-flow-core` qui exécute un seul tab. La ferme d'engines tient un engine par flow.
+- **Runtime** : process `pnex-flow-runtime`, enfant du serveur. Il lit l'artefact et lance un process par flow. Il n'exécute aucun flow lui-même.
+- **Process de flow** (§3.3) : le même binaire, relancé avec `--flow`. Il exécute un seul flow.
+- **Engine** : instance `pnex-flow-core` qui exécute un seul tab, dans le process de son flow.
 - **Superviseur** : tâche du backend qui lance le runtime, lui envoie `SIGUSR1` et lit ses événements.
 - **Worker** : un superviseur et son runtime. Il exécute les flows des orgs placées chez lui.
 - **Contrôleur** : rôle élu qui place chaque org sur un worker. Il n'exécute aucun flow.
@@ -32,7 +33,7 @@ flowchart LR
   BE --> WK
   WK --> SUP[Superviseur]
   SUP -->|flows.json + SIGUSR1| RT[Runtime]
-  RT --> EN[Engine par flow]
+  RT --> EN[Process par flow]
   EN -->|écritures fencées| BE
   RT -->|événements stdout| SUP
 ```
@@ -86,7 +87,7 @@ stateDiagram-v2
 - **Dé-déploiement automatique** : un `set_mode` in↔out sur un pin arrête les flows déployés qui lisent ce pin. Le flow repasse en `draft` et `deployed_version_id` devient NULL. La réponse porte `flow_impacts`, que la page Pins affiche.
 - L'acquittement d'un stop porte toujours la meta du flow arrêté, jamais une meta vide.
 
-### 3.3 Ferme d'engines
+### 3.3 Un process par flow (D1338)
 
 ```mermaid
 ---
@@ -95,18 +96,35 @@ config:
 ---
 flowchart TD
   SIG[SIGUSR1] --> READ[Relit flows.json]
-  READ -->|illisible| RF[reload_failed, engines gardés]
+  READ -->|illisible| RF[reload_failed, process gardés]
   READ --> DIFF[Diff par tab, SHA-256]
-  DIFF -->|tab inchangé| KEEP[Engine gardé]
-  DIFF -->|tab modifié| BUILD[Construit le nouvel engine]
-  BUILD -->|ok| SWAP[Swap, flow_started]
-  BUILD -->|échec| ERR[flow_error, last-good gardé]
-  DIFF -->|tab retiré| STOP[flow_stopped]
+  DIFF -->|tab inchangé| KEEP[Process gardé]
+  DIFF -->|tab modifié| CHECK[Contrôle du nouveau tab]
+  CHECK -->|ok| SWAP[Ancien process arrêté, nouveau lancé]
+  CHECK -->|échec| ERR[flow_error, ancien process gardé]
+  DIFF -->|tab retiré| STOP[Process arrêté, flow_stopped]
 ```
 
-Chaque flow a son engine (`crates/pnex-flow-runtime/src/engines.rs`). Un flow invalide n'arrête donc jamais les autres. Le contexte « global », le `link call` et le registre `http-response` sont intra-flow. `parse_tabs` regroupe les entrées par `z` et jette les entrées sans `z`. Un tab inchangé en erreur n'est pas retenté : il faut redéployer ce flow ou redémarrer le process.
+Le runtime lance un process par flow (`crates/pnex-flow-runtime/src/flows.rs`). Un flow qui tombe, qui dépasse sa mémoire ou qui boucle s'arrête donc seul (SEC-114). Le contexte « global », le `link call` et le registre `http-response` sont intra-flow. `parse_tabs` regroupe les entrées par `z` et jette les entrées sans `z`.
 
-Le runtime écrit ses événements en JSON-lines sur stdout (`started`, `flow_started`, `flow_error`, `flow_stopped`, `debug`, `redeployed`, `stopped`). Il écrit ses logs JSON sur stderr. `runtime.json` donne la santé du process (`pid`, `running`, `flow_rev`, `redeploys`), jamais une version. Si le process échoue, le superviseur le relance avec un backoff exponentiel borné.
+```mermaid
+stateDiagram-v2
+  [*] --> Lance
+  Lance --> Actif: flow_started
+  Lance --> Refuse: le tab ne peut pas tourner
+  Actif --> Attente: le process tombe (flow_error)
+  Attente --> Lance: après 1 s, puis 2, 4… 60 s au plus
+  Actif --> [*]: stop
+```
+
+- **Refus** : un tab refusé n'est pas retenté. Il faut redéployer ce flow ou redémarrer le runtime.
+- **Délai de relance** : il revient à 1 s quand le process a vécu 60 s.
+- **Mémoire d'un flow** : `RLIMIT_DATA`, la moitié de la mémoire du conteneur par défaut, 4 Gio sans conteneur. `PNEX_FLOW_RUNTIME_MAX_MEMORY_MB` la fixe. `RLIMIT_AS` est interdit : la glibc réserve 64 Mio d'adresses par thread.
+- **Mémoire du conteneur** : au-dessus de 85 %, le runtime arrête le flow qui en prend le plus. Sinon, le noyau peut arrêter le conteneur entier.
+- **Fin du runtime** : chaque process de flow reçoit `PR_SET_PDEATHSIG=SIGKILL`. Aucun flow ne survit à son runtime, ce que le fencing de D106 exige.
+- **Threads** : 2 threads tokio par process, plus un par nœud JS (`TOKIO_WORKER_THREADS` change la première valeur).
+
+Le runtime transmet les événements des flows en JSON-lines sur stdout (`flow_started`, `flow_error`, `flow_stopped`, `debug`, `flow_usage`) et ajoute les siens (`started`, `redeployed`, `stopped`). Les logs JSON vont sur stderr. `runtime.json` donne la santé du runtime (`pid`, `running`, `flow_rev`, `redeploys`), jamais une version. Si le runtime lui-même échoue, le superviseur le relance avec un délai qui double jusqu'à une borne.
 
 ### 3.4 Cluster d'exécution (D106)
 
@@ -404,7 +422,7 @@ Valkey porte seulement le réveil. Le déclencheur lit toujours ses événements
 
 1. Le backend ne doit jamais lier `pnex-flow-core`.
 2. La base doit marquer un déploiement, un stop ou un start seulement après l'acquittement du runtime.
-3. Un flow invalide doit produire un `flow_error` isolé, sans arrêter les autres flows.
+3. Un flow invalide, ou dont le process tombe, doit produire un `flow_error` isolé, sans arrêter les autres flows.
 4. Un save avec une version périmée doit répondre 409 et ne créer aucune version.
 5. Un `msg` malformé doit être rejeté à la frontière du nœud, sans panic (`pnex_core::flow::payload`).
 6. Chaque flow déployé doit tourner sur exactement un worker (`tests/flow_cluster.rs`).
@@ -456,7 +474,13 @@ Exigences de la livraison (§3.12, D1294, pas codées) :
 40. La fiche `NodeDoc` de chaque déclencheur, et de chaque nœud qui écrit hors de PneX, doit dire qu'un événement peut arriver deux fois.
 41. `benches/flow-durability/run.py` doit montrer zéro événement perdu dans ses trois scénarios.
 
-Tests de référence : `tests/flows.rs::deploy_edit_rollback_cycle_with_runtime`, `pnex-flow-runtime/tests/inject_debug.rs`, `pnex-flow-runtime/tests/starlark_isolation.rs`, `pnex-pipeline-worker/tests/starlark_child.rs`, `tests/flow_cluster.rs`, `tests/flow_cluster_e2e.rs` (`--ignored`, deux vrais `pnex-server`).
+Exigences de l'isolation des flows (§3.3, D1338) :
+
+42. Le runtime doit exécuter chaque flow dans son propre process, et aucun flow dans le sien.
+43. Un flow dont le process tombe doit repartir seul, avec un délai qui double jusqu'à 60 s.
+44. Aucun process de flow ne doit survivre à son runtime.
+
+Tests de référence : `tests/flows.rs::deploy_edit_rollback_cycle_with_runtime`, `pnex-flow-runtime/tests/inject_debug.rs`, `pnex-flow-runtime/tests/process_isolation.rs`, `pnex-flow-runtime/tests/starlark_isolation.rs`, `pnex-pipeline-worker/tests/starlark_child.rs`, `tests/flow_cluster.rs`, `tests/flow_cluster_e2e.rs` (`--ignored`, deux vrais `pnex-server`).
 
 ## 5. Décisions
 
@@ -482,6 +506,8 @@ Tests de référence : `tests/flows.rs::deploy_edit_rollback_cycle_with_runtime`
 - **D1100** (acceptée le 2026-12-06, choix de Shan) : la consommation d'un flow est le CPU de tous ses nœuds, les appels de ses fonctions et le pic mémoire de ses fonctions. La fenêtre dure 7 jours. Le runtime l'envoie par le canal stdout du superviseur. Le superviseur la contrôle, puis l'écrit dans le stream de logs O2 `flow_usage` de l'org, comme la consommation LLM (D1109). Ce stream remplace le stream de métriques choisi le 2026-12-05. La rétention est celle de l'org (D72). Une org sans O2 n'a pas de consommation.
 
 - **D1294** (acceptée le 2026-12-15, pas codée) : un événement de flow reste dans PostgreSQL jusqu'à la fin de son traitement. Un curseur par nœud remplace la publication sans retour (§3.12). Les files `pipeline_events` et `dataset_syncs` deviennent la table `flow_events`. Shan a délégué les trois choix suivants. Un événement se garde 7 jours, ce qui remplace la limite d'une heure de D1082. Un flow arrêté par une personne reçoit les événements manqués à sa reprise. Un nœud qui écrit hors de PneX peut agir deux fois après un arrêt : sa fiche le dit, sans dédoublonnage.
+- **D1338** (2026-12-17, choix de Shan, codée) : un process par flow (§3.3). Shan accepte jusqu'à 10 fois la mémoire pour la robustesse. Un process par org est écarté : un flow y casse encore ses voisins.
+- **D1339** (2026-12-17, choix de Shan, pas codée) : au-delà d'un seuil, le contenu d'un message va sur S3, et le message porte sa référence. La mémoire d'un flow reste ainsi stable, quelle que soit la taille des données.
 
 ## 6. Interfaces
 
@@ -506,7 +532,7 @@ Contrat runtime :
 | Pré-flight | `pnex-flow-runtime --check <fichier>`, exit 0/1 |
 | Erreurs deploy | 400 `engine_load`, 400 `graph_unreadable`, 400 `{"violations": [...]}`, 503 `flow-runtime` |
 | Env enfant | `PATH`, `HOME`, `PNEX_FLOW_LOG`, `env_allowlist`, identifiants OpenObserve |
-| Mémoire | `PNEX_FLOW_RUNTIME_MAX_MEMORY_MB`, 4096 par défaut, 0 = sans limite (SEC-67) |
+| Mémoire d'un flow | `PNEX_FLOW_RUNTIME_MAX_MEMORY_MB`, la moitié du conteneur par défaut (4096 sans conteneur), 0 = sans limite (SEC-67, SEC-114) |
 | Moteur | `vendor/pnex-flow` (fork `Pnex/pnex-flow`), features `["core", "js"]` : `core` seul ne compile pas |
 | Rust | `rust-version` 1.88 (let-chains de `pnex-flow-core` edition 2024) |
 | Tables | `flows`, `flow_versions`, FK circulaire `flows.deployed_version_id` (`ON DELETE SET NULL`) |
@@ -528,14 +554,15 @@ Configuration du cluster (`settings.flow.cluster`) : un nœud unique n'a rien à
 | `release_grace_ms` | 120 000 |
 | `drain_timeout_ms` | 20 000 |
 
-Coût mesuré d'un flow résident (runtime release, 2026-10-01) :
+Coût mesuré (`benches/flow-isolation/run.py`, runtime release, 2026-12-17, mémoire de tous les process) :
 
-| Flows | Variante | RSS | Par flow |
-|---|---|---|---|
-| 2 000 | inject → debug | 1 002 Mo | 513 Ko |
-| 2 000 | inject → function JS → debug | 1 472 Mo | 753 Ko |
+| Flows | Variante | Mémoire | Par flow | Prêts en |
+|---|---|---|---|---|
+| 100 | inject → debug | 401 Mo | 4,0 Mo | non relevé |
+| 500 | inject → function JS → debug | 2 185 Mo | 4,4 Mo | 0,5 s |
+| 2 000 | inject → function JS → debug | 8 627 Mo | 4,3 Mo | 2,6 s |
 
-Un worker de 16 Go tient donc environ 20 000 flows résidents.
+Un worker de 16 Go tient donc environ 3 000 petits flows. Un flow avec des connexions Valkey ou HTTP coûte plus, et ce coût n'est pas mesuré.
 
 ### Consommation (D1100)
 
@@ -593,7 +620,7 @@ pub usage_7d: Option<FlowUsageTotals>,
 
 ## 7. Reste à faire
 
-1. **Mise en sommeil des flows inactifs** : seuls les flows actifs résident, l'état des nœuds est gardé en Valkey. C'est le levier principal au-delà de 20 000 flows par worker.
+1. **Mise en sommeil des flows inactifs** : seuls les flows actifs résident, l'état des nœuds est gardé en Valkey. C'est le levier principal au-delà d'environ 3 000 flows par worker de 16 Go.
 2. **Coût par engine** (environ 250 Ko par nœud) : à profiler dans le fork.
 3. **Livraison au moins une fois** (§3.12, D1294) : à coder. Elle remplace le journal d'événements partitionné par org. L'entrée PneX du banc `benches/flow-durability` publie sur Valkey : elle doit alors écrire dans `flow_events`.
 4. **`LAST_VALUES` des pins** reste local à un pod : à servir depuis le cache live Valkey.
@@ -615,3 +642,10 @@ pub usage_7d: Option<FlowUsageTotals>,
     - États : flow avec données, flow `draft` ou jamais déployé (« — »), déployé depuis moins d'une heure, flow sans fonction (mémoire « non mesurée »), mode sombre.
     - Contraintes : textes par `t!`, « Consommation » au lexique (`design-system.md` §7) et dans `lexicon_guard.rs`, secondes CPU et Mio en format localisé, le chip relit `/usage` au plus toutes les 60 s.
 13. **Parcourir une Table** (D1241–D1242) : nœuds `table_consumer` et `table_ack`, file basse priorité dans le runtime. Questions Q-TC1 à Q-TC5 : `pipelines.md` §7.
+14. **Isolation des flows, suite** (D1338, étude : `docs/journal/flow-isolation-2026-12-17.md`) :
+    1. Placement par flow : D106 place encore une org entière sur un worker. Le jeton de fencing doit passer de l'org au flow. Une grosse org s'étale alors sur plusieurs workers.
+    2. Capacité : un worker doit refuser un flow qu'il ne peut pas porter. `PNEX_FLOW_WORKER_CAPACITY` compte des flows, pas de la mémoire.
+    3. Partage du CPU entre les process d'un worker : à étudier (cgroup dans un pod).
+    4. Mémoire sur Kubernetes : relever la limite du worker dans `pnex-deploy` (1 Gio) et essayer `singleProcessOOMKill` du kubelet. Sans cette option, une rafale peut encore faire tuer le conteneur entier.
+    5. File sans limite de la bibliothèque `redis` avant le premier nœud : à borner pour la caméra et les contrôles.
+15. **Contenu lourd par référence** (D1339) : fixer le seuil, les nœuds qui déposent et lisent un contenu, sa durée de vie sur S3 et les droits de lecture.

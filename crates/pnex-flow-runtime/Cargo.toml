@@ -33,15 +33,15 @@ serde_json = { workspace = true }
 anyhow = "1"
 # Same package and version as pnex-flow-core: two QuickJS C engines in one binary do not link.
 rquickjs = { version = "0.12.2", default-features = false, features = ["futures"] }
-tokio = { version = "1", default-features = false, features = ["rt-multi-thread", "macros", "signal", "time", "fs", "sync"] }
+tokio = { version = "1", default-features = false, features = ["rt-multi-thread", "macros", "signal", "time", "fs", "sync", "process", "io-util"] }
 log = "0.4"
 # Hash of the tabs (reload diff) and of the artifact (flow_rev process health).
 sha2 = "0.11"
 hex = "0.4"
+# Signals and limits of the flow processes.
+libc = "0.2"
 
 [dev-dependencies]
-# Sends SIGUSR1/SIGINT to the child process in the E2E tests
-libc = "0.2"
 # Camera E2E: publishes frames on the Valkey frame bus.
 redis = { workspace = true }
 # Control-source E2E: random control ids.

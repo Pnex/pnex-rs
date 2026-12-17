@@ -219,7 +219,7 @@ pub fn warn_colocated_runtime(config: &loco_rs::config::Config) {
     tracing::warn!(
         worker = %cluster.worker_id,
         memory_limit_mb = ?process::runtime_memory_limit_bytes().map(|b| b / (1024 * 1024)),
-        "this pod serves the API AND runs a flow runtime (PNEX_FLOW_RUN_WORKER=true) in the same cgroup — in production run dedicated worker pods and set PNEX_FLOW_RUN_WORKER=false on API pods; PNEX_FLOW_RUNTIME_MAX_MEMORY_MB caps the runtime child"
+        "this pod serves the API AND runs a flow runtime (PNEX_FLOW_RUN_WORKER=true) in the same cgroup — in production run dedicated worker pods and set PNEX_FLOW_RUN_WORKER=false on API pods; PNEX_FLOW_RUNTIME_MAX_MEMORY_MB caps each flow"
     );
 }
 
@@ -407,8 +407,9 @@ async fn run_supervisor(
         if runtime_wanted && child.is_none() && tokio::time::Instant::now() >= respawn_at {
             match spawn_child(&settings, &flows_path, pending.clone(), owners.clone()) {
                 Some(c) => {
+                    // The delay resets once the child proves stable (step 1), not here:
+                    // else a runtime that dies at boot restarts at full pace forever.
                     started_at = Some(tokio::time::Instant::now());
-                    backoff = settings.restart_backoff_secs;
                     child = Some(c);
                 }
                 None => {
