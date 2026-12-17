@@ -84,10 +84,14 @@ pub(super) fn thread_path(ys: &[f64]) -> String {
     d
 }
 
-/// CSS clip of a Story drawing in history: the columns up to `columns`, the slanted titles
-/// under them included. The layout stays, so passing an event moves nothing.
-pub(super) fn clip(columns: usize, base: f64) -> String {
-    let x = LEFT + (columns as f64 + 0.5) * COL_W;
+/// CSS clip of a Story drawing in history: the first `passed` of `total` columns, the
+/// slanted titles under them included. The layout stays, so passing an event moves nothing.
+pub(super) fn clip(passed: usize, total: usize, base: f64) -> String {
+    if passed >= total {
+        // Said in full: Dioxus keeps the previous clip when the new style is empty.
+        return "clip-path: none".into();
+    }
+    let x = LEFT + (passed as f64 + 0.5) * COL_W;
     let foot = x + (BOTTOM - 20.0) / 38f64.to_radians().tan();
     format!(
         "clip-path: polygon(0 0, {x}px 0, {x}px {}px, {foot}px 100%, 0 100%)",
@@ -199,11 +203,7 @@ pub(super) fn Story(workspace: CaseWorkspace) -> Element {
         columns.len()
     };
     let met = |i: usize| columns[..passed].iter().any(|(_, on)| on.contains(&i));
-    let style = if passed < columns.len() {
-        clip(passed, base)
-    } else {
-        String::new()
-    };
+    let style = clip(passed, columns.len(), base);
     rsx! {
         div {
             class: "absolute inset-0 overflow-auto px-4 pb-4 pt-16",

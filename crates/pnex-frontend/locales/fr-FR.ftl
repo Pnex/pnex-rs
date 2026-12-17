@@ -6086,7 +6086,6 @@ cw-undated-empty = Déposez ici une pièce que vous ne savez pas encore placer d
 cw-undated-status = Non daté : glissez-le sur un événement pour le dater.
 cw-links = Liens
 cw-history = Historique
-cw-live = Direct
 cw-history-help = Cochée : un élément apparaît seulement quand le curseur de la frise passe sa date. Décochée : le dossier tel qu'il est aujourd'hui.
 cw-links-empty = Les événements et les pièces attachées apparaissent ici.
 cw-graph-hidden = { $count } masqué(s)

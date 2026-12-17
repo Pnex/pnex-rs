@@ -871,12 +871,6 @@ fn Actions(workspace: Workspace) -> Element {
     let export_name = case.title.clone();
     let (md_id, md_name) = (case.id.clone(), case.title.clone());
     let mut view = ws.view;
-    // What the views show: a date in history, else the present.
-    let shown_at = if (ws.history)() {
-        model::day((ws.cursor)(), (ws.local_time)())
-    } else {
-        t!("cw-live").to_string()
-    };
     let tab = |on: bool| {
         if on {
             "inline-flex items-center gap-1.5 px-3 py-1.5 text-sm bg-signal-soft text-signal font-medium"
@@ -954,18 +948,6 @@ fn Actions(workspace: Workspace) -> Element {
                     onclick: move |_| view.set(View::Money),
                     {t!("money-view")}
                 }
-            }
-            label {
-                class: "inline-flex items-center gap-2 rounded-md border border-line-strong px-3 py-1.5 text-sm text-ink",
-                title: t!("cw-history-help"),
-                input {
-                    r#type: "checkbox",
-                    checked: (ws.history)(),
-                    "data-testid": "case-history",
-                    onchange: move |e| ws.set_history(e.checked()),
-                }
-                {t!("cw-history")}
-                span { class: "text-xs tabular-nums text-slate", {shown_at} }
             }
             button {
                 class: BTN_SECONDARY_SM,

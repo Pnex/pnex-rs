@@ -115,7 +115,7 @@ La frise est en bas et se replie. Elle porte une règle continue de la seconde �
 
 L'axe compacté replie les périodes vides en coupures étiquetées (« ≈ 6 ans »). Au-delà de 6 lignes d'étiquettes, le reste devient une pastille « +N ». Le fuseau d'affichage est toujours étiqueté, le stockage est en UTC. La lecture avance à ×1, ×3 ou ×8 en temps réel multiplié, ou en mode ajusté (toute la fenêtre en 60 s).
 
-La case « Historique », dans la barre du haut, commande toutes les vues (D1332). Décochée, le dossier montre tout ce que l'on sait aujourd'hui. Cochée, un élément apparaît seulement quand le curseur passe sa date :
+La case « Historique », à côté du bouton de lecture, commande toutes les vues (D1332). Décochée, le dossier montre tout ce que l'on sait aujourd'hui. Cochée, un élément apparaît seulement quand le curseur passe sa date :
 
 - un événement ou un versement compte depuis son début ;
 - un objet compte depuis le début de son premier lien ;

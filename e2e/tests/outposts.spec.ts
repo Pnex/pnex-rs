@@ -54,7 +54,7 @@ test.describe('outposts', { tag: ['@outposts', '@i18n'] }, () => {
     await expect(page.getByText(app.t('outposts-reads-empty'))).toBeVisible();
 
     await page.getByRole('button', { name: app.t('outposts-keep-change') }).click();
-    await page.getByLabel(app.t('outposts-keep')).fill('48');
+    await page.getByLabel(app.t('outposts-keep'), { exact: true }).fill('48');
     await page.getByRole('button', { name: app.t('common-save'), exact: true }).click();
     await expect(page.getByText(/^\W*48\W*h$/)).toBeVisible();
 

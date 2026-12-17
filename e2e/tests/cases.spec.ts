@@ -399,8 +399,9 @@ test.describe('cases', { tag: ['@cases', '@i18n'] }, () => {
       type_key: 'case', title: `${prefix} nogl ${run}`, properties: { status: 'open' },
     });
     const yard = await api.post('/ontology/objects', { type_key: 'place', title: `${prefix} yard ${run}`, properties: {} });
+    const firm = await api.post('/ontology/objects', { type_key: 'organization', title: `${prefix} firm ${run}`, properties: {} });
     await api.post(`/cases/${c.id}/events`, {
-      title: 'Seen', occurred: instant('2025-05-02T09:00:00Z'), attach: [{ object_id: yard.id }],
+      title: 'Seen', occurred: instant('2025-05-02T09:00:00Z'), attach: [{ object_id: yard.id }, { object_id: firm.id, role: 'actor' }],
     });
     await page.addInitScript(() => {
       const get = HTMLCanvasElement.prototype.getContext;
@@ -414,7 +415,7 @@ test.describe('cases', { tag: ['@cases', '@i18n'] }, () => {
 
     // History (D1332): an item shows only once the cursor passes its date.
     await api.post(`/cases/${c.id}/events`, {
-      title: 'Seen again', occurred: instant('2025-05-09T09:00:00Z'), attach: [{ object_id: yard.id }],
+      title: 'Seen again', occurred: instant('2025-05-09T09:00:00Z'), attach: [{ object_id: yard.id }, { object_id: firm.id, role: 'actor' }],
     });
     await page.reload();
     const later = page.getByTestId('case-graph-node').filter({ hasText: 'Seen again' });
@@ -426,6 +427,16 @@ test.describe('cases', { tag: ['@cases', '@i18n'] }, () => {
     await expect(page.getByTestId('case-graph-node').filter({ hasText: `yard ${run}` })).toBeVisible();
     await page.getByTestId('case-history').uncheck();
     await expect(later).toBeVisible();
+
+    // The Story is cut after the cursor, and whole again once back to today.
+    await page.getByTestId('case-view-story').click();
+    const clipped = page.locator('svg[style*="polygon"]');
+    await expect(clipped).toHaveCount(0);
+    await page.getByTestId('case-history').check();
+    await page.getByTestId('case-minibar').getByRole('slider').click();
+    await expect(clipped).not.toHaveCount(0);
+    await page.getByTestId('case-history').uncheck();
+    await expect(clipped).toHaveCount(0);
   });
 
   test('amounts entered on payments draw the money view, with what an intermediary kept', async ({

@@ -401,6 +401,7 @@ fn Toolbar() -> Element {
                     options: speeds,
                     on_change: move |v: u32| speed.set(i64::from(v)),
                 }
+                HistoryBox {}
                 Clock {
                     time: model::clock(cursor, local()),
                     sub: Some(model::day(cursor, local())),
@@ -551,6 +552,25 @@ fn DetectionsButton() -> Element {
     }
 }
 
+/// History or live (D1332): beside the cursor's time, in both forms of the bar.
+#[component]
+fn HistoryBox() -> Element {
+    let ws = use_context::<Ws>();
+    rsx! {
+        label {
+            class: "inline-flex h-8 items-center gap-1.5 rounded-md border border-line-strong px-2 text-sm text-ink",
+            title: t!("cw-history-help"),
+            input {
+                r#type: "checkbox",
+                checked: (ws.history)(),
+                "data-testid": "case-history",
+                onchange: move |e| ws.set_history(e.checked()),
+            }
+            {t!("cw-history")}
+        }
+    }
+}
+
 /// The folded timeline: play, the cursor's time, a thin strip with the
 /// events and the cursor (a click moves it), the detections, unfold.
 #[component]
@@ -585,6 +605,7 @@ fn MiniBar() -> Element {
             "aria-label": t!("cw-timeline"),
             "data-testid": "case-minibar",
             PlayButton { playing: playing(), on_toggle: move |_| ws.toggle_play() }
+            HistoryBox {}
             Clock {
                 time: model::clock(cursor, local()),
                 sub: Some(model::day(cursor, local())),

@@ -233,11 +233,7 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
         n
     };
     let met = |id: &String| s.columns[..passed].iter().any(|c| c.3.contains(id));
-    let style = if passed < n {
-        super::story::clip(passed, base)
-    } else {
-        String::new()
-    };
+    let style = super::story::clip(passed, n, base);
     rsx! {
         StoryBar { types: s.types.clone(), choices: s.choices.clone() }
         svg {
