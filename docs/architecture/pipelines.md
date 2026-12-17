@@ -1034,6 +1034,7 @@ La Table est une table Iceberg (D1311). Le crate `pnex-iceberg` lit et écrit se
 
 - Une écriture `replace: true` fait un seul commit `snapshot` à la fin. Ce commit reste court : il ne lit aucune ligne.
 - Une écriture en ajout fait aussi un seul commit. La Table montre donc les lignes à la fin de l'écriture.
+- Une énumération suivie écrit par élément. Avec `once_per_run`, elle écrit une fois à la fin de l'exécution (D1333).
 
 #### Budgets
 
@@ -1734,6 +1735,9 @@ Proposé. PneX emploie le crate officiel `iceberg` pour le format. PneX écrit l
 ### D1313 — Un effacement expire les versions qui contiennent la personne
 Proposé, codé. L'effacement (§3.11) remplace les fichiers visés dans la version courante. Si une version, courante ou passée, contenait la personne, la Table perd toutes ses versions passées (Q-GV10).
 
+### D1333 — Un commit par exécution pour les petits fichiers
+Accord de Shan (2026-12-17). Une Table garde 2 000 versions au plus. Un pipeline qui lit un petit fichier toutes les 10 s les use en 14 h. L'étape `write` peut donc déclarer `once_per_run`. Les lignes des éléments lus en entier partent dans une seule transaction, à la fin de l'exécution. Si elle échoue, aucun élément n'est marqué et une exécution suivante les relit. La page de la Table affiche la date la plus ancienne encore lisible (`readable_since`).
+
 ## 6. Interfaces
 
 ### 6.1 Document d'un pipeline du moteur
@@ -1784,6 +1788,7 @@ tests:
 | `write.table.key` | Colonnes qui nomment une ligne : une ligne déjà vue est écartée |
 | `write.table.checks` | Contrôles de D576 sur les lignes à écrire. Un contrôle en échec n'écrit rien (`pipeline-check-failed`). `max_drop_pct` exige `replace` |
 | `write.table.retain_days` | Jours de lecture d'une version remplacée par `as_of`, de 1 à 3 650. Le run écrit aussi le lignage des tables lues par ses étapes `sql` (D574) |
+| `write.table.once_per_run` | Un seul commit par exécution pour tous les éléments suivis (D1333). Interdit avec `replace` et `key` |
 | `sql.columns` | Colonnes d'une table absente, lue vide |
 
 ### 6.2 Routes

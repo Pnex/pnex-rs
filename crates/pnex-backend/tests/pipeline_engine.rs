@@ -84,6 +84,96 @@ impl Transport for Fixtures {
     }
 }
 
+/// D1333: the small files of a run make one version of the table (O98), and a
+/// write that fails marks none of its items.
+#[tokio::test]
+#[serial]
+async fn a_run_of_small_files_is_one_transaction() {
+    struct Days;
+    impl Transport for Days {
+        async fn get(&self, _: &reqwest::Url, _: &Req) -> Result<Option<Blob>, Failure> {
+            Ok(fixture("markets", "dukascopy_xauusd_bid_m1.bi5")
+                .map(|b| Blob::Mem(b.to_vec().into())))
+        }
+
+        async fn post_form(
+            &self,
+            url: &reqwest::Url,
+            _: Option<&reqwest::Url>,
+            _: &[(String, String)],
+            r: &Req,
+        ) -> Result<Option<Blob>, Failure> {
+            self.get(url, r).await
+        }
+    }
+    with_app(|server, ctx, token| async move {
+        let auth = format!("Bearer {token}");
+        let org = server
+            .get("/api/v1/user-info")
+            .add_header("Authorization", auth.clone())
+            .await
+            .json::<Value>()["orgs"][0]["id"]
+            .as_i64()
+            .unwrap();
+        let res = server
+            .post("/api/v1/ontology/packs/markets/install")
+            .add_header("Authorization", auth.clone())
+            .add_header("X-Org-Id", org.to_string())
+            .await;
+        assert!(res.status_code().is_success(), "{}", res.text());
+        let res = server
+            .patch("/api/v1/ontology/packs/markets/settings")
+            .add_header("Authorization", auth.clone())
+            .add_header("X-Org-Id", org.to_string())
+            .json(&json!({ "values": { "dukascopy_m1_symbols": "xauusd", "dukascopy_m1_from": "2024-03-04" } }))
+            .await;
+        assert!(res.status_code().is_success(), "{}", res.text());
+        let sp = shipped().iter().find(|p| p.id() == "markets/dukascopy_m1").unwrap();
+        let store = datasets::store_of(&ctx.config).unwrap();
+        let now = Utc.with_ymd_and_hms(2024, 3, 8, 12, 0, 0).unwrap();
+
+        // The table has other columns: nothing is written, so no item is marked
+        // and the next run reads them.
+        let other = datasets::create(&ctx.db, org, "dukascopy_ohlcv_1m").await.unwrap().id;
+        let res = server
+            .post(&format!("/api/v1/datasets/{other}/transactions/csv"))
+            .add_header("Authorization", auth.clone())
+            .add_header("X-Org-Id", org.to_string())
+            .text("a;b\n1;2\n")
+            .await;
+        assert_eq!(res.status_code(), 201, "{}", res.text());
+        let out = run_for_org(&ctx.db, &store, org, sp, &Days, now, None).await.unwrap();
+        assert_eq!(out.failure.map(|f| f.code), Some("schema"));
+        assert!(out.items.is_empty(), "{:?}", out.items);
+        let res = server
+            .delete(&format!("/api/v1/datasets/{other}"))
+            .add_header("Authorization", auth.clone())
+            .add_header("X-Org-Id", org.to_string())
+            .await;
+        assert_eq!(res.status_code(), 204, "{}", res.text());
+
+        let out = run_for_org(&ctx.db, &store, org, sp, &Days, now, None).await.unwrap();
+        assert!(out.failure.is_none(), "{:?}", out.failure);
+        assert!(out.items.len() > 1, "{:?}", out.items);
+        let r = ctx
+            .db
+            .query_one_raw(Statement::from_string(
+                sea_orm::DatabaseBackend::Postgres,
+                format!(
+                    "SELECT count(*) AS n, sum(t.rows)::bigint AS rows FROM dataset_transactions t \
+                     JOIN datasets d ON d.id = t.dataset_id WHERE d.org_id = {org} \
+                     AND d.name = 'dukascopy_ohlcv_1m' AND t.state = 'committed'"
+                ),
+            ))
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(r.try_get::<i64>("", "n").unwrap(), 1);
+        assert_eq!(r.try_get::<i64>("", "rows").unwrap() as u64, out.written);
+    })
+    .await;
+}
+
 #[tokio::test]
 #[serial]
 async fn rows_done_are_kept_and_empty_ones_wait_their_days() {

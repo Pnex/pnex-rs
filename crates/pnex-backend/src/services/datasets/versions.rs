@@ -166,6 +166,29 @@ pub(super) async fn files(
     .await
 }
 
+/// The earliest date `as_of` still answers: the first write whose version is
+/// kept. `None` for a Table with no file.
+pub async fn readable_since(
+    db: &DatabaseConnection,
+    store: &S3Store,
+    id: Uuid,
+) -> Result<Option<String>, DatasetError> {
+    let Some((_, table)) = current(db, store, id).await? else {
+        return Ok(None);
+    };
+    Ok(db
+        .query_one_raw(stmt(
+            "SELECT to_char(min(committed_at) AT TIME ZONE 'UTC', \
+               'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS at FROM dataset_transactions \
+             WHERE dataset_id = $1 AND state = 'committed' AND snapshot_id = ANY($2)",
+            vec![id.into(), table.snapshots().into()],
+        ))
+        .await?
+        .map(|r| r.try_get::<Option<String>>("", "at"))
+        .transpose()?
+        .flatten())
+}
+
 /// The files of one version, with the date of the write that gave each.
 pub(super) async fn at(
     db: &impl ConnectionTrait,

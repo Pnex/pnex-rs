@@ -741,6 +741,16 @@ pub struct Exec<'a, T, S, Q> {
     /// The org tables each working table comes from: the inputs of the
     /// tables written from it (D1221).
     pub origins: HashMap<String, std::collections::BTreeSet<String>>,
+    /// The `once_per_run` writes of a tracked row, left to the run (D1333);
+    /// `None`: written at once.
+    held: Option<Vec<Held>>,
+}
+
+/// Rows written with those of the run's other tracked rows.
+struct Held {
+    target: pnex_core::pipeline::doc::TableTarget,
+    batches: Vec<Arc<blob::Batches>>,
+    read: std::collections::BTreeSet<String>,
 }
 
 impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
@@ -1404,7 +1414,17 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                     self.check(t, &batches).await?;
                     if batches.iter().any(|b| b.rows > 0) {
                         let read = self.origins.get(&w.from).cloned().unwrap_or_default();
-                        *written += self.sink.append(t, batches, &read).await?;
+                        match self.held.as_mut().filter(|_| t.once_per_run) {
+                            Some(held) => {
+                                *written += batches.iter().map(|b| b.rows).sum::<u64>();
+                                held.push(Held {
+                                    target: t.clone(),
+                                    batches,
+                                    read,
+                                });
+                            }
+                            None => *written += self.sink.append(t, batches, &read).await?,
+                        }
                     }
                 } else if w.time_ranges.is_some() {
                     let rows = blocking(move || records_of(&batches)).await?;
@@ -1625,6 +1645,7 @@ pub async fn resume<T: Transport, S: Sink, Q: sql::SqlRunner>(
         tokens: HashMap::new(),
         item: Some(key.to_string()),
         origins: HashMap::new(),
+        held: None,
     };
     let tables = HashMap::from([
         (
@@ -1795,6 +1816,7 @@ struct ItemPass {
     fresh_shas: HashMap<String, String>,
     keep: Option<HashMap<String, Vec<Table>>>,
     journal: Option<Vec<StepRecord>>,
+    held: Vec<Held>,
 }
 
 /// Runs the document's steps for one tracked item on `sink`.
@@ -1832,10 +1854,12 @@ async fn item_pass<T: Transport, S: Sink, Q: sql::SqlRunner>(
         tokens: HashMap::new(),
         item: Some(key.clone()),
         origins: HashMap::new(),
+        held: Some(Vec::new()),
     };
     let tables = HashMap::from([(e.as_.clone(), Table::Rows(vec![row]))]);
     let result = exec.pass(1, tables).await;
     let fresh_shas = exec.fresh_shas;
+    let held = exec.held.unwrap_or_default();
     ItemPass {
         key,
         cols,
@@ -1844,6 +1868,7 @@ async fn item_pass<T: Transport, S: Sink, Q: sql::SqlRunner>(
         fresh_shas,
         keep,
         journal,
+        held,
     }
 }
 
@@ -1886,6 +1911,7 @@ pub async fn run<T: Transport, S: Sink, Q: sql::SqlRunner>(
             tokens: HashMap::new(),
             item: None,
             origins: HashMap::new(),
+            held: None,
         };
         match exec.pass(0, HashMap::new()).await {
             Ok(n) => outcome.written = n,
@@ -1990,6 +2016,31 @@ pub async fn run<T: Transport, S: Sink, Q: sql::SqlRunner>(
             if stop {
                 break;
             }
+        }
+    }
+    // One transaction per table for the rows read in full (D1333).
+    let mut tables: std::collections::BTreeMap<String, Held> = Default::default();
+    let mut waiting = std::collections::HashSet::new();
+    for p in passes.iter_mut().filter(|p| p.result.is_ok()) {
+        for h in p.held.drain(..) {
+            waiting.insert(p.key.clone());
+            match tables.get_mut(&h.target.name) {
+                Some(t) => {
+                    t.batches.extend(h.batches);
+                    t.read.extend(h.read);
+                }
+                None => {
+                    tables.insert(h.target.name.clone(), h);
+                }
+            }
+        }
+    }
+    for t in tables.into_values() {
+        if let Err(f) = sink.append(&t.target, t.batches, &t.read).await {
+            // Left unmarked, they are read again by a later run.
+            passes.retain(|p| !waiting.contains(&p.key));
+            outcome.failure = Some(f);
+            break;
         }
     }
     for p in passes {

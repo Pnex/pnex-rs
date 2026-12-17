@@ -989,6 +989,11 @@ pub struct TableTarget {
     /// when it has none and holds every one of them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub compact_sort: Vec<String>,
+    /// The rows of every tracked row of a run go in one transaction at its end
+    /// (D1333): a table keeps a bounded number of versions, and a run of many
+    /// small files would push the older ones out within hours.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub once_per_run: bool,
 }
 
 /// The ontology sync (D577) of the D301 mapping.
@@ -1987,6 +1992,11 @@ fn step_violations(
                 {
                     bad(format!("{at}.table.compact_sort"), "invalid");
                 }
+                // A key is looked up in the table, which does not hold the run's
+                // rows yet.
+                if t.once_per_run && (t.replace || !t.key.is_empty()) {
+                    bad(format!("{at}.table.once_per_run"), "invalid");
+                }
             }
             // Dated values only (D541): they go to objects already there.
             if w.objects
@@ -2150,6 +2160,8 @@ mod tests {
         ] {
             assert!(t.contains(&want.to_string()), "{want}: {t:?}");
         }
+        let keyed = write(json!({"name": "t", "key": ["a"], "once_per_run": true}));
+        assert_eq!(tokens(&keyed), ["steps.1.write.table.once_per_run invalid"]);
         let far = write(json!({"name": "t", "retain_days": 3651}));
         assert_eq!(tokens(&far), ["steps.1.write.table.retain_days invalid"]);
     }

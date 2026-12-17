@@ -123,6 +123,11 @@ pub struct Dataset {
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     #[serde(default)]
     pub compacted_at: Option<String>,
+    /// Earliest `as_of` its kept versions answer. Given for one dataset, never
+    /// in a list.
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    #[serde(default)]
+    pub readable_since: Option<String>,
     /// Columns its compacted files are sorted by, in order; empty = unsorted (D1125).
     #[serde(default)]
     pub compact_sort: Vec<String>,

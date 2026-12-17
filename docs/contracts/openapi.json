@@ -8228,6 +8228,14 @@
           "name": {
             "type": "string"
           },
+          "readable_since": {
+            "description": "Earliest `as_of` its kept versions answer. Given for one dataset, never\nin a list.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "rows": {
             "description": "Rows of the current view.",
             "format": "int64",

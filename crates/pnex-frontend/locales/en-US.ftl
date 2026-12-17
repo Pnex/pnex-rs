@@ -7548,6 +7548,7 @@ pipe-table-files = { $files ->
 }
 pipe-table-compacted-at = Last compaction: { $at }.
 pipe-table-never-compacted = Never compacted. PNeX compacts the table on its own from 16 small files in a row.
+pipe-table-readable-since = Reading at a date goes back to { $at }.
 pipe-table-compact-sort = Sort key
 pipe-table-compact-sort-help = Comma-separated columns, in order. A compaction sorts its files this way. Columns: { $columns }.
 pipe-table-compact-now = Compact now

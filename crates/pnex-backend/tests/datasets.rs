@@ -139,6 +139,11 @@ async fn snapshot_append_and_time_travel() {
         assert_eq!(p["columns"][1]["nulls"], 1, "{p}");
         let (_, d) = get(&server, &format!("/api/v1/datasets/{id}"), &env.alice, org).await;
         assert_eq!(d["rows"], 3, "{d}");
+        // The page says how far back a date can be read: the first write.
+        assert!(d["readable_since"].as_str().unwrap() < t["committed_at"].as_str().unwrap(), "{d}");
+        let since = d["readable_since"].as_str().unwrap();
+        let (s, v) = get(&server, &format!("{sample}?as_of={since}"), &env.alice, org).await;
+        assert_eq!((s, v["rows"].as_array().unwrap().len()), (200, 2), "{v}");
         let before_snapshot = chrono::Utc::now();
 
         // An append must keep the columns; the refusal leaves the view alone.

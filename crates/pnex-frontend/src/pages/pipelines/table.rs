@@ -430,6 +430,11 @@ pub fn PipelineTable(id: String) -> Element {
                     h2 { class: "border-b border-line px-3 py-2 text-sm font-semibold text-ink",
                         {t!("pipe-table-versions")}
                     }
+                    if let Some(at) = &current.readable_since {
+                        p { class: "{FIELD_HELP} px-3 pt-2",
+                            {t!("pipe-table-readable-since", at : short_time(at))}
+                        }
+                    }
                     {version_list}
                     if as_of().is_some() {
                         div { class: "p-3",

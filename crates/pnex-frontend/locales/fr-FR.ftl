@@ -7544,6 +7544,7 @@ pipe-table-files = { $files ->
 }
 pipe-table-compacted-at = Dernière compaction : { $at }.
 pipe-table-never-compacted = Jamais compactée. PNeX compacte la table seul dès 16 petits fichiers à la suite.
+pipe-table-readable-since = La lecture à une date remonte au { $at }.
 pipe-table-compact-sort = Clé de tri
 pipe-table-compact-sort-help = Colonnes séparées par des virgules, dans l'ordre. Une compaction trie ses fichiers ainsi. Colonnes : { $columns }.
 pipe-table-compact-now = Compacter maintenant

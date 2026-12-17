@@ -1941,8 +1941,11 @@ champs, il n'en retire aucun.
   3 456 commits par jour au plus, donc 14 h de versions. Un commit par exécution
   donne 144 commits par jour, donc environ 13 jours. Garder 90 jours demande
   22 commits par jour au plus.
-- **Statut** : ouvert, choix de Shan. Le moteur écrit et marque chaque élément
-  séparément : regrouper les écritures change la reprise après une panne.
+- **Statut** : corrigé (D1333). `dukascopy_m1` et `dukascopy_ticks` font un
+  commit par exécution. La page de la Table affiche la date la plus ancienne
+  lisible. Limite : `dukascopy_m1` garde environ 13 jours pendant un
+  chargement, pas 90. `dukascopy_ticks` tourne toutes les 5 min, donc environ
+  7 jours.
 
 ### O99 — `histdata_ohlcv_1m` et `histdata_ticks` gardent une heure de trop l'été
 
