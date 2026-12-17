@@ -2,7 +2,7 @@
 id: environments
 title: Agent environments (the image an agent runs in)
 kind: feature
-pages: /agents
+pages: /agent-tooling
 nodes: 
 err_codes: environment-not-found, environment-version-not-found, environment-name-taken, environment-version-conflict, environment-secret-in-dockerfile, image-registry-in-use, environment-build-not-found, environment-build-unavailable, environment-build-no-write-secret, environment-build-running, environment-scan-not-found, environment-sbom-unavailable, environment-build-not-ready, environment-build-logs-unavailable, environment-scan-refused
 tools: 
@@ -10,14 +10,14 @@ tags: environment, dockerfile, image, version, build, agent, context
 ---
 An environment describes the image an agent runs in. Its source lives in PneX: a Dockerfile, its text context files and its build arguments, with no git repository involved. It also names the image registry its images go to.
 
-They are listed in the Agents page, Environments tab, with their active image and their isolation. **New environment** asks for a name, a description and the image registry; the new environment opens on its editor. **Open** on a row opens the editor of an environment.
+They are listed in the Tooling page (AI menu), Environments tab, with their active image and their isolation. **New environment** asks for a name, a description and the image registry; the new environment opens on its editor. A click on a row opens a drawer on the right: where the source, the latest build and the active build stand, the agents that run in it, its settings, **Activate build vN** when a newer image waits, and **Open the editor**.
 
 ## The editor
-- A strip above the editor says where things stand: the source version (or the unsaved draft), the latest build and its state, and the active build that runs execute. "No active build" means runs of this environment cannot start.
-- The files are listed on the left: the Dockerfile, then the context files. Type a path under the list and press Enter or **+** to add one; **Rename** and **Remove the file** act on the open file. A changed file shows a diamond.
-- **Build arguments** under the editor are name and value pairs passed with `--build-arg`; they are saved with the version.
+- The editor is full screen. A strip above the code says where things stand: the source version (or the unsaved draft), the latest build and its state, and the active build that runs execute. "No active build" means runs of this environment cannot start.
+- The files are listed on the left: the Dockerfile, then the context files. Type a path under the list and press Enter or **+** to add one; **Rename** and **Remove the file** act on the open file. A changed file shows a diamond. The code is coloured by the name of the file.
+- **Build arguments**, above the code, are name and value pairs passed with `--build-arg`; they are saved with the version.
 - One button is filled at the top: **Save vN** while there are unsaved changes, else **Build vN** for the version shown (it takes `environments:build`). **History** lists the versions: **Open** loads one into the editor, **Compare** shows its differences with the latest one, **Restore** saves it again as a new version.
-- On the right, the **Builds** tab lists the builds, newest first; **Refresh** reloads them. The **Settings** tab changes the name, the description, the image registry and the isolation.
+- **Builds** opens the list of builds in the right drawer, newest first; it reloads by itself while an image is built or scanned. **Log** on a build shows its log at the bottom of the editor, where the log of a build just started opens by itself. **Settings** changes the name, the description, the image registry and the isolation.
 
 ## Versions
 - Each save creates a new numbered version, which never changes afterwards. Its fingerprint is the SHA-256 of its source.

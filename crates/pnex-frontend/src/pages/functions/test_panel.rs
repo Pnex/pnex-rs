@@ -1,14 +1,13 @@
 use super::*;
-use crate::components::ui::{FIELD_LABEL, INPUT};
+use crate::components::side_drawer::SideDrawer;
+use crate::components::ui::{BTN_SECONDARY, FIELD_LABEL, INPUT};
 
-/// Live-test modal (opened from the editor toolbar "Test run"): one typed
-/// field per declared input, simulated incoming msg (JSON), result (pretty
-/// outputs, console logs, duration). All signals live in the parent — the
-/// modal body re-renders the result in place after each Run (dialog stays
-/// open until cancelled).
+/// Live-test drawer (editor bar "Test"): one typed field per declared input,
+/// simulated incoming msg (JSON), result (pretty outputs, console logs,
+/// duration). All signals live in the parent; the code stays editable beside
+/// the drawer, so a run follows an edit without closing it.
 #[component]
-pub(super) fn FunctionTestModal(
-    open: bool,
+pub(super) fn FunctionTestPanel(
     on_close: Callback<()>,
     inputs: Vec<pnex_core::FunctionInput>,
     outputs: Vec<pnex_core::FunctionOutput>,
@@ -48,24 +47,26 @@ pub(super) fn FunctionTestModal(
     };
     let has_port_rows = !port_rows.is_empty();
 
-    if !open {
-        return rsx! {};
-    }
     rsx! {
-        FormDialog {
+        SideDrawer {
             title: t!("functions-test-title").to_string(),
-            submit_label: t!("functions-test-execute").to_string(),
+            subtitle: t!("functions-test-hint").to_string(),
             on_close,
-            on_submit: move |_| run_test.call(()),
-            busy: running,
-            max_width: "max-w-2xl".to_string(),
-            div { class: "space-y-3",
-                p { class: "text-xs text-gray-500", {t!("functions-test-hint")} }
-
+            footer: rsx! {
+                button {
+                    class: BTN_SECONDARY,
+                    r#type: "button",
+                    disabled: running,
+                    onclick: move |_| run_test.call(()),
+                    icons::Zap { class: "h-4 w-4" }
+                    {t!("functions-test-execute")}
+                }
+            },
+            div { class: "space-y-3 p-4",
                 if inputs.is_empty() {
                     p { class: "text-xs text-gray-500", {t!("functions-test-no-inputs")} }
                 }
-                div { class: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3",
+                div { class: "grid grid-cols-1 sm:grid-cols-2 gap-3",
                     for input in inputs.clone() {
                         {test_field(input, test_inputs)}
                     }

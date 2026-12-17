@@ -13,9 +13,10 @@ The Functions page (Automation menu) is the organization's registry of versioned
 ## What you can do
 
 - **New function**: name, language (Starlark for computations, JavaScript for JSON and string handling), a starting template and a description.
-- Declare the node's ports in the **Inputs** and **Outputs** panels next to the code (name, type, default, label), never in the code. Each input becomes an input row of the flow node, each output an output port. The editor flags names the code reads or returns that are not declared (**Declare all** / **Add all**).
+- Declare the node's ports with **Inputs and outputs**, which opens in the right drawer (name, type, default, label), never in the code. Each input becomes an input row of the flow node, each output an output port. The editor flags names the code reads or returns that are not declared (**Declare all** / **Add all**).
 - **Message mode** (no output declared): the node has one input and one output, and the value `handle` returns is the outgoing message (`None` drops it; a dict with `payload` is merged into the message; any other value becomes `payload`). **Named ports** (at least one output): `handle` returns a dict whose keys are the output names, each value goes out on its port (a missing key keeps the port silent), or a list, one element per port.
-- **Save** appends a version; **History** lists versions and can load an older one. **Format** and **Insert a snippet** help writing; the **Reference** panel lists the functions available in each language.
+- **Save** appends a version; **History** lists versions and can load an older one. **Format** and **Insert a snippet** help writing; **Insert a snippet** opens the reference of the functions available in each language.
+- A click on a function opens its full-screen editor. The panels (inputs and outputs, reference, test, history) open in the right drawer, over the code.
 - **Test run** executes the code currently in the editor (no save needed) with input values or an incoming msg, and shows the console, the duration and the output messages per port.
 - In the flow editor, add a **Function** node and pick the function and version.
 

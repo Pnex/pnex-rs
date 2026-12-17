@@ -87,11 +87,24 @@ test.describe('agents', { tag: '@agents' }, () => {
     await main.getByRole('textbox', { name: app.t('agents-edit-output-name') }).fill('patch');
     await main.getByRole('button', { name: app.t('agents-edit-save') }).click();
     await expect(main.getByText('v2', { exact: true })).toBeVisible();
+    // A repository shows one line, edited in the drawer.
+    await main.getByRole('button', { name: app.t('agents-edit-repo-add') }).click();
+    const drawer = page.getByRole('dialog');
+    await drawer.locator('#agent-repo-url').fill('https://github.com/acme/app.git');
+    await expect(main.getByRole('button', { name: /^acme\/app/ })).toBeVisible();
+    await drawer.getByRole('button', { name: app.t('agents-edit-remove') }).click();
+    await expect(drawer).toBeHidden();
     await capture('agents-editor', { caption: 'Agents: the record of an agent, edited and versioned' });
-    await main.getByRole('button', { name: app.t('agents-edit-back') }).click();
+    await main.getByRole('button', { name: app.t('eshell-back') }).click();
     const row = main.locator('tr').filter({ hasText: agentName });
     await expect(row).toContainText(app.t('agents-role-viewer'));
     await expect(row).toContainText('v2');
+    // The row opens in the drawer, over a list that keeps its size.
+    await row.locator('td').first().click();
+    await expect(drawer.getByText(app.tr('agents-ready-env-ok'))).toBeVisible();
+    await expect(drawer).toContainText('ticket');
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
     await capture('agents-list', { caption: 'Agents: an agent and the files it takes and leaves' });
 
     // Start a run, giving the ticket.
@@ -139,7 +152,7 @@ test.describe('agents', { tag: '@agents' }, () => {
     // The browser may add an extension to a blob without one: the name stays the output's.
     expect((await download).suggestedFilename()).toMatch(/^patch(\.txt)?$/);
     await capture('agents-run-detail', { caption: 'Agents: a run, its outputs and its log' });
-    await detail.getByRole('button', { name: app.t('common-close') }).click();
+    await detail.getByRole('button', { name: app.t('eshell-close') }).click();
 
     // A second run, stopped from the page before it ends.
     await tab('agents-tab-agents').click();
@@ -158,8 +171,9 @@ test.describe('agents', { tag: '@agents' }, () => {
     await page.getByRole('dialog').getByRole('button', { name: app.t('agents-stop') }).click();
     await expect(main.locator('tr').filter({ hasText: app.t('agents-run-stopped') }).first()).toBeVisible();
 
-    // The other tabs show where runs go.
-    await tab('agents-tab-environments').click();
+    // The tooling page shows where runs go.
+    await app.goto('/agent-tooling');
+    await expect(main.locator('h1')).toHaveText(app.t('tooling-title'));
     await expect(main.locator('tr').filter({ hasText: `${slug}-env` })).toContainText(DIGEST.slice(0, 20));
     // The environment opens on its editor: its active build beside, a save makes v2.
     await main
@@ -167,14 +181,27 @@ test.describe('agents', { tag: '@agents' }, () => {
       .filter({ hasText: `${slug}-env` })
       .getByRole('button', { name: app.t('agents-env-open') })
       .click();
+    await expect(drawer).toContainText(agentName);
+    await drawer.getByRole('button', { name: app.t('agents-env-edit') }).click();
+    await main.getByRole('button', { name: app.t('agents-builds'), exact: true }).click();
     await expect(main.getByText(app.t('agents-env-active'), { exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
     await expect(main.getByText(app.tr('agents-env-stage-active'))).toBeVisible();
     const dockerfile = main.getByRole('textbox', { name: 'Dockerfile' });
     await expect(dockerfile).toHaveValue('FROM scratch');
     await dockerfile.fill('FROM scratch\nLABEL step=2');
+    // Saving a setting keeps the draft of the Dockerfile.
+    await main.getByRole('button', { name: app.t('agents-env-settings'), exact: true }).click();
+    await drawer.locator('#env-set-description').fill('the image of the parser');
+    await drawer.getByRole('button', { name: app.t('common-save'), exact: true }).click();
+    await expect(page.getByText(app.t('agents-env-settings-saved'))).toBeVisible();
+    await expect(dockerfile).toHaveValue('FROM scratch\nLABEL step=2');
+    await drawer.getByRole('button', { name: app.t('eshell-close') }).click();
     await main.getByRole('button', { name: app.tr('agents-env-save-next') }).click();
+    // The save is done once nothing on the page says "draft" any more.
+    await expect(main.getByText(app.tr('agents-env-stage-draft'))).toHaveCount(0);
     await expect(main.getByText(app.tr('agents-env-stage-source'))).toBeVisible();
-    await main.getByRole('button', { name: app.t('agents-env-back') }).click();
+    await main.getByRole('button', { name: app.t('eshell-back') }).click();
     await tab('agents-tab-runners').click();
     await expect(main.locator('tr').filter({ hasText: `${slug}-runner` })).toBeVisible();
 

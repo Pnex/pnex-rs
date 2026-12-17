@@ -1,10 +1,11 @@
-//! Environments tab (agents.md D702, D704, D748, D763): the list, a new
-//! environment, the scan policy of the org; an environment opens on its editor.
+//! Environments tab (agents.md D702, D704, D748, D763): the list, a new environment, the
+//! scan policy of the org. A row opens in the right drawer (D223), then on its editor.
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 
-use super::env_editor::EnvironmentEditor;
+use super::env_editor::LifecycleStrip;
+use super::Fact;
 use crate::api;
 use crate::api::error::ApiError;
 use crate::components::crud::filters::{FilterBar, LabelFilterInput, SearchInput};
@@ -12,18 +13,31 @@ use crate::components::crud::form::FormDialog;
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::labels_editor::{use_row_labels, LabelChips, LabelsButton};
-use crate::components::ui::{BTN_PRIMARY, BTN_SECONDARY_SM, FIELD_LABEL, INPUT};
+use crate::components::side_drawer::SideDrawer;
+use crate::components::ui::{BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_LABEL, INPUT};
 use crate::state::access;
 use crate::state::toasts;
 use pnex_core::environments::{
-    Environment, EnvironmentInput, Isolation, ScanMode, ScanPolicy, ScanThreshold,
+    Environment, EnvironmentActivate, EnvironmentBuildState, EnvironmentInput, Isolation, ScanMode,
+    ScanPolicy, ScanThreshold,
 };
 
-/// Environments of the org with their active image; one opens on its editor.
+fn isolation_label(isolation: Isolation) -> String {
+    match isolation {
+        Isolation::Pod => t!("agents-isolation-pod").to_string(),
+        Isolation::Vm => t!("agents-isolation-vm").to_string(),
+    }
+}
+
+/// Environments of the org with their active image.
 #[component]
-pub(super) fn EnvironmentsTab(reload: Signal<u32>) -> Element {
-    let mut editing = use_signal(|| Option::<String>::None);
-    let mut adding = use_signal(|| false);
+pub(super) fn EnvironmentsTab(
+    reload: Signal<u32>,
+    editing: Signal<Option<String>>,
+    adding: Signal<bool>,
+) -> Element {
+    let mut editing = editing;
+    let mut open = use_signal(|| Option::<String>::None);
     // D218: label filter ("name" or "name:value"), applied server-side.
     let filter_label = use_signal(String::new);
     let search = use_signal(String::new);
@@ -43,18 +57,6 @@ pub(super) fn EnvironmentsTab(reload: Signal<u32>) -> Element {
         _ => Vec::new(),
     });
     let can_write = access::can("environments:write");
-    if let Some(env_id) = editing() {
-        return rsx! {
-            EnvironmentEditor {
-                key: "{env_id}",
-                env_id,
-                on_back: move |_| {
-                    editing.set(None);
-                    reload.with_mut(|r| *r += 1);
-                },
-            }
-        };
-    }
     let (state, is_empty, rows) = match &*list.value().read() {
         None => (None, false, Vec::new()),
         Some(Ok(p)) => (Some(Ok(())), p.is_empty(), p.clone()),
@@ -84,12 +86,8 @@ pub(super) fn EnvironmentsTab(reload: Signal<u32>) -> Element {
         }),
         Column::new(t!("agents-col-isolation").to_string(), |e: &Environment| {
             // Changed in the editor's settings (D763).
-            let label = match e.isolation {
-                Isolation::Pod => t!("agents-isolation-pod"),
-                Isolation::Vm => t!("agents-isolation-vm"),
-            };
             rsx! {
-                span { class: "text-sm text-slate", {label} }
+                span { class: "text-sm text-slate", {isolation_label(e.isolation)} }
             }
         }),
         Column::new(t!("common-actions").to_string(), move |e: &Environment| {
@@ -105,7 +103,7 @@ pub(super) fn EnvironmentsTab(reload: Signal<u32>) -> Element {
                     }
                     button {
                         class: BTN_SECONDARY_SM,
-                        onclick: move |_| editing.set(Some(id.clone())),
+                        onclick: move |_| open.set(Some(id.clone())),
                         {t!("agents-env-open")}
                     }
                 }
@@ -113,18 +111,21 @@ pub(super) fn EnvironmentsTab(reload: Signal<u32>) -> Element {
         })
         .actions(),
     ];
+    let shown = open().and_then(|id| rows.iter().find(|e| e.id == id).cloned());
     rsx! {
         if adding() {
             NewEnvironment { adding, editing }
         }
-        div { class: "flex flex-wrap items-end justify-between gap-3 mb-4",
-            ScanPolicyCard {}
-            if can_write {
-                button { class: BTN_PRIMARY, onclick: move |_| adding.set(true),
-                    {t!("agents-env-new")}
-                }
+        if let Some(env) = shown {
+            EnvironmentDrawer {
+                key: "{env.id}",
+                env,
+                reload,
+                on_close: move |_| open.set(None),
+                on_edit: move |id| editing.set(Some(id)),
             }
         }
+        div { class: "mb-4", ScanPolicyCard {} }
         FilterBar {
             SearchInput {
                 placeholder: t!("common-search-name").to_string(),
@@ -148,6 +149,131 @@ pub(super) fn EnvironmentsTab(reload: Signal<u32>) -> Element {
                 columns,
                 rows,
                 row_key: RowKey::new(|e: &Environment| e.id.clone()),
+                active: open(),
+                on_row_click: move |id: String| open.set(Some(id)),
+            }
+        }
+    }
+}
+
+/// An environment at a glance: where its image stands, who runs in it, its settings.
+#[component]
+fn EnvironmentDrawer(
+    env: Environment,
+    reload: Signal<u32>,
+    on_close: EventHandler<()>,
+    on_edit: EventHandler<String>,
+) -> Element {
+    let mut reload = reload;
+    let of = env.id.clone();
+    let builds = use_resource(move || {
+        let id = of.clone();
+        let _ = reload();
+        async move { api::hosted_agents::builds(&id).await }
+    });
+    let agents = use_resource(|| async { api::hosted_agents::agents_all().await });
+    let registries = use_resource(|| async { api::hosted_agents::registries().await });
+    let builds = match &*builds.value().read() {
+        Some(Ok(p)) => p.results.clone(),
+        _ => Vec::new(),
+    };
+    let used_by: Option<Vec<String>> = match &*agents.value().read() {
+        Some(Ok(list)) => Some(
+            list.iter()
+                .filter(|a| a.spec.environment_id.as_deref() == Some(env.id.as_str()))
+                .map(|a| a.name.clone())
+                .collect(),
+        ),
+        _ => None,
+    };
+    let registry = match &*registries.value().read() {
+        Some(Ok(list)) => list
+            .iter()
+            .find(|r| r.id == env.registry_id)
+            .map(|r| r.name.clone()),
+        _ => None,
+    };
+    // The newest image built, when runs do not use it yet.
+    let waiting = builds
+        .iter()
+        .filter(|b| b.state == EnvironmentBuildState::Ready && b.image.is_some())
+        .max_by_key(|b| b.number)
+        .filter(|b| env.active_build_id.as_deref() != Some(b.id.as_str()))
+        .filter(|_| access::can("environments:build"))
+        .map(|b| (b.id.clone(), b.number));
+    let (env_id, edit_id, version) = (env.id.clone(), env.id.clone(), env.version);
+    let activate = use_callback(move |build: String| {
+        let id = env_id.clone();
+        spawn(async move {
+            let input = EnvironmentActivate {
+                expected_version: version,
+            };
+            match api::hosted_agents::activate_build(&id, &build, &input).await {
+                Ok(_) => toasts::info(t!("agents-env-activated").to_string()),
+                Err(e) => toasts::error(e),
+            }
+            reload.with_mut(|r| *r += 1);
+        });
+    });
+    let section = "space-y-2 border-b border-line px-4 py-4 last:border-b-0";
+    let title = "text-sm font-semibold text-ink";
+    let latest = env.latest_version;
+    rsx! {
+        SideDrawer {
+            title: env.name.clone(),
+            subtitle: (!env.description.is_empty()).then(|| env.description.clone()),
+            on_close,
+            footer: rsx! {
+                button { class: BTN_PRIMARY_SM, onclick: move |_| on_edit.call(edit_id.clone()),
+                    {t!("agents-env-edit")}
+                }
+                if let Some((build, number)) = waiting {
+                    button {
+                        class: BTN_SECONDARY_SM,
+                        onclick: move |_| activate.call(build.clone()),
+                        {t!("agents-ready-activate", v : number)}
+                    }
+                }
+            },
+            section { class: section,
+                h4 { class: title, {t!("agents-env-stage-label")} }
+                LifecycleStrip {
+                    env: env.clone(),
+                    builds,
+                    shown: latest,
+                    latest: latest.unwrap_or(0),
+                    dirty: false,
+                }
+                if let Some(image) = env.active_image.clone() {
+                    p { class: "break-all font-mono text-xs text-slate", {image} }
+                }
+            }
+            section { class: section,
+                h4 { class: title, {t!("agents-env-used-by")} }
+                match used_by {
+                    Some(list) if list.is_empty() => rsx! {
+                        p { class: "text-sm text-slate", {t!("agents-env-used-none")} }
+                    },
+                    Some(list) => rsx! {
+                        ul { class: "space-y-1 text-sm text-ink",
+                            for name in list {
+                                li { key: "{name}", {name.clone()} }
+                            }
+                        }
+                    },
+                    None => rsx! {},
+                }
+            }
+            section { class: section,
+                h4 { class: title, {t!("agents-env-settings")} }
+                dl { class: "space-y-1.5",
+                    Fact { label: t!("agents-col-isolation").to_string(),
+                        {isolation_label(env.isolation)}
+                    }
+                    if let Some(name) = registry {
+                        Fact { label: t!("agents-env-field-registry").to_string(), {name} }
+                    }
+                }
             }
         }
     }

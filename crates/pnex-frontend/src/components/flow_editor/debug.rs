@@ -40,99 +40,87 @@ pub(crate) fn DebugDrawer(flow_id: i64, on_close: Callback<()>) -> Element {
         });
     });
 
-    let close = move |_| on_close.call(());
-
     rsx! {
-        div { class: "fixed inset-0 z-40",
-            // Click outside the drawer → close.
-            div { class: "absolute inset-0", onclick: close }
-            aside { class: "pnex-drawer-in-right absolute inset-y-0 right-0 w-96 max-w-full bg-white shadow-xl border-l border-gray-200 flex flex-col",
-                div { class: "flex items-center justify-between px-4 py-3 border-b border-gray-200",
-                    h3 { class: "text-sm font-semibold text-gray-900", {t!("flows-debug-title")} }
-                    button {
-                        class: "text-gray-500 hover:text-gray-600",
-                        onclick: close,
-                        {"✕"}
-                    }
-                }
-                match &*entries.value().read() {
-                    Some(Ok(feed)) if feed.entries.is_empty() => rsx! {
-                        p { class: "p-4 text-sm text-gray-500", {t!("flows-debug-empty")} }
-                    },
-                    Some(Ok(feed)) => rsx! {
-                        ul { class: "flex-1 overflow-y-auto divide-y divide-gray-100",
-                            for entry in feed.entries.clone() {
-                                li { key: "{entry.seq}", class: "px-4 py-2.5 space-y-1",
-                                    div { class: "flex items-center gap-2",
-                                        span { class: "text-xs font-mono text-gray-500", {time_label(&entry.ts)} }
-                                        span { class: "text-xs font-semibold text-gray-700",
-                                            {entry.name.clone().unwrap_or_else(|| entry.node_id.clone())}
-                                        }
-                                        if entry.source == "pnex-display" {
-                                            span { class: "inline-flex items-center px-1.5 py-0.5 rounded-md text-xs font-medium bg-cyan-100 text-cyan-800",
-                                                {t!("flows-debug-display-tag")}
-                                            }
-                                        }
-                                        if entry.source == "pnex-status" {
-                                            span { class: "inline-flex items-center px-1.5 py-0.5 rounded-md text-xs font-medium bg-amber-100 text-amber-800",
-                                                {t!("flows-debug-status-tag")}
-                                            }
-                                        }
-                                        if let Some(topic) = &entry.topic {
-                                            span { class: "text-xs text-gray-500 truncate", {topic.clone()} }
+        crate::components::side_drawer::SideDrawer {
+            title: t!("flows-debug-title").to_string(),
+            on_close: move |_| on_close.call(()),
+            match &*entries.value().read() {
+                Some(Ok(feed)) if feed.entries.is_empty() => rsx! {
+                    p { class: "p-4 text-sm text-gray-500", {t!("flows-debug-empty")} }
+                },
+                Some(Ok(feed)) => rsx! {
+                    ul { class: "flex-1 overflow-y-auto divide-y divide-gray-100",
+                        for entry in feed.entries.clone() {
+                            li { key: "{entry.seq}", class: "px-4 py-2.5 space-y-1",
+                                div { class: "flex items-center gap-2",
+                                    span { class: "text-xs font-mono text-gray-500", {time_label(&entry.ts)} }
+                                    span { class: "text-xs font-semibold text-gray-700",
+                                        {entry.name.clone().unwrap_or_else(|| entry.node_id.clone())}
+                                    }
+                                    if entry.source == "pnex-display" {
+                                        span { class: "inline-flex items-center px-1.5 py-0.5 rounded-md text-xs font-medium bg-cyan-100 text-cyan-800",
+                                            {t!("flows-debug-display-tag")}
                                         }
                                     }
-                                    if let Some(st) = node_status(&entry.source, &entry.msg) {
-                                        pre { class: "text-xs font-mono whitespace-pre-wrap break-all text-gray-700 m-0",
-                                            {status_pretty(&st)}
+                                    if entry.source == "pnex-status" {
+                                        span { class: "inline-flex items-center px-1.5 py-0.5 rounded-md text-xs font-medium bg-amber-100 text-amber-800",
+                                            {t!("flows-debug-status-tag")}
                                         }
-                                    } else if let Some(pretty) = display_value_pretty(&entry.msg) {
-                                        div { class: "space-y-1",
-                                            button {
-                                                class: "w-full text-left flex items-center gap-1.5 text-xs font-mono text-gray-500 hover:text-gray-800 transition-colors",
-                                                onclick: move |_| {
-                                                    let mut set = expanded.write();
-                                                    if !set.remove(&entry.seq) {
-                                                        set.insert(entry.seq);
-                                                    }
-                                                },
-                                                span { class: "select-none shrink-0",
-                                                    {if expanded.read().contains(&entry.seq) { "▾" } else { "▸" }}
+                                    }
+                                    if let Some(topic) = &entry.topic {
+                                        span { class: "text-xs text-gray-500 truncate", {topic.clone()} }
+                                    }
+                                }
+                                if let Some(st) = node_status(&entry.source, &entry.msg) {
+                                    pre { class: "text-xs font-mono whitespace-pre-wrap break-all text-gray-700 m-0",
+                                        {status_pretty(&st)}
+                                    }
+                                } else if let Some(pretty) = display_value_pretty(&entry.msg) {
+                                    div { class: "space-y-1",
+                                        button {
+                                            class: "w-full text-left flex items-center gap-1.5 text-xs font-mono text-gray-500 hover:text-gray-800 transition-colors",
+                                            onclick: move |_| {
+                                                let mut set = expanded.write();
+                                                if !set.remove(&entry.seq) {
+                                                    set.insert(entry.seq);
                                                 }
-                                                span { class: "truncate", {display_value_compact(&entry.msg)} }
-                                                span { class: "shrink-0 font-sans text-gray-500",
-                                                    {t!("flows-debug-json-lines", count : pretty.lines().count())}
-                                                }
+                                            },
+                                            span { class: "select-none shrink-0",
+                                                {if expanded.read().contains(&entry.seq) { "▾" } else { "▸" }}
                                             }
-                                            if expanded.read().contains(&entry.seq) {
-                                                pre { class: "text-xs font-mono whitespace-pre-wrap break-all text-gray-600 m-0",
-                                                    {pretty}
-                                                }
+                                            span { class: "truncate", {display_value_compact(&entry.msg)} }
+                                            span { class: "shrink-0 font-sans text-gray-500",
+                                                {t!("flows-debug-json-lines", count : pretty.lines().count())}
                                             }
                                         }
-                                    } else {
-                                        pre { class: "text-xs font-mono whitespace-pre-wrap break-all text-gray-600 m-0",
-                                            {format_msg(&entry.msg)}
+                                        if expanded.read().contains(&entry.seq) {
+                                            pre { class: "text-xs font-mono whitespace-pre-wrap break-all text-gray-600 m-0",
+                                                {pretty}
+                                            }
                                         }
+                                    }
+                                } else {
+                                    pre { class: "text-xs font-mono whitespace-pre-wrap break-all text-gray-600 m-0",
+                                        {format_msg(&entry.msg)}
                                     }
                                 }
                             }
                         }
-                    },
-                    Some(Err(err)) => rsx! {
-                        div { class: "m-4 bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700",
-                            {err.message.clone()}
-                        }
-                    },
-                    None => rsx! {
-                        div { class: "flex-1 flex items-center justify-center",
-                            Gerbe { size: 36 }
-                        }
-                    },
-                }
-                div { class: "px-4 py-2 border-t border-gray-200 text-xs text-gray-500",
-                    {t!("flows-debug-hint")}
-                }
+                    }
+                },
+                Some(Err(err)) => rsx! {
+                    div { class: "m-4 bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700",
+                        {err.message.clone()}
+                    }
+                },
+                None => rsx! {
+                    div { class: "flex-1 flex items-center justify-center",
+                        Gerbe { size: 36 }
+                    }
+                },
+            }
+            div { class: "px-4 py-2 border-t border-gray-200 text-xs text-gray-500",
+                {t!("flows-debug-hint")}
             }
         }
     }

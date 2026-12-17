@@ -1,24 +1,36 @@
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::firmware::{
-    FirmwareCheckStatus, FirmwareProjectDetail, SaveFirmwareRevision, SourceViolation,
+    CompileDiagnostic, FirmwareCheckStatus, FirmwareProjectDetail, SaveFirmwareRevision,
+    SourceViolation,
 };
 
 use super::chip_label;
-use super::panels::{ApiMenu, LibChips, LibMenu, RevisionsDrawer};
+use super::panels::{ApiPanel, LibChips, LibPanel, RevisionsDrawer};
 use crate::api;
 use crate::components::code_editing::CodeLang;
 use crate::components::code_highlight::{AreaHandle, FunctionCodeEditor, LineMark, MarkSeverity};
+use crate::components::editor_shell::{
+    Chip, EditorDock, EditorShell, EditorStatus, LogView, StatusTone,
+};
 use crate::components::icons;
-use crate::components::ui::{BTN_PRIMARY, BTN_SECONDARY_SM};
+use crate::components::ui::{BTN_PRIMARY_SM, BTN_SECONDARY_SM};
 use crate::state::toasts;
 use crate::util;
 
 /// Poll period of a running check.
 const CHECK_POLL_MS: u64 = 2000;
 
-/// Editor of one project: name, `main.cpp`, catalog libraries, revisions,
-/// compile-only check. Remounted by `key`. The server truth replaces the
+/// What the right drawer shows; one panel at a time.
+#[derive(Clone, Copy, PartialEq)]
+enum Panel {
+    Libs,
+    Api,
+    History,
+}
+
+/// Editor of one project in the common shell: name, `main.cpp`, catalog libraries, revisions,
+/// compile-only check (its output in the bottom dock). Remounted by `key`. The server truth replaces the
 /// local fields from the detail the API returns (initial GET, PATCH
 /// response, re-GET after a 409) — never from a refetching resource, whose
 /// stale value would be applied as the new state.
@@ -47,7 +59,9 @@ pub(super) fn FirmwareEditor(project_id: i64, can_write: bool, on_back: Callback
     let mut check = use_signal(|| None::<FirmwareCheckStatus>);
     let mut checking = use_signal(|| false);
     let mut saving = use_signal(|| false);
-    let mut history_open = use_signal(|| false);
+    let mut panel = use_signal(|| None::<Panel>);
+    let mut toggle = move |p: Panel| panel.set(if panel() == Some(p) { None } else { Some(p) });
+    let mut output_open = use_signal(|| false);
 
     // Insert-at-caret bridge (API reference snippets, #include lines).
     let mut insert_req: Signal<Option<(u64, String)>> = use_signal(|| None);
@@ -67,7 +81,10 @@ pub(super) fn FirmwareEditor(project_id: i64, can_write: bool, on_back: Callback
         check.set(None);
         spawn(async move {
             let check_id = match api::firmware::start_check(project_id).await {
-                Ok(id) => id,
+                Ok(id) => {
+                    output_open.set(true);
+                    id
+                }
                 Err(err) => {
                     checking.set(false);
                     toasts::error(err);
@@ -131,7 +148,11 @@ pub(super) fn FirmwareEditor(project_id: i64, can_write: bool, on_back: Callback
                     }
                 }
                 Err(err) => {
-                    violations.set(api::firmware::source_violations(&err));
+                    let found = api::firmware::source_violations(&err);
+                    if !found.is_empty() {
+                        output_open.set(true);
+                    }
+                    violations.set(found);
                     toasts::error(err);
                 }
             }
@@ -184,114 +205,120 @@ pub(super) fn FirmwareEditor(project_id: i64, can_write: bool, on_back: Callback
     let code_value = code();
 
     rsx! {
-        div { class: "space-y-6",
-            // ── Header: back, name, chip, revision, actions ──
-            div { class: "flex items-start justify-between flex-wrap gap-3",
-                div { class: "flex items-start gap-3 flex-grow min-w-0",
-                    button {
-                        class: "{BTN_SECONDARY_SM} shrink-0",
-                        onclick: move |_| on_back.call(()),
-                        icons::ArrowLeft { class: "h-4 w-4" }
+        EditorShell {
+            on_back,
+            title: name(),
+            on_rename: can_write.then(|| Callback::new(move |v: String| name.set(v))),
+            status:
+            if dirty {
+                EditorStatus::new(StatusTone::Amber, t!("firmware-dirty").to_string())
+            } else {
+                EditorStatus::new(StatusTone::Slate, t!("eshell-status-saved").to_string())
+            },
+            subtitle: format!("r{revision}"),
+            extra_chips: rsx! {
+                Chip { tone: StatusTone::Slate, label: chip_label(&chip).to_string() }
+            },
+            actions: rsx! {
+                button {
+                    class: BTN_SECONDARY_SM,
+                    aria_pressed: panel() == Some(Panel::History),
+                    onclick: move |_| toggle(Panel::History),
+                    icons::History { class: "h-4 w-4" }
+                    {t!("firmware-history")}
+                }
+                button {
+                    class: BTN_SECONDARY_SM,
+                    disabled: checking() || saving() || (dirty && !can_write),
+                    onclick: move |_| save(true),
+                    icons::CheckCircle { class: "h-4 w-4" }
+                    if dirty {
+                        {t!("firmware-save-and-verify")}
+                    } else {
+                        {t!("firmware-verify")}
                     }
-                    div { class: "flex-grow min-w-0",
-                        input {
-                            class: "w-full text-xl font-bold text-gray-900 bg-transparent rounded-lg px-2 py-0.5 -ml-2 border border-transparent hover:border-gray-300 focus:border-signal-500 focus:bg-white outline-none",
-                            value: "{name}",
-                            disabled: !can_write,
-                            oninput: move |event| name.set(event.value()),
-                        }
-                        div { class: "flex items-center gap-2 mt-1 flex-wrap",
-                            span { class: "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800 w-fit",
-                                {chip_label(&chip)}
+                }
+                if can_write {
+                    button {
+                        class: BTN_PRIMARY_SM,
+                        disabled: !dirty || saving(),
+                        onclick: move |_| save(false),
+                        icons::Save { class: "h-4 w-4" }
+                        {t!("firmware-save")}
+                    }
+                }
+            },
+            canvas: rsx! {
+                div { class: "flex h-full flex-col bg-surface",
+                    div { class: "flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-3 py-1.5",
+                        span { class: "font-mono text-sm text-slate", "src/main.cpp" }
+                        LibChips { selected: libs, readonly: !can_write }
+                        if can_write {
+                            button {
+                                class: BTN_SECONDARY_SM,
+                                aria_pressed: panel() == Some(Panel::Libs),
+                                onclick: move |_| toggle(Panel::Libs),
+                                {t!("firmware-menu-lib")}
                             }
-                            span { class: "text-sm text-gray-500", {format!("r{revision}")} }
-                            if dirty {
-                                span { class: "text-xs text-amber-600", {t!("firmware-dirty")} }
+                            button {
+                                class: BTN_SECONDARY_SM,
+                                aria_pressed: panel() == Some(Panel::Api),
+                                onclick: move |_| toggle(Panel::Api),
+                                {t!("firmware-menu-api")}
                             }
+                            button { class: BTN_SECONDARY_SM, onclick: format_code, {t!("firmware-format")} }
                         }
                     }
-                }
-                div { class: "flex items-center gap-2 shrink-0",
-                    button {
-                        class: BTN_SECONDARY_SM,
-                        onclick: move |_| history_open.set(true),
-                        icons::History { class: "h-4 w-4 inline mr-1" }
-                        {t!("firmware-history")}
-                    }
-                    button {
-                        class: BTN_SECONDARY_SM,
-                        disabled: checking() || saving() || (dirty && !can_write),
-                        onclick: move |_| save(true),
-                        icons::CheckCircle { class: "h-4 w-4 inline mr-1" }
-                        if dirty {
-                            {t!("firmware-save-and-verify")}
-                        } else {
-                            {t!("firmware-verify")}
-                        }
-                    }
-                    if can_write {
-                        button {
-                            class: BTN_PRIMARY,
-                            disabled: !dirty || saving(),
-                            onclick: move |_| save(false),
-                            icons::Save { class: "h-4 w-4 inline mr-1" }
-                            {t!("firmware-save")}
-                        }
-                    }
-                }
-            }
-
-            div {
-                div { class: "flex items-center gap-2 flex-wrap px-3.5 py-2 rounded-t-xl border border-b-0 border-gray-200 bg-white",
-                    span { class: "text-sm font-semibold font-mono", "src/main.cpp" }
-                    LibChips { selected: libs, readonly: !can_write }
-                    span { class: "flex-grow" }
-                    if can_write {
-                        LibMenu {
-                            chip: chip.clone(),
-                            selected: libs,
+                    div { class: "min-h-0 flex-1",
+                        FunctionCodeEditor {
+                            value: code_value,
+                            language: CodeLang::Cpp,
                             readonly: !can_write,
-                            on_include: move |header: String| insert_at_caret(format!("#include <{header}>\n")),
-                        }
-                        ApiMenu {
-                            readonly: !can_write,
-                            on_insert: move |snippet: String| insert_at_caret(snippet),
-                        }
-                        button {
-                            class: "{BTN_SECONDARY_SM} h-8",
-                            onclick: format_code,
-                            {t!("firmware-format")}
+                            oninput: move |v: String| code.set(v),
+                            marks,
+                            insert_request: insert_req,
+                            area: editor_area,
                         }
                     }
+                    EditorDock {
+                        title: t!("firmware-output").to_string(),
+                        status: rsx! {
+                            CheckStatus { violations: violations().len(), check: check(), checking: checking() }
+                        },
+                        open: output_open,
+                        CheckOutput { violations: violations(), check: check() }
+                    }
                 }
-                FunctionCodeEditor {
-                    value: code_value,
-                    language: CodeLang::Cpp,
-                    readonly: !can_write,
-                    oninput: move |v: String| code.set(v),
-                    marks,
-                    insert_request: insert_req,
-                    area: editor_area,
+            },
+        }
+        match panel() {
+            Some(Panel::Libs) => rsx! {
+                LibPanel {
+                    chip,
+                    selected: libs,
+                    on_include: move |header: String| insert_at_caret(format!("#include <{header}>\n")),
+                    on_close: move |_| panel.set(None),
                 }
-                CheckReport {
-                    violations: violations(),
-                    check: check(),
-                    checking: checking(),
+            },
+            Some(Panel::Api) => rsx! {
+                ApiPanel {
+                    on_insert: move |snippet: String| insert_at_caret(snippet),
+                    on_close: move |_| panel.set(None),
                 }
-            }
-
-            if history_open() {
+            },
+            Some(Panel::History) => rsx! {
                 RevisionsDrawer {
                     project_id,
                     current_revision: revision,
-                    on_close: move |_| history_open.set(false),
+                    on_close: move |_| panel.set(None),
                     on_load: move |(main_cpp, lib_deps): (String, Vec<String>)| {
                         code.set(main_cpp);
                         libs.set(lib_deps);
-                        history_open.set(false);
+                        panel.set(None);
                     },
                 }
-            }
+            },
+            None => rsx! {},
         }
     }
 }
@@ -304,106 +331,94 @@ fn HoldBusy() -> Element {
     rsx! {}
 }
 
-/// Bottom report: guard violations, then the last check (running spinner,
-/// success, diagnostics list, or infra error log).
+/// What the user acts on: the sketch diagnostics first, then errors from other
+/// files; library warnings and notes are noise (not the user's code).
+fn relevant(status: &FirmwareCheckStatus) -> Vec<CompileDiagnostic> {
+    let (mut own, other): (Vec<_>, Vec<_>) = status
+        .diagnostics
+        .iter()
+        .cloned()
+        .partition(|d| d.in_sketch);
+    own.retain(|d| d.severity != "note");
+    own.extend(other.into_iter().filter(|d| d.severity == "error"));
+    own
+}
+
+/// One line of state in the dock header: refused source, then the last check.
 #[component]
-fn CheckReport(
-    violations: Vec<SourceViolation>,
-    check: Option<FirmwareCheckStatus>,
-    checking: bool,
-) -> Element {
-    let box_class = "px-3.5 py-2 rounded-b-xl border border-t-0 text-sm";
+fn CheckStatus(violations: usize, check: Option<FirmwareCheckStatus>, checking: bool) -> Element {
+    if violations > 0 {
+        return rsx! {
+            span { class: "truncate text-red-700", {t!("firmware-check-refused", count : violations)} }
+        };
+    }
+    let state = check.as_ref().map(|c| c.status.as_str().to_string());
+    let revision = check.as_ref().map(|c| c.revision_number).unwrap_or(0);
+    let warnings = check.as_ref().map(|c| relevant(c).len()).unwrap_or(0);
+    match state.as_deref() {
+        Some("succeeded") => rsx! {
+            icons::CheckCircle { class: "h-4 w-4 shrink-0 text-green-800" }
+            span { class: "truncate text-green-800", {t!("firmware-check-ok", revision : revision)} }
+            if warnings > 0 {
+                span { class: "shrink-0 text-amber-700",
+                    {t!("firmware-check-warnings", count : warnings)}
+                }
+            }
+        },
+        Some("failed") => rsx! {
+            span { class: "truncate font-semibold text-red-700",
+                {t!("firmware-check-failed", revision : revision)}
+            }
+        },
+        Some("queued" | "running") => rsx! {
+            HoldBusy {}
+            {t!("firmware-check-running")}
+        },
+        Some(_) => rsx! {
+            span { class: "truncate font-semibold text-red-700", {t!("firmware-check-error")} }
+        },
+        None if checking => rsx! {
+            HoldBusy {}
+            {t!("firmware-check-running")}
+        },
+        None => rsx! {
+            span { class: "truncate", {t!("firmware-check-hint")} }
+        },
+    }
+}
+
+/// Dock body: refused lines, diagnostics, then the compiler log.
+#[component]
+fn CheckOutput(violations: Vec<SourceViolation>, check: Option<FirmwareCheckStatus>) -> Element {
     if !violations.is_empty() {
         return rsx! {
-            div { class: "{box_class} border-red-200 bg-red-50 text-red-800 space-y-1",
-                for v in violations {
-                    div { class: "flex gap-2",
-                        b { class: "font-mono", {v.line.to_string()} }
-                        span {
-                            {
-                                crate::api::error_i18n::resolve(&pnex_core::err_codes::fluent_key(&v.code), None)
-                            }
-                        }
+            for v in violations {
+                div { class: "flex gap-2 text-sm text-red-700",
+                    b { class: "font-mono", {v.line.to_string()} }
+                    {
+                        crate::api::error_i18n::resolve(&pnex_core::err_codes::fluent_key(&v.code), None)
                     }
                 }
             }
         };
     }
-    // What the user acts on: the sketch diagnostics first, then errors from
-    // other files; library warnings/notes are noise (not the user's code).
-    let relevant = |status: &FirmwareCheckStatus| -> Vec<pnex_core::firmware::CompileDiagnostic> {
-        let mut out: Vec<_> = status
-            .diagnostics
-            .iter()
-            .filter(|d| d.in_sketch && d.severity != "note")
-            .cloned()
-            .collect();
-        out.extend(
-            status
-                .diagnostics
-                .iter()
-                .filter(|d| !d.in_sketch && d.severity == "error")
-                .cloned(),
-        );
-        out
+    let Some(status) = check else {
+        return rsx! {
+            p { class: "text-sm text-slate", {t!("firmware-output-empty")} }
+        };
     };
-    match (checking, check) {
-        (true, None) => rsx! {
-            div { class: "{box_class} border-gray-200 bg-gray-50 text-gray-700 flex items-center gap-2",
-                HoldBusy {}
-                {t!("firmware-check-running")}
-            }
-        },
-        (_, Some(status)) if matches!(status.status.as_str(), "queued" | "running") => rsx! {
-            div { class: "{box_class} border-gray-200 bg-gray-50 text-gray-700 flex items-center gap-2",
-                HoldBusy {}
-                {t!("firmware-check-running")}
-            }
-        },
-        (_, Some(status)) if status.status.as_str() == "succeeded" => rsx! {
-            div { class: "{box_class} border-green-200 bg-green-50 text-green-800 flex items-center gap-2",
-                icons::CheckCircle { class: "h-4 w-4" }
-                {t!("firmware-check-ok", revision : status.revision_number)}
-                if !relevant(&status).is_empty() {
-                    span { class: "text-amber-700",
-                        {t!("firmware-check-warnings", count : relevant(& status).len())}
-                    }
-                }
-            }
-        },
-        (_, Some(status)) if status.status.as_str() == "failed" => rsx! {
-            div { class: "{box_class} border-red-200 bg-red-50 text-red-800 space-y-1",
-                div { class: "font-semibold",
-                    {t!("firmware-check-failed", revision : status.revision_number)}
-                }
-                if relevant(&status).is_empty() {
-                    pre { class: "font-mono text-xs whitespace-pre-wrap", {status.log_tail.clone()} }
-                }
-                for d in relevant(&status) {
-                    div { class: "font-mono text-xs",
-                        span { class:
-                            if d.severity == "error" {
-                                "text-red-700 font-semibold mr-2"
-                            } else {
-                                "text-amber-700 font-semibold mr-2"
-                            },
-                            {format!("{}:{}", d.file, d.line)}
-                        }
+    let found = relevant(&status);
+    rsx! {
+        if !found.is_empty() {
+            div { class: "mb-2 space-y-1 border-b border-line pb-2 font-mono text-xs",
+                for d in found {
+                    div { class: if d.severity == "error" { "text-red-700" } else { "text-amber-700" },
+                        b { class: "mr-2", {format!("{}:{}", d.file, d.line)} }
                         span { class: "break-words", {d.message.clone()} }
                     }
                 }
             }
-        },
-        (_, Some(status)) => rsx! {
-            div { class: "{box_class} border-red-200 bg-red-50 text-red-800 space-y-1",
-                div { class: "font-semibold", {t!("firmware-check-error")} }
-                pre { class: "font-mono text-xs whitespace-pre-wrap", {status.log_tail.clone()} }
-            }
-        },
-        (false, None) => rsx! {
-            div { class: "{box_class} border-gray-200 bg-white text-gray-500",
-                {t!("firmware-check-hint")}
-            }
-        },
+        }
+        LogView { text: status.log_tail }
     }
 }

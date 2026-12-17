@@ -16,7 +16,7 @@ use crate::pages::ai_instructions::{Prompts, Skills};
 use crate::pages::apps::{AppBuild, AppRun, Apps};
 use crate::pages::browser_agents::BrowserAgents;
 use crate::pages::edge_refs::EdgeRefs;
-use crate::pages::hosted_agents::HostedAgents;
+use crate::pages::hosted_agents::{AgentTooling, HostedAgents};
 use crate::pages::mailbox_messages::MailboxMessages;
 use crate::pages::mailboxes::Mailboxes;
 use crate::pages::market_decisions::MarketDecisions;
@@ -174,6 +174,10 @@ pub enum Route {
         // Hosted agents and their runs (agents.md D757, D761).
         #[route("/agents")]
         HostedAgents {},
+
+        // What they run on: environments, image registries, runners.
+        #[route("/agent-tooling?:tab")]
+        AgentTooling { tab: String },
 
         // Texts for an LLM (ai-instructions.md D1178); `?id=` opens one.
         #[route("/prompts?:id")]

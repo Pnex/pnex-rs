@@ -160,21 +160,16 @@ pub fn doc_links(lang: FunctionLanguage) -> Vec<(&'static str, &'static str, &'s
     }
 }
 
-/// Right drawer reference modal (mockup "Reference"): client-side search,
-/// groups, "not available" section, doc links, and a `+` insert button per
-/// row. Single language — always the edited function's own (the selector
-/// would be redundant: the language is fixed at creation).
+/// Reference drawer: client-side search, groups, "not available" section, doc
+/// links, and a `+` insert button per row. Single language — always the edited
+/// function's own (fixed at creation).
 #[component]
-pub fn FunctionsReferenceModal(
-    open: bool,
+pub fn FunctionsReference(
     lang: FunctionLanguage,
     oninsert: EventHandler<String>,
     onclose: EventHandler,
 ) -> Element {
     let mut search = use_signal(String::new);
-    if !open {
-        return rsx! {};
-    }
     let groups = reference_data(lang);
     let unavailable = unavailable_key(lang);
     let links: Vec<(String, &str, &str)> = doc_links(lang)
@@ -184,54 +179,44 @@ pub fn FunctionsReferenceModal(
     let unavailable_str: &str = unavailable;
     let q = search.read().to_lowercase();
     rsx! {
-        div { class: "fixed inset-0 z-50 flex justify-end bg-black/30",
-            div { class: "h-full w-[480px] max-w-full bg-white shadow-2xl flex flex-col",
-                div { class: "flex items-center gap-2 px-5 py-3.5 border-b border-gray-200",
-                    h2 { class: "text-lg font-semibold flex-grow", {t!("functions-ref-title")} }
-                    button {
-                        class: "text-gray-500 hover:text-gray-800 text-2xl leading-none",
-                        onclick: move |_| onclose.call(()),
-                        "×"
+        crate::components::side_drawer::SideDrawer {
+            title: t!("functions-ref-title").to_string(),
+            on_close: move |_| onclose.call(()),
+            div { class: "sticky top-0 bg-surface px-4 py-3",
+                input {
+                    class: "{INPUT} w-full h-9",
+                    placeholder: t!("functions-ref-search-placeholder"),
+                    value: "{search}",
+                    oninput: move |ev| search.set(ev.value()),
+                }
+            }
+            div { class: "space-y-4 px-4 pb-4",
+                for group in &groups {
+                    RefGroupView {
+                        title_key: group.title_key.to_string(),
+                        items: group.items.clone(),
+                        q: q.clone(),
+                        oninsert,
                     }
                 }
-                div { class: "px-5 pt-3",
-                    input {
-                        class: "{INPUT} w-full h-9",
-                        placeholder: t!("functions-ref-search-placeholder"),
-                        value: "{search}",
-                        oninput: move |ev| search.set(ev.value()),
+                div { class: "rounded-lg bg-red-50 border border-red-100 p-3",
+                    h3 { class: "text-sm font-semibold text-red-900",
+                        {t!("functions-ref-unavailable-title")}
                     }
+                    p { class: "text-sm text-red-800 whitespace-pre-line", {t!(unavailable_str)} }
                 }
-                div { class: "flex-1 overflow-y-auto px-5 py-3 space-y-4",
-                    for group in &groups {
-                        RefGroupView {
-                            title_key: group.title_key.to_string(),
-                            items: group.items.clone(),
-                            q: q.clone(),
-                            oninsert,
-                        }
+                div { class: "pt-2",
+                    h3 { class: "text-sm font-semibold text-gray-500",
+                        {t!("functions-ref-docs-title")}
                     }
-                    div { class: "rounded-lg bg-red-50 border border-red-100 p-3",
-                        h3 { class: "text-sm font-semibold text-red-900",
-                            {t!("functions-ref-unavailable-title")}
-                        }
-                        p { class: "text-sm text-red-800 whitespace-pre-line",
-                            {t!(unavailable_str)}
-                        }
-                    }
-                    div { class: "pt-2",
-                        h3 { class: "text-sm font-semibold text-gray-500",
-                            {t!("functions-ref-docs-title")}
-                        }
-                        for (key, host, href) in &links {
-                            a {
-                                href: "{href}",
-                                target: "_blank",
-                                rel: "noopener",
-                                class: "flex items-center justify-between py-1.5 text-sm",
-                                span { class: "font-medium text-signal-700", {t!(key.as_str())} }
-                                span { class: "text-xs text-gray-500", "{host}" }
-                            }
+                    for (key, host, href) in &links {
+                        a {
+                            href: "{href}",
+                            target: "_blank",
+                            rel: "noopener",
+                            class: "flex items-center justify-between py-1.5 text-sm",
+                            span { class: "font-medium text-signal-700", {t!(key.as_str())} }
+                            span { class: "text-xs text-gray-500", "{host}" }
                         }
                     }
                 }

@@ -358,7 +358,10 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
         || at(Route::Firmware {});
     let ai = matches!(
         route,
-        Route::HostedAgents {} | Route::Prompts { .. } | Route::Skills { .. }
+        Route::HostedAgents {}
+            | Route::AgentTooling { .. }
+            | Route::Prompts { .. }
+            | Route::Skills { .. }
     );
     let automation = matches!(route, Route::Flows { .. } | Route::NamedRequests { .. })
         || at(Route::Events {})
@@ -630,6 +633,14 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                     to: Route::HostedAgents {},
                     label: t!("nav-agents"),
                     active: at(Route::HostedAgents {}),
+                    on_navigate,
+                }
+                NavItem {
+                    to: Route::AgentTooling {
+                        tab: String::new(),
+                    },
+                    label: t!("tooling-title"),
+                    active: matches!(route, Route::AgentTooling { .. }),
                     on_navigate,
                 }
                 if crate::state::access::can("instructions:read") {
@@ -1177,8 +1188,11 @@ fn open_hit(
                 k if k == r::KIND_INSTRUCTION => {
                     navigator.push(Route::Skills { id: hit.id.clone() });
                 }
-                k if k == r::KIND_AGENT || k == r::KIND_ENVIRONMENT => {
+                k if k == r::KIND_AGENT => {
                     navigator.push(Route::HostedAgents {});
+                }
+                k if k == r::KIND_ENVIRONMENT => {
+                    navigator.push(Route::AgentTooling { tab: String::new() });
                 }
                 k if k == r::KIND_APP => {
                     navigator.push(Route::Apps {});

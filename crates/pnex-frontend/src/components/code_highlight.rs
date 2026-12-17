@@ -99,19 +99,56 @@ const LIT_CPP: &[&str] = &[
     "INPUT_PULLUP",
 ];
 
+const KW_DOCKER: &[&str] = &[
+    "FROM",
+    "RUN",
+    "CMD",
+    "LABEL",
+    "EXPOSE",
+    "ENV",
+    "ADD",
+    "COPY",
+    "ENTRYPOINT",
+    "VOLUME",
+    "USER",
+    "WORKDIR",
+    "ARG",
+    "ONBUILD",
+    "STOPSIGNAL",
+    "HEALTHCHECK",
+    "SHELL",
+    "AS",
+];
+const KW_PYTHON: &[&str] = &[
+    "def", "return", "if", "else", "elif", "for", "while", "in", "not", "and", "or", "pass",
+    "break", "continue", "lambda", "import", "from", "as", "class", "try", "except", "finally",
+    "raise", "with", "yield", "async", "await", "is", "global", "nonlocal", "del", "assert",
+];
+const KW_SHELL: &[&str] = &[
+    "if", "then", "else", "elif", "fi", "for", "while", "do", "done", "case", "esac", "in",
+    "function", "return", "exit", "export", "set", "local",
+];
+const LIT_YAML: &[&str] = &["true", "false", "null", "yes", "no"];
+
 fn keywords(lang: CodeLang) -> &'static [&'static str] {
     match lang {
         CodeLang::Js => KW_JS,
         CodeLang::Starlark => KW_STARLARK,
         CodeLang::Cpp => KW_CPP,
+        CodeLang::Docker => KW_DOCKER,
+        CodeLang::Python => KW_PYTHON,
+        CodeLang::Shell => KW_SHELL,
+        CodeLang::Yaml | CodeLang::Plain => &[],
     }
 }
 
 fn literals(lang: CodeLang) -> &'static [&'static str] {
     match lang {
         CodeLang::Js => LIT_JS,
-        CodeLang::Starlark => LIT_STARLARK,
+        CodeLang::Starlark | CodeLang::Python => LIT_STARLARK,
         CodeLang::Cpp => LIT_CPP,
+        CodeLang::Yaml => LIT_YAML,
+        CodeLang::Docker | CodeLang::Shell | CodeLang::Plain => &[],
     }
 }
 
@@ -121,7 +158,7 @@ fn literals(lang: CodeLang) -> &'static [&'static str] {
 fn comment_prefix(lang: CodeLang) -> &'static str {
     match lang {
         CodeLang::Js | CodeLang::Cpp => "//",
-        CodeLang::Starlark => "#",
+        _ => "#",
     }
 }
 
@@ -152,6 +189,27 @@ fn is_ident(c: char) -> bool {
 /// Tokenises a line: strings, numbers, identifiers (keyword / literal /
 /// function call), comments. Pragmatic: unclosed quotes = end of line.
 fn highlight_line(line: &str, lang: CodeLang, out: &mut Vec<Tok>) {
+    if lang == CodeLang::Plain {
+        push_plain(out, line);
+        return;
+    }
+    // YAML key: what precedes `:`, after the indentation and a list dash.
+    if lang == CodeLang::Yaml {
+        let start = line.len() - line.trim_start_matches([' ', '-']).len();
+        let len = line[start..]
+            .bytes()
+            .take_while(|b| b.is_ascii_alphanumeric() || b"_-./".contains(b))
+            .count();
+        if len > 0 && line[start + len..].starts_with(':') {
+            push_plain(out, &line[..start]);
+            out.push(Tok {
+                class: "text-sky-700 font-semibold",
+                text: line[start..start + len].to_string(),
+            });
+            highlight_code(&line[start + len..], lang, out);
+            return;
+        }
+    }
     // C++ preprocessor line: `#directive` highlighted, `<header>` as a
     // string, the rest tokenized normally.
     if lang == CodeLang::Cpp {
@@ -198,11 +256,18 @@ fn highlight_code(line: &str, lang: CodeLang, out: &mut Vec<Tok>) {
     let kws = keywords(lang);
     let lits = literals(lang);
     let bytes = line.as_bytes();
+    // Compared as bytes: `i` may stand inside an accented letter. Outside the
+    // programming languages, `#` opens a comment only after a space (`url#anchor`).
+    let spaced = matches!(lang, CodeLang::Docker | CodeLang::Yaml | CodeLang::Shell);
+    let at_comment = |i: usize| {
+        bytes[i..].starts_with(comment.as_bytes())
+            && (!spaced || i == 0 || bytes[i - 1].is_ascii_whitespace())
+    };
     let mut i = 0usize;
     while i < bytes.len() {
         let c = bytes[i] as char;
         // Comment: from the prefix to the end of the line.
-        if line[i..].starts_with(comment) {
+        if at_comment(i) {
             emit_comment(&line[i..], comment, out);
             return;
         }
@@ -277,14 +342,10 @@ fn highlight_code(line: &str, lang: CodeLang, out: &mut Vec<Tok>) {
         }
         // Everything else: character by character (punctuation, spaces).
         let start = i;
+        i += 1;
         while i < bytes.len() {
             let b = bytes[i] as char;
-            if b == '"'
-                || b == '\''
-                || b.is_ascii_digit()
-                || is_ident_start(b)
-                || line[i..].starts_with(comment)
-            {
+            if b == '"' || b == '\'' || b.is_ascii_digit() || is_ident_start(b) || at_comment(i) {
                 break;
             }
             i += 1;
@@ -343,6 +404,23 @@ pub fn highlight_template(text: &str) -> Vec<Tok> {
         }
     }
     out
+}
+
+/// Class of one line of a tool's output (compiler, image build, agent run).
+pub fn log_line_class(line: &str) -> TokClass {
+    let l = line.to_ascii_lowercase();
+    if ["error", "failed", "fatal", "traceback", "panicked"]
+        .iter()
+        .any(|w| l.contains(w))
+    {
+        "text-red-700"
+    } else if l.contains("warning") {
+        "text-amber-700"
+    } else if l.contains("success") {
+        "text-green-800"
+    } else {
+        ""
+    }
 }
 
 /// Plain-text token, skipped when empty (fewer DOM nodes).
@@ -555,11 +633,10 @@ fn json_line(line: &str, out: &mut Vec<Tok>) {
             continue;
         }
         // Plain punctuation / whitespace, one char.
-        out.push(Tok {
-            class: "",
-            text: c.to_string(),
-        });
-        i += 1;
+        // `c` is a byte: an accented letter outside a string takes several.
+        let letter = line[i..].chars().next().unwrap_or(c);
+        push_plain(&mut *out, &letter.to_string());
+        i += letter.len_utf8();
     }
 }
 
@@ -626,6 +703,31 @@ mod tests {
     }
 
     #[test]
+    fn image_files_are_coloured_and_kept_byte_for_byte() {
+        let has = |code: &str, path: &str, text: &str, class: &str| {
+            let toks = highlight(code, CodeLang::of_path(path));
+            assert_eq!(text_of(&toks), code);
+            assert!(
+                toks.iter()
+                    .any(|t| t.text == text && t.class.contains(class)),
+                "{path}: {text} is not {class}"
+            );
+        };
+        let docker = "# base\nFROM python:3.13 AS dev\nRUN curl https://x/y#z  # note\n";
+        has(docker, "Dockerfile", "FROM", "purple");
+        has(docker, "docker/Dockerfile", "AS", "purple");
+        has(docker, "Dockerfile", " note", "gray");
+        has("from a import b\n", "opt/dev.py", "import", "purple");
+        has("- name: Été\n  on: true\n", "ci.yml", "name", "sky");
+        has("for f in *; do echo $f; done", "run.sh", "done", "purple");
+        // Accented text outside a string: no slice in the middle of a letter.
+        for path in ["a.py", "a.js", "a.yaml", "a.sh", "Dockerfile", "notes.txt"] {
+            let text = "é = Été # à # é\n/ é\n#é";
+            assert_eq!(text_of(&highlight(text, CodeLang::of_path(path))), text);
+        }
+    }
+
+    #[test]
     fn json_roundtrip_integral() {
         let doc = "{\n  \"test\": true,\n  \"value\": 1.5,\n  \"note\": null,\n  \"list\": [1, \"a\", false]\n}\n";
         assert_eq!(text_of(&highlight_json(doc)), doc);
@@ -654,6 +756,7 @@ mod tests {
             toks.iter().map(|t| t.text.as_str()).collect::<String>(),
             "{\"a\": \"open"
         );
+        assert_eq!(text_of(&highlight_json("é: 1")), "é: 1");
     }
 
     #[test]
@@ -726,6 +829,14 @@ mod tests {
     }
 
     #[test]
+    fn log_lines_stand_out_by_severity() {
+        assert!(log_line_class("main.cpp:3: error: 'x' was not declared").contains("red"));
+        assert!(log_line_class("main.cpp:9: warning: unused variable").contains("amber"));
+        assert!(log_line_class("===== [SUCCESS] Took 12.1 seconds =====").contains("green"));
+        assert!(log_line_class("Compiling .pio/build/main.cpp.o").is_empty());
+    }
+
+    #[test]
     fn template_unterminated_stays_plain() {
         let toks = highlight_template("body {{ broken");
         assert!(toks.iter().all(|x| x.class.is_empty()));
@@ -771,6 +882,9 @@ pub fn FunctionCodeEditor(
     /// caret logic.
     #[props(default)]
     area: Signal<Option<AreaHandle>>,
+    /// Accessible name of the text area.
+    #[props(default)]
+    label: Option<String>,
 ) -> Element {
     let mut scroll_y = use_signal(|| 0f64);
     // Caret to restore after the controlled rerender (dioxus re-assigning
@@ -823,7 +937,8 @@ pub fn FunctionCodeEditor(
     });
 
     rsx! {
-        div { class: "relative h-[560px] rounded-lg border border-gray-300 overflow-hidden bg-white",
+        // Fills its parent, which carries the height.
+        div { class: "relative h-full min-h-0 overflow-hidden bg-white",
             // Gutter: numbers share the exact code metrics (leading-5).
             div { class: "absolute inset-y-0 left-0 w-10 overflow-hidden border-r border-gray-100 bg-gray-50",
                 pre {
@@ -881,6 +996,7 @@ pub fn FunctionCodeEditor(
                 }
                 textarea {
                     class: "absolute inset-0 w-full h-full px-3 py-2 text-sm font-mono leading-5 bg-transparent text-transparent caret-gray-900 resize-none outline-none disabled:bg-gray-50/60",
+                    aria_label: label,
                     value: "{value}",
                     spellcheck: false,
                     disabled: readonly,

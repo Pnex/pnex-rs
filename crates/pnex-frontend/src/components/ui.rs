@@ -23,7 +23,7 @@ pub const BTN_SECONDARY: &str = "inline-flex items-center justify-center gap-1.5
 pub const BTN_PRIMARY_SM: &str = "inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-ink text-white text-sm font-medium hover:bg-gray-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal disabled:opacity-40 disabled:cursor-not-allowed transition-colors";
 
 /// Compact secondary for toolbars and table rows.
-pub const BTN_SECONDARY_SM: &str = "inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md border border-line-strong bg-surface text-ink text-sm font-medium hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-signal disabled:opacity-40 disabled:cursor-not-allowed transition-colors";
+pub const BTN_SECONDARY_SM: &str = "inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md border border-line-strong bg-surface text-ink text-sm font-medium hover:bg-gray-50 aria-pressed:border-signal aria-pressed:bg-signal-soft focus-visible:outline-2 focus-visible:outline-signal disabled:opacity-40 disabled:cursor-not-allowed transition-colors";
 
 /// Low-emphasis action inside a row or a toolbar.
 pub const BTN_GHOST: &str = "inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium text-signal hover:bg-signal-soft focus-visible:outline-2 focus-visible:outline-signal disabled:opacity-40 transition-colors";

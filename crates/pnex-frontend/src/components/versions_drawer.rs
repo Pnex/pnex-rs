@@ -100,115 +100,99 @@ pub fn VersionsDrawer(
         }
     };
     rsx! {
-        div { class: "fixed inset-0 z-40",
-            div {
-                class: "absolute inset-0",
-                onclick: move |_| on_close.call(()),
-            }
-            aside { class: "pnex-drawer-in-right absolute inset-y-0 right-0 flex w-[28rem] max-w-full flex-col border-l border-line bg-surface shadow-xl",
-                div { class: "flex items-center justify-between border-b border-line px-4 py-3",
-                    h3 { class: "text-sm font-semibold text-ink", {t!("web-sites-versions")} }
-                    button {
-                        class: "text-slate hover:text-ink",
-                        onclick: move |_| on_close.call(()),
-                        "✕"
-                    }
-                }
-                {children}
-                if n > 1 {
-                    div { class: "px-4 pt-3",
-                        div { class: BAR,
-                            ScrubBar {
-                                cursor: cursor_at,
-                                marks,
-                                ticks,
-                                on_seek,
-                            }
+        crate::components::side_drawer::SideDrawer { title: t!("web-sites-versions").to_string(), on_close,
+            {children}
+            if n > 1 {
+                div { class: "px-4 pt-3",
+                    div { class: BAR,
+                        ScrubBar {
+                            cursor: cursor_at,
+                            marks,
+                            ticks,
+                            on_seek,
                         }
                     }
                 }
-                if let Some(e) = error {
-                    p { class: "{FIELD_ERROR} px-4", "{e}" }
-                }
-                if let Some(e) = failed {
-                    p { class: "{FIELD_ERROR} p-4", "{e}" }
-                }
-                ul { class: "flex-1 divide-y divide-line overflow-y-auto",
-                    for v in list.clone() {
-                        li {
-                            key: "{v.version}",
-                            class:
-                            if shown == v.version {
-                                "space-y-2 bg-signal-50 px-4 py-3"
-                            } else {
-                                "space-y-2 px-4 py-3"
-                            },
-                            div { class: "flex items-center gap-2 text-sm",
-                                span { class: "font-semibold text-ink", "v{v.version}" }
-                                if v.version == active_version {
-                                    span { class: "rounded-full border border-green-200 bg-green-50 px-2 text-xs text-green-800",
-                                        {t!("web-sites-version-active")}
-                                    }
-                                }
-                                span { class: "ml-auto text-xs text-slate",
-                                    "{short_time(&v.created_at)}"
+            }
+            if let Some(e) = error {
+                p { class: "{FIELD_ERROR} px-4", "{e}" }
+            }
+            if let Some(e) = failed {
+                p { class: "{FIELD_ERROR} p-4", "{e}" }
+            }
+            ul { class: "flex-1 divide-y divide-line overflow-y-auto",
+                for v in list.clone() {
+                    li {
+                        key: "{v.version}",
+                        class:
+                        if shown == v.version {
+                            "space-y-2 bg-signal-50 px-4 py-3"
+                        } else {
+                            "space-y-2 px-4 py-3"
+                        },
+                        div { class: "flex items-center gap-2 text-sm",
+                            span { class: "font-semibold text-ink", "v{v.version}" }
+                            if v.version == active_version {
+                                span { class: "rounded-full border border-green-200 bg-green-50 px-2 text-xs text-green-800",
+                                    {t!("web-sites-version-active")}
                                 }
                             }
-                            if let Some(note) = v.note.clone() {
-                                p {
-                                    class: "line-clamp-2 text-xs text-slate",
-                                    title: "{note}",
-                                    "{note}"
+                            span { class: "ml-auto text-xs text-slate", "{short_time(&v.created_at)}" }
+                        }
+                        if let Some(note) = v.note.clone() {
+                            p {
+                                class: "line-clamp-2 text-xs text-slate",
+                                title: "{note}",
+                                "{note}"
+                            }
+                        }
+                        if let Some(p) = v.provenance.clone() {
+                            p { class: "text-xs text-slate",
+                                crate::components::provenance::ProvenanceLine {
+                                    p,
+                                    approve: approve
+                                        .clone()
+                                        .filter(|_| can_write)
+                                        .map(|(kind, id)| crate::components::provenance::ApproveTarget {
+                                            kind,
+                                            id,
+                                            n: i64::from(v.version),
+                                        }),
                                 }
                             }
-                            if let Some(p) = v.provenance.clone() {
-                                p { class: "text-xs text-slate",
-                                    crate::components::provenance::ProvenanceLine {
-                                        p,
-                                        approve: approve
-                                            .clone()
-                                            .filter(|_| can_write)
-                                            .map(|(kind, id)| crate::components::provenance::ApproveTarget {
-                                                kind,
-                                                id,
-                                                n: i64::from(v.version),
-                                            }),
-                                    }
-                                }
+                        }
+                        div { class: "flex flex-wrap gap-2",
+                            button {
+                                class: BTN_SECONDARY_SM,
+                                onclick: {
+                                    let v = v.clone();
+                                    move |_| on_open.call(v.clone())
+                                },
+                                {t!("web-sites-version-open")}
                             }
-                            div { class: "flex flex-wrap gap-2",
+                            if v.version != active_version {
                                 button {
                                     class: BTN_SECONDARY_SM,
                                     onclick: {
-                                        let v = v.clone();
-                                        move |_| on_open.call(v.clone())
+                                        let ver = v.version;
+                                        move |_| comparing.set(if comparing() == Some(ver) { None } else { Some(ver) })
                                     },
-                                    {t!("web-sites-version-open")}
+                                    {t!("web-sites-version-compare")}
                                 }
-                                if v.version != active_version {
+                                if let Some(on_restore) = on_restore.filter(|_| can_write) {
                                     button {
                                         class: BTN_SECONDARY_SM,
                                         onclick: {
                                             let ver = v.version;
-                                            move |_| comparing.set(if comparing() == Some(ver) { None } else { Some(ver) })
+                                            move |_| on_restore.call(ver)
                                         },
-                                        {t!("web-sites-version-compare")}
-                                    }
-                                    if let Some(on_restore) = on_restore.filter(|_| can_write) {
-                                        button {
-                                            class: BTN_SECONDARY_SM,
-                                            onclick: {
-                                                let ver = v.version;
-                                                move |_| on_restore.call(ver)
-                                            },
-                                            {restore.clone()}
-                                        }
+                                        {restore.clone()}
                                     }
                                 }
                             }
-                            if comparing() == Some(v.version) {
-                                DiffView { diff: yaml_diff(&v.yaml, &active_yaml) }
-                            }
+                        }
+                        if comparing() == Some(v.version) {
+                            DiffView { diff: yaml_diff(&v.yaml, &active_yaml) }
                         }
                     }
                 }

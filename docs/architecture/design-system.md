@@ -446,12 +446,21 @@ config:
 flowchart LR
   g{"Geste"} -- consulter, gérer --> fiche["Fiche : route,<br/>retour, lien"]
   g -- construire --> ed["Éditeur<br/>EditorShell"]
-  g -- aperçu dans<br/>carte ou canevas --> tir["Tiroir de droite"]
+  g -- ouvrir une ligne,<br/>un panneau, un aperçu --> tir["Tiroir de droite<br/>SideDrawer"]
   tir --> fiche
+  tir --> ed
   g -- créer, confirmer,<br/>choisir --> mod["Modale"]
 ```
 
 Une modale ne sert jamais à consulter. Les enregistrements et segments d'un flux sont un onglet de sa fiche. Un média et un appareil s'ouvrent sur leur route. Le tiroir des sites prend la classe de tiroir commune.
+
+Choix de Shan (2026-12-17) : le tiroir de droite est la forme commune du détail, dans une liste comme dans un éditeur.
+
+- Un composant : `SideDrawer` (`components/side_drawer.rs`). `wide` donne plus de place à un journal ou à une table.
+- Le tiroir passe au-dessus de la page. La page garde sa taille et reste utilisable, sans voile.
+- Dans un éditeur, le tiroir commence sous la barre : « Enregistrer » et les boutons de panneau restent visibles.
+- La croix et Échap ferment le tiroir. Le focus entre dans le tiroir à l'ouverture.
+- Un clic sur une ligne l'ouvre dans le tiroir, ou dans son éditeur si elle n'a rien d'autre à montrer. Le bouton « Ouvrir » de la ligne fait de même au clavier. Un clic sur une action de la ligne n'ouvre rien.
 
 ### D224 — Primitives sans copie
 
@@ -486,7 +495,7 @@ Les six familles sont des jetons `family-*` du bloc `@theme`, avec leur fond de 
 
 ## 8. Coquille d'éditeur (`EditorShell`)
 
-`EditorShell` (`components/editor_shell/`) porte le chrome des éditeurs plein écran. Chaque éditeur garde sa page, son état (`EditorCx`) et son canevas. Utilisateurs actuels : flows, tableaux de bord, visites, espace d'un dossier, compétences d'agent, studio de pipelines, studio de sites web.
+`EditorShell` (`components/editor_shell/`) porte le chrome des éditeurs plein écran. Chaque éditeur garde sa page, son état (`EditorCx`) et son canevas. Utilisateurs actuels : flows, tableaux de bord, visites, espace d'un dossier, compétences d'agent, studio de pipelines, studio de sites web, fonctions, firmware personnalisé, agents, environnements d'agent.
 
 ```mermaid
 ---
@@ -513,6 +522,9 @@ flowchart TD
 | `PalettePopover` | bouton `+` puis popover avec recherche ; items `PaletteItem` (clé, libellé, `PaletteIcon`) ; sans backdrop, pour que le glisser d'un modèle (D41) atteigne le canevas |
 | `InspectorPanel` | absent sans sélection ; `absolute inset-y-0 right-0 w-80` ; fermeture par croix ou Échap ; le formulaire reste à l'éditeur |
 | `FloatingPanel` | panneau annexe dans le slot `tools` (étages du studio, mode liaison, compteur) |
+| `EditorDock` | barre du bas d'un éditeur de code : une ligne d'état toujours visible, la sortie repliée dessous (compilation, build) |
+| `LogView` | journal d'un outil, une ligne colorée par ligne : erreur, avertissement, succès |
+| `FunctionCodeEditor` | éditeur de code coloré, qui remplit son parent. `CodeLang::of_path` choisit la langue d'un fichier par son nom (Dockerfile, Python, YAML, shell, JavaScript, C++) |
 
 **Contrat** :
 
@@ -669,7 +681,8 @@ Dioxus 0.8.0-alpha.4 panique quand un `if` disparaît dans le même rendu où de
   - les versions figées d'un projet du Lab sont des exports de données, pas un historique d'édition.
 - D220 : `WindowPicker` partagé absent. `pages/streams/review.rs` porte un raccourci.
 - D224 : composant `Badge` partagé absent (`components/badges.rs` garde des badges par phase). `EmptyState` existe seulement en local dans `pages/lab/workspace.rs`.
-- D222 : éditeurs à migrer sur `EditorShell` : annotations, fonctions, firmware, Pages, Studio, type d'ontologie, pinout.
+- D222 : éditeurs à migrer sur `EditorShell` : annotations, Pages, Studio, type d'ontologie, pinout.
+- D223 : passer les autres pages au `SideDrawer`, page par page avec Shan. Le tiroir de l'assistant garde encore son propre code.
 - Revue sombre : visionneuses 360/splat et carte avec un fond configuré, au cas par cas.
 - Captures de la documentation et du site à refaire.
 - Choix de Shan : une caméra-appareil apparaîtrait aussi comme source dans « Flux », et « Caméras » garderait seulement la configuration du matériel (lié à D223).

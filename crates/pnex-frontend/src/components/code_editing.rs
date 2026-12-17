@@ -9,13 +9,42 @@
 
 use pnex_core::FunctionLanguage;
 
-/// Language of an editor buffer: the function languages plus C++ for the
-/// custom firmware IDE (firmware.md D93).
+/// Language of an editor buffer: the function languages, C++ for the custom
+/// firmware IDE (firmware.md D93), and the files of an agent image (agents.md D702).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CodeLang {
     Js,
     Starlark,
     Cpp,
+    Docker,
+    Python,
+    Yaml,
+    Shell,
+    /// No colour: a file whose language is unknown.
+    Plain,
+}
+
+impl CodeLang {
+    /// Language of a file, from its name.
+    pub fn of_path(path: &str) -> Self {
+        let name = path.rsplit('/').next().unwrap_or(path);
+        if name.eq_ignore_ascii_case("dockerfile") {
+            return CodeLang::Docker;
+        }
+        match name.rsplit_once('.').map(|(_, ext)| ext) {
+            Some("py") => CodeLang::Python,
+            Some("yml" | "yaml" | "toml") => CodeLang::Yaml,
+            Some("sh" | "bash") => CodeLang::Shell,
+            Some("js" | "mjs" | "ts" | "json") => CodeLang::Js,
+            Some("c" | "cpp" | "h" | "hpp") => CodeLang::Cpp,
+            _ => CodeLang::Plain,
+        }
+    }
+
+    /// Blocks opened by `:` and closed by the indentation.
+    fn colon_blocks(self) -> bool {
+        matches!(self, CodeLang::Starlark | CodeLang::Python)
+    }
 }
 
 impl From<FunctionLanguage> for CodeLang {
@@ -31,8 +60,8 @@ impl From<FunctionLanguage> for CodeLang {
 /// C++ 4 like the PneX sketches).
 pub fn indent_unit(lang: impl Into<CodeLang>) -> &'static str {
     match lang.into() {
-        CodeLang::Js => "  ",
-        CodeLang::Starlark | CodeLang::Cpp => "    ",
+        CodeLang::Js | CodeLang::Yaml | CodeLang::Shell | CodeLang::Plain => "  ",
+        CodeLang::Starlark | CodeLang::Cpp | CodeLang::Docker | CodeLang::Python => "    ",
     }
 }
 
@@ -116,8 +145,12 @@ pub(crate) fn scan_line(line: &str, lang: impl Into<CodeLang>, state: ScanState)
                 st.quote = c;
                 i += 1;
             }
-            '/' if lang != CodeLang::Starlark && chars.get(i + 1) == Some(&'/') => break,
-            '#' if lang == CodeLang::Starlark => break,
+            '/' if matches!(lang, CodeLang::Js | CodeLang::Cpp)
+                && chars.get(i + 1) == Some(&'/') =>
+            {
+                break
+            }
+            '#' if !matches!(lang, CodeLang::Js | CodeLang::Cpp | CodeLang::Plain) => break,
             '(' | '[' | '{' => {
                 net += 1;
                 last = Some(c);
@@ -306,7 +339,7 @@ pub fn enter_smart(code: &str, caret: u32, lang: impl Into<CodeLang>) -> CaretEd
     let before = &code[line_start..caret];
     let scanned = scan_line(before, lang, ScanState { quote: ' ' });
     let opener = match scanned.last {
-        Some(':') if lang == CodeLang::Starlark => true,
+        Some(':') if lang.colon_blocks() || lang == CodeLang::Yaml => true,
         Some('{') | Some('(') | Some('[') => true,
         _ => false,
     };
@@ -323,7 +356,7 @@ pub fn enter_smart(code: &str, caret: u32, lang: impl Into<CodeLang>) -> CaretEd
     let closes = after_trim.starts_with(')')
         || after_trim.starts_with(']')
         || after_trim.starts_with('}')
-        || ((lang == CodeLang::Starlark)
+        || (lang.colon_blocks()
             && (after_trim.starts_with("else ")
                 || after_trim.starts_with("else:")
                 || after_trim.starts_with("elif ")
@@ -388,7 +421,7 @@ pub fn reindent(code: &str, lang: impl Into<CodeLang>) -> String {
         // Dedent triggers for this line's own indent.
         let starts_closer =
             trimmed.starts_with(')') || trimmed.starts_with(']') || trimmed.starts_with('}');
-        let starts_else = lang == CodeLang::Starlark
+        let starts_else = lang.colon_blocks()
             && (trimmed.starts_with("else ")
                 || trimmed.starts_with("else:")
                 || trimmed.starts_with("elif"));
@@ -411,7 +444,7 @@ pub fn reindent(code: &str, lang: impl Into<CodeLang>) -> String {
         // `else`'s dedent is not in `net` (zero-sum line) → build on the
         // dedented level; closers ARE in `net` → build on the raw level.
         extra = if starts_else { line_extra } else { extra } + scanned.net;
-        if lang == CodeLang::Starlark && scanned.last == Some(':') {
+        if lang.colon_blocks() && scanned.last == Some(':') {
             extra += 1;
         }
         state = scanned.end;

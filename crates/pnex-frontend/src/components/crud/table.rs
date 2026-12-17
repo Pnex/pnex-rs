@@ -285,7 +285,17 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
                                 }
                             }
                             for col in columns.iter() {
-                                td { class: "td {col.kind.td_class()} {col.td_class}",
+                                td {
+                                    class: "td {col.kind.td_class()} {col.td_class}",
+                                    // A press on a row action never opens the row.
+                                    onclick: {
+                                        let actions = col.kind == ColumnKind::Actions;
+                                        move |e: MouseEvent| {
+                                            if actions {
+                                                e.stop_propagation();
+                                            }
+                                        }
+                                    },
                                     {(col.cell)(row)}
                                 }
                             }

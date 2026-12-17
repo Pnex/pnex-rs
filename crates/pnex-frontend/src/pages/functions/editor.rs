@@ -1,8 +1,20 @@
 use super::*;
-use crate::components::ui::{BTN_PRIMARY, BTN_SECONDARY_SM};
+use crate::components::editor_shell::{Chip, EditorShell, EditorStatus, StatusTone};
+use crate::components::side_drawer::SideDrawer;
+use crate::components::ui::{BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_LABEL, INPUT};
 
-/// Editor of a function: metadata, code, interface (ports panel, D497), live
-/// test, history. Remounted by `key` on
+/// What the right drawer shows; one panel at a time.
+#[derive(Clone, Copy, PartialEq)]
+enum Panel {
+    Interface,
+    Reference,
+    Test,
+    History,
+}
+
+/// Editor of a function in the common shell: the code fills the screen, the
+/// interface (D497), the reference, the live test and the history open in the
+/// right drawer. Remounted by `key` on
 /// `fn_id`; the `generation` counter reloads the detail after save (and
 /// resets the fields — the server truth replaces the local state).
 #[component]
@@ -40,13 +52,11 @@ pub(super) fn FunctionEditor(fn_id: i64, can_write: bool, on_back: Callback<()>)
         init_done.set(Some(gen));
     });
 
-    let mut versions_open = use_signal(|| false);
-    let mut test_open = use_signal(|| false);
+    let mut panel = use_signal(|| None::<Panel>);
 
     // Live validation (compile-only, debounced) + reference/snippets.
     let mut server_diags: Signal<Vec<pnex_core::FunctionDiagnostic>> = use_signal(Vec::new);
     let mut validate_gen = use_signal(|| 0u64);
-    let mut ref_open = use_signal(|| false);
     let mut insert_req: Signal<Option<(u64, String)>> = use_signal(|| None);
     let editor_area: Signal<Option<AreaHandle>> = use_signal(|| None);
     let mut insert_gen = use_signal(|| 0u64);
@@ -147,6 +157,11 @@ pub(super) fn FunctionEditor(fn_id: i64, can_write: bool, on_back: Callback<()>)
                 Err(err) => toasts::error(err),
             }
         });
+    };
+
+    let mut toggle = move |p: Panel| {
+        test_result.set(None);
+        panel.set(if panel() == Some(p) { None } else { Some(p) });
     };
 
     // Test run: typed conversion of the raw values, ad-hoc code =
@@ -275,122 +290,100 @@ pub(super) fn FunctionEditor(fn_id: i64, can_write: bool, on_back: Callback<()>)
     };
 
     rsx! {
-        div { class: "space-y-6",
-            // ── Header: back, inline name/description, actions ──
-            div { class: "flex items-start justify-between flex-wrap gap-3",
-                div { class: "flex items-start gap-3 flex-grow min-w-0",
-                    button {
-                        class: "{BTN_SECONDARY_SM} shrink-0",
-                        onclick: move |_| on_back.call(()),
-                        icons::ArrowLeft { class: "h-4 w-4" }
-                    }
-                    div { class: "flex-grow min-w-0",
-                        input {
-                            class: "w-full text-xl font-bold text-gray-900 bg-transparent rounded-lg px-2 py-0.5 -ml-2 border border-transparent hover:border-gray-300 focus:border-signal-500 focus:bg-white outline-none",
-                            value: "{name}",
-                            disabled: !can_write,
-                            oninput: move |event| name.set(event.value()),
-                        }
-                        div { class: "flex items-center gap-2 mt-1 flex-wrap",
-                            span { class: "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {language_badge(detail_language)} w-fit",
-                                {language_label(detail_language)}
-                            }
-                            span { class: "text-sm text-gray-500", {format!("v{detail_version}")} }
-                            if dirty {
-                                span { class: "text-xs text-amber-600", {t!("functions-dirty")} }
-                            }
-                            input {
-                                class: "flex-grow min-w-[220px] text-sm text-gray-600 bg-transparent rounded-lg px-2 py-0.5 border border-transparent hover:border-gray-300 focus:border-signal-500 focus:bg-white outline-none placeholder:text-gray-400",
-                                placeholder: t!("functions-description-placeholder").to_string(),
-                                value: "{description_value}",
-                                disabled: !can_write,
-                                oninput: move |event| description.set(event.value()),
-                            }
-                        }
+        EditorShell {
+            on_back,
+            title: name(),
+            on_rename: can_write.then(|| Callback::new(move |v: String| name.set(v))),
+            status:
+            if dirty {
+                EditorStatus::new(StatusTone::Amber, t!("functions-dirty").to_string())
+            } else {
+                EditorStatus::new(StatusTone::Slate, t!("eshell-status-saved").to_string())
+            },
+            version: detail_version,
+            extra_chips: rsx! {
+                Chip { tone: StatusTone::Slate, label: language_label(detail_language) }
+            },
+            actions: rsx! {
+                button {
+                    class: BTN_SECONDARY_SM,
+                    aria_pressed: panel() == Some(Panel::Interface),
+                    onclick: move |_| toggle(Panel::Interface),
+                    {t!("functions-interface")}
+                    span { class: "text-slate", "{signature_inputs.len()} / {signature_outputs.len()}" }
+                }
+                button {
+                    class: BTN_SECONDARY_SM,
+                    aria_pressed: panel() == Some(Panel::Test),
+                    onclick: move |_| toggle(Panel::Test),
+                    icons::Zap { class: "h-4 w-4" }
+                    {t!("functions-test-open")}
+                }
+                button {
+                    class: BTN_SECONDARY_SM,
+                    aria_pressed: panel() == Some(Panel::History),
+                    onclick: move |_| toggle(Panel::History),
+                    icons::History { class: "h-4 w-4" }
+                    {t!("functions-history")}
+                }
+                if can_write {
+                    button { class: BTN_PRIMARY_SM, disabled: !dirty, onclick: save,
+                        icons::Save { class: "h-4 w-4" }
+                        {t!("functions-save")}
                     }
                 }
-                div { class: "flex items-center gap-2 shrink-0",
-                    button {
-                        class: BTN_SECONDARY_SM,
-                        onclick: move |_| versions_open.set(true),
-                        icons::History { class: "h-4 w-4 inline mr-1" }
-                        {t!("functions-history")}
-                    }
-                    if can_write {
-                        button {
-                            class: BTN_PRIMARY,
-                            disabled: !dirty,
-                            onclick: save,
-                            icons::Save { class: "h-4 w-4 inline mr-1" }
-                            {t!("functions-save")}
-                        }
-                    }
-                }
-            }
-
-            // ── Code + aside (node preview, detected, ports) ──
-            div { class: "grid grid-cols-1 xl:grid-cols-3 gap-4 items-start",
-                div { class: "xl:col-span-2 space-y-0",
-                    div { class: "flex items-center gap-2 px-3.5 py-2 rounded-t-xl border border-b-0 border-gray-200 bg-white",
-                        span { class: "text-sm font-semibold font-mono", "handle(inputs, msg)" }
-                        span { class: "text-xs text-gray-500 truncate hidden sm:inline",
-                            {
-                                t!(
-                                    "functions-signature-pill", inputs : signature_inputs.len(), outputs :
-                                    signature_outputs.len()
-                                )
-                                    .to_string()
-                            }
-                        }
-                        span { class: "flex-grow" }
+            },
+            canvas: rsx! {
+                div { class: "flex h-full flex-col bg-surface",
+                    div { class: "flex shrink-0 items-center gap-2 overflow-x-auto border-b border-line px-3 py-1.5 *:shrink-0 *:whitespace-nowrap",
+                        span { class: "truncate font-mono text-sm text-slate", "handle(inputs, msg)" }
                         if can_write {
                             button {
-                                class: "{BTN_SECONDARY_SM} h-8",
-                                onclick: format_code,
-                                {t!("functions-format")}
-                            }
-                            button {
-                                class: "{BTN_SECONDARY_SM} h-8",
-                                onclick: move |_| ref_open.set(true),
+                                class: BTN_SECONDARY_SM,
+                                aria_pressed: panel() == Some(Panel::Reference),
+                                onclick: move |_| toggle(Panel::Reference),
                                 {t!("functions-snippet")}
                             }
-                            button {
-                                class: "{BTN_SECONDARY_SM} h-8",
-                                onclick: move |_| test_open.set(true),
-                                icons::Zap { class: "h-3.5 w-3.5 inline mr-1" }
-                                {t!("functions-test-open")}
-                            }
+                            button { class: BTN_SECONDARY_SM, onclick: format_code, {t!("functions-format")} }
                         }
                     }
-                    FunctionCodeEditor {
-                        value: code_value.clone(),
-                        language: detail_language.into(),
-                        readonly: !can_write,
-                        oninput: move |v: String| code.set(v),
-                        marks,
-                        insert_request: insert_req,
-                        area: editor_area,
+                    div { class: "min-h-0 flex-1",
+                        FunctionCodeEditor {
+                            value: code_value.clone(),
+                            language: detail_language.into(),
+                            readonly: !can_write,
+                            oninput: move |v: String| code.set(v),
+                            marks,
+                            insert_request: insert_req,
+                            area: editor_area,
+                        }
                     }
+                    // Diagnostics, at the bottom like a compiler output.
                     if !server_diags().is_empty() {
-                        for d in server_diags() {
-                            div { class: "flex items-center gap-2 px-3.5 py-2 rounded-b-xl border border-t-0 border-red-200 bg-red-50 text-sm text-red-800",
-                                if let Some(line) = d.line {
-                                    b { class: "font-mono", {format!("{line}")} }
+                        div { class: "max-h-40 shrink-0 overflow-y-auto border-t border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800",
+                            for d in server_diags() {
+                                div { class: "flex gap-2 font-mono",
+                                    if let Some(line) = d.line {
+                                        b { "{line}" }
+                                    }
+                                    span { class: "break-words", "{d.message}" }
                                 }
-                                span { class: "font-mono truncate", "{d.message}" }
                             }
                         }
                     } else if !undeclared.is_empty() {
-                        div { class: "flex items-center gap-2 px-3.5 py-2 rounded-b-xl border border-t-0 border-amber-200 bg-amber-50 text-sm text-amber-800",
-                            span { class: "truncate",
-                                for u in undeclared.iter().take(3) {
-                                    span { class: "font-mono font-semibold", "{u.name} " }
+                        div { class: "flex shrink-0 flex-wrap items-center gap-2 border-t border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900",
+                            {t!("functions-detected-title")}
+                            for u in undeclared.clone() {
+                                button {
+                                    class: "rounded-md border border-amber-300 bg-surface px-2 py-0.5 font-mono text-sm hover:bg-amber-100 disabled:opacity-40",
+                                    disabled: !can_write,
+                                    onclick: declare_ports(vec![(u.name.clone(), u.kind == PortKind::Input)]),
+                                    "+ {u.name}"
                                 }
                             }
-                            span { class: "flex-grow" }
                             if can_write {
                                 button {
-                                    class: "text-signal-700 font-semibold hover:underline shrink-0",
+                                    class: "shrink-0 font-semibold text-signal-700 hover:underline",
                                     onclick: declare_ports(
                                         undeclared.iter().map(|u| (u.name.clone(), u.kind == PortKind::Input)).collect(),
                                     ),
@@ -400,92 +393,75 @@ pub(super) fn FunctionEditor(fn_id: i64, can_write: bool, on_back: Callback<()>)
                         }
                     }
                 }
-                div { class: "space-y-4",
-                    FunctionNodePreview {
-                        name: name(),
-                        language: detail_language,
-                        version: detail_version,
-                        inputs: signature_inputs.clone(),
-                        outputs: signature_outputs.clone(),
-                    }
-                    if !undeclared.is_empty() {
-                        div { class: "rounded-xl border border-amber-200 bg-amber-50 p-3",
-                            div { class: "flex items-center gap-2",
-                                span { class: "text-sm text-amber-900 flex-grow",
-                                    {t!("functions-detected-title")}
-                                }
-                                if can_write {
-                                    button {
-                                        class: "text-sm font-semibold text-signal-700 hover:underline",
-                                        onclick: declare_ports(
-                                            undeclared.iter().map(|u| (u.name.clone(), u.kind == PortKind::Input)).collect(),
-                                        ),
-                                        {t!("functions-add-all")}
-                                    }
-                                }
-                            }
-                            div { class: "flex flex-wrap gap-2 mt-2",
-                                for u in undeclared.clone() {
-                                    button {
-                                        class:
-                                        if u.kind == PortKind::Input {
-                                            "h-8 px-3 rounded-full border border-teal-700 bg-teal-50 text-teal-800 font-mono text-sm"
-                                        } else {
-                                            "h-8 px-3 rounded-full border border-amber-600 bg-amber-100 text-amber-900 font-mono text-sm"
-                                        },
-                                        onclick: declare_ports(vec![(u.name.clone(), u.kind == PortKind::Input)]),
-                                        "+ {u.name}"
-                                    }
-                                }
+            },
+        }
+        match panel() {
+            Some(Panel::Interface) => rsx! {
+                SideDrawer {
+                    title: t!("functions-interface").to_string(),
+                    on_close: move |_| panel.set(None),
+                    div { class: "space-y-4 p-4",
+                        label { class: "block",
+                            span { class: FIELD_LABEL, {t!("functions-field-description")} }
+                            textarea {
+                                class: "{INPUT} h-16",
+                                placeholder: t!("functions-description-placeholder").to_string(),
+                                value: "{description_value}",
+                                disabled: !can_write,
+                                oninput: move |event| description.set(event.value()),
                             }
                         }
-                    }
-                    FunctionPortsPanel {
-                        sig: sig_value,
-                        readonly: !can_write,
-                        onedit: move |v: FunctionSignature| sig.set(v),
+                        FunctionPortsPanel {
+                            sig: sig_value,
+                            readonly: !can_write,
+                            onedit: move |v: FunctionSignature| sig.set(v),
+                        }
+                        FunctionNodePreview {
+                            name: name(),
+                            language: detail_language,
+                            version: detail_version,
+                            inputs: signature_inputs,
+                            outputs: signature_outputs,
+                        }
                     }
                 }
-            }
-
-            // ── Reference modal (snippets + reading) ──
-            FunctionsReferenceModal {
-                open: ref_open(),
-                lang: detail_language,
-                oninsert: move |snippet: String| insert_at_caret(snippet),
-                onclose: move |_| ref_open.set(false),
-            }
-
-            // ── Live test modal (toolbar "Test run") ──
-            FunctionTestModal {
-                open: test_open(),
-                on_close: move |_| {
-                    test_open.set(false);
-                    test_result.set(None);
-                },
-                inputs: signature_inputs,
-                outputs: signature_outputs,
-                test_inputs,
-                test_msg,
-                test_result,
-                test_running,
-                run_test,
-            }
-
-            // ── History drawer ──
-            if versions_open() {
+            },
+            Some(Panel::Reference) => rsx! {
+                FunctionsReference {
+                    lang: detail_language,
+                    oninsert: move |snippet: String| insert_at_caret(snippet),
+                    onclose: move |_| panel.set(None),
+                }
+            },
+            Some(Panel::Test) => rsx! {
+                FunctionTestPanel {
+                    on_close: move |_| {
+                        panel.set(None);
+                        test_result.set(None);
+                    },
+                    inputs: signature_inputs,
+                    outputs: signature_outputs,
+                    test_inputs,
+                    test_msg,
+                    test_result,
+                    test_running,
+                    run_test,
+                }
+            },
+            Some(Panel::History) => rsx! {
                 FunctionVersionsDrawer {
                     fn_id,
                     current_version: detail_version,
                     can_write,
-                    on_close: move |_| versions_open.set(false),
+                    on_close: move |_| panel.set(None),
                     on_load: move |(loaded_code, loaded_sig): (String, FunctionSignature)| {
                         code.set(loaded_code);
                         sig.set(loaded_sig);
-                        versions_open.set(false);
+                        panel.set(None);
                     },
                 }
-            }
+            },
+            None => rsx! {},
         }
     }
 }

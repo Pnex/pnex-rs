@@ -1,7 +1,7 @@
-//! Editor of an environment (agents.md D702, D221, D222): its files on the left, the
-//! open file and the build arguments in the middle, its builds and settings on the right,
-//! and where the source, the latest build and the active build stand above. A save makes
-//! a new version on the latest one read. Building and activating stay human gestures.
+//! Editor of an environment (agents.md D702, D221, D222), full screen: its files on the
+//! left, the open file in the middle, the log of a build at the bottom; its builds, its build
+//! arguments, its settings and its history open in the right drawer (D223). A save makes a
+//! new version on the latest one read. Building and activating stay human gestures.
 
 use std::collections::BTreeMap;
 
@@ -12,17 +12,20 @@ use super::agent_editor::sections::KvList;
 use super::builds::BuildsPanel;
 use crate::api;
 use crate::api::error::ApiError;
+use crate::components::code_editing::CodeLang;
+use crate::components::code_highlight::FunctionCodeEditor;
+use crate::components::editor_shell::{EditorDock, EditorShell, EditorStatus, StatusTone};
 use crate::components::icons;
+use crate::components::side_drawer::SideDrawer;
 use crate::components::ui::{
-    BTN_GHOST, BTN_PRIMARY, BTN_SECONDARY, BTN_SECONDARY_SM, FIELD_LABEL, INPUT, TAB, TAB_ACTIVE,
-    TAB_BAR,
+    BTN_GHOST, BTN_PRIMARY_SM, BTN_SECONDARY, BTN_SECONDARY_SM, FIELD_LABEL, INPUT,
 };
 use crate::components::versions_drawer::{VersionRow, VersionsDrawer};
 use crate::state::access;
 use crate::state::toasts;
 use pnex_core::environments::{
-    Environment, EnvironmentBuild, EnvironmentBuildState, EnvironmentInput, EnvironmentSource,
-    EnvironmentVersion, EnvironmentVersionInput, Isolation, IsolationInput,
+    Environment, EnvironmentBuild, EnvironmentBuildState, EnvironmentInput, EnvironmentScanState,
+    EnvironmentSource, EnvironmentVersion, EnvironmentVersionInput, Isolation, IsolationInput,
 };
 
 /// The environment and its latest version, if any.
@@ -100,10 +103,12 @@ pub(super) fn EnvironmentEditor(env_id: String, on_back: Callback<()>) -> Elemen
     let mut tab = use_signal(|| Option::<String>::None);
     let new_file = use_signal(String::new);
     let mut renaming = use_signal(|| Option::<String>::None);
-    let mut versions_open = use_signal(|| false);
+    let mut panel = use_signal(|| Option::<Panel>::None);
+    let mut toggle = move |which: Panel| {
+        panel.set(Some(which).filter(|w| *panel.peek() != Some(*w)));
+    };
     let mut builds_reload = use_signal(|| 0u32);
-    let mut inspector = use_signal(|| Inspector::Builds);
-    // The same list as the builds panel: the strip reads the latest and the active one.
+    // The strip reads the latest and the active one, the dock the log of one.
     let strip_id = env_id.clone();
     let builds = use_resource(move || {
         let id = strip_id.clone();
@@ -111,6 +116,45 @@ pub(super) fn EnvironmentEditor(env_id: String, on_back: Callback<()>) -> Elemen
         let _ = generation();
         async move { api::hosted_agents::builds(&id).await }
     });
+    let build_list: Vec<EnvironmentBuild> = match &*builds.value().read() {
+        Some(Ok(p)) => p.results.clone(),
+        _ => Vec::new(),
+    };
+    // Read again while an image is built or scanned.
+    let live = build_list.iter().any(|b| {
+        b.state == EnvironmentBuildState::Building
+            || b.scan_state == Some(EnvironmentScanState::Scanning)
+    });
+    let mut polling = use_signal(|| false);
+    use_effect(use_reactive!(|live| polling.set(live)));
+    use_future(move || async move {
+        loop {
+            crate::util::sleep(std::time::Duration::from_secs(super::POLL_SECS)).await;
+            if *polling.peek() {
+                builds_reload.with_mut(|r| *r += 1);
+            }
+        }
+    });
+    let mut output_open = use_signal(|| false);
+    // The build whose log is at the bottom: the one picked, else the newest.
+    let mut log_of = use_signal(|| Option::<String>::None);
+    let logged = match log_of() {
+        Some(id) => build_list.iter().find(|b| b.id == id).cloned(),
+        None => build_list.iter().max_by_key(|b| b.number).cloned(),
+    };
+    let logged_id = logged.as_ref().map(|b| b.id.clone());
+    let logs_env = env_id.clone();
+    let log = use_resource(use_reactive!(|logged_id| {
+        let env = logs_env.clone();
+        let _ = builds_reload();
+        async move {
+            match logged_id {
+                Some(build) => api::hosted_agents::build_logs(&env, &build).await,
+                None => Ok(Vec::new()),
+            }
+        }
+    }));
+    let log = log.value().read().clone();
 
     let draft = move || EnvironmentSource {
         dockerfile: dockerfile(),
@@ -139,10 +183,29 @@ pub(super) fn EnvironmentEditor(env_id: String, on_back: Callback<()>) -> Elemen
                     return;
                 }
             }
-            versions_open.set(false);
+            panel.set(None);
             generation.with_mut(|g| *g += 1);
         });
     };
+
+    // A build activated or a setting saved: the environment is read again, never the files,
+    // so a draft not saved yet stays.
+    let refresh_id = env_id.clone();
+    let refresh_env = use_callback(move |()| {
+        let id = refresh_id.clone();
+        spawn(async move {
+            match api::hosted_agents::environment(&id).await {
+                Ok(mut e) => {
+                    // Still the version the draft started from: a save made by someone else
+                    // in between must be refused, not overwritten.
+                    e.latest_version = env.peek().as_ref().and_then(|e| e.latest_version);
+                    env.set(Some(e));
+                }
+                Err(e) => toasts::error(e),
+            }
+            builds_reload.with_mut(|r| *r += 1);
+        });
+    });
 
     let build_id = env_id.clone();
     let start_build = move |_| {
@@ -154,6 +217,8 @@ pub(super) fn EnvironmentEditor(env_id: String, on_back: Callback<()>) -> Elemen
             match api::hosted_agents::start_build(&id, number).await {
                 Ok(_) => {
                     toasts::info(t!("agents-env-build-started", v : number).to_string());
+                    log_of.set(None);
+                    output_open.set(true);
                     builds_reload.with_mut(|r| *r += 1);
                 }
                 Err(e) => toasts::error(e),
@@ -164,7 +229,7 @@ pub(super) fn EnvironmentEditor(env_id: String, on_back: Callback<()>) -> Elemen
     let history_id = env_id.clone();
     let history = use_resource(move || {
         let id = history_id.clone();
-        let open = versions_open();
+        let open = panel() == Some(Panel::History);
         let _ = generation();
         async move {
             if !open {
@@ -206,12 +271,12 @@ pub(super) fn EnvironmentEditor(env_id: String, on_back: Callback<()>) -> Elemen
 
     let Some(current) = env() else {
         return rsx! {
-            div { class: "space-y-3",
+            div { class: "p-4 space-y-3",
                 button {
                     class: BTN_SECONDARY_SM,
-                    aria_label: t!("agents-env-back").to_string(),
                     onclick: move |_| on_back.call(()),
                     icons::ArrowLeft { class: "h-4 w-4" }
+                    {t!("eshell-back")}
                 }
                 if let Some(e) = load_error {
                     p { class: "text-sm text-alarm", "{e}" }
@@ -247,179 +312,231 @@ pub(super) fn EnvironmentEditor(env_id: String, on_back: Callback<()>) -> Elemen
     let dockerfile_changed = changed(None);
     let context_kb =
         (dockerfile().len() + files().values().map(String::len).sum::<usize>()).div_ceil(1024);
-    let build_list: Vec<EnvironmentBuild> = match &*builds.value().read() {
-        Some(Ok(p)) => p.results.clone(),
-        _ => Vec::new(),
+    let open_name = selected.clone().unwrap_or_else(|| "Dockerfile".to_string());
+    let args_count = build_args().len();
+    let dock_title = match &logged {
+        Some(b) => t!("agents-env-log-of", v : b.number).to_string(),
+        None => t!("agents-env-log").to_string(),
     };
     rsx! {
-        div { class: "space-y-4",
-            div { class: "flex items-start justify-between flex-wrap gap-3",
-                div { class: "flex items-start gap-3 min-w-0",
-                    button {
-                        class: "{BTN_SECONDARY_SM} shrink-0",
-                        aria_label: t!("agents-env-back").to_string(),
-                        onclick: move |_| on_back.call(()),
-                        icons::ArrowLeft { class: "h-4 w-4" }
-                    }
-                    div { class: "min-w-0",
-                        h2 { class: "text-xl font-semibold text-ink break-words",
-                            {current.name.clone()}
-                        }
-                        if !current.description.is_empty() {
-                            p { class: "text-sm text-slate mt-0.5 break-words",
-                                {current.description.clone()}
-                            }
-                        }
-                    }
+        EditorShell {
+            on_back,
+            title: current.name.clone(),
+            status:
+            if dirty {
+                EditorStatus::new(
+                        StatusTone::Amber,
+                        t!("agents-env-stage-draft", v : latest + 1).to_string(),
+                    )
+            } else {
+                EditorStatus::new(StatusTone::Slate, t!("eshell-status-saved").to_string())
+            },
+            actions: rsx! {
+                button {
+                    class: BTN_SECONDARY_SM,
+                    aria_pressed: panel() == Some(Panel::Settings),
+                    onclick: move |_| toggle(Panel::Settings),
+                    {t!("agents-env-settings")}
                 }
-                div { class: "flex items-center gap-2 shrink-0",
+                button {
+                    class: BTN_SECONDARY_SM,
+                    aria_pressed: panel() == Some(Panel::History),
+                    onclick: move |_| toggle(Panel::History),
+                    icons::History { class: "h-4 w-4" }
+                    {t!("agents-env-history")}
+                }
+                button {
+                    class: BTN_SECONDARY_SM,
+                    aria_pressed: panel() == Some(Panel::Builds),
+                    onclick: move |_| toggle(Panel::Builds),
+                    {t!("agents-builds")}
+                }
+                // One filled action: save a draft, else build the version shown.
+                if dirty && can_write {
                     button {
-                        class: BTN_SECONDARY,
-                        onclick: move |_| versions_open.set(true),
-                        icons::History { class: "h-4 w-4" }
-                        {t!("agents-env-history")}
+                    class: BTN_PRIMARY_SM,
+                    onclick: move |_| save_source(draft()),
+                        icons::Save { class: "h-4 w-4" }
+                        {t!("agents-env-save-next", v : latest + 1)}
                     }
-                    // One filled action: save a draft, else build the version shown.
-                    if dirty && can_write {
+                } else if can_build {
+                    if let Some(v) = shown_version() {
                         button {
-                            class: BTN_PRIMARY,
-                            onclick: move |_| save_source(draft()),
-                            icons::Save { class: "h-4 w-4" }
-                            {t!("agents-env-save-next", v : latest + 1)}
-                        }
-                    } else if can_build {
-                        if let Some(v) = shown_version() {
-                            button {
-                                class: BTN_PRIMARY,
-                                title: t!("agents-env-build-hint").to_string(),
-                                onclick: start_build,
-                                {t!("agents-env-build-version", v : v)}
-                            }
+                            class: BTN_PRIMARY_SM,
+                            title: t!("agents-env-build-hint").to_string(),
+                            onclick: start_build,
+                            {t!("agents-env-build-version", v : v)}
                         }
                     }
                 }
-            }
-            LifecycleStrip {
-                env: current.clone(),
-                builds: build_list,
-                shown: shown_version(),
-                latest,
-                dirty,
-            }
-            div { class: "grid grid-cols-1 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_22rem] gap-4 items-start",
-                section {
-                    class: "rounded-lg border border-line bg-surface",
-                    aria_label: t!("agents-env-files").to_string(),
-                    div { class: "flex items-center justify-between pl-3 pr-1 py-1.5 border-b border-line",
-                        h3 { class: "text-sm font-semibold text-ink", {t!("agents-env-files")} }
-                    }
-                    ul { class: "p-1.5 space-y-0.5",
-                        FileItem {
-                            name: "Dockerfile".to_string(),
-                            selected: selected.is_none(),
-                            changed: dockerfile_changed,
-                            on_pick: move |_| {
-                                renaming.set(None);
-                                tab.set(None);
-                            },
+            },
+            canvas: rsx! {
+                div { class: "flex h-full flex-col bg-surface",
+                    div { class: "shrink-0 overflow-x-auto border-b border-line px-3 py-1.5",
+                        LifecycleStrip {
+                            env: current.clone(),
+                            builds: build_list.clone(),
+                            shown: shown_version(),
+                            latest,
+                            dirty,
                         }
-                        for (name, is_changed) in file_rows {
-                            FileItem {
-                                key: "{name}",
-                                name: name.clone(),
-                                selected: selected.as_deref() == Some(name.as_str()),
-                                changed: is_changed,
-                                on_pick: move |_| {
-                                    renaming.set(None);
-                                    tab.set(Some(name.clone()));
-                                },
+                    }
+                    div { class: "flex min-h-0 flex-1 flex-col md:flex-row",
+                        section {
+                            class: "flex max-h-40 shrink-0 flex-col overflow-y-auto border-b border-line md:max-h-none md:w-60 md:border-b-0 md:border-r",
+                            aria_label: t!("agents-env-files").to_string(),
+                            ul { class: "space-y-0.5 p-1.5",
+                                FileItem {
+                                    name: "Dockerfile".to_string(),
+                                    selected: selected.is_none(),
+                                    changed: dockerfile_changed,
+                                    on_pick: move |_| {
+                                        renaming.set(None);
+                                        tab.set(None);
+                                    },
+                                }
+                                for (name, is_changed) in file_rows {
+                                    FileItem {
+                                        key: "{name}",
+                                        name: name.clone(),
+                                        selected: selected.as_deref() == Some(name.as_str()),
+                                        changed: is_changed,
+                                        on_pick: move |_| {
+                                            renaming.set(None);
+                                            tab.set(Some(name.clone()));
+                                        },
+                                    }
+                                }
                             }
-                        }
-                    }
-                    if can_write {
-                        NewFile {
-                            files,
-                            tab,
-                            new_file,
-                            renaming,
-                        }
-                    }
-                    p { class: "px-3 py-2 border-t border-line text-xs text-slate",
-                        {t!("agents-env-context-used", kb : context_kb)}
-                        " "
-                        {t!("agents-env-files-hint")}
-                    }
-                }
-                div { class: "space-y-3 min-w-0",
-                    div { class: "flex flex-wrap items-center justify-between gap-2 min-h-9",
-                        span { class: "font-mono text-sm font-medium text-ink break-all",
-                            {selected.clone().unwrap_or_else(|| "Dockerfile".to_string())}
-                        }
-                        if can_write {
-                            if let Some(path) = selected.clone() {
-                                FileActions {
-                                    path,
+                            if can_write {
+                                NewFile {
                                     files,
                                     tab,
+                                    new_file,
                                     renaming,
                                 }
                             }
+                            p { class: "px-3 py-2 text-xs text-slate",
+                                {t!("agents-env-context-used", kb : context_kb)}
+                                " "
+                                {t!("agents-env-files-hint")}
+                            }
                         }
-                    }
-                    textarea {
-                        class: "{INPUT} w-full h-[28rem] font-mono text-xs leading-5",
-                        spellcheck: "false",
-                        aria_label: selected.clone().unwrap_or_else(|| "Dockerfile".to_string()),
-                        readonly: !can_write,
-                        value: "{text}",
-                        oninput: move |e| {
-                            let value = e.value();
-                            match tab() {
-                                None => dockerfile.set(value),
-                                Some(path) => {
-                                    files.write().insert(path, value);
+                        div { class: "flex min-h-0 min-w-0 flex-1 flex-col",
+                            div { class: "flex shrink-0 items-center gap-2 overflow-x-auto border-b border-line px-3 py-1.5 *:shrink-0 *:whitespace-nowrap",
+                                span { class: "font-mono text-sm text-slate", {open_name.clone()} }
+                                if can_write {
+                                    if let Some(path) = selected.clone() {
+                                        FileActions {
+                                            path,
+                                            files,
+                                            tab,
+                                            renaming,
+                                        }
+                                    }
+                                }
+                                button {
+                                    class: BTN_SECONDARY_SM,
+                                    aria_pressed: panel() == Some(Panel::Args),
+                                    onclick: move |_| toggle(Panel::Args),
+                                    {t!("agents-env-build-args")}
+                                    if args_count > 0 {
+                                        span { class: "text-slate", "{args_count}" }
+                                    }
                                 }
                             }
-                        },
-                    }
-                    BuildArgs { build_args, can_write }
-                }
-                div { class: "space-y-3 min-w-0 lg:col-span-2 xl:col-span-1",
-                    div { class: TAB_BAR, role: "tablist",
-                        for (which, key) in [(Inspector::Builds, "agents-builds"), (Inspector::Settings, "agents-env-settings")] {
-                            button {
-                                key: "{key}",
-                                class: if inspector() == which { TAB_ACTIVE } else { TAB },
-                                r#type: "button",
-                                role: "tab",
-                                aria_selected: inspector() == which,
-                                onclick: move |_| inspector.set(which),
-                                {t!(key)}
+                            div { class: "min-h-0 flex-1",
+                                {
+                                    rsx! {
+                                        FunctionCodeEditor {
+                                            key: "{open_name}",
+                                            value: text,
+                                            language: CodeLang::of_path(&open_name),
+                                            readonly: !can_write,
+                                            label: open_name.clone(),
+                                            oninput: move |value: String| {
+                                                match tab() {
+                                                    None => dockerfile.set(value),
+                                                    Some(path) => {
+                                                        files.write().insert(path, value);
+                                                    }
+                                                }
+                                            },
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
-                    if inspector() == Inspector::Builds {
-                        BuildsPanel {
-                            env: current.clone(),
-                            reload: builds_reload,
-                            on_changed: move |_| generation.with_mut(|g| *g += 1),
-                        }
-                    } else {
-                        Settings {
-                            key: "{current.version}",
-                            env: current.clone(),
-                            on_saved: move |_| generation.with_mut(|g| *g += 1),
+                    EditorDock {
+                        title: dock_title,
+                        status: rsx! {
+                            match &logged {
+                                Some(b) => rsx! {
+                                    BuildState { state: b.state }
+                                },
+                                None => rsx! {
+                                    span { class: "truncate", {t!("agents-env-stage-no-build")} }
+                                },
+                            }
+                        },
+                        open: output_open,
+                        super::JobLog { log, empty: t!("agents-env-log-empty").to_string() }
+                    }
+                }
+            },
+        }
+        match panel() {
+            Some(Panel::Builds) => rsx! {
+                SideDrawer {
+                    title: t!("agents-builds").to_string(),
+                    subtitle: t!("agents-env-builds-hint").to_string(),
+                    on_close: move |_| panel.set(None),
+                    BuildsPanel {
+                        env: current.clone(),
+                        rows: build_list,
+                        on_log: move |id: String| {
+                            log_of.set(Some(id));
+                            output_open.set(true);
+                        },
+                        on_changed: refresh_env,
+                    }
+                }
+            },
+            Some(Panel::Args) => rsx! {
+                SideDrawer {
+                    title: t!("agents-env-build-args").to_string(),
+                    subtitle: t!("agents-env-build-args-hint").to_string(),
+                    on_close: move |_| panel.set(None),
+                    div { class: "p-4",
+                        BuildArgs { build_args, can_write }
+                    }
+                }
+            },
+            Some(Panel::Settings) => rsx! {
+                SideDrawer {
+                    title: t!("agents-env-settings").to_string(),
+                    on_close: move |_| panel.set(None),
+                    div { class: "p-4",
+                        {
+                            rsx! {
+                                Settings {
+                                    key: "{current.version}",
+                                    env: current.clone(),
+                                    on_saved: move |_| refresh_env.call(()),
+                                }
+                            }
                         }
                     }
                 }
-            }
-            if versions_open() {
+            },
+            Some(Panel::History) => rsx! {
                 VersionsDrawer {
                     rows,
                     active_version: latest,
                     can_write,
                     approve: Some(("environment", env_id.clone())),
-                    on_close: move |_| versions_open.set(false),
+                    on_close: move |_| panel.set(None),
                     on_open: move |row: VersionRow| {
                         if let Some(v) = find_version(row.version, &open_list) {
                             dockerfile.set(v.source.dockerfile.clone());
@@ -428,7 +545,7 @@ pub(super) fn EnvironmentEditor(env_id: String, on_back: Callback<()>) -> Elemen
                             shown_version.set(Some(v.summary.number));
                             base.set(Some(v.source));
                             tab.set(None);
-                            versions_open.set(false);
+                            panel.set(None);
                         }
                     },
                     on_restore: move |n: i32| {
@@ -437,18 +554,22 @@ pub(super) fn EnvironmentEditor(env_id: String, on_back: Callback<()>) -> Elemen
                         }
                     },
                 }
-            }
+            },
+            None => rsx! {},
         }
     }
 }
 
+/// What the right drawer shows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Inspector {
+enum Panel {
     Builds,
+    Args,
     Settings,
+    History,
 }
 
-fn build_state(state: EnvironmentBuildState) -> String {
+pub(super) fn build_state(state: EnvironmentBuildState) -> String {
     match state {
         EnvironmentBuildState::Building => t!("agents-build-building").to_string(),
         EnvironmentBuildState::Ready => t!("agents-build-ready").to_string(),
@@ -456,9 +577,22 @@ fn build_state(state: EnvironmentBuildState) -> String {
     }
 }
 
+/// State of a build in the dock, coloured.
+#[component]
+fn BuildState(state: EnvironmentBuildState) -> Element {
+    let class = match state {
+        EnvironmentBuildState::Building => "truncate text-ink",
+        EnvironmentBuildState::Ready => "truncate text-green-800",
+        EnvironmentBuildState::Failed => "truncate font-semibold text-red-700",
+    };
+    rsx! {
+        span { class, {build_state(state)} }
+    }
+}
+
 /// Where the source, the latest build and the active build stand: what runs execute.
 #[component]
-fn LifecycleStrip(
+pub(super) fn LifecycleStrip(
     env: Environment,
     builds: Vec<EnvironmentBuild>,
     shown: Option<i32>,
@@ -481,10 +615,10 @@ fn LifecycleStrip(
         .active_build_id
         .as_ref()
         .and_then(|id| builds.iter().find(|b| &b.id == id));
-    let chip = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-sm";
+    let chip = "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-sm";
     rsx! {
         div {
-            class: "flex flex-wrap items-center gap-2 rounded-lg border border-line bg-gray-50 px-3 py-2",
+            class: "flex flex-wrap items-center gap-2",
             aria_label: t!("agents-env-stage-label").to_string(),
             span { class: "{chip} border-line-strong bg-surface text-ink",
                 if dirty {
@@ -674,8 +808,7 @@ fn BuildArgs(build_args: Signal<BTreeMap<String, String>>, can_write: bool) -> E
         .map(|(k, v)| (k.clone(), v.clone()))
         .collect();
     rsx! {
-        div { class: "rounded-lg border border-line bg-surface p-3 space-y-2",
-            h3 { class: "text-sm font-semibold text-ink", {t!("agents-env-build-args")} }
+        div { class: "space-y-2",
             if can_write {
                 KvList {
                     rows,
@@ -692,7 +825,6 @@ fn BuildArgs(build_args: Signal<BTreeMap<String, String>>, can_write: bool) -> E
                     }
                 }
             }
-            p { class: "text-xs text-slate", {t!("agents-env-build-args-hint")} }
         }
     }
 }
@@ -765,7 +897,7 @@ fn Settings(env: Environment, on_saved: EventHandler<()>) -> Element {
         });
     });
     rsx! {
-        div { class: "rounded-lg border border-line bg-surface p-3 space-y-4",
+        div { class: "space-y-4",
             div {
                 label { r#for: "env-set-name", class: FIELD_LABEL, {t!("agents-field-name")} }
                 input {

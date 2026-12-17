@@ -10,10 +10,10 @@ tags: runner, job, pod, cluster, kubernetes, join token, capability, sandbox
 ---
 A runner is a small program an organization installs in its own Kubernetes namespace. It connects out to PneX, takes jobs of its organization, and runs each one in a hardened pod that it destroys afterwards. PneX keeps no cluster credentials.
 
-They are listed in the Agents page, Runners tab, with their state (online or offline) and their capabilities.
+They are listed in the Tooling page (AI menu), Runners tab, with their state (online or offline) and their capabilities.
 
 ## Enrolling
-- An Admin clicks **New join token** in the Runners tab and names the runner. The token works once and lasts one hour; it is shown once, with a **Copy** button and the commands that install the runner: a namespace, the Secret `pnex-runner-join` that holds the token, then the `pnex-runner` chart of the pnex-deploy repository pointed to this server. **Copy the commands** copies them with the token filled in.
+- An Admin clicks **New join token** in the Runners tab of Tooling and names the runner. The token works once and lasts one hour; it is shown once, with a **Copy** button and the commands that install the runner: a namespace, the Secret `pnex-runner-join` that holds the token, then the `pnex-runner` chart of the pnex-deploy repository pointed to this server. **Copy the commands** copies them with the token filled in.
 - The runner consumes it when it starts, then keeps its own token in its namespace.
 - **Revoke**, then **Confirm revocation**, on a runner stops its token at once, and the jobs it held go back to the queue.
 

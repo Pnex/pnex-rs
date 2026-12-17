@@ -4,8 +4,10 @@
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 
+use super::env_editor::build_state;
 use super::short_date;
 use crate::api;
+use crate::components::side_drawer::SideDrawer;
 use crate::components::ui::BTN_SECONDARY_SM;
 use crate::state::access;
 use crate::state::toasts;
@@ -14,14 +16,6 @@ use pnex_core::environments::{
     EnvironmentScanState, ScanCounts, ScanMode, ScanPolicy, ScanThreshold,
 };
 
-fn build_state(b: &EnvironmentBuild) -> String {
-    match b.state {
-        EnvironmentBuildState::Building => t!("agents-build-building").to_string(),
-        EnvironmentBuildState::Ready => t!("agents-build-ready").to_string(),
-        EnvironmentBuildState::Failed => t!("agents-build-failed").to_string(),
-    }
-}
-
 /// `host/repo@sha256:abcdef…` → `sha256:abcdef012345`.
 fn short_digest(image: &str) -> String {
     let digest = image.rsplit_once('@').map(|(_, d)| d).unwrap_or(image);
@@ -29,7 +23,7 @@ fn short_digest(image: &str) -> String {
 }
 
 /// Whether the counts may be over the threshold. The counts do not say which findings are
-/// fixable, so this is a hint; the findings dialog counts exactly (`ScanPolicy::breaches`).
+/// fixable, so this is a hint; the findings drawer counts exactly (`ScanPolicy::breaches`).
 fn may_breach(policy: &ScanPolicy, c: &ScanCounts) -> bool {
     let at_threshold = match policy.threshold {
         ScanThreshold::Critical => c.critical,
@@ -39,69 +33,35 @@ fn may_breach(policy: &ScanPolicy, c: &ScanCounts) -> bool {
     at_threshold > 0 && c.fixable > 0
 }
 
+/// Builds of the environment, newest first; `on_log` shows the log of one in the dock.
 #[component]
 pub(super) fn BuildsPanel(
     env: Environment,
-    reload: Signal<u32>,
+    rows: Vec<EnvironmentBuild>,
+    on_log: EventHandler<String>,
     on_changed: Callback<()>,
 ) -> Element {
-    let env_id = env.id.clone();
-    let log_of = use_signal(|| Option::<String>::None);
     let findings_of = use_signal(|| Option::<EnvironmentBuild>::None);
-    let list_id = env_id.clone();
-    let builds = use_resource(move || {
-        let id = list_id.clone();
-        let _ = reload();
-        async move { api::hosted_agents::builds(&id).await }
-    });
     let policy = use_resource(|| async { api::hosted_agents::scan_policy().await });
-    let logs_env = env_id.clone();
-    let lines = use_resource(move || {
-        let env = logs_env.clone();
-        async move {
-            match log_of() {
-                Some(build) => api::hosted_agents::build_logs(&env, &build)
-                    .await
-                    .unwrap_or_default(),
-                None => Vec::new(),
-            }
-        }
-    });
-    let rows = match &*builds.value().read() {
-        Some(Ok(p)) => p.results.clone(),
-        _ => Vec::new(),
-    };
     let policy = policy
         .value()
         .read()
         .clone()
         .and_then(Result::ok)
         .unwrap_or_default();
-    let shown = lines.value().read().clone().unwrap_or_default();
     let can_build = access::can("environments:build");
     rsx! {
         if let Some(build) = findings_of() {
-            FindingsDialog {
-                env_id: env_id.clone(),
+            FindingsDrawer {
+                env_id: env.id.clone(),
                 item: build,
                 policy,
                 findings_of,
             }
         }
-        div { class: "space-y-3 rounded-xl border border-line bg-surface p-3",
-            div { class: "flex items-center justify-between",
-                h3 { class: "text-sm font-semibold text-ink", {t!("agents-builds")} }
-                button {
-                    class: BTN_SECONDARY_SM,
-                    onclick: move |_| {
-                        let mut reload = reload;
-                        reload += 1;
-                    },
-                    {t!("agents-env-refresh")}
-                }
-            }
+        div { class: "divide-y divide-line px-4",
             if rows.is_empty() {
-                p { class: "text-sm text-slate", {t!("agents-no-builds")} }
+                p { class: "py-4 text-sm text-slate", {t!("agents-no-builds")} }
             }
             for b in rows {
                 BuildRow {
@@ -110,20 +70,9 @@ pub(super) fn BuildsPanel(
                     env: env.clone(),
                     policy,
                     can_build,
-                    log_of,
+                    on_log,
                     findings_of,
                     on_changed,
-                }
-            }
-            if log_of().is_some() {
-                h3 { class: "text-sm font-semibold text-ink", {t!("agents-log")} }
-                pre { class: "max-h-96 overflow-auto rounded-md bg-gray-50 p-3 text-xs leading-5 text-ink",
-                    if shown.is_empty() {
-                        {t!("agents-no-log")}
-                    }
-                    for (i, l) in shown.into_iter().enumerate() {
-                        div { key: "{i}", "{l.line}" }
-                    }
                 }
             }
         }
@@ -136,12 +85,11 @@ fn BuildRow(
     env: Environment,
     policy: ScanPolicy,
     can_build: bool,
-    log_of: Signal<Option<String>>,
+    on_log: EventHandler<String>,
     findings_of: Signal<Option<EnvironmentBuild>>,
     on_changed: Callback<()>,
 ) -> Element {
     let build = item;
-    let mut log_of = log_of;
     let mut findings_of = findings_of;
     let active = env.active_build_id.as_deref() == Some(build.id.as_str());
     let activable = can_build
@@ -160,10 +108,10 @@ fn BuildRow(
     let log_id = build.id.clone();
     let opened = build.clone();
     rsx! {
-        div { class: "space-y-1 border-t border-line pt-2 text-sm",
+        div { class: "space-y-1 py-4 text-sm",
             div { class: "flex flex-wrap items-center gap-2",
                 span { class: "font-semibold text-ink", "v{build.number}" }
-                span { class: "text-slate", {build_state(&build)} }
+                span { class: "text-slate", {build_state(build.state)} }
                 if active {
                     span { class: "rounded-full border border-green-200 bg-green-50 px-2 text-xs text-green-800",
                         {t!("agents-env-active")}
@@ -205,10 +153,10 @@ fn BuildRow(
                     }
                 }
             }
-            div { class: "flex flex-wrap gap-2",
+            div { class: "flex flex-wrap gap-2 pt-1",
                 button {
                     class: BTN_SECONDARY_SM,
-                    onclick: move |_| log_of.set(Some(log_id.clone())),
+                    onclick: move |_| on_log.call(log_id.clone()),
                     {t!("agents-log")}
                 }
                 if activable {
@@ -239,7 +187,7 @@ fn BuildRow(
 
 /// Findings of the latest scan of a build, with the version that fixes each.
 #[component]
-fn FindingsDialog(
+fn FindingsDrawer(
     env_id: String,
     item: EnvironmentBuild,
     policy: ScanPolicy,
@@ -263,11 +211,11 @@ fn FindingsDialog(
     let breaches = report.as_ref().map(|r| policy.breaches(r)).unwrap_or(0);
     let findings = report.map(|r| r.findings).unwrap_or_default();
     rsx! {
-        crate::components::modal::Modal {
+        SideDrawer {
             title: t!("agents-env-findings-title", v : build.number).to_string(),
-            max_width: "max-w-3xl".to_string(),
+            wide: true,
             on_close: move |_| findings_of.set(None),
-            div { class: "space-y-3",
+            div { class: "space-y-3 p-4",
                 if let Some(e) = error {
                     p { class: "text-sm text-alarm", "{e}" }
                 }

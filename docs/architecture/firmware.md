@@ -474,7 +474,7 @@ Les rôles requis sont dans le spec `docs/contracts/openapi.json` et le registre
 
 - Panneau « Pins » de la fiche device (`components/pins_panel.rs`) : mode par pin, toggle des sorties, dernière valeur, abonnement ADC.
 - Bouton « Flasher » sur la ligne device et à la fin du wizard (§3.5).
-- Pages `/firmware` et `/firmware/{id}` (menu Edges) : éditeur C++, menus « + Lib » et « + PNeX API », Vérifier, Compiler, historique des révisions.
+- Pages `/firmware` et `/firmware/{id}` (menu Edges) : éditeur C++ plein écran. « Bibliothèques », « API PNeX » et « Historique » s'ouvrent dans le tiroir de droite (design-system.md D223). La barre « Compilation », en bas, montre l'état, les erreurs et le journal du compilateur.
 
 ### 6.3 Configuration
 

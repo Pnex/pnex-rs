@@ -13,9 +13,9 @@ The Custom firmware page (Devices menu) is a C++ editor in the browser: you writ
 ## What you can do
 
 - **New project**: name, **Chip family** (ESP32, ESP32-C3, ESP32-C6, ESP32-S3, ESP8266) and description. The exact board comes from each attached device.
-- Edit `main.cpp`. The **PNeX API** menu inserts documented calls (declare and publish a metric, handle a command, declare pins, run code periodically without blocking). The **Lib** menu adds libraries from a curated catalog with pinned versions.
+- Edit `main.cpp`. The **PNeX API** menu inserts documented calls (declare and publish a metric, handle a command, declare pins, run code periodically without blocking). **Libraries** adds libraries from a curated catalog with pinned versions. Both open in the right drawer, over the code.
 - **Save** creates an immutable revision; **History** lists revisions and can load an older one into the editor.
-- **Verify** (or **Save and verify**) compiles the saved revision for the chip family without any device or real secret; compiler errors are mapped to your lines.
+- **Verify** (or **Save and verify**) compiles the saved revision for the chip family without any device or real secret; compiler errors are mapped to your lines, and the **Compilation** bar at the bottom shows the result, the errors and the coloured log of the compiler.
 - Attach a project to devices in the Register wizard (Devices & agents), step Model: only projects for the board's chip are listed. **Rebuild** on the device row compiles the latest revision; then flash it or update over the air.
 
 ## Good to know

@@ -10,11 +10,13 @@ tags: agent, run, chain, subject, flow, sandbox, gateway, llm, token, budget, en
 ---
 A run starts a hosted agent in a sandbox: one pod, on a runner of the organization, from the active build of an environment. It ends with the pod; nothing stays running between runs.
 
-The Agents page lists the agents and their runs. From it a person creates an agent, starts a run by giving the files it asks for, follows its log, downloads its outputs and stops it.
+The Agents page lists the agents and their runs. A click on a row opens its details in a drawer on the right, over the page. From it a person creates an agent, starts a run by giving the files it asks for, follows its log, downloads its outputs and stops it.
 
-**Filter by label** narrows the list; the **Labels** button of a row edits the labels of an agent; the Environments tab has the same filter and button.
+**Filter by label** narrows the list; the **Labels** button of a row edits the labels of an agent; the Environments tab of the Tooling page has the same filter and button.
 
-The Runs tab lists every run of the organization, whatever played it: a hosted agent in its sandbox, an internal agent, or a navigation rule played by the server browser or by a browser agent (its rule's name is shown; **Open the site** opens it in the website studio with its steps). The Engine filter keeps one of them.
+The Runs tab lists every run of the organization, whatever played it: a hosted agent in its sandbox, an internal agent, or a navigation rule played by the server browser or by a browser agent (its rule's name is shown; **Open the site** opens it in the website studio with its steps). The Engine filter keeps one of them. The drawer of a run shows its state, its model usage, its outputs, its merge requests and its coloured log; it reloads by itself while the run goes on.
+
+While the organization has no agent, the page explains the three steps: an environment (the image), an agent (the task), a run (one launch).
 
 ## Agents
 - An agent is an identity of the organization: a service account, listed with the other service accounts, never a member. Only an admin creates or changes one.
@@ -24,10 +26,10 @@ The Runs tab lists every run of the organization, whatever played it: a hosted a
 - The tier of the organization caps how many agents it can have, apart from its members (`agent-quota`).
 - Deleting an agent removes its identity, keys and roles; its past runs stay readable.
 - **New agent** asks only for a name, where it runs (hosted or internal) and, optionally, an environment ("Choose later"). **Create and open** opens its record to set the rest.
-- **Run** opens a dialog that first lists what the run needs, in the order to fix it: an approved record, its skills, an environment, an active build, a scan within the policy and an online runner for a hosted agent, an LLM provider for an internal one. A missing item is fixed in place when you hold the right: pick and **Assign** an environment, **Activate build vN**, or go to the Environments or Runners tab. Otherwise it says "An admin sets it". **Run** is enabled once everything holds and every input file is given.
-- To change an agent, open it from its row on the Agents tab: its whole record is one form (environment, command one argument per line, variables, limits, inputs, outputs, repositories, test services, dependency caches, model provider). Save makes a new version; History lists the versions, compares two, opens one into the form or makes it current again.
+- **Run** opens a dialog that first lists what the run needs, in the order to fix it: an approved record, its skills, an environment, an active build, a scan within the policy and an online runner for a hosted agent, an LLM provider for an internal one. A missing item is fixed in place when you hold the right: pick and **Assign** an environment, **Activate build vN**, or go to the Environments or Runners tab of the Tooling page. Otherwise it says "An admin sets it". **Run** is enabled once everything holds and every input file is given.
+- The drawer of an agent shows what its next run needs, its files, its command, its last runs and its limits. **Edit** opens its record, full screen, in short sections: task, skills, where it works (environment, model provider, command one argument per line), files, repositories, test services, limits, variables, dependency caches. A repository or a test service shows one line and opens in the drawer. Save makes a new version; History lists the versions, compares two, opens one into the form or makes it current again.
 - If someone saved the agent meanwhile, the save is refused (`agent-version-conflict`) and the agent is shown again at its latest version: redo the change there.
-- The role is chosen when the agent is created and is shown read only afterwards. The skills it runs with are pinned from the Skills page and only listed in the form.
+- The role is chosen when the agent is created and is shown read only afterwards. **Skills** adds a skill at its active version, moves a pinned one to the newer active version, or removes it; the agent keeps its version until someone changes it. A skill can also be pinned from the Skills page. A draft cannot be pinned.
 - A variable that looks like a secret is refused: pick the token from the vault on the repository, or ask a test service for a generated password.
 
 ## The model

@@ -18,10 +18,12 @@ use dioxus_i18n::t;
 
 use crate::components::icons;
 
+pub mod dock;
 pub mod floating_panel;
 pub mod inspector;
 pub mod palette;
 
+pub use dock::{EditorDock, LogView};
 pub use inspector::InspectorPanel;
 pub use palette::{PaletteIcon, PaletteItem, PalettePopover};
 
@@ -315,7 +317,7 @@ pub fn EditorShell(
                     }
                 }
                 // Zone 3: editor actions (existing buttons, moved).
-                div { class: "flex w-full items-center justify-end gap-2 overflow-x-auto sm:w-auto sm:shrink-0 sm:overflow-visible",
+                div { class: "flex w-full flex-wrap items-center justify-end gap-2 *:shrink-0 *:whitespace-nowrap sm:w-auto sm:shrink-0",
                     {actions}
                 }
             }

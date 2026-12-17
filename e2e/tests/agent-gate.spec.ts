@@ -13,6 +13,7 @@ test.describe('agent gate', { tag: '@agents' }, () => {
     await app.goto('/agents');
     const row = main.locator('tr').filter({ hasText: `writer ${tag}` });
     await row.getByRole('button', { name: app.t('agents-edit-open') }).click();
+    await page.getByRole('dialog').getByRole('button', { name: app.t('agents-drawer-edit') }).click();
     const mode = main.locator('#agent-gate-create_flow');
     await expect(mode).toHaveValue('human');
     await expect(main.locator('#agent-gate-list_flows')).toHaveCount(0);

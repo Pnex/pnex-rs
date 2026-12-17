@@ -163,89 +163,89 @@ pub fn Firmware() -> Element {
         ).actions(),
     ];
 
+    // The editor is full screen: it replaces the list layout.
+    if let Some(project_id) = selected().filter(|_| org::current().is_some()) {
+        return rsx! {
+            FirmwareEditor {
+                key: "{project_id}",
+                project_id,
+                can_write,
+                on_back: move |_| {
+                    selected.set(None);
+                    reload.with_mut(|r| *r += 1);
+                },
+            }
+        };
+    }
+
     rsx! {
         ListLayout {
             title: t!("nav-firmware").to_string(),
             subtitle: Some(t!("firmware-subtitle").to_string()),
             on_refresh: move |_| reload.with_mut(|r| *r += 1),
-            header: selected().is_none(),
             can_write,
             add_label: Some(t!("firmware-new").to_string()),
             on_add: move |_| create_open.set(true),
             if org::current().is_none() {
                 p { class: "text-gray-500 text-center py-12", {t!("orgs-empty")} }
             } else {
-                match selected() {
-                    Some(project_id) => rsx! {
-                        FirmwareEditor {
-                            key: "{project_id}",
-                            project_id,
-                            can_write,
-                            on_back: move |_| {
-                                selected.set(None);
+                FilterBar {
+                    SearchInput {
+                        placeholder: t!("firmware-search-placeholder").to_string(),
+                        value: search,
+                        on_submit: move |_| {},
+                    }
+                    LabelFilterInput {
+                        placeholder: t!("resources-label-filter-placeholder").to_string(),
+                        value: filter_label,
+                        on_submit: move |_| {
+                            page.set(0);
+                            reload.with_mut(|r| *r += 1);
+                        },
+                    }
+                }
+                ListStates {
+                    state: list_state,
+                    is_empty,
+                    empty_message: t!("firmware-empty").to_string(),
+                    DataTable {
+                        columns,
+                        rows,
+                        row_key: RowKey::new(|p: &FirmwareProjectSummary| p.id.to_string()),
+                        on_row_click: move |id: String| selected.set(id.parse().ok()),
+                    }
+                    ListPager { count, page }
+                }
+                if let Some((project_id, project_name)) = delete_target() {
+                    ConfirmDialog {
+                        title: t!("firmware-confirm-delete-title"),
+                        message: t!(
+                            "common-quoted-message", name : project_name.clone(), message :
+                            t!("firmware-confirm-delete-message")
+                        ),
+                        confirm_label: t!("firmware-delete"),
+                        on_confirm: move |_| {
+                            delete_target.set(None);
+                            spawn(async move {
+                                match api::firmware::delete(project_id).await {
+                                    Ok(()) => toasts::success("toast-firmware-deleted"),
+                                    Err(err) => toasts::error(err),
+                                }
                                 reload.with_mut(|r| *r += 1);
-                            },
-                        }
-                    },
-                    None => rsx! {
-                        FilterBar {
-                            SearchInput {
-                                placeholder: t!("firmware-search-placeholder").to_string(),
-                                value: search,
-                                on_submit: move |_| {},
-                            }
-                            LabelFilterInput {
-                                placeholder: t!("resources-label-filter-placeholder").to_string(),
-                                value: filter_label,
-                                on_submit: move |_| {
-                                    page.set(0);
-                                    reload.with_mut(|r| *r += 1);
-                                },
-                            }
-                        }
-                        ListStates {
-                            state: list_state,
-                            is_empty,
-                            empty_message: t!("firmware-empty").to_string(),
-                            DataTable {
-                                columns,
-                                rows,
-                                row_key: RowKey::new(|p: &FirmwareProjectSummary| p.id.to_string()),
-                            }
-                            ListPager { count, page }
-                        }
-                        if let Some((project_id, project_name)) = delete_target() {
-                            ConfirmDialog {
-                                title: t!("firmware-confirm-delete-title"),
-                                message: t!(
-                                    "common-quoted-message", name : project_name.clone(), message :
-                                    t!("firmware-confirm-delete-message")
-                                ),
-                                confirm_label: t!("firmware-delete"),
-                                on_confirm: move |_| {
-                                    delete_target.set(None);
-                                    spawn(async move {
-                                        match api::firmware::delete(project_id).await {
-                                            Ok(()) => toasts::success("toast-firmware-deleted"),
-                                            Err(err) => toasts::error(err),
-                                        }
-                                        reload.with_mut(|r| *r += 1);
-                                    });
-                                },
-                                on_cancel: move |_| delete_target.set(None),
-                            }
-                        }
-                        if create_open() {
-                            CreateProjectModal {
-                                on_close: move |_| create_open.set(false),
-                                on_created: move |id| {
-                                    create_open.set(false);
-                                    selected.set(Some(id));
-                                    reload.with_mut(|r| *r += 1);
-                                },
-                            }
-                        }
-                    },
+                            });
+                        },
+                        on_cancel: move |_| delete_target.set(None),
+                    }
+                }
+                if create_open() {
+                    CreateProjectModal {
+                        on_close: move |_| create_open.set(false),
+                        on_created: move |id| {
+                            create_open.set(false);
+                            selected.set(Some(id));
+                            reload.with_mut(|r| *r += 1);
+                        },
+                    }
                 }
             }
         }

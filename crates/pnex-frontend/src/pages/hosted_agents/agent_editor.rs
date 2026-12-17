@@ -1,15 +1,15 @@
-//! Editor of an agent's record (agents.md D757, D710, D714, D717, D730, D744,
-//! D775): every field of its spec, a save makes a new version on the version read, and the
-//! common version history. The role is set at creation only; skills are pinned from the
-//! skill editor and only shown here.
+//! Editor of an agent's record (agents.md D757, D710, D714, D717, D730, D744, D775), full
+//! screen: short sections, a repository or a test service opens in the right drawer (D223).
+//! A save makes a new version on the version read. The role is set at creation only.
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 
 use crate::api;
 use crate::api::error::ApiError;
+use crate::components::editor_shell::{EditorShell, EditorStatus, StatusTone};
 use crate::components::icons;
-use crate::components::ui::{BTN_PRIMARY, BTN_SECONDARY_SM, FIELD_LABEL, INPUT};
+use crate::components::ui::{BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_LABEL, INPUT};
 use crate::components::versions_drawer::{VersionRow, VersionsDrawer};
 use crate::state::access;
 use crate::state::toasts;
@@ -22,7 +22,8 @@ use pnex_core::ai_instructions::{PromptPin, SkillPin};
 pub(super) mod sections;
 
 use sections::{
-    CachesSection, KvList, OutputsSection, ReposSection, ServicesSection, SkillsSection,
+    CachesSection, KvList, OutputsSection, RepoDrawer, ReposSection, ServiceDrawer,
+    ServicesSection, SkillsSection,
 };
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -274,12 +275,16 @@ fn error_text(err: &ApiError) -> String {
     }
 }
 
+/// What the right drawer shows: a line of the record, or its versions.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Panel {
+    Repo(usize),
+    Service(usize),
+    History,
+}
+
 #[component]
-pub(super) fn AgentEditor(
-    agent_id: String,
-    on_back: Callback<()>,
-    on_skills: Callback<()>,
-) -> Element {
+pub(super) fn AgentEditor(agent_id: String, on_back: Callback<()>) -> Element {
     let can_write = access::can("agents:write");
     let mut generation = use_signal(|| 0u32);
     let load_id = agent_id.clone();
@@ -309,7 +314,7 @@ pub(super) fn AgentEditor(
     };
     let mut form_error = use_signal(|| Option::<ApiError>::None);
     let mut busy = use_signal(|| false);
-    let mut versions_open = use_signal(|| false);
+    let mut panel = use_signal(|| Option::<Panel>::None);
 
     let mut save = move |spec: AgentSpec| {
         let Some(a) = agent() else { return };
@@ -326,13 +331,13 @@ pub(super) fn AgentEditor(
                 Ok(saved) => {
                     toasts::success(t!("agents-edit-saved", v : saved.version).to_string());
                     form_error.set(None);
-                    versions_open.set(false);
+                    panel.set(None);
                     draft.set(Draft::of(&saved.description, &saved.spec));
                     agent.set(Some(saved));
                 }
                 Err(e) if e.status == Some(409) => {
                     toasts::error(t!("agents-edit-conflict").to_string());
-                    versions_open.set(false);
+                    panel.set(None);
                     generation.with_mut(|g| *g += 1);
                 }
                 Err(e) => form_error.set(Some(e)),
@@ -343,7 +348,7 @@ pub(super) fn AgentEditor(
     let history_id = agent_id.clone();
     let history = use_resource(move || {
         let id = history_id.clone();
-        let open = versions_open();
+        let open = panel() == Some(Panel::History);
         let _ = agent();
         async move {
             if !open {
@@ -377,12 +382,12 @@ pub(super) fn AgentEditor(
 
     let Some(current) = agent() else {
         return rsx! {
-            div { class: "space-y-3",
+            div { class: "p-4 space-y-3",
                 button {
                     class: BTN_SECONDARY_SM,
-                    aria_label: t!("agents-edit-back").to_string(),
                     onclick: move |_| on_back.call(()),
                     icons::ArrowLeft { class: "h-4 w-4" }
+                    {t!("eshell-back")}
                 }
                 if let Some(e) = load_error {
                     p { class: "text-sm text-alarm", "{e}" }
@@ -394,103 +399,178 @@ pub(super) fn AgentEditor(
         let d = draft();
         d.spec() != current.spec || d.description.trim() != current.description
     };
-    let role = match current.role {
-        AgentRole::Viewer => t!("agents-role-viewer"),
-        AgentRole::Member => t!("agents-role-member"),
-    };
     let open_list = history_versions.clone();
     let restore_list = history_versions;
+    let hosted = draft().level == AgentLevel::Hosted;
+    let locked = !can_write;
     rsx! {
-        div { class: "space-y-4",
-            div { class: "flex items-start justify-between flex-wrap gap-3",
-                div { class: "flex items-start gap-3 min-w-0",
+        EditorShell {
+            on_back,
+            title: current.name.clone(),
+            version: Some(current.version as i64),
+            status:
+            if dirty {
+                EditorStatus::new(StatusTone::Amber, t!("agents-edit-dirty").to_string())
+            } else {
+                EditorStatus::new(StatusTone::Slate, t!("eshell-status-saved").to_string())
+            },
+            actions: rsx! {
+                button {
+                    class: BTN_SECONDARY_SM,
+                    aria_pressed: panel() == Some(Panel::History),
+                    onclick: move |_| {
+                        let next = Some(Panel::History).filter(|p| *panel.peek() != Some(*p));
+                        panel.set(next);
+                    },
+                    icons::History { class: "h-4 w-4" }
+                    {t!("agents-edit-history")}
+                }
+                if can_write {
                     button {
-                        class: "{BTN_SECONDARY_SM} shrink-0",
-                        aria_label: t!("agents-edit-back").to_string(),
-                        onclick: move |_| on_back.call(()),
-                        icons::ArrowLeft { class: "h-4 w-4" }
+                        class: BTN_PRIMARY_SM,
+                        disabled: !dirty || busy(),
+                        onclick: move |_| save(draft.peek().spec()),
+                        icons::Save { class: "h-4 w-4" }
+                        {t!("agents-edit-save")}
                     }
-                    div { class: "min-w-0",
-                        h2 { class: "text-xl font-bold text-ink", {current.name.clone()} }
-                        div { class: "flex items-center gap-2 mt-1 flex-wrap text-sm text-slate",
-                            span { "v{current.version}" }
-                            span { {t!("agents-edit-role", role : role)} }
-                            if dirty {
-                                span { class: "text-xs text-amber-600", {t!("agents-edit-dirty")} }
+                }
+            },
+            canvas: rsx! {
+                div { class: "h-full overflow-y-auto bg-surface",
+                    div { class: "max-w-5xl space-y-4 px-4 py-4 sm:px-6",
+                        if locked {
+                            p { class: "text-sm text-slate", {t!("agents-edit-read-only")} }
+                        }
+                        if let Some(reason) = current.validator_tripped.clone() {
+                            TrippedBanner {
+                                agent_id: current.id.clone(),
+                                reason,
+                                can_write,
+                                on_rearmed: move |a: Agent| agent.set(Some(a)),
+                            }
+                        }
+                        if let Some(err) = form_error() {
+                            div {
+                                class: "bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700",
+                                role: "alert",
+                                {error_text(&err)}
+                            }
+                        }
+                        Section {
+                            title: t!("agents-edit-task").to_string(),
+                            hint: t!("agents-edit-task-hint").to_string(),
+                            locked,
+                            TaskFields { draft }
+                        }
+                        Section {
+                            title: t!("agents-edit-skills").to_string(),
+                            hint: t!("agents-edit-skills-hint").to_string(),
+                            locked,
+                            SkillsSection { draft }
+                        }
+                        Section {
+                            title: t!("agents-edit-where").to_string(),
+                            hint: t!("agents-edit-where-hint").to_string(),
+                            locked,
+                            WhereFields { draft }
+                        }
+                        if !hosted {
+                            Section {
+                                title: t!("agents-edit-tools").to_string(),
+                                hint: t!("agents-edit-tools-hint").to_string(),
+                                locked,
+                                ToolsSection { draft, role: current.role }
+                                if draft().needs_validator() {
+                                    ValidatorField { draft, self_id: current.id.clone() }
+                                }
+                            }
+                        }
+                        Section {
+                            title: t!("agents-col-files").to_string(),
+                            hint: t!("agents-edit-files-hint").to_string(),
+                            locked,
+                            InputsField { draft }
+                            if hosted {
+                                OutputsSection { draft }
+                            }
+                        }
+                        if hosted {
+                            // Never locked: a reader opens a line to see it.
+                            Section {
+                                title: t!("agents-edit-repos").to_string(),
+                                hint: t!("agents-edit-repos-hint").to_string(),
+                                locked: false,
+                                ReposSection { draft, panel, can_write }
+                            }
+                            Section {
+                                title: t!("agents-edit-services").to_string(),
+                                hint: t!("agents-edit-services-hint").to_string(),
+                                locked: false,
+                                ServicesSection { draft, panel, can_write }
+                            }
+                        }
+                        Section {
+                            title: t!("agents-limits").to_string(),
+                            hint: t!("agents-edit-limits-hint").to_string(),
+                            locked,
+                            LimitFields { draft }
+                            p { class: "text-sm text-slate",
+                                {t!("agents-edit-role", role : super::role_label(current.role))}
+                            }
+                        }
+                        if hosted {
+                            Section {
+                                title: t!("agents-edit-env").to_string(),
+                                hint: t!("agents-edit-env-hint").to_string(),
+                                locked,
+                                KvList {
+                                    rows: draft().env,
+                                    generated: false,
+                                    on_change: move |rows| draft.write().env = rows,
+                                }
+                            }
+                            Section {
+                                title: t!("agents-edit-caches").to_string(),
+                                hint: t!("agents-edit-caches-hint").to_string(),
+                                locked,
+                                CachesSection { draft }
                             }
                         }
                     }
                 }
-                div { class: "flex items-center gap-2 shrink-0",
-                    button {
-                        class: BTN_SECONDARY_SM,
-                        onclick: move |_| versions_open.set(true),
-                        icons::History { class: "h-4 w-4 inline mr-1" }
-                        {t!("agents-edit-history")}
-                    }
-                    if can_write {
-                        button {
-                            class: BTN_PRIMARY,
-                            disabled: !dirty || busy(),
-                            onclick: move |_| save(draft.peek().spec()),
-                            icons::Save { class: "h-4 w-4 inline mr-1" }
-                            {t!("agents-edit-save")}
-                        }
-                    }
-                }
-            }
-            if !can_write {
-                p { class: "text-sm text-slate", {t!("agents-edit-read-only")} }
-            }
-            if let Some(reason) = current.validator_tripped.clone() {
-                TrippedBanner {
-                    agent_id: current.id.clone(),
-                    reason,
+            },
+        }
+        match panel() {
+            Some(Panel::Repo(index)) => rsx! {
+                RepoDrawer {
+                    key: "repo-{index}",
+                    draft,
+                    index,
                     can_write,
-                    on_rearmed: move |a: Agent| agent.set(Some(a)),
+                    on_close: move |_| panel.set(None),
                 }
-            }
-            if let Some(err) = form_error() {
-                div { class: "bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700",
-                    {error_text(&err)}
+            },
+            Some(Panel::Service(index)) => rsx! {
+                ServiceDrawer {
+                    key: "service-{index}",
+                    draft,
+                    index,
+                    can_write,
+                    on_close: move |_| panel.set(None),
                 }
-            }
-            fieldset { class: "min-w-0 space-y-6", disabled: !can_write,
-                GeneralSection { draft }
-                if draft().level == AgentLevel::Internal {
-                    ToolsSection { draft, role: current.role }
-                    if draft().needs_validator() {
-                        ValidatorField { draft, self_id: current.id.clone() }
-                    }
-                } else {
-                    div {
-                        h3 { class: FIELD_LABEL, {t!("agents-edit-env")} }
-                        KvList {
-                            rows: draft().env,
-                            generated: false,
-                            on_change: move |rows| draft.write().env = rows,
-                        }
-                        p { class: "text-xs text-slate mt-1", {t!("agents-edit-env-hint")} }
-                    }
-                    OutputsSection { draft }
-                    ReposSection { draft }
-                    ServicesSection { draft }
-                    CachesSection { draft }
-                }
-            }
-            SkillsSection { pins: current.spec.skills.clone(), on_skills }
-            if versions_open() {
+            },
+            Some(Panel::History) => rsx! {
                 VersionsDrawer {
                     rows,
                     active_version: current.version,
                     can_write,
                     approve: Some(("agent", agent_id.clone())),
-                    on_close: move |_| versions_open.set(false),
+                    on_close: move |_| panel.set(None),
                     on_open: move |row: VersionRow| {
                         if let Some(v) = open_list.iter().find(|v| v.number == row.version) {
                             let description = draft.peek().description.clone();
                             draft.set(Draft::of(&description, &v.spec));
-                            versions_open.set(false);
+                            panel.set(None);
                         }
                     },
                     on_restore: move |n: i32| {
@@ -499,14 +579,94 @@ pub(super) fn AgentEditor(
                         }
                     },
                 }
+            },
+            None => rsx! {},
+        }
+    }
+}
+
+/// One subject of the record: its name and what it is for, then its fields.
+#[component]
+fn Section(title: String, hint: String, locked: bool, children: Element) -> Element {
+    rsx! {
+        section { class: "grid grid-cols-1 gap-x-8 gap-y-3 border-b border-line pb-5 pt-1 last:border-b-0 md:grid-cols-[15rem_minmax(0,1fr)]",
+            div {
+                h3 { class: "text-sm font-semibold text-ink", {title} }
+                p { class: "mt-1 text-xs text-slate", {hint} }
+            }
+            fieldset { class: "min-w-0 space-y-4", disabled: locked, {children} }
+        }
+    }
+}
+
+#[component]
+fn TaskFields(draft: Signal<Draft>) -> Element {
+    let mut draft = draft;
+    rsx! {
+        div {
+            label { r#for: "agent-edit-description", class: FIELD_LABEL,
+                {t!("agents-edit-description")}
+            }
+            input {
+                id: "agent-edit-description",
+                class: INPUT,
+                value: "{draft().description}",
+                oninput: move |e| draft.write().description = e.value(),
             }
         }
     }
 }
 
-/// Description, environment, command, limits, inputs and own provider.
 #[component]
-fn GeneralSection(draft: Signal<Draft>) -> Element {
+fn InputsField(draft: Signal<Draft>) -> Element {
+    let mut draft = draft;
+    rsx! {
+        div {
+            label { r#for: "agent-edit-inputs", class: FIELD_LABEL, {t!("agents-field-inputs")} }
+            input {
+                id: "agent-edit-inputs",
+                class: "{INPUT} font-mono",
+                value: "{draft().inputs}",
+                oninput: move |e| draft.write().inputs = e.value(),
+            }
+            p { class: "text-xs text-slate mt-1", {t!("agents-field-names-hint")} }
+        }
+    }
+}
+
+#[component]
+fn LimitFields(draft: Signal<Draft>) -> Element {
+    let mut draft = draft;
+    let d = draft();
+    rsx! {
+        div { class: "grid grid-cols-1 gap-4 sm:grid-cols-2",
+            div {
+                label { r#for: "agent-edit-timeout", class: FIELD_LABEL, {t!("agents-field-timeout")} }
+                input {
+                    id: "agent-edit-timeout",
+                    class: INPUT,
+                    r#type: "number",
+                    value: "{d.timeout}",
+                    oninput: move |e| draft.write().timeout = e.value(),
+                }
+            }
+            div {
+                label { r#for: "agent-edit-calls", class: FIELD_LABEL, {t!("agents-field-calls")} }
+                input {
+                    id: "agent-edit-calls",
+                    class: INPUT,
+                    r#type: "number",
+                    value: "{d.calls}",
+                    oninput: move |e| draft.write().calls = e.value(),
+                }
+            }
+        }
+    }
+}
+
+/// Level, environment, own provider and command.
+#[component]
+fn WhereFields(draft: Signal<Draft>) -> Element {
     let mut draft = draft;
     let environments =
         use_resource(move || async move { api::hosted_agents::environments("", "").await });
@@ -537,17 +697,6 @@ fn GeneralSection(draft: Signal<Draft>) -> Element {
     let hosted = d.level == AgentLevel::Hosted;
     rsx! {
         div { class: "grid grid-cols-1 md:grid-cols-2 gap-4",
-            div { class: "md:col-span-2",
-                label { r#for: "agent-edit-description", class: FIELD_LABEL,
-                    {t!("agents-edit-description")}
-                }
-                input {
-                    id: "agent-edit-description",
-                    class: INPUT,
-                    value: "{d.description}",
-                    oninput: move |e| draft.write().description = e.value(),
-                }
-            }
             LevelField { draft }
             div { hidden: !hosted,
                 label { r#for: "agent-edit-env", class: FIELD_LABEL, {t!("agents-field-environment")} }
@@ -585,7 +734,7 @@ fn GeneralSection(draft: Signal<Draft>) -> Element {
                     }
                 }
             }
-            div { hidden: !hosted,
+            div { class: "md:col-span-2", hidden: !hosted,
                 label { r#for: "agent-edit-command", class: FIELD_LABEL, {t!("agents-field-command")} }
                 textarea {
                     id: "agent-edit-command",
@@ -595,42 +744,6 @@ fn GeneralSection(draft: Signal<Draft>) -> Element {
                     oninput: move |e| draft.write().command = e.value(),
                 }
                 p { class: "text-xs text-slate mt-1", {t!("agents-edit-command-hint")} }
-            }
-            div { class: "grid grid-cols-2 gap-3 content-start",
-                div {
-                    label { r#for: "agent-edit-timeout", class: FIELD_LABEL,
-                        {t!("agents-field-timeout")}
-                    }
-                    input {
-                        id: "agent-edit-timeout",
-                        class: INPUT,
-                        r#type: "number",
-                        value: "{d.timeout}",
-                        oninput: move |e| draft.write().timeout = e.value(),
-                    }
-                }
-                div {
-                    label { r#for: "agent-edit-calls", class: FIELD_LABEL, {t!("agents-field-calls")} }
-                    input {
-                        id: "agent-edit-calls",
-                        class: INPUT,
-                        r#type: "number",
-                        value: "{d.calls}",
-                        oninput: move |e| draft.write().calls = e.value(),
-                    }
-                }
-                div { class: "col-span-2",
-                    label { r#for: "agent-edit-inputs", class: FIELD_LABEL,
-                        {t!("agents-field-inputs")}
-                    }
-                    input {
-                        id: "agent-edit-inputs",
-                        class: "{INPUT} font-mono",
-                        value: "{d.inputs}",
-                        oninput: move |e| draft.write().inputs = e.value(),
-                    }
-                    p { class: "text-xs text-slate mt-1", {t!("agents-field-names-hint")} }
-                }
             }
         }
     }
@@ -694,8 +807,6 @@ fn ToolsSection(draft: Signal<Draft>, role: AgentRole) -> Element {
                 }
                 p { class: "text-xs text-slate mt-1", {t!("agents-field-max-steps-hint")} }
             }
-            h3 { class: FIELD_LABEL, {t!("agents-edit-tools")} }
-            p { class: "text-xs text-slate", {t!("agents-edit-tools-hint")} }
             if viewer {
                 p { class: "text-xs text-slate", {t!("agents-edit-tools-viewer")} }
             }

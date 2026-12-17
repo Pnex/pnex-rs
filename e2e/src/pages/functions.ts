@@ -76,11 +76,8 @@ export class FunctionEditor {
   }
 
   async waitReady(name: string): Promise<void> {
-    await expect(this.nameInput).toHaveValue(name);
-  }
-
-  get nameInput(): Locator {
-    return this.page.locator('main input[type=text], main input:not([type])').first();
+    await expect(this.page.getByRole('main').getByRole('button', { name, exact: true })).toBeVisible();
+    await expect(this.code).toBeVisible();
   }
 
   /** Code area (textarea under the syntax overlay). */
@@ -146,7 +143,7 @@ export class FunctionEditor {
   }
 
   async closeTest(): Promise<void> {
-    await dialog(this.page, this.t('functions-test-title')).getByRole('button', { name: this.t('common-cancel') }).click();
+    await dialog(this.page, this.t('functions-test-title')).getByRole('button', { name: this.t('eshell-close') }).click();
   }
 
   /** Back to the list (editor back arrow). */

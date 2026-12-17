@@ -42,7 +42,7 @@ test.describe('websites studio', { tag: '@sites' }, () => {
     const drawer = page.locator('aside').filter({ hasText: app.t('web-sites-version-open') });
     await expect(drawer.locator('li').getByText('v1', { exact: true })).toBeVisible();
     await expect(drawer.locator('li').getByText('v2', { exact: true })).toBeVisible();
-    await drawer.getByRole('button', { name: '✕' }).click();
+    await drawer.getByRole('button', { name: app.t('eshell-close') }).click();
 
     // Deleted from the rule settings; the site leaves the list.
     await page.getByText(app.t('web-sites-settings')).click();

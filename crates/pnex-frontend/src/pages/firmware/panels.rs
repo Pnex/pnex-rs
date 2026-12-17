@@ -1,5 +1,4 @@
-//! Editor toolbar menus (« + Lib », « + PneX API ») and the revision
-//! history drawer of the firmware IDE.
+//! Right-drawer panels of the firmware IDE: libraries, PneX API, revisions.
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
@@ -9,15 +8,10 @@ use crate::api;
 use crate::components::badges::date_label;
 use crate::components::gerbe::Gerbe;
 use crate::components::icons;
+use crate::components::side_drawer::SideDrawer;
+use crate::components::ui::BTN_SECONDARY_SM;
 
-const TOOL_BTN: &str =
-    "h-8 px-2.5 rounded-md border border-gray-300 bg-white text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-40";
-const MENU: &str =
-    "absolute right-0 top-9 z-30 w-96 max-h-[420px] overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-lg py-1";
-const MENU_ITEM: &str = "w-full text-left px-3 py-2 hover:bg-gray-50 flex flex-col gap-0.5";
-const SMALL_BTN: &str =
-    "px-2 py-0.5 text-xs text-signal-700 bg-signal-50 border border-signal-200 rounded-md hover:bg-signal-100 disabled:opacity-40";
-
+const MENU_ITEM: &str = "w-full text-left px-4 py-2.5 hover:bg-gray-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-signal flex flex-col gap-0.5";
 /// PneX API snippets: (label key, snippet inserted at the caret).
 const API_SNIPPETS: &[(&str, &str)] = &[
     ("firmware-api-add-metric", "pnex.addMetric(\"temp\", \"°C\");\n"),
@@ -35,16 +29,15 @@ const API_SNIPPETS: &[(&str, &str)] = &[
     ),
 ];
 
-/// « + Lib » menu: catalog libraries of the chip. Picking one adds it to
-/// the project's `lib_deps` and inserts its `#include` at the caret.
+/// Catalog libraries of the chip. Picking one adds it to the project's
+/// `lib_deps` and inserts its `#include` at the caret.
 #[component]
-pub(super) fn LibMenu(
+pub(super) fn LibPanel(
     chip: String,
     selected: Signal<Vec<String>>,
-    readonly: bool,
     on_include: EventHandler<String>,
+    on_close: EventHandler<()>,
 ) -> Element {
-    let mut open = use_signal(|| false);
     let catalog = use_resource(|| async { api::firmware::lib_catalog().await });
     let items: Vec<LibCatalogItem> = match &*catalog.value().read() {
         Some(Ok(all)) => all
@@ -55,28 +48,17 @@ pub(super) fn LibMenu(
         _ => Vec::new(),
     };
     rsx! {
-        div { class: "relative",
-            button {
-                class: TOOL_BTN,
-                disabled: readonly,
-                onclick: move |_| open.toggle(),
-                icons::Plus { class: "h-3.5 w-3.5 inline mr-1" }
-                {t!("firmware-menu-lib")}
-            }
-            if open() {
-                div {
-                    class: "fixed inset-0 z-20",
-                    onclick: move |_| open.set(false),
-                }
-                div { class: MENU,
-                    p { class: "px-3 py-1.5 text-xs text-gray-500", {t!("firmware-libs-hint")} }
-                    for item in items {
-                        LibItem {
-                            item,
-                            selected,
-                            open,
-                            on_include,
-                        }
+        SideDrawer {
+            title: t!("firmware-menu-lib").to_string(),
+            subtitle: t!("firmware-libs-hint").to_string(),
+            on_close,
+            div { class: "divide-y divide-line",
+                for item in items {
+                    LibItem {
+                        key: "{item.id}",
+                        item,
+                        selected,
+                        on_include,
                     }
                 }
             }
@@ -88,11 +70,9 @@ pub(super) fn LibMenu(
 fn LibItem(
     item: LibCatalogItem,
     selected: Signal<Vec<String>>,
-    open: Signal<bool>,
     on_include: EventHandler<String>,
 ) -> Element {
     let mut selected = selected;
-    let mut open = open;
     let already = selected.read().contains(&item.id);
     let version = item
         .pio_spec
@@ -105,22 +85,21 @@ fn LibItem(
     let header = item.header.clone();
     rsx! {
         button {
-            class: MENU_ITEM,
+            class: "{MENU_ITEM} disabled:cursor-default disabled:hover:bg-surface",
+            // Already in the project: its chip above the code removes it.
+            disabled: already,
             onclick: move |_| {
-                if !selected.read().contains(&id) {
-                    selected.with_mut(|v| v.push(id.clone()));
-                }
+                selected.with_mut(|v| v.push(id.clone()));
                 on_include.call(header.clone());
-                open.set(false);
             },
-            span { class: "text-sm text-gray-900 flex items-center gap-1.5",
+            span { class: "flex items-center gap-1.5 text-sm text-ink",
                 {item.name.clone()}
-                span { class: "text-xs text-gray-500", {version} }
+                span { class: "text-xs text-slate", {version} }
                 if already {
-                    icons::Check { class: "h-3.5 w-3.5 text-green-600" }
+                    icons::Check { class: "h-4 w-4 text-green-800" }
                 }
             }
-            span { class: "text-xs text-gray-500", {t!(& desc_key)} }
+            span { class: "text-xs text-slate", {t!(& desc_key)} }
         }
     }
 }
@@ -152,36 +131,19 @@ pub(super) fn LibChips(selected: Signal<Vec<String>>, readonly: bool) -> Element
     }
 }
 
-/// « + PneX API » menu — picking an entry inserts its snippet at the caret.
+/// PneX API: picking an entry inserts its snippet at the caret.
 #[component]
-pub(super) fn ApiMenu(readonly: bool, on_insert: EventHandler<String>) -> Element {
-    let mut open = use_signal(|| false);
+pub(super) fn ApiPanel(on_insert: EventHandler<String>, on_close: EventHandler<()>) -> Element {
     rsx! {
-        div { class: "relative",
-            button {
-                class: TOOL_BTN,
-                disabled: readonly,
-                onclick: move |_| open.toggle(),
-                icons::Plus { class: "h-3.5 w-3.5 inline mr-1" }
-                {t!("firmware-menu-api")}
-            }
-            if open() {
-                div {
-                    class: "fixed inset-0 z-20",
-                    onclick: move |_| open.set(false),
-                }
-                div { class: MENU,
-                    for (key, snippet) in API_SNIPPETS.iter().copied() {
-                        button {
-                            class: MENU_ITEM,
-                            onclick: move |_| {
-                                on_insert.call(snippet.to_string());
-                                open.set(false);
-                            },
-                            span { class: "text-sm text-gray-900", {t!(key)} }
-                            code { class: "text-xs font-mono text-gray-600 truncate",
-                                {snippet.lines().next().unwrap_or_default()}
-                            }
+        SideDrawer { title: t!("firmware-menu-api").to_string(), on_close,
+            div { class: "divide-y divide-line",
+                for (key, snippet) in API_SNIPPETS.iter().copied() {
+                    button {
+                        class: MENU_ITEM,
+                        onclick: move |_| on_insert.call(snippet.to_string()),
+                        span { class: "text-sm text-ink", {t!(key)} }
+                        code { class: "truncate font-mono text-xs text-slate",
+                            {snippet.lines().next().unwrap_or_default()}
                         }
                     }
                 }
@@ -200,63 +162,51 @@ pub(super) fn RevisionsDrawer(
     on_load: Callback<(String, Vec<String>)>,
 ) -> Element {
     let revisions = use_resource(move || async move { api::firmware::revisions(project_id).await });
-    let close = move |_| on_close.call(());
     rsx! {
-        div { class: "fixed inset-0 z-40",
-            div { class: "absolute inset-0", onclick: close }
-            aside { class: "pnex-drawer-in-right absolute inset-y-0 right-0 w-96 max-w-full bg-white shadow-xl border-l border-gray-200 flex flex-col",
-                div { class: "flex items-center justify-between px-4 py-3 border-b border-gray-200",
-                    h3 { class: "text-sm font-semibold text-gray-900",
-                        {t!("firmware-revisions-title")}
-                    }
-                    button {
-                        class: "text-gray-500 hover:text-gray-600",
-                        onclick: close,
-                        icons::X { class: "h-4 w-4" }
-                    }
-                }
-                match &*revisions.value().read() {
-                    Some(Ok(rows)) => rsx! {
-                        ul { class: "flex-1 overflow-y-auto divide-y divide-gray-100",
-                            for rev in rows.clone() {
-                                li { key: "{rev.id}", class: "px-4 py-3 space-y-1.5",
-                                    div { class: "flex items-center gap-2",
-                                        span { class: "text-sm font-semibold text-gray-900",
-                                            {format!("r{}", rev.revision_number)}
+        SideDrawer {
+            title: t!("firmware-revisions-title").to_string(),
+            on_close: move |_| on_close.call(()),
+            match &*revisions.value().read() {
+                Some(Ok(rows)) => rsx! {
+                    ul { class: "flex-1 overflow-y-auto divide-y divide-gray-100",
+                        for rev in rows.clone() {
+                            li { key: "{rev.id}", class: "px-4 py-3 space-y-1.5",
+                                div { class: "flex items-center gap-2",
+                                    span { class: "text-sm font-semibold text-gray-900",
+                                        {format!("r{}", rev.revision_number)}
+                                    }
+                                    if rev.revision_number == current_revision {
+                                        span { class: "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800",
+                                            {t!("firmware-revision-current")}
                                         }
-                                        if rev.revision_number == current_revision {
-                                            span { class: "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800",
-                                                {t!("firmware-revision-current")}
-                                            }
-                                        }
-                                        span { class: "text-xs text-gray-500 ml-auto", {date_label(&rev.created_at)} }
                                     }
-                                    if let Some(note) = &rev.note {
-                                        p { class: "text-xs text-gray-600", {note.clone()} }
-                                    }
-                                    if !rev.lib_deps.is_empty() {
-                                        p { class: "text-xs text-gray-500 font-mono", {rev.lib_deps.join(", ")} }
-                                    }
-                                    button {
-                                        class: SMALL_BTN,
-                                        onclick: move |_| on_load.call((rev.main_cpp.clone(), rev.lib_deps.clone())),
-                                        {t!("firmware-revision-load")}
-                                    }
+                                    span { class: "text-xs text-gray-500 ml-auto", {date_label(&rev.created_at)} }
+                                }
+                                if let Some(note) = &rev.note {
+                                    p { class: "text-xs text-gray-600", {note.clone()} }
+                                }
+                                if !rev.lib_deps.is_empty() {
+                                    p { class: "text-xs text-gray-500 font-mono", {rev.lib_deps.join(", ")} }
+                                }
+                                button {
+                                    class: BTN_SECONDARY_SM,
+                                    onclick: move |_| on_load.call((rev.main_cpp.clone(), rev.lib_deps.clone())),
+                                    {t!("firmware-revision-load")}
                                 }
                             }
                         }
-                    },
-                    Some(Err(err)) => rsx! {
-                        div { class: "m-4 bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700",
-                            {crate::api::error_i18n::localize(err)}
-                        }
-                    },
-                    None => rsx! {
-                        div { class: "flex-1 flex items-center justify-center",
-                            Gerbe { size: 36 }
-                        }
-                    },
-                }
+                    }
+                },
+                Some(Err(err)) => rsx! {
+                    div { class: "m-4 bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700",
+                        {crate::api::error_i18n::localize(err)}
+                    }
+                },
+                None => rsx! {
+                    div { class: "flex-1 flex items-center justify-center",
+                        Gerbe { size: 36 }
+                    }
+                },
             }
         }
     }
