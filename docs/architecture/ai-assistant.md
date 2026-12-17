@@ -215,6 +215,7 @@ Limites de portée :
 `context.rs` reconstruit le prompt système à chaque tour :
 - le rôle et les interdits (pas de deploy, de suppression ni de commande) ;
 - les règles de graphe générées (`FLOW_AUTHORING_RULES`) ;
+- l'utilisateur connecté (nom, e-mail), pour que « ma journée » ait un sujet ;
 - le schéma de l'ontologie de l'org ;
 - un état de l'org : 50 devices, 30 séries O2 et 20 flows au plus ;
 - le résumé de la fiche de la page courante (`knowledge::card_for_page`) ;

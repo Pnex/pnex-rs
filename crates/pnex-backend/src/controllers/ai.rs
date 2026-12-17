@@ -905,6 +905,7 @@ async fn run_conversation_turn(
         o2_client.as_ref(),
         org.org.id,
         &org.org.name,
+        &org.auth.user,
         body.language.as_deref().unwrap_or("fr"),
         page.as_ref(),
     )
