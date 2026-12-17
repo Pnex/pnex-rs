@@ -117,6 +117,10 @@ pub fn AssigneePicker(
                             {t!(key)}
                         }
                     }
+                    // Set through the API only (a validator agent, D563): shown, not offered.
+                    if kind() == AssigneeKind::Agent {
+                        option { value: "agent", selected: true, {t!("agents-gate-validator")} }
+                    }
                 }
             }
             div { class: "min-w-0",
