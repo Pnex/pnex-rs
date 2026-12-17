@@ -866,10 +866,11 @@ Deux usages viennent en premier (choix de Shan, 2026-12-17) :
 - **Agent de code** : une image par langage, pour construire et tester un projet.
 - **Débogage** : une image avec les outils d'analyse courants (`curl`, `jq`, `openssl`, `psql`, `git`). L'agent y reproduit une panne et analyse les journaux et les lectures du dossier. Cette image reste dans le bac de l'agent. PNeX ne la lance jamais à côté d'un pod du client (exigence 39).
 
-Pour un environnement, la personne choisit une image du catalogue, puis elle a deux voies :
+Le catalogue est un raccourci. Il ne remplace pas le build de PNeX (`agents.md` §3.4), qui reste complet (choix de Shan, 2026-12-17). Pour un environnement, la personne a trois voies :
 
 - **Telle quelle** : PNeX contrôle la signature, fixe le digest et scanne l'image. La personne l'active. Il n'y a aucun build, donc l'agent peut servir tout de suite.
-- **Avec ses paquets** : PNeX remplit un Dockerfile avec cette image comme base. Le build suit `agents.md` §3.4.
+- **Avec ses paquets** : PNeX remplit un Dockerfile avec cette image comme base, puis le construit.
+- **Son propre Dockerfile** : la personne part de la base de son choix, comme aujourd'hui. Le catalogue n'intervient pas.
 
 Un outpost ne reçoit jamais une image d'environnement : un shell ou un interpréteur y lancerait n'importe quelle commande.
 
