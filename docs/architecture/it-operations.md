@@ -536,7 +536,7 @@ Le même binaire statique et le même YAML servent partout. `deploy/outpost/buil
 
 **Danger :** ne montez jamais `docker.sock` dans l'outpost. Ce fichier donne les droits root sur la machine. L'outpost n'a donc aucun genre d'action Docker.
 
-Une différence est obligatoire. L'agent edge télécharge son binaire et la somme de contrôle depuis le même serveur PNeX. Un serveur compromis peut donc fournir un faux binaire avec une somme juste. Le binaire et l'image de l'outpost portent une signature faite hors de PNeX. L'installation la vérifie avec une clé publique obtenue par une autre voie. L'outpost ne se met jamais à jour seul. Aucun binaire n'est publié et aucune image ne reçoit de version avant l'accord d'une personne.
+Une différence est obligatoire. L'agent edge télécharge son binaire et la somme de contrôle depuis le même serveur PNeX. Un serveur compromis peut donc fournir un faux binaire avec une somme juste. Le binaire et l'image de l'outpost portent une signature faite hors de PNeX. L'installation la vérifie avec une clé publique obtenue par une autre voie. L'outpost ne se met jamais à jour seul. Aucun binaire n'est publié et aucune image ne reçoit de numéro de version avant l'accord d'une personne.
 
 Le pipeline `.github/workflows/outpost.yml` publie et signe avec `cosign`, sur un tag `v*` (choix de Shan du 2026-12-17).
 
@@ -553,10 +553,11 @@ flowchart LR
   S --> R[Binaires sur la release GitHub]
 ```
 
+- Chaque CI verte de `main` publie aussi `main-<commit>`, `main` et `latest` par `images.yml`, comme les autres images (choix de Shan du 2026-12-17). **Attention :** ces images ne sont pas signées. Elles servent aux essais, jamais à un client.
 - La clé privée et son mot de passe sont dans l'environnement GitHub `outpost-release`. Seul un tag `v*` l'ouvre, après l'accord d'une personne.
 - Le job qui lit la clé n'emploie aucune action d'un tiers. Il contrôle la somme de `cosign` avant de l'employer.
 - La clé publique est dans `deploy/outpost/cosign.pub`. Le client la reçoit aussi par une autre voie.
-- L'image s'appelle `docker.io/shanisma/pnex-outpost-rs:<version>`. Elle n'a ni `latest` ni `main`.
+- L'image s'appelle `docker.io/shanisma/pnex-outpost-rs:<version>`. Cette version est signée.
 
 ```bash
 # Chez le client, avant d'installer.

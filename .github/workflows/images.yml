@@ -145,6 +145,21 @@ jobs:
             type=gha,scope=pnex-images-${{ matrix.arch }}
             type=gha,scope=pnex-images-runner-${{ matrix.arch }}
           cache-to: type=gha,scope=pnex-images-runner-${{ matrix.arch }},mode=max
+      # On main only, unsigned: outpost.yml publishes and signs its versions.
+      - name: Build + push pnex-outpost-rs
+        id: outpost
+        if: github.event_name != 'push'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/docker/Dockerfile
+          target: outpost
+          platforms: linux/${{ matrix.arch }}
+          outputs: type=image,name=${{ env.REGISTRY }}/pnex-outpost-rs,push-by-digest=true,name-canonical=true,push=true
+          cache-from: |
+            type=gha,scope=pnex-images-${{ matrix.arch }}
+            type=gha,scope=pnex-images-outpost-${{ matrix.arch }}
+          cache-to: type=gha,scope=pnex-images-outpost-${{ matrix.arch }},mode=max
       # Images the server hands to runners: PNEX_SANDBOX_INIT_IMAGE, PNEX_IMAGE_BUILDER.
       - name: Build + push pnex-sandbox-init
         id: sandbox_init
@@ -169,6 +184,7 @@ jobs:
           echo "${{ steps.builder.outputs.digest }}" > digests/pnex-builder-rs-${{ matrix.arch }}
           echo "${{ steps.pipeline.outputs.digest }}" > digests/pnex-pipeline-worker-rs-${{ matrix.arch }}
           echo "${{ steps.runner.outputs.digest }}" > digests/pnex-runner-rs-${{ matrix.arch }}
+          echo "${{ steps.outpost.outputs.digest }}" > digests/pnex-outpost-rs-${{ matrix.arch }}
           echo "${{ steps.sandbox_init.outputs.digest }}" > digests/pnex-sandbox-init-${{ matrix.arch }}
           echo "${{ steps.image_builder.outputs.digest }}" > digests/pnex-image-builder-${{ matrix.arch }}
       - uses: actions/upload-artifact@v6
@@ -199,11 +215,13 @@ jobs:
           short=${SHA:0:7}
           if [[ $GITHUB_EVENT_NAME == push && $GITHUB_REF == refs/tags/v* ]]; then
             tags=("${GITHUB_REF_NAME#v}")
+            outpost=()
           else
             tags=("main-$short" main)
+            outpost=(pnex-outpost-rs)
           fi
           echo "### Published (linux/amd64 + linux/arm64)" >> "$GITHUB_STEP_SUMMARY"
-          for image in pnex-server-rs pnex-builder-rs pnex-pipeline-worker-rs pnex-runner-rs pnex-sandbox-init pnex-image-builder; do
+          for image in pnex-server-rs pnex-builder-rs pnex-pipeline-worker-rs pnex-runner-rs "${outpost[@]}" pnex-sandbox-init pnex-image-builder; do
             image_tags=("${tags[@]}")
             # The sandbox images never get `latest`: the server pins them.
             if [[ ${#tags[@]} -gt 1 && $image != pnex-sandbox-init && $image != pnex-image-builder ]]; then
