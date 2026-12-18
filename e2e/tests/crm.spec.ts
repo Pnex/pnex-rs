@@ -29,6 +29,25 @@ async function crmOrg(api: Api, prefix: string): Promise<{ crm: Api; orgId: numb
   return { crm, orgId: org.id };
 }
 
+/** A bar chart as code over an aggregate of objects; its bars fill the canvas. */
+function chart(key: string, objects: object, encode: string, extra = ''): string {
+  return [
+    'apiVersion: pnex.io/v1',
+    'kind: Chart',
+    `metadata: { name: ${key} }`,
+    'spec:',
+    `  name: ${key}`,
+    ...(extra ? [`  ${extra}`] : []),
+    `  data: { source: { metric: "", device_id: "", window: 1h, objects: ${JSON.stringify(objects)} } }`,
+    '  echarts:',
+    '    animation: false',
+    '    grid: { left: 0, right: 0, top: 0, bottom: 0 }',
+    '    xAxis: { type: category }',
+    '    yAxis: { type: value }',
+    `    series: [{ type: bar, ${encode} }]`,
+  ].join('\n');
+}
+
 /** Deploys a shipped flow, its cron trigger firing once. */
 async function run(crm: Api, name: string, patch: (node: any) => void = () => {}, extra: object[] = []) {
   const flow = (await crm.list<{ id: number; name: string }>('/flows')).find((f) => f.name === name);
@@ -987,6 +1006,99 @@ test.describe('numbers over objects on screen', { tag: ['@crm', '@dashboards'] }
       await expect(card.getByText('2', { exact: true })).toBeVisible({ timeout: 30_000 });
       await pick(small.title);
       await expect(card.getByText('1', { exact: true })).toBeVisible({ timeout: 30_000 });
+    } finally {
+      await api.forOrg(orgId).delete(`/orgs/${orgId}`).catch(() => {});
+    }
+  });
+
+  test('a chart as code follows the picked object', async ({ app, page, api, prefix, capture }) => {
+    test.setTimeout(240_000);
+    const { crm, orgId } = await crmOrg(api, prefix);
+    try {
+      const big = await object(crm, 'show', 'Big show');
+      const small = await object(crm, 'show', 'Small show');
+      for (const [title, stage, show] of [['A', 'won', big], ['B', 'won', big], ['C', 'lost', small]] as const) {
+        await link(crm, 'met_at', await object(crm, 'opportunity', title, { stage }), show);
+      }
+      await crm.post('/charts', {
+        document: chart('stages', {
+          query: { type_key: 'show', ids: ['$object'], traverse: [{ link_type: 'met_at', direction: 'in' }] },
+          group_by: [{ property: 'stage' }],
+          metrics: [{ key: 'n', op: 'count' }],
+        }, 'encode: { x: stage, y: n }'),
+      });
+      const dash = await crm.post('/dashboards', {
+        name: `${prefix} chart`,
+        layout: {
+          canvas: { width: 800, height: 600 },
+          object_type: 'show',
+          widgets: [{ id: 'w1', type: 'chart', x: 20, y: 20, w: 500, h: 300, options: { chart: 'stages' } }],
+        },
+      });
+      await page.goto('/');
+      await page.evaluate((id) => localStorage.setItem('pnex.org', String(id)), orgId);
+      await app.goto(`/dashboards?id=${dash.id}`);
+      const picker = page.getByTestId('dashboard-object-picker');
+      const drawn = page.getByTestId('chart-widget');
+      const pick = async (title: string) => {
+        await picker.getByRole('button').first().click();
+        await picker.getByTestId('ref-search').fill(title);
+        await picker.getByTestId('ref-option').filter({ hasText: title }).click();
+      };
+      await pick(big.title);
+      await expect(drawn.locator('[aria-label*="won"][aria-label*="2"]')).toBeVisible({ timeout: 30_000 });
+      await capture('dashboard-chart-object', { caption: 'A chart as code on the picked object' });
+      await pick(small.title);
+      await expect(drawn.locator('[aria-label*="lost"]')).toBeVisible({ timeout: 30_000 });
+      await expect(drawn.locator('[aria-label*="won"]')).toHaveCount(0);
+    } finally {
+      await api.forOrg(orgId).delete(`/orgs/${orgId}`).catch(() => {});
+    }
+  });
+
+  test('a click on a chart as code fills a variable of the application', async ({ page, api, prefix, capture }) => {
+    test.setTimeout(240_000);
+    const { crm, orgId } = await crmOrg(api, prefix);
+    try {
+      for (const [title, status] of [['Lead one', 'new'], ['Lead two', 'new'], ['Lead three', 'qualified']]) {
+        await object(crm, 'lead', title, { status });
+      }
+      await crm.post('/charts', {
+        document: chart('leads', {
+          object_set: 'all_leads',
+          group_by: [{ property: 'status' }],
+          metrics: [{ key: 'n', op: 'count' }],
+        }, 'encode: { x: status, y: n }', 'emits: { status_key: lead_status }'),
+      });
+      const sales = (await crm.list<any>('/apps')).find((a) => a.key === 'sales_follow_up');
+      const screen = sales.screens.find((s: any) => s.key === 'prospecting').dashboard_id;
+      const dash = await crm.get<any>(`/dashboards/${screen}`);
+      const bars = dash.layout.widgets.find((w: any) => w.options.app?.variable === 'lead_status');
+      Object.assign(bars, { type: 'chart', source: [], options: { chart: 'leads' } });
+      await crm.patch(`/dashboards/${screen}`, {
+        expected_version_number: dash.current_version_number,
+        layout: dash.layout,
+      });
+      await crm.post(`/apps/${sales.id}/publish`, { expected_version: sales.version });
+
+      await page.goto('/');
+      await page.evaluate((id) => localStorage.setItem('pnex.org', String(id)), orgId);
+      await page.goto('/apps/sales_follow_up/prospecting');
+      const main = page.getByRole('main');
+      const drawn = main.getByTestId('chart-widget');
+      await expect(drawn.locator('[aria-label*="New"][aria-label*="Qualified"]')).toBeVisible({ timeout: 30_000 });
+      await expect(main.getByText('Filter to fill in')).toBeVisible();
+      // Two bars fill the canvas: the first is New.
+      const canvas = drawn.locator('canvas');
+      const box = (await canvas.boundingBox())!;
+      const first = { x: box.width / 4, y: box.height * 0.9 };
+      await canvas.click({ position: first });
+      const listed = main.locator('table').last().locator('tbody tr');
+      await expect(listed).toHaveCount(2, { timeout: 30_000 });
+      await expect(listed.first()).toContainText(/Lead (one|two)/);
+      await capture('crm-chart-click', { caption: 'A click on a chart as code lists the leads of that status' });
+      await canvas.click({ position: first });
+      await expect(main.getByText('Filter to fill in')).toBeVisible();
     } finally {
       await api.forOrg(orgId).delete(`/orgs/${orgId}`).catch(() => {});
     }
