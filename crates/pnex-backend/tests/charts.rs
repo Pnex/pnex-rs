@@ -261,8 +261,29 @@ async fn charts_are_versioned_documents() {
             let (s, d) = api.call("POST", "/dashboards", board(declared)).await;
             assert_eq!(s, 201, "{d}");
             assert_eq!(d["layout"]["filters"][0]["name"], json!("until"), "{d}");
+            // A chart on the object shown needs a type dashboard (D187).
+            let (s, c) = api
+                .save(&manifest(
+                    "shown",
+                    "Shown",
+                    "data: { source: { metric: \"\", device_id: \"\", window: 1h, object_property: temperature } }\n\
+                     echarts: { series: [{ type: line }] }",
+                ))
+                .await;
+            assert_eq!(s, 201, "{c}");
+            let typed = |kind: Value| {
+                let mut b = board(json!([]));
+                b["layout"]["object_type"] = kind;
+                b["layout"]["widgets"][0]["options"]["chart"] = c["key"].clone();
+                b
+            };
+            let (s, e) = api.call("POST", "/dashboards", typed(Value::Null)).await;
+            assert_eq!(s, 400, "{e}");
+            assert!(e.to_string().contains("object_source_without_type"), "{e}");
+            let (s, d) = api.call("POST", "/dashboards", typed(json!("pump"))).await;
+            assert_eq!(s, 201, "{d}");
             let (_, l) = api.call("GET", "/charts", Value::Null).await;
-            assert_eq!(l["count"], json!(3), "{l}");
+            assert_eq!(l["count"], json!(4), "{l}");
             let (_, l) = api.call("GET", "/charts?search=MARKET", Value::Null).await;
             assert_eq!(
                 (&l["count"], &l["results"][0]["pack"]),

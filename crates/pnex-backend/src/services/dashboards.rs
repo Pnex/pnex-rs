@@ -137,6 +137,14 @@ async fn check_chart_filters(
         let Ok(doc) = pnex_core::chart::parse(&chart.document) else {
             continue;
         };
+        let source = doc.spec.data.source.as_ref();
+        if layout.object_type.is_none() && source.is_some_and(|s| s.reads_object()) {
+            v.push(VizViolation::new(
+                Some(&w.id),
+                "object_source_without_type",
+                "the chart reads the object shown: the dashboard needs an object type",
+            ));
+        }
         for name in doc.spec.filters() {
             if !layout.filters.iter().any(|f| f.name == name) {
                 v.push(VizViolation::new(

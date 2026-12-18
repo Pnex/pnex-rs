@@ -675,6 +675,11 @@ fn LiveSubView(
             api::ontology::bindings(&id).await.unwrap_or_default()
         }
     });
+    // A chart reads its own document: it binds its source itself.
+    use_context_provider(|| crate::components::chart_widget::ShownObject {
+        id: object_id,
+        bindings,
+    });
     let batch = use_resource(move || {
         let b = bindings.read().clone().unwrap_or_default();
         let sources: Vec<pnex_core::SourceRef> = detail

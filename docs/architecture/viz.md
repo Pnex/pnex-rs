@@ -605,11 +605,11 @@ echarts:
     - **B** : une option par broche, « À la perte du lien » : « Revenir à l'état sûr » (défaut) ou « Garder l'état ». Le firmware garde le niveau en flash (NVS, LittleFS) et le reprend au reboot. Le serveur n'écrit rien, donc D123 reste intact.
     - **C**, déconseillé : le flow reçoit « device revenu » et réécrit la valeur.
 20. **Graphiques as code (D1179–D1188)** : le lot C1 est livré (document, versions, routes, validation, `charts/` d'un pack). Lots restants :
-    - C2, reste : la réponse de moins de 5 min qui sert encore (D831). La route `query` relit à chaque appel. Le widget, `data.source`, la glue ECharts, le `dataset` et les `rows` (D1185) sont écrits. Le widget ne résout pas encore `object_property` (lot C7). La glue porte tout ECharts, car un document peut citer chaque type (395 Ko compressés).
+    - C2, reste : la réponse de moins de 5 min qui sert encore (D831). La route `query` relit à chaque appel. Le widget, `data.source`, la glue ECharts, le `dataset` et les `rows` (D1185) sont écrits. La glue porte tout ECharts, car un document peut citer chaque type (395 Ko compressés).
     - C3, reste : les filtres n'existent pas sur un écran d'application, qui a ses propres variables. Un graphique à source en direct ne lit aucun filtre.
     - C4 : glue Perspective.
     - C5 : export SVG par le navigateur du serveur (D1187).
     - C6 : outil de l'assistant, fiche de connaissance, écriture par MCP (la lecture est ouverte), IAM, codes d'erreur dans les deux `.ftl`, page du guide utilisateur. L'assistant écrit sur la version lue. La version humaine suivante forme la paire (D1135).
-    - C7 : bascule des widgets `line` et `range_bars` vers le widget `chart`, puis suppression de ces deux types. Shan veut retirer les anciens graphiques (2026-12-18). Le périmètre reste à confirmer. Le lot vient après C2 et C3. Deux manques sont à couvrir avant la suppression : l'objet affiché (`$object`) dans un tableau de bord de type, et l'agrégat de télémétrie par tranche de temps (D182).
+    - C7 : bascule des widgets `line` et `range_bars` vers le widget `chart`, puis suppression de ces deux types. Shan veut retirer les anciens graphiques (2026-12-18). Le lot vient après C2 et C3. Trois manques sont à couvrir avant la suppression : les ensembles et les variables d'une application (D726), les montants en plusieurs devises, et l'agrégat de télémétrie par tranche de temps (D182). Les lectures des annotations (`READING_DISPLAYS`) gardent leur mini-courbe.
 21. Bloc vivant de page qui affiche un graphique (D831).
 22. Tableau de bord en YAML (D1188) : après les lots C1 à C6. Les filtres de D1186 vivent d'abord dans le document JSON.

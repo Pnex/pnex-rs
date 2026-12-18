@@ -777,23 +777,32 @@ pub fn bind_object(layout: &DashboardLayout, bindings: &[SeriesBinding]) -> Dash
     let mut out = layout.clone();
     for w in &mut out.widgets {
         for s in &mut w.source {
-            let Some(p) = &s.object_property else {
-                continue;
-            };
-            match bindings.iter().find(|b| &b.property == p) {
-                Some(b) => {
-                    s.device_id = b.device_id.clone();
-                    s.metric = b.metric.clone();
-                }
-                None => {
-                    s.device_id.clear();
-                    s.metric.clear();
-                }
-            }
-            s.object_property = None;
+            s.bind_series(bindings);
         }
     }
     out
+}
+
+impl SourceRef {
+    /// Whether the source waits for the object a type dashboard shows (D187).
+    pub fn reads_object(&self) -> bool {
+        self.object_property.is_some()
+            || self
+                .objects
+                .as_ref()
+                .and_then(|o| o.query.as_ref())
+                .is_some_and(crate::ontology::aggregate::reads_object)
+    }
+
+    /// An `object_property` becomes the series of its sensor.
+    pub fn bind_series(&mut self, bindings: &[SeriesBinding]) {
+        let Some(p) = self.object_property.take() else {
+            return;
+        };
+        let bound = bindings.iter().find(|b| b.property == p);
+        self.device_id = bound.map(|b| b.device_id.clone()).unwrap_or_default();
+        self.metric = bound.map(|b| b.metric.clone()).unwrap_or_default();
+    }
 }
 
 /// The layout with `$object` of its aggregates set to the shown object
@@ -897,13 +906,8 @@ fn validate_thermo(
 pub fn validate_layout(l: &DashboardLayout) -> Vec<VizViolation> {
     let mut v = Vec::new();
     // Type dashboard (D187): object sources need the type they read from.
-    let reads_object = l.widgets.iter().flat_map(|w| &w.source).any(|s| {
-        s.object_property.is_some()
-            || s.objects
-                .as_ref()
-                .and_then(|o| o.query.as_ref())
-                .is_some_and(crate::ontology::aggregate::reads_object)
-    });
+    let mut sources = l.widgets.iter().flat_map(|w| &w.source);
+    let reads_object = sources.any(SourceRef::reads_object);
     match &l.object_type {
         Some(t) if !crate::ontology::schema::valid_key(t) => {
             v.push(VizViolation::new(

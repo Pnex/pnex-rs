@@ -7,9 +7,9 @@ use std::time::Duration;
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::chart::{parse, ChartRead};
-use pnex_core::ontology::aggregate::{AggregateGroup, AggregateResult, ObjectsSource};
+use pnex_core::ontology::aggregate::{bind_object, AggregateGroup, AggregateResult, ObjectsSource};
 use pnex_core::ontology::api::ObjectTypeView;
-use pnex_core::{SourceRef, TelemetryPoint, Widget};
+use pnex_core::{SeriesBinding, SourceRef, TelemetryPoint, Widget};
 use serde_json::{json, Map, Value};
 
 use crate::api;
@@ -25,6 +25,13 @@ const REFRESH: u32 = 300;
 /// A series or a memory value: the default timer of a dashboard (D31).
 const LIVE_REFRESH: u32 = 15;
 
+/// The object a type dashboard shows (D187), and the sensor of each of its series.
+#[derive(Clone, Copy)]
+pub struct ShownObject {
+    pub id: Signal<String>,
+    pub bindings: Resource<Vec<SeriesBinding>>,
+}
+
 #[derive(Clone, PartialEq)]
 struct Drawn {
     option: Value,
@@ -38,7 +45,7 @@ struct Drawn {
 #[derive(Clone, PartialEq)]
 enum Shown {
     Drawn(Drawn),
-    /// Another renderer, or a property of the object a type dashboard shows.
+    /// Another renderer.
     Unsupported,
     /// The reason, and the delay before the next read.
     Failed(String, u32),
@@ -50,6 +57,7 @@ async fn read(
     key: String,
     mut filters: Map<String, Value>,
     missing: impl Fn(&str) -> bool,
+    (object, bindings): (String, Vec<SeriesBinding>),
 ) -> Shown {
     let chart = match api::charts::get(&key).await {
         Ok(c) => c,
@@ -62,7 +70,12 @@ async fn read(
         return Shown::Unsupported;
     };
     let emits = doc.spec.emits;
-    if let Some(source) = doc.spec.data.source {
+    if let Some(mut source) = doc.spec.data.source {
+        source.bind_series(&bindings);
+        let query = source.objects.as_mut().and_then(|o| o.query.as_mut());
+        if let (Some(q), false) = (query, object.is_empty()) {
+            bind_object(q, &object);
+        }
         return read_source(option, source, emits).await;
     }
     if let Some(name) = doc.spec.data.filters().find(|n| missing(n)) {
@@ -95,8 +108,14 @@ async fn read_source(option: Value, source: SourceRef, emits: BTreeMap<String, S
             Err(e) => Shown::Failed(localize(&e), wait),
         };
     }
-    if source.object_property.is_some() {
-        return Shown::Unsupported;
+    // No object picked yet, or a property of it without a sensor.
+    if source.metric.is_empty() && source.memory.is_none() {
+        return Shown::Drawn(Drawn {
+            option,
+            rows: Vec::new(),
+            wait: LIVE_REFRESH,
+            emits,
+        });
     }
     let key = source.series_key();
     match fetch_live_values(vec![source]).await.remove(&key).flatten() {
@@ -163,11 +182,15 @@ pub fn ChartBody(widget: Widget) -> Element {
         key.set(named);
     }
     let filters = try_use_context::<DashFilters>();
+    let object = try_use_context::<ShownObject>();
     let mut tick = use_signal(|| 0u32);
     let shown = use_resource(move || {
         let key = key();
         let _ = tick();
         let values = filters.map(|f| f.values()).unwrap_or_default();
+        let object = object
+            .map(|o| (o.id.cloned(), o.bindings.cloned().unwrap_or_default()))
+            .unwrap_or_default();
         async move {
             if key.is_empty() {
                 return None;
@@ -177,7 +200,7 @@ pub fn ChartBody(widget: Widget) -> Element {
                 sleep(Duration::from_millis(300)).await;
             }
             let missing = |name: &str| !filters.is_some_and(|f| f.has(name));
-            Some(read(key, values, missing).await)
+            Some(read(key, values, missing, object).await)
         }
     });
     // The next read is armed by the end of the one before.
