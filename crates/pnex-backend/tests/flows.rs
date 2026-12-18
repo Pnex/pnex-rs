@@ -1032,3 +1032,71 @@ async fn run_now_needs_a_deployed_inject() {
     })
     .await;
 }
+
+// ─────────────────── Stop of a flow the runtime never had ───────────────────
+
+/// A deployed flow whose stored graph no longer reads (a node kind retired by an
+/// upgrade) is left out of the artifact: a live runtime never announces its end, so
+/// stopping or deleting it must not wait for that (the stop used to answer 503 and
+/// leave the flow deployed).
+#[tokio::test]
+#[serial]
+async fn unreadable_flow_stops_and_deletes_without_runtime_ack() {
+    with_app_flow_engine(true, |server, env, ctx| async move {
+        use sea_orm::ConnectionTrait;
+        let org = personal_org(&server, &env.alice).await;
+        // Keeps the runtime alive.
+        let healthy = create_flow(&server, &env.alice, org, "healthy", 1.0).await;
+        let healthy = healthy["id"].as_i64().unwrap();
+        let deployed = server
+            .post(&format!("/api/v1/flows/{healthy}/deploy"))
+            .add_header("Authorization", bearer(&env.alice))
+            .add_header("X-Org-Id", org.to_string())
+            .add_header("Content-Type", "application/json")
+            .json(&serde_json::json!({ "version_number": 1 }))
+            .await;
+        assert_eq!(deployed.status_code(), 200, "{}", deployed.text());
+
+        for gesture in ["stop", "delete"] {
+            let flow = create_flow(&server, &env.alice, org, gesture, 1.0).await;
+            let id = flow["id"].as_i64().unwrap();
+            ctx.db
+                .execute_unprepared(&format!(
+                    r#"UPDATE flow_versions SET graph = '{{"nodes":[{{"id":"n1","kind":"http_fetch","config":{{}}}}]}}' WHERE flow_id = {id};
+                       UPDATE flows SET status = 'deployed', deployed_version_id =
+                         (SELECT id FROM flow_versions WHERE flow_id = {id}) WHERE id = {id}"#
+                ))
+                .await
+                .unwrap();
+            let started = std::time::Instant::now();
+            let res = if gesture == "stop" {
+                server.post(&format!("/api/v1/flows/{id}/stop"))
+            } else {
+                server.delete(&format!("/api/v1/flows/{id}"))
+            }
+            .add_header("Authorization", bearer(&env.alice))
+            .add_header("X-Org-Id", org.to_string())
+            .await;
+            assert!(res.status_code().is_success(), "{gesture}: {}", res.text());
+            assert!(
+                started.elapsed() < std::time::Duration::from_secs(3),
+                "{gesture} took {:?}",
+                started.elapsed()
+            );
+        }
+
+        // The flow beside them still runs, and its own stop is still confirmed.
+        let artifact = read_state_flows_json().await;
+        assert!(
+            artifact.to_string().contains(&format!("pnexflow{healthy}")),
+            "{artifact}"
+        );
+        let stop = server
+            .post(&format!("/api/v1/flows/{healthy}/stop"))
+            .add_header("Authorization", bearer(&env.alice))
+            .add_header("X-Org-Id", org.to_string())
+            .await;
+        assert_eq!(stop.status_code(), 200, "{}", stop.text());
+    })
+    .await;
+}

@@ -349,6 +349,19 @@ fn artifact_flow_ids(artifact: &Value) -> std::collections::HashSet<i64> {
         .collect()
 }
 
+/// Does the live runtime hold this flow? The artifact it was last given says so;
+/// its own last word counts too, when a removal was written but never confirmed.
+fn runs_flow(flows_path: &std::path::Path, flow_id: i64) -> bool {
+    let held = std::fs::read(flows_path)
+        .ok()
+        .and_then(|raw| serde_json::from_slice::<Value>(&raw).ok())
+        .is_some_and(|a| artifact_flow_ids(&a).contains(&flow_id));
+    held || matches!(
+        flow_engine_health(flow_id),
+        Some((FlowEngineHealth::Running, _))
+    )
+}
+
 fn artifact_is_empty(artifact: &Value) -> bool {
     artifact.as_array().is_none_or(|a| a.is_empty())
 }
@@ -526,7 +539,12 @@ async fn handle_deploy(
     let empty = artifact_is_empty(&artifact);
     // An acked flow absent from the artifact cannot run on a runtime that
     // is down or about to boot on it: the removal is applied already.
-    let ack = ack.filter(|m| alive || artifact_flow_ids(&artifact).contains(&m.flow_id));
+    // Nor does a live runtime announce the end of a flow it never had (a
+    // stored graph that no longer reads is left out of every artifact).
+    let ack = ack.filter(|m| {
+        artifact_flow_ids(&artifact).contains(&m.flow_id)
+            || alive && runs_flow(flows_path, m.flow_id)
+    });
 
     // 2) Acknowledgement registered **before** anything that can produce
     //    events (signal/ack race).
