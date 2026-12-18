@@ -7249,6 +7249,10 @@
           "name": {
             "type": "string"
           },
+          "password": {
+            "$ref": "#/components/schemas/SecretFieldView",
+            "description": "Vault reference of the password, never its value."
+          },
           "port": {
             "format": "int32",
             "type": "integer"
@@ -7970,6 +7974,13 @@
               "null"
             ]
           },
+          "key": {
+            "description": "Unique in the org, never changes; absent = made from the name (D1350).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "layout": {
             "$ref": "#/components/schemas/DashboardLayout"
           },
@@ -8102,6 +8113,13 @@
               "null"
             ]
           },
+          "key": {
+            "description": "Unique in the org, never changes; absent = made from the name (D1350).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "lib_deps": {
             "items": {
               "type": "string"
@@ -8137,6 +8155,13 @@
           "graph": {
             "$ref": "#/components/schemas/FlowGraph"
           },
+          "key": {
+            "description": "Unique in the org, never changes; absent = made from the name (D1350).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "name": {
             "type": "string"
           },
@@ -8171,6 +8196,13 @@
               "$ref": "#/components/schemas/FunctionInput"
             },
             "type": "array"
+          },
+          "key": {
+            "description": "Unique in the org, never changes; absent = made from the name (D1350).",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "language": {
             "$ref": "#/components/schemas/FunctionLanguage"
@@ -8327,6 +8359,13 @@
         "description": "`POST /api/v1/tours`.",
         "properties": {
           "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "description": "Unique in the org, never changes; absent = made from the name (D1350).",
             "type": [
               "string",
               "null"
@@ -11514,6 +11553,10 @@
             "format": "int64",
             "type": "integer"
           },
+          "key": {
+            "description": "Stable name, unique in the org: what a manifest calls it (D1350).",
+            "type": "string"
+          },
           "lib_deps": {
             "description": "Catalog ids.",
             "items": {
@@ -11535,6 +11578,7 @@
         "required": [
           "id",
           "name",
+          "key",
           "chip_family",
           "current_revision_number",
           "main_cpp",
@@ -11573,6 +11617,10 @@
             "format": "int64",
             "type": "integer"
           },
+          "key": {
+            "description": "Stable name, unique in the org: what a manifest calls it (D1350).",
+            "type": "string"
+          },
           "name": {
             "type": "string"
           },
@@ -11584,6 +11632,7 @@
         "required": [
           "id",
           "name",
+          "key",
           "chip_family",
           "current_revision_number",
           "created_at",
@@ -11693,6 +11742,10 @@
             "format": "int64",
             "type": "integer"
           },
+          "key": {
+            "description": "Stable name, unique in the org: what a manifest calls it (D1350).",
+            "type": "string"
+          },
           "latest_version_number": {
             "format": "int64",
             "type": "integer"
@@ -11723,6 +11776,7 @@
           "id",
           "org_id",
           "name",
+          "key",
           "status",
           "latest_version_number",
           "graph",
@@ -12022,6 +12076,10 @@
             "format": "int64",
             "type": "integer"
           },
+          "key": {
+            "description": "Stable name, unique in the org: what a manifest calls it (D1350).",
+            "type": "string"
+          },
           "latest_version_number": {
             "format": "int64",
             "type": "integer"
@@ -12049,6 +12107,7 @@
           "id",
           "org_id",
           "name",
+          "key",
           "status",
           "latest_version_number",
           "created_at",
@@ -12354,6 +12413,13 @@
               "null"
             ]
           },
+          "key": {
+            "description": "Unique in the org, never changes; absent = made from the name (D1350).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "name": {
             "type": "string"
           }
@@ -12379,6 +12445,10 @@
             "format": "int64",
             "type": "integer"
           },
+          "key": {
+            "description": "Stable name, unique in the org: what a manifest calls it (D1350).",
+            "type": "string"
+          },
           "name": {
             "type": "string"
           },
@@ -12389,6 +12459,7 @@
         },
         "required": [
           "id",
+          "key",
           "name",
           "created_at",
           "updated_at"
@@ -12676,6 +12747,10 @@
             },
             "type": "array"
           },
+          "key": {
+            "description": "Stable name, unique in the org: what a manifest calls it (D1350).",
+            "type": "string"
+          },
           "language": {
             "$ref": "#/components/schemas/FunctionLanguage"
           },
@@ -12701,6 +12776,7 @@
           "id",
           "org_id",
           "name",
+          "key",
           "language",
           "current_version_number",
           "code",
@@ -12813,6 +12889,10 @@
             "format": "int64",
             "type": "integer"
           },
+          "key": {
+            "description": "Stable name, unique in the org: what a manifest calls it (D1350).",
+            "type": "string"
+          },
           "language": {
             "$ref": "#/components/schemas/FunctionLanguage"
           },
@@ -12832,6 +12912,7 @@
           "id",
           "org_id",
           "name",
+          "key",
           "language",
           "current_version_number",
           "created_at",
@@ -14097,6 +14178,10 @@
           "name": {
             "type": "string"
           },
+          "read_secret": {
+            "$ref": "#/components/schemas/SecretFieldView",
+            "description": "Vault reference of the read secret, never its value."
+          },
           "read_username": {
             "type": [
               "string",
@@ -14117,6 +14202,10 @@
           "version": {
             "format": "int32",
             "type": "integer"
+          },
+          "write_secret": {
+            "$ref": "#/components/schemas/SecretFieldView",
+            "description": "Vault reference of the write secret, never its value."
           },
           "write_username": {
             "type": [
@@ -14581,6 +14670,34 @@
           "body"
         ],
         "type": "object"
+      },
+      "InstructionDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Instruction"
+          },
+          {
+            "properties": {
+              "body": {
+                "description": "Text number `latest_number`.",
+                "type": "string"
+              },
+              "params": {
+                "description": "Its parameters (D1172); always empty for a skill.",
+                "items": {
+                  "$ref": "#/components/schemas/NamedParam"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "body",
+              "params"
+            ],
+            "type": "object"
+          }
+        ],
+        "description": "An instruction with its newest text, as an update takes it."
       },
       "InstructionFlowUse": {
         "properties": {
@@ -15296,6 +15413,10 @@
             "minimum": 0,
             "type": "integer"
           },
+          "key": {
+            "description": "Stable name, unique in the org: what a manifest calls it (D1350).",
+            "type": "string"
+          },
           "name": {
             "type": "string"
           },
@@ -15312,6 +15433,7 @@
         "required": [
           "id",
           "name",
+          "key",
           "classes",
           "created_at",
           "updated_at"
@@ -15329,6 +15451,13 @@
           },
           "description": {
             "type": "string"
+          },
+          "key": {
+            "description": "Unique in the org, never changes; absent = made from the name (D1350).",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "name": {
             "type": "string"
@@ -17312,6 +17441,22 @@
           "owner": {
             "$ref": "#/components/schemas/MailboxOwner"
           },
+          "owner_user_id": {
+            "description": "The owner, as the creation takes it.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "password": {
+            "$ref": "#/components/schemas/SecretFieldView",
+            "description": "Vault reference of the password, never its value."
+          },
+          "paused": {
+            "description": "Stopped by a person: not polled.",
+            "type": "boolean"
+          },
           "readable": {
             "description": "The caller reads its messages (D454).",
             "type": "boolean"
@@ -17322,6 +17467,10 @@
           },
           "send_mode": {
             "$ref": "#/components/schemas/SendMode"
+          },
+          "shared": {
+            "description": "No owner: read by `teams`.",
+            "type": "boolean"
           },
           "smtp_host": {
             "description": "SMTP server (same user and password as IMAP); empty = does not send (D518).",
@@ -18359,6 +18508,13 @@
               "null"
             ]
           },
+          "slug": {
+            "description": "At creation only: its stable name (D1350); absent = made from the name.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "tdm_checked": {
             "description": "`true` stamps the TDM check now, `false` clears it.",
             "type": [
@@ -18876,6 +19032,10 @@
             "format": "int32",
             "type": "integer"
           },
+          "key": {
+            "description": "Stable name, unique in the org: what a manifest calls it (D1350).",
+            "type": "string"
+          },
           "name": {
             "type": "string"
           },
@@ -18907,6 +19067,7 @@
         "required": [
           "id",
           "name",
+          "key",
           "spec",
           "target",
           "interval_secs",
@@ -18934,6 +19095,13 @@
           "interval_secs": {
             "format": "int32",
             "type": "integer"
+          },
+          "key": {
+            "description": "Unique in the org, never changes; absent = made from the name (D1350).",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "name": {
             "type": "string"
@@ -31093,6 +31261,10 @@
             "format": "uuid",
             "type": "string"
           },
+          "key": {
+            "description": "Stable name, unique in the org: what a manifest calls it (D1350).",
+            "type": "string"
+          },
           "label": {
             "type": "string"
           },
@@ -31144,6 +31316,7 @@
         },
         "required": [
           "id",
+          "key",
           "mode",
           "devices",
           "label",
@@ -31221,6 +31394,13 @@
       "PoiPayload": {
         "properties": {
           "emoji": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "description": "Unique in the org, never changes; absent = made from the label (D1350).",
             "type": [
               "string",
               "null"
@@ -39166,6 +39346,10 @@
             "format": "uuid",
             "type": "string"
           },
+          "key": {
+            "description": "Stable name, unique in the org: what a manifest calls it (D1350).",
+            "type": "string"
+          },
           "latest_version_number": {
             "format": "int64",
             "type": "integer"
@@ -39205,6 +39389,7 @@
           "id",
           "org_id",
           "name",
+          "key",
           "mode",
           "doc",
           "doc_version_number",
@@ -39412,6 +39597,10 @@
             "format": "uuid",
             "type": "string"
           },
+          "key": {
+            "description": "Stable name, unique in the org: what a manifest calls it (D1350).",
+            "type": "string"
+          },
           "latest_version_number": {
             "format": "int64",
             "type": "integer"
@@ -39453,6 +39642,7 @@
           "id",
           "org_id",
           "name",
+          "key",
           "mode",
           "latest_version_number",
           "share_enabled",
@@ -40494,6 +40684,10 @@
             "format": "uuid",
             "type": "string"
           },
+          "key": {
+            "description": "Stable name, unique in the org: what a manifest calls it (D1350).",
+            "type": "string"
+          },
           "layout": {
             "$ref": "#/components/schemas/DashboardLayout"
           },
@@ -40513,6 +40707,7 @@
           "id",
           "org_id",
           "name",
+          "key",
           "current_version_number",
           "layout",
           "created_at",
@@ -40546,6 +40741,10 @@
             "format": "uuid",
             "type": "string"
           },
+          "key": {
+            "description": "Stable name, unique in the org: what a manifest calls it (D1350).",
+            "type": "string"
+          },
           "name": {
             "type": "string"
           },
@@ -40562,6 +40761,7 @@
           "id",
           "org_id",
           "name",
+          "key",
           "current_version_number",
           "created_at",
           "updated_at"
@@ -78752,7 +78952,7 @@
         ]
       },
       "get": {
-        "description": "Requires `instructions:read`.",
+        "description": "With its newest text and parameters. Requires `instructions:read`.",
         "operationId": "instructions_get",
         "parameters": [
           {
@@ -78781,7 +78981,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Instruction"
+                  "$ref": "#/components/schemas/InstructionDetail"
                 }
               }
             },

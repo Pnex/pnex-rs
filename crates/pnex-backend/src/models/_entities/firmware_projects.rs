@@ -12,6 +12,7 @@ pub struct Model {
     pub id: i64,
     pub org_id: i64,
     pub name: String,
+    pub key: String,
     #[sea_orm(column_type = "Text", nullable)]
     pub description: Option<String>,
     /// `pnex_core::firmware::ChipFamily` wire id (application-level VARCHAR).

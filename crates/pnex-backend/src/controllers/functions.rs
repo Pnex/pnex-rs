@@ -79,6 +79,7 @@ fn detail_dto(f: &functions::Model, version: &function_versions::Model) -> Funct
         id: f.id,
         org_id: f.org_id,
         name: f.name.clone(),
+        key: f.key.clone(),
         language: crate::services::functions::parse_language(&f.language).unwrap_or_default(),
         description: f.description.clone(),
         current_version_number: version.version_number,
@@ -96,6 +97,7 @@ fn summary_dto(f: &functions::Model, current: i64) -> FunctionSummary {
         id: f.id,
         org_id: f.org_id,
         name: f.name.clone(),
+        key: f.key.clone(),
         language: crate::services::functions::parse_language(&f.language).unwrap_or_default(),
         description: f.description.clone(),
         current_version_number: current,
@@ -228,6 +230,12 @@ async fn create(
     org: OrgContext,
     Json(input): Json<CreateFunction>,
 ) -> Result<Response> {
+    if let Some(refused) =
+        crate::controllers::key_refused(&ctx.db, "functions", org.org.id, input.key.as_deref())
+            .await?
+    {
+        return Ok(refused);
+    }
     let (f, version) = match create_function(
         &ctx.db,
         org.org.id,

@@ -344,6 +344,7 @@ fn ports_arg<T: serde::de::DeserializeOwned>(
 
 pub async fn create_function(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOutcome, ToolError> {
     let input = pnex_core::CreateFunction {
+        key: None,
         name: str_arg(args, "name")?,
         language: language_arg(args)?,
         description: args

@@ -99,6 +99,7 @@ pub mod notify;
 pub mod notify_journal;
 pub mod notify_recipients;
 pub mod notify_templates;
+pub mod object_keys;
 /// Office documents read and written by flows (partners.md D416, D420).
 pub mod office;
 pub mod ontology;

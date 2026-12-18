@@ -22,6 +22,7 @@ pub(super) fn CreateFunctionModal(on_close: Callback<()>, on_created: Callback<i
         creating.set(true);
         let lang = language();
         let params = CreateFunction {
+            key: None,
             name: trimmed,
             language: lang,
             description: {

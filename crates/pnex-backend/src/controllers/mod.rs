@@ -176,6 +176,27 @@ pub(crate) fn field_error(field: &str, token: &str) -> axum::response::Response 
     fields_error(axum::http::StatusCode::BAD_REQUEST, fields)
 }
 
+/// The answer to a creation whose `key` cannot be given (D1350).
+pub(crate) async fn key_refused(
+    db: &sea_orm::DatabaseConnection,
+    table: &'static str,
+    org_id: i64,
+    key: Option<&str>,
+) -> loco_rs::Result<Option<axum::response::Response>> {
+    use crate::services::object_keys::{refusal, KeyRefusal};
+    use pnex_core::err_codes;
+    match refusal(db, table, org_id, key).await? {
+        None => Ok(None),
+        Some(KeyRefusal::Invalid) => Ok(Some(field_error("key", err_codes::FIELD_INVALID))),
+        Some(KeyRefusal::Taken) => Err(coded_error(
+            axum::http::StatusCode::CONFLICT,
+            err_codes::OBJECT_KEY_TAKEN,
+            "another object of this kind in the organisation already has this key",
+            None,
+        )),
+    }
+}
+
 /// Document violations 400 (D239): `code` names the document kind
 /// (`flow-invalid`, `dashboard-invalid`…), `errors.violations` the list.
 pub(crate) fn violations_error(

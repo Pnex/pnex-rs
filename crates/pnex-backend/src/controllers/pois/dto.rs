@@ -106,6 +106,8 @@ pub(super) enum PositionSource {
 pub(super) struct PoiDto {
     #[schema(value_type = String, format = "uuid")]
     id: Uuid,
+    /// Stable name, unique in the org: what a manifest calls it (D1350).
+    key: String,
     mode: PoiMode,
     latitude: Option<f64>,
     longitude: Option<f64>,
@@ -135,6 +137,7 @@ pub(super) fn poi_dto(
 ) -> PoiDto {
     PoiDto {
         id: p.id,
+        key: p.key.clone(),
         // `map_pins.mode` only ever holds `geo` (V1).
         mode: PoiMode::Geo,
         latitude: d2f(p.latitude),

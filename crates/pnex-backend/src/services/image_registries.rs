@@ -67,8 +67,12 @@ fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
 }
 
 const SELECT: &str = "SELECT id, name, host, repository, tls, read_username, \
-    read_secret_id IS NOT NULL AS has_read_secret, write_username, \
-    write_secret_id IS NOT NULL AS has_write_secret, version, \
+    read_secret_id IS NOT NULL AS has_read_secret, read_secret_id, \
+    (SELECT s.name FROM org_secrets s WHERE s.id = image_registries.read_secret_id) AS read_secret_id_name, \
+    write_username, \
+    write_secret_id IS NOT NULL AS has_write_secret, write_secret_id, \
+    (SELECT s.name FROM org_secrets s WHERE s.id = image_registries.write_secret_id) AS write_secret_id_name, \
+    version, \
     to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS created_at, \
     to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS updated_at \
     FROM image_registries";
@@ -82,8 +86,10 @@ fn view(r: &QueryResult) -> Result<ImageRegistry, DbErr> {
         tls: r.try_get("", "tls")?,
         read_username: r.try_get("", "read_username")?,
         has_read_secret: r.try_get("", "has_read_secret")?,
+        read_secret: crate::services::secrets::store::view_of(r, "read_secret_id")?,
         write_username: r.try_get("", "write_username")?,
         has_write_secret: r.try_get("", "has_write_secret")?,
+        write_secret: crate::services::secrets::store::view_of(r, "write_secret_id")?,
         version: r.try_get("", "version")?,
         created_at: r.try_get("", "created_at")?,
         updated_at: r.try_get("", "updated_at")?,
@@ -296,6 +302,19 @@ pub async fn update(
     }
     if moved && held_write.is_some() && input.write_secret.is_none() {
         return Err(invalid("write_secret", "required"));
+    }
+    // Naming the secret in place again is wiring it to the new host (R9).
+    for (field, held, given) in [
+        (vault::READ, held_read, &input.read_secret),
+        (vault::WRITE, held_write, &input.write_secret),
+    ] {
+        let picked = matches!(given, Some(pnex_core::SecretFieldInput::Pick { .. }));
+        if moved && held.is_some() && picked && !by.can_write_secrets {
+            return Err(StoreError::DestinationLocked {
+                field: field.to_string(),
+            }
+            .into());
+        }
     }
     let w = writer(org_id, by);
     let read = vault::resolve(

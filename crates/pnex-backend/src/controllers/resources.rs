@@ -898,6 +898,8 @@ async fn delete_edge(
 #[derive(Serialize, utoipa::ToSchema)]
 struct FolderDto {
     id: i64,
+    /// Stable name, unique in the org: what a manifest calls it (D1350).
+    key: String,
     name: String,
     emoji: Option<String>,
     #[schema(format = DateTime)]
@@ -909,6 +911,7 @@ struct FolderDto {
 fn folder_dto(f: &crate::models::_entities::resource_folders::Model) -> FolderDto {
     FolderDto {
         id: f.id,
+        key: f.key.clone(),
         name: f.name.clone(),
         emoji: f.emoji.clone(),
         created_at: f.created_at.to_rfc3339(),
@@ -919,6 +922,8 @@ fn folder_dto(f: &crate::models::_entities::resource_folders::Model) -> FolderDt
 #[derive(Deserialize, utoipa::ToSchema)]
 struct FolderCreate {
     name: String,
+    /// Unique in the org, never changes; absent = made from the name (D1350).
+    key: Option<String>,
     emoji: Option<String>,
 }
 
@@ -942,9 +947,16 @@ async fn create_folder(
     org: OrgContext,
     Json(p): Json<FolderCreate>,
 ) -> Result<Response> {
+    if let Some(refused) =
+        crate::controllers::key_refused(&ctx.db, "resource_folders", org.org.id, p.key.as_deref())
+            .await?
+    {
+        return Ok(refused);
+    }
     match svc::folders::create_folder(
         &ctx.db,
         org.org.id,
+        p.key.as_deref(),
         &p.name,
         p.emoji.as_deref(),
         Some(org.auth.user.id),

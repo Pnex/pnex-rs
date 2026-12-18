@@ -70,6 +70,18 @@ pub struct Instruction {
     pub updated_at: String,
 }
 
+/// An instruction with its newest text, as an update takes it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct InstructionDetail {
+    #[serde(flatten)]
+    pub instruction: Instruction,
+    /// Text number `latest_number`.
+    pub body: String,
+    /// Its parameters (D1172); always empty for a skill.
+    pub params: Vec<NamedParam>,
+}
+
 /// One text of an instruction. A draft until a person activates it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]

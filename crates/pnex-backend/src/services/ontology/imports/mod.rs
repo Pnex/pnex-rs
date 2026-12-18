@@ -597,6 +597,7 @@ async fn create_pin<C: ConnectionTrait>(
         db,
         org_id,
         NewPin {
+            key: None,
             label: &c.title,
             emoji: None,
             location_detail: None,

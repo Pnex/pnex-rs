@@ -323,6 +323,7 @@ flowchart LR
 | Transition déclarée dans un pack (D1062) | Oui | Oui | Oui | Non | Non |
 | Lecture d'outpost (`it-operations.md` D1345) | Oui | Oui | Oui | Oui, en première étape | Oui : le demandeur déclare le doute |
 | Règle d'org, import, cible de pipeline | Oui | Oui | Non : aucun routage | Non | Non |
+| Manifeste appliqué par une machine (`api.md` D1355, défaut : une personne) | Oui, sans réglage : écart à lever | Non codé | Non codé | Non codé | Non codé |
 | Écriture vers une source externe (`it-operations.md` D1327) | Non codé | Non codé | Non codé | Non codé | Non codé |
 
 **Pas de second système** : la proposition (D367) a le kind `operation`. Ce kind porte un

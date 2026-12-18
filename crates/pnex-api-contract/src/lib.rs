@@ -17,6 +17,9 @@ pub mod exposure;
 /// Who may call each operation and assistant tool (iam.md D289).
 pub mod iam;
 
+/// The `kind` of every configuration object, for the YAML manifests.
+pub mod kinds;
+
 /// Temporal semantics of each read operation (markets-research.md D899).
 pub mod as_of;
 

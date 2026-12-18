@@ -4,6 +4,7 @@
 //! deploy/stop): those refuse to run without `--yes` (D253). Rights are
 //! the caller's own, checked by the server like for the UI.
 
+mod manifests;
 mod session;
 
 use std::io::{Read, Write};
@@ -197,6 +198,7 @@ fn cli(ops: &[Op]) -> Command {
                         .arg(yes_arg()),
                 ),
         );
+    root = root.subcommands(manifests::commands());
     let mut tags: Vec<&str> = ops.iter().map(|o| o.tag.as_str()).collect();
     tags.dedup();
     tags.sort_unstable();
@@ -585,6 +587,40 @@ fn post_json(
     Ok((status, serde_json::from_slice(&res.bytes()?)?))
 }
 
+/// Any JSON call; a deletion may answer nothing.
+fn request_json(
+    http: &Client,
+    session: &mut Session,
+    org: Option<i64>,
+    method: Method,
+    path: &str,
+    body: Option<&Value>,
+) -> Result<Value> {
+    let token = session.token(http)?.to_string();
+    let mut req = http
+        .request(method.clone(), format!("{}{path}", session.url))
+        .bearer_auth(token);
+    if let Some(org) = org {
+        req = req.header(ORG_HEADER, org.to_string());
+    }
+    if let Some(body) = body {
+        req = req.json(body);
+    }
+    let res = req.send()?;
+    let status = res.status();
+    let bytes = res.bytes()?;
+    if !status.is_success() {
+        bail!(
+            "HTTP {status} on {method} {path}: {}",
+            String::from_utf8_lossy(&bytes)
+        );
+    }
+    if bytes.is_empty() {
+        return Ok(Value::Null);
+    }
+    Ok(serde_json::from_slice(&bytes)?)
+}
+
 fn run() -> Result<()> {
     let ops = ops();
     let matches = cli(&ops).get_matches();
@@ -682,6 +718,16 @@ fn run() -> Result<()> {
                 150,
             )
             .map(drop)
+        }
+        (verb, m) if manifests::VERBS.contains(&verb) => {
+            let mut session = Session::load()?;
+            let org = org.or(session.org);
+            if org.is_none() {
+                bail!("no organisation: pick one with `pnex org <id>` or pass --org");
+            }
+            manifests::run(verb, m, &mut |method, path, body| {
+                request_json(&http, &mut session, org, method, path, body)
+            })
         }
         (tag, m) => {
             let (action, m) = m.subcommand().expect("subcommand required");

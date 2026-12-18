@@ -129,6 +129,7 @@ pub async fn create_function(
     let created = functions::ActiveModel {
         org_id: Set(org_id),
         name: Set(name),
+        key: super::object_keys::value(input.key.as_deref()),
         language: Set(input.language.to_string()),
         description: Set(description),
         ..Default::default()

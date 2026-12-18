@@ -263,6 +263,11 @@ pub async fn views<C: ConnectionTrait>(
             }
         }
     }
+    let ids: Vec<Uuid> = rows.iter().filter_map(|r| r.secret_id).collect();
+    let org_id = rows.first().map(|r| r.org_id);
+    let secrets = crate::services::secrets::store::names_of(db, org_id, &ids)
+        .await
+        .map_err(|e| DbErr::Custom(e.to_string()))?;
     Ok(rows
         .iter()
         .map(|r| Mailbox {
@@ -277,6 +282,8 @@ pub async fn views<C: ConnectionTrait>(
                     service,
                 }
             }),
+            owner_user_id: r.owner_user_id,
+            shared: r.owner_user_id.is_none(),
             teams: r.teams.iter().map(Uuid::to_string).collect(),
             imap_host: r.imap_host.clone(),
             imap_port: r.imap_port as u16,
@@ -285,8 +292,13 @@ pub async fn views<C: ConnectionTrait>(
             smtp_port: r.smtp_port as u16,
             send_mode: r.send_mode(),
             has_password: r.secret_id.is_some(),
+            password: r.secret_id.and_then(|secret_id| {
+                let name = secrets.get(&secret_id)?.clone();
+                Some(pnex_core::SecretFieldView { secret_id, name })
+            }),
             folders: r.folders.clone(),
             state: r.state(),
+            paused: r.state() == MailboxState::Paused,
             last_error: r.last_error_code.clone().map(|code| MailboxError {
                 code,
                 args: r.last_error_args.clone().unwrap_or(Value::Null),

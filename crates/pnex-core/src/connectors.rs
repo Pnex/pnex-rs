@@ -298,6 +298,9 @@ pub struct Connector {
     pub webhook: Option<WebhookSettings>,
     /// Whether a password is set.
     pub has_password: bool,
+    /// Vault reference of the password, never its value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub password: Option<crate::SecretFieldView>,
     /// The collection of named requests it serves (D1292): the id of one of the org's,
     /// or the key of a pack; empty = none.
     #[serde(default)]

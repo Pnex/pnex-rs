@@ -318,10 +318,17 @@ async fn dashboard_save_never_overwrites_a_concurrent_restore() {
     with_app(|server, auth, ctx| async move {
         use pnex_backend::services::dashboards::{self, DashboardWriteError};
         let org = personal_org(&server, &auth).await;
-        let (d1, _) =
-            dashboards::create_dashboard(&ctx.db, org, "race", None, None, &Default::default())
-                .await
-                .expect("create");
+        let (d1, _) = dashboards::create_dashboard(
+            &ctx.db,
+            org,
+            None,
+            "race",
+            None,
+            None,
+            &Default::default(),
+        )
+        .await
+        .expect("create");
         let layout = pnex_core::DashboardLayout {
             canvas: pnex_core::CanvasSpec {
                 width: 1600,
@@ -373,6 +380,7 @@ async fn concurrent_flow_saves_conflict_instead_of_500() {
         let (f, _, _) = flow::create_flow(
             &ctx.db,
             org,
+            None,
             "race",
             &graph,
             None,

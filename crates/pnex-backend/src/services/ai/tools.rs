@@ -1095,6 +1095,7 @@ async fn create_flow(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOutcome, T
     let (flow, version, _) = flow::create_flow(
         deps.db,
         deps.org_id,
+        None,
         &name,
         &graph,
         device_id,

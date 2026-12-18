@@ -1,4 +1,4 @@
-# API HTTP : contrat OpenAPI, serveur MCP et CLI `pnex` (D238–D253)
+# API HTTP : contrat OpenAPI, serveur MCP et CLI `pnex` (D238–D253, D1350–D1356)
 
 ## 1. Résumé
 
@@ -12,6 +12,8 @@ Le spec OpenAPI `docs/contracts/openapi.json` est le contrat public de l'API HTT
 - **`CONTRACT`** : version du contrat, `pnex_api_contract::CONTRACT`. Le front et la CLI comparent cette version à celle du serveur.
 - **Table d'exposition** : `crates/pnex-api-contract/src/exposure.rs`. Chaque opération est dans `EXPOSED` ou dans `EXCLUDED` sous un motif.
 - **Outil MCP** : une opération de `EXPOSED`, appelée par un client LLM.
+- **Manifeste** : fichier YAML qui décrit l'état voulu d'un objet de configuration (§3.5).
+- **`kind`** : nature d'un objet dans un manifeste (`Flow`, `Dashboard`, `Agent`…), inscrite dans `KINDS`.
 - **Motif dangereux** : un motif d'`EXCLUDED` listé dans `DANGEROUS` (`crates/pnex-cli/src/main.rs`). La CLI exige `--yes` pour lui.
 
 ```mermaid
@@ -120,6 +122,63 @@ flowchart TD
 
 Une commande est `pnex <tag> <action>`. Le tag vient du spec. L'action est l'`operationId` sans le préfixe du tag, en kebab-case. Chaque paramètre est un flag (`--id`, `--limit`). Le corps passe par `--body <json|@fichier|->`. Une route ajoutée au spec devient une commande au build suivant. `pnex login` compare `CONTRACT` au serveur et refuse un écart. La CLI ne traduit pas l'`ErrorDetail` : c'est un outil d'admin, en anglais canonique.
 
+### 3.5 Manifestes YAML
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart TD
+  file[Fichiers YAML] --> check{kind et champs connus ?}
+  check -->|non| stop[Refus, rien n'est écrit]
+  check -->|oui| names[Noms remplacés par les id]
+  names --> find{Objet trouvé par son nom ?}
+  find -->|non| create[Route de création]
+  find -->|oui| same{Écart avec le fichier ?}
+  same -->|non| none[Inchangé]
+  same -->|oui| update[Route de modification, version lue]
+```
+
+Un manifeste décrit l'état voulu d'un objet de configuration :
+
+```yaml
+apiVersion: pnex.io/v1
+kind: Rule
+metadata: { name: Cold room too warm }
+spec:
+  enabled: true
+  channel_id: Ops mail
+```
+
+- `metadata.name` retrouve l'objet. C'est la clé, ou le nom si le nom est unique dans l'org. La colonne « nom » de `KINDS` le dit pour chaque `kind`.
+- `spec` porte les champs que les routes de création et de modification acceptent. Le spec OpenAPI les donne : aucune liste de champs n'est tenue à la main.
+- Un champ absent du fichier garde sa valeur. `apply` relit l'objet, pose les champs du fichier, puis écrit sur la version lue.
+- Dans un objet imbriqué, un réglage absent prend sa valeur par défaut. `apply` et `diff` comparent les deux côtés dans la forme que le serveur enregistre. Une valeur par défaut n'est donc pas un écart.
+- Un champ qui désigne un autre objet porte son nom, pas son id. `REFS` liste ces champs. Les objets d'un même dossier peuvent se désigner entre eux, dans n'importe quel ordre.
+- Un secret est une entrée du coffre : `{secret: <nom>}`. La CLI refuse une valeur en clair dans un champ secret.
+- Un secret absent du fichier n'est pas renvoyé. Si l'hôte d'un connecteur ou d'un registre d'images change, le fichier doit donc nommer son secret. L'auteur doit aussi avoir `secrets:write` (R9).
+- `diff` n'affiche pas les valeurs de la configuration d'un canal, ni celles d'un champ que son type refuse. Elles peuvent contenir un secret mal écrit.
+- Le `kind: Secret` crée ou remplace une entrée du coffre. Il est le seul à porter une valeur, dans `spec.value`. Aucune lecture ne rend cette valeur (R4, R16). `apply` l'envoie donc à chaque fois, et `diff` ne l'affiche pas.
+- Le manifeste d'un `Chart` part tel qu'il est écrit, commentaires compris. Le serveur contrôle son `spec`, et `get` rend le même texte.
+- Un champ secret posé dans un flow ou un canal accepte aussi `{value: …}` : le serveur range la valeur dans le coffre. `diff` ne l'affiche pas.
+- L'org vient de la session, jamais du fichier (R1).
+
+L'utilisateur chiffre ses fichiers `Secret` avec son propre outil. Il les déchiffre à la volée, sans copie en clair sur le disque :
+
+```bash
+sops -d secrets.enc.yaml | pnex apply -f -
+ansible-vault view secrets.vault.yaml | pnex apply -f -
+```
+
+La CLI refuse un fichier que sops n'a pas déchiffré, car il porte un bloc `sops`.
+
+**Danger :** Ne pas commiter un `kind: Secret` en clair. Sa valeur reste dans l'historique git.
+
+Un objet livré par un pack n'est pas exporté : il appartient au pack. Un rôle géré par PneX n'est pas exporté non plus. `apply` ne déploie aucun flow et ne fait aucune action physique (D123).
+
+**Attention :** `apply` n'est pas une transaction. Si un objet est refusé, les objets déjà écrits restent écrits. Corriger le fichier, puis relancer `apply`.
+
 ## 4. Exigences
 
 1. Chaque handler public doit porter `#[utoipa::path]` avec une description anglaise qui dit l'effet et le rôle requis.
@@ -141,6 +200,11 @@ Une commande est `pnex <tag> <action>`. Le tag vient du spec. L'action est l'`op
 17. Une sortie d'outil MCP doit masquer en `[redacted]` chaque champ de `REDACTED` (`services/mcp/mod.rs`), à toute profondeur (R4, R16).
 18. Un nouveau motif d'`EXCLUDED` doit être classé dans `DANGEROUS` ou non, dans le même commit.
 19. Une opération passe de `EXCLUDED` à `EXPOSED` seulement par une décision justifiée dans le commit, jamais pour faire taire une garde.
+20. Une route qui crée un objet modifiable doit être dans `KINDS`, ou dans `NOT_CONFIG` sous son motif.
+21. `apply` et `diff` ne doivent jamais supprimer un objet. `diff` doit signaler les objets de l'org qui ne sont dans aucun fichier.
+22. Le même fichier appliqué deux fois ne doit rien écrire la seconde fois. Seule la valeur d'un `Secret` est renvoyée.
+23. Tout champ qu'un manifeste écrit doit être relu par l'API, sauf la valeur d'un `Secret`. Sinon `apply` écrirait à chaque passage.
+24. Un `kind` dont une route a un motif dangereux doit exiger `--yes`.
 
 ## 5. Décisions
 
@@ -166,6 +230,13 @@ Une commande est `pnex <tag> <action>`. Le tag vient du spec. L'action est l'`op
 | D1157 | Les compétences actives de l'org (`ai_instructions`) se servent en prompts MCP (`prompts/list`, `prompts/get`). La recette d'un usage vit dans l'org, pas dans le client. Choix de Shan du 2026-12-10, codé. |
 | D1174 | Les prompts de l'org se servent aussi en prompts MCP, leurs paramètres en arguments (`ai-instructions.md`). Choix de Shan du 2026-12-11, à coder. |
 | D1158 | Le client public `pnex` admet le retour `https://claude.ai/api/mcp/auth_callback`. Pas d'enregistrement dynamique de client. Choix de Shan du 2026-12-10, codé. |
+| D1350 | Un objet au nom libre a une `key` stable, unique dans l'org, donnée à la création et jamais changée. Sans clé, la base la tire du nom. |
+| D1351 | Les manifestes YAML ont la forme de Kubernetes (`apiVersion`, `kind`, `metadata`, `spec`). La table `kind` → routes est en Rust, gardée par un test (`pnex-api-contract/src/kinds.rs`). |
+| D1352 | `apply` ne supprime jamais. Un objet absent des fichiers est signalé par `diff`. La suppression passe par `pnex delete -f --yes`. |
+| D1353 | Toute configuration a un `kind`. Les contenus, les fichiers, les données personnelles et les identités n'en ont pas. |
+| D1354 | Un secret s'écrit par manifeste (`kind: Secret`), pour que l'org garde son propre chiffrement au repos (sops, Ansible Vault). La valeur s'écrit et ne se relit jamais. |
+| D1355 | Un `apply` lancé par une machine suit les quatre modes de D563, réglés par l'org. Sans réglage, il dépose une proposition dans « À valider » (Shan, 2026-12-18). 🔴 à coder. |
+| D1356 | L'interface montre le manifeste d'un objet et permet de le copier. L'écriture d'un manifeste reste dans la CLI (Shan, 2026-12-18). 🔴 à coder. |
 
 ## 6. Interfaces
 
@@ -213,6 +284,8 @@ pnex devices delete --id 42 --yes
 pnex raw GET '/api/v1/flows?limit=1'
 pnex logout
 ```
+- `pnex apply -f <fichier|dossier|->` crée ou modifie les objets. `pnex diff -f` montre l'écart sans écrire. `pnex delete -f --yes` supprime les objets des fichiers.
+- `pnex get <kind> [nom]` rend le manifeste d'un objet, ou de tous les objets du `kind`. `pnex describe <kind> <nom>` rend l'objet comme le serveur le lit, avec son état.
 
 ### 6.4 Gardes
 
@@ -224,6 +297,7 @@ pnex logout
 | `tests/mcp.rs` | `every_operation_is_exposed_or_excluded_once`, `exposed_operations_are_safe_and_json`, `mcp_serves_tools_with_the_callers_rights` |
 | Tests unitaires de `services/mcp` | Schémas d'entrée sans `$ref` pendante, masquage en profondeur |
 | `e2e/tests/mcp.spec.ts` | Parcours MCP à travers l'edge TLS, et `mcp oauth` (découverte, connexion, échange, rafraîchissement) |
+| `manifests::tests` de `crates/pnex-cli` | Toute création d'un objet modifiable a un `kind` ou un motif ; relecture, secrets, versions |
 
 Les verbes (D242) et les enums restent à la revue humaine.
 
@@ -236,26 +310,7 @@ Les verbes (D242) et les enums restent à la revue humaine.
 - `pnex logout` oublie la session locale, sans révoquer le refresh token chez Rauthy (48 h au plus).
 - Le port 33418 est partagé par le MCP et la CLI : deux connexions simultanées se refusent (« port busy »).
 - Le binaire macOS n'est pas signé. Contournement : `xattr -d com.apple.quarantine pnex`.
-- **Manifestes déclaratifs, sur le modèle de Kubernetes** (idée de Shan du 2026-12-18, non tranchée). Un manifeste est un fichier YAML qui décrit en entier l'état voulu d'un objet de PneX. La CLI gagne des verbes communs à tous les objets :
-  - `pnex apply -f <fichier|dossier>` crée ou met à jour chaque objet décrit, sans en toucher d'autre.
-  - `pnex get <kind> [nom] -o yaml` rend le manifeste d'un objet, prêt à relire avec `apply`.
-  - `pnex describe <kind> <nom>` montre l'objet, son état lu et ses derniers évènements.
-  - `pnex diff -f` montre l'écart entre le fichier et l'instance, sans rien écrire.
-  - `pnex delete -f` supprime les objets du fichier, avec `--yes` (D253).
-
-  Un manifeste a cinq clés : `apiVersion`, `kind`, `metadata`, `spec` et `status`. `metadata` porte le nom et les étiquettes. `spec` dit l'état voulu. `status` dit l'état lu : `apply` ne l'écrit jamais. L'org vient de la session, jamais du fichier (R1). Les formes as code actuelles deviennent des `kind` : packs (`ontology.md` D186), graphiques (`viz.md` §3.7), recettes d'agents. Le pilotage GitOps (`agents.md` §3.18) passe alors par `apply`.
-
-  Un `apply` doit tenir ces règles :
-
-  - `apply` appelle les routes du spec. Il garde donc les validations, les permissions IAM et les 409 de l'UI.
-  - `apply` écrit sur la version lue (`expected_version`), jamais sur « la dernière ».
-  - Un manifeste ne porte aucun secret. Il nomme une entrée du coffre.
-  - Un `kind` dangereux (motif `DANGEROUS`) exige `--yes`. Un `apply` ne déploie pas un flow et ne fait aucune action physique (D123).
-  - Un `apply` lancé par une machine (CI, outil GitOps) passe par la porte de D563.
-
-  Shan doit trancher ces points :
-
-  - **Identité** : un objet se retrouve par son nom (`metadata.name`, unique par `kind` et par org), pas par son id. Beaucoup de ressources n'ont pas encore de nom unique.
-  - **Correspondance** : la CLI se génère du spec sans liste. `apply` demande au contraire une table `kind` → routes (lire, créer, modifier). Où la tenir : extension du spec (`x-pnex-kind`) ou table gardée, comme `exposure.rs` ?
-  - **Suppression par absence** (`--prune`) : un objet absent du dossier est-il supprimé ? Kubernetes le permet, mais c'est un geste destructif en masse.
-  - **Premiers `kind`** : packs, flows, graphiques, dashboards, requêtes nommées, agents ?
+- Manifestes : un `apply` lancé par une machine (CI, outil GitOps) appelle les routes avec un compte de service, sans passer par la porte de D563. Coder D1355.
+- Manifestes : les types de nœud d'un flow gardent des id qui n'ont pas de `kind` (média, modèle, appareil du registre). Un manifeste qui les porte n'est bon que dans son org.
+- Manifestes : le `spec` d'un `Pipeline` porte son document YAML dans un texte (`document`). Une forme imbriquée demande que le serveur garde les commentaires.
+- Manifestes : une action « YAML » sur chaque objet de l'UI (D1356).

@@ -25,8 +25,14 @@ pub struct ImageRegistry {
     pub tls: bool,
     pub read_username: Option<String>,
     pub has_read_secret: bool,
+    /// Vault reference of the read secret, never its value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub read_secret: Option<crate::SecretFieldView>,
     pub write_username: Option<String>,
     pub has_write_secret: bool,
+    /// Vault reference of the write secret, never its value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub write_secret: Option<crate::SecretFieldView>,
     pub version: i32,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub created_at: String,

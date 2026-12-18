@@ -494,7 +494,7 @@ pub async fn build(
             Some(k) => (k.dashboard_id.clone(), k.published_version),
             None => {
                 let (d, _) = crate::services::dashboards::create_dashboard(
-                    db, org_id, &name, None, None, prov,
+                    db, org_id, None, &name, None, None, prov,
                 )
                 .await
                 .map_err(|_| DbErr::Custom("screen not created".into()))?;

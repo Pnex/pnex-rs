@@ -372,6 +372,7 @@ async fn validate_flow_write(
 pub async fn create_flow(
     db: &DatabaseConnection,
     org_id: i64,
+    key: Option<&str>,
     name: &str,
     graph: &FlowGraph,
     device_registry_id: Option<i64>,
@@ -383,6 +384,7 @@ pub async fn create_flow(
     let txn = db.begin().await.map_err(|_| FlowWriteError::Db)?;
     let flow = flows::ActiveModel {
         name: Set(name.trim().to_string()),
+        key: super::object_keys::value(key),
         status: Set(pnex_core::FLOW_STATUS_DRAFT.to_string()),
         org_id: Set(org_id),
         device_registry_id: Set(device_registry_id),

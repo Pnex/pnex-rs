@@ -1532,6 +1532,8 @@ pub struct VizDashboardSummary {
     pub id: String,
     pub org_id: i64,
     pub name: String,
+    /// Stable name, unique in the org: what a manifest calls it (D1350).
+    pub key: String,
     pub description: Option<String>,
     pub current_version_number: i64,
     /// Format of the current version (D123), shown as a list badge.
@@ -1555,6 +1557,8 @@ pub struct VizDashboard {
     pub app_id: Option<String>,
     pub org_id: i64,
     pub name: String,
+    /// Stable name, unique in the org: what a manifest calls it (D1350).
+    pub key: String,
     pub description: Option<String>,
     pub current_version_number: i64,
     pub layout: DashboardLayout,
@@ -1595,6 +1599,9 @@ pub struct VizDashboardVersionDetail {
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct CreateDashboard {
     pub name: String,
+    /// Unique in the org, never changes; absent = made from the name (D1350).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key: Option<String>,
     #[serde(default)]
     pub description: Option<String>,
     #[serde(default)]

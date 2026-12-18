@@ -1,0 +1,263 @@
+//! The `pnex` binary against a real server: YAML files applied, compared,
+//! printed and deleted (api.md §3.5).
+//!
+//! Requires PostgreSQL (TEST_DATABASE_URL) and the binary:
+//! `cargo build -p pnex-cli`, then `PNEX_CLI=target/debug/pnex cargo test
+//! -p pnex-backend --test manifests_cli -- --ignored`.
+
+mod common;
+
+use std::net::SocketAddr;
+use std::path::{Path, PathBuf};
+
+use pnex_backend::app::App;
+use serial_test::serial;
+
+const FILES: &[(&str, &str)] = &[
+    // Read first, resolved last: it names the channel and the secret of the files below.
+    (
+        "a-connector.yaml",
+        "kind: Connector
+metadata: { name: erp }
+spec:
+  kind: postgres
+  host: localhost
+  port: 5432
+  database: erp
+  username: reader
+  tls: false
+  password: { secret: erp-password }
+",
+    ),
+    (
+        "chart.yaml",
+        "kind: Chart
+metadata: { name: sales }
+spec:
+  name: Sales # shown on the page
+  data: { query: { sql: \"SELECT 1 AS a\" } }
+  echarts: { series: [{ type: bar, encode: { x: a } }] }
+",
+    ),
+    (
+        "dashboard.yaml",
+        "kind: Dashboard\nmetadata: { name: workshop }\nspec: { name: Atelier n°1 }\n",
+    ),
+    (
+        "flow.yaml",
+        "kind: Flow
+metadata: { name: night_check }
+spec:
+  name: Night check
+  graph:
+    nodes:
+      - id: n1
+        kind: inject
+        config: { repeat_secs: 60.0, payload: { k: 1 } }
+        outputs: [{ port: 0, targets: [n2] }]
+      - { id: n2, kind: debug, config: {} }
+",
+    ),
+    (
+        "function.yaml",
+        "kind: Function
+metadata: { name: double }
+spec:
+  name: Double
+  language: js
+  code: |
+    // twice
+    function handle(i, m) { return i; }
+",
+    ),
+    (
+        "nested/more.yml",
+        "kind: Folder
+metadata: { name: line_1 }
+spec: { name: Line 1 }
+---
+apiVersion: pnex.io/v1
+kind: Team
+metadata: { name: Night shift }
+spec: { description: Nights }
+---
+apiVersion: pnex.io/v1
+kind: Tour
+metadata: { name: visit }
+spec: { name: Visit }
+---
+apiVersion: pnex.io/v1
+kind: MapPoint
+metadata: { name: gate }
+spec: { label: Gate, latitude: 48.85, longitude: 2 }
+---
+apiVersion: pnex.io/v1
+kind: Instruction
+metadata: { name: polite-mail }
+spec: { kind: skill, description: How to write, body: Be short. }
+",
+    ),
+    (
+        "secret.yaml",
+        "kind: Secret
+metadata: { name: erp-password }
+spec: { description: ERP reader, value: hunter2 }
+",
+    ),
+];
+
+struct Cli {
+    home: PathBuf,
+}
+
+impl Cli {
+    /// Output of a command and whether it succeeded.
+    async fn run(&self, org: i64, args: &[&str]) -> (bool, String) {
+        let mut cmd = std::process::Command::new(std::env::var("PNEX_CLI").expect("PNEX_CLI"));
+        cmd.env("XDG_CONFIG_HOME", &self.home)
+            .arg("--org")
+            .arg(org.to_string())
+            .args(args);
+        let out = tokio::task::spawn_blocking(move || cmd.output().expect("pnex runs"))
+            .await
+            .unwrap();
+        let text = [out.stdout, out.stderr].concat();
+        (out.status.success(), String::from_utf8(text).unwrap())
+    }
+
+    async fn ok(&self, org: i64, args: &[&str]) -> String {
+        let (ok, out) = self.run(org, args).await;
+        assert!(ok, "pnex {args:?}: {out}");
+        assert!(!out.contains("hunter2"), "a secret is shown: {out}");
+        out
+    }
+}
+
+fn write(dir: &Path, name: &str, text: &str) {
+    let path = dir.join(name);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, text).unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[serial]
+#[ignore = "needs the pnex binary: set PNEX_CLI"]
+async fn files_are_applied_compared_and_deleted() {
+    let base = common::spawn_mock_rauthy().await;
+    unsafe { std::env::set_var("RAUTHY_URL", &base) };
+    let token = common::valid_token(
+        &base,
+        "00000000-0000-0000-0000-00000000000a",
+        "alice",
+        "alice@example.com",
+    );
+    let boot = loco_rs::testing::request::boot_test::<App>().await.unwrap();
+    common::seed_catalogue(&boot.app_context.db).await;
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    let service = boot
+        .router
+        .unwrap()
+        .into_make_service_with_connect_info::<SocketAddr>();
+    tokio::spawn(async move { axum::serve(listener, service).await });
+
+    let home = std::env::temp_dir().join(format!("pnex-manifests-{}", std::process::id()));
+    let files = home.join("files");
+    for (name, text) in FILES {
+        write(&files, name, &format!("apiVersion: pnex.io/v1\n{text}"));
+    }
+    write(
+        &home,
+        "pnex/session.json",
+        &serde_json::json!({"url": url, "org": null, "access_token": token,
+            "refresh_token": "none", "expires_at": 4_000_000_000_u64})
+        .to_string(),
+    );
+    let cli = Cli { home: home.clone() };
+    let http = reqwest::Client::new();
+    let info: serde_json::Value = http
+        .get(format!("{url}/api/v1/user-info"))
+        .bearer_auth(&token)
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let org = info["orgs"][0]["id"].as_i64().expect("personal org");
+    let all = files.to_str().unwrap();
+
+    // Every kind is read, on an org that has none or only what it was given.
+    let mut unread = Vec::new();
+    for k in pnex_api_contract::kinds::KINDS {
+        let (ok, out) = cli.run(org, &["get", k.kind]).await;
+        if !ok {
+            unread.push(out);
+        }
+    }
+    assert!(unread.is_empty(), "{}", unread.join("\n"));
+
+    let (ok, refused) = cli.run(org, &["apply", "-f", all]).await;
+    assert!(!ok && refused.contains("--yes"), "{refused}");
+    assert!(cli
+        .ok(org, &["diff", "-f", all])
+        .await
+        .contains("Flow night_check: to create"));
+
+    let out = cli.ok(org, &["apply", "-f", all, "--yes"]).await;
+    assert_eq!(out.matches(": created").count(), 11, "{out}");
+
+    // Again: nothing to write but the secret, which no read gives back.
+    let out = cli.ok(org, &["apply", "-f", all, "--yes"]).await;
+    assert_eq!(out.matches(": unchanged").count(), 10, "{out}");
+    assert!(out.contains("Secret erp-password: updated"), "{out}");
+
+    let secret = cli.ok(org, &["get", "Secret"]).await;
+    assert!(secret.contains("ERP reader"), "{secret}");
+
+    // What `get` prints applies as it is, and changes nothing.
+    let mut printed = String::new();
+    for kind in [
+        "Connector",
+        "Chart",
+        "Dashboard",
+        "Flow",
+        "Function",
+        "Folder",
+        "Team",
+        "Tour",
+        "MapPoint",
+        "Instruction",
+    ] {
+        printed += &cli.ok(org, &["get", kind]).await;
+    }
+    assert!(printed.contains("# shown on the page"), "{printed}");
+    assert!(printed.contains("secret: erp-password"), "{printed}");
+    write(&home, "printed.yaml", &printed);
+    let again = home.join("printed.yaml");
+    let again = again.to_str().unwrap();
+    let out = cli.ok(org, &["apply", "-f", again, "--yes"]).await;
+    assert!(
+        !out.contains(": updated") && !out.contains(": created"),
+        "{out}"
+    );
+
+    // One line changed in a file changes one object, and `diff` shows that line.
+    let function = files.join("function.yaml");
+    let text = std::fs::read_to_string(&function).unwrap();
+    std::fs::write(&function, text.replace("// twice", "// two times")).unwrap();
+    let out = cli.ok(org, &["diff", "-f", all]).await;
+    assert!(out.contains("+ // two times"), "{out}");
+    let out = cli.ok(org, &["apply", "-f", all, "--yes"]).await;
+    assert!(out.contains("Function double: updated"), "{out}");
+
+    // Nothing is deleted without being asked.
+    let (ok, out) = cli.run(org, &["delete", "-f", all]).await;
+    assert!(!ok && out.contains("--yes"), "{out}");
+    // The connector goes before its secret: files are read in order.
+    let out = cli.ok(org, &["delete", "-f", all, "--yes"]).await;
+    assert_eq!(out.matches(": deleted").count(), 11, "{out}");
+    let out = cli.ok(org, &["delete", "-f", all, "--yes"]).await;
+    assert_eq!(out.matches(": not there").count(), 11, "{out}");
+    std::fs::remove_dir_all(&home).unwrap();
+}

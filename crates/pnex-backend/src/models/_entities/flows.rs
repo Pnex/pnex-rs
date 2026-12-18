@@ -11,6 +11,7 @@ pub struct Model {
     #[sea_orm(primary_key)]
     pub id: i64,
     pub name: String,
+    pub key: String,
     pub status: String,
     pub org_id: i64,
     pub device_registry_id: Option<i64>,

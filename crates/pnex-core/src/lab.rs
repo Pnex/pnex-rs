@@ -36,6 +36,8 @@ pub const LAB_VAL_EVERY: u64 = 5;
 pub struct LabProject {
     pub id: String,
     pub name: String,
+    /// Stable name, unique in the org: what a manifest calls it (D1350).
+    pub key: String,
     #[serde(default)]
     pub description: String,
     /// Class names; a box refers to its class by index.
@@ -57,6 +59,9 @@ pub struct LabProject {
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct LabProjectInput {
     pub name: String,
+    /// Unique in the org, never changes; absent = made from the name (D1350).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key: Option<String>,
     #[serde(default)]
     pub description: String,
     #[serde(default)]
@@ -1031,6 +1036,7 @@ mod tests {
     #[test]
     fn project_check() {
         let mut p = LabProjectInput {
+            key: None,
             name: " ".into(),
             ..Default::default()
         };

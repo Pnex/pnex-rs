@@ -12,6 +12,7 @@ pub struct Model {
     pub id: Uuid,
     pub org_id: i64,
     pub name: String,
+    pub key: String,
     pub description: String,
     /// Class names (JSON array of strings); boxes refer to them by index.
     #[sea_orm(column_type = "JsonBinary")]

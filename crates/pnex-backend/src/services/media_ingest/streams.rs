@@ -673,7 +673,16 @@ pub async fn create(
         return Err(StreamError::Limit);
     }
     let id = Uuid::new_v4();
-    let slug = free_slug(&txn, org_id, &name).await?;
+    let slug = match input.slug.as_deref() {
+        None => free_slug(&txn, org_id, &name).await?,
+        Some(s) if !pnex_core::media_ingest::is_valid_slug(s) => {
+            return Err(invalid("slug", err_codes::FIELD_INVALID));
+        }
+        Some(s) if slug_taken(&txn, org_id, s).await? => {
+            return Err(invalid("slug", err_codes::FIELD_UNIQUE))
+        }
+        Some(s) => s.to_string(),
+    };
     let now: sea_orm::prelude::DateTimeWithTimeZone = chrono::Utc::now().into();
     let mut am = media_streams::ActiveModel {
         id: Set(id),

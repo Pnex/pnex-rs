@@ -185,6 +185,7 @@ pub fn Studio() -> Element {
                     // minimal document set by the backend (one
                     // "RDC" floor), editor opened directly.
                     let params = pnex_core::CreateTour {
+                        key: None,
                         name: default_name("studio-default-name"),
                         description: None,
                         note: None,

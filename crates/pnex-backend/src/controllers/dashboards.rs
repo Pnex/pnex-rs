@@ -82,6 +82,7 @@ fn summary_dto(d: dashboards::Model, format: pnex_core::DashboardFormat) -> VizD
         id: d.id.to_string(),
         org_id: d.org_id,
         name: d.name,
+        key: d.key,
         description: d.description,
         current_version_number: d.current_version_number,
         format,
@@ -142,6 +143,7 @@ async fn detail_dto(db: &DatabaseConnection, d: dashboards::Model) -> Result<Viz
         app_id: d.app_id.map(|a| a.to_string()),
         org_id: d.org_id,
         name: d.name,
+        key: d.key,
         description: d.description,
         current_version_number: d.current_version_number,
         layout,
@@ -310,9 +312,16 @@ async fn create(
     org: OrgContext,
     Json(params): Json<pnex_core::CreateDashboard>,
 ) -> Result<Response> {
+    if let Some(refused) =
+        crate::controllers::key_refused(&ctx.db, "dashboards", org.org.id, params.key.as_deref())
+            .await?
+    {
+        return Ok(refused);
+    }
     match crate::services::dashboards::create_dashboard(
         &ctx.db,
         org.org.id,
+        params.key.as_deref(),
         &params.name,
         params.description,
         params.layout.as_ref(),

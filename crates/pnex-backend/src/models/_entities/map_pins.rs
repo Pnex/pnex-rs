@@ -23,6 +23,7 @@ pub struct Model {
     #[sea_orm(column_type = "Decimal(Some((10, 2)))", nullable)]
     pub y: Option<Decimal>,
     pub label: String,
+    pub key: String,
     pub emoji: Option<String>,
     // Free-form location within the building ("Bât. A — Étage 2 — Salle 204").
     pub location_detail: Option<String>,

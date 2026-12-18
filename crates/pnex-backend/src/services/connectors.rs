@@ -59,7 +59,8 @@ fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
 }
 
 const SELECT: &str = "SELECT id, name, kind, host, port, database, username, tls, \
-    settings, secret_id IS NOT NULL AS has_password, collection, version, \
+    settings, secret_id IS NOT NULL AS has_password, secret_id, \
+    (SELECT s.name FROM org_secrets s WHERE s.id = connectors.secret_id) AS secret_id_name, collection, version, \
     to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS created_at, \
     to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS updated_at \
     FROM connectors";
@@ -114,6 +115,7 @@ fn view(r: &QueryResult) -> Result<Connector, DbErr> {
         rest: rest_of(r, kind)?,
         webhook: webhook_of(r, kind)?,
         has_password: r.try_get("", "has_password")?,
+        password: crate::services::secrets::store::view_of(r, "secret_id")?,
         collection: r.try_get("", "collection")?,
         version: r.try_get("", "version")?,
         created_at: r.try_get("", "created_at")?,
@@ -357,6 +359,17 @@ pub async fn update(
             field: "password".into(),
             token: "required".into(),
         });
+    }
+    // Naming the secret in place again is wiring it to the new host (R9).
+    let picked = matches!(
+        input.password,
+        Some(pnex_core::SecretFieldInput::Pick { .. })
+    );
+    if moved && held.is_some() && picked && !by.can_write_secrets {
+        return Err(StoreError::DestinationLocked {
+            field: "password".into(),
+        }
+        .into());
     }
     let done = txn
         .execute_raw(stmt(

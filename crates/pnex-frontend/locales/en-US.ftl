@@ -3837,6 +3837,7 @@ secret-field-managers-only = Not set — only an owner or admin can attach a sec
 
 ## Org controls (D125–D127)
 err-control-key-taken = Another control of the organization already uses this key.
+err-object-key-taken = Another object of the same kind in the organization already uses this key.
 err-control-value-invalid = Value refused by the control ({ $reason }).
 err-control-rate-limited = Too fast: wait a moment before sending another value.
 err-control-in-use = Deployed flows listen to this control ({ $flow }): stop them or remove the control from their nodes before deleting it.

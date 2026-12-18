@@ -645,6 +645,7 @@ pub fn LabProjectPage(id: String) -> Element {
                                         let mut classes = p.classes.clone();
                                         classes.push(name);
                                         let input = pnex_core::lab::LabProjectInput {
+                                            key: None,
                                             name: p.name.clone(),
                                             description: p.description.clone(),
                                             classes,

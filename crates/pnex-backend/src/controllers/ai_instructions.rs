@@ -10,8 +10,9 @@ use axum::Json;
 use loco_rs::controller::format;
 use loco_rs::prelude::*;
 use pnex_core::ai_instructions::{
-    Instruction, InstructionActivate, InstructionCreate, InstructionKind, InstructionReject,
-    InstructionTest, InstructionTestResult, InstructionUpdate, InstructionUses, InstructionVersion,
+    Instruction, InstructionActivate, InstructionCreate, InstructionDetail, InstructionKind,
+    InstructionReject, InstructionTest, InstructionTestResult, InstructionUpdate, InstructionUses,
+    InstructionVersion,
 };
 use pnex_core::err_codes;
 use pnex_core::text_diff::TextDiff;
@@ -250,10 +251,10 @@ async fn create(
     tag = "instructions",
     operation_id = "instructions_get",
     summary = "Get a skill",
-    description = "Requires `instructions:read`.",
+    description = "With its newest text and parameters. Requires `instructions:read`.",
     params(("id" = String, Path, format = "uuid", description = "Skill id (UUID)")),
     responses(
-        (status = 200, body = Instruction),
+        (status = 200, body = InstructionDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`instruction-not-found`", body = crate::openapi::ErrorDetail)
     ),
@@ -265,7 +266,17 @@ async fn one(
     Path(id): Path<Uuid>,
 ) -> Result<Response> {
     match ai_instructions::get(&ctx.db, org.org.id, id).await {
-        Ok(s) => format::json(s),
+        Ok(instruction) => {
+            let n = instruction.latest_number;
+            match ai_instructions::version(&ctx.db, org.org.id, id, n).await {
+                Ok(v) => format::json(InstructionDetail {
+                    instruction,
+                    body: v.body,
+                    params: v.params,
+                }),
+                Err(e) => skill_error(e),
+            }
+        }
         Err(e) => skill_error(e),
     }
 }

@@ -303,9 +303,11 @@ async fn bind_surface_controls<C: sea_orm::ConnectionTrait>(
 /// Creates a dashboard **and its version 1** (one transaction). The layout
 /// may be absent (default canvas set by the front on the first
 /// save).
+#[allow(clippy::too_many_arguments)]
 pub async fn create_dashboard(
     db: &DatabaseConnection,
     org_id: i64,
+    key: Option<&str>,
     name: &str,
     description: Option<String>,
     layout: Option<&DashboardLayout>,
@@ -327,7 +329,7 @@ pub async fn create_dashboard(
     refuse_app_widgets(layout)?;
     check_objects_sources(db, org_id, layout).await?;
     check_chart_filters(db, org_id, layout).await?;
-    insert_dashboard(db, org_id, name, description, layout, prov, None).await
+    insert_dashboard(db, org_id, key, name, description, layout, prov, None).await
 }
 
 /// A screen of an application as a pack ships it (app-builder.md D513): the
@@ -341,12 +343,14 @@ pub async fn create_screen(
     prov: &pnex_core::provenance::Provenance,
 ) -> Result<(dashboards::Model, i64), DashboardWriteError> {
     validate_dashboard_write(name, layout)?;
-    insert_dashboard(db, org_id, name, None, layout, prov, Some(app_id)).await
+    insert_dashboard(db, org_id, None, name, None, layout, prov, Some(app_id)).await
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn insert_dashboard(
     db: &DatabaseConnection,
     org_id: i64,
+    key: Option<&str>,
     name: &str,
     description: Option<String>,
     layout: &DashboardLayout,
@@ -356,6 +360,7 @@ async fn insert_dashboard(
     let txn = db.begin().await.map_err(|_| DashboardWriteError::Db)?;
     let dashboard = dashboards::ActiveModel {
         name: Set(name.trim().to_string()),
+        key: super::object_keys::value(key),
         description: Set(description),
         current_version_number: Set(1),
         org_id: Set(org_id),

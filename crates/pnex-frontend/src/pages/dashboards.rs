@@ -376,6 +376,7 @@ fn create_dashboard(
         ),
     };
     let params = pnex_core::CreateDashboard {
+        key: None,
         name: if name.trim().is_empty() {
             crate::util::plain_text(t!("db-default-name", date : crate ::util::now_label()))
         } else {

@@ -420,3 +420,42 @@ async fn mobile_format_is_listed_and_immutable() {
     })
     .await;
 }
+
+/// D1350: the key is made from the name, unique in the org, or given once.
+#[tokio::test]
+#[serial]
+async fn a_dashboard_has_a_stable_key() {
+    with_app(|server, env| async move {
+        let org_a = personal_org(&server, &env.alice).await;
+        let org_b = personal_org(&server, &env.bob).await;
+        // english-guard: allow (accented name)
+        let name = "Été — Salle n°2"; // english-guard: allow (accented name)
+        let first = create_dashboard(&server, &env.alice, org_a, name).await;
+        assert_eq!(first["key"], "ete_salle_n_2");
+        let second = create_dashboard(&server, &env.alice, org_a, name).await;
+        assert_eq!(second["key"], "ete_salle_n_2_2");
+        let digits = create_dashboard(&server, &env.alice, org_a, "42").await;
+        assert_eq!(digits["key"], "x_42");
+        let other_org = create_dashboard(&server, &env.bob, org_b, name).await;
+        assert_eq!(other_org["key"], "ete_salle_n_2");
+
+        let give = |key: &str| {
+            server
+                .post("/api/v1/dashboards")
+                .add_header("Authorization", bearer(&env.alice))
+                .add_header("X-Org-Id", org_a.to_string())
+                .json(&serde_json::json!({ "name": "Line 1", "key": key }))
+        };
+        let given = give("line_1").await;
+        assert_eq!(given.status_code(), 201);
+        assert_eq!(given.json::<serde_json::Value>()["key"], "line_1");
+        let taken = give("line_1").await;
+        assert_eq!(taken.status_code(), 409);
+        assert_eq!(
+            taken.json::<serde_json::Value>()["error"],
+            "object-key-taken"
+        );
+        assert_eq!(give("Line 1").await.status_code(), 400);
+    })
+    .await;
+}

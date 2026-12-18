@@ -506,6 +506,8 @@ fn short_path(file: &str) -> String {
 pub struct FirmwareProjectSummary {
     pub id: i64,
     pub name: String,
+    /// Stable name, unique in the org: what a manifest calls it (D1350).
+    pub key: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
     /// Target chip family.
@@ -526,6 +528,8 @@ pub struct FirmwareProjectSummary {
 pub struct FirmwareProjectDetail {
     pub id: i64,
     pub name: String,
+    /// Stable name, unique in the org: what a manifest calls it (D1350).
+    pub key: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
     pub chip_family: Soc,
@@ -545,6 +549,9 @@ pub struct FirmwareProjectDetail {
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct CreateFirmwareProject {
     pub name: String,
+    /// Unique in the org, never changes; absent = made from the name (D1350).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key: Option<String>,
     pub chip_family: String,
     #[serde(default)]
     pub description: Option<String>,

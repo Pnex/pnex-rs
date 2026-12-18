@@ -252,6 +252,7 @@ pub fn Flows(id: String) -> Element {
                     // (fluidity — user feedback 2026-09-18). Renaming
                     // stays possible afterwards.
                     let params = pnex_core::CreateFlow {
+                        key: None,
                         name: default_name("flows-default-name"),
                         device_id: None,
                         graph: starter_graph(),

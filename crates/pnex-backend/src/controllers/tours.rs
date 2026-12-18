@@ -95,6 +95,7 @@ fn summary_dto(
         id: t.id.to_string(),
         org_id: t.org_id,
         name: t.name,
+        key: t.key,
         description: t.description,
         mode: t.mode,
         latest_version_number: latest,
@@ -120,6 +121,7 @@ fn detail_dto(
         id: t.id.to_string(),
         org_id: t.org_id,
         name: t.name,
+        key: t.key,
         description: t.description,
         mode: t.mode,
         doc,
@@ -202,9 +204,15 @@ async fn create(
     org: OrgContext,
     Json(params): Json<pnex_core::CreateTour>,
 ) -> Result<Response> {
+    if let Some(refused) =
+        crate::controllers::key_refused(&ctx.db, "tours", org.org.id, params.key.as_deref()).await?
+    {
+        return Ok(refused);
+    }
     let (tour, version) = match crate::services::tour::create_tour(
         &ctx.db,
         org.org.id,
+        params.key.as_deref(),
         &params.name,
         params.description,
         &pnex_core::provenance::Provenance::manual(org.auth.user.id),

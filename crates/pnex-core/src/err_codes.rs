@@ -457,6 +457,8 @@ pub const OUTPOST_UNAUTHORIZED: &str = "outpost-unauthorized";
 
 /// Another control of the org already uses this key.
 pub const CONTROL_KEY_TAKEN: &str = "control-key-taken";
+/// Creation with a `key` another object of the kind already has in the org (D1350).
+pub const OBJECT_KEY_TAKEN: &str = "object-key-taken";
 /// Value refused by the control spec; `args.reason` = machine token of
 /// `ControlValueError::code` (`out_of_range`, `off_step`…).
 pub const CONTROL_VALUE_INVALID: &str = "control-value-invalid";
@@ -2018,6 +2020,7 @@ pub const ALL: &[&str] = &[
     DEVICE_COMMAND_UNKNOWN,
     FIRMWARE_VERSION_CONFLICT,
     CONTROL_KEY_TAKEN,
+    OBJECT_KEY_TAKEN,
     CONTROL_VALUE_INVALID,
     CONTROL_RATE_LIMITED,
     CONTROL_IN_USE,

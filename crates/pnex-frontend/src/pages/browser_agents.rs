@@ -713,6 +713,7 @@ fn MissionForm(
                 }
                 None => {
                     let input = MissionCreate {
+                        key: None,
                         name: name(),
                         spec,
                         interval_secs,

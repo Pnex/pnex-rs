@@ -324,6 +324,7 @@ pub async fn create_dashboard(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolO
     let (d, version) = crate::services::dashboards::create_dashboard(
         deps.db,
         deps.org_id,
+        None,
         name,
         args.get("description")
             .and_then(Value::as_str)

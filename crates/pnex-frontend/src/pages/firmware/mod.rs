@@ -270,6 +270,7 @@ fn CreateProjectModal(on_close: Callback<()>, on_created: Callback<i64>) -> Elem
         }
         creating.set(true);
         let params = CreateFirmwareProject {
+            key: None,
             name: trimmed,
             chip_family: chip(),
             description: Some(description().trim().to_string()).filter(|d| !d.is_empty()),

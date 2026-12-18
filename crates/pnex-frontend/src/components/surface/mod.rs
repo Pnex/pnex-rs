@@ -360,6 +360,7 @@ pub fn flow_draft(
 /// (deploy stays the user's call).
 pub fn create_flow_draft(control: &UiControl, device_slug: &str, target: &DraftTarget) {
     let params = pnex_core::CreateFlow {
+        key: None,
         name: t!("controls-flow-name", label : control_label(control)).to_string(),
         device_id: None,
         graph: flow_draft(control.id, device_slug, target),

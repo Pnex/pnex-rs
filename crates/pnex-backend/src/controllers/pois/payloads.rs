@@ -4,6 +4,8 @@ use super::*;
 
 #[derive(Debug, Deserialize, utoipa::ToSchema)]
 pub(super) struct PoiPayload {
+    /// Unique in the org, never changes; absent = made from the label (D1350).
+    pub(super) key: Option<String>,
     pub(super) label: Option<String>,
     pub(super) emoji: Option<String>,
     pub(super) location_detail: Option<String>,

@@ -330,7 +330,13 @@ async fn secrets_stay_apart_in_the_vault_and_out_of_answers() {
         let (_, listed) = call(&server, &env.alice, org, "GET", list, None).await;
         let text = format!("{r}{listed}");
         assert!(!text.contains("read-pass-1") && !text.contains("write-pass-1"));
-        assert!(!text.contains("secret_id"), "{text}");
+        // Only the vault references are shown (R16).
+        for f in ["read_secret", "write_secret"] {
+            let shown = r[f].as_object().expect("a reference");
+            assert!(
+                shown.len() == 2 && shown.contains_key("secret_id") && shown.contains_key("name")
+            );
+        }
 
         // Two secrets in the vault, each with its usage.
         let usages = ctx
@@ -400,6 +406,28 @@ async fn secrets_stay_apart_in_the_vault_and_out_of_answers() {
         keep.remove("write_secret");
         let (s, d) = call(&server, &env.alice, org, "PUT", &one, Some(moved)).await;
         assert_eq!(s, 400, "{d}");
+
+        // Naming the secrets in place again sends them to the new host: not without
+        // the right to write secrets (R9).
+        let (_, bob) = call(&server, &env.bob, org, "GET", "/api/v1/user-info", None).await;
+        common::join_org(&server, &env.alice, &env.bob, org, "bob@example.com", "member").await;
+        let role = json!({
+            "key": "registries", "name": "Registries",
+            "statements": [{"effect": "allow", "permissions": ["image-registries:read", "image-registries:write"]}]
+        });
+        let (s, role) = call(&server, &env.alice, org, "POST", "/api/v1/iam/roles", Some(role)).await;
+        assert_eq!(s, 201, "{role}");
+        let grant = json!({ "user_id": bob["id"], "role_id": role["id"] });
+        let (s, g) = call(&server, &env.alice, org, "POST", "/api/v1/iam/assignments", Some(grant)).await;
+        assert_eq!(s, 201, "{g}");
+        let (_, held) = call(&server, &env.bob, org, "GET", &one, None).await;
+        let mut moved = registry("agents", "elsewhere.example.org");
+        moved["expected_version"] = json!(1);
+        for f in ["read_secret", "write_secret"] {
+            moved[f] = json!({ "secret_id": held[f]["secret_id"] });
+        }
+        let (s, d) = call(&server, &env.bob, org, "PUT", &one, Some(moved)).await;
+        assert_eq!((s, d["error"].as_str()), (403, Some("secret-destination-locked")), "{d}");
 
         let mut renamed = registry("renamed", "registry.example.org");
         renamed["expected_version"] = json!(1);

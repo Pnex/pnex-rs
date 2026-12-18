@@ -14,6 +14,7 @@ pub struct Model {
     pub id: i64,
     pub org_id: i64,
     pub name: String,
+    pub key: String,
     pub emoji: Option<String>,
     /// No FK (`viz_widget_library.created_by` pattern) — simple traceability.
     pub created_by: Option<i64>,

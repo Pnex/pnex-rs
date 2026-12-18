@@ -199,12 +199,13 @@ async fn a_pipeline_reads_an_outside_database_into_a_table() {
             "INSERT INTO outside_suppliers VALUES ('A1', 'Acme, Inc', 'say \"hi\"'), ('B2', 'Beta', NULL)",
         )
         .await;
-        // Created, password held in the vault and shown nowhere.
+        // Created, password held in the vault: its reference is shown, never its value.
         let (s, c) = api
             .call("POST", "/api/v1/connectors", Some(connector_body("erp")))
             .await;
         assert_eq!(s, 201, "{c}");
-        assert!(c.get("password").is_none() && c.get("secret_id").is_none(), "{c}");
+        assert_eq!(c["password"]["name"], "connector/erp/auth", "{c}");
+        assert_eq!(c["password"].as_object().unwrap().len(), 2, "{c}");
         assert_eq!(c["has_password"], true);
         let id = c["id"].as_str().unwrap().to_string();
         let (s, t) = api
@@ -299,6 +300,29 @@ async fn a_pipeline_reads_an_outside_database_into_a_table() {
             .await;
         assert_eq!(s, 400, "{e}");
         assert_eq!(e["errors"]["fields"]["password"], "required", "{e}");
+
+        // Nor when a person without the right to write secrets names it again (R9).
+        let bob = Api { server: &server, token: &env.bob, org };
+        let (_, me) = bob.call("GET", "/api/v1/user-info", None).await;
+        common::join_org(&server, &env.alice, &env.bob, org, "bob@example.com", "member").await;
+        let role = json!({
+            "key": "connectors", "name": "Connectors",
+            "statements": [{"effect": "allow", "permissions": ["connectors:read", "connectors:write"]}]
+        });
+        let (s, role) = api.call("POST", "/api/v1/iam/roles", Some(role)).await;
+        assert_eq!(s, 201, "{role}");
+        let grant = json!({ "user_id": me["id"], "role_id": role["id"] });
+        let (s, g) = api.call("POST", "/api/v1/iam/assignments", Some(grant)).await;
+        assert_eq!(s, 201, "{g}");
+        let (_, held) = bob.call("GET", &format!("/api/v1/connectors/{id}"), None).await;
+        let mut moved = connector_body("erp");
+        moved["host"] = json!("other.example.org");
+        moved["expected_version"] = held["version"].clone();
+        moved["password"] = json!({ "secret_id": held["password"]["secret_id"] });
+        let (s, e) = bob
+            .call("PUT", &format!("/api/v1/connectors/{id}"), Some(moved))
+            .await;
+        assert_eq!((s, e["error"].as_str()), (403, Some("secret-destination-locked")), "{e}");
 
         let (s, _) = api
             .call("DELETE", &format!("/api/v1/connectors/{id}"), None)

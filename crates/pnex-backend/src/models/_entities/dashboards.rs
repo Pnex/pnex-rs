@@ -10,6 +10,7 @@ pub struct Model {
     pub id: Uuid,
     pub org_id: i64,
     pub name: String,
+    pub key: String,
     #[sea_orm(column_type = "Text", nullable)]
     pub description: Option<String>,
     pub current_version_number: i64,

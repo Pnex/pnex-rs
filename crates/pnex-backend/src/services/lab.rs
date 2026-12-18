@@ -145,6 +145,7 @@ fn project_view(p: &lab_projects::Model, c: Option<&Counts>) -> LabProject {
     LabProject {
         id: p.id.to_string(),
         name: p.name.clone(),
+        key: p.key.clone(),
         description: p.description.clone(),
         classes: classes_of(p),
         image_count: c.map_or(0, |c| c.images.max(0) as u64),
@@ -194,6 +195,7 @@ pub async fn get_project(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Res<
 fn trimmed(input: &LabProjectInput) -> LabProjectInput {
     LabProjectInput {
         name: input.name.trim().to_string(),
+        key: input.key.clone(),
         description: input.description.trim().to_string(),
         classes: input.classes.iter().map(|c| c.trim().to_string()).collect(),
     }
@@ -212,6 +214,7 @@ pub async fn create_project(
         id: Set(Uuid::new_v4()),
         org_id: Set(org_id),
         name: Set(input.name),
+        key: super::object_keys::value(input.key.as_deref()),
         description: Set(input.description),
         classes: Set(serde_json::json!(input.classes)),
         created_by: Set(user.to_string()),

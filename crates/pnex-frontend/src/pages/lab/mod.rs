@@ -215,6 +215,7 @@ pub(crate) fn ProjectForm(
     });
     let mut busy = use_signal(|| false);
     let input = LabProjectInput {
+        key: None,
         name: name(),
         description: description(),
         classes: parse_classes(&classes()),
@@ -228,6 +229,7 @@ pub(crate) fn ProjectForm(
 
     let submit = move |_| {
         let input = LabProjectInput {
+            key: None,
             name: name.peek().clone(),
             description: description.peek().clone(),
             classes: parse_classes(&classes.peek()),

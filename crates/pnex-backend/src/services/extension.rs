@@ -631,6 +631,7 @@ pub async fn agent_by_id(db: &DatabaseConnection, id: i64) -> Result<Option<Agen
 pub(crate) struct MissionRow {
     id: Uuid,
     pub(crate) name: String,
+    key: String,
     spec: serde_json::Value,
     target: String,
     interval_secs: i32,
@@ -647,7 +648,8 @@ pub(crate) struct MissionRow {
     created_by: Option<i64>,
 }
 
-const MISSION_COLUMNS: &str = "id, name, spec, target, interval_secs, agent_id, enabled, state,
+const MISSION_COLUMNS: &str =
+    "id, key, name, spec, target, interval_secs, agent_id, enabled, state,
     state_code, version, created_at, updated_at, cursor, created_by";
 
 /// History progress of a `follow_account` (D283), kept in the cursor.
@@ -665,6 +667,7 @@ impl MissionRow {
         Some(Mission {
             id: self.id.to_string(),
             name: self.name.clone(),
+            key: self.key.clone(),
             spec: serde_json::from_value(self.spec.clone()).ok()?,
             target: self.target.clone(),
             interval_secs: self.interval_secs,
@@ -769,8 +772,8 @@ pub async fn create_mission(
     let id = Uuid::new_v4();
     db.execute_raw(stmt(
         "INSERT INTO extension_missions (id, org_id, name, kind, spec, target, interval_secs,
-            agent_id, enabled, created_by)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
+            agent_id, enabled, created_by, key)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
         vec![
             id.into(),
             org_id.into(),
@@ -782,6 +785,7 @@ pub async fn create_mission(
             input.agent_id.into(),
             input.enabled.into(),
             user_id.into(),
+            input.key.clone().into(),
         ],
     ))
     .await?;

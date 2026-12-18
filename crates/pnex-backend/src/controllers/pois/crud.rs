@@ -98,11 +98,17 @@ pub(super) async fn create(
     let (Some(latitude), Some(longitude)) = (p.latitude, p.longitude) else {
         return Ok(field_status("coordinates", err_codes::FIELD_REQUIRED));
     };
+    if let Some(refused) =
+        crate::controllers::key_refused(&ctx.db, "map_pins", org.org.id, p.key.as_deref()).await?
+    {
+        return Ok(refused);
+    }
     match svc::create_pin(
         &ctx.db,
         org.org.id,
         svc::NewPin {
             label,
+            key: p.key.as_deref(),
             emoji: p.emoji.as_deref(),
             location_detail: p.location_detail.as_deref(),
             latitude,

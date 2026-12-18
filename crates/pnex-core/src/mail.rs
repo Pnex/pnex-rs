@@ -102,6 +102,12 @@ pub struct Mailbox {
     pub address: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<MailboxOwner>,
+    /// The owner, as the creation takes it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner_user_id: Option<i64>,
+    /// No owner: read by `teams`.
+    #[serde(default)]
+    pub shared: bool,
     /// Teams reading a shared mailbox.
     #[serde(default)]
     pub teams: Vec<String>,
@@ -117,8 +123,14 @@ pub struct Mailbox {
     pub send_mode: SendMode,
     /// A password is stored in the vault.
     pub has_password: bool,
+    /// Vault reference of the password, never its value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub password: Option<crate::SecretFieldView>,
     pub folders: Vec<String>,
     pub state: MailboxState,
+    /// Stopped by a person: not polled.
+    #[serde(default)]
+    pub paused: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_error: Option<MailboxError>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

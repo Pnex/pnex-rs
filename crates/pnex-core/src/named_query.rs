@@ -316,7 +316,7 @@ pub(crate) fn param_violations(params: &[NamedParam]) -> Vec<String> {
     out
 }
 
-pub(crate) fn name_ok(s: &str) -> bool {
+pub fn name_ok(s: &str) -> bool {
     !s.is_empty()
         && s.len() <= 64
         && s.starts_with(|c: char| c.is_ascii_lowercase())

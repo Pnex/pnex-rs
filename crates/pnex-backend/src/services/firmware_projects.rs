@@ -103,6 +103,7 @@ pub async fn create_project(
     let created = firmware_projects::ActiveModel {
         org_id: Set(org_id),
         name: Set(name),
+        key: super::object_keys::value(input.key.as_deref()),
         description: Set(clean_optional(&input.description)),
         chip_family: Set(soc.name().to_string()),
         ..Default::default()

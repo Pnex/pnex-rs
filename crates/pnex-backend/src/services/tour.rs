@@ -154,6 +154,7 @@ pub async fn latest_version_number<C: sea_orm::ConnectionTrait>(
 pub async fn create_tour(
     db: &DatabaseConnection,
     org_id: i64,
+    key: Option<&str>,
     name: &str,
     description: Option<String>,
     prov: &pnex_core::provenance::Provenance,
@@ -165,6 +166,7 @@ pub async fn create_tour(
         id: Set(Uuid::new_v4()),
         org_id: Set(org_id),
         name: Set(name.trim().to_string()),
+        key: super::object_keys::value(key),
         description: Set(description),
         mode: Set("panorama".to_string()),
         share_token: Set(None),

@@ -6,6 +6,7 @@ use super::*;
 
 pub struct NewPin<'a> {
     pub label: &'a str,
+    pub key: Option<&'a str>,
     pub emoji: Option<&'a str>,
     pub location_detail: Option<&'a str>,
     pub latitude: f64,
@@ -33,6 +34,7 @@ pub async fn create_pin<C: sea_orm::ConnectionTrait>(
         x: Set(None),
         y: Set(None),
         label: Set(label),
+        key: crate::services::object_keys::value(p.key),
         emoji: Set(Some(emoji)),
         location_detail: Set(location_detail),
         metadata: Set(p.metadata),

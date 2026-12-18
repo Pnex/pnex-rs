@@ -82,6 +82,7 @@ fn summary_dto(p: &firmware_projects::Model, current: i64, devices: i64) -> Firm
     FirmwareProjectSummary {
         id: p.id,
         name: p.name.clone(),
+        key: p.key.clone(),
         description: p.description.clone(),
         chip_family: chip_of(p),
         current_revision_number: current,
@@ -98,6 +99,7 @@ fn detail_dto(
     FirmwareProjectDetail {
         id: p.id,
         name: p.name.clone(),
+        key: p.key.clone(),
         description: p.description.clone(),
         chip_family: chip_of(p),
         current_revision_number: rev.revision_number,
@@ -284,6 +286,16 @@ async fn create(
     org: OrgContext,
     Json(input): Json<CreateFirmwareProject>,
 ) -> Result<Response> {
+    if let Some(refused) = crate::controllers::key_refused(
+        &ctx.db,
+        "firmware_projects",
+        org.org.id,
+        input.key.as_deref(),
+    )
+    .await?
+    {
+        return Ok(refused);
+    }
     match create_project(&ctx.db, org.org.id, &input).await {
         Ok((p, rev)) => {
             Ok((StatusCode::CREATED, format::json(detail_dto(&p, &rev))).into_response())

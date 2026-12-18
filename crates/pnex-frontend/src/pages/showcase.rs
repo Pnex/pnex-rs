@@ -24,6 +24,7 @@ use crate::components::editor_shell::{
 fn fixture(id: i64, name: &str, status: &str, deployed: Option<i64>, updated: &str) -> FlowSummary {
     FlowSummary {
         id,
+        key: format!("flow_{id}"),
         org_id: 1,
         device_id: None,
         name: name.to_string(),

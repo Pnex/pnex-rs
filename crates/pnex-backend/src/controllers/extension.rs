@@ -1205,6 +1205,16 @@ async fn create_mission(
     org: OrgContext,
     Json(input): Json<MissionCreate>,
 ) -> Result<Response> {
+    if let Some(refused) = crate::controllers::key_refused(
+        &ctx.db,
+        "extension_missions",
+        org.org.id,
+        input.key.as_deref(),
+    )
+    .await?
+    {
+        return Ok(refused);
+    }
     match extension::create_mission(&ctx.db, org.org.id, org.auth.user.id, &input).await {
         Ok(m) => Ok((StatusCode::CREATED, format::json(m)).into_response()),
         Err(e) => extension_error(e),

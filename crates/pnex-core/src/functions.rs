@@ -512,6 +512,8 @@ pub struct FunctionSummary {
     pub id: i64,
     pub org_id: i64,
     pub name: String,
+    /// Stable name, unique in the org: what a manifest calls it (D1350).
+    pub key: String,
     pub language: FunctionLanguage,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
@@ -529,6 +531,8 @@ pub struct FunctionDetail {
     pub id: i64,
     pub org_id: i64,
     pub name: String,
+    /// Stable name, unique in the org: what a manifest calls it (D1350).
+    pub key: String,
     pub language: FunctionLanguage,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
@@ -571,6 +575,9 @@ pub struct FunctionVersionSummary {
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct CreateFunction {
     pub name: String,
+    /// Unique in the org, never changes; absent = made from the name (D1350).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key: Option<String>,
     pub language: FunctionLanguage,
     #[serde(default)]
     pub description: Option<String>,
@@ -988,6 +995,7 @@ mod tests {
     #[test]
     fn dto_roundtrip() {
         let detail = FunctionDetail {
+            key: "f".into(),
             id: 3,
             org_id: 7,
             name: "chauffage".into(),

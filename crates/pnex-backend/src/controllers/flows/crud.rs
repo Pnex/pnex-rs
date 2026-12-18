@@ -24,9 +24,15 @@ pub(super) async fn create(
     Json(params): Json<pnex_core::CreateFlow>,
 ) -> Result<Response> {
     let ring = crate::services::secrets::Keyring::from_config(&ctx.config).ok();
+    if let Some(refused) =
+        crate::controllers::key_refused(&ctx.db, "flows", org.org.id, params.key.as_deref()).await?
+    {
+        return Ok(refused);
+    }
     let (flow, version, graph) = match crate::services::flow::create_flow(
         &ctx.db,
         org.org.id,
+        params.key.as_deref(),
         &params.name,
         &params.graph,
         params.device_id,

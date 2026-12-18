@@ -884,6 +884,8 @@ pub struct Mission {
     #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
     pub id: String,
     pub name: String,
+    /// Stable name, unique in the org: what a manifest calls it (D1350).
+    pub key: String,
     pub spec: MissionSpec,
     /// Normalized target, key of the lease (D257).
     pub target: String,
@@ -908,6 +910,9 @@ pub struct Mission {
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct MissionCreate {
     pub name: String,
+    /// Unique in the org, never changes; absent = made from the name (D1350).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key: Option<String>,
     pub spec: MissionSpec,
     pub interval_secs: i32,
     #[serde(default)]

@@ -53,6 +53,7 @@ pub async fn find_folder(
 pub async fn create_folder(
     db: &DatabaseConnection,
     org_id: i64,
+    key: Option<&str>,
     name: &str,
     emoji: Option<&str>,
     created_by: Option<i64>,
@@ -65,6 +66,7 @@ pub async fn create_folder(
     let am = resource_folders::ActiveModel {
         org_id: Set(org_id),
         name: Set(name),
+        key: crate::services::object_keys::value(key),
         emoji: Set(emoji),
         created_by: Set(created_by),
         ..Default::default()

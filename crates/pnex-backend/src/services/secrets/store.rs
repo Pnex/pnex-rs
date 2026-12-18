@@ -468,6 +468,18 @@ pub async fn rename<C: ConnectionTrait>(
     Ok(())
 }
 
+/// The reference of a secret field in a raw row: `column` and `<column>_name`.
+pub fn view_of(
+    r: &sea_orm::QueryResult,
+    column: &str,
+) -> Result<Option<pnex_core::SecretFieldView>, DbErr> {
+    let id: Option<Uuid> = r.try_get("", column)?;
+    let name: Option<String> = r.try_get("", &format!("{column}_name"))?;
+    Ok(id
+        .zip(name)
+        .map(|(secret_id, name)| pnex_core::SecretFieldView { secret_id, name }))
+}
+
 /// Names of the given secrets of `org_id` (the "set · name" of a form).
 pub async fn names_of<C: ConnectionTrait>(
     db: &C,

@@ -1373,6 +1373,7 @@ async fn install_automation(
                     org_id,
                     &pnex_core::provenance::Provenance::source(format!("pack:{}@{}", pack.key, pack.version)),
                     &pnex_core::CreateFunction {
+                        key: None,
                         name: f.name.clone(),
                         language: f.language,
                         description: Some(f.description.clone()).filter(|d| !d.is_empty()),
@@ -1457,7 +1458,7 @@ async fn install_automation(
             }
             _ => {
                 crate::services::flow::create_flow(
-                    db, org_id, &f.name, &graph, None, &prov, note, &writer,
+                    db, org_id, None, &f.name, &graph, None, &prov, note, &writer,
                 )
                 .await
             }

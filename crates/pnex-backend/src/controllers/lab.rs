@@ -188,6 +188,12 @@ async fn create(
     org: OrgContext,
     Json(input): Json<LabProjectInput>,
 ) -> Result<Response> {
+    if let Some(refused) =
+        crate::controllers::key_refused(&ctx.db, "lab_projects", org.org.id, input.key.as_deref())
+            .await?
+    {
+        return Ok(refused);
+    }
     match lab::create_project(&ctx.db, org.org.id, &user_of(&org), &input).await {
         Ok(p) => Ok((StatusCode::CREATED, format::json(p)).into_response()),
         Err(e) => fail(e),

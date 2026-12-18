@@ -3836,6 +3836,7 @@ secret-field-managers-only = Non défini — seul un owner ou un admin peut atta
 
 ## Org controls (D125–D127)
 err-control-key-taken = Un autre contrôle de l'organisation utilise déjà cette clé.
+err-object-key-taken = Un autre objet du même type dans l'organisation utilise déjà cette clé.
 err-control-value-invalid = Valeur refusée par le contrôle ({ $reason }).
 err-control-rate-limited = Trop rapide : attendez un instant avant de renvoyer une valeur.
 err-control-in-use = Ce contrôle est écouté par des flows déployés ({ $flow }) : arrêtez-les ou retirez le contrôle de leurs nœuds avant de le supprimer.
