@@ -723,7 +723,7 @@ async fn web_presence_takes_websites_over() {
         let (st, _) = call(&server, "PATCH", "/api/v1/ontology/packs/maintenance/settings", &env.alice, org, Some(json!({"values": {}}))).await;
         assert_eq!(st, 404, "not installed");
         // The org's edits stay listed, and it can take the pack's version.
-        let (_, list) = call(&server, "GET", "/api/v1/ontology/packs", &env.alice, org, None).await;
+        let (_, list) = call(&server, "GET", "/api/v1/ontology/packs?limit=100", &env.alice, org, None).await;
         let pw = list["results"].as_array().unwrap().iter().find(|p| p["key"] == "web_presence").unwrap().clone();
         assert_eq!(pw["kept"], json!(["pw_link"]), "{pw}");
         let take = "/api/v1/ontology/packs/web_presence/take";
@@ -736,7 +736,7 @@ async fn web_presence_takes_websites_over() {
         // its own: never listed as edited.
         let fid: i64 = env.db.query_one_raw(sea_orm::Statement::from_string(sea_orm::DatabaseBackend::Postgres, fv("pw_link"))).await.unwrap().unwrap().try_get("", "id").unwrap();
         env.db.execute_unprepared(&format!("UPDATE function_versions SET note = 'mine', code = code || 'x' WHERE function_id = {fid}")).await.unwrap();
-        let (_, list) = call(&server, "GET", "/api/v1/ontology/packs", &env.alice, org, None).await;
+        let (_, list) = call(&server, "GET", "/api/v1/ontology/packs?limit=100", &env.alice, org, None).await;
         let pw = list["results"].as_array().unwrap().iter().find(|p| p["key"] == "web_presence").unwrap().clone();
         assert_eq!(pw.get("kept"), None, "{pw}");
     })
@@ -3533,7 +3533,7 @@ async fn upgrading_the_layer_on_an_older_base() {
         for name in ["Direct subsidiaries (GLEIF)", "Foreign parents and subsidiaries (Wikidata)", "Press (GDELT)"] {
             assert!(list.to_string().contains(name), "{name}: {list}");
         }
-        let (_, packs) = call(&server, "GET", "/api/v1/ontology/packs", &env.alice, org, None).await;
+        let (_, packs) = call(&server, "GET", "/api/v1/ontology/packs?limit=100", &env.alice, org, None).await;
         let stale: Vec<&Value> = packs["results"].as_array().unwrap().iter()
             .filter(|p| !p["installed_version"].is_null() && p["installed_version"] != p["version"]).collect();
         assert!(stale.is_empty(), "dependencies upgraded too: {stale:?}");

@@ -1715,7 +1715,7 @@ async fn media_coverage_pack_requires_investigation() {
         let org = personal_org(&server, &env.alice).await;
         let (st, p) = call(&server, "POST", "/api/v1/ontology/packs/media_coverage/install", &env.alice, org, None).await;
         assert!(st < 300, "{p}");
-        let (_, packs) = call(&server, "GET", "/api/v1/ontology/packs", &env.alice, org, None).await;
+        let (_, packs) = call(&server, "GET", "/api/v1/ontology/packs?limit=100", &env.alice, org, None).await;
         let installed: Vec<&str> = packs["results"].as_array().unwrap().iter()
             .filter(|p| !p["installed_version"].is_null())
             .filter_map(|p| p["key"].as_str())
