@@ -76,3 +76,20 @@ export function fill(option, rows) {
   base.tooltip ??= { renderMode: 'richText' };
   return out;
 }
+
+// The columns a clicked mark stands for (D1186), or null.
+export function picked(option, rows, e) {
+  if (e.componentType !== 'series') return null;
+  const series = [].concat((option.baseOption ?? option).series ?? [])[e.seriesIndex];
+  const named = series?.rows;
+  if (!named) return e.data !== null && typeof e.data === 'object' && !Array.isArray(e.data) ? e.data : null;
+  if (named.path) {
+    // The first is the root ECharts adds; a `tree` of several roots has one more.
+    const names = (e.treePathInfo ?? []).slice(1).map((n) => n.name);
+    if (series.type === 'tree' && names[0] === '') names.shift();
+    return Object.fromEntries(names.map((name, i) => [named.path[i], name]));
+  }
+  if (e.dataType === 'edge') return { [named.source]: e.data.source, [named.target]: e.data.target };
+  const leaves = rows.some((r) => String(r[named.source]) === e.name);
+  return { [leaves ? named.source : named.target]: e.name };
+}

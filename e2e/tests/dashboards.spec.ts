@@ -176,4 +176,93 @@ test.describe('dashboards', { tag: '@dashboards' }, () => {
     await dashboards.delete(name);
     await api.delete(`/charts/${chart.id}`);
   });
+
+  test('a dashboard filter reaches its charts', async ({ app, api, prefix, capture }) => {
+    const key = `${prefix}_filtered`.replace(/[^\w]/g, '_').toLowerCase();
+    const document = [
+      'apiVersion: pnex.io/v1',
+      'kind: Chart',
+      `metadata: { name: ${key} }`,
+      'spec:',
+      `  name: ${prefix} filtered`,
+      '  data:',
+      '    query: { sql: "SELECT {{region}} AS region", params: [{ name: region, type: text, optional: true }] }',
+      '    params: { region: $region }',
+      '  echarts:',
+      '    xAxis: { type: category }',
+      '    yAxis: { type: value }',
+      '    series: [{ type: bar, encode: { x: region, y: total } }]',
+    ].join('\n');
+    const chart = await api.post<{ id: string }>('/charts', { document });
+    await app.page.route(`**/api/v1/charts/${key}/query`, (route) => {
+      const { region } = route.request().postDataJSON().filters;
+      const rows = [{ region: 'North', total: 7 }, { region: 'South', total: 4 }].filter((r) => !region || r.region === region);
+      return route.fulfill({ json: { rows, truncated: false, duration_ms: 1 } });
+    });
+
+    const dashboards = new DashboardsPage(app);
+    await dashboards.open();
+    const name = `${prefix} filtered board`;
+    const editor = await dashboards.create(name);
+    await editor.addWidget(app.t('lib-kind-chart'));
+    await editor.field('chart-label').selectOption({ value: key });
+    await app.page.getByTestId('filter-add').click();
+    await app.page.getByRole('textbox', { name: app.t('nr-param-name') }).fill('region');
+    await editor.save();
+    await editor.back();
+    const drawn = app.page.getByTestId('chart-widget');
+    await expect(drawn.locator('[aria-label*="South"]')).toBeVisible();
+    await app.page.getByTestId('dashboard-filters').getByRole('textbox').fill('North');
+    await expect(drawn.locator('[aria-label*="North"]')).toBeVisible();
+    await expect(drawn.locator('[aria-label*="South"]')).toHaveCount(0);
+    await capture('dashboard-chart-filter', { caption: 'A dashboard filter and its chart' });
+    await app.page.getByTestId('filter-chip-region').click();
+    await expect(drawn.locator('[aria-label*="South"]')).toBeVisible();
+
+    await dashboards.backToList();
+    await dashboards.delete(name);
+    await api.delete(`/charts/${chart.id}`);
+  });
+
+  test('a click on a mark sets a dashboard filter', async ({ app, api, prefix }) => {
+    const key = `${prefix}_emits`.replace(/[^\w]/g, '_').toLowerCase();
+    const document = [
+      'apiVersion: pnex.io/v1',
+      'kind: Chart',
+      `metadata: { name: ${key} }`,
+      'spec:',
+      `  name: ${prefix} emits`,
+      '  data: { query: { sql: "SELECT 1 AS total" } }',
+      '  emits: { region: region }',
+      '  echarts:',
+      '    animation: false',
+      '    xAxis: { type: category }',
+      '    yAxis: { type: value }',
+      '    series: [{ type: bar, encode: { x: region, y: total } }]',
+    ].join('\n');
+    const chart = await api.post<{ id: string }>('/charts', { document });
+    await app.page.route(`**/api/v1/charts/${key}/query`, (route) =>
+      route.fulfill({ json: { rows: [{ region: 'North', total: 7 }], truncated: false, duration_ms: 1 } }),
+    );
+
+    const dashboards = new DashboardsPage(app);
+    await dashboards.open();
+    const name = `${prefix} emits board`;
+    const editor = await dashboards.create(name);
+    await editor.addWidget(app.t('lib-kind-chart'));
+    await editor.field('chart-label').selectOption({ value: key });
+    await app.page.getByTestId('filter-add').click();
+    await app.page.getByRole('textbox', { name: app.t('nr-param-name') }).fill('region');
+    await editor.save();
+    await editor.back();
+    const drawn = app.page.getByTestId('chart-widget');
+    await expect(drawn.locator('[aria-label*="North"]')).toBeVisible();
+    // The only bar stands in the middle.
+    await drawn.locator('canvas').click();
+    await expect(app.page.getByTestId('filter-chip-region')).toContainText('North');
+
+    await dashboards.backToList();
+    await dashboards.delete(name);
+    await api.delete(`/charts/${chart.id}`);
+  });
 });

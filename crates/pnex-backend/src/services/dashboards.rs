@@ -116,6 +116,44 @@ async fn check_objects_sources(
     }
 }
 
+/// A chart names filters the dashboard declares (viz.md D1186). A chart the org does not
+/// have is left alone: its widget says so.
+async fn check_chart_filters(
+    db: &DatabaseConnection,
+    org_id: i64,
+    layout: &DashboardLayout,
+) -> Result<(), DashboardWriteError> {
+    use crate::services::charts::{self, ChartError};
+    let mut v = Vec::new();
+    for w in &layout.widgets {
+        let Some(key) = w.options.chart.as_deref().filter(|k| !k.is_empty()) else {
+            continue;
+        };
+        let chart = match charts::get(db, org_id, key).await {
+            Ok(c) => c,
+            Err(ChartError::NotFound) => continue,
+            Err(_) => return Err(DashboardWriteError::Db),
+        };
+        let Ok(doc) = pnex_core::chart::parse(&chart.document) else {
+            continue;
+        };
+        for name in doc.spec.filters() {
+            if !layout.filters.iter().any(|f| f.name == name) {
+                v.push(VizViolation::new(
+                    Some(&w.id),
+                    "chart_filter_missing",
+                    format!("the chart reads the filter \"{name}\", which the dashboard does not declare"),
+                ));
+            }
+        }
+    }
+    if v.is_empty() {
+        Ok(())
+    } else {
+        Err(DashboardWriteError::Violations(v))
+    }
+}
+
 /// The widgets of an application read its object sets: they have no meaning
 /// on a dashboard of the org (app-builder.md D506).
 fn refuse_app_widgets(layout: &DashboardLayout) -> Result<(), DashboardWriteError> {
@@ -278,6 +316,7 @@ pub async fn create_dashboard(
     validate_dashboard_write(name, layout)?;
     refuse_app_widgets(layout)?;
     check_objects_sources(db, org_id, layout).await?;
+    check_chart_filters(db, org_id, layout).await?;
     insert_dashboard(db, org_id, name, description, layout, prov, None).await
 }
 
@@ -400,6 +439,7 @@ pub async fn append_version(
         None => {
             refuse_app_widgets(layout)?;
             check_objects_sources(db, dashboard.org_id, layout).await?;
+            check_chart_filters(db, dashboard.org_id, layout).await?;
         }
         Some(app_id) => {
             let violations =

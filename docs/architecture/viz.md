@@ -606,7 +606,7 @@ echarts:
     - **C**, déconseillé : le flow reçoit « device revenu » et réécrit la valeur.
 20. **Graphiques as code (D1179–D1188)** : le lot C1 est livré (document, versions, routes, validation, `charts/` d'un pack). Lots restants :
     - C2, reste : la réponse de moins de 5 min qui sert encore (D831). La route `query` relit à chaque appel. Le widget, `data.source`, la glue ECharts, le `dataset` et les `rows` (D1185) sont écrits. Le widget ne résout pas encore `object_property` (lot C7). La glue porte tout ECharts, car un document peut citer chaque type (395 Ko compressés).
-    - C3 : filtres du tableau de bord et filtre croisé (D1186).
+    - C3, reste : les filtres n'existent pas sur un écran d'application, qui a ses propres variables. Un graphique à source en direct ne lit aucun filtre.
     - C4 : glue Perspective.
     - C5 : export SVG par le navigateur du serveur (D1187).
     - C6 : outil de l'assistant, fiche de connaissance, écriture par MCP (la lecture est ouverte), IAM, codes d'erreur dans les deux `.ftl`, page du guide utilisateur. L'assistant écrit sur la version lue. La version humaine suivante forme la paire (D1135).

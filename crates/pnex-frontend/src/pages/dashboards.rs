@@ -650,6 +650,11 @@ fn LiveSubView(
         }
     });
     let detail_loaded: Option<VizDashboard> = detail.read().as_ref().cloned().flatten();
+    let filters = crate::components::dashboard_filters::use_filters(move || {
+        let d = detail.read();
+        let d = d.as_ref().and_then(Option::as_ref);
+        d.map(|d| d.layout.filters.clone()).unwrap_or_default()
+    });
 
     // ── Batch specs — tracked deps read in the synchronous part of
     // the closure (devices.rs pattern): reload (15 s rate) AND the
@@ -772,6 +777,7 @@ fn LiveSubView(
                     crate::components::ontology::ObjectPicker { type_key: t, selected: object_id }
                 }
             }
+            crate::components::dashboard_filters::FilterBar { filters }
             if any_degraded {
                 p { class: "mb-4 rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs text-gray-500",
                     {t!("dashboards-telemetry-unavailable")}

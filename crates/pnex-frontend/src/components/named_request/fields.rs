@@ -811,3 +811,50 @@ mod tests {
         assert!(q.request.is_none() && q.graphql.is_some());
     }
 }
+
+/// The filters of a dashboard (viz.md D1186): declared like the parameters of a request.
+#[component]
+pub fn FilterList(
+    filters: Vec<NamedParam>,
+    can_write: bool,
+    on_change: EventHandler<Vec<NamedParam>>,
+) -> Element {
+    let mut now = use_signal(|| filters.clone());
+    if *now.peek() != filters {
+        now.set(filters.clone());
+    }
+    let edit: Edit = use_callback(move |f: Box<dyn FnOnce(&mut NamedQuery)>| {
+        let mut next = NamedQuery {
+            params: now.peek().clone(),
+            ..Default::default()
+        };
+        f(&mut next);
+        on_change.call(next.params);
+    });
+    let count = filters.len();
+    rsx! {
+        fieldset { class: "space-y-2",
+            legend { class: FIELD_LABEL, {t!("chart-filters")} }
+            p { class: "text-xs text-slate", {t!("chart-filters-help")} }
+            for (i, p) in filters.into_iter().enumerate() {
+                ParamRow {
+                    key: "{i}-{count}",
+                    index: i,
+                    param: p,
+                    can_write,
+                    edit,
+                }
+            }
+            if can_write {
+                button {
+                    class: BTN_GHOST,
+                    r#type: "button",
+                    "data-testid": "filter-add",
+                    onclick: move |_| add_param(edit, String::new()),
+                    icons::Plus { class: "h-4 w-4" }
+                    {t!("chart-filter-add")}
+                }
+            }
+        }
+    }
+}

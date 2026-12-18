@@ -125,6 +125,12 @@ pub struct ChartRead {
 }
 
 impl ChartData {
+    /// The dashboard filters its parameters read.
+    pub fn filters(&self) -> impl Iterator<Item = &str> {
+        let given = self.params.values().filter_map(Value::as_str);
+        given.filter_map(|v| v.strip_prefix('$'))
+    }
+
     /// The values of the query's parameters, `$name` read from `filters`.
     pub fn params_with(&self, filters: &Map<String, Value>) -> Map<String, Value> {
         let value = |v: &Value| match v.as_str().and_then(|s| s.strip_prefix('$')) {
@@ -134,6 +140,17 @@ impl ChartData {
         self.params
             .iter()
             .filter_map(|(k, v)| Some((k.clone(), value(v)?)))
+            .collect()
+    }
+}
+
+impl ChartSpec {
+    /// The dashboard filters it names (D1186): those its parameters read and those a
+    /// click sets.
+    pub fn filters(&self) -> std::collections::BTreeSet<&str> {
+        self.data
+            .filters()
+            .chain(self.emits.values().map(String::as_str))
             .collect()
     }
 }

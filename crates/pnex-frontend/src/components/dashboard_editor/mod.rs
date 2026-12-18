@@ -19,6 +19,7 @@ mod canvas;
 mod chart_panel;
 mod control_panel;
 mod device_panel;
+mod filters_panel;
 pub mod geometry;
 mod home_panel;
 pub mod inspector;
@@ -183,6 +184,8 @@ pub fn DashboardEditor(
     crate::state::ui::use_exclusive_menu(symbols_open);
     crate::state::ui::use_exclusive_menu(devices_open);
     let mut versions_open = use_signal(|| false);
+
+    crate::components::dashboard_filters::use_filters(move || layout.read().filters.clone());
 
     let mut cx = EditorCx {
         app,

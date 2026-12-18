@@ -1,6 +1,7 @@
 //! Body of the `chart` dashboard widget (viz.md D1184): the current version of the chart
 //! it names, over the rows its query or its live source gives to the reader.
 
+use std::collections::BTreeMap;
 use std::time::Duration;
 
 use dioxus::prelude::*;
@@ -13,6 +14,7 @@ use serde_json::{json, Map, Value};
 
 use crate::api;
 use crate::api::error_i18n::localize;
+use crate::components::dashboard_filters::DashFilters;
 use crate::components::dashboard_live::fetch_live_values;
 use crate::components::echart::EChart;
 use crate::components::objects_widget::{group_label, read as read_objects, single, POLL_SECS};
@@ -24,16 +26,31 @@ const REFRESH: u32 = 300;
 const LIVE_REFRESH: u32 = 15;
 
 #[derive(Clone, PartialEq)]
+struct Drawn {
+    option: Value,
+    rows: Vec<Value>,
+    /// Delay before the next read.
+    wait: u32,
+    /// Column of the clicked mark to the filter it sets (D1186).
+    emits: BTreeMap<String, String>,
+}
+
+#[derive(Clone, PartialEq)]
 enum Shown {
-    /// The option, the rows, and the delay before the next read.
-    Drawn(Value, Vec<Value>, u32),
+    Drawn(Drawn),
     /// Another renderer, or a property of the object a type dashboard shows.
     Unsupported,
     /// The reason, and the delay before the next read.
     Failed(String, u32),
 }
 
-async fn read(key: String) -> Shown {
+/// The filters a chart waits for are the ones its parameters name; those it sets itself
+/// do not filter it.
+async fn read(
+    key: String,
+    mut filters: Map<String, Value>,
+    missing: impl Fn(&str) -> bool,
+) -> Shown {
     let chart = match api::charts::get(&key).await {
         Ok(c) => c,
         Err(e) => return Shown::Failed(localize(&e), REFRESH),
@@ -44,25 +61,37 @@ async fn read(key: String) -> Shown {
     let Some(option) = doc.spec.echarts.map(Value::Object) else {
         return Shown::Unsupported;
     };
+    let emits = doc.spec.emits;
     if let Some(source) = doc.spec.data.source {
-        return read_source(option, source).await;
+        return read_source(option, source, emits).await;
     }
-    match api::charts::query(&key, &ChartRead::default()).await {
-        Ok(found) => Shown::Drawn(
+    if let Some(name) = doc.spec.data.filters().find(|n| missing(n)) {
+        let why = t!("chart-filter-missing", name: name.to_string());
+        return Shown::Failed(why.to_string(), REFRESH);
+    }
+    filters.retain(|name, _| !emits.values().any(|f| f == name));
+    match api::charts::query(&key, &ChartRead { filters }).await {
+        Ok(found) => Shown::Drawn(Drawn {
             option,
-            found.rows,
-            doc.spec.data.refresh_s.unwrap_or(REFRESH),
-        ),
+            rows: found.rows,
+            wait: doc.spec.data.refresh_s.unwrap_or(REFRESH),
+            emits,
+        }),
         Err(e) => Shown::Failed(localize(&e), REFRESH),
     }
 }
 
-async fn read_source(option: Value, source: SourceRef) -> Shown {
+async fn read_source(option: Value, source: SourceRef, emits: BTreeMap<String, String>) -> Shown {
     if let Some(o) = &source.objects {
         let wait = POLL_SECS as u32;
         let types = api::ontology::types().await.unwrap_or_default();
         return match read_objects(o, None).await {
-            Ok(found) => Shown::Drawn(option, object_rows(o, &found, &types), wait),
+            Ok(found) => Shown::Drawn(Drawn {
+                option,
+                rows: object_rows(o, &found, &types),
+                wait,
+                emits,
+            }),
             Err(e) => Shown::Failed(localize(&e), wait),
         };
     }
@@ -71,7 +100,12 @@ async fn read_source(option: Value, source: SourceRef) -> Shown {
     }
     let key = source.series_key();
     match fetch_live_values(vec![source]).await.remove(&key).flatten() {
-        Some(points) => Shown::Drawn(option, point_rows(&points), LIVE_REFRESH),
+        Some(points) => Shown::Drawn(Drawn {
+            option,
+            rows: point_rows(&points),
+            wait: LIVE_REFRESH,
+            emits,
+        }),
         None => Shown::Failed(t!("chart-source-unavailable").to_string(), LIVE_REFRESH),
     }
 }
@@ -128,15 +162,22 @@ pub fn ChartBody(widget: Widget) -> Element {
     if *key.peek() != named {
         key.set(named);
     }
+    let filters = try_use_context::<DashFilters>();
     let mut tick = use_signal(|| 0u32);
     let shown = use_resource(move || {
         let key = key();
         let _ = tick();
+        let values = filters.map(|f| f.values()).unwrap_or_default();
         async move {
             if key.is_empty() {
                 return None;
             }
-            Some(read(key).await)
+            // A value being typed: only the last one is read, a new run drops this one.
+            if !values.is_empty() {
+                sleep(Duration::from_millis(300)).await;
+            }
+            let missing = |name: &str| !filters.is_some_and(|f| f.has(name));
+            Some(read(key, values, missing).await)
         }
     });
     // The next read is armed by the end of the one before.
@@ -145,7 +186,7 @@ pub fn ChartBody(widget: Widget) -> Element {
             return;
         };
         let wait = match done {
-            Some(Shown::Drawn(_, _, wait) | Shown::Failed(_, wait)) => wait,
+            Some(Shown::Drawn(Drawn { wait, .. }) | Shown::Failed(_, wait)) => wait,
             _ => return,
         };
         let armed = *tick.peek();
@@ -170,11 +211,22 @@ pub fn ChartBody(widget: Widget) -> Element {
                 Some(Some(Shown::Failed(why, _))) => rsx! {
                     p { class: text, role: "alert", "{why}" }
                 },
-                Some(Some(Shown::Drawn(_, rows, _))) if rows.is_empty() => rsx! {
+                Some(Some(Shown::Drawn(d))) if d.rows.is_empty() => rsx! {
                     p { class: text, {t!("chart-empty")} }
                 },
-                Some(Some(Shown::Drawn(option, rows, _))) => rsx! {
-                    EChart { option, rows }
+                Some(Some(Shown::Drawn(d))) => rsx! {
+                    EChart {
+                        option: d.option,
+                        rows: d.rows,
+                        on_pick: move |row: Value| {
+                            let Some(mut filters) = filters else {
+                                return;
+                            };
+                            for (column, name) in &d.emits {
+                                filters.set(name, row[column].clone());
+                            }
+                        },
+                    }
                 },
             }
         }

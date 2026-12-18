@@ -465,6 +465,7 @@ fn widget_panel(
             }
             if w.widget_type == pnex_core::CHART {
                 super::chart_panel::ChartPanel { cx, widget: w.clone(), can_write }
+                super::filters_panel::FiltersPanel { cx, can_write }
             }
             // Options par type
             // Empty branches below: thermo_chart options live in ThermoPanel

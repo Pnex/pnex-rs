@@ -13,7 +13,7 @@ use crate::components::ui::{BTN_SECONDARY_SM, FIELD_HELP, INPUT};
 mod fields;
 mod target;
 
-pub use fields::{set_kind, set_tables, RequestFields};
+pub use fields::{set_kind, set_tables, FilterList, RequestFields};
 pub use target::TargetFields;
 
 /// `SQL`, `GET`, `GraphQL`: what leaves, in one word.

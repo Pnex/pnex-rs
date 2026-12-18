@@ -245,6 +245,22 @@ async fn charts_are_versioned_documents() {
                 (s, &e["errors"]["violations"][0]["path"]),
                 (400, &json!("spec.data.params.from"))
             );
+            // A dashboard declares the filters its charts name (D1186).
+            let board = |filters: Value| {
+                json!({ "name": "Board", "layout": {
+                    "canvas": { "width": 800, "height": 600 },
+                    "filters": filters,
+                    "widgets": [{ "id": "w1", "type": "chart", "x": 0, "y": 0, "w": 400, "h": 300,
+                        "options": { "chart": q["key"] } }],
+                }})
+            };
+            let (s, e) = api.call("POST", "/dashboards", board(json!([]))).await;
+            assert_eq!(s, 400, "{e}");
+            assert!(e.to_string().contains("chart_filter_missing"), "{e}");
+            let declared = json!([{ "name": "until", "type": "date" }]);
+            let (s, d) = api.call("POST", "/dashboards", board(declared)).await;
+            assert_eq!(s, 201, "{d}");
+            assert_eq!(d["layout"]["filters"][0]["name"], json!("until"), "{d}");
             let (_, l) = api.call("GET", "/charts", Value::Null).await;
             assert_eq!(l["count"], json!(3), "{l}");
             let (_, l) = api.call("GET", "/charts?search=MARKET", Value::Null).await;

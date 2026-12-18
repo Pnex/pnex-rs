@@ -6,7 +6,7 @@
 //   unmount(hostId)
 // The option and the rows are data: no function, no HTML (R11, D1183).
 import * as echarts from 'echarts';
-import { fill } from './chart_fill.js';
+import { fill, picked } from './chart_fill.js';
 
 const hosts = {};
 const SERIES = ['signal', 'mark', 'ok', 'warn', 'idle', 'signal-300', 'ink'];
@@ -54,7 +54,11 @@ function mount(hostId, el) {
   resize.observe(el);
   const colors = new MutationObserver(() => chart.setTheme(theme()));
   colors.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  hosts[hostId] = { el, chart, resize, colors };
+  const h = { el, chart, resize, colors };
+  chart.on('click', (e) => {
+    h.picked = picked(h.option, h.rows, e);
+  });
+  hosts[hostId] = h;
   return hosts[hostId];
 }
 
@@ -64,9 +68,10 @@ function draw(hostId, payload) {
   if (hosts[hostId] && hosts[hostId].el !== el) unmount(hostId);
   const { option, rows } = JSON.parse(payload);
   try {
-    const { chart } = hosts[hostId] ?? mount(hostId, el);
+    const h = hosts[hostId] ?? mount(hostId, el);
+    Object.assign(h, { option, rows });
     // `aria` gives the canvas a text for screen readers.
-    chart.setOption({ aria: { enabled: true }, ...fill(option, rows) }, { notMerge: true });
+    h.chart.setOption({ aria: { enabled: true }, ...fill(option, rows) }, { notMerge: true });
     return true;
   } catch (e) {
     // ECharts throws on data it cannot lay out, such as a loop in a sankey.
@@ -85,4 +90,13 @@ function unmount(hostId) {
   delete hosts[hostId];
 }
 
-window.pnexChart = { draw, unmount };
+// The row of the mark clicked last, as JSON, once.
+function take(hostId) {
+  const h = hosts[hostId];
+  const row = h?.picked;
+  if (!row) return null;
+  h.picked = null;
+  return JSON.stringify(row);
+}
+
+window.pnexChart = { draw, unmount, picked: take };

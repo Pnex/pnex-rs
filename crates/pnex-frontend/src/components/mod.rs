@@ -26,6 +26,7 @@ pub mod confirm;
 pub mod crud;
 pub mod dashboard_editor;
 /// Read-only live rendering of a dashboard (Dashboards page + POI preview).
+pub mod dashboard_filters;
 pub mod dashboard_live;
 /// Live view of mobile dashboards: pages, rooms, chips, detail (D139).
 pub mod dashboard_live_mobile;

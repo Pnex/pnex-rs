@@ -55,6 +55,11 @@ pub fn DashboardLive(dashboard_id: String) -> Element {
         }
     });
     let detail_loaded: Option<VizDashboard> = detail.read().as_ref().cloned().flatten();
+    let filters = crate::components::dashboard_filters::use_filters(move || {
+        let d = detail.read();
+        let d = d.as_ref().and_then(Option::as_ref);
+        d.map(|d| d.layout.filters.clone()).unwrap_or_default()
+    });
 
     // ── Batch specs — tracked deps read in the synchronous part of
     // the closure (devices.rs pattern): reload (15 s cadence) AND the
@@ -124,6 +129,7 @@ pub fn DashboardLive(dashboard_id: String) -> Element {
         {
             match detail_loaded {
                 Some(d) => rsx! {
+                    crate::components::dashboard_filters::FilterBar { filters }
                     {live_layout(&d.layout, &values)}
                 },
                 None if load_failed() => rsx! {

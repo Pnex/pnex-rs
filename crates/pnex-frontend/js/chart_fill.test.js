@@ -1,6 +1,6 @@
 // Run with `bun test js/`.
 import { expect, test } from 'bun:test';
-import { fill } from './chart_fill.js';
+import { fill, picked } from './chart_fill.js';
 
 test('the rows go to the dataset, the transforms stay', () => {
   const rows = [{ kind: 'a', n: 1 }];
@@ -43,4 +43,19 @@ test('a nested option is filled too', () => {
   expect(out.baseOption.dataset).toEqual([{ source: [{ c: 'FR', v: 1 }] }]);
   expect(out.media[0].option.series[0].data).toEqual([{ name: 'FR', value: 1 }]);
   expect(out.media[0].option.tooltip.renderMode).toBe('richText');
+});
+
+test('a clicked mark gives the columns of its rows', () => {
+  const click = (series, e, rows = []) => picked({ series }, rows, { componentType: 'series', seriesIndex: 0, ...e });
+  expect(click({ type: 'bar' }, { data: { region: 'North', n: 1 } })).toEqual({ region: 'North', n: 1 });
+  expect(click({ type: 'bar' }, { data: 4 })).toBeNull();
+  const flow = { type: 'sankey', rows: { source: 'a', target: 'b', value: 'v' } };
+  expect(click(flow, { dataType: 'edge', data: { source: 'x', target: 'y' } })).toEqual({ a: 'x', b: 'y' });
+  const rows = [{ a: 'x', b: 'y', v: 1 }];
+  expect(click(flow, { dataType: 'node', name: 'x' }, rows)).toEqual({ a: 'x' });
+  expect(click(flow, { dataType: 'node', name: 'y' }, rows)).toEqual({ b: 'y' });
+  const nested = { type: 'treemap', rows: { path: ['c', 't'], value: 'v' } };
+  const info = [{ name: '' }, { name: 'FR' }, { name: 'Paris' }];
+  expect(click(nested, { treePathInfo: info })).toEqual({ c: 'FR', t: 'Paris' });
+  expect(picked({}, [], { componentType: 'title' })).toBeNull();
 });

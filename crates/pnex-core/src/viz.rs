@@ -16,6 +16,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::named_query::{param_violations, NamedParam, ParamKind};
 use crate::naming;
 
 /// Widget types of the V1 SCADA kit — **open** enum: a new type
@@ -753,6 +754,10 @@ pub struct DashboardLayout {
     /// picked by the viewer; sources may then read `object_property`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub object_type: Option<String>,
+    /// Filters of the dashboard (D1186): a chart binds a parameter to one by `$<name>`.
+    /// A filter without a value leaves the parameter out.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub filters: Vec<NamedParam>,
 }
 
 /// Current sensor of a `series` property: telemetry `device_id` label and
@@ -915,6 +920,18 @@ pub fn validate_layout(l: &DashboardLayout) -> Vec<VizViolation> {
             ));
         }
         _ => {}
+    }
+    for why in param_violations(&l.filters) {
+        let why = why.replacen("params", "filters", 1);
+        v.push(VizViolation::new(None, "bad_filter", why));
+    }
+    let mut names = std::collections::HashSet::new();
+    for f in &l.filters {
+        // A person types a filter: no raw JSON.
+        if !names.insert(&f.name) || f.kind == ParamKind::Json {
+            let why = format!("filters.{} invalid", f.name);
+            v.push(VizViolation::new(None, "bad_filter", why));
+        }
     }
     let desktop = l.format == DashboardFormat::Desktop;
     // The canvas only exists on desktop: a mobile layout is a card stack.
@@ -1724,6 +1741,7 @@ mod tests {
             wires: vec![],
             sections,
             pages: vec![],
+            filters: vec![],
         }
     }
 
@@ -1761,6 +1779,27 @@ mod tests {
             },
         });
         assert_eq!(validate_layout(&l), vec![]);
+    }
+
+    #[test]
+    fn a_filter_has_one_name_and_a_default_of_its_type() {
+        let with = |filters: serde_json::Value| {
+            let mut l = layout(vec![]);
+            l.filters = serde_json::from_value(filters).unwrap();
+            let found = validate_layout(&l);
+            found.into_iter().map(|x| x.message).collect::<Vec<_>>()
+        };
+        let region = serde_json::json!({ "name": "region", "type": "text" });
+        let since = |d: &str| serde_json::json!({ "name": "since", "type": "date", "default": d });
+        assert!(with(serde_json::json!([region, since("2026-01-01")])).is_empty());
+        assert_eq!(
+            with(serde_json::json!([region, region])),
+            ["filters.region invalid"]
+        );
+        assert_eq!(
+            with(serde_json::json!([since("soon")])),
+            ["filters.since default"]
+        );
     }
 
     #[test]

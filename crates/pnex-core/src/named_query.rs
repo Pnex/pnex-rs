@@ -293,6 +293,29 @@ pub struct NamedRequestResult {
     pub duration_ms: u64,
 }
 
+/// What is wrong with the declaration of these parameters.
+pub(crate) fn param_violations(params: &[NamedParam]) -> Vec<String> {
+    let mut out = Vec::new();
+    if params.len() > PARAMS_MAX {
+        out.push(format!("params max_items:{PARAMS_MAX}"));
+    }
+    for p in params {
+        if !name_ok(&p.name) {
+            out.push(format!("params.{} invalid", p.name));
+        }
+        if (p.kind == ParamKind::Choice) == p.values.is_empty() {
+            out.push(format!("params.{} values", p.name));
+        }
+        if p.default
+            .as_ref()
+            .is_some_and(|d| p.optional || checked(p, d).is_none())
+        {
+            out.push(format!("params.{} default", p.name));
+        }
+    }
+    out
+}
+
 pub(crate) fn name_ok(s: &str) -> bool {
     !s.is_empty()
         && s.len() <= 64
@@ -363,23 +386,7 @@ impl NamedQuery {
         if !folder_ok(&self.folder) {
             out.push("folder invalid".into());
         }
-        if self.params.len() > PARAMS_MAX {
-            out.push(format!("params max_items:{PARAMS_MAX}"));
-        }
-        for p in &self.params {
-            if !name_ok(&p.name) {
-                out.push(format!("params.{} invalid", p.name));
-            }
-            if (p.kind == ParamKind::Choice) == p.values.is_empty() {
-                out.push(format!("params.{} values", p.name));
-            }
-            if p.default
-                .as_ref()
-                .is_some_and(|d| p.optional || checked(p, d).is_none())
-            {
-                out.push(format!("params.{} default", p.name));
-            }
-        }
+        out.extend(param_violations(&self.params));
         if self.connector.is_empty() {
             let sql = self.sql.trim_start().to_ascii_lowercase();
             if self.kind != QueryKind::Sql || self.mode != QueryMode::Read {

@@ -8202,6 +8202,13 @@
           "canvas": {
             "$ref": "#/components/schemas/CanvasSpec"
           },
+          "filters": {
+            "description": "Filters of the dashboard (D1186): a chart binds a parameter to one by `$<name>`.\nA filter without a value leaves the parameter out.",
+            "items": {
+              "$ref": "#/components/schemas/NamedParam"
+            },
+            "type": "array"
+          },
           "format": {
             "$ref": "#/components/schemas/DashboardFormat",
             "description": "Existing layouts deserialize as desktop."
