@@ -71,6 +71,7 @@ pub mod markdown;
 pub mod markings;
 pub mod mesh_viewer;
 pub mod modal;
+pub mod more_menu;
 pub mod named_request;
 pub mod notice_bell;
 pub mod notices_tab;

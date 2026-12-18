@@ -47,7 +47,14 @@ test.describe('ontology', { tag: ['@ontology', '@i18n'] }, () => {
     // Object page.
     await expect(page).toHaveURL(/\/ontology\/object\//);
     await expect(page.getByRole('heading', { name: `${prefix} pump` })).toBeVisible();
-    await expect(page.locator('[data-prop="serial"]')).toContainText('S-12');
+    await expect(page.getByTestId('onto-overview').locator('[data-prop="serial"]')).toContainText('S-12');
+    await expect(page.getByTestId('onto-overview')).toContainText(app.t('onto-no-links'));
+    // The overview shows what is filled; the Properties tab unfolds the rest.
+    await page.getByRole('tab', { name: app.t('onto-tab-properties') }).click();
+    const all = page.locator('[data-prop]');
+    const filled = await all.count();
+    await page.getByTestId('onto-empty-fields').click();
+    expect(await all.count()).toBeGreaterThan(filled);
 
     // Links: open "feeds" towards the line.
     await page.getByRole('tab', { name: app.t('onto-tab-links') }).click();

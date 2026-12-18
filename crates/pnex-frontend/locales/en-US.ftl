@@ -5947,6 +5947,49 @@ case-from-event-title = Incident
 # Voice identification (media.md §3.12)
 nav-voice-id = Voice profiles
 onto-tab-voice = Voice
+more-actions = More actions
+onto-tab-overview = Overview
+onto-essentials = Essentials
+onto-only-name = Only the name is known
+onto-fill = Fill in the details
+onto-see-properties = See the { $count } filled fields
+onto-show-empty = { $count ->
+    [one] Show { $count } empty field
+   *[other] Show the { $count } empty fields
+ }
+onto-hide-empty = Hide the empty fields
+onto-see-links = { $count ->
+    [one] See the link
+   *[other] See the { $count } links
+ }
+onto-open-links = Open the links
+onto-no-links = No link.
+onto-intro-title = Who can introduce me?
+voice-open = Open the voice profile
+voice-open-person = Open the person's page
+voice-col-next = What to do
+voice-col-passages = Speech stretches
+voice-next-use = Ready to recognize this voice
+voice-next-first-clip = Add a first clip
+voice-next-more-speech = Not enough speech: add a clip
+voice-next-one-voice = Clips too different: replace them
+voice-next-generate = Clips ready: generate the voice profile
+voice-step-consent = Consent
+voice-step-profile = Voice profile
+voice-step-done = (done)
+voice-consent-given = Given on { $date }, recorded by { $by }. Proof: { $proof }
+voice-passages-found = { $count ->
+    [one] { $count } speech stretch
+   *[other] { $count } speech stretches
+ }
+voice-passages-needed = { $count } needed
+voice-fix-more-speech = Not enough speech. Add a recording where { $person } speaks alone, 30 seconds or more.
+voice-fix-one-voice = The stretches do not come from one voice. Remove the clips where someone else speaks, then generate again.
+voice-ready-to-generate = The clips are enough: the voice profile can be generated.
+voice-needs-speech = Available once the clips hold enough speech.
+voice-generate-again = Generate again
+voice-test-later = Available once the voice profile is ready.
+voice-sample-listen = Listen
 voice-title = Voice profile
 voice-intro = A voice profile recognizes this person in another recording. It is biometric data: it is created only with the person's explicit consent, and deleted as soon as they withdraw it.
 voice-none = No voice profile. Only owners and admins can create one.
@@ -5958,17 +6001,15 @@ voice-consent-proof = Proof of consent
 voice-consent-proof-help = Where the proof is kept: reference of the signed form, email or recording.
 voice-consent-confirm = I confirm the person gave their explicit, recorded consent for this purpose.
 voice-create = Create the profile
-voice-status-draft = Draft
+voice-status-draft = To finish
 voice-status-ready = Ready
 voice-status-failed = Failed
 voice-threshold = Threshold
 voice-windows = Stretches kept
 voice-spread = Consistency
 voice-last-failed = The last generation failed
-voice-consent-summary = Consent of { $date }: { $scope } — recorded by { $by }.
 voice-samples = Enrolment clips
 voice-samples-help = Add one or more recordings of the person alone (at least 30 s of speech in total). Each clip is cut into 8-second stretches; stretches without voice or with another voice are left out.
-voice-samples-empty = No clip.
 voice-add-sample = Add an audio clip
 voice-span-help = Listen to the recording and place the span where the person speaks alone ({ $max } s at most): only that span is analysed and kept.
 voice-span-start = Start here
@@ -6004,7 +6045,7 @@ voice-revoke = Withdraw consent
 voice-revoke-confirm = The voice profile of { $person }, its clips and their audio files will be deleted for good.
 voice-revoked = Profile and clips deleted
 voice-page-title = Voice profiles
-voice-page-subtitle = Persons enrolled with their consent, and recognition of a recording.
+voice-page-subtitle = Recognize in a recording the people who gave their consent
 voice-page-empty = No voice profile yet. Use “New voice profile” to enrol a person, with their consent.
 voice-new = New voice profile
 voice-col-person = Person
@@ -6013,7 +6054,6 @@ voice-identify-no-profile = No ready voice profile: enrol a person first to reco
 voice-pick-person = Which person to enrol?
 voice-pick-person-empty = No person in the ontology. Install the Investigation pack (Packs tab), then create a Person.
 voice-pick-person-ontology = Open the ontology
-voice-page-clips = { $count } clip(s)
 voice-identify-title = Recognize a voice
 voice-identify-help = Compares a recording with every ready profile of the chosen model. The tested audio is not kept.
 

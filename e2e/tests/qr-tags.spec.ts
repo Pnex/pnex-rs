@@ -15,6 +15,7 @@ test.describe('qr tags', { tag: ['@maintenance', '@i18n'] }, () => {
       properties: { serial: `SN-${Date.now() % 1_000_000}` },
     });
     await app.goto(`/ontology/object/${pump.id}`);
+    await page.getByTestId('more-actions').click();
     await page.getByTestId('object-qr-show').click();
     await expect(page.getByTestId('object-qr-code').locator('svg')).toBeVisible();
     await page.getByRole('button', { name: app.t('qr-print'), exact: true }).click();

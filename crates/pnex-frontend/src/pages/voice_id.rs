@@ -1,7 +1,7 @@
 //! `/voice-id` — voice profiles of the org (media.md §3.12): which persons are
-//! enrolled, their state, and identification of a clip among every ready
-//! profile of an embedding model. Enrolment itself lives on the Person
-//! object page ("Voice" tab), next to the consent.
+//! enrolled, what each profile needs next, and identification of a clip among
+//! every ready profile. A row opens the profile in the drawer: the same panel
+//! as the "Voice" tab of the Person object page.
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
@@ -15,30 +15,30 @@ use crate::components::crud::pager::{ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::modal::Modal;
-use crate::components::ui::{FIELD_LABEL, INPUT};
-use crate::components::voice_id::{embedding_models, status_label, VoiceTestBox};
+use crate::components::side_drawer::SideDrawer;
+use crate::components::ui::{BTN_SECONDARY, BTN_SECONDARY_SM, FIELD_LABEL, INPUT};
+use crate::components::voice_id::{
+    embedding_models, next_label, passages, VoiceProfilePanel, VoiceStatusMark, VoiceTestBox,
+};
 
-const SECTION: &str = "rounded-lg border border-line bg-surface p-4 space-y-3";
+/// What the drawer shows.
+#[derive(Debug, Clone, PartialEq)]
+enum Panel {
+    /// The profile of a person: object id, name.
+    Person(String, String),
+    Identify,
+}
 
 #[component]
 pub fn VoiceId() -> Element {
     let mut reload = use_signal(|| 0u32);
     let page = use_signal(|| 0i64);
     let mut picking = use_signal(|| false);
-    let navigator = use_navigator();
+    let mut panel = use_signal(|| None::<Panel>);
     let profiles = use_resource(move || async move {
         let _ = reload();
         api::voice_id::list().await
     });
-    let models = use_resource(embedding_models);
-    let mut model_id = use_signal(String::new);
-    let models_loaded = models.read().is_some();
-    let list = models.read().clone().unwrap_or_default();
-    // Nothing picked yet = the first model (no signal write during render).
-    let chosen = match model_id() {
-        m if m.is_empty() => list.first().map(|m| m.id.clone()).unwrap_or_default(),
-        m => m,
-    };
     let (state, all) = match &*profiles.read() {
         None => (None, Vec::new()),
         Some(Ok(v)) => (Some(Ok(())), v.clone()),
@@ -47,7 +47,6 @@ pub fn VoiceId() -> Element {
     let any_ready = all
         .iter()
         .any(|p| p.status == pnex_core::voice_id::VoiceProfileStatus::Ready);
-    let profiles_loaded = state.is_some();
     let count = all.len() as i64;
     // shortcut: client-side paging, the API returns every profile of the org; page server-side if orgs enrol hundreds.
     let rows: Vec<VoiceProfileView> = all
@@ -56,31 +55,50 @@ pub fn VoiceId() -> Element {
         .take(PAGE_SIZE as usize)
         .collect();
     let is_empty = rows.is_empty();
-    let can_identify = models_loaded && !list.is_empty() && any_ready;
+    let names: Vec<(String, String)> = rows
+        .iter()
+        .map(|p| (p.object_id.clone(), p.person.clone()))
+        .collect();
     let columns = vec![
-        Column::new(t!("voice-col-person").to_string(), |p: &VoiceProfileView| {
-            rsx! {
-                span { class: "font-medium text-gray-900", "{p.person}" }
-            }
-        }),
-        Column::new(t!("voice-model").to_string(), |p: &VoiceProfileView| {
-            let model = p.model_name.clone().unwrap_or_default();
-            rsx! {
-                span { class: "text-sm text-gray-700", "{model}" }
-            }
+        Column::new(
+            t!("voice-col-person").to_string(),
+            |p: &VoiceProfileView| {
+                rsx! {
+                    span { class: "block min-w-32 font-medium text-ink wrap-anywhere", "{p.person}" }
+                }
+            },
+        ),
+        Column::new(
+            t!("voice-col-status").to_string(),
+            |p: &VoiceProfileView| {
+                rsx! {
+                    VoiceStatusMark { status: p.status }
+                }
+            },
+        ),
+        Column::new(t!("voice-col-next").to_string(), |p: &VoiceProfileView| {
+            let next = next_label(p);
+            rsx! { "{next}" }
         })
+        .with_td_class("whitespace-normal"),
+        Column::new(
+            t!("voice-col-passages").to_string(),
+            |p: &VoiceProfileView| {
+                let count = passages(p);
+                rsx! { "{count}" }
+            },
+        )
+        .with_td_class("text-slate tabular-nums")
         .secondary(),
-        Column::new(t!("voice-samples").to_string(), |p: &VoiceProfileView| {
-            rsx! {
-                span { class: "text-sm text-gray-700", {t!("voice-page-clips", count : p.samples.len())} }
-            }
-        })
+        Column::new(
+            t!("voice-step-consent").to_string(),
+            |p: &VoiceProfileView| {
+                let day = p.consent_at.get(..10).unwrap_or_default().to_string();
+                rsx! { "{day}" }
+            },
+        )
+        .with_td_class("whitespace-nowrap text-slate tabular-nums")
         .secondary(),
-        Column::new(t!("voice-col-status").to_string(), |p: &VoiceProfileView| {
-            rsx! {
-                span { class: "rounded-md bg-gray-100 px-2 py-0.5 text-xs text-ink", {status_label(p.status.wire())} }
-            }
-        }),
     ];
     rsx! {
         ListLayout {
@@ -91,6 +109,14 @@ pub fn VoiceId() -> Element {
             on_add: move |_| picking.set(true),
             subtitle: Some(t!("voice-page-subtitle").to_string()),
             on_refresh: move |_| reload.with_mut(|r| *r += 1),
+            actions: rsx! {
+                button {
+                    class: BTN_SECONDARY,
+                    r#type: "button",
+                    onclick: move |_| panel.set(Some(Panel::Identify)),
+                    {t!("voice-identify-title")}
+                }
+            },
             ListStates {
                 state,
                 is_empty,
@@ -101,52 +127,120 @@ pub fn VoiceId() -> Element {
                         rows,
                         row_key: RowKey::new(|p: &VoiceProfileView| p.object_id.clone()),
                         on_row_click: move |id: String| {
-                            navigator.push(Route::OntologyObject { id });
+                            let name = names
+                                .iter()
+                                .find(|(o, _)| *o == id)
+                                .map(|(_, n)| n.clone())
+                                .unwrap_or_default();
+                            panel.set(Some(Panel::Person(id, name)));
                         },
                     }
                     ListPager { count, page }
                 }
             }
-            div { class: "{SECTION} mt-4",
-                h3 { class: "text-base font-semibold text-ink", {t!("voice-identify-title")} }
-                p { class: "text-sm text-slate", {t!("voice-identify-help")} }
-                if models_loaded && list.is_empty() {
-                    p { class: "text-sm text-amber-700", {t!("err-voice-id-no-model")} }
-                } else if profiles_loaded && !any_ready {
-                    p { class: "text-sm text-amber-700", {t!("voice-identify-no-profile")} }
-                } else if can_identify {
-                    div { class: "max-w-sm",
-                        label { r#for: "voice-identify-model", class: FIELD_LABEL,
-                            {t!("voice-model")}
-                        }
-                        select {
-                            id: "voice-identify-model",
-                            class: INPUT,
-                            onchange: move |e| model_id.set(e.value()),
-                            for m in list.iter() {
-                                option { value: "{m.id}", selected: chosen == m.id, "{m.name}" }
+            match panel() {
+                Some(Panel::Person(id, name)) => rsx! {
+                    SideDrawer {
+                        key: "{id}",
+                        title: name,
+                        subtitle: t!("voice-title").to_string(),
+                        wide: true,
+                        on_close: move |_| panel.set(None),
+                        footer: rsx! {
+                            Link {
+                                class: BTN_SECONDARY_SM,
+                                to: Route::OntologyObject {
+                                    id: id.clone(),
+                                },
+                                {t!("voice-open-person")}
+                            }
+                        },
+                        div { class: "p-4",
+                            VoiceProfilePanel {
+                                object_id: id.clone(),
+                                on_changed: move |_| reload.with_mut(|r| *r += 1),
                             }
                         }
                     }
-                }
-                if can_identify {
-                    VoiceTestBox {
-                        key: "{chosen}",
-                        object_id: None,
-                        model_id: Some(chosen.clone()),
+                },
+                Some(Panel::Identify) => rsx! {
+                    SideDrawer {
+                        title: t!("voice-identify-title").to_string(),
+                        subtitle: t!("voice-identify-help").to_string(),
+                        wide: true,
+                        on_close: move |_| panel.set(None),
+                        div { class: "p-4",
+                            IdentifyPanel { any_ready }
+                        }
                     }
-                }
+                },
+                None => rsx! {},
             }
             if picking() {
-                PersonPicker { on_close: move |_| picking.set(false) }
+                PersonPicker {
+                    on_close: move |_| picking.set(false),
+                    on_pick: move |o: ObjectView| {
+                        picking.set(false);
+                        panel.set(Some(Panel::Person(o.id, o.title)));
+                    },
+                }
             }
         }
     }
 }
 
-/// "New voice profile": pick the person, enrolment continues on their Voice tab.
+/// Compares a recording with every ready profile of one embedding model.
 #[component]
-fn PersonPicker(on_close: Callback<()>) -> Element {
+fn IdentifyPanel(any_ready: bool) -> Element {
+    let models = use_resource(embedding_models);
+    let mut model_id = use_signal(String::new);
+    let Some(list) = models.read().clone() else {
+        return rsx! {
+            p { class: "text-sm text-slate", {t!("common-loading")} }
+        };
+    };
+    if list.is_empty() {
+        return rsx! {
+            p { class: "text-sm text-warn-text", {t!("err-voice-id-no-model")} }
+        };
+    }
+    if !any_ready {
+        return rsx! {
+            p { class: "text-sm text-warn-text", {t!("voice-identify-no-profile")} }
+        };
+    }
+    // Nothing picked yet = the first model (no signal write during render).
+    let chosen = match model_id() {
+        m if m.is_empty() => list[0].id.clone(),
+        m => m,
+    };
+    rsx! {
+        div { class: "space-y-4",
+            if list.len() > 1 {
+                div {
+                    label { r#for: "voice-identify-model", class: FIELD_LABEL, {t!("voice-model")} }
+                    select {
+                        id: "voice-identify-model",
+                        class: INPUT,
+                        onchange: move |e| model_id.set(e.value()),
+                        for m in list.iter() {
+                            option { value: "{m.id}", selected: chosen == m.id, "{m.name}" }
+                        }
+                    }
+                }
+            }
+            VoiceTestBox {
+                key: "{chosen}",
+                object_id: None,
+                model_id: Some(chosen.clone()),
+            }
+        }
+    }
+}
+
+/// "New voice profile": pick the person, enrolment continues in the drawer.
+#[component]
+fn PersonPicker(on_close: Callback<()>, on_pick: Callback<ObjectView>) -> Element {
     let navigator = use_navigator();
     // One row is enough to know whether the org has people at all.
     let persons = use_resource(|| async {
@@ -188,12 +282,7 @@ fn PersonPicker(on_close: Callback<()>) -> Element {
                         vec![crate::state::roles::type_key(pnex_core::ontology::roles::PERSON)],
                     ),
                     focus: true,
-                    on_pick: move |o: ObjectView| {
-                        navigator
-                            .push(Route::OntologyObject {
-                                id: o.id,
-                            });
-                    },
+                    on_pick: move |o: ObjectView| on_pick.call(o),
                 }
             }
         }

@@ -492,7 +492,7 @@ Le lien `published_by` dit qui a publié un contenu, jamais qui parle dedans. Le
 
 ### 3.12 Empreintes vocales (V1–V10, D978–D985)
 
-Les empreintes vocales forment un domaine séparé de la diarisation des flux (`pnex_core::voice_id`, `services/voice_id/`, page `/voice-id`, onglet « Voix » de la Personne). Elles suivent la variante A de K19 (`cases.md`) : enrôlement consenti, contrôle humain.
+Les empreintes vocales forment un domaine séparé de la diarisation des flux (`pnex_core::voice_id`, `services/voice_id/`, page `/voice-id`, onglet « Voix » de la Personne). La page et l'onglet montrent le même panneau, en étapes : consentement, extraits, empreinte, vérification. La liste dit l'étape suivante de chaque profil. Le panneau compte les passages de parole des extraits (`MIN_WINDOWS` nécessaires) et explique un échec. Elles suivent la variante A de K19 (`cases.md`) : enrôlement consenti, contrôle humain.
 
 | # | Règle |
 |---|---|

@@ -521,7 +521,10 @@ Les préréglages de fenêtre des plages comptent 7 j et 30 j.
 ### 10.4 Requête, graphe, UI (D185–D188)
 
 Le trait de stockage graphe, asynchrone, vit côté backend (`services/ontology/graph.rs`). Les
-algorithmes purs vivent dans `pnex_core::ontology::graph`. L'aperçu POI (`DashboardLive`) n'a pas de
+algorithmes purs vivent dans `pnex_core::ontology::graph`. La page objet s'ouvre sur l'onglet « Vue
+d'ensemble » : 8 propriétés remplies au plus, 5 liens au plus, l'état de l'empreinte vocale d'une
+personne. L'onglet « Propriétés » replie les champs vides. L'en-tête garde « Ajouter à un dossier »,
+la page de modèle et « Modifier ». Le menu « Plus d'actions » porte les autres gestes. L'aperçu POI (`DashboardLive`) n'a pas de
 sélecteur d'objet de type.
 
 ### 10.5 Provenance, packs, assistant (D184, D189, D190)

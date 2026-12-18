@@ -1,4 +1,4 @@
-//! `/ontology/object/:id` — the standard object page (D186): properties,
+//! `/ontology/object/:id` — the standard object page (D186): overview, properties,
 //! typed temporal links (as of a date, full history), local graph and
 //! cascading impact, recomposed series (D181) and provenance (D184).
 
@@ -15,17 +15,19 @@ use crate::app::Route;
 use crate::components::charts::{ChartSeries, TimeSeriesChart};
 use crate::components::confirm::ConfirmDialog;
 use crate::components::crud::form::FormDialog;
-use crate::components::crud::layout::{ListLayout, DANGER_BTN};
+use crate::components::crud::layout::ListLayout;
 use crate::components::crud::pager::{page_slice, ListPager, PAGE_SIZE};
+use crate::components::modal::Modal;
+use crate::components::more_menu::{MoreMenu, MENU_ITEM, MENU_ITEM_DANGER};
 use crate::components::ontology::graph_view::GraphView;
 use crate::components::ontology::property_input::{
     prop_label, prop_meaning, PropertyInput, PropertyValue,
 };
-use crate::components::ontology::{
-    field_errors, icon_of, key_label, link_label, short_time, type_label, TypeIcon,
-};
+use crate::components::ontology::{field_errors, key_label, link_label, short_time, type_label};
 use crate::state::toasts;
 
+const BTN_PRIMARY_SM: &str = crate::components::ui::BTN_PRIMARY_SM;
+const GHOST: &str = crate::components::ui::BTN_GHOST;
 const BTN: &str = crate::components::ui::BTN_SECONDARY_SM;
 const SECTION: &str = "bg-white rounded-lg border border-gray-200 p-4 space-y-3";
 const INPUT: &str = "px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white";
@@ -53,10 +55,12 @@ pub fn OntologyObject(id: String) -> Element {
         let id = hid.clone();
         async move { api::ontology::hierarchy(&id, "", "").await.ok() }
     });
-    let mut tab = use_signal(|| "properties".to_string());
+    let mut tab = use_signal(|| "overview".to_string());
     let mut editing = use_signal(|| false);
     let mut archiving = use_signal(|| false);
     let mut erasing = use_signal(|| false);
+    let mut showing_qr = use_signal(|| false);
+    let mut introducing = use_signal(|| false);
     // Action being invoked (D183).
     let mut invoking = use_signal(|| None::<String>);
     // Profile capture of a person (D333).
@@ -102,6 +106,7 @@ pub fn OntologyObject(id: String) -> Element {
     let masked_notice = erased.is_none() && !o.redacted.is_empty();
     let erase_id = id.clone();
     let mut tabs = vec![
+        ("overview", t!("onto-tab-overview")),
         ("properties", t!("onto-tab-properties")),
         ("links", t!("onto-tab-links")),
         ("graph", t!("onto-tab-graph")),
@@ -113,14 +118,14 @@ pub fn OntologyObject(id: String) -> Element {
         || o.type_key == "instrument"
         || o.properties.contains_key("cik")
     {
-        tabs.insert(4, ("figures", t!("onto-tab-figures")));
+        tabs.insert(5, ("figures", t!("onto-tab-figures")));
     }
     if o.type_key == "instrument" || o.type_key == "macro_series" {
-        tabs.insert(5, ("reaction", t!("onto-tab-reaction")));
+        tabs.insert(6, ("reaction", t!("onto-tab-reaction")));
     }
     // D813: the price line of an instrument, or of the one a company issues.
     if o.type_key == "instrument" || o.properties.contains_key("cik") {
-        tabs.insert(4, ("chart", t!("onto-tab-chart")));
+        tabs.insert(5, ("chart", t!("onto-tab-chart")));
     }
     // D738, D742: the session of a move, or the moves around a world event.
     // The code a reaction is measured on: a ticker or a series code (D743).
@@ -141,10 +146,10 @@ pub fn OntologyObject(id: String) -> Element {
         .map(str::to_string)
         .filter(|_| o.type_key == "market_event" || o.type_key == "geo_event");
     if event_day.is_some() {
-        tabs.insert(1, ("session", t!("onto-tab-session")));
+        tabs.insert(2, ("session", t!("onto-tab-session")));
     }
     if o.type_key == "paper_position" {
-        tabs.insert(4, ("position", t!("onto-tab-position")));
+        tabs.insert(5, ("position", t!("onto-tab-position")));
     }
     // Consented voice profile of a person (media.md §3.12).
     if crate::state::roles::is(&o.type_key, pnex_core::ontology::roles::PERSON) {
@@ -156,14 +161,18 @@ pub fn OntologyObject(id: String) -> Element {
         .as_ref()
         .is_some_and(|h| !h.hierarchies.is_empty())
     {
-        tabs.insert(3, ("hierarchy", t!("onto-tab-hierarchy")));
+        tabs.insert(4, ("hierarchy", t!("onto-tab-hierarchy")));
     }
     // D231: any object has a gallery, except a media itself.
     if o.type_key != pnex_core::resources::KIND_MEDIA_ASSET {
-        tabs.insert(2, ("gallery", t!("onto-tab-gallery")));
+        tabs.insert(3, ("gallery", t!("onto-tab-gallery")));
     }
     let has_people = tv.def.properties.iter().any(|p| p.key == PEOPLE_TO_READ);
-    let icon = icon_of(&tv.def);
+    let is_person = crate::state::roles::is(&o.type_key, pnex_core::ontology::roles::PERSON);
+    let can_edit = can_write && !closed && (!tv.def.native() || !tv.def.properties.is_empty());
+    let can_export = crate::state::access::can("governance:write");
+    let has_menu = (!closed && (can_write || !all_links.is_empty())) || can_erase || can_export;
+    let badges = tv.def.system || archived || erased.is_some() || masked_notice;
     let kind = type_label(&tv.def);
     let type_key = o.type_key.clone();
 
@@ -191,109 +200,121 @@ pub fn OntologyObject(id: String) -> Element {
                         {t!("onto-open-table")}
                     }
                 }
-                if can_write && !closed && (!tv.def.native() || !tv.def.properties.is_empty()) {
-                    button {
-                        class: BTN,
-                        "data-testid": "onto-edit",
-                        onclick: move |_| editing.set(true),
-                        {t!("onto-edit")}
-                    }
-                }
-                if can_write && !closed {
-                    for a in tv.def.actions.clone() {
-                        button {
-                            key: "{a.key}",
-                            class: BTN,
-                            "data-action": "{a.key}",
-                            onclick: move |_| invoking.set(Some(a.key.clone())),
-                            {crate::components::ontology::tr(&a.name, &a.names)}
-                        }
-                    }
-                }
-                if can_capture && !closed
-                    && crate::state::roles::is(&o.type_key, pnex_core::ontology::roles::PERSON)
-                {
-                    button {
-                        class: BTN,
-                        "data-testid": "profile-capture",
-                        onclick: move |_| capturing.set(true),
-                        {t!("profile-capture-open")}
-                    }
-                }
-                if can_capture && !closed && has_people {
-                    button {
-                        class: BTN,
-                        "data-testid": "people-capture",
-                        onclick: move |_| capturing.set(true),
-                        {t!("people-capture-open")}
-                    }
-                }
                 if can_write && !closed && o.type_key != pnex_core::ontology::KIND_CASE {
                     crate::components::ontology::add_to_case::AddToCase { object_id: o.id.clone() }
                 }
                 if can_write && !closed {
                     crate::components::ontology::page_from_template::PageFromTemplate { object_id: o.id.clone(), type_key: o.type_key.clone() }
                 }
-                if can_write && !closed && !tv.def.native() {
-                    button { class: DANGER_BTN, onclick: move |_| archiving.set(true), {t!("onto-archive")} }
-                }
-                crate::components::markings::ExportObjectButton { id: o.id.clone(), class: BTN }
-                if can_erase {
+                if can_edit {
                     button {
-                        class: DANGER_BTN,
-                        "data-testid": "onto-erase",
-                        onclick: move |_| erasing.set(true),
-                        {t!("onto-erase")}
+                        class: BTN_PRIMARY_SM,
+                        r#type: "button",
+                        "data-testid": "onto-edit",
+                        onclick: move |_| editing.set(true),
+                        {t!("onto-edit")}
+                    }
+                }
+                if has_menu {
+                    MoreMenu {
+                        if can_write && !closed {
+                            for a in tv.def.actions.clone() {
+                                button {
+                                    key: "{a.key}",
+                                    class: MENU_ITEM,
+                                    r#type: "button",
+                                    "data-action": "{a.key}",
+                                    onclick: move |_| invoking.set(Some(a.key.clone())),
+                                    {crate::components::ontology::tr(&a.name, &a.names)}
+                                }
+                            }
+                        }
+                        if can_capture && !closed && is_person {
+                            button {
+                                class: MENU_ITEM,
+                                r#type: "button",
+                                "data-testid": "profile-capture",
+                                onclick: move |_| capturing.set(true),
+                                {t!("profile-capture-open")}
+                            }
+                        }
+                        if can_capture && !closed && has_people {
+                            button {
+                                class: MENU_ITEM,
+                                r#type: "button",
+                                "data-testid": "people-capture",
+                                onclick: move |_| capturing.set(true),
+                                {t!("people-capture-open")}
+                            }
+                        }
+                        if !closed && !all_links.is_empty() {
+                            button {
+                                class: MENU_ITEM,
+                                r#type: "button",
+                                "data-testid": "intro-open",
+                                onclick: move |_| introducing.set(true),
+                                {t!("onto-intro-title")}
+                            }
+                        }
+                        if !closed && crate::state::access::can("qr-tags:write") {
+                            button {
+                                class: MENU_ITEM,
+                                r#type: "button",
+                                "data-testid": "object-qr-show",
+                                onclick: move |_| showing_qr.set(true),
+                                {t!("qr-show")}
+                            }
+                        }
+                        crate::components::markings::ExportObjectButton { id: o.id.clone(), class: MENU_ITEM }
+                        if can_write && !closed && !tv.def.native() {
+                            button {
+                                class: MENU_ITEM_DANGER,
+                                r#type: "button",
+                                "data-testid": "onto-archive",
+                                onclick: move |_| archiving.set(true),
+                                {t!("onto-archive")}
+                            }
+                        }
+                        if can_erase {
+                            button {
+                                class: MENU_ITEM_DANGER,
+                                r#type: "button",
+                                "data-testid": "onto-erase",
+                                onclick: move |_| erasing.set(true),
+                                {t!("onto-erase")}
+                            }
+                        }
                     }
                 }
             },
             div { class: "space-y-4",
-                if !closed {
-                    crate::pages::qr::ObjectQr { object_id: o.id.clone() }
-                    crate::pages::equipment_parts::EquipmentParts { object: o.clone() }
-                    crate::pages::field_note::FieldNoteForm { object_id: o.id.clone() }
-                }
-                if o.type_key == "work_order" {
-                    crate::pages::equipment_parts::BasketExport { object: o.clone() }
-                }
-                crate::components::proposals_table::ProposalsTable {
-                    object_id: Some(o.id.clone()),
-                    status: pnex_core::ontology::proposal::ProposalStatus::Proposed,
-                    hide_empty: true,
-                }
-                if !closed && !all_links.is_empty() {
-                    IntroFinder { id: o.id.clone(), link_types: all_links.clone() }
-                }
-                div { class: "flex flex-wrap items-center gap-2 text-sm",
-                    TypeIcon { icon, class: "h-5 w-5 text-signal-600" }
-                    span { class: "rounded-md bg-signal-50 px-2 py-0.5 text-signal-700",
-                        "{kind}"
-                    }
-                    if tv.def.system {
-                        span { class: "rounded-md bg-gray-100 px-2 py-0.5 text-gray-600",
-                            {t!("onto-system")}
+                if badges {
+                    div { class: "flex flex-wrap items-center gap-2 text-sm",
+                        if tv.def.system {
+                            span { class: "rounded-md bg-gray-100 px-2 py-0.5 text-gray-600",
+                                {t!("onto-system")}
+                            }
+                        }
+                        if archived {
+                            span { class: "rounded-md bg-amber-50 px-2 py-0.5 text-amber-700",
+                                {t!("onto-archived")}
+                            }
+                        }
+                        if let Some(at) = &erased {
+                            span {
+                                class: "rounded-md bg-red-50 px-2 py-0.5 text-red-700",
+                                "data-testid": "onto-erased",
+                                {t!("onto-erased", at : short_time(at))}
+                            }
+                        }
+                        if masked_notice {
+                            span {
+                                class: "rounded-md bg-amber-50 px-2 py-0.5 text-amber-700",
+                                "data-testid": "onto-masked-notice",
+                                {t!("onto-masked-notice")}
+                            }
                         }
                     }
-                    if archived {
-                        span { class: "rounded-md bg-amber-50 px-2 py-0.5 text-amber-700",
-                            {t!("onto-archived")}
-                        }
-                    }
-                    if let Some(at) = &erased {
-                        span {
-                            class: "rounded-md bg-red-50 px-2 py-0.5 text-red-700",
-                            "data-testid": "onto-erased",
-                            {t!("onto-erased", at : short_time(at))}
-                        }
-                    }
-                    if masked_notice {
-                        span {
-                            class: "rounded-md bg-amber-50 px-2 py-0.5 text-amber-700",
-                            "data-testid": "onto-masked-notice",
-                            {t!("onto-masked-notice")}
-                        }
-                    }
-                    span { class: "text-xs text-gray-500", {t!("onto-version", version : o.version)} }
                 }
                 div { class: super::TAB_BAR, role: "tablist",
                     for (key, label) in tabs {
@@ -359,11 +380,30 @@ pub fn OntologyObject(id: String) -> Element {
                     crate::components::ontology::gallery::Gallery { object: o.clone(), can_write: can_write && !closed }
                 } else if tab() == "voice" {
                     crate::components::voice_id::VoiceProfilePanel { object_id: o.id.clone() }
-                } else {
+                } else if tab() == "properties" {
                     PropertiesPanel { object: o.clone(), type_view: tv.clone() }
-                    if crate::state::roles::is(&o.type_key, pnex_core::ontology::roles::PERSON)
-                        || has_people
-                    {
+                } else {
+                    crate::components::proposals_table::ProposalsTable {
+                        object_id: Some(o.id.clone()),
+                        status: pnex_core::ontology::proposal::ProposalStatus::Proposed,
+                        hide_empty: true,
+                    }
+                    Overview {
+                        object: o.clone(),
+                        type_view: tv.clone(),
+                        link_types: all_links.clone(),
+                        is_person,
+                        on_tab: move |key: &'static str| tab.set(key.to_string()),
+                        on_edit: can_edit.then(|| Callback::new(move |_| editing.set(true))),
+                    }
+                    if !closed {
+                        crate::pages::equipment_parts::EquipmentParts { object: o.clone() }
+                        crate::pages::field_note::FieldNoteForm { object_id: o.id.clone() }
+                    }
+                    if o.type_key == "work_order" {
+                        crate::pages::equipment_parts::BasketExport { object: o.clone() }
+                    }
+                    if is_person || has_people {
                         super::profile_capture::ProfileCaptures {
                             key: "{o.id}",
                             person_id: o.id.clone(),
@@ -371,7 +411,7 @@ pub fn OntologyObject(id: String) -> Element {
                             reload: captures_reload,
                         }
                     }
-                    if crate::state::roles::is(&o.type_key, pnex_core::ontology::roles::PERSON) {
+                    if is_person {
                         super::profile_capture::PersonConnection {
                             key: "c{o.id}",
                             person_id: o.id.clone(),
@@ -420,6 +460,20 @@ pub fn OntologyObject(id: String) -> Element {
                         capturing.set(false);
                         captures_reload.with_mut(|r| *r += 1);
                     },
+                }
+            }
+            if showing_qr() {
+                crate::pages::qr::ObjectQrDialog {
+                    object_id: o.id.clone(),
+                    on_close: move |_| showing_qr.set(false),
+                }
+            }
+            if introducing() {
+                Modal {
+                    title: t!("onto-intro-title").to_string(),
+                    max_width: "max-w-2xl".to_string(),
+                    on_close: move |_| introducing.set(false),
+                    IntroFinder { id: o.id.clone(), link_types: all_links.clone() }
                 }
             }
             if let Some(key) = invoking() {
@@ -482,19 +536,242 @@ pub fn OntologyObject(id: String) -> Element {
     }
 }
 
-#[component]
-fn PropertiesPanel(object: ObjectView, type_view: ObjectTypeView) -> Element {
-    let props: Vec<_> = type_view
+/// Filled properties shown on the overview; the tab has them all.
+const ESSENTIALS: usize = 8;
+/// Links shown on the overview.
+const FIRST_LINKS: usize = 5;
+
+/// Properties of the sheet: a series has its own tab.
+fn sheet_properties(type_view: &ObjectTypeView) -> Vec<pnex_core::ontology::PropertyDef> {
+    type_view
         .def
         .properties
         .iter()
         .filter(|p| !p.kind.is_temporal())
         .cloned()
+        .collect()
+}
+
+/// A property with something to read; a masked one counts, its value exists.
+fn is_filled(object: &ObjectView, key: &str) -> bool {
+    object.redacted.iter().any(|k| k == key)
+        || match object.properties.get(key) {
+            None | Some(Value::Null) => false,
+            Some(Value::String(s)) => !s.trim().is_empty(),
+            Some(Value::Array(a)) => !a.is_empty(),
+            Some(Value::Object(o)) => !o.is_empty(),
+            Some(_) => true,
+        }
+}
+
+/// What the object is, at a glance: filled essentials, first links, voice.
+#[component]
+fn Overview(
+    object: ObjectView,
+    type_view: ObjectTypeView,
+    link_types: Vec<LinkTypeView>,
+    is_person: bool,
+    on_tab: Callback<&'static str>,
+    /// `None`: the user cannot edit this object.
+    on_edit: Option<Callback<()>>,
+) -> Element {
+    let oid = object.id.clone();
+    let links = use_resource(move || {
+        let id = oid.clone();
+        async move { api::ontology::object_links(&id, None, None, false).await }
+    });
+    let props = sheet_properties(&type_view);
+    let has_properties = !props.is_empty();
+    let filled: Vec<_> = props
+        .into_iter()
+        .filter(|p| is_filled(&object, &p.key))
         .collect();
+    let count = filled.len();
+    let links_body = match &*links.read() {
+        None => rsx! {
+            p { class: "text-sm text-slate", {t!("common-loading")} }
+        },
+        Some(Err(e)) => {
+            let msg = api::error_i18n::localize(e);
+            rsx! {
+                p { class: "text-sm text-alarm", "{msg}" }
+            }
+        }
+        Some(Ok(l)) if l.is_empty() => rsx! {
+            p { class: "text-sm text-slate", {t!("onto-no-links")} }
+        },
+        Some(Ok(l)) => rsx! {
+            ul { class: "divide-y divide-gray-100",
+                for link in l.iter().take(FIRST_LINKS) {
+                    LinkLine {
+                        key: "{link.id}",
+                        link: link.clone(),
+                        me: object.id.clone(),
+                        link_types: link_types.clone(),
+                    }
+                }
+            }
+        },
+    };
+    let links_count = match &*links.read() {
+        Some(Ok(l)) => l.len(),
+        _ => 0,
+    };
+    rsx! {
+        div {
+            class: "divide-y divide-line rounded-lg border border-line bg-surface px-4",
+            "data-testid": "onto-overview",
+            if has_properties {
+                section { class: "space-y-3 py-4",
+                    div { class: "flex flex-wrap items-center justify-between gap-2",
+                        h2 { class: "text-base font-semibold text-ink",
+                            if count == 0 {
+                                {t!("onto-only-name")}
+                            } else {
+                                {t!("onto-essentials")}
+                            }
+                        }
+                        if count > ESSENTIALS {
+                            button {
+                                class: GHOST,
+                                r#type: "button",
+                                onclick: move |_| on_tab.call("properties"),
+                                {t!("onto-see-properties", count : count)}
+                            }
+                        }
+                    }
+                    if count == 0 {
+                        if let Some(edit) = on_edit {
+                            button {
+                                class: BTN,
+                                r#type: "button",
+                                onclick: move |_| edit.call(()),
+                                {t!("onto-fill")}
+                            }
+                        }
+                    } else {
+                        dl { class: "grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-4",
+                            for p in filled.into_iter().take(ESSENTIALS) {
+                                PropertyField {
+                                    key: "{p.key}",
+                                    object: object.clone(),
+                                    def: p,
+                                    clamp: true,
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            section { class: "space-y-2 py-4",
+                div { class: "flex flex-wrap items-center justify-between gap-2",
+                    h2 { class: "text-base font-semibold text-ink", {t!("onto-tab-links")} }
+                    button {
+                        class: GHOST,
+                        r#type: "button",
+                        onclick: move |_| on_tab.call("links"),
+                        if links_count > 0 {
+                            {t!("onto-see-links", count : links_count)}
+                        } else {
+                            {t!("onto-open-links")}
+                        }
+                    }
+                }
+                {links_body}
+            }
+            if is_person {
+                VoiceLine {
+                    object_id: object.id.clone(),
+                    on_open: move |_| on_tab.call("voice"),
+                }
+            }
+            p { class: "py-3 text-xs text-slate",
+                {t!("onto-version", version : object.version)}
+                ", "
+                {t!("onto-recorded-since", at : short_time(& object.valid_from))}
+            }
+        }
+    }
+}
+
+/// State of the voice profile of a person; nothing without one.
+#[component]
+fn VoiceLine(object_id: String, on_open: Callback<()>) -> Element {
+    use crate::components::voice_id::{next_label, VoiceStatusMark};
+    let profile = use_resource(move || {
+        let id = object_id.clone();
+        async move { api::voice_id::by_object(&id).await }
+    });
+    let Some(Ok(Some(p))) = profile.read().clone() else {
+        return rsx! {};
+    };
+    let next = next_label(&p);
+    rsx! {
+        section { class: "space-y-2 py-4",
+            div { class: "flex flex-wrap items-center justify-between gap-2",
+                h2 { class: "text-base font-semibold text-ink", {t!("voice-title")} }
+                button {
+                    class: GHOST,
+                    r#type: "button",
+                    onclick: move |_| on_open.call(()),
+                    {t!("voice-open")}
+                }
+            }
+            p { class: "flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate",
+                VoiceStatusMark { status: p.status }
+                "{next}"
+            }
+        }
+    }
+}
+
+/// One property: its name, then its value or the mark of a masked one.
+#[component]
+fn PropertyField(
+    object: ObjectView,
+    def: pnex_core::ontology::PropertyDef,
+    /// Cuts a long text: the overview stays short.
+    #[props(default)]
+    clamp: bool,
+) -> Element {
+    rsx! {
+        div { class: "min-w-0", "data-prop": "{def.key}",
+            dt {
+                class: "text-xs font-medium text-gray-500",
+                title: prop_meaning(&def),
+                {prop_label(&def)}
+            }
+            dd { class:
+                if clamp {
+                    "line-clamp-4 text-sm text-gray-900 wrap-anywhere"
+                } else {
+                    "text-sm text-gray-900 wrap-anywhere"
+                },
+                if object.redacted.contains(&def.key) {
+                    span { class: "text-gray-500", {t!("onto-masked")} }
+                } else {
+                    PropertyValue {
+                        value: object.properties.get(&def.key).cloned(),
+                        def: def.clone(),
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn PropertiesPanel(object: ObjectView, type_view: ObjectTypeView) -> Element {
+    let mut show_empty = use_signal(|| false);
+    let props = sheet_properties(&type_view);
+    let empty = props.iter().filter(|p| !is_filled(&object, &p.key)).count();
     let source = object.source_ref.clone().unwrap_or_default();
     // D306: properties added by another pack are grouped under its name.
     let mut groups: Vec<(Option<String>, Vec<pnex_core::ontology::PropertyDef>)> = Vec::new();
-    for p in &props {
+    for p in props
+        .iter()
+        .filter(|p| show_empty() || is_filled(&object, &p.key))
+    {
         match groups.iter_mut().find(|(k, _)| *k == p.pack) {
             Some((_, g)) => g.push(p.clone()),
             None => groups.push((p.pack.clone(), vec![p.clone()])),
@@ -532,23 +809,21 @@ fn PropertiesPanel(object: ObjectView, type_view: ObjectTypeView) -> Element {
                 }
                 dl { class: "grid grid-cols-1 gap-3 sm:grid-cols-2",
                     for p in group {
-                        div { key: "{p.key}", "data-prop": "{p.key}",
-                            dt {
-                                class: "text-xs font-medium text-gray-500",
-                                title: prop_meaning(&p),
-                                {prop_label(&p)}
-                            }
-                            dd { class: "text-sm text-gray-900",
-                                if object.redacted.contains(&p.key) {
-                                    span { class: "text-gray-500", {t!("onto-masked")} }
-                                } else {
-                                    PropertyValue {
-                                        value: object.properties.get(&p.key).cloned(),
-                                        def: p.clone(),
-                                    }
-                                }
-                            }
-                        }
+                        PropertyField { key: "{p.key}", object: object.clone(), def: p }
+                    }
+                }
+            }
+            if empty > 0 {
+                button {
+                    class: GHOST,
+                    r#type: "button",
+                    "data-testid": "onto-empty-fields",
+                    aria_expanded: show_empty(),
+                    onclick: move |_| show_empty.toggle(),
+                    if show_empty() {
+                        {t!("onto-hide-empty")}
+                    } else {
+                        {t!("onto-show-empty", count : empty)}
                     }
                 }
             }
@@ -696,6 +971,42 @@ fn LinksPanel(
     }
 }
 
+/// The other end of a link seen from `me`, and what the link says of it.
+fn other_end(
+    link: &LinkView,
+    me: &str,
+    link_types: &[LinkTypeView],
+) -> (pnex_core::ontology::api::ObjectRef, String) {
+    let outgoing = link.source.id == me;
+    let other = if outgoing { &link.target } else { &link.source };
+    let def = link_types
+        .iter()
+        .find(|t| t.def.key == link.link_type)
+        .map(|t| &t.def);
+    (other.clone(), link_label(def, &link.link_type, !outgoing))
+}
+
+/// A link to read, in columns; the Links tab has its actions.
+#[component]
+fn LinkLine(link: LinkView, me: String, link_types: Vec<LinkTypeView>) -> Element {
+    let (other, label) = other_end(&link, &me, &link_types);
+    let kind = key_label(&other.type_key);
+    rsx! {
+        li { class: "grid grid-cols-1 gap-x-4 py-2 text-sm sm:grid-cols-[12rem_minmax(0,1fr)_12rem_auto]",
+            span { class: "text-slate", "{label}" }
+            Link {
+                class: "font-medium text-signal-600 hover:underline wrap-anywhere",
+                to: Route::OntologyObject {
+                    id: other.id.clone(),
+                },
+                "{other.title}"
+            }
+            span { class: "text-slate", "{kind}" }
+            span { class: "text-slate", {t!("onto-since", at : short_time(& link.valid_from))} }
+        }
+    }
+}
+
 #[component]
 fn LinkRow(
     link: LinkView,
@@ -704,17 +1015,7 @@ fn LinkRow(
     can_write: bool,
     on_closed: Callback<()>,
 ) -> Element {
-    let outgoing = link.source.id == me;
-    let other = if outgoing {
-        link.target.clone()
-    } else {
-        link.source.clone()
-    };
-    let def = link_types
-        .iter()
-        .find(|t| t.def.key == link.link_type)
-        .map(|t| t.def.clone());
-    let label = link_label(def.as_ref(), &link.link_type, !outgoing);
+    let (other, label) = other_end(&link, &me, &link_types);
     let span = match &link.valid_to {
         Some(to) => format!("{} → {}", short_time(&link.valid_from), short_time(to)),
         None => t!("onto-since", at : short_time(& link.valid_from)).to_string(),

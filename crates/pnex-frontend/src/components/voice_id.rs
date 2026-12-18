@@ -1,27 +1,27 @@
-//! Voice identification UI (media.md §3.12): the "Voice" tab of a Person
-//! object (consent → clips → generate → test, revoke) and the test box
-//! shared with the `/voice-id` page. A match is shown as a proposal, the
+//! Voice identification UI (media.md §3.12): the profile of a Person
+//! (consent → clips → generate → test, revoke), shown in the drawer of
+//! `/voice-id` and in the "Voice" tab of the object page, and the test box. A match is shown as a proposal, the
 //! human decides.
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::media_ingest::AsrModel;
 use pnex_core::voice_id::{
-    VoiceProfileInput, VoiceProfileView, VoiceTestResult, VoiceVerdict, CLIP_MAX_SECS,
-    CONSENT_PROOF_MAX, CONSENT_SCOPE_MAX, STATUS_READY,
+    VoiceProfileInput, VoiceProfileStatus, VoiceProfileView, VoiceSampleStatus, VoiceTestResult,
+    VoiceVerdict, CLIP_MAX_SECS, CONSENT_PROOF_MAX, CONSENT_SCOPE_MAX, MIN_WINDOWS,
 };
 
 use crate::api;
 use crate::components::confirm::ConfirmDialog;
 use crate::components::gerbe::Gerbe;
+use crate::components::icons;
 use crate::components::transport::MediaPlayer;
 use crate::components::ui::{
-    BTN_DANGER, BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_HELP, FIELD_LABEL, INPUT, PANEL,
+    State, StateMark, BTN_DANGER, BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_HELP, FIELD_LABEL, INPUT,
 };
 use crate::state::toasts;
 use crate::util;
 
-const SECTION: &str = "rounded-lg border border-line bg-surface p-4 space-y-3";
 const AUDIO_ACCEPT: &str = "audio/*,.wav,.mp3,.ogg,.opus,.flac,.m4a";
 
 /// Valid speaker embedding models of the org.
@@ -37,12 +37,58 @@ pub async fn embedding_models() -> Vec<AsrModel> {
         .collect()
 }
 
-pub fn status_label(status: &str) -> String {
-    match status {
-        "ready" => t!("voice-status-ready").to_string(),
-        "failed" => t!("voice-status-failed").to_string(),
-        _ => t!("voice-status-draft").to_string(),
+/// State of a profile, as every list and panel shows it.
+#[component]
+pub fn VoiceStatusMark(status: VoiceProfileStatus) -> Element {
+    let (state, label) = match status {
+        VoiceProfileStatus::Ready => (State::Ok, t!("voice-status-ready")),
+        VoiceProfileStatus::Failed => (State::Alarm, t!("voice-status-failed")),
+        VoiceProfileStatus::Draft => (State::Warn, t!("voice-status-draft")),
+    };
+    rsx! {
+        StateMark { state, label }
     }
+}
+
+/// What the profile needs now.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Next {
+    Use,
+    FirstClip,
+    MoreSpeech,
+    /// Enough speech, but the passages do not sound like one voice.
+    OneVoice,
+    Generate,
+}
+
+/// Speech passages of the clips, counted by the server when a clip is added.
+pub fn passages(p: &VoiceProfileView) -> usize {
+    p.samples
+        .iter()
+        .map(|s| s.windows.unwrap_or(0) as usize)
+        .sum()
+}
+
+fn next(p: &VoiceProfileView) -> Next {
+    match p.status {
+        VoiceProfileStatus::Ready => Next::Use,
+        _ if p.samples.is_empty() => Next::FirstClip,
+        _ if passages(p) < MIN_WINDOWS => Next::MoreSpeech,
+        VoiceProfileStatus::Failed => Next::OneVoice,
+        VoiceProfileStatus::Draft => Next::Generate,
+    }
+}
+
+/// The next step of a profile, in words.
+pub fn next_label(p: &VoiceProfileView) -> String {
+    match next(p) {
+        Next::Use => t!("voice-next-use"),
+        Next::FirstClip => t!("voice-next-first-clip"),
+        Next::MoreSpeech => t!("voice-next-more-speech"),
+        Next::OneVoice => t!("voice-next-one-voice"),
+        Next::Generate => t!("voice-next-generate"),
+    }
+    .to_string()
 }
 
 fn sample_label(status: &str, reason: Option<&str>) -> String {
@@ -65,9 +111,14 @@ fn pct(v: Option<f32>) -> String {
         .unwrap_or_else(|| "—".into())
 }
 
-/// The "Voice" tab of a Person object.
+/// The voice profile of a Person: enrolment form without one, else its steps.
 #[component]
-pub fn VoiceProfilePanel(object_id: String) -> Element {
+pub fn VoiceProfilePanel(
+    object_id: String,
+    /// The profile was created, changed or removed.
+    #[props(default)]
+    on_changed: EventHandler<()>,
+) -> Element {
     let mut reload = use_signal(|| 0u32);
     let oid = object_id.clone();
     let profile = use_resource(move || {
@@ -78,7 +129,10 @@ pub fn VoiceProfilePanel(object_id: String) -> Element {
         }
     });
     let can_admin = crate::state::access::can("voice-id:write");
-    let on_change = move |_| reload.with_mut(|r| *r += 1);
+    let on_change = move |_| {
+        reload.with_mut(|r| *r += 1);
+        on_changed.call(());
+    };
     let state = profile.read().clone();
     match &state {
         None => rsx! {
@@ -91,9 +145,8 @@ pub fn VoiceProfilePanel(object_id: String) -> Element {
             }
         }
         Some(Ok(None)) => rsx! {
-            div { class: SECTION,
-                h3 { class: "text-base font-semibold text-ink", {t!("voice-title")} }
-                p { class: "text-sm text-slate", {t!("voice-intro")} }
+            div { class: "space-y-3",
+                p { class: "max-w-prose text-sm text-slate", {t!("voice-intro")} }
                 if can_admin {
                     EnrolForm { object_id: object_id.clone(), on_created: on_change }
                 } else {
@@ -222,7 +275,11 @@ fn EnrolForm(object_id: String, on_created: Callback<()>) -> Element {
 fn ProfileCard(profile: VoiceProfileView, can_admin: bool, on_change: Callback<()>) -> Element {
     let mut busy = use_signal(|| false);
     let mut revoking = use_signal(|| false);
-    let ready = profile.status.wire() == STATUS_READY;
+    let ready = profile.status == VoiceProfileStatus::Ready;
+    let step = next(&profile);
+    let found = passages(&profile);
+    let enough = found >= MIN_WINDOWS;
+    let percent = (found * 100 / MIN_WINDOWS).min(100);
     let models = use_resource(embedding_models);
     let model_list = models.read().clone().unwrap_or_default();
     let current_model = profile.model_id.clone().unwrap_or_default();
@@ -261,94 +318,62 @@ fn ProfileCard(profile: VoiceProfileView, can_admin: bool, on_change: Callback<(
     let model = profile.model_name.clone().unwrap_or_else(|| "—".into());
     let windows = profile.windows_used;
     rsx! {
-        div { class: "space-y-4",
-            div { class: SECTION,
-                div { class: "flex flex-wrap items-center justify-between gap-2",
-                    h3 { class: "text-base font-semibold text-ink", {t!("voice-title")} }
-                    span { class: "rounded-md bg-gray-100 px-2 py-0.5 text-sm text-ink",
-                        {status_label(profile.status.wire())}
-                    }
-                }
-                dl { class: "grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm",
-                    div {
-                        dt { class: "text-slate", {t!("voice-model")} }
-                        if can_admin && !model_list.is_empty() {
-                            dd {
-                                select {
-                                    class: INPUT,
-                                    aria_label: t!("voice-model").to_string(),
-                                    onchange: change_model,
-                                    for m in model_list.iter() {
-                                        option {
-                                            value: "{m.id}",
-                                            selected: current_model == m.id,
-                                            "{m.name}"
-                                        }
-                                    }
-                                }
-                            }
-                        } else {
-                            dd { class: "text-ink", "{model}" }
-                        }
-                    }
-                    div {
-                        dt { class: "text-slate", {t!("voice-threshold")} }
-                        dd { class: "text-ink", "{threshold}" }
-                    }
-                    div {
-                        dt { class: "text-slate", {t!("voice-windows")} }
-                        dd { class: "text-ink", "{windows}" }
-                    }
-                    div {
-                        dt { class: "text-slate", {t!("voice-spread")} }
-                        dd { class: "text-ink", "{spread}" }
-                    }
-                }
-                if let Some(err) = profile.last_error.clone() {
-                    p { class: "text-sm text-alarm",
-                        {t!("voice-last-failed")}
-                        " ({err})"
-                    }
-                }
-                p { class: "text-xs text-slate",
+        div { class: "space-y-6",
+            Step { title: t!("voice-step-consent").to_string(), done: true,
+                p { class: "text-ink wrap-anywhere", "{profile.consent_scope}" }
+                p { class: "text-slate wrap-anywhere",
                     {
                         t!(
-                            "voice-consent-summary", date : consent_day, scope : profile.consent_scope
-                            .clone(), by : profile.consent_recorded_by.clone()
+                            "voice-consent-given", date : consent_day, by : profile.consent_recorded_by
+                            .clone(), proof : profile.consent_proof.clone()
                         )
                     }
                 }
             }
-            div { class: SECTION,
-                div { class: "flex flex-wrap items-center justify-between gap-2",
-                    h3 { class: "text-base font-semibold text-ink", {t!("voice-samples")} }
-                    if can_admin {
-                        button {
-                            class: BTN_PRIMARY_SM,
-                            "data-testid": "voice-generate",
-                            disabled: busy() || profile.samples.is_empty(),
-                            onclick: generate,
-                            if busy() {
-                                Gerbe { size: 18, inherit: true }
-                                {t!("voice-generating")}
+            Step { title: t!("voice-samples").to_string(), done: enough,
+                div { class: "flex flex-wrap justify-between gap-x-3",
+                    span { class: "text-ink", {t!("voice-passages-found", count : found)} }
+                    span { class: "text-slate", {t!("voice-passages-needed", count : MIN_WINDOWS)} }
+                }
+                // The line above says the same in words.
+                div {
+                    class: "h-1.5 overflow-hidden rounded-full bg-gray-200",
+                    aria_hidden: "true",
+                    div {
+                        class:
+                        if enough {
+                            "h-full rounded-full bg-ok"
+                        } else {
+                            "h-full rounded-full bg-warn"
+                        },
+                        style: "width: {percent}%",
+                    }
+                }
+                if profile.status == VoiceProfileStatus::Failed {
+                    div {
+                        class: "rounded-md bg-red-50 p-3 text-alarm",
+                        role: "alert",
+                        p { class: "font-semibold", {t!("voice-last-failed")} }
+                        p { class: "mt-1 text-ink",
+                            if step == Next::OneVoice {
+                                {t!("voice-fix-one-voice")}
                             } else {
-                                {t!("voice-generate")}
+                                {t!("voice-fix-more-speech", person : profile.person.clone())}
                             }
                         }
                     }
                 }
-                p { class: "text-sm text-slate", {t!("voice-samples-help")} }
-                if profile.samples.is_empty() {
-                    p { class: "text-sm text-slate", {t!("voice-samples-empty")} }
-                }
-                ul { class: "divide-y divide-line",
-                    for s in profile.samples.clone() {
-                        SampleRow {
-                            key: "{s.id}",
-                            profile_id: profile.id.clone(),
-                            sample: s,
-                            can_admin,
-                            on_change,
+                p { class: "text-slate", {t!("voice-samples-help")} }
+                if !profile.samples.is_empty() {
+                    ul { class: "divide-y divide-line rounded-lg border border-line",
+                        for s in profile.samples.clone() {
+                            SampleRow {
+                                key: "{s.id}",
+                                profile_id: profile.id.clone(),
+                                sample: s,
+                                can_admin,
+                                on_change,
+                            }
                         }
                     }
                 }
@@ -356,20 +381,74 @@ fn ProfileCard(profile: VoiceProfileView, can_admin: bool, on_change: Callback<(
                     ClipPicker { profile_id: profile.id.clone(), on_change }
                 }
             }
-            if ready {
-                div { class: SECTION,
-                    h3 { class: "text-base font-semibold text-ink", {t!("voice-test-title")} }
-                    p { class: "text-sm text-slate", {t!("voice-test-verify-help")} }
+            Step { title: t!("voice-step-profile").to_string(), done: ready,
+                if ready {
+                    dl { class: "grid grid-cols-[auto_1fr] gap-x-6 gap-y-1",
+                        dt { class: "text-slate", {t!("voice-spread")} }
+                        dd { class: "text-ink", "{spread}" }
+                        dt { class: "text-slate", {t!("voice-threshold")} }
+                        dd { class: "text-ink", "{threshold}" }
+                        dt { class: "text-slate", {t!("voice-windows")} }
+                        dd { class: "text-ink", "{windows}" }
+                    }
+                } else if enough {
+                    p { class: "text-slate", {t!("voice-ready-to-generate")} }
+                } else {
+                    p { class: "text-slate", {t!("voice-needs-speech")} }
+                }
+                if can_admin && !model_list.is_empty() {
+                    label { class: "block text-slate",
+                        {t!("voice-model")}
+                        select { class: "{INPUT} mt-1", onchange: change_model,
+                            for m in model_list.iter() {
+                                option {
+                                    value: "{m.id}",
+                                    selected: current_model == m.id,
+                                    "{m.name}"
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    p { class: "text-slate",
+                        {t!("voice-model")}
+                        ": {model}"
+                    }
+                }
+                if can_admin && enough {
+                    button {
+                        class: if ready { BTN_SECONDARY_SM } else { BTN_PRIMARY_SM },
+                        r#type: "button",
+                        "data-testid": "voice-generate",
+                        disabled: busy(),
+                        onclick: generate,
+                        if busy() {
+                            Gerbe { size: 18, inherit: true }
+                            {t!("voice-generating")}
+                        } else if ready {
+                            {t!("voice-generate-again")}
+                        } else {
+                            {t!("voice-generate")}
+                        }
+                    }
+                }
+            }
+            Step { title: t!("voice-test-title").to_string(), done: false,
+                if ready {
+                    p { class: "text-slate", {t!("voice-test-verify-help")} }
                     VoiceTestBox {
                         object_id: Some(profile.object_id.clone()),
                         model_id: None,
                     }
+                } else {
+                    p { class: "text-slate", {t!("voice-test-later")} }
                 }
             }
             if can_admin {
-                div { class: "flex justify-end",
+                div { class: "flex justify-end border-t border-line pt-4",
                     button {
                         class: BTN_DANGER,
+                        r#type: "button",
                         onclick: move |_| revoking.set(true),
                         {t!("voice-revoke")}
                     }
@@ -393,6 +472,34 @@ fn ProfileCard(profile: VoiceProfileView, can_admin: bool, on_change: Callback<(
                     },
                     on_cancel: move |_| revoking.set(false),
                 }
+            }
+        }
+    }
+}
+
+/// One step of the enrolment: checked once done.
+#[component]
+fn Step(title: String, done: bool, children: Element) -> Element {
+    rsx! {
+        section { class: "flex gap-3",
+            if done {
+                span { class: "flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ok text-white",
+                    icons::Check { class: "h-3.5 w-3.5" }
+                }
+            } else {
+                span {
+                    class: "h-6 w-6 shrink-0 rounded-full border-2 border-line-strong",
+                    aria_hidden: "true",
+                }
+            }
+            div { class: "min-w-0 flex-1 space-y-3 text-sm",
+                h3 { class: "text-sm font-semibold leading-6 text-ink",
+                    "{title}"
+                    if done {
+                        span { class: "sr-only", {t!("voice-step-done")} }
+                    }
+                }
+                {children}
             }
         }
     }
@@ -562,10 +669,29 @@ fn SampleRow(
     on_change: Callback<()>,
 ) -> Element {
     let label = sample_label(sample.status.wire(), sample.reason.as_deref());
+    let refused = sample.status == VoiceSampleStatus::Rejected;
     let duration = secs(sample.duration_ms);
     let speech = secs(sample.speech_ms);
-    let score = pct(sample.score);
     let sid = sample.id.clone();
+    let mut url = use_signal(|| None::<String>);
+    let mut loading = use_signal(|| false);
+    use_drop(move || {
+        if let Some(u) = url.peek().as_deref() {
+            util::release_image_url(u);
+        }
+    });
+    let asset = sample.media_asset_id.clone();
+    let listen = move |_| {
+        let asset = asset.clone();
+        loading.set(true);
+        spawn(async move {
+            match api::media::content_bytes(&asset).await {
+                Ok(bytes) => url.set(util::image_url_from_bytes(&bytes, "audio/wav")),
+                Err(e) => toasts::error(e),
+            }
+            loading.set(false);
+        });
+    };
     let remove = move |_| {
         let (pid, sid) = (profile_id.clone(), sid.clone());
         spawn(async move {
@@ -576,15 +702,45 @@ fn SampleRow(
         });
     };
     rsx! {
-        li { class: "flex flex-wrap items-center gap-3 py-2 text-sm",
-            span { class: "grow text-ink", "{sample.name}" }
-            span { class: "text-slate",
-                {t!("voice-sample-stats", duration : duration, speech : speech)}
+        li { class: "space-y-2 p-3 text-sm",
+            div { class: "flex items-center gap-2",
+                div { class: "min-w-0 flex-1",
+                    p { class: "font-medium text-ink wrap-anywhere", "{sample.name}" }
+                    p { class: "flex flex-wrap gap-x-3 text-slate",
+                        span { {t!("voice-sample-stats", duration : duration, speech : speech)} }
+                        if sample.score.is_some() {
+                            span { {t!("voice-sample-score", score : pct(sample.score))} }
+                        }
+                        span { class:
+                            if refused {
+                                "font-medium text-alarm"
+                            } else {
+                                "font-medium text-ink"
+                            },
+                            "{label}"
+                        }
+                    }
+                }
+                if url.read().is_none() {
+                    button {
+                        class: BTN_SECONDARY_SM,
+                        r#type: "button",
+                        disabled: loading(),
+                        onclick: listen,
+                        {t!("voice-sample-listen")}
+                    }
+                }
+                if can_admin {
+                    button {
+                        class: BTN_SECONDARY_SM,
+                        r#type: "button",
+                        onclick: remove,
+                        {t!("voice-sample-remove")}
+                    }
+                }
             }
-            span { class: "text-slate", {t!("voice-sample-score", score : score)} }
-            span { class: "rounded-md bg-gray-100 px-2 py-0.5 text-ink", "{label}" }
-            if can_admin {
-                button { class: BTN_SECONDARY_SM, onclick: remove, {t!("voice-sample-remove")} }
+            if let Some(src) = url() {
+                MediaPlayer { id: "voice-sample-{sample.id}", src, video: false }
             }
         }
     }
@@ -676,10 +832,13 @@ fn TestResult(result: VoiceTestResult) -> Element {
     let speech = secs(Some(result.speech_ms));
     rsx! {
         div {
-            class: "{PANEL} p-3 space-y-2",
+            class: "space-y-3 border-t border-line pt-3",
             "data-testid": "voice-test-result",
-            p { class: "text-sm font-semibold {tone}", "{verdict}" }
-            p { class: "text-xs text-slate",
+            div {
+                p { class: "text-base font-semibold {tone}", "{verdict}" }
+                p { class: "text-sm text-slate", {t!("voice-test-proposal")} }
+            }
+            p { class: "text-sm text-slate",
                 {
                     t!(
                         "voice-test-summary", audio : audio, speech : speech, windows : result
@@ -688,26 +847,84 @@ fn TestResult(result: VoiceTestResult) -> Element {
                 }
             }
             if result.truncated {
-                p { class: "text-xs text-amber-700", {t!("voice-test-truncated")} }
+                p { class: "text-sm text-warn-text", {t!("voice-test-truncated")} }
             }
-            ul { class: "text-sm space-y-1",
+            ul { class: "space-y-3 text-sm",
                 for c in result.candidates.iter() {
-                    li {
-                        key: "{c.profile_id}",
-                        class: "flex justify-between gap-3",
-                        span { class: "text-ink", "{c.person}" }
-                        span { class: if c.accepted { "text-green-700" } else { "text-slate" },
-                            {
-                                t!(
-                                    "voice-candidate-score", score : pct(Some(c.score)), threshold : pct(Some(c
-                                    .threshold))
-                                )
+                    li { key: "{c.profile_id}", class: "space-y-1.5",
+                        div { class: "flex justify-between gap-3",
+                            span { class: "min-w-0 font-medium text-ink wrap-anywhere",
+                                "{c.person}"
+                            }
+                            span { class: "shrink-0 text-slate",
+                                {
+                                    t!(
+                                        "voice-candidate-score", score : pct(Some(c.score)), threshold : pct(Some(c
+                                        .threshold))
+                                    )
+                                }
+                            }
+                        }
+                        // Same figures as the line above; the tick is the threshold.
+                        div {
+                            class: "relative h-1.5 rounded-full bg-gray-200",
+                            aria_hidden: "true",
+                            div {
+                                class:
+                                if c.accepted {
+                                    "h-full rounded-full bg-ok"
+                                } else {
+                                    "h-full rounded-full bg-idle"
+                                },
+                                style: "width: {bar(c.score)}%",
+                            }
+                            span {
+                                class: "absolute -top-1 h-3.5 w-0.5 bg-ink",
+                                style: "left: {bar(c.threshold)}%",
                             }
                         }
                     }
                 }
             }
-            p { class: "text-xs text-slate", {t!("voice-test-proposal")} }
         }
+    }
+}
+
+/// Width of a score bar, in percent: a similarity can be negative.
+fn bar(score: f32) -> f32 {
+    (score * 100.0).clamp(0.0, 100.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn profile(status: &str, windows: &[u32]) -> VoiceProfileView {
+        let samples: Vec<_> = windows
+            .iter()
+            .map(|w| {
+                serde_json::json!({
+                    "id": "s", "media_asset_id": "m", "name": "clip", "windows": w,
+                    "status": "pending", "created_at": "2026-12-18T10:00:00Z",
+                })
+            })
+            .collect();
+        serde_json::from_value(serde_json::json!({
+            "id": "p", "object_id": "o", "person": "Ann Lee", "status": status,
+            "windows_used": 0, "consent_at": "2026-12-18T00:00:00Z", "consent_scope": "meetings",
+            "consent_proof": "form", "consent_recorded_by": "admin", "samples": samples,
+            "created_at": "2026-12-18T10:00:00Z", "updated_at": "2026-12-18T10:00:00Z",
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn a_profile_says_what_it_needs_next() {
+        assert_eq!(next(&profile("draft", &[])), Next::FirstClip);
+        assert_eq!(next(&profile("draft", &[1, 1])), Next::MoreSpeech);
+        assert_eq!(next(&profile("failed", &[1])), Next::MoreSpeech);
+        assert_eq!(next(&profile("draft", &[2, 1])), Next::Generate);
+        assert_eq!(next(&profile("failed", &[4])), Next::OneVoice);
+        assert_eq!(next(&profile("ready", &[4])), Next::Use);
     }
 }

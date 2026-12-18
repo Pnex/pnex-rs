@@ -77,6 +77,7 @@ test.describe('governance', { tag: '@pipelines' }, () => {
       properties: {},
     });
     await app.goto(`/ontology/object/${obj.id}`);
+    await page.getByTestId('more-actions').click();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       page.getByTestId('object-export').click(),

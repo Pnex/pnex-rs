@@ -99,7 +99,7 @@ pub fn ListLayout(
                     }
                     // One right-aligned group: extra actions sit next to
                     // the add button, never floating mid-header.
-                    div { class: "ml-auto flex shrink-0 items-center gap-2 flex-wrap",
+                    div { class: "ml-auto flex max-w-full shrink-0 items-center gap-2 flex-wrap",
                         if let Some(actions) = actions {
                             {actions}
                         }

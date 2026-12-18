@@ -10,6 +10,7 @@ use pnex_core::qr::{QrState, QrTag, SHEET_MAX};
 use crate::api;
 use crate::app::Route;
 use crate::components::crud::layout::ListLayout;
+use crate::components::modal::Modal;
 use crate::components::ui::{BTN_PRIMARY, BTN_SECONDARY, FIELD_HELP, INPUT};
 
 /// The tokens of a sheet in its address, comma-separated.
@@ -135,60 +136,53 @@ fn LinkBlank(token: String) -> Element {
     }
 }
 
-/// The QR of an object on its page: made on first use, printed as a label.
+/// The code of an object: made once, then always the same.
 #[component]
-pub fn ObjectQr(object_id: String) -> Element {
+pub fn ObjectQrDialog(object_id: String, on_close: Callback<()>) -> Element {
     let nav = use_navigator();
-    let mut tag = use_signal(|| None::<QrTag>);
-    let mut busy = use_signal(|| false);
-    if !crate::state::access::can("qr-tags:write") {
-        return rsx! {};
-    }
-    rsx! {
-        div {
-            class: "flex flex-wrap items-center gap-3",
-            "data-testid": "object-qr",
-            if let Some(t) = tag() {
+    let tag = use_resource(move || {
+        let id = object_id.clone();
+        async move { api::qr::for_object(&id).await }
+    });
+    let body = match &*tag.read() {
+        None => rsx! {
+            p { class: "text-sm text-slate", {t!("common-loading")} }
+        },
+        Some(Err(e)) => {
+            let msg = crate::api::error_i18n::localize(e);
+            rsx! {
+                p { class: "text-sm text-alarm", "{msg}" }
+            }
+        }
+        Some(Ok(t)) => {
+            let sheet = t.clone();
+            rsx! {
                 if let Some(svg) = api::qr::svg(&api::qr::address(&t.token)) {
                     div {
-                        class: "h-24 w-24 rounded-md border border-line bg-white p-1",
+                        class: "mx-auto h-48 w-48 rounded-md border border-line bg-white p-2",
                         "data-testid": "object-qr-code",
                         dangerous_inner_html: "{svg}",
                     }
                 }
-                button {
-                    r#type: "button",
-                    class: BTN_SECONDARY,
-                    onclick: move |_| {
-                        if let Some(t) = tag() {
-                            nav.push(sheet_route(&[t]));
-                        }
-                    },
-                    {t!("qr-print")}
-                }
-            } else {
-                button {
-                    r#type: "button",
-                    class: BTN_SECONDARY,
-                    disabled: busy(),
-                    "data-testid": "object-qr-show",
-                    onclick: {
-                        let id = object_id.clone();
-                        move |_| {
-                            let id = id.clone();
-                            busy.set(true);
-                            spawn(async move {
-                                match api::qr::for_object(&id).await {
-                                    Ok(t) => tag.set(Some(t)),
-                                    Err(e) => crate::state::toasts::error(e),
-                                }
-                                busy.set(false);
-                            });
-                        }
-                    },
-                    {t!("qr-show")}
+                div { class: "mt-4 flex justify-end",
+                    button {
+                        r#type: "button",
+                        class: BTN_SECONDARY,
+                        onclick: move |_| {
+                            nav.push(sheet_route(std::slice::from_ref(&sheet)));
+                        },
+                        {t!("qr-print")}
+                    }
                 }
             }
+        }
+    };
+    rsx! {
+        Modal {
+            title: t!("qr-show").to_string(),
+            max_width: "max-w-sm".to_string(),
+            on_close: move |_| on_close.call(()),
+            {body}
         }
     }
 }

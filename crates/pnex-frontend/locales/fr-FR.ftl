@@ -5946,6 +5946,49 @@ case-from-event-title = Incident
 # Voice identification (media.md §3.12)
 nav-voice-id = Empreintes vocales
 onto-tab-voice = Voix
+more-actions = Plus d'actions
+onto-tab-overview = Vue d'ensemble
+onto-essentials = L'essentiel
+onto-only-name = Seul le nom est connu
+onto-fill = Renseigner la fiche
+onto-see-properties = Voir les { $count } champs remplis
+onto-show-empty = { $count ->
+    [one] Afficher { $count } champ vide
+   *[other] Afficher les { $count } champs vides
+ }
+onto-hide-empty = Masquer les champs vides
+onto-see-links = { $count ->
+    [one] Voir le lien
+   *[other] Voir les { $count } liens
+ }
+onto-open-links = Ouvrir les liens
+onto-no-links = Aucun lien.
+onto-intro-title = Qui peut me présenter ?
+voice-open = Ouvrir l'empreinte
+voice-open-person = Ouvrir la fiche de la personne
+voice-col-next = Que faire
+voice-col-passages = Passages de parole
+voice-next-use = Utilisable pour reconnaître cette voix
+voice-next-first-clip = Ajouter un premier extrait
+voice-next-more-speech = Pas assez de parole : ajouter un extrait
+voice-next-one-voice = Extraits trop différents : les remplacer
+voice-next-generate = Extraits prêts : générer l'empreinte
+voice-step-consent = Consentement
+voice-step-profile = Empreinte
+voice-step-done = (fait)
+voice-consent-given = Donné le { $date }, enregistré par { $by }. Preuve : { $proof }
+voice-passages-found = { $count ->
+    [one] { $count } passage de parole
+   *[other] { $count } passages de parole
+ }
+voice-passages-needed = { $count } nécessaires
+voice-fix-more-speech = Pas assez de parole. Ajoutez un enregistrement de { $person } sans autre voix, 30 secondes ou plus.
+voice-fix-one-voice = Les passages ne viennent pas d'une seule voix. Retirez les extraits où une autre personne parle, puis générez à nouveau.
+voice-ready-to-generate = Les extraits suffisent : l'empreinte peut être générée.
+voice-needs-speech = Disponible quand les extraits contiennent assez de parole.
+voice-generate-again = Générer à nouveau
+voice-test-later = Disponible une fois l'empreinte prête.
+voice-sample-listen = Écouter
 voice-title = Empreinte vocale
 voice-intro = Une empreinte vocale permet de reconnaître cette personne dans un autre enregistrement. C'est une donnée biométrique : elle n'est créée qu'avec le consentement explicite de la personne, et se supprime dès qu'elle le retire.
 voice-none = Aucune empreinte vocale. Seuls les propriétaires et administrateurs peuvent en créer une.
@@ -5957,17 +6000,15 @@ voice-consent-proof = Preuve du consentement
 voice-consent-proof-help = Où la preuve est conservée : référence du formulaire signé, de l'e-mail ou de l'enregistrement.
 voice-consent-confirm = Je confirme que la personne a donné son consentement explicite, conservé, pour cette finalité.
 voice-create = Créer l'empreinte
-voice-status-draft = Brouillon
+voice-status-draft = À terminer
 voice-status-ready = Prête
 voice-status-failed = Échec
 voice-threshold = Seuil
 voice-windows = Passages retenus
 voice-spread = Cohérence
 voice-last-failed = La dernière génération a échoué
-voice-consent-summary = Consentement du { $date } : { $scope } — enregistré par { $by }.
 voice-samples = Extraits d'enrôlement
 voice-samples-help = Ajoutez un ou plusieurs enregistrements de la personne seule (au moins 30 s de parole au total). Chaque extrait est découpé en passages de 8 s ; les passages sans voix ou d'une autre voix sont écartés.
-voice-samples-empty = Aucun extrait.
 voice-add-sample = Ajouter un extrait audio
 voice-span-help = Écoutez l'enregistrement et placez le passage où la personne parle seule ({ $max } s au plus) : seul ce passage est envoyé à l'analyse et conservé.
 voice-span-start = Début ici
@@ -6003,7 +6044,7 @@ voice-revoke = Retirer le consentement
 voice-revoke-confirm = L'empreinte de { $person }, ses extraits et leurs fichiers audio seront supprimés définitivement.
 voice-revoked = Empreinte et extraits supprimés
 voice-page-title = Empreintes vocales
-voice-page-subtitle = Personnes enrôlées avec leur consentement, et reconnaissance d'un enregistrement.
+voice-page-subtitle = Reconnaître dans un enregistrement les personnes qui ont donné leur accord
 voice-page-empty = Aucune empreinte. Utilisez « Nouvelle empreinte » pour enrôler une personne, avec son consentement.
 voice-new = Nouvelle empreinte
 voice-col-person = Personne
@@ -6012,7 +6053,6 @@ voice-identify-no-profile = Aucune empreinte prête : enrôlez d'abord une perso
 voice-pick-person = Quelle personne enrôler ?
 voice-pick-person-empty = Aucune personne dans l'ontologie. Installez le pack Investigation (onglet Packs), puis créez une Personne.
 voice-pick-person-ontology = Ouvrir l'ontologie
-voice-page-clips = { $count } extrait(s)
 voice-identify-title = Reconnaître une voix
 voice-identify-help = Compare un enregistrement à toutes les empreintes prêtes du modèle choisi. L'audio testé n'est pas conservé.
 

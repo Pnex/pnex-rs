@@ -162,6 +162,7 @@ icon!(
     "M6 18h.01"
 );
 icon!(X, "M18 6 6 18", "M6 6l12 12");
+icon!(Ellipsis, "M5 12h.01", "M12 12h.01", "M19 12h.01");
 icon!(ChevronDown, "m6 9 6 6 6-6");
 icon!(ChevronRight, "m9 18 6-6-6-6");
 icon!(ChevronLeft, "m15 18-6-6 6-6");

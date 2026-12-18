@@ -285,6 +285,7 @@ test.describe('crm flows on the runtime', { tag: '@crm' }, () => {
       await page.goto('/');
       await page.evaluate((id) => localStorage.setItem('pnex.org', String(id)), orgId);
       await app.goto(`/ontology/object/${lead.id}`);
+      await page.getByTestId('more-actions').click();
       await page.locator('[data-action="convert"]').click();
       const dlg = dialog(page, app.tr('onto-action-title'));
       const org = dlg.locator('[data-prop="organization"]');
