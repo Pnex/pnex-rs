@@ -20,6 +20,7 @@ pub enum CodeLang {
     Python,
     Yaml,
     Shell,
+    Sql,
     /// No colour: a file whose language is unknown.
     Plain,
 }
@@ -36,6 +37,7 @@ impl CodeLang {
             Some("yml" | "yaml" | "toml") => CodeLang::Yaml,
             Some("sh" | "bash") => CodeLang::Shell,
             Some("js" | "mjs" | "ts" | "json") => CodeLang::Js,
+            Some("sql") => CodeLang::Sql,
             Some("c" | "cpp" | "h" | "hpp") => CodeLang::Cpp,
             _ => CodeLang::Plain,
         }
@@ -60,7 +62,7 @@ impl From<FunctionLanguage> for CodeLang {
 /// C++ 4 like the PneX sketches).
 pub fn indent_unit(lang: impl Into<CodeLang>) -> &'static str {
     match lang.into() {
-        CodeLang::Js | CodeLang::Yaml | CodeLang::Shell | CodeLang::Plain => "  ",
+        CodeLang::Js | CodeLang::Yaml | CodeLang::Shell | CodeLang::Sql | CodeLang::Plain => "  ",
         CodeLang::Starlark | CodeLang::Cpp | CodeLang::Docker | CodeLang::Python => "    ",
     }
 }
@@ -172,6 +174,67 @@ pub(crate) fn scan_line(line: &str, lang: impl Into<CodeLang>, state: ScanState)
     }
     Scanned { net, last, end: st }
 }
+
+// ───────────────────────── Completion ─────────────────────────
+
+/// A name the editor can complete.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Word {
+    pub name: String,
+    /// How the language writes it, outside quotes.
+    pub text: String,
+    /// What it is, shown beside it.
+    pub detail: String,
+}
+
+/// Choices shown at most.
+const CHOICES_MAX: usize = 8;
+
+/// The word typed before `caret` (its start) and the names that hold it, those that
+/// begin with it first. Nothing under two characters, nor once a name is complete.
+pub fn choices(words: &[Word], code: &str, caret: usize, lang: CodeLang) -> (usize, Vec<Word>) {
+    let before = code.get(..caret).unwrap_or_default();
+    let part = |c: char| c.is_alphanumeric() || c == '_' || c == '.';
+    let start = before.trim_end_matches(part).len();
+    // `alias.column`: in Starlark a dot calls a method instead.
+    let after_dot = before[start..].rfind('.').map(|i| start + i + 1);
+    let starts = [Some(start), after_dot.filter(|_| lang == CodeLang::Sql)];
+    for start in starts.into_iter().flatten() {
+        let typed = before[start..].to_lowercase();
+        if typed.chars().count() < 2 {
+            continue;
+        }
+        let names = words.iter().map(|w| (w.name.to_lowercase(), w));
+        let mut found: Vec<_> = names.filter(|(n, _)| n.contains(&typed)).collect();
+        if found.iter().any(|(n, _)| *n == typed) {
+            break;
+        }
+        if !found.is_empty() {
+            found.sort_by_key(|(n, _)| !n.starts_with(&typed));
+            let found = found.into_iter().take(CHOICES_MAX);
+            return (start, found.map(|(_, w)| w.clone()).collect());
+        }
+    }
+    (caret, Vec::new())
+}
+
+/// Writes `word` over `start..caret`. After an opening quote, only its name, and the
+/// closing quote when it is missing.
+pub fn complete(code: &str, start: usize, caret: usize, word: &Word) -> CaretEdit {
+    let (before, after) = (&code[..start], &code[caret..]);
+    let quote = before.chars().last().filter(|c| matches!(c, '"' | '\''));
+    let text = match quote {
+        None => word.text.clone(),
+        Some(q) if after.starts_with(q) => word.name.clone(),
+        Some(q) => format!("{}{q}", word.name),
+    };
+    CaretEdit {
+        value: format!("{before}{text}{after}"),
+        caret: (start + text.len()) as u32,
+        sel_end: None,
+    }
+}
+
 // ───────────────────────── Tab / Shift+Tab ─────────────────────────
 
 /// Tab (indent) / Shift+Tab (dedent). Single caret → insert/remove one
@@ -576,5 +639,42 @@ mod tests {
         assert_eq!(reindent(&formatted, FunctionLanguage::Js), formatted);
         // Strings are byte-preserved.
         assert!(formatted.contains("inputs[\"x\"]"));
+    }
+
+    #[test]
+    fn a_name_completes_as_its_language_writes_it() {
+        let word = |name: &str, text: &str| Word {
+            name: name.into(),
+            text: text.into(),
+            detail: String::new(),
+        };
+        let sql = [
+            word("cold.rooms", "\"cold.rooms\""),
+            word("room", "\"room\""),
+        ];
+        let names = |code: &str, lang| {
+            let (start, found) = choices(&sql, code, code.len(), lang);
+            let found: Vec<_> = found.into_iter().map(|w| w.name).collect();
+            (start, found.join(" "))
+        };
+        // Begins with it first, then holds it.
+        assert_eq!(
+            names("FROM ro", CodeLang::Sql),
+            (5, "room cold.rooms".into())
+        );
+        assert_eq!(
+            names("FROM cold.r", CodeLang::Sql),
+            (5, "cold.rooms".into())
+        );
+        assert_eq!(names("SELECT r.roo", CodeLang::Sql).0, 9);
+        assert_eq!(names("t.roo", CodeLang::Starlark).1, "");
+        assert_eq!(names("SELECT r", CodeLang::Sql).1, "", "one character");
+        assert_eq!(names("SELECT room", CodeLang::Sql).1, "", "complete");
+        assert_eq!(names("é ro", CodeLang::Sql).0, 3);
+
+        let done = |code: &str, start, caret| complete(code, start, caret, &sql[0]).value;
+        assert_eq!(done("FROM co x", 5, 7), "FROM \"cold.rooms\" x");
+        assert_eq!(done("table(\"co\")", 7, 9), "table(\"cold.rooms\")");
+        assert_eq!(done("table(\"co", 7, 9), "table(\"cold.rooms\"");
     }
 }

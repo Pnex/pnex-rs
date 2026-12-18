@@ -125,7 +125,7 @@ pub fn WidgetBody(
                     ThermoChart { widget: widget.clone(), values }
                 },
                 pnex_core::CHART => rsx! {
-                    crate::components::chart_widget::ChartBody { widget: widget.clone() }
+                    crate::components::chart_widget::ChartBody { chart: w.options.chart.clone().unwrap_or_default() }
                 },
                 "range_bars" => rsx! {
                     crate::components::range_bars::RangeBarsBody { widget: widget.clone() }

@@ -319,6 +319,8 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Dernière période avant laquelle une partition n'a plus rien à lire (D1087) | Complet jusqu'à | Complete through | — |
 | Runs d'un pipeline à la fois et éléments lus à la fois par un run (D1086) | Parallélisme | Concurrency | pas « concurrence » (= rivalité) |
 | État des éléments d'un pipeline par période et par partition (D1081) | Couverture | Coverage | pas « complétude » |
+| Document versionné fait de cellules SQL, Starlark, graphique ou texte (notebooks.md D1314) | Carnet | Notebook | pas « notebook » ni « bloc-notes » en français |
+| Partie d'un carnet, exécutée ou lue seule (notebooks.md D1346) | Cellule | Cell | pas « bloc » (= bloc de page) |
 | Condition sur les lignes d'une écriture avant sa validation (D576) | Contrôle | Check | — |
 | Objets de données de l'org, avec leur sens et leur responsable (catalog.md D1189) | Catalogue de données | Data catalog | pas « catalogue » seul (= étiquettes, appareils) |
 | Table dont les lignes restent chez le client (catalog.md D1196) | Table externe | External table | pas « table virtuelle » |

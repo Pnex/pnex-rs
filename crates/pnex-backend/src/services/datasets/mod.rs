@@ -8,7 +8,7 @@ pub mod erasure;
 pub mod parquet;
 pub mod uploads;
 mod versions;
-pub use versions::readable_since;
+pub use versions::{readable_since, snapshot_at};
 
 use std::time::{Duration, Instant};
 

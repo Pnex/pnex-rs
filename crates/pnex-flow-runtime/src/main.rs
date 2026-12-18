@@ -28,8 +28,10 @@
 //!         `pnex-flow-runtime --check <flows.json>`
 //!         `pnex-flow-runtime --test-function <request.json>`
 //!         `pnex-flow-runtime --check-function <request.json>`
+//!         `pnex-flow-runtime --notebook-cells <request.json>`
 
 mod attrib;
+mod cells;
 mod check_fn;
 mod engines;
 mod flows;
@@ -75,6 +77,7 @@ fn usage() -> ExitCode {
     eprintln!("       pnex-flow-runtime --check <flows.json>");
     eprintln!("       pnex-flow-runtime --test-function <request.json>");
     eprintln!("       pnex-flow-runtime --check-function <request.json>");
+    eprintln!("       pnex-flow-runtime --notebook-cells <request.json>");
     ExitCode::from(2)
 }
 
@@ -85,6 +88,7 @@ async fn run() -> ExitCode {
     let mut single = false;
     let mut test_fn_path: Option<String> = None;
     let mut check_fn_path: Option<String> = None;
+    let mut cells_path: Option<String> = None;
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
         match arg.as_str() {
@@ -97,6 +101,10 @@ async fn run() -> ExitCode {
             },
             "--check-function" => match args.next() {
                 Some(p) => check_fn_path = Some(p),
+                None => return usage(),
+            },
+            "--notebook-cells" => match args.next() {
+                Some(p) => cells_path = Some(p),
                 None => return usage(),
             },
             "--home" => match args.next() {
@@ -119,6 +127,9 @@ async fn run() -> ExitCode {
     // the code — structured diagnostics in one JSON line.
     if let Some(path) = check_fn_path {
         return check_fn::run(&path).await;
+    }
+    if let Some(path) = cells_path {
+        return cells::run(&path).await;
     }
     let Some(flows_path) = flows_path else {
         return usage();

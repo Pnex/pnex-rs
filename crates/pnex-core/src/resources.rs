@@ -91,6 +91,8 @@ pub const KIND_RULE: &str = "rule";
 pub const KIND_NAMED_REQUEST: &str = "named_request";
 /// A chart as code (viz.md D1179).
 pub const KIND_CHART: &str = "chart";
+/// A notebook (notebooks.md D1346).
+pub const KIND_NOTEBOOK: &str = "notebook";
 /// A collection of named requests of the org (pipelines.md D1290).
 pub const KIND_NAMED_REQUEST_COLLECTION: &str = "named_request_collection";
 /// Labels need the object's own access first: a mailbox is labelled by
@@ -99,7 +101,7 @@ pub const KIND_MAILBOX: &str = "mailbox";
 
 /// Label-only kinds (the ontology types — [`KINDS`] and org types — are
 /// labelable too, through the registry).
-pub const LABEL_ONLY_KINDS: [&str; 18] = [
+pub const LABEL_ONLY_KINDS: [&str; 19] = [
     KIND_FUNCTION,
     KIND_FIRMWARE_PROJECT,
     KIND_CONTROL,
@@ -117,6 +119,7 @@ pub const LABEL_ONLY_KINDS: [&str; 18] = [
     KIND_NAMED_REQUEST,
     KIND_NAMED_REQUEST_COLLECTION,
     KIND_CHART,
+    KIND_NOTEBOOK,
     KIND_MAILBOX,
 ];
 

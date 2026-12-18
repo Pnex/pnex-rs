@@ -11,7 +11,6 @@ mod modes;
 mod pack;
 mod pivot;
 mod progress;
-mod query;
 mod steps;
 mod studio;
 mod table;
@@ -132,7 +131,6 @@ enum Tab {
     Tables,
     Builds,
     Connectors,
-    Query,
     Pivot,
 }
 
@@ -147,7 +145,7 @@ pub fn Pipelines() -> Element {
             can("datasets:write"),
             Some(t!("pipe-table-add").to_string()),
         ),
-        Tab::Builds | Tab::Query | Tab::Pivot => (false, None),
+        Tab::Builds | Tab::Pivot => (false, None),
         Tab::Connectors => (
             can("connectors:write"),
             Some(t!("pipe-connector-add").to_string()),
@@ -182,13 +180,6 @@ pub fn Pipelines() -> Element {
                         onclick: move |_| open(Tab::Builds),
                         {t!("pipe-tab-builds")}
                     }
-                    if can("analysis:run") {
-                        button {
-                            class: if tab() == Tab::Query { TAB_ACTIVE } else { TAB },
-                            onclick: move |_| open(Tab::Query),
-                            {t!("pipe-tab-query")}
-                        }
-                    }
                     if can("ontology:read") {
                         button {
                             class: if tab() == Tab::Pivot { TAB_ACTIVE } else { TAB },
@@ -217,9 +208,6 @@ pub fn Pipelines() -> Element {
                 },
                 Tab::Connectors => rsx! {
                     connectors::ConnectorList { reload, adding }
-                },
-                Tab::Query => rsx! {
-                    query::QueryPanel {}
                 },
                 Tab::Pivot => rsx! {
                     pivot::PivotPanel {}

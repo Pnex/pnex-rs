@@ -29,7 +29,7 @@ openapi = ["dep:utoipa"]
 tz = ["dep:chrono-tz"]
 # Sandboxed Starlark (functions, a pipeline's `call` step) — flow runtime and
 # pipeline worker; never the wasm front nor the server.
-starlark = ["dep:starlark", "dep:anyhow", "dep:libc"]
+starlark = ["dep:starlark", "dep:allocative", "dep:anyhow", "dep:libc"]
 
 [dependencies]
 serde = { workspace = true }
@@ -51,6 +51,8 @@ reqwest = { version = "0.12", default-features = false, optional = true }
 chrono = { version = "0.4", default-features = false, features = ["serde", "alloc"] }
 chrono-tz = { version = "0.10", optional = true }
 starlark = { version = "0.14.2", optional = true }
+# Asked by the values the notebook API adds to Starlark; the version it links.
+allocative = { version = "0.3", optional = true }
 anyhow = { version = "1", optional = true }
 # Memory limit of the Starlark child processes (setrlimit).
 libc = { version = "0.2", optional = true }

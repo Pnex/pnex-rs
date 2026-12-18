@@ -21,6 +21,7 @@ use std::sync::{Condvar, Mutex, OnceLock};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
+use crate::notebook::starlark_api::{self, CellCode, CellEval};
 use crate::starlark_sandbox::{self as sandbox, ExecOutcome};
 
 /// Set on a child process: its `main` serves requests instead of starting.
@@ -49,6 +50,10 @@ enum Request {
         code: String,
         rows: Vec<Value>,
         settings: Map<String, Value>,
+        timeout_ms: u64,
+    },
+    Cells {
+        cells: Vec<CellCode>,
         timeout_ms: u64,
     },
 }
@@ -150,6 +155,15 @@ pub fn call_rows(
     Ok(serde_json::from_value(out)?)
 }
 
+/// Same contract as [`starlark_api::eval_cells`], in a child process.
+pub fn eval_cells(cells: &[CellCode], timeout_ms: u64) -> Result<CellEval, String> {
+    let req = Request::Cells {
+        cells: cells.to_vec(),
+        timeout_ms,
+    };
+    serde_json::from_value(call(&req)?).map_err(|e| e.to_string())
+}
+
 /// In a child process, serves requests until stdin closes, then exits.
 /// Elsewhere, returns at once.
 pub fn serve_if_child() {
@@ -211,6 +225,10 @@ fn handle(req: Request) -> Reply {
             let out = sandbox::call_rows(&code, &rows, &settings, timeout_ms)
                 .map_err(|e| e.to_string())?;
             serde_json::to_value(out).map_err(|e| e.to_string())
+        }
+        Request::Cells { cells, timeout_ms } => {
+            serde_json::to_value(starlark_api::eval_cells(&cells, timeout_ms))
+                .map_err(|e| e.to_string())
         }
     }
 }

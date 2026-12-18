@@ -372,6 +372,146 @@ async fn a_query_reads_only_what_the_server_fixed() {
     }
 }
 
+/// D1315: the plans of a notebook cell read what the server fixed, at the version it
+/// fixed, and nothing else.
+#[tokio::test]
+#[serial]
+async fn a_notebook_cell_runs_its_plans() {
+    let e = env().await;
+    sqlx::raw_sql("DELETE FROM analysis_queries")
+        .execute(&e.admin)
+        .await
+        .unwrap();
+    let org = org(&e).await;
+    let user: i64 = sqlx::query("INSERT INTO users (email) VALUES ($1) RETURNING id")
+        .bind(format!("{}@example.org", Uuid::new_v4()))
+        .fetch_one(&e.admin)
+        .await
+        .unwrap()
+        .get("id");
+    let staff = seed(&e, org, "staff.all", &["name"], &[&["Ada"]]).await;
+    let metadata: String = sqlx::query("SELECT metadata FROM datasets WHERE id = $1")
+        .bind(staff)
+        .fetch_one(&e.admin)
+        .await
+        .unwrap()
+        .get("metadata");
+    let catalog = pnex_iceberg::Catalog::new(Arc::new(Bucket(e.store.clone())), "pnex-test");
+    let first = catalog.load(&metadata).await.unwrap();
+    let old = first.snapshot().unwrap();
+    // A second version, without any row of the first.
+    let other = seed(&e, org, "other", &["name"], &[&["Bob"]]).await;
+    let source: String = sqlx::query("SELECT metadata FROM datasets WHERE id = $1")
+        .bind(other)
+        .fetch_one(&e.admin)
+        .await
+        .unwrap()
+        .get("metadata");
+    let source = catalog.load(&source).await.unwrap();
+    let add = catalog
+        .files(&source, source.snapshot().unwrap())
+        .await
+        .unwrap()
+        .unwrap();
+    let commit = pnex_iceberg::Commit {
+        schema: None,
+        change: pnex_iceberg::Change::Overwrite,
+        add,
+        forget: false,
+    };
+    let prefix = format!("org_{org}/datasets/{staff}/");
+    let now = catalog.commit(&prefix, Some(&first), commit).await.unwrap();
+    sqlx::query("UPDATE datasets SET metadata = $2 WHERE id = $1")
+        .bind(staff)
+        .bind(now.metadata)
+        .execute(&e.admin)
+        .await
+        .unwrap();
+
+    let run = async |outputs: serde_json::Value, snapshot: i64| {
+        let id = Uuid::new_v4();
+        let versions = serde_json::json!([{ "name": "staff.all", "as_of": "2026-12-01", "snapshot": snapshot }]);
+        sqlx::query(
+            "INSERT INTO analysis_queries (id, org_id, user_id, sql, tables, refused, job) \
+             VALUES ($1, $2, $3, 'show(t)', $4, '[\"secret\"]', $5)",
+        )
+        .bind(id)
+        .bind(org)
+        .bind(user)
+        .bind(serde_json::json!({ "staff.all": staff.to_string() }))
+        .bind(serde_json::json!({ "outputs": outputs, "versions": versions }))
+        .execute(&e.admin)
+        .await
+        .unwrap();
+        assert!(e.worker.run_next().await.unwrap());
+        let r = sqlx::query("SELECT result, code, args FROM analysis_queries WHERE id = $1")
+            .bind(id)
+            .fetch_one(&e.admin)
+            .await
+            .unwrap();
+        let result: Option<serde_json::Value> = r.get("result");
+        let args: Option<serde_json::Value> = r.get("args");
+        (
+            result.unwrap_or_default(),
+            r.get::<Option<String>, _>("code"),
+            args.unwrap_or_default(),
+        )
+    };
+    let shown =
+        |from: serde_json::Value| serde_json::json!([{ "view": "rows", "plan": { "from": from } }]);
+    let table = |name: &str| serde_json::json!({ "table": { "name": name } });
+    let past = serde_json::json!({ "table": { "name": "staff.all", "as_of": "2026-12-01" } });
+
+    // Two results of one cell, each with its version.
+    let both = serde_json::json!([
+        { "view": "rows", "plan": { "from": table("staff.all") } },
+        { "view": "rows", "plan": { "from": past } },
+        { "view": "rows", "plan": { "from": { "sql": "SELECT count(*) AS n FROM \"staff.all\"" } } },
+        { "view": "profile", "plan": { "from": past } },
+    ]);
+    let (result, code, args) = run(both, old).await;
+    assert_eq!(code, None, "{args}");
+    let of = |i: usize| result["outputs"][i].clone();
+    assert_eq!(of(0)["rows"]["rows"], serde_json::json!([["Bob"]]));
+    assert_eq!(of(1)["rows"]["rows"], serde_json::json!([["Ada"]]));
+    assert_eq!(of(2)["rows"]["rows"], serde_json::json!([["1"]]));
+    assert_eq!(of(3)["profile"]["columns"][0]["min"], "Ada");
+
+    for (outputs, snapshot, expected) in [
+        (shown(table("secret")), old, "marking-required"),
+        (shown(table("other")), old, "analysis-table-unknown"),
+        (
+            shown(serde_json::json!({ "objects": "employee" })),
+            old,
+            "analysis-table-unknown",
+        ),
+        (
+            shown(serde_json::json!({ "sql": "DELETE FROM \"staff.all\"" })),
+            old,
+            "analysis-sql-invalid",
+        ),
+        (
+            shown(serde_json::json!({ "sql": "SELECT * FROM secret" })),
+            old,
+            "marking-required",
+        ),
+        (shown(past.clone()), 42, "dataset-version-purged"),
+        (
+            serde_json::json!([{ "view": "rows", "plan": {
+                "from": table("staff.all"), "steps": [{ "filter": { "col": "nope" } }] } }]),
+            old,
+            "notebook-plan-invalid",
+        ),
+    ] {
+        let (_, code, args) = run(outputs, snapshot).await;
+        assert_eq!(code.as_deref(), Some(expected), "{args}");
+        if expected == "notebook-plan-invalid" {
+            assert_eq!(args["output"], 0);
+            assert!(args["reason"].as_str().unwrap().contains("nope"), "{args}");
+        }
+    }
+}
+
 /// D1240: the questions of flows yield to a person, and share with the pipelines.
 #[tokio::test]
 #[serial]

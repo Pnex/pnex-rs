@@ -32,6 +32,7 @@ use crate::components::ui::{
 };
 use crate::components::versions_drawer::{VersionRow, VersionsDrawer};
 use crate::state::access::can;
+use crate::util::duration_label;
 
 /// Tabs of the Edit mode's column.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -890,15 +891,6 @@ fn step_class(kind: &str) -> &'static str {
         .iter()
         .find(|(k, _)| *k == kind)
         .map_or("bg-line", |(_, c)| c)
-}
-
-/// `1 min 4 s`, `850 ms`: how long a run took.
-fn duration_label(ms: i64) -> String {
-    match ms {
-        ..1000 => format!("{ms} ms"),
-        1000..60_000 => format!("{} s", ms / 1000),
-        _ => format!("{} min {} s", ms / 60_000, ms % 60_000 / 1000),
-    }
 }
 
 /// How long each step of a run took, on the scale of the page's longest run.

@@ -132,7 +132,7 @@ OP10 dépend aussi d'OP9, livré.
 | Agents, environnements | D700–D720, unification des agents (D780–D790), porte OP9 livrés. Traces, évaluations, reprise, boucle, budget proposés (D1031–D1037). Sessions de site proposées (D1091–D1099). | `agents.md` §7 | Missions de l'extension en règles (`browser-agents.md` §7), forge GitLab et Forgejo, AE1 → AE7 | P1.6, P2.7, P2.29, P2.41, P2.43 |
 | Agents navigateur | v2 codée (L0–L5, D254–D270, D281–D284). | `browser-agents.md` §7 | Campagne de test réelle, publication, D268 | P2.1 |
 | Analyse | AN1–AN4 et la règle qui propose (D829) livrés. | `analysis.md` §7 | D827 (choix de Shan) | P2.36 |
-| Carnets, entraînements, modèles | PRD proposé (D1314–D1323), rien de codé. | `notebooks.md` §7 | NB0 : étude des outils du marché. NB8 : section « ML ». NB1 après P2.56 | P2.57 |
+| Carnets, entraînements, modèles | NB1 codé : worker, routes, page, graphiques, complétion, historique et export. | `notebooks.md` §7 | NB0 : étude des outils du marché. NB8 : section « ML » | P2.57 |
 | Propositions | P0–P4 codés. Paire IA / humain D1135–D1146 acceptée le 2026-12-10. | `proposals.md` | Paire IA / humain, lots 1 à 5 (§7) ; acceptation automatique (D377) | — |
 | CRM, comptes | Packs `crm`, `prospecting_b2b`, CRM1–CRM7, D341. | `crm.md` §7 | Registres étrangers, prospection | P2.27, P2.28, P2.31 |
 | Présence web | W0–W4 codés (D359–D366). | `web-presence.md` | `address_proof`, captures en Vision Lab | — |
@@ -224,7 +224,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.54 | Relations d'affaires : concurrence, appels d'offres, contrats, litiges, carte « Écosystème » (D1260–D1270) | Codé le 2026-12-14. Reste : lecture de la presse (BR6), contrats de tiers (BR7). | `business-relations.md` |
 | P2.55 | Catalogue de connecteurs : inventaire, import OpenAPI vers des requêtes nommées, preuve contre un vrai serveur (D1280–D1288) | Catalogue dans l'application (D1324), aucune API essayée sur le vrai service. Q-CO2 et Q-CO3 à trancher. | `connector-catalog.md` |
 | P2.56 | Grand volume : collecter et traiter plusieurs To à ressources fixes (D1297–D1313) | **Priorité** depuis le 2026-12-15 (#32). GV1 à GV5 codés. Banc GV0 passé à 75 Go sur un S3 réel, à mémoire constante. Reste du banc : 750 Go, coupures réseau, RustFS. Puis GV6. Q-GV1 à Q-GV5, Q-GV7 à Q-GV11 à trancher. | `pipelines.md` §3.18, §7 |
-| P2.57 | Carnets Starlark, entraînements et registre de modèles, sans Python (D1314–D1323) | Proposé le 2026-12-16, rien de codé. NB0 (étude) et NB8 (section « ML » du menu) peuvent démarrer. NB1 attend la fin de P2.56. | `notebooks.md` |
+| P2.57 | Carnets Starlark, entraînements et registre de modèles, sans Python (D1314–D1323) | NB1 codé le 2026-12-18 (D1348) : worker, routes, page, graphiques, complétion, historique et export. NB0 (étude) et NB8 (section « ML » du menu) peuvent démarrer. | `notebooks.md` |
 | P2.58 | De la demande (ticket, mail, alerte) à la réponse : diagnostic en lecture seule, outpost à politique locale, requêtes nommées, audit, réponse validée ou autonome selon un cadre (D1017–D1030, D1325–D1331, D1334, D1336, D1337, D1344, D1345) | Proposé le 2026-12-16. Q-IT10 à Q-IT17 tranchées. TK2 commencé : lectures PostgreSQL, S3, Redis et Kubernetes codées, sondes dans un pod, contrôles HTTP, réseau et fichier aussi. Emballages Kubernetes, Docker et VM essayés. Écran de gestion livré. Demande depuis un dossier, accord et outil de l'agent livrés (D1334, D1336, D1337). Outil isolé (D1344), règles d'accord avec agent validateur (D1345) et comparaison des deux journaux (D1325) livrés. Images de `main` signées. Suite : essai hors production avec l'image `latest`, première version (D1030), catalogue d'images (Q-IT21), modes `mfa` et `signed`. | `it-operations.md` |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :
@@ -333,7 +333,7 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `crm.md` §7 | 5 | Q-CC1, Q-CC2, Q-CC4, Q-CC6 | aucun |
 | `cases.md` §7 | 10 | Q-T1, Q-T2, Q-T4, Q-M4, Q-GS2 | aucun |
 | `analysis.md` §7 | 1 | — | aucun (D827) |
-| `notebooks.md` §7 | 4 | Q-NB2, Q-NB9, Q-NB10, Q-UI4 | NB1 (Q-NB2, Q-UI4), NB2 (Q-NB9, Q-NB10) |
+| `notebooks.md` §7 | 3 | Q-NB9, Q-NB10, Q-UI4 | NB1 (Q-UI4), NB2 (Q-NB9, Q-NB10) |
 | `pipelines.md` §7 | 18 | Q-BD2, Q-TC1 → Q-TC5, Q-GV1 → Q-GV5, Q-GV7 → Q-GV9 | compaction (Q-BD2), P2.53 (Q-TC1 → Q-TC5), GV2 (Q-GV9) |
 | `connector-catalog.md` §7 | 3 | Q-CO1 → Q-CO3 | CO3 (Q-CO2), Google et Microsoft (Q-CO3) |
 | `due-diligence.md` §7 | 6 | — | DD4 (n°5) |

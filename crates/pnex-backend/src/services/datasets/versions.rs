@@ -10,7 +10,7 @@ use bytes::Bytes;
 use chrono::{DateTime, Utc};
 use pnex_core::datasets::COMPACT_SMALL_BYTES;
 use pnex_iceberg::{Catalog, Commit, Committed, File, Objects, Table};
-use sea_orm::{ConnectionTrait, DatabaseConnection, TransactionTrait};
+use sea_orm::{ConnectionTrait, DatabaseConnection, DbErr, TransactionTrait};
 use uuid::Uuid;
 
 use super::{dataset_prefix, stmt, storage, DatasetError, ViewFile, RETAIN_DAYS};
@@ -116,6 +116,10 @@ pub(super) async fn commit(
     Ok(done)
 }
 
+const LAST_WRITE: &str = "SELECT snapshot_id FROM dataset_transactions \
+    WHERE dataset_id = $1 AND state = 'committed' \
+    AND ($2::timestamptz IS NULL OR committed_at <= $2) ORDER BY seq DESC LIMIT 1";
+
 /// The files of the Table now, or at `as_of`.
 pub(super) async fn files(
     db: &DatabaseConnection,
@@ -124,12 +128,7 @@ pub(super) async fn files(
     as_of: Option<DateTime<Utc>>,
 ) -> Result<Vec<ViewFile>, DatasetError> {
     let last = db
-        .query_one_raw(stmt(
-            "SELECT snapshot_id FROM dataset_transactions \
-             WHERE dataset_id = $1 AND state = 'committed' \
-             AND ($2::timestamptz IS NULL OR committed_at <= $2) ORDER BY seq DESC LIMIT 1",
-            vec![id.into(), as_of.into()],
-        ))
+        .query_one_raw(stmt(LAST_WRITE, vec![id.into(), as_of.into()]))
         .await?;
     let Some(last) = last else {
         // The move to Iceberg (migration 226) emptied the Tables and forgot
@@ -164,6 +163,20 @@ pub(super) async fn files(
         snapshot.ok_or(DatasetError::VersionPurged)?,
     )
     .await
+}
+
+/// The snapshot current at `as_of`; `None` before the first write.
+pub async fn snapshot_at(
+    db: &DatabaseConnection,
+    id: Uuid,
+    as_of: DateTime<Utc>,
+) -> Result<Option<i64>, DbErr> {
+    let last = db
+        .query_one_raw(stmt(LAST_WRITE, vec![id.into(), Some(as_of).into()]))
+        .await?;
+    last.map(|r| r.try_get("", "snapshot_id"))
+        .transpose()
+        .map(Option::flatten)
 }
 
 /// The earliest date `as_of` still answers: the first write whose version is

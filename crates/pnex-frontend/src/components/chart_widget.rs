@@ -1,5 +1,5 @@
-//! Body of the `chart` dashboard widget (viz.md D1184): the current version of the chart
-//! it names, over the rows its query or its live source gives to the reader.
+//! A saved chart by its key, in a dashboard widget (viz.md D1184) or a notebook cell: its
+//! current version, over the rows its query or its live source gives to the reader.
 
 use std::collections::BTreeMap;
 use std::time::Duration;
@@ -11,7 +11,7 @@ use pnex_core::apps::AppView;
 use pnex_core::chart::{parse, ChartRead};
 use pnex_core::ontology::aggregate::{bind_object, AggregateGroup, AggregateResult, ObjectsSource};
 use pnex_core::ontology::api::ObjectTypeView;
-use pnex_core::{SeriesBinding, SourceRef, TelemetryPoint, Widget};
+use pnex_core::{SeriesBinding, SourceRef, TelemetryPoint};
 use serde_json::{json, Map, Value};
 
 use crate::api;
@@ -272,12 +272,11 @@ fn pick(vars: &mut BTreeMap<String, String>, name: &str, value: &Value) {
 }
 
 #[component]
-pub fn ChartBody(widget: Widget) -> Element {
+pub fn ChartBody(chart: String) -> Element {
     let mut key = use_signal(String::new);
     // Props are not tracked by the resource: an edit in the inspector reads again.
-    let named = widget.options.chart.clone().unwrap_or_default();
-    if *key.peek() != named {
-        key.set(named);
+    if *key.peek() != chart {
+        key.set(chart);
     }
     let filters = try_use_context::<DashFilters>();
     let object = try_use_context::<ShownObject>();
@@ -370,6 +369,48 @@ pub fn ChartBody(widget: Widget) -> Element {
                         },
                     }
                 },
+            }
+        }
+    }
+}
+
+/// Which chart to draw, among those of the org.
+#[component]
+pub fn ChartSelect(
+    id: String,
+    current: String,
+    disabled: bool,
+    label: Option<String>,
+    on_pick: EventHandler<String>,
+) -> Element {
+    let charts = use_resource(|| async { api::charts::list().await.unwrap_or_default() });
+    let all = charts.read().clone().unwrap_or_default();
+    // A chart deleted since: the key still shows.
+    let gone = !current.is_empty() && all.iter().all(|c| c.key != current);
+    rsx! {
+        select {
+            id: "{id}",
+            class: crate::components::ui::INPUT,
+            disabled,
+            aria_label: label,
+            "data-testid": "{id}",
+            onchange: move |e| on_pick.call(e.value()),
+            option { value: "", selected: current.is_empty(), {t!("chart-choose")} }
+            for c in all.iter() {
+                option {
+                    key: "{c.key}",
+                    value: "{c.key}",
+                    selected: c.key == current,
+                    "{c.name}"
+                }
+            }
+            if gone {
+                option {
+                    key: "gone-{current}",
+                    value: "{current}",
+                    selected: true,
+                    "{current}"
+                }
             }
         }
     }

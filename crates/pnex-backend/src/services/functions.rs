@@ -534,11 +534,11 @@ pub async fn spawn_function_test(
 }
 
 /// One-shot spawn of the runtime binary in function mode (`--test-function` /
-/// `--check-function`): request serialized into a temp file (modelled on
+/// `--check-function` / `--notebook-cells`): request serialized into a temp file (modelled on
 /// flows.json.candidate: the contract goes through a file, not stdin),
 /// `resolve_program` + `env_clear()` + `apply_runtime_env`, stdout piped,
 /// 10 s deadline with kill. Returns (exit status, first stdout line).
-async fn run_runtime_with_request(
+pub(crate) async fn run_runtime_with_request(
     settings: &FlowSettings,
     cli_arg: &str,
     request: &serde_json::Value,

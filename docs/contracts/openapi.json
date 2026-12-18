@@ -2057,6 +2057,13 @@
         ],
         "type": "object"
       },
+      "AnalysisLanguage": {
+        "enum": [
+          "sql",
+          "starlark"
+        ],
+        "type": "string"
+      },
       "AnalysisQuery": {
         "description": "A query and, once done, its rows as text.",
         "properties": {
@@ -2090,6 +2097,13 @@
           "id": {
             "format": "uuid",
             "type": "string"
+          },
+          "outputs": {
+            "description": "The results of a notebook cell, in the order it asked; `columns` and `rows` are\nthen empty.",
+            "items": {
+              "$ref": "#/components/schemas/CellOutput"
+            },
+            "type": "array"
           },
           "rows": {
             "items": {
@@ -2139,6 +2153,52 @@
         },
         "required": [
           "sql"
+        ],
+        "type": "object"
+      },
+      "AnalysisQueryRow": {
+        "description": "A query of the history (notebooks.md §3.1): what was asked, without its rows.",
+        "properties": {
+          "code": {
+            "description": "Machine code of a failure.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "duration_ms": {
+            "description": "Time of the calculation, once it ended, without the wait for a worker.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "language": {
+            "$ref": "#/components/schemas/AnalysisLanguage"
+          },
+          "sql": {
+            "description": "The query, or the code of the notebook cell.",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/AnalysisState"
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "language",
+          "sql",
+          "created_at"
         ],
         "type": "object"
       },
@@ -5972,6 +6032,176 @@
         ],
         "type": "object"
       },
+      "Cell": {
+        "description": "One cell, under a name unique in its notebook.",
+        "oneOf": [
+          {
+            "description": "One read-only query.",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "sql"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "code",
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "description": "Builds plans; sees the `starlark` cells above it.",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "starlark"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "code",
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "description": "A saved chart, by its key (`<key>` or `<pack>/<key>`).",
+            "properties": {
+              "chart": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "chart"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "chart",
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "description": "Markdown.",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "text"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "text",
+              "type"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "CellError": {
+        "description": "An error of the code, placed in its cell: it may be one before the cell run.",
+        "properties": {
+          "cell": {
+            "type": "string"
+          },
+          "col": {
+            "format": "int32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "line": {
+            "description": "From 1.",
+            "format": "int32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cell",
+          "message"
+        ],
+        "type": "object"
+      },
+      "CellOutput": {
+        "description": "One result of a cell: how to show it, and its values.",
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/Computed"
+          },
+          "view": {
+            "$ref": "#/components/schemas/View"
+          }
+        },
+        "required": [
+          "view",
+          "result"
+        ],
+        "type": "object"
+      },
+      "CellRun": {
+        "description": "What the code of a cell did at once, and the query that computes its results.",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/CellError",
+            "description": "The error that stopped the code: nothing is computed then."
+          },
+          "prints": {
+            "description": "Lines written with `print`.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "query": {
+            "$ref": "#/components/schemas/AnalysisQuery",
+            "description": "Absent when the cell asked for no result."
+          }
+        },
+        "required": [
+          "prints"
+        ],
+        "type": "object"
+      },
       "Chain": {
         "description": "A chain, root cause first (D907). `lift` = confidence ÷ placebo (D908).",
         "properties": {
@@ -6677,6 +6907,71 @@
         ],
         "type": "string"
       },
+      "ColumnProfile": {
+        "properties": {
+          "distinct": {
+            "description": "Estimated. Absent for a column of lists or structures, as the bounds.",
+            "format": "int64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "histogram": {
+            "description": "Rows of each of the equal steps from `min` to `max`, for a column of numbers.",
+            "items": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "max": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "min": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "nulls": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "quartiles": {
+            "description": "Estimated first quartile, median and third quartile of a column of numbers.",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "nulls"
+        ],
+        "type": "object"
+      },
       "CommandBody": {
         "description": "Manual pin command.",
         "properties": {
@@ -6833,6 +7128,35 @@
           "status"
         ],
         "type": "object"
+      },
+      "Computed": {
+        "description": "One computed [`Output`], in the order the cell asked.",
+        "oneOf": [
+          {
+            "description": "Of a table or a plot.",
+            "properties": {
+              "rows": {
+                "$ref": "#/components/schemas/Rows",
+                "description": "Of a table or a plot."
+              }
+            },
+            "required": [
+              "rows"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "profile": {
+                "$ref": "#/components/schemas/Profile"
+              }
+            },
+            "required": [
+              "profile"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "Concurrency": {
         "additionalProperties": false,
@@ -7971,6 +8295,19 @@
         },
         "required": [
           "calls"
+        ],
+        "type": "object"
+      },
+      "CreateNotebook": {
+        "additionalProperties": false,
+        "properties": {
+          "document": {
+            "description": "The document, in YAML or JSON; its `metadata.name` is the key of the notebook.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document"
         ],
         "type": "object"
       },
@@ -17212,6 +17549,15 @@
         ],
         "type": "object"
       },
+      "Mark": {
+        "enum": [
+          "line",
+          "bar",
+          "area",
+          "scatter"
+        ],
+        "type": "string"
+      },
       "MarkCount": {
         "description": "How many distinct nodes of the tree hold a coloured value.",
         "properties": {
@@ -20039,6 +20385,116 @@
         "required": [
           "key",
           "values"
+        ],
+        "type": "object"
+      },
+      "Notebook": {
+        "description": "A notebook of the org, with the document of its current version.",
+        "properties": {
+          "cells": {
+            "description": "The cells of `document`, in order.",
+            "items": {
+              "$ref": "#/components/schemas/Cell"
+            },
+            "type": "array"
+          },
+          "current_version_number": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "description": {
+            "type": "string"
+          },
+          "document": {
+            "description": "The text, as it was written.",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "key": {
+            "description": "`metadata.name`.",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "description",
+          "current_version_number",
+          "document",
+          "cells",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "NotebookRow": {
+        "description": "A notebook in a list: without its document.",
+        "properties": {
+          "current_version_number": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "description",
+          "current_version_number",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "NotebookVersion": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "document": {
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance",
+            "description": "Who wrote this version, and its review (ontology.md D1066)."
+          },
+          "version_number": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version_number",
+          "document",
+          "provenance",
+          "created_at"
         ],
         "type": "object"
       },
@@ -23344,6 +23800,42 @@
         ],
         "type": "object"
       },
+      "Paginated_AnalysisQueryRow": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/AnalysisQueryRow"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
       "Paginated_AnnotationLayer": {
         "description": "Envelope of a paginated list.",
         "properties": {
@@ -26574,6 +27066,78 @@
             "description": "Items of this page.",
             "items": {
               "$ref": "#/components/schemas/NamedRequestView"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
+      "Paginated_NotebookRow": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/NotebookRow"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
+      "Paginated_NotebookVersion": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/NotebookVersion"
             },
             "type": "array"
           }
@@ -30435,6 +30999,32 @@
         },
         "type": "object"
       },
+      "Plot": {
+        "additionalProperties": false,
+        "properties": {
+          "color": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mark": {
+            "$ref": "#/components/schemas/Mark"
+          },
+          "x": {
+            "type": "string"
+          },
+          "y": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mark",
+          "x",
+          "y"
+        ],
+        "type": "object"
+      },
       "PnexHost": {
         "description": "Saved PNeX server host of the org (`GET /api/v1/edge/hosts`).",
         "properties": {
@@ -30960,6 +31550,31 @@
         },
         "required": [
           "body"
+        ],
+        "type": "object"
+      },
+      "Profile": {
+        "properties": {
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/ColumnProfile"
+            },
+            "type": "array"
+          },
+          "rows": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "truncated": {
+            "description": "More columns than shown.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "rows",
+          "columns",
+          "truncated"
         ],
         "type": "object"
       },
@@ -32032,6 +32647,34 @@
             ]
           }
         },
+        "type": "object"
+      },
+      "PutCell": {
+        "additionalProperties": false,
+        "description": "One cell, in the next version of its notebook.",
+        "properties": {
+          "cell": {
+            "$ref": "#/components/schemas/Cell",
+            "description": "Another `name` than the one of the path renames the cell."
+          },
+          "expected_version_number": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "position": {
+            "description": "Place in the notebook, from 0. Absent: its own, or the last one when it is new.",
+            "format": "int32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "expected_version_number",
+          "cell"
+        ],
         "type": "object"
       },
       "QrLinkInput": {
@@ -33346,6 +33989,47 @@
         ],
         "type": "object"
       },
+      "Rows": {
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "rows": {
+            "description": "Values as text.",
+            "items": {
+              "items": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "truncated": {
+            "description": "More rows than shown.",
+            "type": "boolean"
+          },
+          "types": {
+            "description": "`integer`, `number`, `boolean`, `date`, `timestamp` or `text`, by column.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "columns",
+          "types",
+          "rows",
+          "truncated"
+        ],
+        "type": "object"
+      },
       "Rule": {
         "description": "A rule as read.",
         "properties": {
@@ -33663,6 +34347,24 @@
         "required": [
           "name",
           "path"
+        ],
+        "type": "object"
+      },
+      "RunCell": {
+        "additionalProperties": false,
+        "description": "Runs one cell of a document, saved or not.",
+        "properties": {
+          "cell": {
+            "description": "Name of a `sql` or `starlark` cell.",
+            "type": "string"
+          },
+          "document": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "document",
+          "cell"
         ],
         "type": "object"
       },
@@ -39395,6 +40097,24 @@
         ],
         "type": "object"
       },
+      "UpdateNotebook": {
+        "additionalProperties": false,
+        "description": "The next version, written over the one that was read.",
+        "properties": {
+          "document": {
+            "type": "string"
+          },
+          "expected_version_number": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expected_version_number",
+          "document"
+        ],
+        "type": "object"
+      },
       "UpdateOrg": {
         "description": "Body of `PATCH /api/v1/orgs/{id}`.",
         "properties": {
@@ -39701,6 +40421,35 @@
           "captured"
         ],
         "type": "string"
+      },
+      "View": {
+        "oneOf": [
+          {
+            "description": "The first rows.",
+            "enum": [
+              "rows"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "Per column: empty and distinct values, bounds, quantiles, histogram.",
+            "enum": [
+              "profile"
+            ],
+            "type": "string"
+          },
+          {
+            "properties": {
+              "plot": {
+                "$ref": "#/components/schemas/Plot"
+              }
+            },
+            "required": [
+              "plot"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "VisionFamily": {
         "description": "Pre/post-processing family of a detector — fixes the input layout, the\noutput decoding and the default input size.",
@@ -45712,6 +46461,82 @@
       }
     },
     "/api/v1/analysis/queries": {
+      "get": {
+        "description": "The queries and notebook cells the caller ran in the last day, the latest first, with their state and duration but without their rows. Nobody sees those of someone else. Requires `analysis:run`. Paginated (`limit`/`offset`).",
+        "operationId": "analysis_queries_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_AnalysisQueryRow"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `analysis:run`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the caller's recent queries",
+        "tags": [
+          "analysis"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
       "post": {
         "description": "Queues one read-only SELECT on the tables of the org and on `objects.<type>` (the objects of a type as the caller sees them), run by the pipeline worker before any pipeline: 60 s at most, 1,000 rows returned. A marked table the caller is not cleared for fails the query with `marking-required`. Read the result with `GET /analysis/queries/{id}`. One query at a time per person; with `max_age_secs` (300 at most) the caller's own running or recent run of the same text is answered instead. Requires `analysis:run`.",
         "operationId": "analysis_queries_create",
@@ -45822,7 +46647,7 @@
     },
     "/api/v1/analysis/queries/{id}": {
       "get": {
-        "description": "The state of one of the caller's queries; once `done`, its columns and first rows as text (`truncated` when there were more), once `failed`, its code: `analysis-sql-invalid` (args `reason`), `analysis-table-unknown` (args `table`), `marking-required` (args `table`), `analysis-timeout`, `analysis-result-too-large`, `pipeline-memory-exceeded`. Kept a day. Requires `analysis:run`.",
+        "description": "The state of one of the caller's queries; once `done`, its columns and first rows as text (`truncated` when there were more), once `failed`, its code: `analysis-sql-invalid` (args `reason`), `analysis-table-unknown` (args `table`), `marking-required` (args `table`), `analysis-timeout`, `analysis-result-too-large`, `pipeline-memory-exceeded`. The run of a notebook cell has its results in `outputs`, and may also fail with `notebook-plan-invalid` (args `reason`, `output`) or `dataset-version-purged`. Kept a day. Requires `analysis:run`.",
         "operationId": "analysis_queries_get",
         "parameters": [
           {
@@ -45894,6 +46719,106 @@
           }
         ],
         "summary": "Read a query and its rows",
+        "tags": [
+          "analysis"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/analysis/queries/{id}/export": {
+      "get": {
+        "description": "The rows one of the caller's queries returned, as CSV (1,000 at most, as shown). The markings of the tables it read are checked again, and the governance journal keeps a line. Requires `analysis:run`.",
+        "operationId": "analysis_queries_export",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Query id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Which output of a notebook cell, from 0; the first when absent.",
+            "in": "query",
+            "name": "output",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "CSV of the rows"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid` on `output`: not done, or not rows"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` or `marking-required` (args `table`) · `access-denied` (`args.permission` = `analysis:run`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`analysis-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Export the rows of a query",
         "tags": [
           "analysis"
         ],
@@ -91975,6 +92900,986 @@
         "summary": "Live view of a run",
         "tags": [
           "navigations"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/notebooks": {
+      "get": {
+        "description": "The notebooks of the org by name, without their document. Requires `notebooks:read`. Paginated (`limit`/`offset`), filtered by `search` (name) and `label`.",
+        "operationId": "notebooks_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Label filter `name` / `name:value` (D218), several comma-separated terms all required.",
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Part of the name (case-insensitive).",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_NotebookRow"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `label` filter"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `notebooks:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the notebooks",
+        "tags": [
+          "notebooks"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "post": {
+        "description": "Saves version 1 of a notebook from its manifest, in YAML or JSON (`apiVersion: pnex.io/v1`, `kind: Notebook`, `metadata.name`, `spec.name`, `spec.cells`). A cell has a `name`, unique in the notebook, and a `type`: `sql` and `starlark` (`code`), `chart` (`chart`, the key of a saved chart) or `text` (`text`, Markdown). A document never carries a result. Nothing runs. Requires `notebooks:write`.",
+        "operationId": "notebooks_create",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateNotebook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notebook"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`notebook-invalid` (`errors.violations`: `path`, `token`, `line` of a text that does not read)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `notebooks:write`): the caller's role does not grant it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`notebook-key-taken`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a notebook",
+        "tags": [
+          "notebooks"
+        ]
+      }
+    },
+    "/api/v1/notebooks/run": {
+      "post": {
+        "description": "Runs the `sql` or `starlark` cell named `cell` of `document`, saved or not, under the caller's own rights and markings. The code of a `starlark` cell runs in a sandbox without file nor network, after the `starlark` cells above it; it builds plans and never sees a row. An error of the code is a 200 with `error`, and nothing is computed. `query` is the queued calculation: read its results in `outputs` (`columns` and `rows` for a `sql` cell) with `GET /analysis/queries/{id}`, under the same limits as `POST /analysis/queries`. A table read at `as_of` (a date is the end of that day in UTC) keeps the version it had then. Writes no table and no object. Requires `analysis:run`.",
+        "operationId": "notebooks_run",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunCell"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CellRun"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`notebook-invalid` (`errors.violations`), also for a `chart` or `text` cell, or `field-invalid` on `sql`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `analysis:run`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`notebook-not-found`: no such cell"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`analysis-busy`"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`analysis-too-many-objects` (args `type`, `max`), `notebook-plan-invalid` (args `reason`) or `dataset-version-purged` (args `table`, `as_of`)"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`analysis-unavailable`, `functions-runtime-disabled`, `flow-runtime` (args `detail`) or server busy"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Run one cell of a notebook",
+        "tags": [
+          "notebooks"
+        ]
+      }
+    },
+    "/api/v1/notebooks/{id}": {
+      "delete": {
+        "description": "Removes a notebook and its versions. Requires `notebooks:delete`.",
+        "operationId": "notebooks_delete",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Notebook id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `notebooks:delete`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`notebook-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a notebook",
+        "tags": [
+          "notebooks"
+        ]
+      },
+      "get": {
+        "description": "One notebook with the document of its current version, as it was written, and its cells in order. Requires `notebooks:read`.",
+        "operationId": "notebooks_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Notebook id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notebook"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `notebooks:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`notebook-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a notebook",
+        "tags": [
+          "notebooks"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "put": {
+        "description": "Adds a version with the whole document, on the one that was read (`expected_version_number`). `metadata.name`, the `key` of the notebook, cannot change. Requires `notebooks:write`.",
+        "operationId": "notebooks_update",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Notebook id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNotebook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notebook"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`notebook-invalid` (`errors.violations`: `path`, `token`, `line` of a text that does not read)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `notebooks:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`notebook-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`notebook-version-conflict` (args `expected`, `current`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save a new version of a notebook",
+        "tags": [
+          "notebooks"
+        ]
+      }
+    },
+    "/api/v1/notebooks/{id}/cells/{name}": {
+      "delete": {
+        "description": "Adds a version without the cell `name`; the earlier versions keep it. The document is written again as YAML. Requires `notebooks:delete`.",
+        "operationId": "notebooks_cell_delete",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Notebook id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Name of the cell",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expected_version_number",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notebook"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `notebooks:delete`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`notebook-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`notebook-version-conflict` (args `expected`, `current`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove one cell",
+        "tags": [
+          "notebooks"
+        ]
+      },
+      "put": {
+        "description": "Adds a version where `cell` takes the place of the cell `name`, or is added when the notebook has none. `position`, from 0, moves it; another `name` in `cell` renames it. The document is written again as YAML: a comment outside the code of a cell is lost, save the whole document to keep it. Requires `notebooks:write`.",
+        "operationId": "notebooks_cell_put",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Notebook id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Name of the cell",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutCell"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notebook"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`notebook-invalid` (`errors.violations`: `path`, `token`, `line` of a text that does not read)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `notebooks:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`notebook-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`notebook-version-conflict` (args `expected`, `current`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add, change, move or rename one cell",
+        "tags": [
+          "notebooks"
+        ]
+      }
+    },
+    "/api/v1/notebooks/{id}/versions": {
+      "get": {
+        "description": "Every version, the latest first. Requires `notebooks:read`. Paginated (`limit`/`offset`).",
+        "operationId": "notebooks_versions",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Notebook id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_NotebookVersion"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `notebooks:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`notebook-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the versions of a notebook",
+        "tags": [
+          "notebooks"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/notebooks/{id}/versions/{version_number}": {
+      "get": {
+        "description": "The document of one version, as it was written. Requires `notebooks:read`.",
+        "operationId": "notebooks_version_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Notebook id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Version number",
+            "in": "path",
+            "name": "version_number",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotebookVersion"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `notebooks:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`notebook-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get one version of a notebook",
+        "tags": [
+          "notebooks"
         ],
         "x-pnex-as-of": "current_only"
       }

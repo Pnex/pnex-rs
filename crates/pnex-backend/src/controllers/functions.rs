@@ -30,7 +30,7 @@ use pnex_core::{
 // the verbatim fallback for unregistered codes.
 
 /// 503 `functions-runtime-disabled`: the flow runtime is not enabled.
-fn runtime_disabled() -> Error {
+pub(super) fn runtime_disabled() -> Error {
     Error::CustomError(
         StatusCode::SERVICE_UNAVAILABLE,
         loco_rs::controller::ErrorDetail::new(
@@ -43,7 +43,7 @@ fn runtime_disabled() -> Error {
 /// 503 `flow-runtime`: infrastructure failure of a live test/check
 /// (binary missing, timeout, unreadable output); the diagnostic travels
 /// verbatim in `args.detail` (runtime diagnostics exception).
-fn flow_runtime_503(detail: &str) -> Error {
+pub(super) fn flow_runtime_503(detail: &str) -> Error {
     super::coded_error(
         StatusCode::SERVICE_UNAVAILABLE,
         pnex_core::err_codes::FLOW_RUNTIME,

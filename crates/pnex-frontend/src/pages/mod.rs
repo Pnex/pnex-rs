@@ -53,6 +53,7 @@ pub mod models;
 pub mod mt5_terminals;
 pub mod named_requests;
 pub mod not_found;
+pub mod notebooks;
 pub mod notifications;
 /// Ontology explorer, object page, type editor (ontology.md D186).
 pub mod ontology;

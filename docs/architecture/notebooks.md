@@ -1,8 +1,8 @@
-# Carnets Starlark, entraînements et modèles (D1314–D1323)
+# Carnets Starlark, entraînements et modèles (D1314–D1323, D1346–D1349)
 
 | | |
 |---|---|
-| **Statut** | Proposé. Rien n'est codé. D1314, D1316, D1317, D1322 et D1323 sont des choix de Shan (2026-12-15 et 2026-12-16). Les autres décisions sont proposées. |
+| **Statut** | NB1 en cours (2026-12-18) : le worker, les routes et la page sont codés. Le §7 dit ce qui reste. D1314, D1316, D1317, D1322, D1323 et D1346 à D1348 sont des choix de Shan. Les autres décisions sont proposées. |
 | **Remplace** | D559 (JupyterHub en déploiement séparé, lot OP7 d'`operational-platform.md`) et le poste d'analyse proposé le 2026-12-07 (`docs/journal/data-ui-2026-12-07.md`) |
 | **Repose sur** | `analysis.md` (D825–D828), `pipelines.md` (Tables Iceberg D1311–D1313, lignage D574 et D1089, Starlark D940), `flow-engine.md` (enfant Starlark D1101), `media.md` (bibliothèque D21), `vision.md` (registre D81–D104, entraînement D204), `governance.md` (marquages D798–D802), `decision-models.md` (D1207–D1219), `proposals.md` (D1135) |
 
@@ -16,7 +16,8 @@ Les fonctions d'un outil de suivi des modèles et d'un outil de versions des don
 
 - **Carnet** : document versionné d'une org, fait de cellules (en anglais « Notebook »). Il est visible dans l'org, comme une page.
 - **Cellule** : une partie d'un carnet. Une cellule est `sql`, `starlark`, `chart` ou `text`.
-- **Plan** : description d'un calcul sur des Tables. Une cellule `starlark` construit un plan. Le worker le traduit en plan DataFusion et l'exécute.
+- **Manifeste** : texte YAML ou JSON d'un carnet, avec `apiVersion`, `kind`, `metadata` et `spec` (D1346).
+- **Plan** : description JSON d'un calcul sur des Tables. Une cellule `starlark` construit un plan. Le worker le traduit en plan DataFusion et l'exécute.
 - **Aperçu** : premières lignes d'un plan, bornées comme une requête (D826).
 - **Profil de colonnes** : pour chaque colonne, le nombre de valeurs nulles et distinctes (approximatif), les bornes, des quantiles et un histogramme.
 - **Version de Table** : snapshot Iceberg d'une Table après un commit (D1311). Elle existe déjà.
@@ -64,6 +65,8 @@ sequenceDiagram
 
 L'enfant Starlark (D1101) évalue le code sans réseau, sans fichier et sans secret. Il ne lit aucune ligne et rend seulement un plan. Le serveur fixe les Tables lisibles et leurs versions, comme pour une requête (D825). Le worker exécute le plan sur les fichiers Parquet de ces versions. Le volume lu ne charge donc jamais la mémoire de l'enfant.
 
+Une cellule `starlark` voit les noms des cellules `starlark` placées avant elle. L'enfant évalue de nouveau ces cellules à chaque exécution (D1349). Aucun état n'est gardé entre deux exécutions.
+
 Une cellule `sql` suit le chemin d'une requête existante (`analysis.md` §2.1). Une cellule `starlark` peut aussi appeler `sql("...")` et continuer sur le résultat.
 
 Le résultat d'une cellule dépend de la personne qui l'exécute. Un autre lecteur du carnet voit le code, puis un résultat calculé avec ses propres droits.
@@ -74,8 +77,8 @@ Le carnet remplace l'onglet « Requête SQL » de `/pipelines` et prend la route
 
 - **Explorateur** : Tables, types d'objets et requêtes nommées. Un marquage s'affiche à côté de la Table.
 - **Éditeur** : coloration et complétion sur les noms de Tables et de colonnes.
-- **Historique** : requêtes de la personne, avec leur durée et leur état (`analysis_queries`).
-- **Export** : journalisé, soumis aux marquages (D828).
+- **Mes requêtes** : requêtes de la personne depuis un jour, avec leur durée et leur état (`GET /analysis/queries`). Une requête revient dans une nouvelle cellule.
+- **Export** : les lignes affichées, en CSV (`GET /analysis/queries/{id}/export`). Le serveur contrôle de nouveau les marquages et écrit une ligne au journal de gouvernance (D803).
 
 ### 3.3 API Starlark
 
@@ -103,6 +106,14 @@ ml.save(run, "frigo-anomalies", alias="staging")
 | Expressions | `col`, `lit`, les fonctions de la liste blanche D572 | Générées depuis le registre des fonctions DataFusion, pas écrites une par une |
 | Affichage | `show`, `profile`, `plot.*` | Déclenche le calcul, résultat borné |
 | Modèles | `ml.train`, `ml.save`, `ml.load`, `modele.predict` | Entraînement en file, enregistrement, appel |
+
+Règles d'écriture :
+
+- une condition s'écrit avec `&`, `|` et `~`. `and`, `or`, `not` et `if` ne voient aucune ligne, donc l'enfant les refuse sur une colonne ;
+- `/` est toujours une division décimale ;
+- un texte seul est un nom de colonne : `mean("temp")`. À côté d'une expression, il est une valeur : `date_trunc("hour", col("ts"))` ;
+- après un `join`, une colonne présente des deux côtés prend `_right` à droite ;
+- `as_of` est une date ou un instant. Une date désigne la fin de ce jour, en UTC.
 
 `ml.train` rend une référence, pas un modèle. `ml.save` s'applique donc à la fin de l'entraînement, hors de l'enfant Starlark. De même, `predict` ajoute une étape au plan : le worker fait l'inférence.
 
@@ -228,12 +239,12 @@ Un modèle peut se réentraîner quand une Table qu'il lit reçoit une version. 
 
 ### 3.10 Lots
 
-NB0 et NB8 peuvent démarrer tout de suite : ils ne touchent pas au worker. NB1 attend la fin du grand volume (`roadmap.md`, P2.56).
+NB0 et NB8 peuvent démarrer tout de suite. NB1 est en cours, sans attendre la fin du grand volume (D1348).
 
 | Lot | Contenu | Dépend de |
 |---|---|---|
 | **NB0** | Étude des outils de suivi des modèles et de versions des données (ci-dessous) | — |
-| **NB1** | Carnet : cellules `sql` et `starlark`, plan, aperçu, profil de colonnes, graphiques, versions. Page : explorateur, éditeur, historique, export | P2.56 |
+| **NB1** | Carnet : cellules `sql` et `starlark`, plan, aperçu, profil de colonnes, graphiques, versions. Page : explorateur, éditeur, historique, export | — |
 | **NB2** | Entraînements : file, battement, `ml_runs`, `ml.train` avec `linfa`, puis `candle`. Passage du Vision Lab sur `ml_runs` | NB0, NB1 |
 | **NB3** | Registre étendu : nouvelles tâches, `engine`, signature, marquages, `ml.save`, envoi d'un modèle externe | NB2 |
 | **NB4** | Appels : nœud `ml_predict`, `ml.load`, fonction SQL `predict`, alias et rechargement | NB3 |
@@ -329,7 +340,7 @@ Choix du même jour :
 
 ### D1315 — Le code construit un plan, le moteur calcule
 
-Proposé. Starlark décrit le calcul. DataFusion l'exécute. Le code ne voit jamais les lignes. Les bornes D826 et la liste blanche D572 s'appliquent.
+Codé dans le worker. Starlark décrit le calcul. DataFusion l'exécute. Le code ne voit jamais les lignes. Les bornes D826 et la liste blanche D572 s'appliquent.
 
 ### D1316 — Un modèle est un fichier de la bibliothèque
 
@@ -369,6 +380,43 @@ Choix de Shan (2026-12-16). Le lot NB0 étudie MLflow, Pachyderm et les outils v
 
 Choix de Shan (2026-12-16). Carnets, Entraînements, Modèles et Vision Lab forment le groupe « ML » du menu. Les modèles quittent complètement l'affichage de la Bibliothèque. Leurs fichiers restent des médias (D1316).
 
+### D1346 — Un carnet est un manifeste
+
+Choix de Shan (2026-12-18). Un carnet est un seul document YAML ou JSON, avec l'enveloppe des autres documents de PNeX (`pnex_core::manifest`). Les cellules sont dans `spec.cells`, dans l'ordre. Chaque cellule a un nom unique dans le carnet. L'éditeur, l'API et la CLI lisent et écrivent le même document. Un graphique prend la même enveloppe.
+
+```yaml
+apiVersion: pnex.io/v1
+kind: Notebook
+metadata: { name: cold_rooms }
+spec:
+  name: Chambres froides
+  cells:
+    - { name: intro, type: text, text: "# Chambres froides" }
+    - name: chaud
+      type: starlark
+      code: |
+        t = table("devices.temperature", as_of="2026-12-01")
+        show(t.filter(col("temp") > 30))
+    - { name: brut, type: sql, code: SELECT 1 }
+    - { name: courbe, type: chart, chart: markets/candles }
+```
+
+Le serveur garde le texte tel qu'il est écrit, avec ses commentaires. Une route de cellule ajoute, change, déplace, renomme ou retire une seule cellule. Elle réécrit le document en YAML : les commentaires placés hors du code sont perdus.
+
+`POST /notebooks/run` reçoit le document et le nom de la cellule. La personne peut donc exécuter un code qu'elle n'a pas enregistré.
+
+### D1347 — Le plan est un JSON propre à PNeX
+
+Choix de Shan (2026-12-18, Q-NB2). Les étapes sont typées (`pnex_core::notebook::plan`). Le serveur peut donc contrôler un plan sans DataFusion. Substrait est écarté : binaire, plus dur à contrôler.
+
+### D1348 — NB1 n'attend pas le grand volume
+
+Choix de Shan (2026-12-18). Le worker vient d'abord, puis les routes, puis la page.
+
+### D1349 — Pas d'état caché entre les cellules
+
+Proposé, codé. Exécuter une cellule évalue d'abord les cellules `starlark` qui la précèdent. Elles construisent des plans sans lire de ligne, donc leur coût est négligeable. Le résultat ne dépend jamais de l'ordre des clics.
+
 Décisions amendées :
 
 | Décision | Changement |
@@ -384,8 +432,11 @@ Tout est proposé, sauf mention contraire. Les noms sont à confirmer au lot cor
 
 | Route | Opération | Permission |
 |---|---|---|
-| `GET /api/v1/notebooks`, `POST …`, `GET …/{id}`, `PUT …/{id}` | `notebooks_*` | `notebooks:read`, `notebooks:write` |
-| `POST /api/v1/notebooks/{id}/cells/{cell}/run` | `notebooks_cell_run` | `analysis:run` (existante) |
+| `GET /api/v1/notebooks`, `GET …/{id}`, `GET …/{id}/versions`, `GET …/{id}/versions/{n}` (écrites) | `notebooks_list`, `notebooks_get`, `notebooks_versions`, `notebooks_version_get` | `notebooks:read` |
+| `POST /api/v1/notebooks`, `PUT …/{id}` (écrites) | `notebooks_create`, `notebooks_update` | `notebooks:write` |
+| `PUT /api/v1/notebooks/{id}/cells/{name}` (écrite) | `notebooks_cell_put` | `notebooks:write` |
+| `DELETE /api/v1/notebooks/{id}`, `DELETE …/{id}/cells/{name}` (écrites) | `notebooks_delete`, `notebooks_cell_delete` | `notebooks:delete` |
+| `POST /api/v1/notebooks/run` (écrite) | `notebooks_run` | `analysis:run` (existante) |
 | `GET /api/v1/ml/runs`, `GET …/{id}` | `ml_runs_list`, `ml_runs_get` | `ml:read` (existante) |
 | `GET /api/v1/ml/runs/compare?ids=` | `ml_runs_compare` | `ml:read` |
 | `POST /api/v1/ml/runs/{id}/cancel` | `ml_runs_cancel` | `ml:train` |
@@ -396,6 +447,7 @@ Tables PostgreSQL :
 
 | Table | Contenu |
 |---|---|
+| `analysis_queries.job` | Plans d'une cellule `starlark` et versions de Table fixées par le serveur. `sql` garde alors le code de la cellule |
 | `notebooks`, `notebook_versions` | Carnet et versions en ajout seul, à `expected_version` |
 | `ml_runs` | État, origine, carnet et version, cellule, moteur, paramètres, graine, métriques, battement, version de modèle produite. Remplace `lab_training_runs` |
 | `ml_run_inputs` | Table, version Iceberg lue |
@@ -411,14 +463,13 @@ Crates :
 | `pnex-pipeline-worker` | Traduction des plans, entraînements, fonction SQL `predict` |
 | `pnex-core::starlark_sandbox` | API Starlark des carnets (`table`, `col`, `ml.*`) |
 
-Codes : `notebook-version-conflict`, `ml-run-interrupted`, `ml-model-load-failed` (existant), `ml-model-no-signature`, `ml-alias-signature-mismatch`, `ml-table-version-purged`.
+Codes écrits : `notebook-plan-invalid`, `notebook-invalid`, `notebook-not-found`, `notebook-key-taken`, `notebook-version-conflict`. Codes proposés : `ml-run-interrupted`, `ml-model-load-failed` (existant), `ml-model-no-signature`, `ml-alias-signature-mismatch`, `ml-table-version-purged`.
 
 ## 7. Reste à faire
 
 - **Avant le code** : lire le tableau « Suivi » du dernier audit (`CLAUDE.md`, règle du 2026-12-05).
 - **Libellés** : « Modèle de vision » (`media-kind-model`) et le sous-titre de la page Modèles ne parlent que de vision. NB8 les corrige et met à jour `design-system.md` §5.
 - **Accès S3 du worker** : ses identifiants n'ouvrent pas la bibliothèque (SEC-61). NB3 doit dire comment le modèle passe du worker à la bibliothèque. Piste : une adresse signée par le serveur, comme D1310.
-- **Q-NB2** : forme du plan entre l'enfant Starlark et le worker. Une description JSON propre à PNeX, ou Substrait. Bloque NB1.
-- **Q-UI4** (reprise d'`analysis.md`) : le profil de colonnes est calculé à chaque version, ou seulement à la demande. Bloque NB1.
+- **Q-UI4** (reprise d'`analysis.md`) : le profil de colonnes de l'explorateur est calculé à chaque version, ou seulement à la demande. `profile(t)` dans une cellule est toujours à la demande. Bloque l'explorateur de NB1.
 - **Q-NB9** : plafond de mémoire et de durée d'un entraînement. `linfa` charge ses données en mémoire : une Table de plusieurs To ne tient pas. Au-delà du plafond, PNeX refuse l'entraînement ou tire un échantillon enregistré. Bloque NB2.
 - **Q-NB10** : le calcul du Vision Lab reste dans le process API (D204), ou passe au worker avec `ml_runs`. Bloque NB2.

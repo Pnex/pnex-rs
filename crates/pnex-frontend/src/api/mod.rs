@@ -59,6 +59,7 @@ pub mod ml_models;
 pub mod mt5;
 /// Notifications (D49–D54) — channels/templates/journal/tests.
 pub mod named_requests;
+pub mod notebooks;
 pub mod notices;
 pub mod notify;
 pub mod ontology;

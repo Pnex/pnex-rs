@@ -900,6 +900,15 @@ pub const NAMED_REQUEST_COLLECTION_NOT_EMPTY: &str = "named-request-collection-n
 pub const ANALYSIS_TABLE_UNKNOWN: &str = "analysis-table-unknown";
 /// The query is not one read-only statement the engine accepts (`args.reason`).
 pub const ANALYSIS_SQL_INVALID: &str = "analysis-sql-invalid";
+/// A step of a notebook cell the engine refused (args `reason`, `output`).
+pub const NOTEBOOK_PLAN_INVALID: &str = "notebook-plan-invalid";
+/// A notebook document breaks a rule (notebooks.md D1346): `violations` of `path`, `token`.
+pub const NOTEBOOK_INVALID: &str = "notebook-invalid";
+/// No notebook, or no cell, of this name in the org.
+pub const NOTEBOOK_NOT_FOUND: &str = "notebook-not-found";
+pub const NOTEBOOK_KEY_TAKEN: &str = "notebook-key-taken";
+/// The notebook changed since it was read (args `expected`, `current`).
+pub const NOTEBOOK_VERSION_CONFLICT: &str = "notebook-version-conflict";
 /// The query ran longer than allowed.
 pub const ANALYSIS_TIMEOUT: &str = "analysis-timeout";
 /// The rows returned weigh more than allowed.
@@ -1605,6 +1614,11 @@ pub const ALL: &[&str] = &[
     NAMED_REQUEST_COLLECTION_NOT_EMPTY,
     ANALYSIS_TABLE_UNKNOWN,
     ANALYSIS_SQL_INVALID,
+    NOTEBOOK_PLAN_INVALID,
+    NOTEBOOK_INVALID,
+    NOTEBOOK_NOT_FOUND,
+    NOTEBOOK_KEY_TAKEN,
+    NOTEBOOK_VERSION_CONFLICT,
     ANALYSIS_TIMEOUT,
     ANALYSIS_RESULT_TOO_LARGE,
     RULE_NOT_FOUND,

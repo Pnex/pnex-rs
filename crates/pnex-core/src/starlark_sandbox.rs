@@ -20,28 +20,37 @@ fn too_large(what: &str, len: i64) -> starlark::Error {
     ))
 }
 
+/// `a * b`, refused when it would build more than [`MAX_BUILT_LEN`].
+pub(crate) fn sized_mul<'v>(
+    a: Value<'v>,
+    b: Value<'v>,
+    heap: Heap<'v>,
+) -> starlark::Result<Value<'v>> {
+    let seq_len = |v: Value<'v>| match v.unpack_str() {
+        Some(s) => Some(s.len() as i64),
+        None if matches!(v.get_type(), "list" | "tuple") => v.length().ok().map(i64::from),
+        None => None,
+    };
+    let times = |v: Value<'v>| v.unpack_i32().map(|n| i64::from(n.max(0)));
+    let built = match (seq_len(a), times(b), seq_len(b), times(a)) {
+        (Some(len), Some(n), _, _) | (_, _, Some(len), Some(n)) => Some(len.saturating_mul(n)),
+        _ => None,
+    };
+    if let Some(len) = built.filter(|len| *len > MAX_BUILT_LEN) {
+        return Err(too_large("`*`", len));
+    }
+    a.mul(b, heap)
+}
+
 #[starlark::starlark_module]
-fn sized_builtins(builder: &mut GlobalsBuilder) {
+pub(crate) fn sized_builtins(builder: &mut GlobalsBuilder) {
     /// Size-checked `*`: every `a * b` of the user code is rewritten to it.
     fn __pnex_mul<'v>(
         #[starlark(require = pos)] a: Value<'v>,
         #[starlark(require = pos)] b: Value<'v>,
         heap: Heap<'v>,
     ) -> starlark::Result<Value<'v>> {
-        let seq_len = |v: Value<'v>| match v.unpack_str() {
-            Some(s) => Some(s.len() as i64),
-            None if matches!(v.get_type(), "list" | "tuple") => v.length().ok().map(i64::from),
-            None => None,
-        };
-        let times = |v: Value<'v>| v.unpack_i32().map(|n| i64::from(n.max(0)));
-        let built = match (seq_len(a), times(b), seq_len(b), times(a)) {
-            (Some(len), Some(n), _, _) | (_, _, Some(len), Some(n)) => Some(len.saturating_mul(n)),
-            _ => None,
-        };
-        if let Some(len) = built.filter(|len| *len > MAX_BUILT_LEN) {
-            return Err(too_large("`*`", len));
-        }
-        a.mul(b, heap)
+        sized_mul(a, b, heap)
     }
 
     /// Eager `range` capped at [`MAX_BUILT_LEN`] (`list(range(n))` would
@@ -85,12 +94,9 @@ fn sandbox_globals() -> Globals {
         .build()
 }
 
-/// Parses user code with `*` routed through `__pnex_mul`; `*=` is refused
-/// since the rewrite does not reach augmented assignments.
-fn parse_sandboxed(script: String) -> Result<AstModule, String> {
+/// `*=` is refused: the rewrite of `*` does not reach augmented assignments.
+pub(crate) fn refuse_mul_assign(ast: &AstModule) -> Result<(), String> {
     use starlark::syntax::ast::{AssignOp, AstStmt, StmtP};
-    let mut ast = AstModule::parse("pnex_function.star", script, &Dialect::Standard)
-        .map_err(|e| format!("syntax: {e}"))?;
     fn has_mul_assign(stmt: &AstStmt) -> bool {
         if let StmtP::AssignModify(_, AssignOp::Multiply, _) = &stmt.node {
             return true;
@@ -102,6 +108,15 @@ fn parse_sandboxed(script: String) -> Result<AstModule, String> {
     if has_mul_assign(ast.statement()) {
         return Err("syntax: `*=` is not supported, write `x = x * n`".to_string());
     }
+    Ok(())
+}
+
+/// Parses user code with `*` routed through `__pnex_mul`; `*=` is refused
+/// since the rewrite does not reach augmented assignments.
+fn parse_sandboxed(script: String) -> Result<AstModule, String> {
+    let mut ast = AstModule::parse("pnex_function.star", script, &Dialect::Standard)
+        .map_err(|e| format!("syntax: {e}"))?;
+    refuse_mul_assign(&ast)?;
     let ops = std::collections::HashMap::from([("*".to_string(), "__pnex_mul".to_string())]);
     ast.replace_binary_operators(&ops);
     Ok(ast)
@@ -332,7 +347,7 @@ fn starlark_str_lit(text: &str) -> String {
 
 /// Evaluator limits: ticks (calls + loop back-edges), heap, callstack
 /// and wall-time deadline via `check_cancelled`.
-fn apply_limits(eval: &mut Evaluator, timeout: Duration) {
+pub(crate) fn apply_limits(eval: &mut Evaluator, timeout: Duration) {
     let _ = eval.set_max_tick_count(10_000_000);
     let _ = eval.set_max_heap_size(64 * 1024 * 1024);
     let _ = eval.set_max_callstack_size(100);

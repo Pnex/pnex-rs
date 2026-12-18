@@ -59,6 +59,19 @@ const RULES: &[Rule] = &[
             "err-text-decide-",
         ],
     },
+    // notebooks.md D1314: the document made of cells is a « Carnet » in French.
+    Rule {
+        scope: Scope::Fr,
+        term: "notebook",
+        use_instead: "carnet",
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::Fr,
+        term: "bloc-notes",
+        use_instead: "carnet",
+        allowed_keys: &[],
+    },
     // cases.md D1130: a member that gathers others in the Story view is a
     // « Faisceau » (« groupe » is a group of flow nodes).
     Rule {

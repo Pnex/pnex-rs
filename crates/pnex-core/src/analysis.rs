@@ -11,6 +11,87 @@ pub const OBJECT_TYPES_MAX: usize = 5;
 /// Schema under which object types are read: `objects.<type>`.
 pub const OBJECTS_SCHEMA: &str = "objects";
 
+/// Functions of read-only SQL, of transforms and of notebook plans (D572).
+/// Canonical names; their aliases come along (`length`, `substring`, `trim`).
+/// Nothing here can make an unbounded allocation from an argument: `repeat`,
+/// `lpad` and `rpad` stay out on purpose, as does anything about the host.
+pub const SCALAR_FUNCTIONS: &[&str] = &[
+    "abs",
+    "ascii",
+    "btrim",
+    "ceil",
+    "character_length",
+    "coalesce",
+    "concat",
+    "concat_ws",
+    // Bars of N minutes from a finer history (markets-research.md D823).
+    "date_bin",
+    "date_part",
+    "date_trunc",
+    "ends_with",
+    // Bounded math, for measures on series (pipelines.md D949).
+    "exp",
+    "floor",
+    "greatest",
+    "initcap",
+    "least",
+    "left",
+    "ln",
+    "lower",
+    "ltrim",
+    "md5",
+    "nullif",
+    "nvl",
+    "octet_length",
+    "power",
+    "regexp_like",
+    "regexp_match",
+    "regexp_replace",
+    "replace",
+    "reverse",
+    "right",
+    "round",
+    "rtrim",
+    "sha256",
+    "split_part",
+    "sqrt",
+    "starts_with",
+    "strpos",
+    "substr",
+    "to_char",
+    "to_date",
+    "to_timestamp",
+    "translate",
+    "trunc",
+    "upper",
+];
+pub const AGGREGATE_FUNCTIONS: &[&str] = &[
+    "approx_distinct",
+    "approx_percentile_cont",
+    "avg",
+    "count",
+    "first_value",
+    "last_value",
+    "max",
+    "median",
+    "min",
+    "stddev",
+    // The values of a group in one text: no larger than the rows it reads.
+    "string_agg",
+    "sum",
+    "var",
+];
+pub const WINDOW_FUNCTIONS: &[&str] = &[
+    "dense_rank",
+    "first_value",
+    "lag",
+    "last_value",
+    "lead",
+    "ntile",
+    "rank",
+    "row_number",
+];
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct AnalysisQueryInput {
@@ -49,6 +130,10 @@ pub struct AnalysisQuery {
     /// More rows than [`ROWS_MAX`]: only the first ones are here.
     #[serde(default)]
     pub truncated: bool,
+    /// The results of a notebook cell, in the order it asked; `columns` and `rows` are
+    /// then empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub outputs: Vec<crate::notebook::document::CellOutput>,
     /// Machine code of a failure.
     pub code: Option<String>,
     #[cfg_attr(feature = "openapi", schema(value_type = Object))]
@@ -58,6 +143,32 @@ pub struct AnalysisQuery {
     pub created_at: String,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub finished_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum AnalysisLanguage {
+    Sql,
+    Starlark,
+}
+
+/// A query of the history (notebooks.md §3.1): what was asked, without its rows.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct AnalysisQueryRow {
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub id: String,
+    pub state: AnalysisState,
+    pub language: AnalysisLanguage,
+    /// The query, or the code of the notebook cell.
+    pub sql: String,
+    /// Machine code of a failure.
+    pub code: Option<String>,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub created_at: String,
+    /// Time of the calculation, once it ended, without the wait for a worker.
+    pub duration_ms: Option<i64>,
 }
 
 /// The object types a query names as `objects.<type>` (case kept, keys are

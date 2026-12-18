@@ -30,6 +30,7 @@ export const ROUTES: RouteCase[] = [
   { path: '/edges/refs', title: 'edgerefs-title' },
   { path: '/web-sites', title: 'web-sites-title' },
   { path: '/pipelines', title: 'pipe-title' },
+  { path: '/notebooks', title: 'nb-title' },
   { path: '/rules', title: 'rules-title' },
   { path: '/named-requests', title: 'nr-title' },
   { path: '/mailboxes', title: 'mailboxes-title' },

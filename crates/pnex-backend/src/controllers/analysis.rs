@@ -18,8 +18,9 @@ use crate::services::analysis::{self, AnalysisError};
 pub fn routes() -> Routes {
     Routes::new()
         .prefix("/api/v1")
-        .add("/analysis/queries", post(submit))
+        .add("/analysis/queries", get(history).post(submit))
         .add("/analysis/queries/{id}", get(one))
+        .add("/analysis/queries/{id}/export", get(export))
         .add("/analysis/named", get(named))
         .add("/analysis/named/{pack}/{key}", post(run_named))
         .add("/analysis/event-study", get(event_study))
@@ -29,7 +30,7 @@ pub fn routes() -> Routes {
 pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
     #[openapi(
-        paths(submit, one, named, run_named, event_study, chains),
+        paths(history, submit, one, export, named, run_named, event_study, chains),
         components(schemas(
             pnex_core::market_study::DatedEventStudy,
             pnex_core::rca::Chain,
@@ -42,16 +43,18 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
     <Doc as utoipa::OpenApi>::openapi()
 }
 
-fn analysis_error(e: AnalysisError) -> Result<Response> {
+pub(super) fn analysis_error(e: AnalysisError) -> Result<Response> {
     let (status, code, args) = match e {
         AnalysisError::Invalid { field, token } => return Ok(super::field_error(field, &token)),
         AnalysisError::Busy => (StatusCode::CONFLICT, err_codes::ANALYSIS_BUSY, None),
         AnalysisError::NotFound => (StatusCode::NOT_FOUND, err_codes::ANALYSIS_NOT_FOUND, None),
         AnalysisError::Coded(code, args) => {
-            let status = if code == err_codes::ANALYSIS_TOO_MANY_OBJECTS {
-                StatusCode::UNPROCESSABLE_ENTITY
-            } else {
-                StatusCode::SERVICE_UNAVAILABLE
+            let status = match code {
+                err_codes::ANALYSIS_TOO_MANY_OBJECTS
+                | err_codes::NOTEBOOK_PLAN_INVALID
+                | err_codes::DATASET_VERSION_PURGED => StatusCode::UNPROCESSABLE_ENTITY,
+                err_codes::MARKING_REQUIRED => StatusCode::FORBIDDEN,
+                _ => StatusCode::SERVICE_UNAVAILABLE,
             };
             (status, code, Some(args))
         }
@@ -66,6 +69,40 @@ fn analysis_error(e: AnalysisError) -> Result<Response> {
         code.replace('-', " "),
         args,
     ))
+}
+
+/// `GET /api/v1/analysis/queries`
+#[utoipa::path(
+    get,
+    path = "/api/v1/analysis/queries",
+    tag = "analysis",
+    operation_id = "analysis_queries_list",
+    summary = "List the caller's recent queries",
+    description = "The queries and notebook cells the caller ran in the last day, the latest first, with their state and duration but without their rows. Nobody sees those of someone else. Requires `analysis:run`. Paginated (`limit`/`offset`).",
+    params(super::pagination::PageQuery),
+    responses(
+        (status = 200, body = pnex_core::Paginated<pnex_core::analysis::AnalysisQueryRow>),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn history(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    axum::extract::Query(q): axum::extract::Query<super::pagination::PageQuery>,
+) -> Result<Response> {
+    let page = q.page();
+    let user = org.auth.user.id;
+    match analysis::history(&ctx.db, org.org.id, user, page.limit, page.offset).await {
+        Ok((count, rows)) => format::json(super::pagination::envelope(
+            "/api/v1/analysis/queries",
+            &[],
+            page,
+            count,
+            rows,
+        )),
+        Err(e) => analysis_error(AnalysisError::Db(e)),
+    }
 }
 
 /// `POST /api/v1/analysis/queries`
@@ -127,7 +164,7 @@ async fn submit(
     tag = "analysis",
     operation_id = "analysis_queries_get",
     summary = "Read a query and its rows",
-    description = "The state of one of the caller's queries; once `done`, its columns and first rows as text (`truncated` when there were more), once `failed`, its code: `analysis-sql-invalid` (args `reason`), `analysis-table-unknown` (args `table`), `marking-required` (args `table`), `analysis-timeout`, `analysis-result-too-large`, `pipeline-memory-exceeded`. Kept a day. Requires `analysis:run`.",
+    description = "The state of one of the caller's queries; once `done`, its columns and first rows as text (`truncated` when there were more), once `failed`, its code: `analysis-sql-invalid` (args `reason`), `analysis-table-unknown` (args `table`), `marking-required` (args `table`), `analysis-timeout`, `analysis-result-too-large`, `pipeline-memory-exceeded`. The run of a notebook cell has its results in `outputs`, and may also fail with `notebook-plan-invalid` (args `reason`, `output`) or `dataset-version-purged`. Kept a day. Requires `analysis:run`.",
     params(("id" = String, Path, format = "uuid", description = "Query id (UUID)")),
     responses(
         (status = 200, body = pnex_core::analysis::AnalysisQuery),
@@ -143,6 +180,52 @@ async fn one(
 ) -> Result<Response> {
     match analysis::get(&ctx.db, org.org.id, org.auth.user.id, id).await {
         Ok(q) => format::json(q),
+        Err(e) => analysis_error(e),
+    }
+}
+
+#[derive(Debug, serde::Deserialize, utoipa::IntoParams)]
+#[into_params(parameter_in = Query)]
+struct ExportQuery {
+    /// Which output of a notebook cell, from 0; the first when absent.
+    #[serde(default)]
+    #[param(value_type = Option<usize>)]
+    output: usize,
+}
+
+/// `GET /api/v1/analysis/queries/{id}/export`
+#[utoipa::path(
+    get,
+    path = "/api/v1/analysis/queries/{id}/export",
+    tag = "analysis",
+    operation_id = "analysis_queries_export",
+    summary = "Export the rows of a query",
+    description = "The rows one of the caller's queries returned, as CSV (1,000 at most, as shown). The markings of the tables it read are checked again, and the governance journal keeps a line. Requires `analysis:run`.",
+    params(("id" = String, Path, format = "uuid", description = "Query id (UUID)"), ExportQuery),
+    responses(
+        (status = 200, description = "CSV of the rows", content_type = "text/csv", body = String),
+        (status = 400, description = "`field-invalid` on `output`: not done, or not rows", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied` or `marking-required` (args `table`)", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`analysis-not-found`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn export(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<Uuid>,
+    axum::extract::Query(q): axum::extract::Query<ExportQuery>,
+) -> Result<Response> {
+    use axum::http::header::{CONTENT_DISPOSITION, CONTENT_TYPE};
+    match analysis::export(&ctx.db, org.org.id, org.auth.user.id, id, q.output).await {
+        Ok(csv) => Ok((
+            [
+                (CONTENT_TYPE, "text/csv; charset=utf-8"),
+                (CONTENT_DISPOSITION, "attachment; filename=\"query.csv\""),
+            ],
+            csv,
+        )
+            .into_response()),
         Err(e) => analysis_error(e),
     }
 }

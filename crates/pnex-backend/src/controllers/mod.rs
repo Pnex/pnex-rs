@@ -67,6 +67,7 @@ pub mod ml_models;
 pub mod mt5;
 pub mod named_requests;
 pub mod navigations;
+pub mod notebooks;
 /// Notifications (D49–D54) — CRUD channels/templates + test/preview/journal.
 pub mod notices;
 pub mod notify;

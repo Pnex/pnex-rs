@@ -188,6 +188,8 @@ pub mod default_rules;
 pub mod mail;
 
 pub mod analysis;
+/// Notebooks of SQL and Starlark cells (notebooks.md D1314).
+pub mod notebook;
 
 /// Connectors to outside databases (pipelines.md D352).
 pub mod connectors;

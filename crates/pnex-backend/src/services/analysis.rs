@@ -9,9 +9,12 @@ use std::time::{Duration, Instant};
 use arrow_array::{ArrayRef, RecordBatch, StringArray};
 use arrow_schema::{DataType, Field, Schema};
 use pnex_core::analysis::{
-    object_types, AnalysisQuery, AnalysisState, OBJECT_TYPES_MAX, REUSE_MAX_SECS, SQL_MAX_BYTES,
+    object_types, AnalysisLanguage, AnalysisQuery, AnalysisQueryRow, AnalysisState,
+    OBJECT_TYPES_MAX, REUSE_MAX_SECS, SQL_MAX_BYTES,
 };
 use pnex_core::err_codes;
+use pnex_core::notebook::document::CellOutput;
+use pnex_core::notebook::plan::{Computed, Job, Output, Reads, VersionAt};
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, QueryResult, Statement,
 };
@@ -66,7 +69,7 @@ pub async fn submit(
     if let Some(age) = max_age_secs.map(|a| a.min(REUSE_MAX_SECS)) {
         let earlier = db
             .query_one_raw(stmt(
-                "SELECT id FROM analysis_queries WHERE org_id = $1 AND user_id = $2 AND sql = $3 \
+                "SELECT id FROM analysis_queries WHERE org_id = $1 AND user_id = $2 AND sql = $3 AND job IS NULL \
                  AND (state IN ('queued', 'running') \
                    OR (state = 'done' AND finished_at > now() - make_interval(secs => $4))) \
                  ORDER BY created_at DESC LIMIT 1",
@@ -82,6 +85,32 @@ pub async fn submit(
             return get(db, org_id, user, r.try_get("", "id")?).await;
         }
     }
+    send(db, store, org_id, user, hide, sql, None).await
+}
+
+/// Sends the plans a cell built (notebooks.md D1315) as [`submit`] sends a query:
+/// `code` is the text of the cell, kept for the history.
+pub async fn submit_plans(
+    db: &DatabaseConnection,
+    store: &S3Store,
+    org_id: i64,
+    user: i64,
+    hide: Redaction,
+    code: &str,
+    outputs: Vec<Output>,
+) -> Result<AnalysisQuery, AnalysisError> {
+    send(db, store, org_id, user, hide, code, Some(outputs)).await
+}
+
+async fn send(
+    db: &DatabaseConnection,
+    store: &S3Store,
+    org_id: i64,
+    user: i64,
+    hide: Redaction,
+    text: &str,
+    outputs: Option<Vec<Output>>,
+) -> Result<AnalysisQuery, AnalysisError> {
     let busy = db
         .query_one_raw(stmt(
             "SELECT 1 AS x FROM analysis_queries WHERE user_id = $1 AND state IN ('queued', 'running') \
@@ -94,7 +123,7 @@ pub async fn submit(
         return Err(AnalysisError::Busy);
     }
     // Two sends at once: the unique index keeps one.
-    let id = queue(db, store, org_id, user, hide, sql, ("ui", false))
+    let id = queue(db, store, org_id, user, hide, text, outputs, ("ui", false))
         .await?
         .ok_or(AnalysisError::Busy)?;
     get(db, org_id, user, id).await
@@ -116,6 +145,7 @@ fn sized(sql: &str) -> Result<&str, AnalysisError> {
 /// Fixes what the query may read, then queues it. `from`: who asks, for the journal of
 /// the markings, and whether it yields to the queries people wait for in the Analysis
 /// page, which are one at a time per person.
+#[allow(clippy::too_many_arguments)]
 async fn queue(
     db: &DatabaseConnection,
     store: &S3Store,
@@ -123,17 +153,26 @@ async fn queue(
     user: i64,
     hide: Redaction,
     sql: &str,
+    outputs: Option<Vec<Output>>,
     from: (&str, bool),
 ) -> Result<Option<Uuid>, AnalysisError> {
     let (origin, background) = from;
-    let (tables, refused) = readable_tables(db, org_id, user, sql, origin).await?;
+    let reads = reads_of(sql, outputs.as_deref())?;
+    let (tables, refused) = readable_tables(db, org_id, user, &reads, origin).await?;
+    let job = match outputs {
+        None => None,
+        Some(outputs) => {
+            let versions = versions(db, &tables, &reads).await?;
+            Some(json!(Job { outputs, versions }).to_string())
+        }
+    };
     let id = Uuid::new_v4();
-    let objects = freeze_objects(db, store, org_id, id, hide, sql).await?;
+    let objects = freeze_objects(db, store, org_id, id, hide, &reads).await?;
     let done = db
         .execute_raw(stmt(
             "INSERT INTO analysis_queries \
-               (id, org_id, user_id, sql, tables, refused, objects, background) \
-             VALUES ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7::jsonb, $8) \
+               (id, org_id, user_id, sql, tables, refused, objects, background, job) \
+             VALUES ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7::jsonb, $8, $9::jsonb) \
              ON CONFLICT DO NOTHING",
             vec![
                 id.into(),
@@ -144,10 +183,77 @@ async fn queue(
                 Value::from(refused).to_string().into(),
                 Value::from(objects).to_string().into(),
                 background.into(),
+                job.into(),
             ],
         ))
         .await?;
     Ok((done.rows_affected() > 0).then_some(id))
+}
+
+/// What the query names: its SQL, or the sources of its plans.
+fn reads_of(sql: &str, outputs: Option<&[Output]>) -> Result<Reads, AnalysisError> {
+    let mut all = Reads::default();
+    let Some(outputs) = outputs else {
+        all.sql.push(sql.into());
+        return Ok(all);
+    };
+    for o in outputs {
+        let one = o.plan.check().map_err(plan_invalid)?;
+        all.tables.extend(one.tables);
+        all.objects.extend(one.objects);
+        all.sql.extend(one.sql);
+    }
+    Ok(all)
+}
+
+fn plan_invalid(reason: String) -> AnalysisError {
+    AnalysisError::Coded(
+        err_codes::NOTEBOOK_PLAN_INVALID,
+        json!({ "reason": reason }),
+    )
+}
+
+/// The version of each table a plan reads at an instant. A table the caller does not
+/// read is left out: the worker says why.
+async fn versions(
+    db: &DatabaseConnection,
+    tables: &serde_json::Map<String, Value>,
+    reads: &Reads,
+) -> Result<Vec<VersionAt>, AnalysisError> {
+    let mut out = Vec::new();
+    for (name, as_of) in &reads.tables {
+        let Some(as_of) = as_of else { continue };
+        let id = tables.get(name).and_then(Value::as_str);
+        let Some(id) = id.and_then(|id| Uuid::parse_str(id).ok()) else {
+            continue;
+        };
+        let at = instant(as_of)
+            .ok_or_else(|| plan_invalid(format!("`as_of` is not a date: {as_of}")))?;
+        let snapshot = crate::services::datasets::snapshot_at(db, id, at)
+            .await?
+            .ok_or_else(|| {
+                let args = json!({ "table": name, "as_of": as_of });
+                AnalysisError::Coded(err_codes::DATASET_VERSION_PURGED, args)
+            })?;
+        out.push(VersionAt {
+            name: name.clone(),
+            as_of: as_of.clone(),
+            snapshot,
+        });
+    }
+    Ok(out)
+}
+
+/// A date is the end of its day, in UTC: what the table held on that day.
+fn instant(text: &str) -> Option<chrono::DateTime<chrono::Utc>> {
+    if let Ok(t) = chrono::DateTime::parse_from_rfc3339(text) {
+        return Some(t.to_utc());
+    }
+    let day = chrono::NaiveDate::parse_from_str(text, "%Y-%m-%d").ok()?;
+    Some(
+        day.succ_opt()?.and_time(chrono::NaiveTime::MIN).and_utc()
+            - chrono::Duration::microseconds(1),
+    )
 }
 
 /// Asks and waits for the answer (pipelines.md D1240): the stored result, or the code
@@ -163,7 +269,8 @@ pub async fn ask(
     origin: &str,
     until: Instant,
 ) -> Result<Value, AnalysisError> {
-    let id = queue(db, store, org_id, user, hide, sized(sql)?, (origin, true))
+    let from = (origin, true);
+    let id = queue(db, store, org_id, user, hide, sized(sql)?, None, from)
         .await?
         .ok_or(AnalysisError::Busy)?;
     let mut pause = Duration::from_millis(50);
@@ -207,7 +314,7 @@ async fn readable_tables(
     db: &DatabaseConnection,
     org_id: i64,
     user: i64,
-    sql: &str,
+    reads: &Reads,
     origin: &str,
 ) -> Result<(serde_json::Map<String, Value>, Vec<Value>), DbErr> {
     let rows = db
@@ -221,18 +328,7 @@ async fn readable_tables(
             vec![org_id.into(), user.into()],
         ))
         .await?;
-    let named = |name: &str| {
-        let lower = sql.to_ascii_lowercase();
-        lower
-            .match_indices(&name.to_ascii_lowercase())
-            .any(|(i, _)| {
-                let before = lower[..i].chars().last();
-                let after = lower[i + name.len()..].chars().next();
-                let edge =
-                    |c: Option<char>| !c.is_some_and(|c| c.is_ascii_alphanumeric() || c == '_');
-                edge(before) && edge(after)
-            })
-    };
+    let named = named_by(reads);
     let (mut tables, mut refused) = (serde_json::Map::new(), Vec::new());
     for r in &rows {
         let id: Uuid = r.try_get("", "id")?;
@@ -252,6 +348,91 @@ async fn readable_tables(
     Ok((tables, refused))
 }
 
+/// Whether the plans or the SQL of `reads` name a table.
+fn named_by(reads: &Reads) -> impl Fn(&str) -> bool + '_ {
+    let texts: Vec<String> = reads.sql.iter().map(|s| s.to_ascii_lowercase()).collect();
+    let in_text = |name: &str, lower: &str| {
+        lower
+            .match_indices(&name.to_ascii_lowercase())
+            .any(|(i, _)| {
+                let before = lower[..i].chars().last();
+                let after = lower[i + name.len()..].chars().next();
+                let edge =
+                    |c: Option<char>| !c.is_some_and(|c| c.is_ascii_alphanumeric() || c == '_');
+                edge(before) && edge(after)
+            })
+    };
+    move |name| {
+        reads.tables.iter().any(|(t, _)| t == name) || texts.iter().any(|t| in_text(name, t))
+    }
+}
+
+/// The rows of a result as CSV: of the query, or of its `output` for a notebook cell.
+/// The markings are checked again, a clearance may have ended since the run, and the
+/// journal keeps who took the rows out.
+pub async fn export(
+    db: &DatabaseConnection,
+    org_id: i64,
+    user: i64,
+    id: Uuid,
+    output: usize,
+) -> Result<String, AnalysisError> {
+    use pnex_core::connectors::rest::csv_line;
+    let q = get(db, org_id, user, id).await?;
+    let row = db
+        .query_one_raw(stmt(
+            "SELECT job, tables FROM analysis_queries WHERE id = $1",
+            vec![id.into()],
+        ))
+        .await?
+        .ok_or(AnalysisError::NotFound)?;
+    let unread = |e: serde_json::Error| AnalysisError::Db(DbErr::Json(e.to_string()));
+    let job: Option<Value> = row.try_get("", "job")?;
+    let job: Option<Job> = job
+        .map(serde_json::from_value)
+        .transpose()
+        .map_err(unread)?;
+    let reads = reads_of(&q.sql, job.as_ref().map(|j| &j.outputs[..]))?;
+    // By the ids the run fixed: a table may have another name since.
+    let tables: std::collections::BTreeMap<String, Uuid> =
+        serde_json::from_value(row.try_get("", "tables")?).map_err(unread)?;
+    let named = named_by(&reads);
+    for (table, dataset) in tables.iter().filter(|(t, _)| named(t)) {
+        let check = crate::services::governance::check_dataset_read(
+            db, org_id, user, *dataset, "sql", "export",
+        );
+        if !check.await?.is_empty() {
+            return Err(AnalysisError::Coded(
+                err_codes::MARKING_REQUIRED,
+                json!({ "table": table }),
+            ));
+        }
+    }
+    let found = match q.outputs.into_iter().nth(output).map(|o| o.result) {
+        Some(Computed::Rows(r)) => Some((r.columns, r.rows)),
+        Some(Computed::Profile(_)) => None,
+        None => (job.is_none() && q.state == AnalysisState::Done && output == 0)
+            .then_some((q.columns, q.rows)),
+    };
+    let (columns, rows) = found.ok_or_else(|| AnalysisError::Invalid {
+        field: "output",
+        token: "unknown".into(),
+    })?;
+    crate::services::governance::journal(
+        org_id,
+        user,
+        "query_exported",
+        json!({ "object": id.to_string(), "what": "sql", "origin": "export" }),
+    );
+    let mut out = csv_line(&columns);
+    for row in &rows {
+        out.push_str(&csv_line(
+            row.iter().map(|v| v.as_deref().unwrap_or_default()),
+        ));
+    }
+    Ok(out)
+}
+
 /// One cell of an object view as text: what a table of text columns holds.
 fn text_of(v: &Value) -> Option<String> {
     match v {
@@ -261,7 +442,7 @@ fn text_of(v: &Value) -> Option<String> {
     }
 }
 
-/// D825: each `objects.<type>` the query names, frozen as `hide` lets the author see
+/// D825: each type of objects the query names, frozen as `hide` lets the author see
 /// it (hidden objects absent, masked properties empty), in a Parquet file.
 async fn freeze_objects(
     db: &DatabaseConnection,
@@ -269,14 +450,13 @@ async fn freeze_objects(
     org_id: i64,
     id: Uuid,
     hide: Redaction,
-    sql: &str,
+    reads: &Reads,
 ) -> Result<serde_json::Map<String, Value>, AnalysisError> {
     use crate::services::ontology::{query, schema};
     use pnex_core::ontology::api::{OntologyQuery, QUERY_LIMIT_MAX};
-    let wanted: Vec<String> = object_types(sql)
-        .into_iter()
-        .take(OBJECT_TYPES_MAX)
-        .collect();
+    let mut wanted = reads.objects.clone();
+    wanted.extend(reads.sql.iter().flat_map(|s| object_types(s)));
+    let wanted: Vec<String> = wanted.into_iter().take(OBJECT_TYPES_MAX).collect();
     let mut out = serde_json::Map::new();
     if wanted.is_empty() {
         return Ok(out);
@@ -369,24 +549,43 @@ async fn freeze_objects(
 
 const TS: &str = "'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"'";
 
+fn state_of(state: &str) -> AnalysisState {
+    match state {
+        "running" => AnalysisState::Running,
+        "done" => AnalysisState::Done,
+        "failed" => AnalysisState::Failed,
+        _ => AnalysisState::Queued,
+    }
+}
+
 fn view(r: &QueryResult) -> Result<AnalysisQuery, DbErr> {
     let state: String = r.try_get("", "state")?;
     let result: Option<Value> = r.try_get("", "result")?;
     let result = result.unwrap_or(Value::Null);
     let rows: Vec<Vec<Option<String>>> =
         serde_json::from_value(result["rows"].clone()).unwrap_or_default();
+    let job: Option<Job> = r
+        .try_get::<Option<Value>>("", "job")?
+        .and_then(|j| serde_json::from_value(j).ok());
+    let computed: Vec<Computed> =
+        serde_json::from_value(result["outputs"].clone()).unwrap_or_default();
+    let outputs = job
+        .into_iter()
+        .flat_map(|j| j.outputs)
+        .zip(computed)
+        .map(|(asked, result)| CellOutput {
+            view: asked.view,
+            result,
+        })
+        .collect();
     Ok(AnalysisQuery {
         id: r.try_get::<Uuid>("", "id")?.to_string(),
-        state: match state.as_str() {
-            "running" => AnalysisState::Running,
-            "done" => AnalysisState::Done,
-            "failed" => AnalysisState::Failed,
-            _ => AnalysisState::Queued,
-        },
+        state: state_of(&state),
         sql: r.try_get("", "sql")?,
         columns: serde_json::from_value(result["columns"].clone()).unwrap_or_default(),
         rows,
         truncated: result["truncated"].as_bool().unwrap_or(false),
+        outputs,
         code: r.try_get("", "code")?,
         args: r
             .try_get::<Option<Value>>("", "args")?
@@ -404,7 +603,7 @@ pub async fn get(
     id: Uuid,
 ) -> Result<AnalysisQuery, AnalysisError> {
     let sql = format!(
-        "SELECT id, state, sql, result, code, args, \
+        "SELECT id, state, sql, result, code, args, job, \
            to_char(created_at AT TIME ZONE 'UTC', {TS}) AS created_at, \
            to_char(finished_at AT TIME ZONE 'UTC', {TS}) AS finished_at \
          FROM analysis_queries WHERE org_id = $1 AND user_id = $2 AND id = $3"
@@ -414,6 +613,49 @@ pub async fn get(
         .await?
         .ok_or(AnalysisError::NotFound)?;
     Ok(view(&row)?)
+}
+
+/// The queries a person asked for, the latest first, and their count. Those of their
+/// flows are not theirs to read again.
+pub async fn history(
+    db: &DatabaseConnection,
+    org_id: i64,
+    user: i64,
+    limit: i64,
+    offset: i64,
+) -> Result<(i64, Vec<AnalysisQueryRow>), DbErr> {
+    let filter = "org_id = $1 AND user_id = $2 AND NOT background";
+    let count = db
+        .query_one_raw(stmt(
+            &format!("SELECT count(*) AS n FROM analysis_queries WHERE {filter}"),
+            vec![org_id.into(), user.into()],
+        ))
+        .await?
+        .map_or(Ok(0), |r| r.try_get("", "n"))?;
+    let sql = format!(
+        "SELECT id, state, sql, code, job IS NOT NULL AS starlark, \
+           to_char(created_at AT TIME ZONE 'UTC', {TS}) AS created_at, \
+           (extract(epoch FROM finished_at - started_at) * 1000)::bigint AS duration_ms \
+         FROM analysis_queries WHERE {filter} \
+         ORDER BY analysis_queries.created_at DESC, id LIMIT $3 OFFSET $4"
+    );
+    let values = vec![org_id.into(), user.into(), limit.into(), offset.into()];
+    let rows = db.query_all_raw(stmt(&sql, values)).await?;
+    let rows = rows.iter().map(|r| {
+        Ok(AnalysisQueryRow {
+            id: r.try_get::<Uuid>("", "id")?.to_string(),
+            state: state_of(&r.try_get::<String>("", "state")?),
+            language: match r.try_get("", "starlark")? {
+                true => AnalysisLanguage::Starlark,
+                false => AnalysisLanguage::Sql,
+            },
+            sql: r.try_get("", "sql")?,
+            code: r.try_get("", "code")?,
+            created_at: r.try_get("", "created_at")?,
+            duration_ms: r.try_get("", "duration_ms")?,
+        })
+    });
+    Ok((count, rows.collect::<Result<_, DbErr>>()?))
 }
 
 /// Queries kept a day (D826); their frozen objects go with them.

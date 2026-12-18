@@ -128,6 +128,53 @@ const KW_SHELL: &[&str] = &[
     "if", "then", "else", "elif", "fi", "for", "while", "do", "done", "case", "esac", "in",
     "function", "return", "exit", "export", "set", "local",
 ];
+const KW_SQL: &[&str] = &[
+    "select",
+    "from",
+    "where",
+    "group",
+    "by",
+    "order",
+    "having",
+    "limit",
+    "offset",
+    "join",
+    "left",
+    "right",
+    "full",
+    "inner",
+    "outer",
+    "cross",
+    "on",
+    "using",
+    "as",
+    "with",
+    "union",
+    "all",
+    "distinct",
+    "and",
+    "or",
+    "not",
+    "in",
+    "is",
+    "like",
+    "ilike",
+    "between",
+    "case",
+    "when",
+    "then",
+    "else",
+    "end",
+    "over",
+    "partition",
+    "asc",
+    "desc",
+    "exists",
+    "cast",
+    "filter",
+    "interval",
+];
+const LIT_SQL: &[&str] = &["true", "false", "null"];
 const LIT_YAML: &[&str] = &["true", "false", "null", "yes", "no"];
 
 fn keywords(lang: CodeLang) -> &'static [&'static str] {
@@ -138,6 +185,7 @@ fn keywords(lang: CodeLang) -> &'static [&'static str] {
         CodeLang::Docker => KW_DOCKER,
         CodeLang::Python => KW_PYTHON,
         CodeLang::Shell => KW_SHELL,
+        CodeLang::Sql => KW_SQL,
         CodeLang::Yaml | CodeLang::Plain => &[],
     }
 }
@@ -148,6 +196,7 @@ fn literals(lang: CodeLang) -> &'static [&'static str] {
         CodeLang::Starlark | CodeLang::Python => LIT_STARLARK,
         CodeLang::Cpp => LIT_CPP,
         CodeLang::Yaml => LIT_YAML,
+        CodeLang::Sql => LIT_SQL,
         CodeLang::Docker | CodeLang::Shell | CodeLang::Plain => &[],
     }
 }
@@ -158,6 +207,7 @@ fn literals(lang: CodeLang) -> &'static [&'static str] {
 fn comment_prefix(lang: CodeLang) -> &'static str {
     match lang {
         CodeLang::Js | CodeLang::Cpp => "//",
+        CodeLang::Sql => "--",
         _ => "#",
     }
 }
@@ -323,11 +373,17 @@ fn highlight_code(line: &str, lang: CodeLang, out: &mut Vec<Tok>) {
                 i += 1;
             }
             let word = &line[start..i];
+            let lower = word.to_ascii_lowercase();
+            let known = if lang == CodeLang::Sql {
+                lower.as_str()
+            } else {
+                word
+            };
             // Function call: ident followed (after spaces) by `(`.
             let call = line[i..].trim_start().starts_with('(');
-            let class = if kws.contains(&word) {
+            let class = if kws.contains(&known) {
                 "text-purple-600 font-semibold"
-            } else if lits.contains(&word) {
+            } else if lits.contains(&known) {
                 "text-orange-600 font-semibold"
             } else if call {
                 "text-signal-600"
@@ -881,21 +937,59 @@ pub fn FunctionCodeEditor(
     /// Textarea element reference (onmounted capture) for the parent's
     /// caret logic.
     #[props(default)]
-    area: Signal<Option<AreaHandle>>,
+    area: Option<Signal<Option<AreaHandle>>>,
     /// Accessible name of the text area.
     #[props(default)]
     label: Option<String>,
+    /// As high as its code, instead of filling its parent.
+    #[props(default)]
+    grow: bool,
+    /// Names offered while one is typed.
+    #[props(default)]
+    words: Vec<code_editing::Word>,
 ) -> Element {
+    // Its own when the parent has none: a default signal would be a new one, empty, at
+    // each render of the parent.
+    let own_area = use_signal(|| None);
+    let mut area = area.unwrap_or(own_area);
     let mut scroll_y = use_signal(|| 0f64);
     // Caret to restore after the controlled rerender (dioxus re-assigning
     // the `value` attribute moves the caret to the end — restore post-DOM).
     let mut pending_caret: Signal<Option<(u32, Option<u32>)>> = use_signal(|| None);
 
+    // Caret of the word being typed, and the choice Enter takes.
+    let mut typing: Signal<Option<(usize, usize)>> = use_signal(|| None);
+    let list_id = use_hook(|| {
+        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+        let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        format!("words-{n}")
+    });
+    let (from, choices) = match typing() {
+        Some((caret, _)) if !readonly => {
+            let (from, found) = code_editing::choices(&words, &value, caret, language);
+            let typed = value.get(from..caret).unwrap_or_default().to_lowercase();
+            // A keyword is what was meant: Enter goes to the next line.
+            let keyword = keywords(language).contains(&typed.as_str());
+            (from, if keyword { Vec::new() } else { found })
+        }
+        _ => (0, Vec::new()),
+    };
+    let chosen = typing().map_or(0, |(_, n)| n);
+    let before = value.get(..from).unwrap_or_default().to_string();
+
     let lines = highlight_lines(&value, language);
-    let line_count = lines.len().max(1) as u32;
     let marked: std::collections::HashMap<u32, MarkSeverity> =
         marks.iter().map(|m| (m.line, m.severity)).collect();
     let shift = format!("transform: translateY(-{}px);", scroll_y());
+    let (frame, stack, layer) = if grow {
+        ("relative bg-white", "relative ml-10 min-h-14", "relative")
+    } else {
+        (
+            "relative h-full min-h-0 overflow-hidden bg-white",
+            "absolute inset-y-0 left-10 right-0",
+            "absolute inset-x-0 top-0",
+        )
+    };
 
     // Clones for the effect closures (`value` stays available for the rsx).
     let value_fx = value.clone();
@@ -916,6 +1010,7 @@ pub fn FunctionCodeEditor(
     // Imperative insert-at-caret: each new `(gen, text)` splices at the
     // current caret and queues the caret restore after the spliced text.
     let value_fx2 = value.clone();
+    let value_list = value.clone();
     use_effect(move || {
         let Some((gen, text)) = insert_request() else {
             return;
@@ -936,63 +1031,114 @@ pub fn FunctionCodeEditor(
         let _ = &value_fx2;
     });
 
-    rsx! {
-        // Fills its parent, which carries the height.
-        div { class: "relative h-full min-h-0 overflow-hidden bg-white",
-            // Gutter: numbers share the exact code metrics (leading-5).
-            div { class: "absolute inset-y-0 left-0 w-10 overflow-hidden border-r border-gray-100 bg-gray-50",
-                pre {
-                    class: "m-0 py-2 text-right text-sm font-mono leading-5 text-gray-500 whitespace-pre overflow-hidden pointer-events-none",
-                    style: "{shift}",
-                    for i in 1..=line_count {
-                        if let Some(sev) = marked.get(&i) {
-                            span {
-                                class: match sev {
-                                    MarkSeverity::Error => "text-red-600 font-semibold",
-                                    MarkSeverity::Warning => "text-amber-600 font-semibold",
-                                },
-                                "{i}"
-                            }
-                        } else {
-                            "{i}"
-                        }
-                        "\n"
+    let open = !choices.is_empty();
+    let controls = open.then(|| list_id.clone());
+    let active = open.then(|| format!("{list_id}-{chosen}"));
+    let take = use_callback(move |word: code_editing::Word| {
+        let Some((caret, _)) = typing() else { return };
+        let edit = code_editing::complete(&value_list, from, caret, &word);
+        typing.set(None);
+        pending_caret.set(Some((edit.caret, None)));
+        oninput.call(edit.value);
+    });
+    let on_key = {
+        let (value, choices) = (value.clone(), choices.clone());
+        move |event: Event<KeyboardData>| {
+            let key = event.key();
+            if let Some((caret, n)) = typing().filter(|_| !choices.is_empty()) {
+                let held = event.modifiers().ctrl() || event.modifiers().meta();
+                let last = choices.len() - 1;
+                match key {
+                    Key::Named(NamedKey::ArrowDown) => {
+                        event.prevent_default();
+                        typing.set(Some((caret, if n == last { 0 } else { n + 1 })));
+                        return;
                     }
+                    Key::Named(NamedKey::ArrowUp) => {
+                        event.prevent_default();
+                        typing.set(Some((caret, n.checked_sub(1).unwrap_or(last))));
+                        return;
+                    }
+                    Key::Named(NamedKey::Enter | NamedKey::Tab) if !held => {
+                        event.prevent_default();
+                        take.call(choices[n].clone());
+                        return;
+                    }
+                    Key::Named(NamedKey::Escape) => {
+                        event.prevent_default();
+                        event.stop_propagation();
+                        typing.set(None);
+                        return;
+                    }
+                    // Typing goes on; any other key leaves the word.
+                    Key::Character(_) | Key::Named(NamedKey::Backspace | NamedKey::Shift) => {}
+                    _ => typing.set(None),
                 }
             }
+            // DOM selection offsets are UTF-16 units → byte
+            // offsets for the pure engine (and back for restore).
+            let to_byte = |p: Option<u32>| code_editing::utf16_to_byte(&value, p.unwrap_or(0));
+            let (sel_start, sel_end) = area.read().as_ref().map(dom::selection).unwrap_or((0, 0));
+            let (sel_start, sel_end) = (to_byte(Some(sel_start)), to_byte(Some(sel_end)));
+            let edit = match key {
+                Key::Named(NamedKey::Tab) => Some(code_editing::tab_indent(
+                    &value,
+                    sel_start,
+                    sel_end,
+                    language,
+                    event.modifiers().shift(),
+                )),
+                // With Ctrl or Cmd, Enter belongs to the page (run).
+                Key::Named(NamedKey::Enter)
+                    if !readonly && !event.modifiers().ctrl() && !event.modifiers().meta() =>
+                {
+                    Some(code_editing::enter_smart(&value, sel_start, language))
+                }
+                _ => None,
+            };
+            let Some(edit) = edit else { return };
+            event.prevent_default();
+            pending_caret.set(Some((edit.caret, edit.sel_end)));
+            oninput.call(edit.value);
+        }
+    };
+    rsx! {
+        // Clips the translated layer, numbers included.
+        div { class: frame,
+            div { class: "absolute inset-y-0 left-0 w-10 border-r border-gray-100 bg-gray-50" }
             // Code stack (colored pre + transparent textarea), shifted right
             // of the gutter — both layers move identically on scroll.
-            // The colored pre takes its content height (top-anchored, no
-            // own overflow clip): clipped at the editor height, the
-            // translated layer showed blank lines past ~28 lines. The
-            // container clips instead.
-            div { class: "absolute inset-y-0 left-10 right-0 overflow-hidden",
+            div { class: stack,
                 pre {
-                    class: "absolute inset-x-0 top-0 px-3 py-2 text-sm font-mono leading-5 whitespace-pre-wrap break-words pointer-events-none m-0",
+                    class: "{layer} px-3 py-2 text-sm font-mono leading-5 whitespace-pre-wrap break-words pointer-events-none m-0",
                     "aria-hidden": "true",
                     style: "{shift}",
+                    // The number hangs on its line: a wrapped line keeps the next ones aligned.
                     for (idx, line_toks) in lines.iter().enumerate() {
-                        if idx > 0 {
-                            "\n"
-                        }
-                        if marked.contains_key(&((idx + 1) as u32)) {
+                        div {
+                            key: "{idx}",
+                            class: match marked.get(&((idx + 1) as u32)) {
+                                Some(MarkSeverity::Error) => "relative min-h-5 bg-red-50",
+                                Some(MarkSeverity::Warning) => "relative min-h-5 bg-amber-50",
+                                None => "relative min-h-5",
+                            },
                             span {
-                                class: match marked.get(&((idx + 1) as u32)).copied() {
-                                    Some(MarkSeverity::Error) => "bg-red-50",
-                                    _ => "bg-amber-50",
+                                class: match marked.get(&((idx + 1) as u32)) {
+                                    Some(MarkSeverity::Error) => {
+                                        "absolute -left-[3.25rem] w-9 text-right text-red-600 font-semibold"
+                                    }
+                                    Some(MarkSeverity::Warning) => {
+                                        "absolute -left-[3.25rem] w-9 text-right text-amber-600 font-semibold"
+                                    }
+                                    None => "absolute -left-[3.25rem] w-9 text-right text-gray-500",
                                 },
-                                for tok in line_toks {
-                                    {tok_text(tok.clone())}
-                                }
+                                "{idx + 1}"
                             }
-                        } else {
                             for tok in line_toks {
                                 {tok_text(tok.clone())}
                             }
                         }
                     }
-                    // Mirror of the trailing newline (keeps heights aligned).
-                    "\n"
                 }
                 textarea {
                     class: "absolute inset-0 w-full h-full px-3 py-2 text-sm font-mono leading-5 bg-transparent text-transparent caret-gray-900 resize-none outline-none disabled:bg-gray-50/60",
@@ -1001,7 +1147,24 @@ pub fn FunctionCodeEditor(
                     spellcheck: false,
                     disabled: readonly,
                     wrap: "soft",
-                    oninput: move |event| oninput.call(event.value()),
+                    aria_autocomplete: if words.is_empty() { "none" } else { "list" },
+                    aria_controls: controls,
+                    aria_activedescendant: active,
+                    oninput: {
+                        let completes = !words.is_empty();
+                        move |event: Event<FormData>| {
+                            let text = event.value();
+                            if completes {
+                                let caret = area.peek().as_ref().map(|a| dom::selection(a).0);
+                                let caret = caret
+                                    .map(|c| code_editing::utf16_to_byte(&text, c) as usize);
+                                typing.set(caret.map(|c| (c, 0)));
+                            }
+                            oninput.call(text);
+                        }
+                    },
+                    onclick: move |_| typing.set(None),
+                    onblur: move |_| typing.set(None),
                     onscroll: move |event| {
                         scroll_y.set(event.data().scroll_top());
                     },
@@ -1010,41 +1173,70 @@ pub fn FunctionCodeEditor(
                             area.set(Some(a));
                         }
                     },
-                    onkeydown: move |event: Event<KeyboardData>| {
-                        let key = event.key();
-                        // DOM selection offsets are UTF-16 units → byte
-                        // offsets for the pure engine (and back for restore).
-                        let to_byte = |p: Option<u32>| {
-                            code_editing::utf16_to_byte(&value, p.unwrap_or(0))
-                        };
-                        let (sel_start, sel_end) = area
-                            .read()
-                            .as_ref()
-                            .map(dom::selection)
-                            .unwrap_or((0, 0));
-                        let (sel_start, sel_end) = (to_byte(Some(sel_start)), to_byte(Some(sel_end)));
-                        let edit = match key {
-                            Key::Named(NamedKey::Tab) => {
-                                Some(
-                                    code_editing::tab_indent(
-                                        &value,
-                                        sel_start,
-                                        sel_end,
-                                        language,
-                                        event.modifiers().shift(),
-                                    ),
-                                )
+                    onkeydown: on_key,
+                }
+                if !choices.is_empty() {
+                    ChoiceList {
+                        id: list_id.clone(),
+                        before: before.clone(),
+                        shift: shift.clone(),
+                        choices: choices.clone(),
+                        chosen,
+                        on_pick: take,
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The names that fit the word being typed. `before`, the text up to it, is laid out
+/// unseen: the list hangs where the word starts.
+#[component]
+fn ChoiceList(
+    id: String,
+    before: String,
+    shift: String,
+    choices: Vec<code_editing::Word>,
+    chosen: usize,
+    on_pick: EventHandler<code_editing::Word>,
+) -> Element {
+    rsx! {
+        div {
+            class: "invisible absolute inset-x-0 top-0 z-20 px-3 py-2 text-sm font-mono leading-5 whitespace-pre-wrap break-words",
+            style: "{shift}",
+            "{before}"
+            span { class: "relative",
+                ul {
+                    id: "{id}",
+                    role: "listbox",
+                    class: "visible absolute left-0 top-5 max-h-64 w-max max-w-[16rem] overflow-auto rounded-md border border-line bg-surface py-1 shadow-lg",
+                    for (i, w) in choices.into_iter().enumerate() {
+                        li {
+                            key: "{w.name}-{w.detail}",
+                            id: "{id}-{i}",
+                            role: "option",
+                            aria_selected: i == chosen,
+                            class:
+                            if i == chosen {
+                                "flex cursor-pointer items-baseline gap-3 bg-gray-100 px-3 py-1 text-ink"
+                            } else {
+                                "flex cursor-pointer items-baseline gap-3 px-3 py-1 text-ink hover:bg-gray-50"
+                            },
+                            // Before the text area loses the focus.
+                            onmousedown: {
+                                let w = w.clone();
+                                move |e: MouseEvent| {
+                                    e.prevent_default();
+                                    on_pick.call(w.clone());
+                                }
+                            },
+                            span { class: "truncate", "{w.name}" }
+                            span { class: "ml-auto shrink-0 font-sans text-xs text-slate",
+                                "{w.detail}"
                             }
-                            Key::Named(NamedKey::Enter) if !readonly => {
-                                Some(code_editing::enter_smart(&value, sel_start, language))
-                            }
-                            _ => None,
-                        };
-                        let Some(edit) = edit else { return };
-                        event.prevent_default();
-                        pending_caret.set(Some((edit.caret, edit.sel_end)));
-                        oninput.call(edit.value);
-                    },
+                        }
+                    }
                 }
             }
         }

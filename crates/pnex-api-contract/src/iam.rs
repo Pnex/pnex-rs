@@ -122,6 +122,10 @@ pub const PERMISSIONS: &[(&str, Level)] = &[
     // may see which markings exist, never the data.
     // analysis.md D825: a read-only query, run by the worker under the caller's rights.
     ("analysis:run", Level::Member),
+    // notebooks.md D1314: anyone in the org reads the code; the results are the reader's own.
+    ("notebooks:read", Level::Viewer),
+    ("notebooks:write", Level::Member),
+    ("notebooks:delete", Level::Member),
     // analysis.md D829: rules notify, they never write data.
     ("rules:read", Level::Viewer),
     ("rules:write", Level::Member),
@@ -725,6 +729,8 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("datasets_declassify", Access::Org("governance:write")),
     ("governance_markings_list", Access::Org("governance:read")),
     ("analysis_queries_create", Access::Org("analysis:run")),
+    ("analysis_queries_export", Access::Org("analysis:run")),
+    ("analysis_queries_list", Access::Org("analysis:run")),
     ("analysis_queries_get", Access::Org("analysis:run")),
     ("analysis_named_list", Access::Org("analysis:run")),
     ("analysis_named_run", Access::Org("analysis:run")),
@@ -1424,6 +1430,16 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("tours_versions_get", Access::Org("tours:read")),
     ("tours_versions_list", Access::Org("tours:read")),
     ("user_info_get", Access::User),
+    ("notebooks_cell_delete", Access::Org("notebooks:delete")),
+    ("notebooks_cell_put", Access::Org("notebooks:write")),
+    ("notebooks_create", Access::Org("notebooks:write")),
+    ("notebooks_delete", Access::Org("notebooks:delete")),
+    ("notebooks_get", Access::Org("notebooks:read")),
+    ("notebooks_list", Access::Org("notebooks:read")),
+    ("notebooks_run", Access::Org("analysis:run")),
+    ("notebooks_update", Access::Org("notebooks:write")),
+    ("notebooks_version_get", Access::Org("notebooks:read")),
+    ("notebooks_versions", Access::Org("notebooks:read")),
     ("charts_create", Access::Org("viz:write")),
     ("charts_delete", Access::Org("viz:delete")),
     ("charts_get", Access::Org("viz:read")),

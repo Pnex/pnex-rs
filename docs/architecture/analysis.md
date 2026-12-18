@@ -254,7 +254,7 @@ Deux lectures génériques (PE8, `pipelines.md`) mesurent une série autour d'é
   `analysis-too-many-objects`, `named-query-not-found`, `rule-not-found`.
 - **Tables** : `analysis_queries` (migration 000131), `rules` (migrations 000132, 000161 pour
   `propose` et 000176 pour `action`).
-- **UI** : onglet « Requête SQL » de `/pipelines` (Ctrl+Entrée). Page `/rules` sous Automatisation.
+- **UI** : cellule `sql` d'un carnet, page `/notebooks` (`notebooks.md`). Page `/rules` sous Automatisation.
   Fiche `assistant-kb/rules.md`.
 - **Code** : `pnex_core::{analysis, rules, pages}`, `services/{analysis,rules}.rs`, module
   `analysis.rs` du worker.

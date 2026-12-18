@@ -6,6 +6,7 @@
 
 mod analysis;
 pub mod engine;
+mod notebook;
 mod read;
 pub mod step;
 pub mod tz;
@@ -19,7 +20,7 @@ use bytes::Bytes;
 use datafusion::error::DataFusionError;
 use datafusion::parquet::arrow::async_writer::AsyncFileWriter;
 use datafusion::parquet::errors::{ParquetError, Result as ParquetResult};
-use datafusion::prelude::{ParquetReadOptions, SessionContext};
+use datafusion::prelude::{DataFrame, ParquetReadOptions, SessionContext};
 use futures::future::BoxFuture;
 use futures::FutureExt;
 use object_store::aws::{AmazonS3, AmazonS3Builder};
@@ -293,6 +294,17 @@ impl Worker {
 
     /// The view of a dataset of the org: an input outside the org does not exist.
     async fn input(&self, org_id: i64, alias: &str, name: &str) -> Result<Input, Failure> {
+        self.input_at(org_id, alias, name, None).await
+    }
+
+    /// [`Self::input`] at a version, the current one without it.
+    async fn input_at(
+        &self,
+        org_id: i64,
+        alias: &str,
+        name: &str,
+        version: Option<i64>,
+    ) -> Result<Input, Failure> {
         let missing = || {
             Failure::new(
                 err_codes::PIPELINE_INPUT_MISSING,
@@ -318,11 +330,17 @@ impl Worker {
             .load(&metadata.ok_or_else(empty)?)
             .await
             .map_err(Failure::storage)?;
-        let files: Vec<String> = match table.snapshot() {
-            Some(now) => catalog.files(&table, now).await.map_err(Failure::storage)?,
+        let files: Vec<String> = match version.or(table.snapshot()) {
+            Some(v) => catalog.files(&table, v).await.map_err(Failure::storage)?,
             None => None,
         }
-        .ok_or_else(empty)?
+        .ok_or_else(|| match version {
+            Some(_) => Failure::new(
+                err_codes::DATASET_VERSION_PURGED,
+                json!({ "dataset": name }),
+            ),
+            None => empty(),
+        })?
         .into_iter()
         .map(|f| f.key)
         .collect();
@@ -361,16 +379,22 @@ impl Worker {
         ctx: &SessionContext,
         input: &Input,
     ) -> Result<(), DataFusionError> {
+        let frame = self.read(ctx, input).await?;
+        ctx.register_table(input.alias.as_str(), frame.into_view())?;
+        Ok(())
+    }
+
+    async fn read(
+        &self,
+        ctx: &SessionContext,
+        input: &Input,
+    ) -> Result<DataFrame, DataFusionError> {
         let bucket = &self.config.s3_bucket;
         let paths: Vec<String> = input
             .files
             .iter()
             .map(|k| format!("s3://{bucket}/{k}"))
             .collect();
-        let frame = ctx
-            .read_parquet(paths, ParquetReadOptions::default())
-            .await?;
-        ctx.register_table(input.alias.as_str(), frame.into_view())?;
-        Ok(())
+        ctx.read_parquet(paths, ParquetReadOptions::default()).await
     }
 }

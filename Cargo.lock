@@ -9911,6 +9911,7 @@ dependencies = [
 name = "pnex-core"
 version = "0.4.0"
 dependencies = [
+ "allocative",
  "anyhow",
  "base64 0.23.1",
  "calamine",

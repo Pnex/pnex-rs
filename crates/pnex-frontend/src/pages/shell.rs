@@ -352,6 +352,7 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
         || at(Route::BrowserAgents {})
         || matches!(route, Route::WebSites {} | Route::WebSiteStudio { .. })
         || pipelines
+        || matches!(route, Route::Notebooks { .. })
         || matches!(route, Route::Mailboxes {} | Route::MailboxMessages { .. })
         || matches!(
             route,
@@ -602,6 +603,16 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                     label: t!("nav-pipelines"),
                     active: pipelines,
                     on_navigate,
+                }
+                if crate::state::access::can("notebooks:read") {
+                    NavItem {
+                        to: Route::Notebooks {
+                            id: String::new(),
+                        },
+                        label: t!("nb-title"),
+                        active: matches!(route, Route::Notebooks { .. }),
+                        on_navigate,
+                    }
                 }
                 NavItem {
                     to: Route::Mt5Terminals {},

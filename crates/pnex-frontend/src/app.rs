@@ -22,6 +22,7 @@ use crate::pages::mailboxes::Mailboxes;
 use crate::pages::market_decisions::MarketDecisions;
 use crate::pages::mt5_terminals::{Mt5TerminalDetail, Mt5Terminals};
 use crate::pages::named_requests::NamedRequests;
+use crate::pages::notebooks::Notebooks;
 use crate::pages::outposts::{OutpostDetail, Outposts};
 use crate::pages::parts::Parts;
 use crate::pages::pipelines::{PackPipeline, PipelineStudio, PipelineTable, Pipelines};
@@ -271,6 +272,10 @@ pub enum Route {
         // Named requests on outside systems (pipelines.md D1160–D1239).
         #[route("/named-requests?:id")]
         NamedRequests { id: String },
+
+        // Notebooks of cells (notebooks.md D1314); `?id=` opens one.
+        #[route("/notebooks?:id")]
+        Notebooks { id: String },
 
         #[route("/pipelines/tables/:id")]
         PipelineTable { id: String },
