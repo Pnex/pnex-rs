@@ -17,11 +17,11 @@ Statuts : « ouvert », « corrigé », « rejeté ».
 
 | # | Gravité | Statut | Commit | Note |
 |---|---|---|---|---|
-| L1–L7 | À corriger | corrigé | ce commit | Toutes les pages sont lues, plus rien ne manque. Le menu reste long : voir L22. L1 ne coupait que si le quota de flux par org (3 par défaut) est relevé au-dessus de 10 |
-| L8–L11 | À corriger | corrigé | ce commit | Recherche côté serveur, 8 résultats (`ref_search.rs`) |
-| L12–L17 | Moyen | corrigé | ce commit | Un `select` de plus de 12 options ouvre un champ de recherche, 8 résultats (`js/select_search.js`). Les cases à cocher (L13, flux de L1) ont un filtre. La liste est toujours chargée en entier. Les valeurs d'étiquettes (L16) sont rejetées : leur `datalist` cherche déjà |
-| L22 | Moyen | corrigé | ce commit | Ajouté le 2026-12-13 : les menus de L1–L7 chargent tout, comme L12–L17. Même correction |
-| L18–L21 | Moyen | corrigé | ce commit | `ListPager`, 10 lignes par page. La hiérarchie (L19) est un arbre : 30 lignes, puis « Voir les autres » |
+| L1–L7 | À corriger | corrigé | f0909ebc | Toutes les pages sont lues, plus rien ne manque. Le menu reste long : voir L22. L1 ne coupait que si le quota de flux par org (3 par défaut) est relevé au-dessus de 10 |
+| L8–L11 | À corriger | corrigé | f0909ebc | Recherche côté serveur, 8 résultats (`ref_search.rs`) |
+| L12–L17 | Moyen | corrigé | c92cff5b | Un `select` de plus de 12 options ouvre un champ de recherche, 8 résultats (`js/select_search.js`). Les cases à cocher (L13, flux de L1) ont un filtre. La liste est toujours chargée en entier. Les valeurs d'étiquettes (L16) sont rejetées : leur `datalist` cherche déjà |
+| L22 | Moyen | corrigé | c92cff5b | Ajouté le 2026-12-13 : les menus de L1–L7 chargent tout, comme L12–L17. Même correction |
+| L18–L21 | Moyen | corrigé | c92cff5b | `ListPager`, 10 lignes par page. La hiérarchie (L19) est un arbre : 30 lignes, puis « Voir les autres » |
 
 ## 1. À corriger : la liste est coupée sans message
 
