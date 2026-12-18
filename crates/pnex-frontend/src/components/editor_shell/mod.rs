@@ -323,7 +323,7 @@ pub fn EditorShell(
             }
             // ─── Banner (violations / read-only / deploy notice)
             if let Some(b) = banner {
-                div { class: "shrink-0 space-y-2 px-3 pt-2", {b} }
+                div { class: "shrink-0 space-y-2 px-3 pt-2 empty:hidden", {b} }
             }
             // ─── Body: full-screen canvas + on-demand overlays
             div { class: "relative min-h-0 flex-1",

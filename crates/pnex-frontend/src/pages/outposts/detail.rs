@@ -16,7 +16,7 @@ use crate::components::crud::layout::{ListLayout, DANGER_BTN};
 use crate::components::crud::pager::{ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
-use crate::components::modal::Modal;
+use crate::components::side_drawer::SideDrawer;
 use crate::components::ui::{BTN_SECONDARY_SM, FIELD_HELP, PANEL};
 use crate::state::access::can;
 use crate::state::toasts;
@@ -382,7 +382,7 @@ fn Reads(id: String, reload: Signal<u32>) -> Element {
             }
         }
         if let Some(id) = open() {
-            ReadDialog {
+            ReadDrawer {
                 key: "{id}",
                 id: id.clone(),
                 on_close: move |_| open.set(None),
@@ -394,7 +394,7 @@ fn Reads(id: String, reload: Signal<u32>) -> Element {
 /// One read: who, for which case, with which values, and its rows while they are kept.
 /// Read again until it ends.
 #[component]
-pub(in crate::pages) fn ReadDialog(id: String, on_close: Callback<()>) -> Element {
+pub(in crate::pages) fn ReadDrawer(id: String, on_close: Callback<()>) -> Element {
     let mut read = use_signal(|| None);
     use_future(move || {
         let id = id.clone();
@@ -419,10 +419,10 @@ pub(in crate::pages) fn ReadDialog(id: String, on_close: Callback<()>) -> Elemen
         .as_ref()
         .map_or_else(|| t!("outposts-read").to_string(), |a| a.name.clone());
     rsx! {
-        Modal { title, max_width: "max-w-3xl".to_string(), on_close,
+        SideDrawer { title, wide: true, on_close,
             ListStates { state, is_empty: false, empty_message: String::new(),
                 if let Some(a) = found {
-                    div { class: "space-y-4",
+                    div { class: "space-y-4 p-4",
                         dl { class: "grid grid-cols-1 gap-4 sm:grid-cols-3",
                             Fact { label: t!("outposts-col-state").to_string(),
                                 ReadState { state: a.state, code: a.code.clone() }

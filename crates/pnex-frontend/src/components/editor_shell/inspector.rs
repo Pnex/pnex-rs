@@ -34,14 +34,15 @@ pub fn InspectorPanel(
     // use); the close button brings the canvas back.
     rsx! {
         aside {
-            class: "absolute inset-y-0 right-0 z-30 flex h-full w-full sm:w-80 flex-col border-l border-gray-200 bg-white shadow-xl",
+            class: "absolute inset-y-0 right-0 z-30 flex h-full w-full sm:w-80 flex-col border-l border-line bg-surface shadow-xl outline-none",
+            aria_label: "{title}",
             tabindex: "0",
             onkeydown: move |e: KeyboardEvent| {
                 if e.key() == Key::Named(NamedKey::Escape) {
                     on_close.call(());
                 }
             },
-            div { class: "flex items-center gap-2.5 border-b border-gray-200 px-4 py-3",
+            div { class: "flex shrink-0 items-center gap-2.5 border-b border-line px-4 py-3",
                 {
                     match icon {
                         Some(icon) => rsx! {
@@ -52,16 +53,19 @@ pub fn InspectorPanel(
                         None => rsx! {},
                     }
                 }
-                div { class: "min-w-0",
-                    div { class: "truncate text-sm font-semibold text-gray-900", {title} }
+                div { class: "min-w-0 flex-1",
+                    h3 { class: "text-base font-semibold leading-snug text-ink wrap-anywhere",
+                        "{title}"
+                    }
                     if let Some(sub) = subtitle {
-                        div { class: "text-xs text-gray-500", {sub} }
+                        div { class: "mt-0.5 text-sm text-slate", {sub} }
                     }
                 }
-                div { class: "flex-1" }
                 button {
-                    class: "shrink-0 rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-600",
+                    class: "shrink-0 rounded-md p-1.5 text-slate hover:bg-gray-100 hover:text-ink focus-visible:outline-2 focus-visible:outline-signal",
+                    r#type: "button",
                     title: "{close_label}",
+                    aria_label: "{close_label}",
                     onclick: move |_| on_close.call(()),
                     icons::X { class: "h-4 w-4" }
                 }

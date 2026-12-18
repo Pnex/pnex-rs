@@ -22,8 +22,8 @@ use crate::api;
 use crate::components::instruction_picker::{
     use_active_params, use_instructions, values_given, InstructionOptions, ParamValues,
 };
-use crate::components::ui::BTN_PRIMARY_SM;
-use crate::components::ui::INPUT;
+use crate::components::side_drawer::SideDrawer;
+use crate::components::ui::{BTN_PRIMARY_SM, BTN_SECONDARY_SM, INPUT};
 use crate::state::{ai, toasts};
 
 /// Conversation shown by the drawer, kept across open/close (reset when
@@ -69,6 +69,8 @@ fn bubbles_of(messages: Vec<AiMessage>) -> Vec<ChatBubble> {
 
 /// Assistant drawer visibility, opened from the sidebar footer entry.
 static OPEN: GlobalSignal<bool> = GlobalSignal::new(|| false);
+/// Message being typed, kept when Escape or the cross closes the drawer.
+static DRAFT: GlobalSignal<String> = Signal::global(String::new);
 /// Instant the next new conversation is frozen at (D902).
 static FROZEN_NEXT: GlobalSignal<Option<String>> = Signal::global(|| None);
 /// Instant of the conversation shown, when it is frozen.
@@ -146,6 +148,7 @@ pub fn AssistantPanel() -> Element {
         }
         hydrated_org.set(org_id);
         *CURRENT.write() = None;
+        DRAFT.write().clear();
         spawn(async move {
             ai::refresh_status().await;
         });
@@ -169,7 +172,7 @@ pub fn AssistantPanel() -> Element {
 
 #[component]
 fn AssistantDrawer(on_close: Callback, start_turn: Callback<AiSendMessage>) -> Element {
-    let mut input = use_signal(String::new);
+    let mut input = DRAFT.signal();
     let mut show_list = use_signal(|| false);
     // Prompt and skill of the next message, by name (D1174): each serves one turn.
     let mut prompt = use_signal(String::new);
@@ -270,7 +273,6 @@ fn AssistantDrawer(on_close: Callback, start_turn: Callback<AiSendMessage>) -> E
         MESSAGES.write().clear();
         show_list.set(false);
     };
-    let close = move |_| on_close.call(());
     let bubbles = MESSAGES();
     let last = bubbles.len().saturating_sub(1);
 
@@ -285,165 +287,157 @@ fn AssistantDrawer(on_close: Callback, start_turn: Callback<AiSendMessage>) -> E
     });
 
     rsx! {
-        div { class: "fixed inset-0 z-40",
-            div { class: "absolute inset-0", onclick: close }
-            aside { class: "pnex-drawer-in-right absolute inset-y-0 right-0 w-96 max-w-full bg-white shadow-xl border-l border-gray-200 flex flex-col",
-                header { class: "flex items-center justify-between gap-2 px-4 py-3 border-b border-gray-200",
-                    h3 { class: "text-sm font-semibold text-gray-900 flex-1", {t!("ai-title")} }
-                    button {
-                        class: "text-xs text-gray-600 hover:text-gray-900",
-                        onclick: move |_| show_list.set(!show_list()),
-                        {t!("ai-conversations")}
-                    }
-                    button {
-                        class: "text-xs text-signal-600 hover:text-signal-800",
-                        onclick: new_conversation,
-                        {t!("ai-new-conversation")}
-                    }
-                    button {
-                        class: "text-gray-500 hover:text-gray-600",
-                        onclick: close,
-                        {"✕"}
+        SideDrawer {
+            title: t!("ai-title").to_string(),
+            on_close: move |_| on_close.call(()),
+            div { class: "flex shrink-0 flex-wrap gap-2 border-b border-line px-4 py-2",
+                button {
+                    class: BTN_SECONDARY_SM,
+                    r#type: "button",
+                    aria_pressed: show_list(),
+                    onclick: move |_| show_list.set(!show_list()),
+                    {t!("ai-conversations")}
+                }
+                button {
+                    class: BTN_SECONDARY_SM,
+                    r#type: "button",
+                    onclick: new_conversation,
+                    {t!("ai-new-conversation")}
+                }
+            }
+            if show_list() {
+                ConversationList {
+                    on_open: move |id: Uuid| {
+                        *FROZEN_NEXT.write() = None;
+                        *CURRENT.write() = Some(id);
+                        show_list.set(false);
+                    },
+                    on_cleared: move |_| {
+                        *CURRENT.write() = None;
+                        MESSAGES.write().clear();
+                    },
+                }
+            } else {
+                if let Some(at) = FROZEN_SHOWN() {
+                    p {
+                        class: "shrink-0 border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-800",
+                        "data-testid": "ai-frozen-banner",
+                        {t!("ai-frozen-banner", at : frozen_label(& at))}
                     }
                 }
-                if show_list() {
-                    ConversationList {
-                        on_open: move |id: Uuid| {
-                            *FROZEN_NEXT.write() = None;
-                            *CURRENT.write() = Some(id);
-                            show_list.set(false);
-                        },
-                        on_cleared: move |_| {
-                            *CURRENT.write() = None;
-                            MESSAGES.write().clear();
-                        },
-                    }
-                } else {
-                    if let Some(at) = FROZEN_SHOWN() {
-                        p {
-                            class: "border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-800",
-                            "data-testid": "ai-frozen-banner",
-                            {t!("ai-frozen-banner", at : frozen_label(& at))}
+                div {
+                    id: "pnex-ai-chat",
+                    class: "min-h-0 flex-1 overflow-y-auto px-4 py-3 space-y-3",
+                    if !ai::configured() {
+                        p { class: "text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-3 py-2",
+                            {t!("ai-not-configured")}
                         }
                     }
-                    div {
-                        id: "pnex-ai-chat",
-                        class: "flex-1 overflow-y-auto px-4 py-3 space-y-3",
-                        if !ai::configured() {
-                            p { class: "text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-3 py-2",
-                                {t!("ai-not-configured")}
-                            }
-                        }
-                        if bubbles.is_empty() && ai::configured() {
-                            p { class: "text-sm text-gray-500", {t!("ai-empty")} }
-                        }
-                        for (idx, bubble) in bubbles.into_iter().enumerate() {
-                            Bubble {
-                                key: "{idx}",
-                                bubble,
-                                latest: idx == last && !thinking(),
-                                on_confirm: move |(index, tool): (u32, String)| {
-                                    send(t!("ai-confirm-message", tool : tool), Some(index));
-                                },
-                            }
-                        }
-                        if thinking() {
-                            // Pending answer: an assistant bubble with animated dots.
-                            div { class: "flex justify-start", role: "status",
-                                div { class: "inline-flex items-center gap-2 rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-600",
-                                    span { class: "flex gap-1",
-                                        span { class: "h-1.5 w-1.5 rounded-full bg-gray-500 pnex-typing-dot" }
-                                        span {
-                                            class: "h-1.5 w-1.5 rounded-full bg-gray-500 pnex-typing-dot",
-                                            style: "animation-delay: 150ms",
-                                        }
-                                        span {
-                                            class: "h-1.5 w-1.5 rounded-full bg-gray-500 pnex-typing-dot",
-                                            style: "animation-delay: 300ms",
-                                        }
-                                    }
-                                    {t!("ai-thinking")}
-                                }
-                            }
-                        }
+                    if bubbles.is_empty() && ai::configured() {
+                        p { class: "text-sm text-gray-500", {t!("ai-empty")} }
                     }
-                    footer { class: "border-t border-gray-200 p-3",
-                        div { class: "mb-2 grid grid-cols-2 gap-2 empty:hidden",
-                            if prompts.iter().any(|p| p.active_number.is_some()) {
-                                select {
-                                    class: "{INPUT} min-w-0",
-                                    aria_label: t!("flows-llm-prompt").to_string(),
-                                    "data-testid": "ai-prompt",
-                                    onchange: move |e| {
-                                        values.write().clear();
-                                        prompt.set(e.value());
-                                    },
-                                    option {
-                                        value: "",
-                                        selected: prompt().is_empty(),
-                                        {t!("ai-prompt-none")}
-                                    }
-                                    InstructionOptions {
-                                        list: prompts.clone(),
-                                        current: prompt(),
-                                        missing: String::new(),
-                                    }
-                                }
-                            }
-                            if skills.iter().any(|s| s.active_number.is_some()) {
-                                select {
-                                    class: "{INPUT} min-w-0",
-                                    aria_label: t!("flows-llm-skill").to_string(),
-                                    "data-testid": "ai-skill",
-                                    onchange: move |e| skill.set(e.value()),
-                                    option {
-                                        value: "",
-                                        selected: skill().is_empty(),
-                                        {t!("ai-skill-none")}
-                                    }
-                                    InstructionOptions {
-                                        list: skills.clone(),
-                                        current: skill(),
-                                        missing: String::new(),
-                                    }
-                                }
-                            }
-                        }
-                        if prompt_id.is_some() {
-                            div { class: "-mx-1 mb-1 max-h-56 space-y-2 overflow-y-auto p-1",
-                                ParamValues {
-                                    params: params.clone().unwrap_or_default(),
-                                    values,
-                                }
-                            }
-                        }
-                        textarea {
-                            class: "{INPUT} w-full",
-                            rows: "2",
-                            value: "{input}",
-                            placeholder: t!("ai-placeholder"),
-                            oninput: move |event| input.set(event.value()),
-                            onkeydown: move |event: Event<KeyboardData>| {
-                                if event.key() == Key::Named(NamedKey::Enter) {
-                                    event.prevent_default();
-                                    let text = input();
-                                    send(text, None);
-                                }
+                    for (idx, bubble) in bubbles.into_iter().enumerate() {
+                        Bubble {
+                            key: "{idx}",
+                            bubble,
+                            latest: idx == last && !thinking(),
+                            on_confirm: move |(index, tool): (u32, String)| {
+                                send(t!("ai-confirm-message", tool : tool), Some(index));
                             },
                         }
-                        div { class: "flex items-center justify-between gap-2 mt-2",
-                            p { class: "text-xs text-gray-500 leading-tight",
-                                {t!("ai-provider-notice")}
+                    }
+                    if thinking() {
+                        // Pending answer: an assistant bubble with animated dots.
+                        div { class: "flex justify-start", role: "status",
+                            div { class: "inline-flex items-center gap-2 rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-600",
+                                span { class: "flex gap-1",
+                                    span { class: "h-1.5 w-1.5 rounded-full bg-gray-500 pnex-typing-dot" }
+                                    span {
+                                        class: "h-1.5 w-1.5 rounded-full bg-gray-500 pnex-typing-dot",
+                                        style: "animation-delay: 150ms",
+                                    }
+                                    span {
+                                        class: "h-1.5 w-1.5 rounded-full bg-gray-500 pnex-typing-dot",
+                                        style: "animation-delay: 300ms",
+                                    }
+                                }
+                                {t!("ai-thinking")}
                             }
-                            button {
-                                class: BTN_PRIMARY_SM,
-                                disabled: SENDING() || !ready,
-                                onclick: move |_| {
-                                    let text = input();
-                                    send(text, None);
+                        }
+                    }
+                }
+                footer { class: "shrink-0 border-t border-line px-4 py-3",
+                    div { class: "mb-2 grid grid-cols-2 gap-2 empty:hidden",
+                        if prompts.iter().any(|p| p.active_number.is_some()) {
+                            select {
+                                class: "{INPUT} min-w-0",
+                                aria_label: t!("flows-llm-prompt").to_string(),
+                                "data-testid": "ai-prompt",
+                                onchange: move |e| {
+                                    values.write().clear();
+                                    prompt.set(e.value());
                                 },
-                                {t!("ai-send")}
+                                option { value: "", selected: prompt().is_empty(),
+                                    {t!("ai-prompt-none")}
+                                }
+                                InstructionOptions {
+                                    list: prompts.clone(),
+                                    current: prompt(),
+                                    missing: String::new(),
+                                }
                             }
+                        }
+                        if skills.iter().any(|s| s.active_number.is_some()) {
+                            select {
+                                class: "{INPUT} min-w-0",
+                                aria_label: t!("flows-llm-skill").to_string(),
+                                "data-testid": "ai-skill",
+                                onchange: move |e| skill.set(e.value()),
+                                option { value: "", selected: skill().is_empty(),
+                                    {t!("ai-skill-none")}
+                                }
+                                InstructionOptions {
+                                    list: skills.clone(),
+                                    current: skill(),
+                                    missing: String::new(),
+                                }
+                            }
+                        }
+                    }
+                    if prompt_id.is_some() {
+                        div { class: "-mx-1 mb-1 max-h-56 space-y-2 overflow-y-auto p-1",
+                            ParamValues {
+                                params: params.clone().unwrap_or_default(),
+                                values,
+                            }
+                        }
+                    }
+                    textarea {
+                        class: "{INPUT} w-full",
+                        rows: "2",
+                        value: "{input}",
+                        placeholder: t!("ai-placeholder"),
+                        oninput: move |event| input.set(event.value()),
+                        onkeydown: move |event: Event<KeyboardData>| {
+                            if event.key() == Key::Named(NamedKey::Enter) {
+                                event.prevent_default();
+                                let text = input();
+                                send(text, None);
+                            }
+                        },
+                    }
+                    div { class: "flex items-center justify-between gap-2 mt-2",
+                        p { class: "text-xs text-gray-500 leading-tight",
+                            {t!("ai-provider-notice")}
+                        }
+                        button {
+                            class: BTN_PRIMARY_SM,
+                            disabled: SENDING() || !ready,
+                            onclick: move |_| {
+                                let text = input();
+                                send(text, None);
+                            },
+                            {t!("ai-send")}
                         }
                     }
                 }

@@ -309,7 +309,6 @@ devices-token-reveal = Reveal
 devices-token-hide-btn = Hide
 devices-token-copy = Copy
 devices-enckey-hint = Shared key compiled into the firmware: it authenticates and encrypts every exchange with the server.
-board-drawer-close = Close
 
 # Wizard d'enregistrement (Phase 6)
 wizard-step-identity = Identifier
@@ -6177,7 +6176,6 @@ cw-story-bundle-toggle = Open or close the bundle { $name }
 cw-story-leaves = Leaves { $name }
 cw-story-joins = Joins { $name }
 cw-map-empty = Positions of the tracked actors show here.
-cw-inspector = Inspector
 cw-case-at = The investigation at { $time }
 cw-event = Event
 cw-gone = This item is no longer in the investigation.

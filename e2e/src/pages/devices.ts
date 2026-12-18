@@ -125,7 +125,7 @@ export class DevicesPage {
     const chip = this.page.getByText(`GPIO${gpio}`, { exact: true }).first();
     await chip.waitFor();
     await chip.click();
-    const drawer = this.page.getByRole('complementary').filter({ hasText: `GPIO${gpio}` }).last();
+    const drawer = this.page.getByRole('dialog').filter({ hasText: `GPIO${gpio}` }).last();
     await expect(drawer.getByRole('combobox', { name: this.app.t('pins-mode') }).or(drawer.getByRole('combobox', { name: this.app.t('pins-read-interval') })).first()).toBeVisible();
     return new PinDrawer(this.app, drawer);
   }
@@ -153,6 +153,6 @@ export class PinDrawer {
   }
 
   async close(): Promise<void> {
-    await this.root.getByRole('button', { name: this.app.t('board-drawer-close') }).first().click();
+    await this.root.getByRole('button', { name: this.app.t('eshell-close') }).first().click();
   }
 }

@@ -37,8 +37,8 @@ use crate::components::crud::pager::{page_slice, ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::labels_editor::{use_row_labels, LabelChips, LabelsButton};
-use crate::components::modal::Modal;
 use crate::components::ontology::short_time;
+use crate::components::side_drawer::SideDrawer;
 use crate::components::ui::{
     FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT, TAB, TAB_ACTIVE, TAB_BAR,
 };
@@ -733,16 +733,17 @@ fn BuildList(reload: Signal<u32>) -> Element {
                     on_row_click: move |id: String| {
                         open.set(found.iter().find(|b| b.id == id).cloned());
                     },
+                    active: open().map(|b| b.id),
                 }
                 ListPager { count, page }
             }
         }
         if let Some(b) = open() {
-            Modal {
+            SideDrawer {
                 title: b.target_name.clone(),
-                max_width: "max-w-md".to_string(),
+                subtitle: format!("{} · {}", build_state_label(b.state), short_time(&b.created_at)),
                 on_close: move |_| open.set(None),
-                div { class: "space-y-3",
+                div { class: "space-y-3 p-4",
                     if let Some(code) = b.code.clone() {
                         p { class: "text-sm text-alarm", "{code_label(&code, b.args.as_ref())}" }
                     }

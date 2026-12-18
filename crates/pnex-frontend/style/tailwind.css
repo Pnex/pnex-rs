@@ -145,10 +145,6 @@
   }
 }
 
-.animate-slide-in {
-  animation: slide-in 0.3s ease-out;
-}
-
 /* Flash failure screen (flash_modal.rs ReplugAnimation): an explicit
  * two-step loop on one 4 s timeline — (1) the cable slides OUT of the port
  * and the board LED goes off, hold; (2) it slides back IN and the LED comes

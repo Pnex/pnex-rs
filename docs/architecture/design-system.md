@@ -685,7 +685,7 @@ Dioxus 0.8.0-alpha.4 panique quand un `if` disparaît dans le même rendu où de
 - D220 : `WindowPicker` partagé absent. `pages/streams/review.rs` porte un raccourci.
 - D224 : composant `Badge` partagé absent (`components/badges.rs` garde des badges par phase). `EmptyState` existe seulement en local dans `pages/lab/workspace.rs`.
 - D222 : éditeurs à migrer sur `EditorShell` : annotations, Pages, Studio, type d'ontologie, pinout.
-- D223 : passer les autres pages au `SideDrawer`, page par page avec Shan. Le tiroir de l'assistant garde encore son propre code.
+- D223 : passer les autres pages au `SideDrawer`, page par page avec Shan. Restent à décider : les colonnes fixes des éditeurs (pipelines, sites, prompts, relecture média), les enregistrements et segments d'un flux (modales, la fiche doit les porter en onglets), les enregistrements d'une caméra.
 - Revue sombre : visionneuses 360/splat et carte avec un fond configuré, au cas par cas.
 - Captures de la documentation et du site à refaire.
 - Choix de Shan : une caméra-appareil apparaîtrait aussi comme source dans « Flux », et « Caméras » garderait seulement la configuration du matériel (lié à D223).

@@ -14,6 +14,7 @@ use serde_json::Value;
 
 use super::{model, Sel, Target, Ws};
 use crate::app::Route;
+use crate::components::editor_shell::InspectorPanel;
 use crate::components::ontology::add_to_case::role_label;
 use crate::components::ui::{BTN_DANGER, BTN_GHOST, BTN_SECONDARY_SM, FIELD_LABEL, INPUT};
 
@@ -39,38 +40,31 @@ pub(super) fn Inspector() -> Element {
         _ => None,
     };
     rsx! {
-        aside {
-            class: "absolute inset-y-0 right-0 z-30 flex w-full flex-col overflow-auto border-l border-line-strong bg-surface shadow-xl sm:w-96",
-            "aria-label": t!("cw-inspector"),
-            "data-testid": "case-inspector",
-            div { class: "sticky top-0 z-10 flex items-center gap-2 border-b border-line bg-surface px-3 py-2",
-                h2 { class: "truncate text-sm font-semibold text-ink", "{heading}" }
-                button {
-                    class: "{BTN_GHOST} ml-auto",
-                    r#type: "button",
-                    "data-testid": "case-inspector-close",
-                    onclick: move |_| {
-                        let (mut s, mut at) = (ws.sel, ws.at_cursor);
-                        s.set(Sel::None);
-                        at.set(false);
-                    },
-                    {t!("common-close")}
-                }
-            }
-            div { class: "flex flex-col gap-3 p-3 text-sm",
-                if sel == Sel::None {
-                    AtCursor { workspace: w.clone() }
-                } else if let Some(e) = event {
-                    EventPanel {
-                        key: "{e.event.id}{e.event.version}",
-                        event: e,
-                        workspace: w.clone(),
+        div { class: "contents", "data-testid": "case-inspector",
+            InspectorPanel {
+                title: heading,
+                on_close: move |_| {
+                    let (mut s, mut at) = (ws.sel, ws.at_cursor);
+                    s.set(Sel::None);
+                    at.set(false);
+                },
+                body: rsx! {
+                    div { class: "flex flex-col gap-3 text-sm",
+                        if sel == Sel::None {
+                            AtCursor { workspace: w.clone() }
+                        } else if let Some(e) = event {
+                            EventPanel {
+                                key: "{e.event.id}{e.event.version}",
+                                event: e,
+                                workspace: w.clone(),
+                            }
+                        } else if let Some(id) = object {
+                            ObjectPanel { id, workspace: w.clone() }
+                        } else {
+                            p { class: "text-slate", {t!("cw-gone")} }
+                        }
                     }
-                } else if let Some(id) = object {
-                    ObjectPanel { id, workspace: w.clone() }
-                } else {
-                    p { class: "text-slate", {t!("cw-gone")} }
-                }
+                },
             }
         }
     }

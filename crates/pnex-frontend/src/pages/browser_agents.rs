@@ -553,7 +553,11 @@ fn MissionsTab(
                 }
             },
             Some(MissionDialog::Pages(m)) => rsx! {
-                crate::pages::site_pages::SitePagesDialog { mission: m.clone(), on_close: move |_| dialog.set(None) }
+                crate::pages::site_pages::SitePagesDrawer {
+                    key: "pages-{m.id}",
+                    mission: m.clone(),
+                    on_close: move |_| dialog.set(None),
+                }
             },
             Some(MissionDialog::Delete(m)) => rsx! {
                 ConfirmDialog {

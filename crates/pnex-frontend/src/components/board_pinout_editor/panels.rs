@@ -4,8 +4,8 @@
 use super::*;
 
 use super::view::{cap_color, gpio_label};
-use crate::components::icons;
 use crate::components::pins_panel::PinCard;
+use crate::components::side_drawer::SideDrawer;
 
 /// Configuration panel of the selected pin: existing PinCard (provisioned
 /// pin), reserved panel (screen enabled) or "not provisioned" hint
@@ -95,11 +95,7 @@ fn PinConfigPanel(
     }
 }
 
-/// Right drawer for the selected pin — slide-over (`w-96` aside,
-/// `animate-slide-in` animation, NO backdrop: user decision 2026-09-20,
-/// no page graying), closable via × / Escape when the panel has focus
-/// (`InspectorPanel` pattern). The body remains owned by `PinConfigPanel`
-/// — a new face, not new mechanics.
+/// Drawer of the selected pin; its form is `PinConfigPanel`.
 #[component]
 pub(super) fn PinDrawer(
     mut selected: Signal<Option<String>>,
@@ -113,47 +109,17 @@ pub(super) fn PinDrawer(
     let Some(label) = selected() else {
         return rsx! {};
     };
-    // Header: color dot of the first function + label + GPIO.
-    let pin = pinout_pins.iter().find(|p| p.label == label);
-    let (dot, gpio_text) = match pin {
-        Some(p) => {
-            let (color, _) = cap_color(&p.fns, p.kind.as_deref());
-            (
-                color,
-                p.gpio.map(|g| format!("GPIO{g}")).unwrap_or_default(),
-            )
-        }
-        None => ("#64748b", String::new()),
-    };
+    let gpio = pinout_pins
+        .iter()
+        .find(|p| p.label == label)
+        .and_then(|p| p.gpio)
+        .map(|g| format!("GPIO{g}"));
     rsx! {
-        aside {
-            class: "fixed inset-y-0 right-0 z-40 flex w-96 max-w-full flex-col border-l border-gray-200 bg-white shadow-xl animate-slide-in",
-            tabindex: "0",
-            onkeydown: move |e: KeyboardEvent| {
-                if e.key() == Key::Named(NamedKey::Escape) {
-                    selected.set(None);
-                }
-            },
-            div { class: "flex items-center gap-2.5 border-b border-gray-200 px-4 py-3",
-                span {
-                    class: "inline-block h-2.5 w-2.5 shrink-0 rounded-md",
-                    style: "background:{dot}",
-                }
-                span { class: "min-w-0 truncate font-mono text-sm font-semibold text-gray-900",
-                    {label.clone()}
-                }
-                if !gpio_text.is_empty() {
-                    span { class: "font-mono text-xs text-gray-500", {gpio_text} }
-                }
-                div { class: "flex-1" }
-                button {
-                    class: "shrink-0 rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-600",
-                    title: t!("board-drawer-close"),
-                    onclick: move |_| selected.set(None),
-                    icons::X { class: "h-4 w-4" }
-                }
-            }
-            div { class: "flex-1 overflow-y-auto p-4",
+        SideDrawer {
+            title: label,
+            subtitle: gpio,
+            on_close: move |_| selected.set(None),
+            div { class: "p-4",
                 PinConfigPanel {
                     selected,
                     pinout_pins,

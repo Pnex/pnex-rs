@@ -10,8 +10,8 @@ use pnex_core::browser_agent::{
 };
 
 use crate::api;
-use crate::components::modal::Modal;
 use crate::components::ontology::short_time;
+use crate::components::side_drawer::SideDrawer;
 use crate::components::ui::{BTN_SECONDARY_SM, FIELD_HELP, FIELD_LABEL, INPUT};
 
 /// Form state of a `crawl_site` mission.
@@ -187,7 +187,7 @@ fn state_label(state: &str) -> String {
 }
 
 #[component]
-pub fn SitePagesDialog(mission: Mission, on_close: EventHandler<()>) -> Element {
+pub fn SitePagesDrawer(mission: Mission, on_close: EventHandler<()>) -> Element {
     let id = mission.id.clone();
     let pages = use_resource(move || {
         let id = id.clone();
@@ -218,11 +218,11 @@ pub fn SitePagesDialog(mission: Mission, on_close: EventHandler<()>) -> Element 
         Some(Ok(_)) => None,
     };
     rsx! {
-        Modal {
+        SideDrawer {
             title: t!("crawl-pages-title", name : mission.name.clone()).to_string(),
-            max_width: "max-w-3xl".to_string(),
-            on_close: move |_| on_close.call(()),
-            div { class: "space-y-3",
+            wide: true,
+            on_close,
+            div { class: "space-y-3 p-4",
                 div { class: "flex flex-wrap items-center gap-2",
                     button { class: BTN_SECONDARY_SM, onclick: verify, {t!("crawl-chain-verify")} }
                     if let Some(c) = check() {

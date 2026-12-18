@@ -75,7 +75,7 @@ test('closing the drawer keeps the turn in flight', { tag: '@assistant' }, async
   await expect(thinking).toBeVisible();
 
   // Close then reopen while the answer is pending: question and thinking stay.
-  await page.getByRole('button', { name: '✕' }).click();
+  await page.getByRole('button', { name: app.t('eshell-close'), exact: true }).click();
   await expect(page.getByPlaceholder(app.t('ai-placeholder'))).toHaveCount(0);
   await openDrawer();
   await expect(page.getByText(question)).toBeVisible();
@@ -83,7 +83,7 @@ test('closing the drawer keeps the turn in flight', { tag: '@assistant' }, async
   await expect(page.getByRole('button', { name: app.t('ai-send'), exact: true })).toBeDisabled();
 
   // The answer lands while the drawer is closed: one bubble on reopen.
-  await page.getByRole('button', { name: '✕' }).click();
+  await page.getByRole('button', { name: app.t('eshell-close'), exact: true }).click();
   answer();
   await page.waitForTimeout(500);
   await openDrawer();
@@ -91,4 +91,19 @@ test('closing the drawer keeps the turn in flight', { tag: '@assistant' }, async
   await expect(page.getByText(question)).toHaveCount(1);
   await expect(thinking).toHaveCount(0);
   expect(sends).toBe(1);
+});
+
+test('Escape closes the drawer and keeps the message being typed', { tag: '@assistant' }, async ({ app, page }) => {
+  await page.route('**/api/v1/ai/status', (route) =>
+    route.fulfill({ json: { enabled: true, configured: true, provider_name: 'mock' } }),
+  );
+  await app.goto('/devices');
+  const open = page.getByRole('button', { name: app.t('ai-title') });
+  const input = page.getByPlaceholder(app.t('ai-placeholder'));
+  await open.click();
+  await input.fill('a draft');
+  await input.press('Escape');
+  await expect(input).toHaveCount(0);
+  await open.click();
+  await expect(input).toHaveValue('a draft');
 });

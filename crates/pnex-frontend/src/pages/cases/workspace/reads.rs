@@ -14,7 +14,7 @@ use crate::api;
 use crate::components::crud::form::FormDialog;
 use crate::components::instruction_picker::{values_given, ParamValues};
 use crate::components::ui::{BTN_SECONDARY_SM, FIELD_LABEL, INPUT};
-use crate::pages::outposts::{is_open, ReadDialog};
+use crate::pages::outposts::{is_open, ReadDrawer};
 use crate::state::toasts;
 
 /// When the answer came, else when it was asked.
@@ -91,7 +91,7 @@ pub(super) fn Follow() -> Element {
     });
     rsx! {
         if let Some(id) = open() {
-            ReadDialog {
+            ReadDrawer {
                 key: "{id}",
                 id: id.clone(),
                 on_close: move |_| open.set(None),
