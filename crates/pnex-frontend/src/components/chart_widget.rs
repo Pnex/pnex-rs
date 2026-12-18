@@ -1,50 +1,123 @@
 //! Body of the `chart` dashboard widget (viz.md D1184): the current version of the chart
-//! it names, over the rows its query gives to the reader.
+//! it names, over the rows its query or its live source gives to the reader.
 
 use std::time::Duration;
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::chart::{parse, ChartRead};
-use pnex_core::Widget;
-use serde_json::Value;
+use pnex_core::ontology::aggregate::{AggregateGroup, AggregateResult, ObjectsSource};
+use pnex_core::ontology::api::ObjectTypeView;
+use pnex_core::{SourceRef, TelemetryPoint, Widget};
+use serde_json::{json, Map, Value};
 
 use crate::api;
 use crate::api::error_i18n::localize;
+use crate::components::dashboard_live::fetch_live_values;
 use crate::components::echart::EChart;
+use crate::components::objects_widget::{group_label, read as read_objects, single, POLL_SECS};
 use crate::util::sleep;
 
 /// A query is read again after 60 s at the soonest (D1182), 5 min without `refresh_s`.
 const REFRESH: u32 = 300;
+/// A series or a memory value: the default timer of a dashboard (D31).
+const LIVE_REFRESH: u32 = 15;
 
 #[derive(Clone, PartialEq)]
 enum Shown {
     /// The option, the rows, and the delay before the next read.
     Drawn(Value, Vec<Value>, u32),
-    /// Another renderer, or a live source.
+    /// Another renderer, or a property of the object a type dashboard shows.
     Unsupported,
-    Failed(String),
+    /// The reason, and the delay before the next read.
+    Failed(String, u32),
 }
 
 async fn read(key: String) -> Shown {
     let chart = match api::charts::get(&key).await {
         Ok(c) => c,
-        Err(e) => return Shown::Failed(localize(&e)),
+        Err(e) => return Shown::Failed(localize(&e), REFRESH),
     };
     let Ok(doc) = parse(&chart.document) else {
-        return Shown::Failed(t!("err-chart-invalid").to_string());
+        return Shown::Failed(t!("err-chart-invalid").to_string(), REFRESH);
     };
-    let (Some(option), Some(_)) = (doc.spec.echarts, doc.spec.data.query) else {
+    let Some(option) = doc.spec.echarts.map(Value::Object) else {
         return Shown::Unsupported;
     };
+    if let Some(source) = doc.spec.data.source {
+        return read_source(option, source).await;
+    }
     match api::charts::query(&key, &ChartRead::default()).await {
         Ok(found) => Shown::Drawn(
-            Value::Object(option),
+            option,
             found.rows,
             doc.spec.data.refresh_s.unwrap_or(REFRESH),
         ),
-        Err(e) => Shown::Failed(localize(&e)),
+        Err(e) => Shown::Failed(localize(&e), REFRESH),
     }
+}
+
+async fn read_source(option: Value, source: SourceRef) -> Shown {
+    if let Some(o) = &source.objects {
+        let wait = POLL_SECS as u32;
+        let types = api::ontology::types().await.unwrap_or_default();
+        return match read_objects(o, None).await {
+            Ok(found) => Shown::Drawn(option, object_rows(o, &found, &types), wait),
+            Err(e) => Shown::Failed(localize(&e), wait),
+        };
+    }
+    if source.object_property.is_some() {
+        return Shown::Unsupported;
+    }
+    let key = source.series_key();
+    match fetch_live_values(vec![source]).await.remove(&key).flatten() {
+        Some(points) => Shown::Drawn(option, point_rows(&points), LIVE_REFRESH),
+        None => Shown::Failed(t!("chart-source-unavailable").to_string(), LIVE_REFRESH),
+    }
+}
+
+/// `time` in milliseconds, what a time axis of ECharts reads, and `value`.
+fn point_rows(points: &[TelemetryPoint]) -> Vec<Value> {
+    points
+        .iter()
+        .map(|p| json!({ "time": p.ts * 1000.0, "value": p.value }))
+        .collect()
+}
+
+/// One column per group, named by its property (`group` for an object reached by a link),
+/// then one per metric. An amount in several currencies has no single number: null.
+fn object_rows(o: &ObjectsSource, found: &AggregateResult, types: &[ObjectTypeView]) -> Vec<Value> {
+    let (type_key, history) = match &o.transitions {
+        Some(t) => (Some(t.type_key.as_str()), Some(t.property.as_str())),
+        None => (o.query.as_ref().and_then(|q| q.type_key.as_deref()), None),
+    };
+    let row = |g: &AggregateGroup, others: bool| {
+        let mut row = Map::new();
+        for (i, key) in g.key.iter().enumerate() {
+            let property = history.or_else(|| o.group_by.get(i)?.property.as_deref());
+            let one = AggregateGroup {
+                key: vec![key.clone()],
+                labels: vec![g.labels.get(i).cloned().flatten()],
+                ..Default::default()
+            };
+            let label = if others {
+                t!("objects-others").to_string()
+            } else {
+                group_label(&one, types, type_key, property)
+            };
+            row.insert(property.unwrap_or("group").to_string(), label.into());
+        }
+        for (metric, v) in &g.values {
+            row.insert(metric.clone(), json!(single(v)));
+        }
+        Value::Object(row)
+    };
+    found
+        .groups
+        .iter()
+        .map(|g| row(g, false))
+        .chain(found.others.iter().map(|g| row(g, true)))
+        .collect()
 }
 
 #[component]
@@ -72,8 +145,7 @@ pub fn ChartBody(widget: Widget) -> Element {
             return;
         };
         let wait = match done {
-            Some(Shown::Drawn(_, _, wait)) => wait,
-            Some(Shown::Failed(_)) => REFRESH,
+            Some(Shown::Drawn(_, _, wait) | Shown::Failed(_, wait)) => wait,
             _ => return,
         };
         let armed = *tick.peek();
@@ -95,7 +167,7 @@ pub fn ChartBody(widget: Widget) -> Element {
                 Some(Some(Shown::Unsupported)) => rsx! {
                     p { class: text, {t!("chart-not-supported")} }
                 },
-                Some(Some(Shown::Failed(why))) => rsx! {
+                Some(Some(Shown::Failed(why, _))) => rsx! {
                     p { class: text, role: "alert", "{why}" }
                 },
                 Some(Some(Shown::Drawn(_, rows, _))) if rows.is_empty() => rsx! {
@@ -106,5 +178,51 @@ pub fn ChartBody(widget: Widget) -> Element {
                 },
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use pnex_core::ontology::aggregate::AggregateValue;
+
+    #[test]
+    fn a_point_is_a_row_in_milliseconds() {
+        let rows = point_rows(&[TelemetryPoint {
+            ts: 1.5,
+            value: 20.0,
+        }]);
+        assert_eq!(rows, [json!({ "time": 1500.0, "value": 20.0 })]);
+    }
+
+    #[test]
+    fn a_group_is_a_row_of_its_keys_and_metrics() {
+        let o: ObjectsSource = serde_json::from_value(json!({
+            "query": { "type_key": "deal" },
+            "group_by": [{ "property": "stage" }, { "hops": [{ "link_type": "of" }] }],
+            "metrics": [{ "key": "n", "op": "count" }, { "key": "amount", "op": "sum" }],
+            "show": "n",
+        }))
+        .unwrap();
+        let value = |v| AggregateValue {
+            value: Some(v),
+            ..Default::default()
+        };
+        let money = AggregateValue {
+            by_currency: [("EUR".to_string(), 1.0), ("USD".to_string(), 2.0)].into(),
+            ..Default::default()
+        };
+        let found = AggregateResult {
+            groups: vec![AggregateGroup {
+                key: vec![Some("won".into()), Some("42".into())],
+                labels: vec![None, Some("Acme".into())],
+                values: [("n".to_string(), value(3.0)), ("amount".to_string(), money)].into(),
+            }],
+            ..Default::default()
+        };
+        assert_eq!(
+            object_rows(&o, &found, &[]),
+            [json!({ "stage": "won", "group": "Acme", "n": 3.0, "amount": null })]
+        );
     }
 }

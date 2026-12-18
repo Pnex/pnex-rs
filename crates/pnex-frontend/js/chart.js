@@ -17,7 +17,8 @@ function theme() {
   const axis = {
     axisLine: { lineStyle: { color: of('line-strong') } },
     axisTick: { lineStyle: { color: of('line-strong') } },
-    axisLabel: { color: of('slate') },
+    // A time axis writes every label, even one over another.
+    axisLabel: { color: of('slate'), hideOverlap: true },
     nameTextStyle: { color: of('slate') },
     splitLine: { lineStyle: { color: of('line') } },
   };

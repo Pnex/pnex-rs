@@ -16,9 +16,9 @@ use crate::components::app_widgets::AppRunCx;
 use crate::components::ontology::{key_label, tr};
 use crate::util::sleep;
 
-const POLL_SECS: u64 = 60;
+pub(crate) const POLL_SECS: u64 = 60;
 
-async fn read(
+pub(crate) async fn read(
     o: &ObjectsSource,
     app: Option<(String, std::collections::BTreeMap<String, String>)>,
 ) -> Result<AggregateResult, crate::api::error::ApiError> {

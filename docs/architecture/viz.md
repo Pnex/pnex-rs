@@ -298,7 +298,16 @@ La partie `data` dit quelles lignes lire (D1182). Elle porte une seule forme :
 - `query` peut aussi nommer une requête existante : `<pack>/<clé>`, ou l'id d'une requête de l'org. Une requête de l'org n'a pas de clé, et son id survit à un changement de nom.
 - `source` contient une `SourceRef` (D129, D583) : série de télémétrie, clé de mémoire ou calcul sur des objets. Cette forme sert au live.
 
-`data.params` donne la valeur de chaque paramètre de la requête. Le worker exécute la requête sous les droits du lecteur (D825). D585 reste vrai : le widget ne calcule rien sur une Table, il lit le résultat d'une requête. Une réponse de moins de 5 min sert encore (D831). `data.refresh_s` fixe le délai de relecture, 60 s au plus court pour une requête. Une `SourceRef` garde son minuteur (D31, D586).
+`data.params` donne la valeur de chaque paramètre de la requête. Le worker exécute la requête sous les droits du lecteur (D825). D585 reste vrai : le widget ne calcule rien sur une Table, il lit le résultat d'une requête. Une réponse de moins de 5 min sert encore (D831). `data.refresh_s` fixe le délai de relecture, 60 s au plus court pour une requête. Une `SourceRef` garde son minuteur (D31, D586) : 15 s pour une série ou une clé de mémoire, 60 s pour un calcul sur des objets.
+
+Une `SourceRef` donne aussi des lignes, avec des colonnes fixes :
+
+| Source | Colonnes |
+|---|---|
+| série, clé de mémoire | `time` (millisecondes depuis 1970) et `value` |
+| calcul sur des objets | une colonne par groupe, au nom de sa propriété (`group` pour un groupe par lien), puis une colonne par métrique, au nom de sa `key` |
+
+Un montant en plusieurs devises n'a pas de nombre unique : sa cellule est vide.
 
 Le document porte un seul moteur de rendu (D1180). `echarts` contient une option Apache ECharts telle quelle. `perspective` contient la configuration d'une vue Perspective : `plugin`, `group_by`, `split_by`, `columns`, `aggregates`, `filter`, `sort`. Le front passe l'option au moteur par la glue JS, comme la carte (D27). Le serveur ne traduit rien. Les graphiques SVG maison de D30 restent pour les instruments : jauge, tuile de valeur, sparkline, indicateur.
 
@@ -596,7 +605,7 @@ echarts:
     - **B** : une option par broche, « À la perte du lien » : « Revenir à l'état sûr » (défaut) ou « Garder l'état ». Le firmware garde le niveau en flash (NVS, LittleFS) et le reprend au reboot. Le serveur n'écrit rien, donc D123 reste intact.
     - **C**, déconseillé : le flow reçoit « device revenu » et réécrit la valeur.
 20. **Graphiques as code (D1179–D1188)** : le lot C1 est livré (document, versions, routes, validation, `charts/` d'un pack). Lots restants :
-    - C2, reste : `data.source` dans le widget, et la réponse de moins de 5 min qui sert encore (D831). La route `query` relit à chaque appel. Le widget, la glue ECharts, le `dataset` et les `rows` (D1185) sont écrits. La glue porte tout ECharts, car un document peut citer chaque type (395 Ko compressés).
+    - C2, reste : la réponse de moins de 5 min qui sert encore (D831). La route `query` relit à chaque appel. Le widget, `data.source`, la glue ECharts, le `dataset` et les `rows` (D1185) sont écrits. Le widget ne résout pas encore `object_property` (lot C7). La glue porte tout ECharts, car un document peut citer chaque type (395 Ko compressés).
     - C3 : filtres du tableau de bord et filtre croisé (D1186).
     - C4 : glue Perspective.
     - C5 : export SVG par le navigateur du serveur (D1187).

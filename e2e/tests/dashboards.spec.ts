@@ -135,4 +135,45 @@ test.describe('dashboards', { tag: '@dashboards' }, () => {
     await dashboards.delete(name);
     await api.delete(`/charts/${chart.id}`);
   });
+
+  test('chart widget draws a live series', async ({ app, api, prefix, capture }) => {
+    const key = `${prefix}_live`.replace(/[^\w]/g, '_').toLowerCase();
+    const document = [
+      'apiVersion: pnex.io/v1',
+      'kind: Chart',
+      `metadata: { name: ${key} }`,
+      'spec:',
+      `  name: ${prefix} live`,
+      '  data: { source: { metric: temperature, device_id: 01234567-89ab-cdef-0123-456789abcdef, window: 24h } }',
+      '  echarts:',
+      '    xAxis: { type: time }',
+      '    yAxis: { type: value }',
+      '    series: [{ type: line, encode: { x: time, y: value } }]',
+    ].join('\n');
+    const chart = await api.post<{ id: string }>('/charts', { document });
+    const now = Math.floor(Date.now() / 1000);
+    const points = [21.5, 22.25, 23.75].map((value, i) => ({ ts: now - 600 + i * 300, value }));
+    await app.page.route('**/api/v1/telemetry/series/query', (route) =>
+      route.fulfill({
+        json: { available: true, results: [{ available: true, metric: 'temperature', device_id: 'probe', points }] },
+      }),
+    );
+
+    const dashboards = new DashboardsPage(app);
+    await dashboards.open();
+    const name = `${prefix} live board`;
+    const editor = await dashboards.create(name);
+    await editor.addWidget(app.t('lib-kind-chart'));
+    await editor.field('chart-label').selectOption({ value: key });
+    await editor.save();
+    await editor.back();
+    const drawn = app.page.getByTestId('chart-widget');
+    await expect(drawn.locator('canvas')).toBeVisible();
+    await expect(drawn.locator('[aria-label*="23.75"]')).toBeVisible();
+    await capture('dashboard-chart-live', { caption: 'Live series in a chart as code' });
+
+    await dashboards.backToList();
+    await dashboards.delete(name);
+    await api.delete(`/charts/${chart.id}`);
+  });
 });
