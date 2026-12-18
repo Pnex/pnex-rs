@@ -7352,7 +7352,8 @@
           "postgres",
           "rest",
           "webhook",
-          "mysql"
+          "mysql",
+          "git"
         ],
         "type": "string"
       },

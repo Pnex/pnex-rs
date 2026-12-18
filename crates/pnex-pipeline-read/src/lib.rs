@@ -7,6 +7,7 @@ mod documents;
 pub mod erased;
 mod extract;
 mod formats;
+mod git;
 pub mod page;
 mod plan;
 mod source;
@@ -123,6 +124,7 @@ pub fn read<'a, S: Source>(
         Format::Binary => formats::read_binary(r, cols, file, out)?,
         Format::Ical => formats::read_ical(r, cols, file, out)?,
         Format::Xlsx => formats::read_sheet(r, cols, file, out)?,
+        Format::Git => git::read_git(r, cols, file, out)?,
     }
     Ok(Done {
         first: 0,

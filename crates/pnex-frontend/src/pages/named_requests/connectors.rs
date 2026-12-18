@@ -56,7 +56,7 @@ pub(super) fn Connectors(
         let _ = reload();
         api::pipelines::connectors().await.map(|all| {
             all.into_iter()
-                .filter(|c| c.kind != ConnectorKind::Webhook)
+                .filter(|c| !matches!(c.kind, ConnectorKind::Webhook | ConnectorKind::Git))
                 .collect::<Vec<_>>()
         })
     });

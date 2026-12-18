@@ -29,7 +29,10 @@ async fn run() -> Result<(), BoxError> {
             tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
         )
         .init();
-    let worker = Worker::connect(Config::from_env()?).await?;
+    let config = Config::from_env()?;
+    // A format read from a local copy writes it in the one folder a pod may write to.
+    let _ = tempfile::env::override_temp_dir(&config.limits.spill_dir);
+    let worker = Worker::connect(config).await?;
     let mut stop = signal(SignalKind::terminate())?;
     tracing::info!("pipeline worker started");
     loop {

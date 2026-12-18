@@ -1369,11 +1369,12 @@ impl Sink for DatasetSink<'_> {
     async fn connector(
         &mut self,
         c: &pnex_core::pipeline::doc::Connector,
-        slices: bool,
-    ) -> Result<super::Row, Failure> {
+        doc: &pnex_core::pipeline::doc::Document,
+    ) -> Result<Vec<super::Row>, Failure> {
         use super::connector;
         let kept = connector::kept(self.db, self.org, self.pipeline, &c.as_).await;
-        let (file, next) = connector::read(
+        let seed = serde_json::to_string(&doc.steps).unwrap_or_default();
+        let (files, next) = connector::read(
             &zone(
                 self.db,
                 self.store,
@@ -1384,18 +1385,25 @@ impl Sink for DatasetSink<'_> {
             ),
             c,
             kept,
-            slices,
+            !doc.replaces(),
+            &seed,
         )
         .await?;
         if let Some(next) = next {
             self.cursors.push((c.as_.clone(), next));
         }
-        let mut cols = serde_json::Map::new();
-        cols.insert("name".into(), Value::String(c.name.clone()));
-        Ok(super::Row {
-            cols,
-            file: Some(std::sync::Arc::new(file)),
-        })
+        let row = |(repo, file): (Option<String>, super::blob::Blob)| {
+            let mut cols = serde_json::Map::new();
+            cols.insert("name".into(), Value::String(c.name.clone()));
+            if let Some(repo) = repo {
+                cols.insert("repo".into(), Value::String(repo));
+            }
+            super::Row {
+                cols,
+                file: Some(std::sync::Arc::new(file)),
+            }
+        };
+        Ok(files.into_iter().map(row).collect())
     }
 
     async fn browse(

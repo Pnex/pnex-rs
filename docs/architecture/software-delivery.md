@@ -270,6 +270,8 @@ Lots proposés, dans l'ordre SD0 → SD1 → SD3 → SD4, puis selon Q-SD1 :
 | SD8 | Jointure O2 (P2.23), incidents, `caused_by`, DORA | Un incident relié à son déploiement |
 | SD9 | Dix vues, baseline, dossier CRA, assistant | Les dix questions répondues sur un vrai périmètre |
 
+Le contenu du code (symboles, liens, historique des fichiers) est hors de ce PRD. Il vit dans les Tables de la carte du code (`code-map.md`, D1361).
+
 Les types `environment`, `cluster`, `namespace`, `workload` et `service` viennent du pack commun avec `it_topology` (D1003, Q-IT4 tranchée).
 
 Questions pour Shan, à trancher avant tout lot :

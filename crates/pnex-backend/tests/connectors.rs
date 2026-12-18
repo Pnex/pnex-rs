@@ -815,6 +815,203 @@ async fn a_rest_cursor_read_goes_on_in_slices_in_cursor_order() {
     .await;
 }
 
+/// `git` in `dir`, whatever the machine's own configuration says.
+fn git(dir: &std::path::Path, args: &[&str]) {
+    let done = std::process::Command::new("git")
+        .current_dir(dir)
+        .args(["-c", "user.name=Ada", "-c", "user.email=ada@example.org"])
+        .args(["-c", "commit.gpgsign=false"])
+        .args(args)
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .status()
+        .expect("git runs");
+    assert!(done.success(), "{args:?}");
+}
+
+/// The repositories under `root` over HTTP, as `git http-backend` gives them,
+/// for the password `tok`. The second value counts the histories taken.
+async fn spawn_git(
+    root: std::path::PathBuf,
+) -> (u16, std::sync::Arc<std::sync::atomic::AtomicU32>) {
+    use axum::body::Bytes;
+    use axum::http::{HeaderMap, StatusCode, Uri};
+    use axum::response::{IntoResponse, Response};
+    use std::sync::atomic::{AtomicU32, Ordering};
+
+    let taken = std::sync::Arc::new(AtomicU32::new(0));
+    let count = taken.clone();
+    let answer = move |uri: Uri, h: HeaderMap, body: Bytes| {
+        let (root, count) = (root.clone(), count.clone());
+        async move {
+            // `git:tok`
+            if h.get("authorization").and_then(|v| v.to_str().ok()) != Some("Basic Z2l0OnRvaw==") {
+                return StatusCode::UNAUTHORIZED.into_response();
+            }
+            let path = uri.path();
+            let advert = path.strip_suffix("/info/refs");
+            let Some(repo) = advert.or_else(|| path.strip_suffix("/git-upload-pack")) else {
+                return StatusCode::OK.into_response();
+            };
+            let dir = root.join(repo.trim_start_matches('/'));
+            if !dir.exists() {
+                return StatusCode::NOT_FOUND.into_response();
+            }
+            if body.windows(13).any(|w| w == b"command=fetch") {
+                count.fetch_add(1, Ordering::SeqCst);
+            }
+            let out: std::io::Result<Vec<u8>> = tokio::task::spawn_blocking(move || {
+                use std::io::Write;
+                use std::process::{Command, Stdio};
+                let mut c = Command::new("git");
+                c.args(["-c", "uploadpack.allowFilter=true"])
+                    .args(["upload-pack", "--stateless-rpc"])
+                    .env("GIT_PROTOCOL", "version=2")
+                    .stdin(Stdio::piped())
+                    .stdout(Stdio::piped());
+                if body.is_empty() {
+                    c.arg("--http-backend-info-refs");
+                }
+                let mut child = c.arg(dir).spawn()?;
+                child.stdin.take().unwrap().write_all(&body)?;
+                Ok(child.wait_with_output()?.stdout)
+            })
+            .await
+            .unwrap();
+            let mut all = match advert {
+                Some(_) => b"001e# service=git-upload-pack\n0000".to_vec(),
+                None => Vec::new(),
+            };
+            all.extend(out.unwrap());
+            Response::new(axum::body::Body::from(all)).into_response()
+        }
+    };
+    let app = axum::Router::new().fallback(answer);
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    (port, taken)
+}
+
+/// The history of two repositories into Tables (code-map.md CM1).
+fn git_doc(repositories: &[&str], refs: &[&str]) -> String {
+    json!({ "key": "shop_code", "steps": [
+        { "connector": { "as": "raw", "name": "forge",
+            "git": { "repositories": repositories, "refs": refs } } },
+        { "read": { "as": "all_commits", "from": "raw", "format": "git", "records": "commits" } },
+        { "sql": { "as": "commits", "sql": "SELECT repo, sha, author, \
+            pseudonym(author_email) AS author_id, authored_at, subject, co_authors, tickets \
+            FROM all_commits" } },
+        { "read": { "as": "changes", "from": "raw", "format": "git", "records": "changes" } },
+        { "read": { "as": "files", "from": "raw", "format": "git", "records": "files" } },
+        { "write": { "from": "commits", "table": { "name": "shop_commits", "replace": true } } },
+        { "write": { "from": "changes", "table": { "name": "shop_changes", "replace": true } } },
+        { "write": { "from": "files", "table": { "name": "shop_files", "replace": true } } }
+    ] })
+    .to_string()
+}
+
+#[tokio::test]
+#[serial]
+async fn a_pipeline_reads_the_history_of_git_repositories() {
+    use std::sync::atomic::Ordering;
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        let root = tempfile::tempdir().unwrap();
+        for (name, message) in [("api", "feat: orders (#12)"), ("front", "feat: cart")] {
+            let dir = root.path().join(format!("shop/{name}.git"));
+            std::fs::create_dir_all(dir.join("src")).unwrap();
+            git(&dir, &["init", "-q", "-b", "main"]);
+            std::fs::write(dir.join("src/a.rs"), format!("// {name}\n")).unwrap();
+            git(&dir, &["add", "."]);
+            git(&dir, &["commit", "-qm", message]);
+        }
+        let (port, taken) = spawn_git(root.path().to_path_buf()).await;
+        let body = |secret: &str| {
+            json!({ "name": "forge", "kind": "git", "host": "127.0.0.1", "port": port,
+                    "tls": false, "password": { "value": secret } })
+        };
+        let (s, c) = api
+            .call("POST", "/api/v1/connectors", Some(body("tok")))
+            .await;
+        assert_eq!((s, &c["kind"]), (201, &json!("git")), "{c}");
+        let id = c["id"].as_str().unwrap().to_string();
+        let test = format!("/api/v1/connectors/{id}/test");
+        let (_, t) = api.call("POST", &test, None).await;
+        assert_eq!(t["ok"], true, "{t}");
+
+        let both = ["shop/api.git", "shop/front.git"];
+        let p = api.save("shop", &git_doc(&both, &[])).await;
+        let r = api.run(&ctx, &p).await;
+        assert_eq!(r["state"], "done", "{r}");
+        let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
+        for table in ["shop_commits", "shop_changes", "shop_files"] {
+            assert_eq!(table_rows(&list, table), 2, "{table}: {list}");
+        }
+        let id_of = |list: &Value, name: &str| {
+            let all = list["results"].as_array().unwrap().clone();
+            let d = all.into_iter().find(|d| d["name"] == name).unwrap();
+            d["id"].as_str().unwrap().to_string()
+        };
+        let commits = id_of(&list, "shop_commits");
+        let sample = format!("/api/v1/datasets/{commits}/sample");
+        let (_, rows) = api.call("GET", &sample, None).await;
+        let shown = rows.to_string();
+        assert!(
+            shown.contains("shop/api") && shown.contains("#12"),
+            "{rows}"
+        );
+        assert!(!shown.contains("ada@example.org"), "{rows}");
+        assert_eq!(taken.load(Ordering::SeqCst), 2);
+
+        // Nothing moved: no history asked, no version written, the rows stay.
+        let versions = format!("/api/v1/datasets/{commits}");
+        let (_, before) = api.call("GET", &versions, None).await;
+        let r = api.run(&ctx, &p).await;
+        assert_eq!(r["state"], "done", "{r}");
+        assert_eq!(taken.load(Ordering::SeqCst), 2);
+        let (_, after) = api.call("GET", &versions, None).await;
+        assert_eq!(before, after);
+
+        // One repository moves: the Table is whole again, the other one in it.
+        let dir = root.path().join("shop/front.git");
+        git(&dir, &["mv", "src/a.rs", "src/b.rs"]);
+        git(&dir, &["commit", "-qm", "refactor: cart"]);
+        let r = api.run(&ctx, &p).await;
+        assert_eq!(r["state"], "done", "{r}");
+        let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
+        assert_eq!(table_rows(&list, "shop_commits"), 3, "{list}");
+        assert_eq!(table_rows(&list, "shop_files"), 2, "{list}");
+
+        // Each failure is a code that names the repository.
+        for (repositories, refs, code) in [
+            (&["shop/none.git"][..], &[][..], "connector-git-repository"),
+            (&both[..], &["gone"][..], "connector-git-branch"),
+        ] {
+            api.update(&p, &git_doc(repositories, refs)).await;
+            let r = api.run(&ctx, &p).await;
+            assert_eq!(
+                (&r["state"], &r["code"]),
+                (&json!("failed"), &json!(code)),
+                "{r}"
+            );
+        }
+        let mut wrong = body("nope");
+        wrong["expected_version"] = json!(1);
+        let (s, e) = api
+            .call("PUT", &format!("/api/v1/connectors/{id}"), Some(wrong))
+            .await;
+        assert_eq!(s, 200, "{e}");
+        let (_, t) = api.call("POST", &test, None).await;
+        assert_eq!(t["code"], "connector-rest-denied", "{t}");
+    })
+    .await;
+}
+
 fn signature(secret: &str, body: &[u8]) -> String {
     use hmac::{Hmac, KeyInit, Mac};
     let mut mac = Hmac::<sha2::Sha256>::new_from_slice(secret.as_bytes()).unwrap();

@@ -10,7 +10,7 @@ use arrow_array::builder::{
 use arrow_array::{ArrayRef, RecordBatch};
 use arrow_schema::{DataType, Field, Schema, SchemaRef, TimeUnit};
 use chrono::{DateTime, NaiveDate, NaiveDateTime};
-use pnex_core::pipeline::doc::{Column, ColumnType, Read};
+use pnex_core::pipeline::doc::{git_columns, Column, ColumnType, Format, Read};
 use pnex_core::pipeline::{template, tz};
 use serde_json::{json, Value};
 
@@ -585,8 +585,15 @@ impl<'a> Typed<'a> {
 
 /// The fields a read writes, its columns typed.
 pub fn fields(r: &Read) -> Vec<Field> {
+    let own = match r.format {
+        Format::Git if r.columns.is_empty() => {
+            git_columns(r.records.as_deref().unwrap_or_default())
+        }
+        _ => Vec::new(),
+    };
     r.columns
         .iter()
+        .chain(&own)
         .map(|c| Field::new(&c.name, Builder::data_type(c), true))
         .collect()
 }

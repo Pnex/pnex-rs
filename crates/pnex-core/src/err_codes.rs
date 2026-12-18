@@ -844,6 +844,10 @@ pub const CONNECTOR_QUERY_INVALID: &str = "connector-query-invalid";
 pub const CONNECTOR_REST_DENIED: &str = "connector-rest-denied";
 /// The API answered with an unexpected status.
 pub const CONNECTOR_REST_STATUS: &str = "connector-rest-status";
+/// Not found, or no git server of protocol version 2 there.
+pub const CONNECTOR_GIT_REPOSITORY: &str = "connector-git-repository";
+/// A branch the repository does not have.
+pub const CONNECTOR_GIT_BRANCH: &str = "connector-git-branch";
 /// The API answered something other than JSON.
 pub const CONNECTOR_REST_NOT_JSON: &str = "connector-rest-not-json";
 /// No array of records where the request says they are.
@@ -1588,6 +1592,8 @@ pub const ALL: &[&str] = &[
     CONNECTOR_QUERY_INVALID,
     CONNECTOR_REST_DENIED,
     CONNECTOR_REST_STATUS,
+    CONNECTOR_GIT_REPOSITORY,
+    CONNECTOR_GIT_BRANCH,
     CONNECTOR_REST_NOT_JSON,
     CONNECTOR_REST_NO_RECORDS,
     CONNECTOR_REST_HOST_CHANGED,

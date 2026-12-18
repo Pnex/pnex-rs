@@ -147,8 +147,8 @@ impl Sink for Memory {
     async fn connector(
         &mut self,
         c: &pnex_core::pipeline::doc::Connector,
-        _slices: bool,
-    ) -> Result<Row, Failure> {
+        _doc: &pnex_core::pipeline::doc::Document,
+    ) -> Result<Vec<Row>, Failure> {
         let csv = self.4.get(&c.as_).cloned().ok_or_else(|| {
             fail(
                 "fixture_missing",
@@ -157,10 +157,10 @@ impl Sink for Memory {
         })?;
         let mut cols = Map::new();
         cols.insert("name".into(), Value::String(c.name.clone()));
-        Ok(Row {
+        Ok(vec![Row {
             cols,
             file: Some(Arc::new(Blob::Mem(csv.into()))),
-        })
+        }])
     }
 
     // A replay reads no table of the worker: a key only dedupes within the

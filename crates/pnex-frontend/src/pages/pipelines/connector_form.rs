@@ -13,10 +13,11 @@ use crate::components::crud::form::FormDialog;
 use crate::components::secret_field::{can_manage_secrets, SecretDraft, SecretField};
 use crate::components::ui::{FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT};
 
-const KINDS: [ConnectorKind; 4] = [
+const KINDS: [ConnectorKind; 5] = [
     ConnectorKind::Postgres,
     ConnectorKind::Mysql,
     ConnectorKind::Rest,
+    ConnectorKind::Git,
     ConnectorKind::Webhook,
 ];
 
@@ -33,6 +34,7 @@ pub(super) fn kind_label(k: ConnectorKind) -> String {
         ConnectorKind::Postgres => t!("pipe-connector-kind-postgres"),
         ConnectorKind::Mysql => t!("pipe-connector-kind-mysql"),
         ConnectorKind::Rest => t!("pipe-connector-kind-rest"),
+        ConnectorKind::Git => t!("pipe-connector-kind-git"),
         ConnectorKind::Webhook => t!("pipe-connector-kind-webhook"),
     }
     .to_string()
@@ -43,6 +45,7 @@ fn kind_help(k: ConnectorKind) -> String {
         ConnectorKind::Postgres => t!("pipe-connector-kind-postgres-help"),
         ConnectorKind::Mysql => t!("pipe-connector-kind-mysql-help"),
         ConnectorKind::Rest => t!("pipe-connector-kind-rest-help"),
+        ConnectorKind::Git => t!("pipe-connector-kind-git-help"),
         ConnectorKind::Webhook => t!("pipe-connector-kind-webhook-help"),
     }
     .to_string()
@@ -52,7 +55,7 @@ fn default_port(k: ConnectorKind) -> i32 {
     match k {
         ConnectorKind::Postgres => 5432,
         ConnectorKind::Mysql => 3306,
-        ConnectorKind::Rest => 443,
+        ConnectorKind::Rest | ConnectorKind::Git => 443,
         ConnectorKind::Webhook => 0,
     }
 }
@@ -72,6 +75,7 @@ fn auth_label(a: RestAuth) -> String {
 fn secret_label(k: ConnectorKind, auth: RestAuth) -> Option<String> {
     let label = match (k, auth) {
         (ConnectorKind::Webhook, _) => t!("pipe-connector-webhook-secret"),
+        (ConnectorKind::Git, _) => t!("pipe-connector-secret-token"),
         (ConnectorKind::Rest, RestAuth::None) => return None,
         (ConnectorKind::Rest, RestAuth::Bearer) => t!("pipe-connector-secret-token"),
         (ConnectorKind::Rest, RestAuth::Header) => t!("pipe-connector-secret-key"),
@@ -288,6 +292,14 @@ pub(crate) fn ConnectorForm(
                 }
                 if database_kind || rest_user {
                     TextField { id: "conn-user", label: user_label, value: username }
+                }
+                if k == ConnectorKind::Git {
+                    TextField {
+                        id: "conn-user",
+                        label: t!("pipe-connector-username").to_string(),
+                        value: username,
+                        help: t!("pipe-connector-git-user-help").to_string(),
+                    }
                 }
                 if k == ConnectorKind::Webhook {
                     WebhookFields { sig_header, sig_prefix, ts_header }

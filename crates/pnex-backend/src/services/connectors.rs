@@ -96,7 +96,7 @@ fn settings_json(input: &ConnectorInput) -> String {
         ConnectorKind::Webhook => Some(serde_json::to_string(
             &input.webhook.clone().unwrap_or_default(),
         )),
-        ConnectorKind::Postgres | ConnectorKind::Mysql => None,
+        ConnectorKind::Postgres | ConnectorKind::Mysql | ConnectorKind::Git => None,
     };
     json.and_then(Result::ok).unwrap_or_else(|| "{}".into())
 }
@@ -469,6 +469,8 @@ pub(crate) enum Target {
     Pg(Box<PgTarget>),
     My(Box<MyTarget>),
     Rest(Box<RestTarget>),
+    /// The same requests, with what git asks around them (code-map.md D1368).
+    Git(Box<RestTarget>),
     /// Reached by nobody: an import reads its inbox (D795).
     Webhook {
         id: Uuid,
@@ -567,6 +569,10 @@ pub(crate) async fn target<C: ConnectionTrait>(
         let settings = rest_of(&row, kind).map_err(by_db)?.unwrap_or_default();
         return RestTarget::new(host, addr, tls, settings, username, secret)
             .map(|t| Target::Rest(Box::new(t)));
+    }
+    if kind == ConnectorKind::Git {
+        return RestTarget::git(host, addr, tls, username, secret)
+            .map(|t| Target::Git(Box::new(t)));
     }
     if kind == ConnectorKind::Mysql {
         // TLS is required by the input check; a row older than it is refused here
@@ -670,6 +676,8 @@ impl MyTarget {
 /// Tries per request on a 429, a 5xx or a network failure.
 const REST_TRIES: u32 = 5;
 const REST_TIMEOUT: Duration = Duration::from_secs(120);
+/// A history may take long to come.
+const GIT_TIMEOUT: Duration = Duration::from_secs(30 * 60);
 const TOKEN_MAX_BYTES: usize = 64 * 1024;
 /// Bytes of the answer to a write-back call.
 const ANSWER_MAX_BYTES: usize = 1024 * 1024;
@@ -686,6 +694,8 @@ pub(crate) struct RestTarget {
     token: Option<String>,
     /// An answer that is not JSON is given as a text (D1237).
     text: bool,
+    /// Time one answer may take, its body included.
+    timeout: Duration,
 }
 
 impl RestTarget {
@@ -746,6 +756,7 @@ impl RestTarget {
             secret,
             token: None,
             text: true,
+            timeout: REST_TIMEOUT,
         })
     }
 
@@ -794,6 +805,40 @@ impl RestTarget {
             secret,
             token: None,
             text: false,
+            timeout: REST_TIMEOUT,
+        })
+    }
+
+    /// A git server: version 2 of its protocol, the secret as a password. Most of
+    /// them take any user name with a token.
+    fn git(
+        host: String,
+        addr: SocketAddr,
+        tls: bool,
+        username: String,
+        secret: Option<String>,
+    ) -> Result<Self, Refusal> {
+        let auth = match secret {
+            Some(_) => RestAuth::Basic,
+            None => RestAuth::None,
+        };
+        let headers = [
+            ("git-protocol", "version=2"),
+            ("content-type", "application/x-git-upload-pack-request"),
+        ];
+        let settings = RestSettings {
+            base_path: "/".into(),
+            auth,
+            headers: headers.map(|(k, v)| (k.into(), v.into())).into(),
+            ..Default::default()
+        };
+        let username = match username.trim() {
+            "" => "git".to_string(),
+            user => user.to_string(),
+        };
+        Ok(Self {
+            timeout: GIT_TIMEOUT,
+            ..Self::new(host, addr, tls, settings, username, secret)?
         })
     }
 
@@ -870,6 +915,7 @@ impl RestTarget {
         mut req: reqwest::RequestBuilder,
         bearer: &Option<String>,
     ) -> reqwest::RequestBuilder {
+        req = req.timeout(self.timeout);
         for (k, v) in &self.settings.headers {
             req = req.header(k.as_str(), v.as_str());
         }
@@ -1071,6 +1117,15 @@ pub async fn test(
             Target::Rest(mut target) => {
                 let base = target.url("");
                 target.get(base, &[]).await?;
+            }
+            // A step names the repositories: here the server only has to answer.
+            Target::Git(mut target) => {
+                target.timeout = REST_TIMEOUT;
+                let base = target.url("");
+                match target.get(base, &[]).await {
+                    Ok(_) | Err(err_codes::CONNECTOR_REST_STATUS) => {}
+                    Err(code) => return Err(code),
+                }
             }
             Target::Webhook { has_secret, .. } => {
                 if !has_secret {

@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::SecretFieldInput;
 
+pub mod git;
 pub mod rest;
 
 pub const NAME_MAX: usize = 100;
@@ -27,6 +28,8 @@ pub enum ConnectorKind {
     Webhook,
     /// A MySQL or MariaDB database, under TLS only (D792).
     Mysql,
+    /// A git server read over HTTP (code-map.md D1368).
+    Git,
 }
 
 impl ConnectorKind {
@@ -36,6 +39,7 @@ impl ConnectorKind {
             Self::Rest => "rest",
             Self::Webhook => "webhook",
             Self::Mysql => "mysql",
+            Self::Git => "git",
         }
     }
 
@@ -45,6 +49,7 @@ impl ConnectorKind {
             "rest" => Some(Self::Rest),
             "webhook" => Some(Self::Webhook),
             "mysql" => Some(Self::Mysql),
+            "git" => Some(Self::Git),
             _ => None,
         }
     }
@@ -434,7 +439,8 @@ impl ConnectorInput {
                     None => Some(("rest", "required".to_string())),
                     Some(r) => r.violation(&self.username),
                 },
-                ConnectorKind::Webhook => None,
+                // Public repositories need no user.
+                ConnectorKind::Git | ConnectorKind::Webhook => None,
             })
     }
 }

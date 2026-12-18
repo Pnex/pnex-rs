@@ -163,7 +163,7 @@ Le moteur garde un journal par étape : lignes, octets, première adresse, code 
 
 Un import peut désigner un pipeline (`mapping.pipeline: <pack>/<clé>`). Le run remplit alors la table de l'import par le moteur (écriture `replace: true`), puis la synchro D577 écrit l'ontologie. Tous les imports des packs passent par ce chemin. Un import qu'une org écrit lit une Table que son pipeline d'org remplit (`source: dataset`).
 
-**Lecteurs de format (D939)** : `csv`, `json`, `xml`, `html`, `ical`, `lines`, `binary`, `xlsx`, `parquet`. Le lecteur `parquet` décode seulement les colonnes demandées, par leur nom. Il lit 1 milliard de lignes au plus et garde 4 Go de valeurs au plus. Une colonne déclare son type, son format de date, son fuseau et son échelle. Le fuseau est un nom IANA, heure d'été comprise. Les conversions de fuseau se font dans le pipeline seulement : à la lecture (`timezone`) ou en SQL (`local_to_utc`, `utc_to_local`, `pnex-pipeline-worker/src/tz.rs`). Une heure vécue deux fois est lue comme la première. Ajouter un format change le moteur. Ajouter une source ne le change jamais.
+**Lecteurs de format (D939)** : `csv`, `json`, `xml`, `html`, `ical`, `lines`, `binary`, `xlsx`, `parquet`, `git`. Le lecteur `parquet` décode seulement les colonnes demandées, par leur nom. Il lit 1 milliard de lignes au plus et garde 4 Go de valeurs au plus. Une colonne déclare son type, son format de date, son fuseau et son échelle. Le fuseau est un nom IANA, heure d'été comprise. Les conversions de fuseau se font dans le pipeline seulement : à la lecture (`timezone`) ou en SQL (`local_to_utc`, `utc_to_local`, `pnex-pipeline-worker/src/tz.rs`). Une heure vécue deux fois est lue comme la première. Ajouter un format change le moteur. Ajouter une source ne le change jamais.
 
 **Starlark (D940)** : `call` passe des lignes à une fonction de la section `pipeline_functions:` du pack. Elle tourne dans un processus enfant du worker, sous une limite mémoire (`flow-engine.md` §3.10), 5 min et 200 000 lignes au plus, sans réseau, secret ni fichier. La validation signale chaque `call`. Un `call` qui revient deux fois pour le même format doit devenir un lecteur.
 
@@ -435,7 +435,7 @@ flowchart LR
   tab --> obj[write objects]
 ```
 
-Un connecteur a un nom, une sorte, une cible et ses identifiants au coffre (D791). Les sortes sont `postgres`, `mysql`, `rest` et `webhook`. Un pipeline lit seulement. Seul un connecteur `rest` écrit, pour l'écriture retour (`ontology.md` D1069). L'étape `connector` d'un pipeline d'org porte la requête. Son exécution demande `connectors:use`. Le résultat suit le chemin de tout fichier : table, objets, planification, événements.
+Un connecteur a un nom, une sorte, une cible et ses identifiants au coffre (D791). Les sortes sont `postgres`, `mysql`, `rest`, `webhook` et `git`. Un pipeline lit seulement. Seul un connecteur `rest` écrit, pour l'écriture retour (`ontology.md` D1069). L'étape `connector` d'un pipeline d'org porte la requête. Son exécution demande `connectors:use`. Le résultat suit le chemin de tout fichier : table, objets, planification, événements.
 
 - **SQL** : session en lecture seule, une seule instruction préparée d'abord, délai et plafond d'octets (500 Mo par défaut, 2 Go au plus). MySQL exige TLS (D792).
 - **REST** : authentification `none`, `bearer`, `header`, `basic` ou `oauth2_client_credentials`. Pagination `page`, `offset`, `cursor` ou `link`. Une étape `connector` lit par `GET` seulement. Un hôte qui change en cours de pagination est refusé (D793). En-têtes fixes non secrets : `headers`. Les appels `POST`, `PUT` et `PATCH` servent seulement l'écriture retour d'un consommateur (`ontology.md` D1069).
@@ -458,6 +458,23 @@ sequenceDiagram
 Un appel inconnu, sans secret, mal signé ou périmé reçoit le même `401 hook-signature-invalid` (D795). Un corps fait 1 Mio au plus. Une boîte garde 100 000 appels non lus sur 7 jours, sinon `503 hook-inbox-full`. Le limiteur commun compte 600 appels par minute et par adresse cliente.
 
 Une adresse privée reste refusée, même sous la politique `lan`, sauf hôte listé pour l'org par l'admin plateforme. La boucle locale et les métadonnées cloud restent refusées même listées (Q-P2). Un fichier entre par l'envoi en parties, `pnex dataset load` ou une URL. Le stockage cloud du client viendra par un connecteur (`catalog.md` D1199, à coder).
+
+#### Connecteur `git` (D1360)
+
+Un connecteur `git` désigne un serveur git : un hôte, un port, TLS et un jeton au coffre. L'étape `connector` nomme les dépôts :
+
+```yaml
+- connector: { as: raw, name: forge, git: { repositories: [shop/api.git], refs: [main] } }
+- read: { as: commits, from: raw, format: git, records: commits }
+```
+
+- Sans `refs`, PneX lit la branche par défaut.
+- Le serveur télécharge l'historique, sans le contenu des fichiers si le serveur git le permet. Il ne décode rien.
+- Le worker décode le fichier sans réseau. `records` vaut `commits`, `changes` ou `files`.
+- Si aucune branche n'a bougé, l'étape ne donne aucun fichier et les Tables restent telles quelles.
+- Si une branche a bougé, l'étape relit tous ses dépôts.
+
+Le document complet et les colonnes sont dans `code-map.md` §6.
 
 #### Requêtes nommées sur un connecteur (D1160–D1170, D1232–D1239, D1290–D1293)
 
@@ -1360,7 +1377,7 @@ Une table de travail vit le temps du run, en mémoire ou dans un fichier tempora
 `every` et `pause` par hôte. Un refus arrête la passe et met l'hôte en pause. Amendée par D975 (`object_hosts`).
 
 ### D939 — Des lecteurs de format, jamais de fournisseur
-`csv`, `json`, `xml`, `html`, `ical`, `lines`, `binary`, `xlsx`, `parquet`. Fuseau IANA, conversions dans le pipeline seulement.
+`csv`, `json`, `xml`, `html`, `ical`, `lines`, `binary`, `xlsx`, `parquet`, `git`. Fuseau IANA, conversions dans le pipeline seulement.
 
 ### D940 — Starlark en dernier recours
 `call` dans le worker, sans réseau ni secret. Un `call` répété devient un lecteur.

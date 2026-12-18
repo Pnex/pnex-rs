@@ -522,6 +522,11 @@ pub struct Connector {
     /// REST connectors: the request.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rest: Option<crate::connectors::rest::RestQuery>,
+    /// Git connectors: the repositories whose history is read (D1368). Gives a
+    /// row per repository, `repo` and its git bundle; none when no branch moved
+    /// since the last run.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub git: Option<crate::connectors::git::GitQuery>,
     /// A saved named request of that connector, in place of `query` or `rest` (D1170).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub request: Option<CitedRequest>,
@@ -645,6 +650,62 @@ pub enum Format {
     Xlsx,
     /// Columns by their name; only those asked are read.
     Parquet,
+    /// A git bundle (code-map.md D1368): `records` is one of [`GIT_RECORDS`];
+    /// without `columns`, all of them, typed.
+    Git,
+}
+
+/// What the `git` format reads.
+pub const GIT_RECORDS: [&str; 3] = ["commits", "changes", "files"];
+
+/// The columns of a record of the `git` format, every one a git bundle gives.
+pub fn git_columns(records: &str) -> Vec<Column> {
+    use ColumnType::{Json, Text, Timestamp};
+    let columns: &[(&str, ColumnType)] = match records {
+        "commits" => &[
+            ("repo", Text),
+            ("sha", Text),
+            ("parents", Json),
+            ("author", Text),
+            ("author_email", Text),
+            ("authored_at", Timestamp),
+            ("committer", Text),
+            ("committed_at", Timestamp),
+            ("subject", Text),
+            ("message", Text),
+            ("co_authors", Json),
+            ("tickets", Json),
+        ],
+        "changes" => &[
+            ("repo", Text),
+            ("sha", Text),
+            ("path", Text),
+            ("change", Text),
+            ("kind", Text),
+            ("blob", Text),
+            ("previous_path", Text),
+            ("previous_blob", Text),
+        ],
+        "files" => &[
+            ("repo", Text),
+            ("branch", Text),
+            ("head", Text),
+            ("path", Text),
+            ("kind", Text),
+            ("blob", Text),
+        ],
+        _ => &[],
+    };
+    columns
+        .iter()
+        .map(|(name, kind)| Column {
+            name: name.to_string(),
+            kind: *kind,
+            format: (*kind == Timestamp).then(|| "epoch_s".to_string()),
+            optional: true,
+            ..Default::default()
+        })
+        .collect()
 }
 
 #[derive(
@@ -1863,6 +1924,17 @@ fn step_violations(
                     bad(format!("{at}.endian"), "invalid");
                 }
             }
+            if r.format == Format::Git
+                && !r
+                    .records
+                    .as_deref()
+                    .is_some_and(|k| GIT_RECORDS.contains(&k))
+            {
+                bad(
+                    format!("{at}.records"),
+                    &format!("one_of:{}", GIT_RECORDS.join(",")),
+                );
+            }
             if !matches!(r.encoding.as_deref(), None | Some("utf-8") | Some("latin1")) {
                 bad(format!("{at}.encoding"), "invalid");
             }
@@ -1895,8 +1967,12 @@ fn step_violations(
                 );
             }
             let written = !c.query.trim().is_empty();
-            if written as u8 + c.rest.is_some() as u8 + c.request.is_some() as u8 > 1 {
-                bad(at.to_string(), "one_of:query,rest,request");
+            let reads = [c.rest.is_some(), c.request.is_some(), c.git.is_some()];
+            if written as usize + reads.iter().filter(|r| **r).count() > 1 {
+                bad(at.to_string(), "one_of:query,rest,request,git");
+            }
+            if let Some(field) = c.git.as_ref().and_then(|g| g.check()) {
+                bad(format!("{at}.git.{field}"), "invalid");
             }
             if let Some(r) = &c.request {
                 // An org's request changes under its id: its version is always said.
@@ -2327,6 +2403,30 @@ mod tests {
                 "steps.0.connector.name required",
                 "steps.0.connector.cursor invalid"
             ]
+        );
+    }
+
+    #[test]
+    fn a_git_connector_names_its_repositories_and_a_git_read_its_records() {
+        let of = |git: serde_json::Value, records: &str| {
+            tokens(&doc(json!([
+                {"connector": {"as": "raw", "name": "forge", "git": git}},
+                {"read": {"as": "rows", "from": "raw", "format": "git", "records": records}},
+                {"write": {"from": "rows", "table": {"name": "Commits", "replace": true}}}
+            ])))
+        };
+        let one = json!({"repositories": ["shop/api.git"]});
+        for records in GIT_RECORDS {
+            assert_eq!(of(one.clone(), records), Vec::<String>::new());
+            assert!(!git_columns(records).is_empty());
+        }
+        assert_eq!(
+            of(one, "lines"),
+            ["steps.1.read.records one_of:commits,changes,files"]
+        );
+        assert_eq!(
+            of(json!({"repositories": ["../x"]}), "files"),
+            ["steps.0.connector.git.repositories invalid"]
         );
     }
 

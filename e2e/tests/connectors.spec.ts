@@ -63,6 +63,31 @@ test.describe('connectors', { tag: '@pipelines' }, () => {
     await expect(row).toHaveCount(0);
   });
 
+  test('a git server keeps its token, and a user name is not required', async ({ app, page, api, prefix }) => {
+    const name = `${prefix} forge`;
+    const token = `token-${prefix}`;
+    const main = page.getByRole('main');
+    await app.goto('/pipelines');
+    await main.getByRole('button', { name: app.t('pipe-tab-connectors') }).click();
+    await main.getByRole('button', { name: app.t('pipe-connector-add') }).click();
+    const form = dialog(page, app.t('pipe-connector-add'));
+    await form.getByRole('radio', { name: new RegExp(app.t('pipe-connector-kind-git')) }).check();
+    await form.getByLabel(app.t('pipe-col-name'), { exact: true }).fill(name);
+    await form.getByLabel(app.t('pipe-connector-host'), { exact: true }).fill('git.example.com');
+    await form.getByRole('textbox', { name: app.t('pipe-connector-secret-token') }).fill(token);
+    await expect(form.getByLabel(app.t('pipe-connector-port'), { exact: true })).toHaveValue('443');
+    await expect(form.getByText(app.t('pipe-connector-git-user-help'))).toBeVisible();
+    await form.getByRole('button', { name: app.t('pipe-save'), exact: true }).click();
+    await expect(form).toBeHidden();
+
+    const row = main.locator('tr').filter({ hasText: name });
+    await expect(row).toContainText(app.t('pipe-connector-kind-git'));
+    const saved = (await api.list<any>('/connectors')).find((c) => c.name === name);
+    expect(saved).toMatchObject({ kind: 'git', host: 'git.example.com', port: 443, tls: true, username: '' });
+    expect(JSON.stringify(saved)).not.toContain(token);
+    await api.delete(`/connectors/${saved.id}`);
+  });
+
   test('a REST connector keeps its authentication, MySQL keeps TLS', async ({ app, page, api, prefix }) => {
     const name = `${prefix} api`;
     const key = `key-${prefix}`;

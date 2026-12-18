@@ -201,13 +201,23 @@ async fn cited(
     Ok((c, sent))
 }
 
-/// Reads the connector `c` names. `None` in the second place: no cursor.
+/// What a connector gave: its files, each with its repository for a git one, and where
+/// its cursor goes.
+type Given = (Vec<(Option<String>, Blob)>, Option<Next>);
+
+fn alone((file, next): (Blob, Option<Next>)) -> Given {
+    (vec![(None, file)], next)
+}
+
+/// Reads the connector `c` names. `seed` names the document: a git read answers again,
+/// even if nothing moved, once it changed. `None` in the second place: no cursor.
 pub async fn read(
     zone: &Zone,
     c: &Connector,
     kept: Kept,
     slices: bool,
-) -> Result<(Blob, Option<Next>), Failure> {
+    seed: &str,
+) -> Result<Given, Failure> {
     let (db, org, pipeline) = (&zone.db, zone.org, zone.pipeline.as_str());
     let Some(ring) = crate::services::markets::keyring() else {
         return Err(refused(err_codes::CONNECTOR_UNREACHABLE));
@@ -229,7 +239,7 @@ pub async fn read(
         .map_err(refused)?;
     // An inbox is read at home: nothing leaves.
     if let Target::Webhook { id, .. } = target {
-        return inbox(db, org, c, id, kept, zone).await;
+        return inbox(db, org, c, id, kept, zone).await.map(alone);
     }
     let (c, sent) = cited(db, org, c, &target).await?;
     let c = &c;
@@ -246,6 +256,7 @@ pub async fn read(
         method: match target {
             Target::Rest(_) if sent.body.is_some() => "POST",
             Target::Rest(_) => "GET",
+            Target::Git(_) => "git",
             _ => "sql",
         },
     };
@@ -254,12 +265,21 @@ pub async fn read(
         refused(err_codes::CONNECTOR_UNREACHABLE)
     })?;
     let out = match target {
-        Target::Pg(t) => pg(c, *t, read, zone).await,
-        Target::My(t) => mysql(c, *t, read, zone).await,
+        Target::Pg(t) => pg(c, *t, read, zone).await.map(alone),
+        Target::My(t) => mysql(c, *t, read, zone).await.map(alone),
         Target::Rest(mut t) => {
             t.with_headers(&sent.headers);
-            rest(c, &mut t, read, sent.body, zone).await
+            rest(c, &mut t, read, sent.body, zone).await.map(alone)
         }
+        Target::Git(mut t) => match &c.git {
+            Some(q) => super::git::read(q, &mut t, seed, &kept, cap(zone), zone)
+                .await
+                .map(|(files, next)| {
+                    let files = files.into_iter().map(|(r, f)| (Some(r), f)).collect();
+                    (files, Some(next))
+                }),
+            None => Err(refused(err_codes::CONNECTOR_QUERY_INVALID)),
+        },
         Target::Webhook { .. } => Err(refused(err_codes::CONNECTOR_NOT_FOUND)),
     };
     let end = Ended {

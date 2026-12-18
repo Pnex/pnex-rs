@@ -9,6 +9,7 @@ pub mod board;
 pub mod concurrency;
 pub mod connector;
 pub mod flow_ask;
+mod git;
 pub mod observe;
 pub mod pace;
 pub mod raw;
@@ -22,7 +23,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use chrono::NaiveDateTime;
-use pnex_core::pipeline::doc::{Axis, Case, Document, Enumerate, Fetch, Method, Step};
+use pnex_core::pipeline::doc::{Axis, Case, Document, Enumerate, Fetch, Format, Method, Step};
 use pnex_core::pipeline::{periods, template, track};
 use serde_json::{json, Map, Value};
 
@@ -237,13 +238,14 @@ pub trait Sink {
     {
     }
 
-    /// Reads a connector of the org (D352): one row, `name` and its CSV file.
-    /// `slices`: a cursor read past its cap stops between two values (D1090).
+    /// Reads a connector of the org (D352): one row, `name` and its CSV file, or
+    /// one per repository. A document that only appends stops a cursor read past
+    /// its cap between two values (D1090).
     async fn connector(
         &mut self,
         c: &pnex_core::pipeline::doc::Connector,
-        _slices: bool,
-    ) -> Result<Row, Failure> {
+        _doc: &Document,
+    ) -> Result<Vec<Row>, Failure> {
         Err(fail(
             "step_unsupported",
             json!({ "step": "connector", "as": c.as_ }),
@@ -1290,7 +1292,9 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                 })
                 .map(|n| Field::new(n, DataType::Utf8, true))
                 .collect(),
-            Some(Step::Read(r)) if !r.columns.is_empty() => pnex_pipeline_read::fields(r),
+            Some(Step::Read(r)) if !r.columns.is_empty() || r.format == Format::Git => {
+                pnex_pipeline_read::fields(r)
+            }
             // A navigation that extracted nothing.
             Some(Step::Browse(_)) => ["name", "text"]
                 .map(|n| Field::new(n, DataType::Utf8, true))
@@ -1378,9 +1382,7 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                 };
                 Table::Rows(self.fetch(f, input).await?)
             }
-            Step::Connector(c) => {
-                Table::Rows(vec![self.sink.connector(c, !self.doc.replaces()).await?])
-            }
+            Step::Connector(c) => Table::Rows(self.sink.connector(c, self.doc).await?),
             Step::Extract(e) => {
                 let input = Self::rows(tables, &e.from)?.to_vec();
                 Table::Rows(self.sql.extract(e, input).await?)
