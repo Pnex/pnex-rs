@@ -229,10 +229,10 @@ fn IdentifyPanel(any_ready: bool) -> Element {
                     }
                 }
             }
-            VoiceTestBox {
-                key: "{chosen}",
-                object_id: None,
-                model_id: Some(chosen.clone()),
+            {
+                rsx! {
+                    VoiceTestBox { key: "{chosen}", object_id: None, model_id: Some(chosen.clone()) }
+                }
             }
         }
     }

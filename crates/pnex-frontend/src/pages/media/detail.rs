@@ -222,11 +222,15 @@ pub(super) fn MediaDetail(
         Pane::Preview => rsx! {},
         Pane::Analyses => rsx! {
             div { class: "p-4",
-                super::analyses::AnalysesPane {
-                    key: "an-{current.unwrap_or(0)}",
-                    asset_id: asset_id.clone(),
-                    can_write,
-                    on_finished: on_changed,
+                {
+                    rsx! {
+                        super::analyses::AnalysesPane {
+                            key: "an-{current.unwrap_or(0)}",
+                            asset_id: asset_id.clone(),
+                            can_write,
+                            on_finished: on_changed,
+                        }
+                    }
                 }
             }
         },
