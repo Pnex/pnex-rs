@@ -2,7 +2,7 @@
 id: media
 title: Media library
 kind: feature
-pages: /media
+pages: /media, /media/:id
 nodes: 
 err_codes: access-denied, media-last-version, media-file-too-large, media-format-unsupported, media-analysis-no-asr, media-analysis-busy, media-analysis-capture-failed, media-analysis-transcribe-failed, media-diff-unsupported
 tools: 
