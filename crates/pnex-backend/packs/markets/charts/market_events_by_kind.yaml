@@ -1,0 +1,19 @@
+# Market events of the org, counted by kind.
+apiVersion: pnex.io/v1
+kind: Chart
+metadata: { name: market_events_by_kind }
+spec:
+  name: Market events by kind
+  names: {fr: "Événements de marché par nature"}
+  data:
+    query:
+      sql: >-
+        SELECT kind, COUNT(*) AS events FROM objects.market_event
+        GROUP BY kind ORDER BY events DESC
+    refresh_s: 300
+  echarts:
+    tooltip: { trigger: axis }
+    xAxis: { type: category }
+    yAxis: { type: value }
+    series:
+      - { type: bar, encode: { x: kind, y: events } }

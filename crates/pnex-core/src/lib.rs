@@ -19,8 +19,12 @@ pub mod ai_instructions;
 /// Edge agent contract (D95).
 /// Applications declared in an org (external-apps.md D433).
 pub mod apps;
+/// Charts as code (viz.md D1179).
+pub mod chart;
 /// Quote-checked extraction from documents (markets-research.md D841).
 pub mod extractor;
+/// The envelope of every declarative document (api.md §7).
+pub mod manifest;
 /// Large public files into tables: AIS, ADS-B, DVF (markets-research.md MK22–MK24).
 pub mod market_study;
 pub mod markets;
@@ -184,6 +188,7 @@ pub mod default_rules;
 pub mod mail;
 
 pub mod analysis;
+
 /// Connectors to outside databases (pipelines.md D352).
 pub mod connectors;
 /// Dataset catalogue DTOs (pipelines.md D569).

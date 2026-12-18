@@ -13,6 +13,7 @@ pub mod camera_recordings;
 /// Cameras settings + recorded segments API (D76/D79).
 pub mod cameras;
 pub mod cases;
+pub mod charts;
 /// Pipelines (pipelines.md D571).
 pub mod connectors;
 pub mod controls;

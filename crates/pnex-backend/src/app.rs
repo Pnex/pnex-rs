@@ -108,6 +108,7 @@ pub fn app_routes() -> AppRoutes {
         // SCADA Studio (D40/D41): versioned dashboards + library.
         .add_route(controllers::dashboards::routes())
         .add_route(controllers::viz_widgets::routes())
+        .add_route(controllers::charts::routes())
         .add_route(controllers::controls::routes())
         // Custom fluid mixtures (in-process CoolProp).
         .add_route(controllers::fluid_mixtures::routes())

@@ -1,0 +1,281 @@
+//! Charts as code (viz.md D1179-D1185): documents saved in versions, those of the
+//! installed packs read only, and what a document may not carry.
+//!
+//! Needs PostgreSQL (TEST_DATABASE_URL).
+
+mod common;
+
+use loco_rs::testing::request::RequestConfigBuilder;
+use pnex_backend::app::App;
+use sea_orm::{ConnectionTrait, DatabaseBackend, Statement};
+use serde_json::{json, Value};
+use serial_test::serial;
+
+struct Api<'a> {
+    server: &'a axum_test::TestServer,
+    token: &'a str,
+    org: i64,
+}
+
+impl Api<'_> {
+    async fn call(&self, method: &str, path: &str, body: Value) -> (u16, Value) {
+        let path = format!("/api/v1{path}");
+        let req = match method {
+            "GET" => self.server.get(&path),
+            "POST" => self.server.post(&path),
+            "PATCH" => self.server.patch(&path),
+            "DELETE" => self.server.delete(&path),
+            _ => unreachable!(),
+        }
+        .add_header("Authorization", format!("Bearer {}", self.token))
+        .add_header("X-Org-Id", self.org.to_string());
+        let res = if body.is_null() {
+            req.await
+        } else {
+            req.json(&body).await
+        };
+        let text = res.text();
+        (
+            res.status_code().as_u16(),
+            serde_json::from_str(&text).unwrap_or(Value::String(text)),
+        )
+    }
+
+    async fn save(&self, document: &str) -> (u16, Value) {
+        self.call("POST", "/charts", json!({ "document": document }))
+            .await
+    }
+}
+
+async fn personal_org(server: &axum_test::TestServer, token: &str) -> i64 {
+    server
+        .get("/api/v1/user-info")
+        .add_header("Authorization", format!("Bearer {token}"))
+        .await
+        .json::<Value>()["orgs"][0]["id"]
+        .as_i64()
+        .unwrap()
+}
+
+/// A chart with these fields in its `spec`.
+fn manifest(key: &str, name: &str, spec: &str) -> String {
+    let spec = spec.replace('\n', "\n  ");
+    format!(
+        "# kept as written\napiVersion: pnex.io/v1\nkind: Chart\nmetadata: {{ name: {key} }}\n\
+         spec:\n  name: {name}\n  {spec}\n"
+    )
+}
+
+/// A bar chart on a query of its own.
+fn chart(key: &str, name: &str) -> String {
+    let spec = "data: { query: { sql: \"SELECT 1 AS a\" } }\n\
+                echarts: { series: [{ type: bar, encode: { x: a } }] }";
+    manifest(key, name, spec)
+}
+
+/// A line chart on the query `query`, with `params`.
+fn on_query(query: &str, params: &str) -> String {
+    let data = format!("data: {{ query: {query}, params: {params} }}");
+    manifest(
+        "q",
+        "q",
+        &format!("{data}\necharts: {{ series: [{{ type: line }}] }}"),
+    )
+}
+
+#[tokio::test]
+#[serial]
+async fn charts_are_versioned_documents() {
+    let base = common::spawn_mock_rauthy().await;
+    unsafe { std::env::set_var("RAUTHY_URL", &base) };
+    unsafe { std::env::set_var("PNEX_FLOW_ENABLED", "false") };
+    let token = |n: &str, name: &str| {
+        common::valid_token(
+            &base,
+            &format!("00000000-0000-0000-0000-00000000000{n}"),
+            name,
+            &format!("{name}@example.com"),
+        )
+    };
+    let (alice, bob) = (token("a", "alice"), token("b", "bob"));
+    loco_rs::testing::request::request_with_config::<App, _, _>(
+        RequestConfigBuilder::new().build(),
+        move |server, ctx| async move {
+            common::seed_catalogue(&ctx.db).await;
+            let org = personal_org(&server, &alice).await;
+            let api = Api {
+                server: &server,
+                token: &alice,
+                org,
+            };
+            let other = Api {
+                server: &server,
+                token: &bob,
+                org: personal_org(&server, &bob).await,
+            };
+
+            // The text comes back as written; a key is taken once per org.
+            let text = chart("sales", "Sales");
+            let (s, c) = api.save(&text).await;
+            assert_eq!((s, &c["current_version_number"]), (201, &json!(1)), "{c}");
+            assert_eq!(c["document"], json!(text));
+            let (s, e) = api.save(&text).await;
+            assert_eq!((s, &e["error"]), (409, &json!("chart-key-taken")));
+            assert_eq!(other.save(&text).await.0, 201, "a key is the org's");
+            let path = format!("/charts/{}", c["id"].as_str().unwrap());
+
+            // The next version goes over the one that was read, under the same key.
+            let next =
+                |n: i32, text: &str| json!({ "expected_version_number": n, "document": text });
+            let (s, c) = api
+                .call("PATCH", &path, next(1, &chart("sales", "Sales 2")))
+                .await;
+            assert_eq!(
+                (s, &c["name"], &c["current_version_number"]),
+                (200, &json!("Sales 2"), &json!(2))
+            );
+            let (s, e) = api.call("PATCH", &path, next(1, &text)).await;
+            assert_eq!((s, &e["error"]), (409, &json!("chart-version-conflict")));
+            let (s, e) = api
+                .call("PATCH", &path, next(2, &chart("other", "Sales")))
+                .await;
+            assert_eq!(
+                (s, &e["errors"]["violations"][0]["path"]),
+                (400, &json!("metadata.name")),
+                "{e}"
+            );
+            let (s, v) = api
+                .call("GET", &format!("{path}/versions"), Value::Null)
+                .await;
+            assert_eq!(
+                (s, &v["count"], &v["results"][0]["version_number"]),
+                (200, &json!(2), &json!(2))
+            );
+            let (s, v) = api
+                .call("GET", &format!("{path}/versions/1"), Value::Null)
+                .await;
+            assert_eq!((s, &v["document"]), (200, &json!(text)));
+            assert!(v["provenance"]["source_ref"]
+                .as_str()
+                .unwrap()
+                .starts_with("manual:"));
+            assert_eq!(
+                api.call("GET", &format!("{path}/versions/9"), Value::Null)
+                    .await
+                    .0,
+                404
+            );
+
+            // What a document may not carry, with its place.
+            let (s, e) = api
+                .save(&manifest(
+                    "k",
+                    "n",
+                    "data: { query: { sql: \"SELECT 1\" } }\necharts: { dataset: { source: [] } }",
+                ))
+                .await;
+            assert_eq!((s, &e["error"]), (400, &json!("chart-invalid")));
+            assert_eq!(
+                e["errors"]["violations"],
+                json!([{ "path": "spec.echarts.dataset.source", "token": "chart-inline-data" }])
+            );
+
+            // Another org sees nothing of it.
+            for method in ["GET", "DELETE"] {
+                let (s, e) = other.call(method, &path, Value::Null).await;
+                assert_eq!(
+                    (s, &e["error"]),
+                    (404, &json!("chart-not-found")),
+                    "{method}"
+                );
+            }
+            assert_eq!(other.call("PATCH", &path, next(2, &text)).await.0, 404);
+            assert_eq!(
+                other
+                    .call("GET", &format!("{path}/versions/1"), Value::Null)
+                    .await
+                    .0,
+                404
+            );
+
+            // A pack's chart and its query come with the pack, read only.
+            let pack = "/charts/markets.market_events_by_kind";
+            let dates = "{ from: \"2026-11-01\", to: $until }";
+            let moves = on_query("markets/market_moves", dates);
+            let (s, e) = api.save(&moves).await;
+            assert_eq!(
+                (s, &e["errors"]["violations"][0]["token"]),
+                (400, &json!("unknown")),
+                "{e}"
+            );
+            assert_eq!(api.call("GET", pack, Value::Null).await.0, 404);
+            let (s, e) = api
+                .call("POST", "/ontology/packs/markets/install", Value::Null)
+                .await;
+            assert!(s < 300, "{e}");
+            let (s, p) = api.call("GET", pack, Value::Null).await;
+            assert_eq!(
+                (s, &p["key"]),
+                (200, &json!("markets/market_events_by_kind"))
+            );
+            assert_eq!(api.call("PATCH", pack, next(1, &text)).await.0, 404);
+            assert_eq!(api.call("DELETE", pack, Value::Null).await.0, 404);
+            let (s, e) = api.save(&moves).await;
+            assert_eq!(s, 201, "{e}");
+            let (s, e) = api
+                .save(&on_query("markets/market_moves", "{ from: soon }"))
+                .await;
+            assert_eq!(
+                (s, &e["errors"]["violations"][0]["path"]),
+                (400, &json!("spec.data.params.from"))
+            );
+            let (_, l) = api.call("GET", "/charts", Value::Null).await;
+            assert_eq!(l["count"], json!(3), "{l}");
+            let (_, l) = api.call("GET", "/charts?search=MARKET", Value::Null).await;
+            assert_eq!(
+                (&l["count"], &l["results"][0]["pack"]),
+                (&json!(1), &json!("markets"))
+            );
+
+            // A member writes charts, not calls on a connector (D1167); a viewer reads.
+            let role = async |role: &str| {
+                ctx.db
+                    .execute_raw(Statement::from_string(
+                        DatabaseBackend::Postgres,
+                        format!(
+                            "UPDATE organization_members SET role = '{role}' WHERE org_id = {org}"
+                        ),
+                    ))
+                    .await
+                    .unwrap();
+            };
+            let call = &manifest(
+                "c",
+                "c",
+                "data: { query: { connector: erp, sql: \"SELECT 1\" } }\n\
+                        echarts: { series: [{ type: bar }] }",
+            );
+            let (s, e) = api.save(call).await;
+            let first = &e["errors"]["violations"][0]["path"];
+            assert_eq!(
+                (s, first),
+                (400, &json!("spec.data.query.connector")),
+                "no such connector"
+            );
+            role("member").await;
+            let (s, e) = api.save(call).await;
+            assert_eq!((s, &e["error"]), (403, &json!("access-denied")), "{e}");
+            assert_eq!(api.save(&chart("mine", "Mine")).await.0, 201);
+            role("viewer").await;
+            assert_eq!(api.call("GET", &path, Value::Null).await.0, 200);
+            assert_eq!(api.save(&chart("no", "No")).await.0, 403);
+            assert_eq!(api.call("PATCH", &path, next(2, &text)).await.0, 403);
+            assert_eq!(api.call("DELETE", &path, Value::Null).await.0, 403);
+
+            role("owner").await;
+            assert_eq!(api.call("DELETE", &path, Value::Null).await.0, 204);
+            assert_eq!(api.call("GET", &path, Value::Null).await.0, 404);
+        },
+    )
+    .await;
+}

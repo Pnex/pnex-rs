@@ -212,7 +212,7 @@ async fn checked(
 }
 
 /// Whether the org has the connector a request names, of a kind it runs on.
-async fn connector_fits(
+pub(crate) async fn connector_fits(
     db: &DatabaseConnection,
     org_id: i64,
     query: &NamedQuery,

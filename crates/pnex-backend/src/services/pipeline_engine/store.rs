@@ -23,7 +23,7 @@ use super::{fail, run, Failure, Inputs, Req, RunOutcome, Sink, Transport};
 use crate::services::artifact_store::S3Store;
 use crate::services::datasets::{self, DatasetError};
 
-static PACKS_DIR: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/packs");
+pub(crate) static PACKS_DIR: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/packs");
 
 /// A pipeline a pack ships (D947): `packs/<pack>/pipelines/<key>.yaml`.
 #[derive(Debug, Clone)]

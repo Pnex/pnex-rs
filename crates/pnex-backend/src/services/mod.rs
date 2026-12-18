@@ -22,6 +22,7 @@ pub mod build_retention;
 pub mod byte_range;
 /// Large public files into tables: AIS, ADS-B, DVF (markets-research.md MK22–MK24).
 pub mod camera;
+pub mod charts;
 pub mod cmd_acks;
 /// Per-pod concurrency caps (CoolProp, vision, runtime checks, uploads).
 pub mod compute_limits;

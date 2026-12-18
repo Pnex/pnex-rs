@@ -270,7 +270,7 @@ sequenceDiagram
 
 La route publique n'a pas d'authentification (S10). Elle sert un média seulement s'il figure dans le document publié et dans l'org du parcours. Un jeton inconnu donne un 404 uniforme. Le document n'est jamais en cache, les octets versionnés le sont (S11). Le viewer étend `viewers.js` et monte une seule scène pannellum à la fois (S12, S13).
 
-### 3.7 Graphiques as code (D1179–D1188, à coder)
+### 3.7 Graphiques as code (D1179–D1188, lot C1 livré)
 
 ```mermaid
 ---
@@ -290,12 +290,12 @@ flowchart LR
   W --> M[moteur de rendu]
 ```
 
-Un graphique est un document YAML versionné (D1179). Il dit quelles lignes lire et comment les dessiner. Le YAML est la seule source. L'éditeur de l'UI et la vue texte modifient le même document. L'éditeur réécrit seulement la valeur du champ touché, avec la fonction d'édition YAML de D1088. Les commentaires restent. Une org écrit ses graphiques. Un pack les livre dans `packs/<pack>/charts/<clé>.yaml`. Un graphique de pack s'ouvre en lecture seule. Les versions sont en ajout seul, et une version périmée donne 409 (D24).
+Un graphique est un document YAML versionné (D1179). Il a la forme d'un manifeste déclaratif (`api.md` §7) : `apiVersion: pnex.io/v1`, `kind: Chart`, `metadata.name` et `spec`. `metadata.name` est la clé du graphique. `spec` porte le nom affiché, `data` et le moteur de rendu. Le serveur refuse `status` et `metadata.labels` : les étiquettes restent celles de D218. Il dit quelles lignes lire et comment les dessiner. Le YAML est la seule source. L'éditeur de l'UI et la vue texte modifient le même document. L'éditeur réécrit seulement la valeur du champ touché, avec la fonction d'édition YAML de D1088. Les commentaires restent. Une org écrit ses graphiques. Un pack les livre dans `packs/<pack>/charts/<clé>.yaml`. Un graphique de pack s'ouvre en lecture seule. Les versions sont en ajout seul, et une version périmée donne 409 (D24). `metadata.name` ne change pas après la création, car un tableau de bord nomme le graphique par lui.
 
 La partie `data` dit quelles lignes lire (D1182). Elle porte une seule forme :
 
 - `query` contient une requête à la forme de D948 : `params`, puis `sql`, ou `connector` avec `kind` et `request`. Le SQL cite une Table de l'org par son nom, ou les objets d'un type par `objects.<type>`. Les mêmes règles et le même worker s'appliquent, comme pour un bloc vivant (D831). Ce n'est pas un second objet « requête » (D1160).
-- `query` peut aussi nommer une requête existante : `<pack>/<clé>` ou la clé d'une requête de l'org.
+- `query` peut aussi nommer une requête existante : `<pack>/<clé>`, ou l'id d'une requête de l'org. Une requête de l'org n'a pas de clé, et son id survit à un changement de nom.
 - `source` contient une `SourceRef` (D129, D583) : série de télémétrie, clé de mémoire ou calcul sur des objets. Cette forme sert au live.
 
 `data.params` donne la valeur de chaque paramètre de la requête. Le worker exécute la requête sous les droits du lecteur (D825). D585 reste vrai : le widget ne calcule rien sur une Table, il lit le résultat d'une requête. Une réponse de moins de 5 min sert encore (D831). `data.refresh_s` fixe le délai de relecture, 60 s au plus court pour une requête. Une `SourceRef` garde son minuteur (D31, D586).
@@ -304,7 +304,9 @@ Le document porte un seul moteur de rendu (D1180). `echarts` contient une option
 
 Le YAML ne porte jamais de lignes (D1181). Le `dataset` d'ECharts reste vide. À chaque lecture, PNeX le remplit avec les lignes de `data`, et `encode` relie les colonnes aux axes. Pour Perspective, PNeX charge les lignes dans la table du viewer. Le serveur refuse `dataset.source` et `series[].data` (`chart-inline-data`). Une donnée statique va dans une Table.
 
-**Danger :** une option ECharts peut charger une image externe ou rendre du HTML. Le serveur refuse donc toute chaîne `image://`, `http://` ou `https://` dans une option (`chart-external-url`, R8). Le front pose `renderMode: richText` sur les infobulles, donc un libellé ne s'affiche jamais en HTML (R11, D1183). Le YAML ne peut pas porter de fonction JS.
+**Danger :** une option ECharts peut charger une image externe ou rendre du HTML. Le serveur refuse donc toute chaîne `image://`, `http://` ou `https://` dans une option (`chart-external-url`, R8). Le front pose `renderMode: richText` sur les infobulles, donc un libellé ne s'affiche jamais en HTML (R11, D1183). Le YAML ne peut pas porter de fonction JS. Le serveur refuse aussi `toolbox.feature.dataView`, car ECharts écrit son titre en HTML.
+
+**Danger :** une requête écrite dans le graphique peut viser un connecteur. Le save exige alors `named-requests:write` en plus de `viz:write`. Sans cette règle, un membre écrit un appel avec les droits du connecteur (D1167).
 
 Un widget `chart` vise un graphique par `<clé>` ou `<pack>/<clé>`, et suit sa version courante (D1184). Il ne porte que sa position et sa taille. Un même graphique sert donc dans plusieurs tableaux de bord.
 
@@ -358,6 +360,7 @@ L'export d'un graphique passe par le navigateur du serveur (D1187, D325). Le ser
 20. Un graphique doit lire ses lignes sous les droits du lecteur.
 21. Le save d'un tableau de bord doit refuser un `$<nom>` sans filtre déclaré (`chart-filter-missing`).
 22. La page de rendu d'un export ne doit porter aucune session.
+23. Le save d'un graphique qui écrit sa requête sur un connecteur doit exiger `named-requests:write`.
 
 ## 5. Décisions
 
@@ -465,7 +468,7 @@ Studio :
 | Bibliothèque | `GET\|POST /api/v1/viz/widgets`, `GET\|PATCH\|DELETE /{id}` | `viz:*` |
 | Télémétrie | `POST /api/v1/telemetry/series/query`, `POST /api/v1/telemetry/aggregate/query` | `telemetry:read` |
 | Contrôles | `GET\|POST /api/v1/controls`, `GET\|PATCH\|DELETE /{id}`, `GET /values?ids=`, `POST /{id}/value` | `controls:*`, `controls:operate` |
-| Graphiques (à coder) | `GET\|POST /api/v1/charts`, `GET\|PATCH\|DELETE /{id}`, `GET /{id}/versions[/{n}]` | `viz:*` |
+| Graphiques | `GET\|POST /api/v1/charts`, `GET\|PATCH\|DELETE /{chart}`, `GET /{chart}/versions[/{n}]`. `{chart}` est un UUID, ou `<pack>.<nom>` en lecture | `viz:*` |
 | Calculs | `POST /api/v1/ontology/aggregate/query`, `POST /api/v1/apps/{id}/object-sets/{name}/aggregate/query` | `ontology:read` |
 | Parcours | `GET\|POST /api/v1/tours`, `GET\|PATCH\|DELETE /{id}`, `GET /{id}/versions[/{n}]`, `POST /{id}/publish`, `POST /{id}/unpublish`, `POST\|DELETE /{id}/share` | `tours:*` |
 | Public | `GET /api/v1/public/tours/{token}`, `GET /{token}/assets/{asset_id}?v=n` | aucune |
@@ -491,7 +494,7 @@ Contrats manuels : `docs/contracts/viz.http`, `docs/contracts/tours.http`. Le co
 | `device_positions` | dernière position, `source` = `telemetry\|manual` |
 | `dashboards`, `dashboard_versions` | `layout` JSON (`DashboardLayout`), `current_version_number` |
 | `viz_widget_library` | modèles de widgets de l'org |
-| `charts`, `chart_versions` (à coder) | `key`, `doc` (texte YAML), `current_version_number` |
+| `charts`, `chart_versions` | `key`, `doc` (texte YAML), `current_version_number` |
 | `controls` | `key`, `label`, `kind`, `spec`, `origin` |
 | `tours`, `tour_versions` | `mode`, `share_token`, `published_version_id`, `doc` (`TourDoc`) |
 
@@ -508,30 +511,33 @@ Forme d'une source de calcul (D583) :
 Forme d'un graphique (D1179–D1184) :
 
 ```yaml
-key: revenue_by_region
-name: Revenue by region
-names: {fr: "Chiffre d'affaires par région"}
-data:
-  query:                      # D948 form: same fields, same rules, same worker
-    params:
-      - { name: since, type: date }
-    sql: >-
-      SELECT region, SUM(amount) AS revenue
-      FROM sales_orders
-      WHERE ordered_at >= {{since}}
-      GROUP BY region ORDER BY revenue DESC
-  params: { since: "2026-01-01" }
-  refresh_s: 300
-echarts:                      # raw ECharts option
-  dataset: {}                 # filled by PNeX with the rows, never written here
-  tooltip: { trigger: axis }
-  xAxis: { type: category }
-  yAxis: { name: EUR }
-  series:
-    - { type: bar, encode: { x: region, y: revenue } }
+apiVersion: pnex.io/v1
+kind: Chart
+metadata: { name: revenue_by_region }
+spec:
+  name: Revenue by region
+  names: {fr: "Chiffre d'affaires par région"}
+  data:
+    query:                      # D948 form: same fields, same rules, same worker
+      params:
+        - { name: since, type: date }
+      sql: >-
+        SELECT region, SUM(amount) AS revenue
+        FROM sales_orders
+        WHERE ordered_at >= {{since}}
+        GROUP BY region ORDER BY revenue DESC
+    params: { since: "2026-01-01" }
+    refresh_s: 300
+  echarts:                      # raw ECharts option
+    dataset: {}                 # filled by PNeX with the rows, never written here
+    tooltip: { trigger: axis }
+    xAxis: { type: category }
+    yAxis: { name: EUR }
+    series:
+      - { type: bar, encode: { x: region, y: revenue } }
 ```
 
-Autres formes de `data` et de rendu :
+Autres formes de `data` et de rendu, sous `spec` :
 
 ```yaml
 data: { query: markets/market_moves, params: { from: "2026-11-01", to: "2026-11-30" } }
@@ -589,12 +595,12 @@ echarts:
     - **A** : un contrôle d'un device hors ligne affiche « Hors ligne ». Il montre le niveau rapporté par la broche, quel que soit le câblage.
     - **B** : une option par broche, « À la perte du lien » : « Revenir à l'état sûr » (défaut) ou « Garder l'état ». Le firmware garde le niveau en flash (NVS, LittleFS) et le reprend au reboot. Le serveur n'écrit rien, donc D123 reste intact.
     - **C**, déconseillé : le flow reçoit « device revenu » et réécrit la valeur.
-20. **Graphiques as code (D1179–D1188)** : rien n'est codé. Lots :
-    - C1 : document, versions, routes, validation, chargement des `charts/` d'un pack.
+20. **Graphiques as code (D1179–D1188)** : le lot C1 est livré (document, versions, routes, validation, `charts/` d'un pack). Lots restants :
     - C2 : widget `chart`, glue ECharts (build réduite aux types utilisés), remplissage du `dataset` et des `rows` (D1185).
     - C3 : filtres du tableau de bord et filtre croisé (D1186).
     - C4 : glue Perspective.
     - C5 : export SVG par le navigateur du serveur (D1187).
-    - C6 : outil de l'assistant, fiche de connaissance, MCP, IAM, codes d'erreur dans les deux `.ftl`, page du guide utilisateur. L'assistant écrit sur la version lue. La version humaine suivante forme la paire (D1135).
+    - C6 : outil de l'assistant, fiche de connaissance, écriture par MCP (la lecture est ouverte), IAM, codes d'erreur dans les deux `.ftl`, page du guide utilisateur. L'assistant écrit sur la version lue. La version humaine suivante forme la paire (D1135).
+    - C7 : bascule des widgets `line` et `range_bars` vers le widget `chart`, puis suppression de ces deux types. Shan veut retirer les anciens graphiques (2026-12-18). Le périmètre reste à confirmer. Le lot vient après C2 et C3. Deux manques sont à couvrir avant la suppression : l'objet affiché (`$object`) dans un tableau de bord de type, et l'agrégat de télémétrie par tranche de temps (D182).
 21. Bloc vivant de page qui affiche un graphique (D831).
 22. Tableau de bord en YAML (D1188) : après les lots C1 à C6. Les filtres de D1186 vivent d'abord dans le document JSON.

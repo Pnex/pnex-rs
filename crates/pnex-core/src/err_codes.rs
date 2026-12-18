@@ -1308,6 +1308,19 @@ pub const FLOW_NODE_RETIRED: &str = "flow-node-retired";
 pub const FLOW_NODE_UNREADABLE: &str = "flow-node-unreadable";
 /// Dashboard layout violations.
 pub const DASHBOARD_INVALID: &str = "dashboard-invalid";
+/// A chart document breaks a rule (viz.md D1179): `violations` of `path`, `token`.
+pub const CHART_INVALID: &str = "chart-invalid";
+/// No chart of this id in the org nor in its packs.
+pub const CHART_NOT_FOUND: &str = "chart-not-found";
+pub const CHART_KEY_TAKEN: &str = "chart-key-taken";
+/// The chart changed since it was read (args `expected`, `current`).
+pub const CHART_VERSION_CONFLICT: &str = "chart-version-conflict";
+/// Token of a violation: the document carries rows (D1181).
+pub const CHART_INLINE_DATA: &str = "chart-inline-data";
+/// Token of a violation: a URL or an image in an option (D1183).
+pub const CHART_EXTERNAL_URL: &str = "chart-external-url";
+/// Token of a violation: `rows` on a type that reads the dataset (D1185).
+pub const CHART_ROWS_TYPE: &str = "chart-rows-type";
 /// Dashboard widget violations.
 pub const WIDGET_INVALID: &str = "widget-invalid";
 /// Tour document violations.
@@ -1431,6 +1444,13 @@ pub const ALL: &[&str] = &[
     FLOW_NODE_RETIRED,
     FLOW_NODE_UNREADABLE,
     DASHBOARD_INVALID,
+    CHART_INVALID,
+    CHART_NOT_FOUND,
+    CHART_KEY_TAKEN,
+    CHART_VERSION_CONFLICT,
+    CHART_INLINE_DATA,
+    CHART_EXTERNAL_URL,
+    CHART_ROWS_TYPE,
     WIDGET_INVALID,
     TOUR_INVALID,
     ANNOTATION_LAYER_INVALID,

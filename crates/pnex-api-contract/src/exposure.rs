@@ -484,6 +484,10 @@ pub const EXPOSED: &[&str] = &[
     "tours_versions_get",
     "tours_versions_list",
     "user_info_get",
+    "charts_get",
+    "charts_list",
+    "charts_version_get",
+    "charts_versions",
     "viz_widgets_create",
     "viz_widgets_get",
     "viz_widgets_list",
@@ -621,6 +625,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "time_ranges_delete",
             "tours_delete",
             "tours_share_delete",
+            "charts_delete",
             "viz_widgets_delete",
             "voice_id_profiles_delete",
             "voice_id_samples_delete",
@@ -715,6 +720,9 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "named_requests_create",
             "named_requests_set_folder",
             "named_requests_update",
+            // A chart may write its own query on a connector (viz.md D1182).
+            "charts_create",
+            "charts_update",
             // governance.md D798: who reads marked data stays a human decision.
             "governance_markings_create",
             "governance_markings_delete",

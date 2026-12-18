@@ -101,6 +101,7 @@ pub fn spec() -> utoipa::openapi::OpenApi {
         controllers::dashboards::openapi(),
         controllers::dashboard::openapi(),
         controllers::viz_widgets::openapi(),
+        controllers::charts::openapi(),
         controllers::controls::openapi(),
         controllers::memory::openapi(),
         controllers::events::openapi(),
