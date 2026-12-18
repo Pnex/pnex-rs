@@ -72,7 +72,7 @@ steps:
                  WHEN '101 a 250 personas' THEN 250 END AS headcount_max,
                btrim(concat_ws(' ', street_type, street, number)) AS address, btrim(settlement) AS settlement,
                -- DENUE writes some postcodes without their leading zero (06040 as 6040).
-               CASE WHEN postcode <> '' THEN lpad(postcode, 5, '0') END AS postcode, state_code, state, municipality_code, btrim(municipality) AS municipality,
+               CASE WHEN postcode <> '' THEN right(concat('0000', postcode), 5) END AS postcode, state_code, state, municipality_code, btrim(municipality) AS municipality,
                btrim(locality) AS locality, phone, lower(email) AS email, lower(website) AS website,
                lat, lon, registered_on
         FROM rows
