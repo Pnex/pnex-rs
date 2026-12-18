@@ -1,6 +1,6 @@
 // Run with `bun test js/`.
 import { expect, test } from 'bun:test';
-import { fill, picked } from './chart_fill.js';
+import { fill, mark, picked } from './chart_fill.js';
 
 test('the rows go to the dataset, the transforms stay', () => {
   const rows = [{ kind: 'a', n: 1 }];
@@ -58,4 +58,13 @@ test('a clicked mark gives the columns of its rows', () => {
   const info = [{ name: '' }, { name: 'FR' }, { name: 'Paris' }];
   expect(click(nested, { treePathInfo: info })).toEqual({ c: 'FR', t: 'Paris' });
   expect(picked({}, [], { componentType: 'title' })).toBeNull();
+});
+
+test('the value a click set marks its row, in the series that draw the rows', () => {
+  const rows = [{ s: 'new', n: 1 }, { s: 'won', n: 2 }];
+  const filled = { series: [{ type: 'bar' }, { type: 'sankey', data: [] }, { type: 'bar', datasetIndex: 1 }] };
+  expect(mark(filled, rows, { s: 'won' })).toEqual([{ seriesIndex: 0, dataIndex: 1 }]);
+  expect(filled.series[0].selectedMode).toBe('single');
+  expect(mark({ series: { type: 'bar' } }, rows, {})).toEqual([]);
+  expect(mark({ series: { type: 'bar' } }, rows, { s: 'lost' })).toEqual([]);
 });

@@ -8,6 +8,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
+use crate::aggregate::AggregateWidgetOptions;
 use crate::err_codes;
 use crate::manifest::Manifest;
 use crate::named_query::{name_ok, NamedQuery, QueryMode};
@@ -54,6 +55,10 @@ pub struct ChartData {
     /// A live source instead of a query.
     #[serde(default)]
     pub source: Option<SourceRef>,
+    /// The series of `source` in one value per time range or per slice of the day (D182),
+    /// instead of its points.
+    #[serde(default)]
+    pub aggregate: Option<AggregateWidgetOptions>,
     /// Values of the query's parameters; `$name` reads a dashboard filter.
     #[serde(default)]
     pub params: Map<String, Value>,
@@ -204,6 +209,14 @@ impl ChartDoc {
         for filter in spec.emits.values() {
             if !name_ok(filter) {
                 push("spec.emits", "invalid");
+            }
+        }
+        if let Some(a) = &spec.data.aggregate {
+            let source = spec.data.source.as_ref();
+            if !source.is_some_and(|s| s.objects.is_none() && s.memory.is_none()) {
+                push("spec.data.aggregate", "not_allowed");
+            } else if let Some((code, _)) = a.check() {
+                push("spec.data.aggregate", code);
             }
         }
         match (&spec.data.query, &spec.data.source) {
@@ -532,6 +545,8 @@ spec:
              group_by: [{ property: stage }, { property: source }], metrics: [{ key: n, op: count }] } } }";
         let stages = "{ source: { metric: \"\", device_id: \"\", window: 1h, \
              objects: { transitions: { type_key: deal, property: stage } } } }";
+        let slices = "{ source: { metric: temperature, device_id: 01234567-89ab-cdef-0123-456789abcdef, window: 24h }, \
+             aggregate: { op: avg, window: 7d, buckets: { mode: slices, bounds: [\"00:00\", \"08:00\", \"20:00\"] } } }";
         let view =
             "perspective: { plugin: Datagrid, group_by: [region], aggregates: { revenue: sum } }";
         for (data, render) in [
@@ -539,6 +554,7 @@ spec:
             (source, LINE),
             (by_stage, "emits: { stage_key: stage }\necharts: { series: [{ type: bar }] }"),
             (stages, LINE),
+            (slices, LINE),
             (NAMED, view),
             (
                 "{ query: a/b, params: { region: $region } }",
@@ -698,6 +714,7 @@ spec:
         let data = ChartData {
             query: None,
             source: None,
+            aggregate: None,
             params: params.as_object().unwrap().clone(),
             refresh_s: None,
         };

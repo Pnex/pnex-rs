@@ -305,6 +305,7 @@ Une `SourceRef` donne aussi des lignes, avec des colonnes fixes :
 | Source | Colonnes |
 |---|---|
 | série, clé de mémoire | `time` (millisecondes depuis 1970) et `value` |
+| série avec `data.aggregate` (D182) | `label`, `span` (heures locales), `basis` (`actual`, `planned`, `slice`) et `value` |
 | calcul sur des objets | deux colonnes par groupe : le libellé au nom de sa propriété (`group` pour un groupe par lien), et la clé stable dans `<nom>_key`. Puis une colonne par métrique, au nom de sa `key` |
 | historique d'une propriété (`transitions`) | les deux colonnes du groupe, puis `reached`, `rate` et `days` |
 
@@ -611,6 +612,6 @@ echarts:
     - C4 : glue Perspective.
     - C5 : export SVG par le navigateur du serveur (D1187).
     - C6 : outil de l'assistant, fiche de connaissance, écriture par MCP (la lecture est ouverte), IAM, codes d'erreur dans les deux `.ftl`, page du guide utilisateur. L'assistant écrit sur la version lue. La version humaine suivante forme la paire (D1135).
-    - C7 : bascule des widgets `line` et `range_bars` vers le widget `chart`, puis suppression de ces deux types. Shan veut retirer les anciens graphiques (2026-12-18). Le lot vient après C2 et C3. Trois manques sont à couvrir avant la suppression : les ensembles et les variables d'une application (D726), les montants en plusieurs devises, et l'agrégat de télémétrie par tranche de temps (D182). Les lectures des annotations (`READING_DISPLAYS`) gardent leur mini-courbe.
+    - C7 : bascule des widgets `line` et `range_bars` vers le widget `chart`, puis suppression de ces deux types. Shan veut retirer les anciens graphiques (2026-12-18). Le lot vient après C2 et C3. Un manque est à couvrir avant la suppression : les montants en plusieurs devises. Les lectures des annotations (`READING_DISPLAYS`) gardent leur mini-courbe.
 21. Bloc vivant de page qui affiche un graphique (D831).
 22. Tableau de bord en YAML (D1188) : après les lots C1 à C6. Les filtres de D1186 vivent d'abord dans le document JSON.

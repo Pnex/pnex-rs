@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 
 use crate::graph_viewer::call;
 
@@ -13,18 +13,20 @@ const BUNDLE: &str = "pnexChart";
 static NEXT_HOST: AtomicU64 = AtomicU64::new(1);
 
 /// Fills its parent, which gives the height. `option` carries no row; `rows` are
-/// typed JSON objects, one per row. `on_pick` gets the row of a clicked mark.
+/// typed JSON objects, one per row. `on_pick` gets the row of a clicked mark; `on` names
+/// the columns and values of the mark shown as selected.
 #[component]
 pub fn EChart(
     option: Value,
     rows: Vec<Value>,
+    #[props(default)] on: Map<String, Value>,
     #[props(default)] on_pick: Option<EventHandler<Value>>,
 ) -> Element {
     let host = use_hook(|| format!("echart-{}", NEXT_HOST.fetch_add(1, Ordering::Relaxed)));
     let mut failed = use_signal(|| false);
     let id = host.clone();
-    use_effect(use_reactive!(|(option, rows)| {
-        let payload = json!({ "option": option, "rows": rows }).to_string();
+    use_effect(use_reactive!(|(option, rows, on)| {
+        let payload = json!({ "option": option, "rows": rows, "on": on }).to_string();
         let id = id.clone();
         spawn(async move {
             // The bundle loads with the page: wait for it, 5 s at most.

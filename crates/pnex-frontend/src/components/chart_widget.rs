@@ -6,6 +6,7 @@ use std::time::Duration;
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
+use pnex_core::aggregate::{AggregateRow, AggregateWidgetOptions};
 use pnex_core::apps::AppView;
 use pnex_core::chart::{parse, ChartRead};
 use pnex_core::ontology::aggregate::{bind_object, AggregateGroup, AggregateResult, ObjectsSource};
@@ -21,6 +22,7 @@ use crate::components::dashboard_live::fetch_live_values;
 use crate::components::echart::EChart;
 use crate::components::named_request::raw;
 use crate::components::objects_widget::{group_label, read as read_objects, single, POLL_SECS};
+use crate::components::range_bars::{request_of, span_text};
 use crate::util::sleep;
 
 /// A query is read again after 60 s at the soonest (D1182), 5 min without `refresh_s`.
@@ -79,6 +81,9 @@ async fn read(
         let query = source.objects.as_mut().and_then(|o| o.query.as_mut());
         if let (Some(q), false) = (query, object.is_empty()) {
             bind_object(q, &object);
+        }
+        if let Some(a) = doc.spec.data.aggregate {
+            return read_slices(option, &source, &a, emits).await;
         }
         return read_source(option, source, emits, app).await;
     }
@@ -155,6 +160,44 @@ async fn read_source(
     }
 }
 
+/// One row per time range or slice of the day (D182), read on the server.
+async fn read_slices(
+    option: Value,
+    source: &SourceRef,
+    asked: &AggregateWidgetOptions,
+    emits: BTreeMap<String, String>,
+) -> Shown {
+    let wait = LIVE_REFRESH;
+    let rows = match request_of(source, asked, chrono::Utc::now()) {
+        // No object picked yet, or a property of it without a sensor.
+        None => Vec::new(),
+        Some(req) => match api::dashboards::aggregate(&req).await {
+            Ok(found) if found.available => slice_rows(&found.rows, asked.window != "24h"),
+            Ok(_) => return Shown::Failed(t!("rb-unavailable").to_string(), wait),
+            Err(e) => return Shown::Failed(localize(&e), wait),
+        },
+    };
+    Shown::Drawn(Drawn {
+        option,
+        rows,
+        wait,
+        emits,
+    })
+}
+
+/// `label`, `span` in local time, `basis` (`planned` when the range did not happen yet)
+/// and `value`.
+fn slice_rows(rows: &[AggregateRow], with_day: bool) -> Vec<Value> {
+    rows.iter()
+        .map(|r| {
+            json!({
+                "label": r.label, "span": span_text(r, with_day),
+                "basis": r.basis, "value": r.value,
+            })
+        })
+        .collect()
+}
+
 /// `time` in milliseconds, what a time axis of ECharts reads, and `value`.
 fn point_rows(points: &[TelemetryPoint]) -> Vec<Value> {
     points
@@ -197,7 +240,13 @@ fn object_rows(
             row.insert(format!("{name}_key"), json!(key));
         }
         for (metric, v) in &g.values {
-            row.insert(metric.clone(), json!(single(v)));
+            let share = o.metrics.iter().any(|m| &m.key == metric && m.percent);
+            // A calculated share or average: one decimal is what a label can show.
+            let shown = single(v).map(|x| match share || history.is_some() {
+                true => (x * 10.0).round() / 10.0,
+                false => x,
+            });
+            row.insert(metric.clone(), json!(shown));
         }
         Value::Object(row)
     };
@@ -274,6 +323,19 @@ pub fn ChartBody(widget: Widget) -> Element {
             }
         });
     });
+    // What a click set before: the mark that stands for it shows as selected.
+    let chosen = move |emits: &BTreeMap<String, String>| -> Map<String, Value> {
+        let vars = cx.map(|c| c.vars.read().clone()).unwrap_or_default();
+        let values = filters.map(|f| f.values()).unwrap_or_default();
+        emits
+            .iter()
+            .filter_map(|(column, name)| {
+                let var = vars.get(name).filter(|v| !v.is_empty());
+                let value = var.map(|v| json!(v)).or(values.get(name).cloned())?;
+                Some((column.clone(), value))
+            })
+            .collect()
+    };
     let text = "p-3 text-xs text-slate";
     rsx! {
         div { class: "min-h-0 flex-1", "data-testid": "chart-widget",
@@ -295,6 +357,7 @@ pub fn ChartBody(widget: Widget) -> Element {
                     EChart {
                         option: d.option,
                         rows: d.rows,
+                        on: chosen(&d.emits),
                         on_pick: move |row: Value| {
                             for (column, name) in &d.emits {
                                 let value = &row[column];
@@ -327,11 +390,26 @@ mod tests {
     }
 
     #[test]
+    fn a_slice_of_the_day_is_a_row() {
+        let slice: AggregateRow = serde_json::from_value(json!({
+            "label": "Morning", "start": "06:00", "end": "09:00", "basis": "slice", "value": 4.5,
+        }))
+        .unwrap();
+        assert_eq!(
+            slice_rows(&[slice], true),
+            [json!({
+                "label": "Morning", "span": "06:00–09:00", "basis": "slice", "value": 4.5,
+            })]
+        );
+    }
+
+    #[test]
     fn a_group_is_a_row_of_its_keys_and_metrics() {
         let o: ObjectsSource = serde_json::from_value(json!({
             "query": { "type_key": "deal" },
             "group_by": [{ "property": "stage" }, { "hops": [{ "link_type": "of" }] }],
-            "metrics": [{ "key": "n", "op": "count" }, { "key": "amount", "op": "sum" }],
+            "metrics": [{ "key": "n", "op": "count" }, { "key": "amount", "op": "sum" },
+                { "key": "share", "ratio": ["n", "n"], "percent": true }],
             "show": "n",
         }))
         .unwrap();
@@ -347,7 +425,12 @@ mod tests {
             groups: vec![AggregateGroup {
                 key: vec![Some("won".into()), Some("42".into())],
                 labels: vec![None, Some("Acme".into())],
-                values: [("n".to_string(), value(3.0)), ("amount".to_string(), money)].into(),
+                values: [
+                    ("n".to_string(), value(3.0)),
+                    ("amount".to_string(), money),
+                    ("share".to_string(), value(100.0 / 3.0)),
+                ]
+                .into(),
             }],
             ..Default::default()
         };
@@ -355,7 +438,7 @@ mod tests {
             object_rows(&o, &found, &[], None),
             [json!({
                 "stage": "won", "stage_key": "won", "group": "Acme", "group_key": "42",
-                "n": 3.0, "amount": null,
+                "n": 3.0, "amount": null, "share": 33.3,
             })]
         );
     }

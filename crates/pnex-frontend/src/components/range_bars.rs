@@ -9,10 +9,10 @@ use std::time::Duration;
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::aggregate::{
-    AggregateBuckets, AggregateRequest, AggregateResponse, AggregateRow, BucketBasis, RangeBuckets,
-    SliceBuckets, WidgetBuckets, DEFAULT_TIMEZONE,
+    AggregateBuckets, AggregateRequest, AggregateResponse, AggregateRow, AggregateWidgetOptions,
+    BucketBasis, RangeBuckets, SliceBuckets, WidgetBuckets, DEFAULT_TIMEZONE,
 };
-use pnex_core::Widget;
+use pnex_core::{SourceRef, Widget};
 
 use crate::api;
 use crate::components::charts::format_value;
@@ -21,11 +21,15 @@ use crate::util::sleep;
 /// Same cadence as the live dashboards.
 const POLL_SECS: u64 = 15;
 
-/// Request of a widget over `[now - window, now)`, `None` when the widget
-/// is not configured yet.
-fn request_of(w: &Widget, now: chrono::DateTime<chrono::Utc>) -> Option<AggregateRequest> {
-    let opts = w.options.aggregate.as_ref()?;
-    let src = w.source.first().filter(|s| !s.metric.is_empty())?;
+/// Request of a series over `[now - window, now)`, `None` when it is not configured yet.
+pub(crate) fn request_of(
+    src: &SourceRef,
+    opts: &AggregateWidgetOptions,
+    now: chrono::DateTime<chrono::Utc>,
+) -> Option<AggregateRequest> {
+    if src.metric.is_empty() {
+        return None;
+    }
     let from = (now - chrono::Duration::seconds(opts.window_secs()?)).to_rfc3339();
     let to = now.to_rfc3339();
     let buckets = match &opts.buckets {
@@ -53,7 +57,7 @@ fn request_of(w: &Widget, now: chrono::DateTime<chrono::Utc>) -> Option<Aggregat
 
 /// `HH:MM–HH:MM` of a range row in local time (day shown over 7 days);
 /// slice rows already carry their bounds.
-fn span_text(row: &AggregateRow, with_day: bool) -> String {
+pub(crate) fn span_text(row: &AggregateRow, with_day: bool) -> String {
     let local = |s: &str| {
         chrono::DateTime::parse_from_rfc3339(s)
             .ok()
@@ -92,7 +96,9 @@ pub fn RangeBarsBody(widget: Widget) -> Element {
         current.set(widget.clone());
     }
     let data = use_resource(move || {
-        let req = request_of(&current(), chrono::Utc::now());
+        let w = current();
+        let asked = w.source.first().zip(w.options.aggregate.as_ref());
+        let req = asked.and_then(|(src, opts)| request_of(src, opts, chrono::Utc::now()));
         let _ = tick();
         async move {
             let req = req?;
@@ -180,41 +186,22 @@ fn RangeBarRow(row: AggregateRow, span: String, pct: f64, value: Option<String>)
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pnex_core::aggregate::AggregateWidgetOptions;
-
-    fn widget(opts: Option<AggregateWidgetOptions>) -> Widget {
-        Widget {
-            id: "w".into(),
-            widget_type: "range_bars".into(),
-            title: String::new(),
-            x: 0,
-            y: 0,
-            w: 100,
-            h: 100,
-            source: vec![pnex_core::SourceRef {
-                object_property: None,
-                objects: None,
-                role: "primary".into(),
-                metric: "etl_mentions".into(),
-                device_id: String::new(),
-                window: "24h".into(),
-                memory: None,
-                labels: [("stream".to_string(), "inter".to_string())].into(),
-            }],
-            options: pnex_core::WidgetOptions {
-                aggregate: opts,
-                ..Default::default()
-            },
-        }
-    }
-
     #[test]
     fn request_follows_the_widget() {
         let now = chrono::DateTime::parse_from_rfc3339("2026-10-10T12:00:00Z")
             .unwrap()
             .with_timezone(&chrono::Utc);
-        assert!(request_of(&widget(None), now).is_none());
-        let req = request_of(&widget(Some(AggregateWidgetOptions::default())), now).unwrap();
+        let src = SourceRef {
+            metric: "etl_mentions".into(),
+            labels: [("stream".to_string(), "inter".to_string())].into(),
+            ..serde_json::from_str(r#"{"metric":"","device_id":"","window":"24h"}"#).unwrap()
+        };
+        let empty = SourceRef {
+            metric: String::new(),
+            ..src.clone()
+        };
+        assert!(request_of(&empty, &AggregateWidgetOptions::default(), now).is_none());
+        let req = request_of(&src, &AggregateWidgetOptions::default(), now).unwrap();
         let AggregateBuckets::Slices(s) = req.buckets else {
             panic!("slices")
         };
@@ -228,7 +215,7 @@ mod tests {
             },
             ..Default::default()
         };
-        let req = request_of(&widget(Some(ranges)), now).unwrap();
+        let req = request_of(&src, &ranges, now).unwrap();
         let AggregateBuckets::Ranges(r) = req.buckets else {
             panic!("ranges")
         };

@@ -93,3 +93,20 @@ export function picked(option, rows, e) {
   const leaves = rows.some((r) => String(r[named.source]) === e.name);
   return { [leaves ? named.source : named.target]: e.name };
 }
+
+// Where the value a click set stands: the row of `on`, {column: value}, in each series
+// that draws the rows as they come. These series may then show it as selected.
+export function mark(filled, rows, on) {
+  const wanted = Object.entries(on);
+  const dataIndex = wanted.length
+    ? rows.findIndex((r) => wanted.every(([column, v]) => String(r[column]) === String(v)))
+    : -1;
+  if (dataIndex < 0) return [];
+  const out = [];
+  [].concat((filled.baseOption ?? filled).series ?? []).forEach((s, seriesIndex) => {
+    if (s.data || s.datasetIndex || s.datasetId) return;
+    s.selectedMode = 'single';
+    out.push({ seriesIndex, dataIndex });
+  });
+  return out;
+}

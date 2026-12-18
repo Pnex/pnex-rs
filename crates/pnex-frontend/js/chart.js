@@ -2,11 +2,11 @@
 // into assets/chart.js and loaded by main.rs like graph.js.
 //
 // window.pnexChart:
-//   draw(hostId, payload) → bool    {option, rows}, as JSON; mounts on the first call
+//   draw(hostId, payload) → bool    {option, rows, on}, as JSON; mounts on the first call
 //   unmount(hostId)
 // The option and the rows are data: no function, no HTML (R11, D1183).
 import * as echarts from 'echarts';
-import { fill, picked } from './chart_fill.js';
+import { fill, mark, picked } from './chart_fill.js';
 
 const hosts = {};
 const SERIES = ['signal', 'mark', 'ok', 'warn', 'idle', 'signal-300', 'ink'];
@@ -22,6 +22,7 @@ function theme() {
     nameTextStyle: { color: of('slate') },
     splitLine: { lineStyle: { color: of('line') } },
   };
+  const select = { itemStyle: { borderColor: of('ink'), borderWidth: 2 } };
   const beside = { color: of('ink'), textBorderWidth: 0 };
   return {
     color: SERIES.map(of),
@@ -32,6 +33,9 @@ function theme() {
     legend: { top: 0, textStyle: { color: of('slate') } },
     // The default mark is hollow and filled white, whatever the theme.
     line: { symbol: 'circle' },
+    bar: { select },
+    pie: { select },
+    scatter: { select },
     // Labels next to a node, on the page: the default is dark in both themes.
     sankey: { label: beside },
     graph: { label: beside },
@@ -66,12 +70,15 @@ function draw(hostId, payload) {
   const el = document.getElementById(hostId);
   if (!el) return false;
   if (hosts[hostId] && hosts[hostId].el !== el) unmount(hostId);
-  const { option, rows } = JSON.parse(payload);
+  const { option, rows, on } = JSON.parse(payload);
   try {
     const h = hosts[hostId] ?? mount(hostId, el);
     Object.assign(h, { option, rows });
     // `aria` gives the canvas a text for screen readers.
-    h.chart.setOption({ aria: { enabled: true }, ...fill(option, rows) }, { notMerge: true });
+    const full = fill(option, rows);
+    const marks = mark(full, rows, on ?? {});
+    h.chart.setOption({ aria: { enabled: true }, ...full }, { notMerge: true });
+    for (const m of marks) h.chart.dispatchAction({ type: 'select', ...m });
     return true;
   } catch (e) {
     // ECharts throws on data it cannot lay out, such as a loop in a sankey.
