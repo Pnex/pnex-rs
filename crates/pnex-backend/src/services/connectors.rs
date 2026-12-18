@@ -353,6 +353,7 @@ pub async fn update(
     let moved = current.host != input.host.trim()
         || current.port != input.port
         || current.kind != input.kind
+        || (current.tls && !input.tls)
         || token_url(current.rest.as_ref()) != token_url(input.rest.as_ref());
     if moved && input.password.is_none() && held.is_some() {
         return Err(ConnectorError::Invalid {

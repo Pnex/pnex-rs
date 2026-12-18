@@ -892,6 +892,36 @@ async fn spawn_git(
     (port, taken)
 }
 
+/// SEC-121: a stored password never starts to travel in clear.
+#[tokio::test]
+#[serial]
+async fn turning_tls_off_asks_for_the_password_again() {
+    with_app(|server, env, _ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        let mut body = json!({ "name": "forge", "kind": "git", "host": "127.0.0.1",
+            "port": 443, "tls": true, "password": { "value": "tok" } });
+        let (s, c) = api
+            .call("POST", "/api/v1/connectors", Some(body.clone()))
+            .await;
+        assert_eq!(s, 201, "{c}");
+        let at = format!("/api/v1/connectors/{}", c["id"].as_str().unwrap());
+        body.as_object_mut().unwrap().remove("password");
+        body["expected_version"] = c["version"].clone();
+        body["tls"] = json!(false);
+        let (s, e) = api.call("PUT", &at, Some(body.clone())).await;
+        assert_eq!(e["errors"]["fields"]["password"], "required", "{s} {e}");
+        body["tls"] = json!(true);
+        let (s, e) = api.call("PUT", &at, Some(body)).await;
+        assert_eq!(s, 200, "{e}");
+    })
+    .await;
+}
+
 /// The history of two repositories into Tables (code-map.md CM1).
 fn git_doc(repositories: &[&str], refs: &[&str]) -> String {
     json!({ "key": "shop_code", "steps": [
