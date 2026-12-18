@@ -69,6 +69,18 @@ async fn an_object_is_read_as_a_manifest_with_the_rights_of_the_caller() {
             "{text}"
         );
         assert!(!text.contains("hunter2"), "{text}");
+        assert!(text.contains("port: 5432\n"), "{text}");
+        let inject = json!({ "id": "n1", "kind": "inject", "config": { "repeat_secs": 0.5, "payload": { "k": 1 } } });
+        let flow = json!({ "name": "Night check", "graph": { "nodes": [inject] } });
+        let (code, flow) = call(&s, &alice, org, "/api/v1/flows", Some(flow)).await;
+        assert!(code < 300, "{flow}");
+        let path = "/api/v1/manifests/Flow/night_check";
+        let (_, flow) = call(&s, &alice, org, path, None).await;
+        let flow = flow["document"].as_str().unwrap();
+        assert!(
+            flow.contains("repeat_secs: 0.5\n") && flow.contains("k: 1\n"),
+            "{flow}"
+        );
         // Its name does as well, and gives the same file.
         let (_, named) = call(&s, &alice, org, "/api/v1/manifests/Connector/erp", None).await;
         assert_eq!(named, read);

@@ -712,12 +712,32 @@ pub fn documents(contract: &Contract, text: &str) -> Result<Vec<Doc>> {
 }
 
 fn to_yaml(kind: &str, name: &str, spec: &Spec) -> Result<String> {
-    Ok(serde_saphyr::to_string(&json!({
+    Ok(serde_saphyr::to_string(&Plain(&json!({
         "apiVersion": API_VERSION,
         "kind": kind,
         "metadata": { "name": name },
         "spec": spec,
-    }))?)
+    })))?)
+}
+
+/// A JSON value whose numbers are plain numbers in any format. In the server, a
+/// dependency turns on `arbitrary_precision`, and serde_json then writes them as a map.
+struct Plain<'a>(&'a Value);
+
+impl Serialize for Plain<'_> {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> std::result::Result<S::Ok, S::Error> {
+        match self.0 {
+            Value::Number(n) => match (n.as_i64(), n.as_u64(), n.as_f64()) {
+                (Some(n), ..) => s.serialize_i64(n),
+                (_, Some(n), _) => s.serialize_u64(n),
+                (.., Some(n)) => s.serialize_f64(n),
+                _ => s.serialize_str(&n.to_string()),
+            },
+            Value::Array(items) => s.collect_seq(items.iter().map(Plain)),
+            Value::Object(o) => s.collect_map(o.iter().map(|(k, v)| (k, Plain(v)))),
+            other => other.serialize(s),
+        }
+    }
 }
 
 /// The value as the server stores it: read and written by the type it uses.
