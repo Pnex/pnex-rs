@@ -15,13 +15,16 @@ pub fn SideDrawer(
     /// A log or a table to read: more room.
     #[props(default)]
     wide: bool,
+    /// The page has its own bar of actions at the top: start under it.
+    #[props(default)]
+    below_bar: bool,
     /// Actions pinned under the body.
     #[props(default)]
     footer: Option<Element>,
     children: Element,
 ) -> Element {
     // Under the bar of a full-screen editor: save and the panel buttons stay in reach.
-    let top = if *crate::state::ui::EDITORS_OPEN.read() > 0 {
+    let top = if below_bar || *crate::state::ui::EDITORS_OPEN.read() > 0 {
         "top-0 sm:top-14"
     } else {
         "top-0"
@@ -45,9 +48,7 @@ pub fn SideDrawer(
             },
             div { class: "flex shrink-0 items-start gap-3 border-b border-line px-4 py-3",
                 div { class: "min-w-0 flex-1",
-                    h3 {
-                        class: "truncate text-base font-semibold text-ink",
-                        title: "{title}",
+                    h3 { class: "text-base font-semibold leading-snug text-ink wrap-anywhere",
                         {title.clone()}
                     }
                     if let Some(sub) = subtitle {

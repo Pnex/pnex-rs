@@ -15,8 +15,9 @@ use crate::components::crud::filters::{FilterBar, SearchInput};
 use crate::components::crud::pager::{page_slice, ListPager};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
+use crate::components::side_drawer::SideDrawer;
 use crate::components::ui::{
-    BTN_DANGER, BTN_GHOST, BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_HELP, FIELD_LABEL, INPUT, PANEL,
+    BTN_DANGER, BTN_GHOST, BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_HELP, FIELD_LABEL, INPUT,
 };
 use crate::pages::pipelines::connector_form::ConnectorForm;
 use crate::pages::pipelines::connectors::address;
@@ -142,31 +143,30 @@ pub(super) fn Connectors(
             state,
             is_empty: kept.is_empty(),
             empty_message: t!("nr-connectors-empty").to_string(),
-            div { class: "flex flex-wrap items-start gap-4",
-                div { class: "min-w-0 flex-[999_1_560px] space-y-4",
-                    DataTable {
-                        columns,
-                        rows,
-                        row_key: RowKey::new(|c: &Connector| c.id.clone()),
-                        on_row_click: move |id: String| current.set(Some(id)),
-                        active: shown.as_ref().map(|c| c.id.clone()),
-                    }
-                    ListPager { count, page }
+            div { class: "space-y-4",
+                DataTable {
+                    columns,
+                    rows,
+                    row_key: RowKey::new(|c: &Connector| c.id.clone()),
+                    on_row_click: move |id: String| current.set(Some(id)),
+                    active: shown.as_ref().map(|c| c.id.clone()),
                 }
-                if let Some(c) = shown {
-                    Panel {
-                        key: "{c.id}-{c.version}",
-                        connector: c,
-                        collections: collections.clone(),
-                        on_calls,
-                        on_changed: move |gone: bool| {
-                            if gone {
-                                current.set(None);
-                            }
-                            reload.with_mut(|r| *r += 1);
-                            on_changed.call(());
-                        },
-                    }
+                ListPager { count, page }
+            }
+            if let Some(c) = shown {
+                Panel {
+                    key: "{c.id}",
+                    connector: c,
+                    collections: collections.clone(),
+                    on_calls,
+                    on_close: move |_| current.set(None),
+                    on_changed: move |gone: bool| {
+                        if gone {
+                            current.set(None);
+                        }
+                        reload.with_mut(|r| *r += 1);
+                        on_changed.call(());
+                    },
                 }
             }
         }
@@ -184,12 +184,13 @@ pub(super) fn Connectors(
     }
 }
 
-/// One connector beside the list: the collection it serves, a test, its calls.
+/// One connector in the side drawer: the collection it serves, a test, its calls.
 #[component]
 fn Panel(
     connector: Connector,
     collections: Vec<NamedRequestCollection>,
     on_calls: EventHandler<CallFilter>,
+    on_close: EventHandler<()>,
     /// `true` once it is deleted.
     on_changed: EventHandler<bool>,
 ) -> Element {
@@ -219,15 +220,9 @@ fn Panel(
     };
     let (all_calls, failed_calls) = (calls(""), calls("true"));
     rsx! {
-        aside {
-            class: "{PANEL} flex min-w-0 max-w-xl flex-[1_1_380px] flex-col divide-y divide-line",
-            "aria-label": t!("nr-connector-detail"),
-            div { class: "space-y-1 p-4",
-                h2 { class: "text-lg font-semibold text-ink wrap-anywhere", "{c.name}" }
-                p { class: "font-mono text-xs text-slate wrap-anywhere", {address(&c)} }
-                if !c.has_password {
-                    p { class: "text-sm text-warn-text", {t!("nr-key-missing-help")} }
-                }
+        SideDrawer { title: c.name.clone(), subtitle: address(&c), on_close,
+            if !c.has_password {
+                p { class: "px-4 pt-4 text-sm text-warn-text", {t!("nr-key-missing-help")} }
             }
             div { class: "space-y-2 p-4",
                 label { class: FIELD_LABEL, r#for: "nr-served", {t!("nr-collection")} }
@@ -248,7 +243,7 @@ fn Panel(
                 }
                 p { class: FIELD_HELP, {t!("nr-served-help")} }
             }
-            div { class: "flex flex-wrap gap-2 p-4",
+            div { class: "flex flex-wrap gap-2 border-t border-line p-4",
                 if can_write {
                     button {
                         class: BTN_SECONDARY_SM,
@@ -294,7 +289,7 @@ fn Panel(
                 }
             }
             if can("external-calls:read") {
-                div { class: "flex flex-wrap gap-2 p-4",
+                div { class: "flex flex-wrap gap-2 border-t border-line p-4",
                     button {
                         class: BTN_GHOST,
                         r#type: "button",
@@ -316,6 +311,8 @@ fn Panel(
                 on_close: move |_| editing.set(false),
                 on_saved: move |_| {
                     editing.set(false);
+                    // The last test spoke of the connector before this edit.
+                    tested.set(None);
                     on_changed.call(false);
                 },
             }

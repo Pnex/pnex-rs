@@ -8,6 +8,7 @@ use uuid::Uuid;
 
 use crate::api;
 use crate::api::error::ApiError;
+use crate::components::side_drawer::SideDrawer;
 use crate::components::ui::BTN_PRIMARY_SM;
 use crate::doc_editor::{self, SelectionAnchor};
 use pnex_core::pages::{CreateDocComment, DocComment, PatchDocComment};
@@ -25,6 +26,7 @@ pub fn CommentsPanel(
     active: Option<i64>,
     /// New thread being written (anchor of the selection).
     draft: Signal<Option<SelectionAnchor>>,
+    on_close: EventHandler<()>,
 ) -> Element {
     let reload = use_signal(|| 0u32);
     let mut show_resolved = use_signal(|| false);
@@ -67,46 +69,52 @@ pub fn CommentsPanel(
         .count();
 
     rsx! {
-        aside { class: "w-80 shrink-0 rounded-lg border border-gray-200 bg-white p-3 text-sm",
-            h2 { class: "mb-2 font-semibold text-gray-900", {t!("docs-comments")} }
-            if let Some(err) = error() {
-                p { class: "mb-2 text-xs text-red-600", {crate::api::error_i18n::localize(&err)} }
-            }
-            if let Some(d) = draft() {
-                NewThread {
-                    id,
-                    anchor: d,
-                    draft,
-                    error,
-                    reload,
+        SideDrawer {
+            title: t!("docs-comments").to_string(),
+            below_bar: true,
+            on_close,
+            div { class: "p-4 text-sm",
+                if let Some(err) = error() {
+                    p { class: "mb-2 text-xs text-red-600",
+                        {crate::api::error_i18n::localize(&err)}
+                    }
                 }
-            }
-            if roots.is_empty() && draft().is_none() {
-                p { class: "text-gray-500", {t!("docs-comments-empty")} }
-            }
-            ul { class: "space-y-3",
-                for root in roots {
-                    Thread {
-                        key: "{root.id}",
+                if let Some(d) = draft() {
+                    NewThread {
                         id,
-                        host: host.clone(),
-                        replies: all.iter().filter(|c| c.parent_id == Some(root.id)).cloned().collect(),
-                        active: active == Some(root.id),
-                        root,
-                        can_write,
+                        anchor: d,
+                        draft,
                         error,
                         reload,
                     }
                 }
-            }
-            if resolved_count > 0 {
-                button {
-                    class: "mt-3 {SMALL_BTN}",
-                    onclick: move |_| show_resolved.toggle(),
-                    if show_resolved() {
-                        {t!("docs-comments-hide-resolved")}
-                    } else {
-                        {t!("docs-comments-show-resolved", count : resolved_count)}
+                if roots.is_empty() && draft().is_none() {
+                    p { class: "text-gray-500", {t!("docs-comments-empty")} }
+                }
+                ul { class: "space-y-3",
+                    for root in roots {
+                        Thread {
+                            key: "{root.id}",
+                            id,
+                            host: host.clone(),
+                            replies: all.iter().filter(|c| c.parent_id == Some(root.id)).cloned().collect(),
+                            active: active == Some(root.id),
+                            root,
+                            can_write,
+                            error,
+                            reload,
+                        }
+                    }
+                }
+                if resolved_count > 0 {
+                    button {
+                        class: "mt-3 {SMALL_BTN}",
+                        onclick: move |_| show_resolved.toggle(),
+                        if show_resolved() {
+                            {t!("docs-comments-hide-resolved")}
+                        } else {
+                            {t!("docs-comments-show-resolved", count : resolved_count)}
+                        }
                     }
                 }
             }

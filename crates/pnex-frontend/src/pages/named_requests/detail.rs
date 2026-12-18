@@ -1,4 +1,4 @@
-//! One named request in the panel beside its collection: what it does, its versions, and
+//! One named request in the side drawer of its collection: what it does, its versions, and
 //! a try with values, on the connector picked (D1291).
 
 use std::collections::BTreeMap;
@@ -18,9 +18,10 @@ use crate::api::named_requests::CallFilter;
 use crate::components::confirm::ConfirmDialog;
 use crate::components::labels_editor::{LabelChips, LabelsButton};
 use crate::components::named_request::{system, typed, ResultPanel, ValueField, Verb};
+use crate::components::side_drawer::SideDrawer;
 use crate::components::ui::{
     BTN_DANGER, BTN_GHOST, BTN_PRIMARY, BTN_SECONDARY_SM, FIELD_ERROR, FIELD_HELP, FIELD_LABEL,
-    INPUT, PANEL,
+    INPUT,
 };
 use crate::components::versions_drawer::{VersionRow, VersionsDrawer};
 use crate::state::access::can;
@@ -37,6 +38,7 @@ pub(super) fn Detail(
     connectors: Vec<String>,
     collections: Vec<NamedRequestCollection>,
     folders: Vec<String>,
+    on_close: EventHandler<()>,
     on_calls: EventHandler<CallFilter>,
     /// Something changed; the id to show next when it is another one.
     on_changed: EventHandler<Option<String>>,
@@ -69,118 +71,116 @@ pub(super) fn Detail(
             .map(|g| g.query.clone())
             .unwrap_or_default(),
     };
+    let mut subtitle = system(&q);
+    if let Some(v) = own {
+        subtitle.push_str(&format!(" · {}", t!("nr-version", n: v)));
+    }
+    if let Some(pack) = &request.pack {
+        let from = if super::api_key(pack).is_some() {
+            t!("nr-from-api")
+        } else {
+            t!("nr-from-pack", pack: pack.clone())
+        };
+        subtitle.push_str(&format!(" · {from}"));
+    }
     rsx! {
-        aside {
-            class: "{PANEL} flex min-w-0 max-w-xl flex-[1_1_380px] flex-col divide-y divide-line",
-            "aria-label": t!("nr-detail"),
-            "data-testid": "nr-detail",
-            div { class: "space-y-3 p-4",
-                div { class: "flex flex-wrap items-start justify-between gap-3",
-                    div { class: "min-w-0",
-                        h2 { class: "text-lg font-semibold text-ink wrap-anywhere",
-                            "{q.name}"
+        div { class: "contents", "data-testid": "nr-detail",
+            SideDrawer {
+                title: q.name.clone(),
+                subtitle,
+                on_close,
+                footer: (own.is_some() || can_write).then(|| rsx! {
+                    if own.is_some() {
+                        LabelsButton {
+                            kind: KIND_NAMED_REQUEST.to_string(),
+                            id: id.clone(),
+                            can_write,
+                            on_changed: move |_| on_changed.call(None),
                         }
-                        p { class: "text-sm text-slate wrap-anywhere",
-                            {system(&q)}
-                            if let Some(v) = own {
-                                " · "
-                                {t!("nr-version", n : v)}
-                            }
-                            if let Some(pack) = &request.pack {
-                                " · "
-                                if super::api_key(pack).is_some() {
-                                    {t!("nr-from-api")}
-                                } else {
-                                    {t!("nr-from-pack", pack : pack.clone())}
-                                }
-                            }
+                        button {
+                            class: BTN_SECONDARY_SM,
+                            r#type: "button",
+                            onclick: move |_| versions.set(true),
+                            {t!("nr-versions")}
                         }
-                        LabelChips { labels }
-                    }
-                    div { class: "flex flex-wrap items-center gap-2",
-                        if own.is_some() {
-                            LabelsButton {
-                                kind: KIND_NAMED_REQUEST.to_string(),
-                                id: id.clone(),
-                                can_write,
-                                on_changed: move |_| on_changed.call(None),
-                            }
+                        if can_write {
                             button {
                                 class: BTN_SECONDARY_SM,
                                 r#type: "button",
-                                onclick: move |_| versions.set(true),
-                                {t!("nr-versions")}
-                            }
-                            if can_write {
-                                button {
-                                    class: BTN_SECONDARY_SM,
-                                    r#type: "button",
-                                    onclick: {
-                                        let q = q.clone();
-                                        move |_| editing.set(Some(q.clone()))
-                                    },
-                                    {t!("db-edit")}
-                                }
-                            }
-                            if can("named-requests:delete") {
-                                button {
-                                    class: BTN_DANGER,
-                                    r#type: "button",
-                                    onclick: move |_| removing.set(true),
-                                    {t!("common-delete")}
-                                }
-                            }
-                        } else if can_write {
-                            button {
-                                class: BTN_SECONDARY_SM,
-                                r#type: "button",
-                                title: t!("nr-copy-help"),
-                                onclick: move |_| {
-                                    let id = for_copy.clone();
-                                    spawn(async move {
-                                        match api::named_requests::copy(&id).await {
-                                            Ok(mine) => on_changed.call(Some(mine.id)),
-                                            Err(e) => crate::state::toasts::error(localize(&e)),
-                                        }
-                                    });
+                                onclick: {
+                                    let q = q.clone();
+                                    move |_| editing.set(Some(q.clone()))
                                 },
-                                {t!("nr-copy")}
+                                {t!("db-edit")}
                             }
                         }
-                    }
-                }
-                if !q.description.is_empty() {
-                    p { class: "text-sm text-ink wrap-anywhere", "{q.description}" }
-                }
-                div { class: "flex items-start gap-2",
-                    Verb { query: q.clone() }
-                    pre { class: "max-h-48 min-w-0 flex-1 overflow-auto whitespace-pre-wrap font-mono text-xs leading-5 text-ink wrap-anywhere",
-                        "{what}"
-                    }
-                }
-                if q.mode == QueryMode::Write {
-                    p { class: "text-sm text-warn-text", {t!("nr-writes")} }
-                }
-            }
-            if can("named-requests:run") {
-                Try { id: id.clone(), query: q.clone(), connectors }
-            }
-            if can("external-calls:read") {
-                div { class: "p-4",
-                    button {
-                        class: BTN_GHOST,
-                        r#type: "button",
-                        onclick: {
-                            let id = id.clone();
-                            move |_| {
-                                on_calls
-                                    .call(CallFilter {
-                                        request: id.clone(),
-                                        ..Default::default()
-                                    })
+                        if can("named-requests:delete") {
+                            button {
+                                class: BTN_DANGER,
+                                r#type: "button",
+                                onclick: move |_| removing.set(true),
+                                {t!("common-delete")}
                             }
-                        },
-                        {t!("nr-calls-of-request")}
+                        }
+                    } else if can_write {
+                        button {
+                            class: BTN_SECONDARY_SM,
+                            r#type: "button",
+                            title: t!("nr-copy-help"),
+                            onclick: move |_| {
+                                let id = for_copy.clone();
+                                spawn(async move {
+                                    match api::named_requests::copy(&id).await {
+                                        Ok(mine) => on_changed.call(Some(mine.id)),
+                                        Err(e) => crate::state::toasts::error(localize(&e)),
+                                    }
+                                });
+                            },
+                            {t!("nr-copy")}
+                        }
+                    }
+                }),
+                div { class: "space-y-3 p-4",
+                    LabelChips { labels }
+                    if !q.description.is_empty() {
+                        p { class: "text-sm text-ink wrap-anywhere", "{q.description}" }
+                    }
+                    div { class: "flex items-start gap-2",
+                        Verb { query: q.clone() }
+                        pre { class: "max-h-48 min-w-0 flex-1 overflow-auto whitespace-pre-wrap font-mono text-xs leading-5 text-ink wrap-anywhere",
+                            "{what}"
+                        }
+                    }
+                    if q.mode == QueryMode::Write {
+                        p { class: "text-sm text-warn-text", {t!("nr-writes")} }
+                    }
+                }
+                if can("named-requests:run") {
+                    // A new version starts its try afresh.
+                    Try {
+                        key: "{own:?}",
+                        id: id.clone(),
+                        query: q.clone(),
+                        connectors,
+                    }
+                }
+                if can("external-calls:read") {
+                    div { class: "border-t border-line p-4",
+                        button {
+                            class: BTN_GHOST,
+                            r#type: "button",
+                            onclick: {
+                                let id = id.clone();
+                                move |_| {
+                                    on_calls
+                                        .call(CallFilter {
+                                            request: id.clone(),
+                                            ..Default::default()
+                                        })
+                                }
+                            },
+                            {t!("nr-calls-of-request")}
+                        }
                     }
                 }
             }
@@ -332,7 +332,7 @@ fn Try(id: String, query: NamedQuery, connectors: Vec<String>) -> Element {
         });
     });
     rsx! {
-        div { class: "space-y-4 p-4",
+        div { class: "space-y-4 border-t border-line p-4",
             h3 { class: "text-base font-semibold text-ink", {t!("nr-try")} }
             if !query.on_tables() && choices.len() > 1 {
                 div {

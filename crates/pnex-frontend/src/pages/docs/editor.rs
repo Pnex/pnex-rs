@@ -141,6 +141,7 @@ pub fn DocEditor(id: Uuid) -> Element {
                 if clicked.is_some()
                     && clicked != state.peek().active_comment.as_ref().map(|a| a.seq)
                 {
+                    show_versions.set(false);
                     show_comments.set(true);
                 }
                 // Link / comment asked from the selection bubble.
@@ -173,6 +174,7 @@ pub fn DocEditor(id: Uuid) -> Element {
                         Some("comment") => {
                             if let Some(a) = doc_editor::selection_anchor(&host).await {
                                 draft.set(Some(a));
+                                show_versions.set(false);
                                 show_comments.set(true);
                             }
                         }
@@ -305,13 +307,19 @@ pub fn DocEditor(id: Uuid) -> Element {
                     }
                     button {
                         class: HEADER_BTN,
-                        onclick: move |_| show_comments.toggle(),
+                        onclick: move |_| {
+                            show_versions.set(false);
+                            show_comments.toggle();
+                        },
                         icons::MessageCircle { class: "h-4 w-4" }
                         {t!("docs-comments")}
                     }
                     button {
                         class: HEADER_BTN,
-                        onclick: move |_| show_versions.toggle(),
+                        onclick: move |_| {
+                            show_comments.set(false);
+                            show_versions.toggle();
+                        },
                         icons::History { class: "h-4 w-4" }
                         {t!("docs-versions")}
                     }
@@ -345,10 +353,16 @@ pub fn DocEditor(id: Uuid) -> Element {
                         comments_seq: s.comments_seq,
                         active: s.active_comment.as_ref().map(|a| a.id),
                         draft,
+                        on_close: move |_| show_comments.set(false),
                     }
                 }
                 if show_versions() {
-                    super::versions::VersionsPanel { id, host: host.clone(), can_write }
+                    super::versions::VersionsPanel {
+                        id,
+                        host: host.clone(),
+                        can_write,
+                        on_close: move |_| show_versions.set(false),
+                    }
                 }
             }
             if let Some(block) = live_edit() {

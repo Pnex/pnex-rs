@@ -9,6 +9,7 @@ use uuid::Uuid;
 use crate::api;
 use crate::api::error::ApiError;
 use crate::components::modal::Modal;
+use crate::components::side_drawer::SideDrawer;
 use crate::components::ui::BTN_PRIMARY_SM;
 use crate::doc_editor::{self, DiffBlock};
 use pnex_core::pages::DocVersionSummary;
@@ -23,7 +24,12 @@ enum Shown {
 const STATIC_HOST: &str = "pnex-doc-version";
 
 #[component]
-pub fn VersionsPanel(id: Uuid, host: String, can_write: bool) -> Element {
+pub fn VersionsPanel(
+    id: Uuid,
+    host: String,
+    can_write: bool,
+    on_close: EventHandler<()>,
+) -> Element {
     let mut reload = use_signal(|| 0u32);
     let mut label = use_signal(String::new);
     let mut busy = use_signal(|| false);
@@ -67,46 +73,52 @@ pub fn VersionsPanel(id: Uuid, host: String, can_write: bool) -> Element {
     };
 
     rsx! {
-        aside { class: "w-72 shrink-0 rounded-lg border border-gray-200 bg-white p-3 text-sm",
-            h2 { class: "mb-2 font-semibold text-gray-900", {t!("docs-versions")} }
-            if can_write {
-                div { class: "mb-3 flex gap-1",
-                    input {
-                        class: "min-w-0 flex-1 rounded-md border border-gray-300 px-2 py-1",
-                        placeholder: t!("docs-version-label"),
-                        aria_label: t!("docs-version-label"),
-                        value: "{label}",
-                        oninput: move |e| label.set(e.value()),
-                    }
-                    button {
-                        class: BTN_PRIMARY_SM,
-                        disabled: busy() || label().trim().is_empty(),
-                        onclick: save,
-                        {t!("docs-version-save")}
+        SideDrawer {
+            title: t!("docs-versions").to_string(),
+            below_bar: true,
+            on_close,
+            div { class: "p-4 text-sm",
+                if can_write {
+                    div { class: "mb-3 flex gap-1",
+                        input {
+                            class: "min-w-0 flex-1 rounded-md border border-gray-300 px-2 py-1",
+                            placeholder: t!("docs-version-label"),
+                            aria_label: t!("docs-version-label"),
+                            value: "{label}",
+                            oninput: move |e| label.set(e.value()),
+                        }
+                        button {
+                            class: BTN_PRIMARY_SM,
+                            disabled: busy() || label().trim().is_empty(),
+                            onclick: save,
+                            {t!("docs-version-save")}
+                        }
                     }
                 }
-            }
-            if let Some(err) = error() {
-                p { class: "mb-2 text-xs text-red-600", {crate::api::error_i18n::localize(&err)} }
-            }
-            if let Some(msg) = notice() {
-                p { class: "mb-2 text-xs text-amber-700", {msg} }
-            }
-            if rows.is_empty() {
-                p { class: "text-gray-500", {t!("docs-versions-empty")} }
-            }
-            ul { class: "space-y-2",
-                for (i, v) in rows.iter().enumerate() {
-                    VersionRow {
-                        key: "{v.version_number}",
-                        id,
-                        host: host.clone(),
-                        version: v.clone(),
-                        previous: rows.get(i + 1).map(|p| p.version_number),
-                        can_write,
-                        shown,
-                        notice,
-                        reload,
+                if let Some(err) = error() {
+                    p { class: "mb-2 text-xs text-red-600",
+                        {crate::api::error_i18n::localize(&err)}
+                    }
+                }
+                if let Some(msg) = notice() {
+                    p { class: "mb-2 text-xs text-amber-700", {msg} }
+                }
+                if rows.is_empty() {
+                    p { class: "text-gray-500", {t!("docs-versions-empty")} }
+                }
+                ul { class: "space-y-2",
+                    for (i, v) in rows.iter().enumerate() {
+                        VersionRow {
+                            key: "{v.version_number}",
+                            id,
+                            host: host.clone(),
+                            version: v.clone(),
+                            previous: rows.get(i + 1).map(|p| p.version_number),
+                            can_write,
+                            shown,
+                            notice,
+                            reload,
+                        }
                     }
                 }
             }

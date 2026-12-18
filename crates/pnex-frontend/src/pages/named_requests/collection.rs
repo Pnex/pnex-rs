@@ -233,33 +233,32 @@ pub(super) fn Collection(
                 } else {
                     t!("nr-none-found").to_string()
                 },
-                div { class: "flex flex-wrap items-start gap-4",
-                    div { class: "min-w-0 flex-[999_1_560px] space-y-4",
-                        DataTable {
-                            columns,
-                            rows,
-                            row_key: RowKey::new(|r: &NamedRequestView| r.id.clone()),
-                            on_row_click: pick,
-                            active: shown.as_ref().map(|r| r.id.clone()),
-                        }
-                        ListPager { count, page }
+                div { class: "space-y-4",
+                    DataTable {
+                        columns,
+                        rows,
+                        row_key: RowKey::new(|r: &NamedRequestView| r.id.clone()),
+                        on_row_click: pick,
+                        active: shown.as_ref().map(|r| r.id.clone()),
                     }
-                    if let Some(r) = shown {
-                        detail::Detail {
-                            key: "{r.id}-{r.version:?}",
-                            request: r,
-                            connectors: connectors.clone(),
-                            collections: collections.clone(),
-                            folders: folders.clone(),
-                            on_calls,
-                            on_changed: move |next: Option<String>| {
-                                if let Some(next) = next {
-                                    pick(next);
-                                }
-                                reload.with_mut(|r| *r += 1);
-                                on_changed.call(());
-                            },
-                        }
+                    ListPager { count, page }
+                }
+                if let Some(r) = shown {
+                    detail::Detail {
+                        key: "{r.id}",
+                        request: r,
+                        connectors: connectors.clone(),
+                        collections: collections.clone(),
+                        folders: folders.clone(),
+                        on_close: move |_| pick(String::new()),
+                        on_calls,
+                        on_changed: move |next: Option<String>| {
+                            if let Some(next) = next {
+                                pick(next);
+                            }
+                            reload.with_mut(|r| *r += 1);
+                            on_changed.call(());
+                        },
                     }
                 }
             }

@@ -1,5 +1,5 @@
 //! "To review" (proposals.md D374): the org's proposals by status and kind, a table and
-//! a detail panel beside it, decisions one by one, in a batch or from the keyboard.
+//! the detail of a row in the side drawer, decisions one by one, in a batch or from the keyboard.
 
 use std::collections::HashSet;
 
@@ -23,9 +23,10 @@ use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::proposals_table::{
     assignee_name, gate_note, given_on, label, shown_values, DecisionDialog,
 };
+use crate::components::side_drawer::SideDrawer;
 use crate::components::ui::{
-    BTN_DANGER, BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_HELP, FIELD_LABEL, INPUT, PANEL, TAB,
-    TAB_ACTIVE, TAB_BAR,
+    BTN_DANGER, BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_HELP, FIELD_LABEL, INPUT, TAB, TAB_ACTIVE,
+    TAB_BAR,
 };
 use crate::state::access::can;
 use crate::state::toasts;
@@ -180,9 +181,7 @@ pub fn Proposals(origin: String) -> Element {
             .and_then(|c| c.get(i).copied().flatten())
     };
     let can_decide = can("proposals:decide") && status() == ProposalStatus::Proposed;
-    let shown = current()
-        .and_then(|id| list.iter().find(|p| p.id == id).cloned())
-        .or_else(|| list.first().cloned());
+    let shown = current().and_then(|id| list.iter().find(|p| p.id == id).cloned());
     let shown_id = shown.as_ref().map(|p| p.id.clone());
 
     // A new filter starts from its first page, with nothing open or ticked.
@@ -191,6 +190,18 @@ pub fn Proposals(origin: String) -> Element {
         current.set(None);
         checked.set(HashSet::new());
     };
+    // Once decided, the drawer moves to the next row: a review goes down the list.
+    let mut advance = move |id: &str| {
+        if current.peek().as_deref() != Some(id) {
+            return;
+        }
+        let next = match &*rows.peek() {
+            Some(Ok(p)) => p.results.iter().skip_while(|r| r.id != id).nth(1),
+            _ => None,
+        }
+        .map(|r| r.id.clone());
+        current.set(next);
+    };
     let decide = move |id: String, d: DecisionKind| {
         spawn(async move {
             match api::proposals::decide(&id, d, None, None).await {
@@ -198,7 +209,7 @@ pub fn Proposals(origin: String) -> Element {
                     checked.with_mut(|c| {
                         c.remove(&id);
                     });
-                    current.set(None);
+                    advance(&id);
                     reload.with_mut(|n| *n += 1);
                 }
                 Err(e) => toasts::error(e),
@@ -225,7 +236,7 @@ pub fn Proposals(origin: String) -> Element {
         });
     };
 
-    // J/K move through the page, A accepts, R opens the rejection: on the panel's row.
+    // J/K move through the page, A accepts, R opens the rejection: on the open row.
     let ids: Vec<String> = list.iter().map(|p| p.id.clone()).collect();
     let keyed = shown.clone();
     let on_key = move |e: KeyboardEvent| {
@@ -234,11 +245,11 @@ pub fn Proposals(origin: String) -> Element {
         };
         let at = shown_id
             .as_ref()
-            .and_then(|id| ids.iter().position(|i| i == id))
-            .unwrap_or(0);
+            .and_then(|id| ids.iter().position(|i| i == id));
+        let next = at.map_or(0, |i| i + 1);
         match c.as_str() {
-            "j" if at + 1 < ids.len() => current.set(Some(ids[at + 1].clone())),
-            "k" if at > 0 => current.set(Some(ids[at - 1].clone())),
+            "j" if next < ids.len() => current.set(Some(ids[next].clone())),
+            "k" if next > 1 => current.set(Some(ids[next - 2].clone())),
             "a" | "r" if can_decide => {
                 if let Some(p) = keyed.clone().filter(decidable_here) {
                     if c == "a" {
@@ -396,7 +407,8 @@ pub fn Proposals(origin: String) -> Element {
                         role: "region",
                         "aria-label": t!("proposals-batch"),
                         span { {t!("proposals-batch-count", count : ticked)} }
-                        div { class: "ml-auto flex flex-wrap gap-2",
+                        // Beside the count, not at the far end: the drawer covers the right.
+                        div { class: "flex flex-wrap gap-2",
                             button {
                                 class: "rounded-md bg-white px-3 py-1.5 font-medium text-ink hover:bg-gray-100",
                                 r#type: "button",
@@ -418,34 +430,30 @@ pub fn Proposals(origin: String) -> Element {
                         }
                     }
                 }
-                div {
-                    class: "flex flex-wrap items-start gap-4 outline-none",
-                    tabindex: "0",
-                    onkeydown: on_key,
-                    div { class: "min-w-0 flex-[999_1_560px]",
-                        ListStates {
-                            state,
-                            is_empty: count == 0,
-                            empty_message: t!("proposals-empty").to_string(),
-                            DataTable {
-                                columns,
-                                rows: list,
-                                row_key: RowKey::new(|p: &ProposalView| p.id.clone()),
-                                on_row_click: move |id: String| current.set(Some(id)),
-                                selected: if can_decide { Some(checked) } else { None },
-                                active: shown.as_ref().map(|p| p.id.clone()),
-                            }
-                            ListPager { count, page }
+                div { class: "outline-none", tabindex: "0", onkeydown: on_key,
+                    ListStates {
+                        state,
+                        is_empty: count == 0,
+                        empty_message: t!("proposals-empty").to_string(),
+                        DataTable {
+                            columns,
+                            rows: list,
+                            row_key: RowKey::new(|p: &ProposalView| p.id.clone()),
+                            on_row_click: move |id: String| current.set(Some(id)),
+                            selected: if can_decide { Some(checked) } else { None },
+                            active: shown.as_ref().map(|p| p.id.clone()),
                         }
-                        if can_decide {
-                            p { class: "mt-2 text-xs text-slate", {t!("proposals-keys")} }
-                        }
+                        ListPager { count, page }
                     }
+                    if can_decide {
+                        p { class: "mt-2 text-xs text-slate", {t!("proposals-keys")} }
+                    }
+                    // No key: J and K change the content, the drawer does not slide again.
                     if let Some(p) = shown.clone() {
                         Detail {
-                            key: "{p.id}",
                             proposal: p,
                             can_decide,
+                            on_close: move |_| current.set(None),
                             on_accept: move |id: String| decide(id, DecisionKind::Accept),
                             on_dialog: move |v: (ProposalView, DecisionKind)| dialog.set(Some(v)),
                             on_reassign: move |v: ProposalView| reassign.set(Some(v)),
@@ -455,12 +463,12 @@ pub fn Proposals(origin: String) -> Element {
             }
             if let Some((p, d)) = dialog() {
                 DecisionDialog {
-                    proposal: p,
+                    proposal: p.clone(),
                     decision: d,
                     on_close: move |_| dialog.set(None),
                     on_done: move |_| {
                         dialog.set(None);
-                        current.set(None);
+                        advance(&p.id);
                         reload.with_mut(|n| *n += 1);
                     },
                 }
@@ -521,12 +529,13 @@ fn Confidence(value: Option<f64>) -> Element {
     }
 }
 
-/// One proposal beside the table: what changes, the objects, the evidence, where it
+/// One proposal in the side drawer: what changes, the objects, the evidence, where it
 /// comes from, and the decision.
 #[component]
 fn Detail(
     proposal: ProposalView,
     can_decide: bool,
+    on_close: EventHandler<()>,
     on_accept: EventHandler<String>,
     on_dialog: EventHandler<(ProposalView, DecisionKind)>,
     on_reassign: EventHandler<ProposalView>,
@@ -613,215 +622,12 @@ fn Detail(
     let expires = p.expires_at.as_deref().map(date_label);
 
     rsx! {
-        aside {
-            class: "{PANEL} flex min-w-0 max-w-xl flex-[1_1_380px] flex-col",
-            "aria-label": t!("proposals-detail"),
-            "data-testid": "proposal-detail",
-            div { class: "space-y-1 border-b border-line px-5 pb-3 pt-4",
-                span { class: "text-xs text-slate",
-                    "{kind} "
-                    span { class: "font-mono", "{p.type_key}" }
-                }
-                h2 { class: "text-lg font-semibold leading-snug text-ink wrap-anywhere",
-                    "{head}"
-                }
-                if let Some(g) = gate {
-                    p { class: "rounded-md bg-amber-50 px-2.5 py-1.5 text-sm text-amber-900",
-                        "{g}"
-                    }
-                }
-            }
-            div { class: "space-y-5 px-5 py-4",
-                if p.kind == ProposalKind::InstructionVersion {
-                    SkillDraft { values: p.values.clone() }
-                } else {
-                    section { class: "space-y-2",
-                        h3 { class: "text-sm font-semibold text-ink", {t!("proposals-changes")} }
-                        if diff.is_empty() {
-                            p { class: "text-sm text-slate", {t!("proposals-changes-none")} }
-                        } else {
-                            table { class: "w-full overflow-hidden rounded-md border border-line text-sm wrap-anywhere",
-                                thead { class: "bg-gray-50 text-left text-xs text-slate",
-                                    tr {
-                                        th { class: "px-2.5 py-1.5 font-medium",
-                                            {t!("proposals-field")}
-                                        }
-                                        if has_before {
-                                            th { class: "px-2.5 py-1.5 font-medium",
-                                                {t!("proposals-before")}
-                                            }
-                                        }
-                                        th { class: "px-2.5 py-1.5 font-medium",
-                                            {t!("proposals-proposed")}
-                                        }
-                                    }
-                                }
-                                tbody {
-                                    for (i, (field, was, now)) in diff.into_iter().enumerate() {
-                                        tr {
-                                            key: "{i}",
-                                            class: "border-t border-ground align-top",
-                                            td { class: "px-2.5 py-2 text-slate", "{field}" }
-                                            if has_before {
-                                                td { class:
-                                                    if was != now {
-                                                        "px-2.5 py-2 text-slate line-through decoration-idle"
-                                                    } else {
-                                                        "px-2.5 py-2 text-slate"
-                                                    },
-                                                    "{was}"
-                                                }
-                                            }
-                                            td { class:
-                                                if was != now {
-                                                    "bg-signal-soft px-2.5 py-2 font-medium text-signal-800"
-                                                } else {
-                                                    "px-2.5 py-2 text-slate"
-                                                },
-                                                "{now}"
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                if !writes_to.is_empty() || !write_backs.is_empty() {
-                    section {
-                        class: "space-y-1",
-                        "data-testid": "proposal-write-back",
-                        h3 { class: "text-sm font-semibold text-ink", {t!("proposals-write-back")} }
-                        if !writes_to.is_empty() {
-                            p { class: "text-sm text-ink wrap-anywhere",
-                                {t!("proposals-writes-to", systems : writes_to)}
-                            }
-                        }
-                        for (i, (system, state, reason)) in write_backs.into_iter().enumerate() {
-                            p {
-                                key: "{i}",
-                                class: "text-sm text-ink wrap-anywhere",
-                                span { class: "font-mono", "{system}" }
-                                " · {state}"
-                                if let Some(r) = reason {
-                                    span { class: "block text-xs text-slate", "{r}" }
-                                }
-                            }
-                        }
-                    }
-                }
-                if !p.refs.is_empty() {
-                    section { class: "space-y-2",
-                        h3 { class: "text-sm font-semibold text-ink", {t!("proposals-col-objects")} }
-                        ul { class: "flex flex-wrap gap-x-3 gap-y-1 text-sm",
-                            for o in p.refs.iter() {
-                                li { key: "{o.id}",
-                                    Link {
-                                        class: "text-signal-700 hover:underline",
-                                        to: Route::OntologyObject {
-                                            id: o.id.clone(),
-                                        },
-                                        "{o.title}"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                if !evidence.is_empty() {
-                    section { class: "space-y-2",
-                        h3 { class: "text-sm font-semibold text-ink", {t!("proposals-evidence")} }
-                        ul { class: "space-y-1.5",
-                            for (i, e) in evidence.into_iter().enumerate() {
-                                li {
-                                    key: "{i}",
-                                    class: "rounded-md bg-gray-50 px-2.5 py-2 text-sm leading-relaxed text-ink wrap-anywhere",
-                                    "{e}"
-                                }
-                            }
-                        }
-                    }
-                }
-                section { class: "space-y-1",
-                    h3 { class: "text-sm font-semibold text-ink", {t!("proposals-col-assignee")} }
-                    p { class: "text-sm text-ink wrap-anywhere",
-                        {who.unwrap_or_else(|| t!("proposals-assignee-none").to_string())}
-                        if p.escalated {
-                            span { class: "ml-2 rounded-md bg-amber-50 px-1.5 py-0.5 text-xs text-amber-900",
-                                {t!("proposals-escalated")}
-                            }
-                        }
-                    }
-                    if let Some((d, late)) = due {
-                        p { class:
-                            if late {
-                                "text-xs font-medium text-warn"
-                            } else {
-                                "text-xs text-slate"
-                            },
-                            {t!("proposals-due", at : d)}
-                        }
-                    }
-                    if let Some(e) = expires {
-                        p { class: "text-xs text-slate", {t!("proposals-expires", at : e)} }
-                    }
-                }
-                if !steps.is_empty() {
-                    section {
-                        class: "space-y-1",
-                        "data-testid": "proposal-approvals",
-                        h3 { class: "text-sm font-semibold text-ink", {t!("proposals-approvals")} }
-                        ol { class: "space-y-1.5",
-                            for (i, (line, by)) in steps.into_iter().enumerate() {
-                                li {
-                                    key: "{i}",
-                                    class: "text-sm text-ink wrap-anywhere",
-                                    "{line}"
-                                    for (j, who) in by.into_iter().enumerate() {
-                                        span {
-                                            key: "{j}",
-                                            class: "block text-xs text-slate",
-                                            {t!("proposals-approval-by", who : who)}
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                {
-                    rsx! {
-                        NoticeLog { key: "{p.id}", id: p.id.clone() }
-                    }
-                }
-                section { class: "space-y-1",
-                    h3 { class: "text-sm font-semibold text-ink", {t!("proposals-col-origin")} }
-                    p { class: "break-all font-mono text-xs text-slate", "{p.origin}" }
-                    p { class: "text-xs text-slate", {t!("proposals-created-at", at : created)} }
-                }
-                if let Some(at) = decided {
-                    section { class: "space-y-1",
-                        h3 { class: "text-sm font-semibold text-ink", {t!("proposals-col-decided")} }
-                        p { class: "text-sm text-ink",
-                            {
-                                match &p.decided_by {
-                                    Some(by) => t!("proposals-decided-by", who : by.clone(), at : at),
-                                    None => {
-                                        t!("proposals-decided-auto", rule : p.reason.clone().unwrap_or_default())
-                                    }
-                                }
-                            }
-                        }
-                        if p.decided_by.is_some() {
-                            if let Some(r) = p.reason.clone() {
-                                p { class: "text-sm text-slate", "{r}" }
-                            }
-                        }
-                    }
-                }
-            }
-            if can_decide {
-                div { class: "mt-auto flex flex-wrap gap-2 border-t border-line px-5 pb-5 pt-4",
+        div { class: "contents", "data-testid": "proposal-detail",
+            SideDrawer {
+                title: head,
+                subtitle: format!("{kind} · {}", p.type_key),
+                on_close,
+                footer: can_decide.then(|| rsx! {
                     if here {
                         button {
                             class: BTN_PRIMARY_SM,
@@ -850,10 +656,219 @@ fn Detail(
                             {t!("proposals-reassign")}
                         }
                     } else {
-                        Link {
-                            class: BTN_PRIMARY_SM,
-                            to: Route::MediaReview { id: media },
-                            {t!("proposals-listen")}
+                        Link { class: BTN_PRIMARY_SM, to: Route::MediaReview { id: media }, {t!("proposals-listen")} }
+                    }
+                }),
+                div {
+                    key: "{p.id}",
+                    class: "space-y-5 px-4 py-4 outline-none",
+                    tabindex: "-1",
+                    // The next proposal opens at its top, and takes back the focus that a
+                    // decision dialog held: the keys keep working.
+                    onmounted: move |e| async move {
+                        let _ = e.scroll_to(ScrollBehavior::Instant).await;
+                        let _ = e.set_focus(true).await;
+                    },
+                    if let Some(g) = gate {
+                        p { class: "rounded-md bg-amber-50 px-2.5 py-1.5 text-sm text-amber-900",
+                            "{g}"
+                        }
+                    }
+                    if p.kind == ProposalKind::InstructionVersion {
+                        SkillDraft { values: p.values.clone() }
+                    } else {
+                        section { class: "space-y-2",
+                            h3 { class: "text-sm font-semibold text-ink", {t!("proposals-changes")} }
+                            if diff.is_empty() {
+                                p { class: "text-sm text-slate", {t!("proposals-changes-none")} }
+                            } else {
+                                table { class: "w-full overflow-hidden rounded-md border border-line text-sm wrap-anywhere",
+                                    thead { class: "bg-gray-50 text-left text-xs text-slate",
+                                        tr {
+                                            th { class: "px-2.5 py-1.5 font-medium",
+                                                {t!("proposals-field")}
+                                            }
+                                            if has_before {
+                                                th { class: "px-2.5 py-1.5 font-medium",
+                                                    {t!("proposals-before")}
+                                                }
+                                            }
+                                            th { class: "px-2.5 py-1.5 font-medium",
+                                                {t!("proposals-proposed")}
+                                            }
+                                        }
+                                    }
+                                    tbody {
+                                        for (i, (field, was, now)) in diff.into_iter().enumerate() {
+                                            tr {
+                                                key: "{i}",
+                                                class: "border-t border-ground align-top",
+                                                td { class: "px-2.5 py-2 text-slate wrap-break-word",
+                                                    "{field}"
+                                                }
+                                                if has_before {
+                                                    td { class:
+                                                        if was != now {
+                                                            "px-2.5 py-2 text-slate line-through decoration-idle"
+                                                        } else {
+                                                            "px-2.5 py-2 text-slate"
+                                                        },
+                                                        "{was}"
+                                                    }
+                                                }
+                                                td { class:
+                                                    if was != now {
+                                                        "bg-signal-soft px-2.5 py-2 font-medium text-signal-800"
+                                                    } else {
+                                                        "px-2.5 py-2 text-slate"
+                                                    },
+                                                    "{now}"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if !writes_to.is_empty() || !write_backs.is_empty() {
+                        section {
+                            class: "space-y-1",
+                            "data-testid": "proposal-write-back",
+                            h3 { class: "text-sm font-semibold text-ink",
+                                {t!("proposals-write-back")}
+                            }
+                            if !writes_to.is_empty() {
+                                p { class: "text-sm text-ink wrap-anywhere",
+                                    {t!("proposals-writes-to", systems : writes_to)}
+                                }
+                            }
+                            for (i, (system, state, reason)) in write_backs.into_iter().enumerate() {
+                                p {
+                                    key: "{i}",
+                                    class: "text-sm text-ink wrap-anywhere",
+                                    span { class: "font-mono", "{system}" }
+                                    " · {state}"
+                                    if let Some(r) = reason {
+                                        span { class: "block text-xs text-slate", "{r}" }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if !p.refs.is_empty() {
+                        section { class: "space-y-2",
+                            h3 { class: "text-sm font-semibold text-ink",
+                                {t!("proposals-col-objects")}
+                            }
+                            ul { class: "flex flex-wrap gap-x-3 gap-y-1 text-sm",
+                                for o in p.refs.iter() {
+                                    li { key: "{o.id}",
+                                        Link {
+                                            class: "text-signal-700 hover:underline",
+                                            to: Route::OntologyObject {
+                                                id: o.id.clone(),
+                                            },
+                                            "{o.title}"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if !evidence.is_empty() {
+                        section { class: "space-y-2",
+                            h3 { class: "text-sm font-semibold text-ink", {t!("proposals-evidence")} }
+                            ul { class: "space-y-1.5",
+                                for (i, e) in evidence.into_iter().enumerate() {
+                                    li {
+                                        key: "{i}",
+                                        class: "rounded-md bg-gray-50 px-2.5 py-2 text-sm leading-relaxed text-ink wrap-anywhere",
+                                        "{e}"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    section { class: "space-y-1",
+                        h3 { class: "text-sm font-semibold text-ink", {t!("proposals-col-assignee")} }
+                        p { class: "text-sm text-ink wrap-anywhere",
+                            {who.unwrap_or_else(|| t!("proposals-assignee-none").to_string())}
+                            if p.escalated {
+                                span { class: "ml-2 rounded-md bg-amber-50 px-1.5 py-0.5 text-xs text-amber-900",
+                                    {t!("proposals-escalated")}
+                                }
+                            }
+                        }
+                        if let Some((d, late)) = due {
+                            p { class:
+                                if late {
+                                    "text-xs font-medium text-warn"
+                                } else {
+                                    "text-xs text-slate"
+                                },
+                                {t!("proposals-due", at : d)}
+                            }
+                        }
+                        if let Some(e) = expires {
+                            p { class: "text-xs text-slate", {t!("proposals-expires", at : e)} }
+                        }
+                    }
+                    if !steps.is_empty() {
+                        section {
+                            class: "space-y-1",
+                            "data-testid": "proposal-approvals",
+                            h3 { class: "text-sm font-semibold text-ink",
+                                {t!("proposals-approvals")}
+                            }
+                            ol { class: "space-y-1.5",
+                                for (i, (line, by)) in steps.into_iter().enumerate() {
+                                    li {
+                                        key: "{i}",
+                                        class: "text-sm text-ink wrap-anywhere",
+                                        "{line}"
+                                        for (j, who) in by.into_iter().enumerate() {
+                                            span {
+                                                key: "{j}",
+                                                class: "block text-xs text-slate",
+                                                {t!("proposals-approval-by", who : who)}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    {
+                        rsx! {
+                            NoticeLog { key: "{p.id}", id: p.id.clone() }
+                        }
+                    }
+                    section { class: "space-y-1",
+                        h3 { class: "text-sm font-semibold text-ink", {t!("proposals-col-origin")} }
+                        p { class: "break-all font-mono text-xs text-slate", "{p.origin}" }
+                        p { class: "text-xs text-slate", {t!("proposals-created-at", at : created)} }
+                    }
+                    if let Some(at) = decided {
+                        section { class: "space-y-1",
+                            h3 { class: "text-sm font-semibold text-ink",
+                                {t!("proposals-col-decided")}
+                            }
+                            p { class: "text-sm text-ink",
+                                {
+                                    match &p.decided_by {
+                                        Some(by) => t!("proposals-decided-by", who : by.clone(), at : at),
+                                        None => {
+                                            t!("proposals-decided-auto", rule : p.reason.clone().unwrap_or_default())
+                                        }
+                                    }
+                                }
+                            }
+                            if p.decided_by.is_some() {
+                                if let Some(r) = p.reason.clone() {
+                                    p { class: "text-sm text-slate", "{r}" }
+                                }
+                            }
                         }
                     }
                 }

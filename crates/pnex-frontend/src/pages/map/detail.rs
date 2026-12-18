@@ -1,5 +1,6 @@
 use super::form::PoiFormModal;
 use super::*;
+use crate::components::side_drawer::SideDrawer;
 use crate::components::ui::{BTN_DANGER, BTN_SECONDARY_SM};
 
 // ─────────────────────────── POI detail (drawer) ───────────────────────────
@@ -187,164 +188,139 @@ pub(super) fn PoiDetail(
     // "Edit" navigation of the panel (editing lives in the app's tab).
     let navigator = use_navigator();
 
+    let title = poi
+        .as_ref()
+        .map(|p| format!("{} {}", p.emoji, p.label))
+        .unwrap_or_else(|| t!("poi-detail").to_string());
+
     rsx! {
-        // Overlay (media.rs school — backdrop + right aside).
-        div { class: "fixed inset-0 z-40",
+        SideDrawer {
+            title,
+            on_close,
+            // Action bar (edit + delete).
+            footer: actions_poi.is_some().then(|| rsx! {
+                button { class: BTN_SECONDARY_SM, onclick: move |_| editing.set(true), {t!("poi-edit")} }
+                button {
+                    class: BTN_SECONDARY_SM,
+                    onclick: move |_| {
+                        if let Some(p) = actions_poi.as_ref() {
+                            if let (Some(lat), Some(lon)) = (p.latitude, p.longitude) {
+                                spawn(async move {
+                                    map_viewer::flyTo(MAP_HOST, lon, lat, 17.0).await;
+                                });
+                            }
+                        }
+                    },
+                    {t!("poi-recenter")}
+                }
+                button { class: "{BTN_DANGER} ml-auto", onclick: move |_| confirm_delete.set(true),
+                    icons::Trash2 { class: "h-4 w-4 inline-block mr-1" }
+                    {t!("viz-delete")}
+                }
+            }),
+            div { class: "p-4 space-y-4",
+                match poi.as_ref() {
+                    None => rsx! {
+                        div { class: "text-sm text-gray-500", {t!("poi-loading")} }
+                    },
+                    Some(p) => rsx! {
+                        // Free-form location (replaces the hierarchy).
+                        if let Some(detail) = p.location_detail.clone() {
+                            div { class: "text-sm text-gray-600", "{detail}" }
+                        }
+                        if !coord_text.is_empty() {
+                            div { class: "text-xs text-gray-500", "{coord_text}" }
+                        }
+                        // D42 labels of the POI itself (its folders carry
+                        // their own, inherited by the objects inside).
+                        div {
+                            {
+                                rsx! {
+                                    crate::components::labels_editor::LabelsEditor {
+                                        key: "{p.id}",
+                                        kind: pnex_core::resources::KIND_MAP_PIN.to_string(),
+                                        id: p.id.clone(),
+                                        can_write: crate::state::access::can("pois:write"),
+                                    }
+                                }
+                            }
+                            crate::components::ontology::object_link::ObjectPageLink {
+                                kind: pnex_core::resources::KIND_MAP_PIN.to_string(),
+                                native_id: p.id.clone(),
+                            }
+                        }
+                        // ── Attached objects: folder tree ──
+                        div { class: "space-y-1.5",
+                            h3 { class: "text-xs font-semibold text-gray-500", {t!("poi-attachments-title")} }
+                            {
+                                rsx! {
+                                    PoiTreeSection {
+                                        key: "{p.id}",
+                                        poi_id: p.id.clone(),
+                                        links: attached_links.clone(),
+                                        placements: attached_devices.clone(),
+                                        devices: device_index.clone(),
+                                        version: detail_version,
+                                        preview,
+                                        pinned,
+                                        on_preview: move |t: PreviewTarget| preview.set(Some(t)),
+                                        on_pin: pin_now,
+                                        on_attach: move |_| {
+                                            picker_tab.set(PickerTab::Media);
+                                            picker_open.toggle();
+                                        },
+                                        on_mutated: move |_| {
+                                            detail_version += 1;
+                                            on_changed.call(());
+                                        },
+                                    }
+                                }
+                            }
+                        }
+                    },
+                }
+            }
+        }
+        // ── Embedded read-only preview: full panel left of the drawer;
+        // closing it gives the map back.
+        if let Some(target) = preview() {
+            // Phone: full screen over the drawer (so after it in the page);
+            // its close button returns to the drawer.
             div {
-                class: "absolute inset-0 bg-black/30",
-                onclick: move |_| on_close.call(()),
-            }
-            // ── Embedded read-only preview: full panel left of the drawer,
-            // above the backdrop; closing it gives the map back.
-            if let Some(target) = preview() {
-                // Phone: full screen over the drawer (left of a 384 px drawer
-                // there is ~9 px, the header spilled over the drawer);
-                // its close button returns to the drawer.
-                div {
-                    "data-testid": "poi-preview",
-                    class: "absolute inset-y-0 left-0 right-0 z-10 bg-white flex flex-col md:right-96",
-                    {
-                        rsx! {
-                            PoiPreviewPanel {
-                                key: "preview-{target.kind}-{target.id}",
-                                target,
-                                on_close: move |_| preview.set(None),
-                                on_edit: move |_| {
-                                    // Editing = the dedicated app tab (studio for
-                                    // tours via the OPEN_TOUR deep-link).
-                                    let Some(t) = preview.cloned() else { return };
-                                    let nav = navigator;
-                                    spawn(async move {
-                                        match t.kind.as_str() {
-                                            "dashboard" => {
-                                                nav.push(Route::Dashboards {
-                                                    id: t.id,
-                                                    mode: "edit".to_string(),
-                                                });
-                                            }
-                                            "tour" => {
-                                                let id = t.id.clone();
-                                                OPEN_TOUR.with_mut(|t| *t = Some(id));
-                                                nav.push(Route::Studio {});
-                                            }
-                                            _ => {
-                                                nav.push(Route::Media {
-                                                    label: String::new(),
-                                                });
-                                            }
+                "data-testid": "poi-preview",
+                class: "fixed inset-y-0 left-0 right-0 z-40 bg-white flex flex-col md:right-[28rem]",
+                {
+                    rsx! {
+                        PoiPreviewPanel {
+                            key: "preview-{target.kind}-{target.id}",
+                            target,
+                            on_close: move |_| preview.set(None),
+                            on_edit: move |_| {
+                                // Editing = the dedicated app tab (studio for
+                                // tours via the OPEN_TOUR deep-link).
+                                let Some(t) = preview.cloned() else { return };
+                                let nav = navigator;
+                                spawn(async move {
+                                    match t.kind.as_str() {
+                                        "dashboard" => {
+                                            nav.push(Route::Dashboards {
+                                                id: t.id,
+                                                mode: "edit".to_string(),
+                                            });
                                         }
-                                    });
-                                },
-                            }
-                        }
-                    }
-                }
-            }
-            aside { class: "absolute inset-y-0 right-0 w-96 max-w-full bg-white shadow-xl border-l border-gray-200 flex flex-col",
-                div { class: "flex items-center justify-between px-4 py-3 border-b border-gray-200",
-                    h2 { class: "text-base font-semibold text-gray-900 truncate",
-                        if let Some(p) = poi.as_ref() {
-                            "{p.emoji} {p.label}"
-                        } else {
-                            {t!("poi-detail")}
-                        }
-                    }
-                    button {
-                        class: "p-1.5 text-gray-500 hover:text-gray-900 rounded-lg hover:bg-gray-100 transition-colors",
-                        onclick: move |_| on_close.call(()),
-                        icons::X { class: "h-5 w-5" }
-                    }
-                }
-                div { class: "flex-1 overflow-y-auto p-4 space-y-4",
-                    match poi.as_ref() {
-                        None => rsx! {
-                            div { class: "text-sm text-gray-500", {t!("poi-loading")} }
-                        },
-                        Some(p) => rsx! {
-                            // Free-form location (replaces the hierarchy).
-                            if let Some(detail) = p.location_detail.clone() {
-                                div { class: "text-sm text-gray-600", "{detail}" }
-                            }
-                            if !coord_text.is_empty() {
-                                div { class: "text-xs text-gray-500", "{coord_text}" }
-                            }
-                            // D42 labels of the POI itself (its folders carry
-                            // their own, inherited by the objects inside).
-                            div {
-                                {
-                                    rsx! {
-                                        crate::components::labels_editor::LabelsEditor {
-                                            key: "{p.id}",
-                                            kind: pnex_core::resources::KIND_MAP_PIN.to_string(),
-                                            id: p.id.clone(),
-                                            can_write: crate::state::access::can("pois:write"),
+                                        "tour" => {
+                                            let id = t.id.clone();
+                                            OPEN_TOUR.with_mut(|t| *t = Some(id));
+                                            nav.push(Route::Studio {});
                                         }
-                                    }
-                                }
-                                crate::components::ontology::object_link::ObjectPageLink {
-                                    kind: pnex_core::resources::KIND_MAP_PIN.to_string(),
-                                    native_id: p.id.clone(),
-                                }
-                            }
-                            // ── Attached objects: folder tree ──
-                            div { class: "space-y-1.5",
-                                h3 { class: "text-xs font-semibold text-gray-500", {t!("poi-attachments-title")} }
-                                {
-                                    rsx! {
-                                        PoiTreeSection {
-                                            key: "{p.id}",
-                                            poi_id: p.id.clone(),
-                                            links: attached_links.clone(),
-                                            placements: attached_devices.clone(),
-                                            devices: device_index.clone(),
-                                            version: detail_version,
-                                            preview,
-                                            pinned,
-                                            on_preview: move |t: PreviewTarget| preview.set(Some(t)),
-                                            on_pin: pin_now,
-                                            on_attach: move |_| {
-                                                picker_tab.set(PickerTab::Media);
-                                                picker_open.toggle();
-                                            },
-                                            on_mutated: move |_| {
-                                                detail_version += 1;
-                                                on_changed.call(());
-                                            },
-                                        }
-                                    }
-                                }
-                            }
-                        },
-                    }
-                }
-                // Action bar (edit + delete).
-                if actions_poi.is_some() {
-                    div { class: "px-4 py-3 border-t border-gray-200 flex justify-between gap-2",
-                        div { class: "flex gap-2",
-                            button {
-                                class: "px-3 py-1.5 text-sm text-signal-700 border border-signal-200 rounded-lg hover:bg-signal-50 transition-colors",
-                                onclick: move |_| editing.set(true),
-                                {t!("poi-edit")}
-                            }
-                            button {
-                                class: BTN_SECONDARY_SM,
-                                onclick: move |_| {
-                                    if let Some(p) = actions_poi.as_ref() {
-                                        if let (Some(lat), Some(lon)) = (p.latitude, p.longitude) {
-                                            spawn(async move {
-                                                map_viewer::flyTo(MAP_HOST, lon, lat, 17.0).await;
+                                        _ => {
+                                            nav.push(Route::Media {
+                                                label: String::new(),
                                             });
                                         }
                                     }
-                                },
-                                {t!("poi-recenter")}
-                            }
-                        }
-                        button {
-                            class: BTN_DANGER,
-                            onclick: move |_| confirm_delete.set(true),
-                            icons::Trash2 { class: "h-4 w-4 inline-block mr-1" }
-                            {t!("viz-delete")}
+                                });
+                            },
                         }
                     }
                 }

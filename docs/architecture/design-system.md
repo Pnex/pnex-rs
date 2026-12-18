@@ -461,6 +461,8 @@ Choix de Shan (2026-12-17) : le tiroir de droite est la forme commune du détail
 - Dans un éditeur, le tiroir commence sous la barre : « Enregistrer » et les boutons de panneau restent visibles.
 - La croix et Échap ferment le tiroir. Le focus entre dans le tiroir à l'ouverture.
 - Un clic sur une ligne l'ouvre dans le tiroir, ou dans son éditeur si elle n'a rien d'autre à montrer. Le bouton « Ouvrir » de la ligne fait de même au clavier. Un clic sur une action de la ligne n'ouvre rien.
+- Le titre s'affiche en entier, sur plusieurs lignes si besoin. Les actions sont dans `footer`, fixées en bas du tiroir.
+- Une page de liste s'ouvre sans tiroir. Dans « À valider », le tiroir passe à la proposition suivante après une décision.
 
 ### D224 — Primitives sans copie
 

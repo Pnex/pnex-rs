@@ -20,6 +20,9 @@ test.describe('proposals', { tag: ['@ontology', '@i18n'] }, () => {
   }) => {
     // Unique per run: filing the same proposal again answers the one filed (and rejected) before.
     const title = `${prefix} proposed pump ${Date.now()}`;
+    // Filed first, so listed right under it: the newest comes first.
+    const next = `${title} next`.replace('proposed', 'following');
+    await api.post('/proposals', { type_key: 'pump', title: next, values: { serial: 'S-78' } });
     await api.post('/proposals', { type_key: 'pump', title, values: { serial: 'S-77' } });
 
     await app.goto('/proposals');
@@ -36,7 +39,7 @@ test.describe('proposals', { tag: ['@ontology', '@i18n'] }, () => {
     await row.getByRole('checkbox').check();
     const batch = page.getByRole('region', { name: app.t('proposals-batch') });
     await expect(batch).toBeVisible();
-    await capture('proposals-panel', { caption: 'A proposal open beside the table, one ticked' });
+    await capture('proposals-panel', { caption: 'A proposal open in the drawer, one ticked' });
     await batch.getByRole('button', { name: app.t('proposals-batch-clear') }).click();
     await expect(batch).toBeHidden();
 
@@ -47,6 +50,10 @@ test.describe('proposals', { tag: ['@ontology', '@i18n'] }, () => {
     await form.getByRole('textbox').fill('wrong pump');
     await form.getByRole('button', { name: app.t('proposals-reject') }).click();
     await expect(page.getByRole('row').filter({ hasText: title })).toHaveCount(0);
+    // The drawer moved to the next proposal and kept the keyboard: Escape closes it.
+    await expect(panel.getByRole('heading', { name: next })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
 
     await page.getByRole('tab', { name: new RegExp(app.t('proposals-status-rejected')) }).click();
     await page.getByRole('row').filter({ hasText: title }).click();

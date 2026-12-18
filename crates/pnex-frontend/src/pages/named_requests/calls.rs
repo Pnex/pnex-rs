@@ -17,7 +17,8 @@ use crate::components::crud::filters::FilterBar;
 use crate::components::crud::pager::ListPager;
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
-use crate::components::ui::{State, StateMark, BTN_GHOST, BTN_SECONDARY_SM, INPUT, PANEL};
+use crate::components::side_drawer::SideDrawer;
+use crate::components::ui::{State, StateMark, BTN_GHOST, BTN_SECONDARY_SM, INPUT};
 
 const PAGE: i64 = 25;
 
@@ -358,41 +359,45 @@ pub(super) fn Calls(
             } else {
                 t!("nr-calls-empty").to_string()
             },
-            div { class: "flex flex-wrap items-start gap-4",
-                div { class: "min-w-0 flex-[999_1_560px] space-y-4",
-                    DataTable {
-                        columns,
-                        rows,
-                        row_key: RowKey::new(|c: &ExternalCall| c.id.clone()),
-                        on_row_click: move |id: String| current.set(picked.iter().find(|c| c.id == id).cloned()),
-                        active: shown_id,
-                    }
-                    ListPager { count, page, page_size: PAGE }
+            div { class: "space-y-4",
+                DataTable {
+                    columns,
+                    rows,
+                    row_key: RowKey::new(|c: &ExternalCall| c.id.clone()),
+                    on_row_click: move |id: String| current.set(picked.iter().find(|c| c.id == id).cloned()),
+                    active: shown_id,
                 }
-                if let Some(c) = shown {
-                    Panel {
-                        key: "{c.id}",
-                        collection: names
-                            .iter()
-                            .find(|(id, _)| *id == c.collection)
-                            .map(|(_, n)| n.clone())
-                            .unwrap_or_default(),
-                        call: c,
-                        on_filter: move |next: CallFilter| {
-                            page.set(0);
-                            current.set(None);
-                            filter.set(next);
-                        },
-                    }
+                ListPager { count, page, page_size: PAGE }
+            }
+            if let Some(c) = shown {
+                Panel {
+                    key: "{c.id}",
+                    collection: names
+                        .iter()
+                        .find(|(id, _)| *id == c.collection)
+                        .map(|(_, n)| n.clone())
+                        .unwrap_or_default(),
+                    call: c,
+                    on_close: move |_| current.set(None),
+                    on_filter: move |next: CallFilter| {
+                        page.set(0);
+                        current.set(None);
+                        filter.set(next);
+                    },
                 }
             }
         }
     }
 }
 
-/// One call beside the journal: what it did, why it failed, and the same ones.
+/// One call in the side drawer: what it did, why it failed, and the same ones.
 #[component]
-fn Panel(call: ExternalCall, collection: String, on_filter: EventHandler<CallFilter>) -> Element {
+fn Panel(
+    call: ExternalCall,
+    collection: String,
+    on_close: EventHandler<()>,
+    on_filter: EventHandler<CallFilter>,
+) -> Element {
     let c = call;
     let error = c.error.as_ref().map(|code| localize_code(code, None, code));
     let rows = c.rows.map(|n| n.to_string()).unwrap_or_default();
@@ -430,14 +435,12 @@ fn Panel(call: ExternalCall, collection: String, on_filter: EventHandler<CallFil
     let flow = c.source.starts_with("flow:");
     let request = c.request_id.clone();
     rsx! {
-        aside {
-            class: "{PANEL} flex min-w-0 max-w-xl flex-[1_1_380px] flex-col divide-y divide-line",
-            "aria-label": t!("nr-call-detail"),
-            div { class: "space-y-1 p-4",
-                h2 { class: "text-lg font-semibold text-ink wrap-anywhere", "{c.request}" }
-                if c.writes {
-                    p { class: "text-sm text-warn-text", {t!("nr-writes")} }
-                }
+        SideDrawer {
+            title: c.request.clone(),
+            subtitle: t!("nr-call-detail").to_string(),
+            on_close,
+            if c.writes {
+                p { class: "px-4 pt-4 text-sm text-warn-text", {t!("nr-writes")} }
             }
             dl { class: "grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 p-4 text-sm",
                 for (k, v) in fields {
@@ -448,12 +451,12 @@ fn Panel(call: ExternalCall, collection: String, on_filter: EventHandler<CallFil
                 }
             }
             if let Some(e) = error {
-                div { class: "space-y-1 p-4",
+                div { class: "space-y-1 border-t border-line p-4",
                     p { class: "text-sm font-medium text-alarm", {t!("nr-call-failed")} }
                     p { class: "text-sm text-ink", "{e}" }
                 }
             }
-            div { class: "flex flex-wrap gap-2 p-4",
+            div { class: "flex flex-wrap gap-2 border-t border-line p-4",
                 if !request.is_empty() {
                     button {
                         class: BTN_SECONDARY_SM,

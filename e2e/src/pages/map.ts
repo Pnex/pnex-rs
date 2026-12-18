@@ -62,7 +62,7 @@ export class MapPage {
   async openPoi(label: string): Promise<void> {
     await this.ensurePanel();
     await this.panel.getByText(label).first().click();
-    await expect(this.drawer.getByRole('heading', { level: 2 })).toContainText(label);
+    await expect(this.drawer.getByRole('heading', { level: 3 }).first()).toContainText(label);
   }
 
   async deleteOpenPoi(): Promise<void> {
