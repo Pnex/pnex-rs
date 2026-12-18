@@ -50,6 +50,16 @@ const ENGINE_WORDS: &[(&str, &str)] = &[
 /// the pack or to a declaration (external-apps.md §3.6). (file, keys, reason).
 const COUPLED: &[(&str, &[&str], &str)] = &[
     (
+        "pnex-core/src/analysis.rs",
+        &["lead"],
+        "SQL window function of a query",
+    ),
+    (
+        "pnex-frontend/src/pages/notebooks/output.rs",
+        &["show"],
+        "ECharts option of a legend",
+    ),
+    (
         "pnex-core/src/ontology/roles.rs",
         &[
             "person",
