@@ -325,6 +325,7 @@ flowchart LR
 | Règle d'org, import, cible de pipeline | Oui | Oui | Non : aucun routage | Non | Non |
 | Manifeste appliqué par une machine (`api.md` D1355, défaut : une personne) | Oui, avec les rôles du compte | Oui | Oui | Oui, en première étape | Oui : accès, rôles insuffisants, validateur sans réponse |
 | Détection sur une série (`live-monitoring.md` D1399, défaut : une personne) | Exclu (K30) | Non codé | Non codé | Non codé | Non codé |
+| Classement d'un média externe : dossier, étiquettes (`media.md` D1382, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |
 | Écriture vers une source externe (`it-operations.md` D1327) | Non codé | Non codé | Non codé | Non codé | Non codé |
 
 **Pas de second système** : la proposition (D367) a le kind `operation`. Ce kind porte un

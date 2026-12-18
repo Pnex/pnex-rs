@@ -285,7 +285,7 @@ PNeX lit l'export de DataHub et l'API d'OpenMetadata. L'identifiant d'origine de
 Le contrat réunit des contrôles existants. La certification informe. Les droits restent dans l'IAM et la gouvernance.
 
 ### D1199 — Stockages et entrepôts du client
-Choix de Shan, 2026-12-12 : le marché le demandera. Lève D796 : PNeX lit et écrit un compartiment du client (S3, Azure, Google Cloud), par un connecteur, avec un secret du coffre. Le stockage interne des Tables reste le S3 de PNeX, sauf D1127 (catalogue Iceberg). Lève D797 pour SFTP, Elasticsearch et OAuth2 avec consentement.
+Choix de Shan, 2026-12-12 : le marché le demandera. Lève D796 : PNeX lit et écrit un compartiment du client (S3, Azure, Google Cloud), par un connecteur, avec un secret du coffre. Le stockage interne des Tables reste le S3 de PNeX, sauf D1127 (catalogue Iceberg). Lève D797 pour SFTP, Elasticsearch et OAuth2 avec consentement. Les documents du client sont lus sur place, en lecture seule (`media.md` §3.15, D1381).
 
 ### D1200 — Changements d'une base au fil de l'eau
 Choix de Shan, 2026-12-12. Lève « réplication logique » de D797. Le worker lit les changements par petits lots et écrit une transaction par lot. D578 reste vrai : une Table avance par transactions, jamais ligne à ligne.

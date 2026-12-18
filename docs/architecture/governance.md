@@ -148,7 +148,7 @@ L'admin d'org crée et retire les marquages (`governance:write`). Un Lecteur voi
 Finalité et échéance obligatoires, révocable, sans séparation des tâches (§2.2).
 
 ### D800 — Ce qui porte un marquage
-Une table (toutes ses versions) et un objet. Une colonne sensible va dans une autre table ou passe par `pseudonym()`.
+Une table (toutes ses versions) et un objet. Une colonne sensible va dans une autre table ou passe par `pseudonym()`. Un média portera aussi des marquages (`media.md` D1388, pas codé).
 
 ### D801 — Lire = être habilité pour tous les marquages
 Table refusée, objet caviardé, exécutions sous les droits de leur auteur (§2.1).

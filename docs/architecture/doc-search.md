@@ -181,6 +181,8 @@ Code : `services::ai::doc_tools`, en lecture seule, service partagé avec le con
 
 ## 7. Reste à faire
 
+Un média externe est indexé comme un autre document : PNeX garde son texte, pas son fichier (`media.md` §3.15, pas codé).
+
 Phases proposées, aucune codée :
 
 | Phase | Contenu |
@@ -189,7 +191,7 @@ Phases proposées, aucune codée :
 | P2 (avancée par `catalog.md` D1202, lot DC7) | embeddings `multilingual-e5-small` (384 dim) dans `pgvector`, fusion RRF lexicale + sémantique, cache Valkey des embeddings de requête |
 | P3 | tableurs en Parquet, outils `list_tables` et `query_table` (DataFusion, lecture seule, timeout) |
 | P4 | liens d'ontologie (F13–F15), filtres date, étiquettes, objet (F7) |
-| P5 | OCR des PDF `needs_ocr`, avec la transcription média |
+| P5 (avancée par `media.md` D1390, après le lot ME3) | OCR des PDF `needs_ocr`, avec la transcription média |
 
 Questions ouvertes (choix de Shan) :
 

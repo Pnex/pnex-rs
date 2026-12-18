@@ -2379,7 +2379,7 @@ Droit des routes `/lineage` : `lineage:read`, tenu par le plus bas rôle géré 
 **Limites de structure (audit du 2026-12-04, choix de Shan : questions ouvertes) :**
 
 - Flux continu : le moteur lit par lots (D578, pas de streaming). Kafka et MQTT entrent seulement par un webhook. La capture de changements d'une base est décidée (`catalog.md` D1200), à coder. Une source en flux a besoin d'une position `stream` (décalage lu, retard).
-- Dépôt de fichiers du client : un dépôt SFTP ou un compartiment du client n'est pas encore lu. La décision est prise (`catalog.md` D1199, lot DC1).
+- Dépôt de fichiers du client : un dépôt SFTP ou un compartiment du client n'est pas encore lu. La décision est prise (`catalog.md` D1199, lot DC1). Pour des documents, la forme est le média externe (`media.md` §3.15, D1380–D1390).
 - Une seule énumération suivie, en première étape. Une liste, puis la fiche de chaque élément de la liste, ne se suit qu'à un niveau.
 
 **Connecteurs :**

@@ -2,12 +2,14 @@
 
 ## 1. Résumé
 
-Ce document décrit la chaîne média de PNeX, du fichier déposé à la personne nommée dans une transcription. Il s'adresse aux développeurs et aux admins d'org. La bibliothèque garde les fichiers versionnés de l'org (D21). Les flux captent l'audio et la vidéo de sources réseau continues (D159–D175). La transcription, la diarisation et les empreintes vocales consenties tournent en local, sans LLM (D164–D167, V1–V10, D978–D985). L'écran de relecture rattache les passages d'un média aux personnes de l'ontologie (D271–D280). L'enregistreur PNeX verse les appels du poste de travail dans la même chaîne.
+Ce document décrit la chaîne média de PNeX, du fichier déposé à la personne nommée dans une transcription. Il s'adresse aux développeurs et aux admins d'org. La bibliothèque garde les fichiers versionnés de l'org (D21). Les flux captent l'audio et la vidéo de sources réseau continues (D159–D175). La transcription, la diarisation et les empreintes vocales consenties tournent en local, sans LLM (D164–D167, V1–V10, D978–D985). L'écran de relecture rattache les passages d'un média aux personnes de l'ontologie (D271–D280). L'enregistreur PNeX verse les appels du poste de travail dans la même chaîne. Un média externe reste dans le stockage du client, et PNeX en garde la référence, le texte et les versions (D1380–D1390, pas codé).
 
 ## 2. Concepts
 
 - **Média** : fichier de la bibliothèque (`media_assets`), avec un `kind` (`photo`, `panorama`, `splat`, `model`, `document`, `table`, `audio`, `video`, `floorplan`). Il a une ou plusieurs versions.
 - **Version** : un état des octets d'un média (`media_versions`), en ajout seul. Une version est la **courante**.
+- **Média externe** : média dont les octets restent dans le stockage du client (proposé, §3.15). PNeX garde sa référence, son texte et ses versions.
+- **Connecteur de fichiers** : connecteur qui liste et lit les fichiers d'un stockage du client (proposé, D1381).
 - **MediaStore** : stockage des octets (S3, RustFS). La base ne garde jamais d'octets.
 - **Analyse** : étape proposée sur une version de média (`media_analyses`) : `index`, `summarize`, `transcribe`, `identify`, `detect`.
 - **Flux** : source continue déclarée par l'org (`media_streams`) : radio, HLS, caméra IP, fichier HTTP ou fichier de la bibliothèque.
@@ -575,6 +577,106 @@ Les options écartées restent valides : BTstack (non permissif), BlueZ (GPL), p
 - Un locuteur de flux n'est jamais nommé par sa voix. Seule l'étape `identify` d'un média nomme une voix, contre des profils consentis, par proposition.
 - Un futur studio de rapports devra échapper le contenu et rendre le PDF sans réseau. Il ne devra jamais publier une synthèse IA sans relecture.
 
+### 3.15 Média externe (D1380–D1390, pas codé)
+
+Un client a déjà ses documents dans un stockage. PNeX les lit là où ils sont, sans en faire une seconde copie. La bibliothèque garde la référence du fichier, son texte et ses versions. Un pipeline dit quelle source lire, quels documents chercher et à quelle fréquence.
+
+#### Passage du pipeline
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  src[Dossier du client] --> ls[Lister]
+  ls --> ch{Nouveau<br/>ou modifié ?}
+  ch -->|non| fin[Rien à faire]
+  ch -->|oui| raw[(Zone brute)]
+  raw --> ex[Extraire le texte, worker]
+  ex --> med[Média externe<br/>et sa version]
+  med --> fl[Flow : classer, proposer]
+  fl --> val[À valider]
+```
+
+La personne règle cinq choses dans le pipeline :
+
+- **Source** : un connecteur de fichiers et un ou plusieurs dossiers.
+- **Documents cherchés** : sous-dossiers, motif de nom, type de fichier, taille et date.
+- **Analyse** : indexer le texte. Un flow ajoute le classement et les champs extraits.
+- **Fréquence** : l'horaire du pipeline, ou un lancement à la main.
+- **Accès** : les marquages posés sur chaque document, ou « Toute l'org ». Ce choix n'a pas de valeur par défaut.
+
+Le fichier passe par la zone brute, puis il en part à la fin de l'exécution (`pipelines.md` §3.18). Le serveur ne décode jamais le fichier (D1298). Seul le worker extrait le texte.
+
+Le rangement ne déplace aucun fichier chez le client. Il porte sur la référence : dossier, étiquettes et liens vers les objets. Le classement est une déduction. Il appartient donc à un flow (D998), et il suit le mode choisi par l'org (D563).
+
+#### Versions
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart TD
+  A[Fichier listé] --> B{La source garde<br/>des versions ?}
+  B -->|oui| C[Lire la liste des versions]
+  C --> D[Ajouter chaque version inconnue]
+  B -->|non| E{Date ou taille<br/>différente ?}
+  E -->|non| F[Rien à faire]
+  E -->|oui| G[Lire le fichier, calculer l'empreinte]
+  G --> H{Même empreinte ?}
+  H -->|oui| F
+  H -->|non| I[Créer une version<br/>datée de la modification]
+```
+
+Chaque version garde sa date de modification à la source, son texte et ses champs extraits. Le média et son extraction avancent donc ensemble. PNeX peut comparer le texte de deux versions, même si l'ancien fichier n'existe plus.
+
+| Source | Qui tient les versions | Condition |
+|---|---|---|
+| S3 | La source | Le versionnement est actif sur le compartiment. Sinon, PNeX |
+| Nextcloud | La source | Une API distincte de WebDAV donne les versions |
+| SharePoint, OneDrive | La source | L'administrateur du client fixe la limite |
+| Google Drive | La source | La source peut purger une ancienne version |
+| FTP, SFTP | PNeX | Seul le fichier actuel existe |
+
+Ces conditions sont à vérifier dans la documentation de chaque source avant de coder son lot.
+
+Quand PNeX tient les versions, il voit seulement l'état du fichier à chaque passage. Deux modifications entre deux passages donnent une seule version. La fréquence fixe donc la finesse de l'historique.
+
+Au premier passage, PNeX liste les versions que la source garde, mais il analyse seulement la version courante. Une personne peut demander l'analyse d'une ancienne version.
+
+#### Ouverture d'une version
+
+```mermaid
+stateDiagram-v2
+  [*] --> ouvrable : version lue
+  ouvrable --> texte_seul : fichier écrasé, purgé ou supprimé
+  texte_seul --> ouvrable : fichier retrouvé, même empreinte
+  ouvrable --> [*] : média supprimé dans PNeX
+  texte_seul --> [*] : média supprimé dans PNeX
+```
+
+À l'ouverture, le serveur lit le fichier à la source et le sert par la route habituelle du contenu. Une version « texte seul » montre son texte, sa date et la raison. Une source en panne ne change pas cet état : l'écran dit que la source ne répond pas, et la recherche continue de marcher.
+
+Le réglage « Garder une copie de chaque version » existe pour une source sans versions. Il est désactivé par défaut. PNeX écrit alors les octets dans le MediaStore, et chaque version reste ouvrable.
+
+Le geste « Garder une copie » existe pour toute source. Il copie la version ouverte d'un seul document, par exemple un contrat. Les autres documents ne sont pas copiés.
+
+**Attention :** activez ce réglage avant la modification d'un document à valeur de preuve. PNeX ne peut pas retrouver un fichier déjà écrasé.
+
+#### Droits et sécurité
+
+PNeX ne reprend pas les droits du fichier chez le client. Le pipeline pose donc des marquages sur ses documents (`governance.md` D798). Seule une personne habilitée pour tous ces marquages trouve le document, lit son texte et l'ouvre. Pour les autres, le document n'existe pas : ni dans la bibliothèque, ni dans la recherche, ni dans les réponses de l'assistant.
+
+Aujourd'hui, une Table et un objet portent un marquage, un média n'en porte pas (D800). Le lot ME1 ajoute ce porteur pour tout média, externe ou non.
+
+**Danger :** avec l'accès « Toute l'org », choisissez seulement des dossiers que toute l'org peut lire. Sinon, un membre trouve et ouvre un document qu'il ne peut pas lire à la source.
+
+Un connecteur FTP exige TLS par défaut. Une personne peut lever cette exigence sur le connecteur, par un choix visible.
+
+**Danger :** gardez TLS actif. FTP sans TLS envoie le mot de passe et les documents en clair.
+
 ## 4. Exigences
 
 1. Une version de média doit être écrite dans le stockage avant sa ligne en base.
@@ -591,6 +693,26 @@ Les options écartées restent valides : BTstack (non permissif), BlueZ (GPL), p
 12. Un lecteur (viewer) doit recevoir `403` sur toute écriture de média, de flux, de plage ou d'attribution.
 13. L'assistant ne doit jamais démarrer ni arrêter une capture, ni lancer `identify`.
 14. Un outil de l'assistant doit renvoyer des agrégats et des ids, pas de texte brut de transcription.
+
+Média externe (§3.15, pas codé) :
+
+15. Un connecteur de fichiers doit seulement lister et lire. Il ne doit jamais écrire, déplacer ni supprimer chez le client.
+16. Supprimer un média externe doit supprimer sa référence, son texte et ses copies, et laisser le fichier du client intact.
+17. Sans le réglage de copie, aucun octet du fichier ne doit rester dans PNeX après l'exécution.
+18. Un fichier inchangé ne doit créer aucune version, même si sa date change.
+19. Un fichier absent de la source doit garder sa référence, avec l'état « texte seul » et la raison.
+20. Une liste incomplète ou en échec ne doit marquer aucun fichier comme absent.
+21. L'ouverture doit prendre le chemin dans la base, sur une ligne filtrée par org, jamais dans la requête (R1, R18).
+22. Le contenu servi doit suivre la liste blanche des types et les en-têtes de R12.
+23. Le connecteur doit passer la garde d'egress (R8), et son secret doit rester lié à son hôte (R9).
+24. Un connecteur SFTP doit vérifier la clé du serveur, et refuser une clé qui change.
+25. Le chemin d'un fichier listé doit rester sous les dossiers choisis, liens symboliques compris.
+26. Un pipeline de médias externes sans choix d'accès doit être refusé à l'enregistrement.
+27. Un média marqué doit être absent de la bibliothèque, de la recherche, de l'assistant et du MCP pour une personne non habilitée. Son contenu doit répondre `404`.
+28. Une lecture d'un média marqué doit laisser une trace (D803).
+29. Un objet ou une proposition tirés d'un média marqué doivent porter ses marquages (D802).
+30. Une copie doit porter les marquages de son document.
+31. Un connecteur FTP sans TLS doit être refusé sans le choix explicite de la personne, et son écran doit garder l'avertissement.
 
 ## 5. Décisions
 
@@ -641,6 +763,17 @@ Les options écartées restent valides : BTstack (non permissif), BlueZ (GPL), p
 | D983 | Relance par média et en lot | 🟡 pas de relance sur une sélection de la bibliothèque |
 | D984 | Preuve avant livraison, mesure AMI | ✅ |
 | D985 | API générique : étape `identify`, route de lot | ✅ |
+| D1380 | Média externe : le fichier reste chez le client, PNeX garde la référence, le texte et les versions (choix de Shan, 2026-12-18) | ⬜ |
+| D1381 | Une seule sorte de connecteur de fichiers, en lecture seule, pour toutes les sources. Applique D1199 à la lecture des documents. FTP sans TLS refusé par défaut, permis par un choix visible (choix de Shan, 2026-12-18) | ⬜ |
+| D1382 | Un pipeline porte la source, les documents cherchés et la fréquence. Un flow classe et propose (D998, D563) | ⬜ |
+| D1383 | Si la source garde des versions, PNeX les suit (choix de Shan, 2026-12-18) | ⬜ |
+| D1384 | Sinon, PNeX crée une version, avec son extraction, à partir de la date de modification (choix de Shan, 2026-12-18). La taille et l'empreinte évitent les fausses versions | ⬜ |
+| D1385 | Une version est ouvrable ou « texte seul ». Un fichier disparu ne supprime jamais sa référence | ⬜ |
+| D1386 | Premier passage : toutes les versions listées, seule la courante analysée | ⬜ |
+| D1387 | Réglage « Garder une copie de chaque version », pour une source sans versions, désactivé par défaut (choix de Shan, 2026-12-18) | ⬜ |
+| D1388 | Accès par marquages, posés par le pipeline (choix de Shan, 2026-12-18). Un média porte des marquages : étend D800. Écartés : tout visible sans choix, reprise des droits de la source | ⬜ |
+| D1389 | « Garder une copie » d'un seul document, à la demande, pour toute source (choix de Shan, 2026-12-18) | ⬜ |
+| D1390 | L'OCR passe avant SharePoint et Google Drive (choix de Shan, 2026-12-18) | ⬜ |
 
 ## 6. Interfaces
 
@@ -670,6 +803,15 @@ Les options écartées restent valides : BTstack (non permissif), BlueZ (GPL), p
 | `POST /internal/media/segment` | workers du mesh, jeton de service, hors nginx (R7) |
 | `GET /ws/media` | boîtiers, mTLS + Noise |
 | `POST /internal/flow/time-range` | runtime, nœud `range_upsert` |
+
+Média externe (proposé) : aucune route nouvelle pour l'ouverture. `GET …/content` et `…/versions/{n}/content` lisent la source à la place du MediaStore. Une source qui ne répond pas donne un `503` codé.
+
+| Élément proposé | Forme |
+|---|---|
+| Connecteur | sorte `files`, avec un protocole : `s3`, `webdav`, `sftp`, `ftp`, puis SharePoint et Google Drive |
+| Version externe | `media_versions` : connecteur, chemin, identifiant de version à la source, date de modification, état d'ouverture. `storage_key` devient facultatif |
+| Étape de pipeline | une étape qui liste et lit un connecteur `files`, avec dossiers et filtres. Son état par élément est celui de D937 |
+| Écriture | la cible `media` de `write` accepte un fichier et sa référence. Aujourd'hui, elle accepte seulement du texte lié à un objet |
 
 ### 6.2 Données hors Postgres
 
@@ -729,6 +871,27 @@ Vérifications en conditions réelles (O81) :
 - Enregistreur : macOS, transcription par canal (« moi / l'autre »), notification système.
 - Nouveau modèle de segmentation à mesurer sur AMI.
 - Recouvrements de parole dans la reconnaissance.
+
+Média externe (P2.60, D1380–D1390), par lots :
+
+| Lot | Contenu | Fini quand |
+|---|---|---|
+| **ME1** | Marquages d'un média (D1388). Connecteur `files` pour S3 et Nextcloud, étape, version externe, ouverture, indexation, versions de la source | Un fichier modifié deux fois dans Nextcloud donne trois versions ouvrables. Le MediaStore ne contient aucun de ses octets. Une personne non habilitée ne trouve pas un document marqué |
+| **ME2** | SFTP et FTPS, versions tenues par PNeX, réglage de copie et geste « Garder une copie » | Un fichier écrasé garde le texte de sa version 1, et le fichier aussi si le réglage est actif |
+| **ME3** | Flow livré par un pack : type du document, champs, dossier et liens en propositions | Une facture est proposée avec son fournisseur et son montant. Une correction garde les deux valeurs (D1135) |
+| **OCR** | Phase P5 de `doc-search.md`, avancée ici (D1390) | Une facture scannée est trouvée par son texte |
+| **ME4** | SharePoint, par Microsoft Graph | Une bibliothèque de documents est lue avec l'accord de l'administrateur du client |
+| **ME5** | Google Drive, Drive partagés compris | Un Drive partagé est lu avec un compte de service |
+
+Avant le lot OCR, un PDF scanné a une référence, mais aucun texte.
+
+À vérifier avant de coder :
+
+- SFTP dans OpenDAL 0.58, la version du dépôt : client SSH employé, mot de passe, clé du serveur. La version 0.60 documente un client intégré.
+- OpenDAL lit seulement OneDrive personnel. SharePoint demande donc un accès propre à Microsoft Graph.
+- Google : la vérification d'une application publique qui lit tout un Drive, et la règle pour une application interne au client.
+
+Chaque lot ajoute « Média externe » au lexique (`design-system.md` §7) et à sa garde, avec les clés `.ftl`.
 
 Choix de Shan :
 
