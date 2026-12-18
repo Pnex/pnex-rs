@@ -9,7 +9,7 @@ use std::path::Path;
 
 use anyhow::{bail, Context, Result};
 use clap::{Arg, ArgAction, ArgMatches, Command};
-use pnex_api_contract::kinds::{Kind, KINDS, ORDERS, REFS, VERSIONED, WRITE_ONLY};
+use pnex_api_contract::kinds::{Kind, COMPUTED, KINDS, ORDERS, REFS, VERSIONED, WRITE_ONLY};
 use pnex_core::manifest::{Manifest, API_VERSION};
 use reqwest::Method;
 use serde::{de::DeserializeOwned, Serialize};
@@ -199,7 +199,8 @@ impl Shape {
 
     /// The writable part of an object as read, ids and secrets still as the API gives them.
     fn live_spec(&self, live: &Value) -> Spec {
-        self.definition(live)
+        let mut spec: Spec = self
+            .definition(live)
             .as_object()
             .into_iter()
             .flatten()
@@ -208,7 +209,23 @@ impl Shape {
                 Some(text) => (f.clone(), as_document(text).into()),
                 None => (f.clone(), v.clone()),
             })
-            .collect()
+            .collect();
+        // A channel gives its vault references beside its settings, where they go back.
+        if let ("NotifyChannel", Some(Value::Object(config)), Value::Object(refs)) =
+            (self.k.kind, spec.get_mut("config"), &live["secrets"])
+        {
+            config.extend(refs.clone());
+        }
+        self.drop_computed(&mut spec);
+        spec
+    }
+
+    fn drop_computed(&self, spec: &mut Spec) {
+        for (_, field, inner) in COMPUTED.iter().filter(|(k, ..)| *k == self.k.kind) {
+            if let Some(Value::Object(o)) = spec.get_mut(*field) {
+                o.remove(*inner);
+            }
+        }
     }
 
     fn is_secret(&self, field: &str) -> bool {
@@ -296,20 +313,29 @@ fn secret_name(v: &Value) -> Option<&str> {
 
 /// Applies `f` to each value of a [`REFS`] field, at any depth.
 fn each_ref(v: &mut Value, f: &mut dyn FnMut(&str, &mut Value) -> Result<()>) -> Result<()> {
+    each_ref_of("", v, f)
+}
+
+fn each_ref_of(
+    parent: &str,
+    v: &mut Value,
+    f: &mut dyn FnMut(&str, &mut Value) -> Result<()>,
+) -> Result<()> {
     match v {
         Value::Object(o) => {
             for (field, v) in o.iter_mut() {
-                match (REFS.iter().find(|(r, _)| r == field), &mut *v) {
+                let named = |r: &str| r == field || r.split_once('.') == Some((parent, field));
+                match (REFS.iter().find(|(r, _)| named(r)), &mut *v) {
                     (Some((_, kind)), Value::Array(items)) => {
                         items.iter_mut().try_for_each(|v| f(kind, v))?;
                     }
                     (Some((_, kind)), Value::String(_) | Value::Number(_)) => f(kind, v)?,
-                    _ => each_ref(v, f)?,
+                    _ => each_ref_of(field, v, f)?,
                 }
             }
             Ok(())
         }
-        Value::Array(items) => items.iter_mut().try_for_each(|v| each_ref(v, f)),
+        Value::Array(items) => items.iter_mut().try_for_each(|v| each_ref_of(parent, v, f)),
         _ => Ok(()),
     }
 }
@@ -441,6 +467,7 @@ impl Org<'_> {
             }
             whole_numbers(v);
         }
+        shape.drop_computed(&mut spec);
         self.export(spec)
     }
 
@@ -638,7 +665,7 @@ fn reader(schema: &str) -> Option<fn(&Value) -> Option<Value>> {
         "ActionDef" => via::<c::ontology::ActionDef>,
         "AgentSpec" => via::<c::agents::AgentSpec>,
         "AppScope" => via::<c::apps::AppScope>,
-        "ControlSpec" => via::<c::ControlSpec>,
+        "ControlSpec" => via::<c::ui_control::ControlSpec>,
         "DashboardLayout" => via::<c::DashboardLayout>,
         "FactTimes" => via::<c::ontology::FactTimes>,
         "FlowGraph" => via::<c::FlowGraph>,
@@ -1132,6 +1159,75 @@ mod tests {
                         k.kind
                     );
                 }
+            }
+        }
+    }
+
+    /// An id in a file is good in its own org only: each one is turned into a name, or
+    /// is listed here because what it points at has no manifest.
+    #[test]
+    fn every_id_field_is_a_reference_or_known_to_stay_local() {
+        const LOCAL: &[&str] = &[
+            // Models, devices, browsers, pages, publishers, media: not configuration.
+            "agent_id",
+            "asr_model_id",
+            "device_id",
+            "diarization_embedding_model_id",
+            "diarization_model_id",
+            "fallback_asr_model_id",
+            "link_to",
+            "media_asset_id",
+            "page_id",
+            "preview_id",
+            "publisher_id",
+            "stream_id",
+            "vad_model_id",
+            // An object of the ontology.
+            "unit_id",
+            // A person.
+            "owner_user_id",
+            // Not the id of an object.
+            "floor_id",
+            "widget_id",
+            "with_external_ids",
+        ];
+        fn walk(c: &Contract, name: &str, s: &Value, seen: &mut BTreeSet<String>) {
+            if !s.is_object() {
+                return;
+            }
+            if let Some(r) = s["$ref"].as_str() {
+                if r.ends_with("/SecretFieldInput") || !seen.insert(r.to_string()) {
+                    return;
+                }
+                let s = c.spec.pointer(r.trim_start_matches('#')).unwrap();
+                return walk(c, name, s, seen);
+            }
+            for (f, v) in s["properties"].as_object().into_iter().flatten() {
+                if f.ends_with("_id") || f.ends_with("_ids") || v["format"] == "uuid" {
+                    let known = REFS
+                        .iter()
+                        .any(|(r, _)| r == f || r.ends_with(&format!(".{f}")));
+                    assert!(
+                        known || LOCAL.contains(&f.as_str()),
+                        "{name}: {f} holds an id: add it to `REFS`, or to `LOCAL` with a reason"
+                    );
+                }
+                walk(c, name, v, seen);
+            }
+            for key in ["items", "additionalProperties"] {
+                walk(c, name, &s[key], seen);
+            }
+            for key in ["allOf", "oneOf"] {
+                let all = s[key].as_array().into_iter().flatten();
+                all.for_each(|s| walk(c, name, s, seen));
+            }
+        }
+        let c = Contract::load();
+        for k in KINDS {
+            let shape = Shape::new(&c, k.kind).unwrap();
+            for (f, s) in shape.create.fields.iter().chain(&shape.update.fields) {
+                let one = json!({ "properties": { f.as_str(): s } });
+                walk(&c, k.kind, &one, &mut BTreeSet::new());
             }
         }
     }

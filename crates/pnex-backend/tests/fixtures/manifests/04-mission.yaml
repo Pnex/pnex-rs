@@ -1,0 +1,7 @@
+apiVersion: pnex.io/v1
+kind: Mission
+metadata: { name: price }
+spec:
+  name: Price
+  interval_secs: 60
+  spec: { kind: collect_value, params: { url: "https://example.org/prices", selector: .price, metric: price } }

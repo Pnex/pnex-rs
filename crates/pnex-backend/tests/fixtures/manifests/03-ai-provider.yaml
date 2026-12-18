@@ -1,0 +1,4 @@
+apiVersion: pnex.io/v1
+kind: AiProvider
+metadata: { name: main }
+spec: { kind: openai_compat, base_url: "https://llm.example.dev/v1", model: m1, api_key: { secret: robot }, usages: [agent] }

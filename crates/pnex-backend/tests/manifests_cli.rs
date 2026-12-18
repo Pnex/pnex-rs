@@ -11,6 +11,7 @@ use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 
 use pnex_backend::app::App;
+use sea_orm::ConnectionTrait;
 use serial_test::serial;
 
 const FILES: &[(&str, &str)] = &[
@@ -139,10 +140,8 @@ fn write(dir: &Path, name: &str, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-#[tokio::test(flavor = "multi_thread")]
-#[serial]
-#[ignore = "needs the pnex binary: set PNEX_CLI"]
-async fn files_are_applied_compared_and_deleted() {
+/// A server of its own, a signed-in CLI and the personal org.
+async fn start() -> (Cli, i64) {
     let base = common::spawn_mock_rauthy().await;
     unsafe { std::env::set_var("RAUTHY_URL", &base) };
     let token = common::valid_token(
@@ -152,7 +151,8 @@ async fn files_are_applied_compared_and_deleted() {
         "alice@example.com",
     );
     let boot = loco_rs::testing::request::boot_test::<App>().await.unwrap();
-    common::seed_catalogue(&boot.app_context.db).await;
+    let db = boot.app_context.db.clone();
+    common::seed_catalogue(&db).await;
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
     let service = boot
@@ -162,10 +162,6 @@ async fn files_are_applied_compared_and_deleted() {
     tokio::spawn(async move { axum::serve(listener, service).await });
 
     let home = std::env::temp_dir().join(format!("pnex-manifests-{}", std::process::id()));
-    let files = home.join("files");
-    for (name, text) in FILES {
-        write(&files, name, &format!("apiVersion: pnex.io/v1\n{text}"));
-    }
     write(
         &home,
         "pnex/session.json",
@@ -173,7 +169,6 @@ async fn files_are_applied_compared_and_deleted() {
             "refresh_token": "none", "expires_at": 4_000_000_000_u64})
         .to_string(),
     );
-    let cli = Cli { home: home.clone() };
     let http = reqwest::Client::new();
     let info: serde_json::Value = http
         .get(format!("{url}/api/v1/user-info"))
@@ -185,6 +180,104 @@ async fn files_are_applied_compared_and_deleted() {
         .await
         .unwrap();
     let org = info["orgs"][0]["id"].as_i64().expect("personal org");
+    // A checked speech model, which has no manifest: its files are not needed here.
+    db.execute_unprepared(&format!(
+        "SET LOCAL session_replication_role = replica; \
+         INSERT INTO ml_models (id, org_id, name, task, asset_id, check_status, source_ref) \
+         VALUES ('00000000-0000-0000-0000-0000000000a5', {org}, 'FR', 'asr', \
+                 gen_random_uuid(), 'valid', 'test')"
+    ))
+    .await
+    .unwrap();
+    (Cli { home }, org)
+}
+
+/// One file of each kind the first test does not create, named in the order they need
+/// each other.
+fn fixtures() -> Vec<(String, String)> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/manifests");
+    let mut files: Vec<_> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|f| f.unwrap().path())
+        .map(|p| {
+            (
+                p.to_str().unwrap().to_string(),
+                std::fs::read_to_string(&p).unwrap(),
+            )
+        })
+        .collect();
+    files.sort();
+    files
+}
+
+#[test]
+fn every_kind_has_an_example() {
+    let mut all: String = FILES.iter().map(|(_, text)| *text).collect();
+    fixtures().iter().for_each(|(_, text)| all += text);
+    for k in pnex_api_contract::kinds::KINDS {
+        assert!(
+            all.contains(&format!("kind: {}\n", k.kind)),
+            "add a file of kind {} to tests/fixtures/manifests",
+            k.kind
+        );
+    }
+}
+
+/// Each kind is created, applied again, printed, applied as printed, then deleted.
+#[tokio::test(flavor = "multi_thread")]
+#[serial]
+#[ignore = "needs the pnex binary: set PNEX_CLI"]
+async fn every_kind_goes_round() {
+    let (cli, org) = start().await;
+    let files = fixtures();
+    let mut wrong = Vec::new();
+    for (file, text) in &files {
+        let secret = text.contains("kind: Secret\n");
+        let (ok, out) = cli.run(org, &["apply", "-f", file, "--yes"]).await;
+        if !ok || !out.contains(": created") {
+            wrong.push(format!("create {file}: {out}"));
+            continue;
+        }
+        let (ok, out) = cli.run(org, &["apply", "-f", file, "--yes"]).await;
+        if !ok || !(secret || out.contains(": unchanged")) {
+            let (_, diff) = cli.run(org, &["diff", "-f", file]).await;
+            wrong.push(format!("again {file}: {out}{diff}"));
+        }
+        let kind = text.split("kind: ").nth(1).unwrap().lines().next().unwrap();
+        let (ok, printed) = cli.run(org, &["get", kind]).await;
+        write(&cli.home, "printed.yaml", &printed);
+        let path = cli.home.join("printed.yaml");
+        let path = path.to_str().unwrap();
+        let (applied, out) = cli.run(org, &["apply", "-f", path, "--yes"]).await;
+        // A secret is printed without its value: nothing to apply.
+        if !ok || !secret && (!applied || out.contains(": updated") || out.contains(": created")) {
+            let (_, diff) = cli.run(org, &["diff", "-f", path]).await;
+            wrong.push(format!("printed {file}: {printed}{out}{diff}"));
+        }
+        if printed.contains("hunter2") || out.contains("hunter2") {
+            wrong.push(format!("secret shown {file}"));
+        }
+    }
+    for (file, _) in files.iter().rev() {
+        let (ok, out) = cli.run(org, &["delete", "-f", file, "--yes"]).await;
+        if !ok || !out.contains(": deleted") {
+            wrong.push(format!("delete {file}: {out}"));
+        }
+    }
+    std::fs::remove_dir_all(&cli.home).unwrap();
+    assert!(wrong.is_empty(), "{}", wrong.join("\n\n"));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[serial]
+#[ignore = "needs the pnex binary: set PNEX_CLI"]
+async fn files_are_applied_compared_and_deleted() {
+    let (cli, org) = start().await;
+    let home = cli.home.clone();
+    let files = home.join("files");
+    for (name, text) in FILES {
+        write(&files, name, &format!("apiVersion: pnex.io/v1\n{text}"));
+    }
     let all = files.to_str().unwrap();
 
     // Every kind is read, on an org that has none or only what it was given.

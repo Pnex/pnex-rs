@@ -1,0 +1,11 @@
+apiVersion: pnex.io/v1
+kind: ImageRegistry
+metadata: { name: images }
+spec:
+  host: registry.example.org
+  repository: agents
+  tls: true
+  read_username: reader
+  read_secret: { secret: robot }
+  write_username: writer
+  write_secret: { secret: robot-write }

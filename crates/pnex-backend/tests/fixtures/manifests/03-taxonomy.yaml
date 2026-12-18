@@ -1,0 +1,4 @@
+apiVersion: pnex.io/v1
+kind: Taxonomy
+metadata: { name: News }
+spec: { description: Themes of the press }

@@ -1,0 +1,4 @@
+apiVersion: pnex.io/v1
+kind: Environment
+metadata: { name: coder }
+spec: { registry_id: images, description: Rust and Node }

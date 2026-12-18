@@ -1,0 +1,7 @@
+apiVersion: pnex.io/v1
+kind: Rule
+metadata: { name: Too hot }
+spec:
+  enabled: true
+  channel_id: Ops
+  condition: { kind: objects, type_key: pump_unit, filters: [{ key: flow_rate, op: gt, value: 10 }] }

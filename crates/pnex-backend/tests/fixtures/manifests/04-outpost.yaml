@@ -1,0 +1,4 @@
+apiVersion: pnex.io/v1
+kind: Outpost
+metadata: { name: plant }
+spec: { keep_rows_hours: 24 }

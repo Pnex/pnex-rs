@@ -155,6 +155,7 @@ spec:
 - `spec` porte les champs que les routes de création et de modification acceptent. Le spec OpenAPI les donne : aucune liste de champs n'est tenue à la main.
 - Un champ absent du fichier garde sa valeur. `apply` relit l'objet, pose les champs du fichier, puis écrit sur la version lue.
 - Dans un objet imbriqué, un réglage absent prend sa valeur par défaut. `apply` et `diff` comparent les deux côtés dans la forme que le serveur enregistre. Une valeur par défaut n'est donc pas un écart.
+- Une valeur que le serveur calcule à l'enregistrement n'est pas dans le manifeste. `COMPUTED` liste ces valeurs.
 - Un champ qui désigne un autre objet porte son nom, pas son id. `REFS` liste ces champs. Les objets d'un même dossier peuvent se désigner entre eux, dans n'importe quel ordre.
 - Un secret est une entrée du coffre : `{secret: <nom>}`. La CLI refuse une valeur en clair dans un champ secret.
 - Un secret absent du fichier n'est pas renvoyé. Si l'hôte d'un connecteur ou d'un registre d'images change, le fichier doit donc nommer son secret. L'auteur doit aussi avoir `secrets:write` (R9).

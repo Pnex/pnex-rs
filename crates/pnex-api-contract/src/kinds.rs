@@ -145,7 +145,7 @@ pub const KINDS: &[Kind] = &[
     },
 ];
 
-/// Fields that hold the id of another object, at any depth of a `spec`: a
+/// Fields, as `field` or `parent.field`, that hold the id of another object, at any depth of a `spec`: a
 /// manifest names the object instead. An id of a field not listed here stays an
 /// id, good in its own org only.
 pub const REFS: &[(&str, &str)] = &[
@@ -160,12 +160,25 @@ pub const REFS: &[(&str, &str)] = &[
     ("function_id", "Function"),
     ("notify_channel_id", "NotifyChannel"),
     ("pipeline_id", "Pipeline"),
+    ("prompt_id", "Instruction"),
     ("provider_id", "AiProvider"),
+    ("push_secret_id", "Secret"),
     ("registry_id", "ImageRegistry"),
+    ("secret_id", "Secret"),
     ("service_account_id", "ServiceAccount"),
+    ("skill_id", "Instruction"),
     ("template_id", "NotifyTemplate"),
     ("tour_id", "Tour"),
     ("validator_id", "Agent"),
+    // Elsewhere, `connector` is already a name.
+    ("write_back.connector", "Connector"),
+];
+
+/// What the server computes on save inside a field, as (kind, field, inner field): no
+/// manifest holds it.
+pub const COMPUTED: &[(&str, &str, &str)] = &[
+    ("FluidMixture", "composition", "molar_mass"),
+    ("FluidMixture", "composition", "mole_fractions"),
 ];
 
 /// Fields, as (kind, field), that hold a value no read gives back: nothing to

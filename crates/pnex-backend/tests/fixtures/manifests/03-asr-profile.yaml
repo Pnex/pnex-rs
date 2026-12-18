@@ -1,0 +1,4 @@
+apiVersion: pnex.io/v1
+kind: AsrProfile
+metadata: { name: Interviews }
+spec: { asr_model_id: 00000000-0000-0000-0000-0000000000a5, language: fr, beam: 4 }

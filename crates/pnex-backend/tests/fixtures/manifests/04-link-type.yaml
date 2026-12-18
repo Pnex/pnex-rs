@@ -1,0 +1,4 @@
+apiVersion: pnex.io/v1
+kind: LinkType
+metadata: { name: feeds }
+spec: { name: feeds, from_types: [pump_unit], to_types: [pump_unit] }

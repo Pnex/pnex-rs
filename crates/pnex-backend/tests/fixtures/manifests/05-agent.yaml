@@ -1,0 +1,7 @@
+apiVersion: pnex.io/v1
+kind: Agent
+metadata: { name: writer }
+spec:
+  description: Writes mails
+  role: viewer
+  spec: { level: hosted, environment_id: coder, timeout_secs: 600, provider_id: main, command: [run], repos: [{ url: "https://git.example.dev/a.git", path: a, secret_id: robot }] }

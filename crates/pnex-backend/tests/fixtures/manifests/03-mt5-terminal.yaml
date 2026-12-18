@@ -1,0 +1,4 @@
+apiVersion: pnex.io/v1
+kind: Mt5Terminal
+metadata: { name: Demo gold }
+spec: { account: "123456" }

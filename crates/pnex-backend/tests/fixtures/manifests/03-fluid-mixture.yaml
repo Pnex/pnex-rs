@@ -1,0 +1,7 @@
+apiVersion: pnex.io/v1
+kind: FluidMixture
+metadata: { name: Blend }
+spec:
+  composition:
+    basis: mole
+    components: [{ fluid: Propane, fraction: 0.5 }, { fluid: Ethane, fraction: 0.5 }]

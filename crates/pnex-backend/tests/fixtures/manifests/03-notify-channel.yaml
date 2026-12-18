@@ -1,0 +1,7 @@
+apiVersion: pnex.io/v1
+kind: NotifyChannel
+metadata: { name: Ops }
+spec:
+  kind: smtp
+  enabled: true
+  config: { host: smtp.example.org, port: 587, tls: starttls, username: ops, password: { secret: robot }, from: pnex@example.com, to: team@example.com }

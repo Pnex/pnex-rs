@@ -1,0 +1,4 @@
+apiVersion: pnex.io/v1
+kind: WebSearchProvider
+metadata: { name: Search }
+spec: { kind: serper, api_key: { secret: robot } }

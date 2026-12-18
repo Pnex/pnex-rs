@@ -1,0 +1,4 @@
+apiVersion: pnex.io/v1
+kind: BrowserEndpoint
+metadata: { name: farm }
+spec: { cdp_url: "wss://browsers.example.dev", token: { secret: robot }, max_connections: 2 }

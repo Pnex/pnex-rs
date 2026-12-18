@@ -1,0 +1,13 @@
+apiVersion: pnex.io/v1
+kind: OutboxConsumer
+metadata: { name: erp }
+spec:
+  object_types: [pump_unit]
+  write_back:
+    connector: shop
+    system: shop
+    types:
+      pump_unit:
+        fields: { name: name }
+        version: { method: POST, path: /read, body: { ids: ["$id:number"] }, pointer: /0/write_date }
+        update: { path: /write, body: { ids: ["$id:number"], vals: $fields } }

@@ -1,0 +1,4 @@
+apiVersion: pnex.io/v1
+kind: MediaStream
+metadata: { name: radio }
+spec: { name: Radio, kind: icecast, url: "https://radio.example.dev/live", asr_profile_id: Interviews, notify_channel_id: Ops }

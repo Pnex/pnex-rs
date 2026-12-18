@@ -1,0 +1,4 @@
+apiVersion: pnex.io/v1
+kind: GeoProvider
+metadata: { name: Places }
+spec: { kind: photon, base_url: "https://photon.example.dev", capabilities: [geocode], default_for: [geocode], api_key: { secret: robot } }

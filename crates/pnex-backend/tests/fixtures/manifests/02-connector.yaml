@@ -1,0 +1,12 @@
+apiVersion: pnex.io/v1
+kind: Connector
+metadata: { name: shop }
+spec:
+  kind: rest
+  host: api.example.dev
+  port: 443
+  tls: true
+  username: ""
+  database: ""
+  rest: { auth: bearer, base_path: /api }
+  password: { secret: robot }

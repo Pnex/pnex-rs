@@ -1,0 +1,4 @@
+apiVersion: pnex.io/v1
+kind: NamedRequestCollection
+metadata: { name: Shop }
+spec: { description: Calls to the shop }

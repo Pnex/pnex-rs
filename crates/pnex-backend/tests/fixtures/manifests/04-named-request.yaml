@@ -1,0 +1,11 @@
+apiVersion: pnex.io/v1
+kind: NamedRequest
+metadata: { name: Items }
+spec:
+  connector: shop
+  collection: Shop
+  kind: http
+  records: /data
+  params: [{ name: pages, type: integer, default: 1 }]
+  request: { method: get, path: /items }
+  paging: { paging: page, page_param: page, max_pages: "{{pages}}" }

@@ -1,0 +1,4 @@
+apiVersion: pnex.io/v1
+kind: App
+metadata: { name: pump_desk }
+spec: { name: Pump desk, scope: { types: [pump_unit] }, service_account_id: reader }

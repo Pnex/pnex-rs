@@ -1,0 +1,7 @@
+apiVersion: pnex.io/v1
+kind: ObjectType
+metadata: { name: pump_unit }
+spec:
+  name: Pump
+  properties:
+    - { key: flow_rate, name: Flow rate, kind: number }

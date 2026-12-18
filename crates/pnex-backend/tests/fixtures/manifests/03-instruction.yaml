@@ -1,0 +1,4 @@
+apiVersion: pnex.io/v1
+kind: Instruction
+metadata: { name: short-mail }
+spec: { kind: skill, description: How to write, body: Be short. }

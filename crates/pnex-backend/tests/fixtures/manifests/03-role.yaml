@@ -1,0 +1,4 @@
+apiVersion: pnex.io/v1
+kind: Role
+metadata: { name: pump-reader }
+spec: { name: Pump reader, statements: [{ effect: allow, permissions: ["ontology:read"] }] }

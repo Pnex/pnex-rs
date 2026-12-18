@@ -1,0 +1,4 @@
+apiVersion: pnex.io/v1
+kind: Widget
+metadata: { name: Level }
+spec: { kind: text, config: { type: text, title: Level, options: { text: Look here } } }

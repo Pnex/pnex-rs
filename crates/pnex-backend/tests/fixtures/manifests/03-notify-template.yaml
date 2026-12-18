@@ -1,0 +1,4 @@
+apiVersion: pnex.io/v1
+kind: NotifyTemplate
+metadata: { name: Alarm }
+spec: { subject: "{{ name }} is hot", body: "Look at {{ name }}.", vars: [{ name: name, example: Room 1 }] }

@@ -1,0 +1,4 @@
+apiVersion: pnex.io/v1
+kind: Control
+metadata: { name: pump }
+spec: { label: Pump, spec: { kind: switch } }

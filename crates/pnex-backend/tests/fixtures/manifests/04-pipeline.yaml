@@ -1,0 +1,11 @@
+apiVersion: pnex.io/v1
+kind: Pipeline
+metadata: { name: items }
+spec:
+  document: |
+    # kept as written
+    key: items
+    steps:
+      - connector: { as: raw, name: shop, query: /items }
+      - read: { as: rows, from: raw, format: json }
+      - write: { from: rows, table: { name: items, replace: true } }

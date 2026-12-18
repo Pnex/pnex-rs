@@ -1,0 +1,4 @@
+apiVersion: pnex.io/v1
+kind: EdgeHost
+metadata: { name: edge.example.dev }
+spec: {}

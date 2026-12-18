@@ -1,0 +1,4 @@
+apiVersion: pnex.io/v1
+kind: Mailbox
+metadata: { name: Support }
+spec: { address: support@example.com, imap_host: imap.example.org, imap_user: support@example.com, password: { secret: robot }, shared: true }

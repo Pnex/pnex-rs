@@ -1,0 +1,4 @@
+apiVersion: pnex.io/v1
+kind: FirmwareProject
+metadata: { name: greenhouse }
+spec: { name: Greenhouse, chip_family: esp32, description: Two probes }

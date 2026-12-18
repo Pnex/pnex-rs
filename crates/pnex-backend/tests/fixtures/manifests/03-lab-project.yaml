@@ -1,0 +1,4 @@
+apiVersion: pnex.io/v1
+kind: LabProject
+metadata: { name: defects }
+spec: { name: Defects, classes: [crack, dent] }
