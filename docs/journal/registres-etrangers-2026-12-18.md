@@ -2,9 +2,9 @@
 
 ## Résumé
 
-Shan voulait les registres d'entreprises de la Suisse, du Mexique et du Canada « comme pour la France ». Il voulait aussi voir les entreprises intéressantes de ces pays sur la carte et dans la liste de pnex-sales. Tout a d'abord été monté en pipelines d'org sur Hapster (org 2), sans toucher à pnex-rust. Les packs pays sont venus ensuite, une fois les données validées : `companies_ch`, `companies_mx`, `companies_ca` (commit `93da1b29`). Le moteur n'a pas été modifié. Cette note liste ce qui a coincé en route, puis les points à discuter.
+Shan voulait les registres d'entreprises de la Suisse, du Mexique et du Canada « comme pour la France ». Il voulait aussi voir les entreprises intéressantes de ces pays sur la carte et dans la liste d'une application cliente. Tout a d'abord été monté en pipelines d'org dans une org pilote, sans toucher à pnex-rust. Les packs pays sont venus ensuite, une fois les données validées : `companies_ch`, `companies_mx`, `companies_ca` (commit `93da1b29`). Le moteur n'a pas été modifié. Cette note liste ce qui a coincé en route, puis les points à discuter.
 
-## Ce qui tourne sur Hapster (org 2)
+## Ce qui tourne dans l'org pilote
 
 | Pipeline d'org | Source | Lignes ou objets |
 |---|---|---|
@@ -14,7 +14,7 @@ Shan voulait les registres d'entreprises de la Suisse, du Mexique et du Canada �
 | `geonames_postcodes` | GeoNames, codes postaux CH et CA | 905 202 positions |
 | `ch_targets`, `mx_targets`, `ca_targets` | les Tables ci-dessus et `gleif_entities` | 300, 1 100 et 66 `organization` en `target`, avec 299, 1 345 et 66 `map_pin` |
 
-Les documents sont dans pnex-sales, dossier `pipelines/`. Les trois Tables de registre portent le même nom que dans les packs. Une fois les packs installés dans l'org, il faudra supprimer les pipelines d'org et les requêtes nommées de l'org. Sinon, chaque Table sera écrite deux fois.
+Les documents sont gardés par l'application cliente, hors de pnex-rust. Les trois Tables de registre portent le même nom que dans les packs. Une fois les packs installés dans l'org, il faudra supprimer les pipelines d'org et les requêtes nommées de l'org. Sinon, chaque Table sera écrite deux fois.
 
 ## Ce qui a coincé
 
@@ -60,9 +60,9 @@ Les documents sont dans pnex-sales, dossier `pipelines/`. Les trois Tables de re
 4. Faire correspondre `given` à `url` + `params` sous forme lisible, plutôt qu'à l'adresse encodée.
 5. Une sonde ne joue que la première ligne de chaque `for_each`. Elle marque `truncated` quand l'aperçu coupe des colonnes.
 6. Ajouter `on_create: true` par propriété dans le mapping d'objets (D301).
-7. Ajouter un flow de pack `companies` : « placer les sites d'après leur adresse ». Il prendrait les `map_pin` sans position, appellerait `geo_geocode` et écrirait leur position. Il faudrait donc que `object_upsert` sache écrire `location`. On remplacerait ainsi les codes postaux GeoNames et le géocodage côté app de pnex-sales.
+7. Ajouter un flow de pack `companies` : « placer les sites d'après leur adresse ». Il prendrait les `map_pin` sans position, appellerait `geo_geocode` et écrirait leur position. Il faudrait donc que `object_upsert` sache écrire `location`. On remplacerait ainsi les codes postaux GeoNames et le géocodage fait aujourd'hui côté application cliente.
 8. Un garde-fou sur `write … replace` dans un run qui ne couvre qu'une partie des éléments suivis : le refuser, ou au moins l'avertir.
-9. Écrire un test des requêtes des nouveaux packs, comme `a_french_company_is_found_by_its_name_and_place`. Les requêtes CH, MX et CA n'ont été vérifiées que sur Hapster.
+9. Écrire un test des requêtes des nouveaux packs, comme `a_french_company_is_found_by_its_name_and_place`. Les requêtes CH, MX et CA n'ont été vérifiées que sur les données réelles de l'org pilote.
 10. Mettre `#[ignore]` sur les tests qui exigent PostgreSQL, ou les sortir de `--lib`.
 11. Quand un pack est installé, signaler les pipelines d'org qui écrivent une Table du même nom que les siens.
 
@@ -70,7 +70,7 @@ Les documents sont dans pnex-sales, dossier `pipelines/`. Les trois Tables de re
 
 - **Critères de ciblage sur `activity_code` plutôt que `naf`.** NAF et NACE partagent leurs deux premiers chiffres. Avec des critères posés sur `activity_code`, le flow « target score » noterait aussi le secteur des sociétés étrangères. Aujourd'hui, seule la France est notée sur le secteur. Il faudrait d'abord vérifier que toutes les sociétés françaises ont bien `activity_code`.
 - **SCIAN → NACE.** La correspondance est écrite en SQL dans le pipeline d'org mexicain, et seulement pour les classes visées. Une table de conversion générique (une Table de référence, ou une conversion D301) serait réutilisable.
-- **Taille sans tranche INSEE.** pnex-sales classe la taille par tranche INSEE (`headcount_band`). Faut-il un champ de tranche générique, calculé à partir de `headcount_min` et `headcount_max` ?
+- **Taille sans tranche INSEE.** L'application cliente classe la taille par tranche INSEE (`headcount_band`). Faut-il un champ de tranche générique, calculé à partir de `headcount_min` et `headcount_max` ?
 - **Indice de taille sans effectif.** Pour la Suisse et le Canada, la présence d'un LEI sert d'indice de taille. Faut-il un enrichissement générique, avec le site web, Wikidata ou le chiffre d'affaires GLEIF ?
 - **Faut-il demander un accord au REQ** pour le Québec (groupe.pilotage@req.gouv.qc.ca) ?
-- **Les pipelines de cibles restent-ils dans l'org ?** Ils sont propres à Hapster, puisqu'ils portent son profil de client idéal. Faut-il plutôt une forme générique de pack, avec des critères en réglages ?
+- **Les pipelines de cibles restent-ils dans l'org ?** Ils sont propres à une org, puisqu'ils portent son profil de client idéal. Faut-il plutôt une forme générique de pack, avec des critères en réglages ?
